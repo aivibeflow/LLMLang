@@ -1,0 +1,468 @@
+{
+  "baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "rustc": [
+    "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "binary: rustc",
+    "commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181",
+    "commit-date: 2025-03-15",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.85.1",
+    "LLVM version: 19.1.7"
+  ],
+  "available_cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "seed": 2526,
+  "trials": 3,
+  "compiler_flags": [
+    "--edition",
+    "2021",
+    "-O",
+    "-D",
+    "warnings"
+  ],
+  "probe_sha256": {
+    "probe.rs": "f19188d110aa54729a159812067644c939859dd47c29731c964ee96fd02774dc"
+  },
+  "executable_sha256": "00eb3a151b76a0157d763a7bc0523df10b7a8b11b0143e04ca9867c035e42e4c",
+  "providers": {
+    "glibc": {
+      "filename": "libc.so.6",
+      "elf_sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+    },
+    "jemalloc": {
+      "filename": "libjemalloc.so.2",
+      "elf_sha256": "51952ffe97354b56197c9b765582023d435cfbe1930b0c03b778bdb5faa1fff5"
+    },
+    "mimalloc": {
+      "filename": "libmimalloc.so.2.0",
+      "elf_sha256": "6be283f8dd7676fa9a27654845c28c6ae84fbb0d3ae43b07324c5352343e3925"
+    },
+    "gperftools": {
+      "filename": "libtcmalloc_minimal.so.4.5.18",
+      "elf_sha256": "684f9f1240bb581d5d74a1bca5f1ab1119bc722a79bc62b3d6530d64aeae6123"
+    }
+  },
+  "expected_transfer": {
+    "1": {
+      "count": 1024,
+      "payload_bytes": 15161344,
+      "checksum": 7861725308
+    },
+    "4": {
+      "count": 4096,
+      "payload_bytes": 60651856,
+      "checksum": 125339911956
+    }
+  },
+  "transfer": [
+    {
+      "trial": 0,
+      "provider": "jemalloc",
+      "producers": 1,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 1024,
+        "payload_bytes": 15161344,
+        "checksum": 7861725308
+      },
+      "matches": true
+    },
+    {
+      "trial": 0,
+      "provider": "mimalloc",
+      "producers": 4,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 4096,
+        "payload_bytes": 60651856,
+        "checksum": 125339911956
+      },
+      "matches": true
+    },
+    {
+      "trial": 0,
+      "provider": "mimalloc",
+      "producers": 1,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 1024,
+        "payload_bytes": 15161344,
+        "checksum": 7861725308
+      },
+      "matches": true
+    },
+    {
+      "trial": 0,
+      "provider": "glibc",
+      "producers": 4,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 4096,
+        "payload_bytes": 60651856,
+        "checksum": 125339911956
+      },
+      "matches": true
+    },
+    {
+      "trial": 0,
+      "provider": "glibc",
+      "producers": 1,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 1024,
+        "payload_bytes": 15161344,
+        "checksum": 7861725308
+      },
+      "matches": true
+    },
+    {
+      "trial": 0,
+      "provider": "gperftools",
+      "producers": 1,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 1024,
+        "payload_bytes": 15161344,
+        "checksum": 7861725308
+      },
+      "matches": true
+    },
+    {
+      "trial": 0,
+      "provider": "gperftools",
+      "producers": 4,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 4096,
+        "payload_bytes": 60651856,
+        "checksum": 125339911956
+      },
+      "matches": true
+    },
+    {
+      "trial": 0,
+      "provider": "jemalloc",
+      "producers": 4,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 4096,
+        "payload_bytes": 60651856,
+        "checksum": 125339911956
+      },
+      "matches": true
+    },
+    {
+      "trial": 1,
+      "provider": "glibc",
+      "producers": 1,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 1024,
+        "payload_bytes": 15161344,
+        "checksum": 7861725308
+      },
+      "matches": true
+    },
+    {
+      "trial": 1,
+      "provider": "mimalloc",
+      "producers": 4,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 4096,
+        "payload_bytes": 60651856,
+        "checksum": 125339911956
+      },
+      "matches": true
+    },
+    {
+      "trial": 1,
+      "provider": "gperftools",
+      "producers": 4,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 4096,
+        "payload_bytes": 60651856,
+        "checksum": 125339911956
+      },
+      "matches": true
+    },
+    {
+      "trial": 1,
+      "provider": "jemalloc",
+      "producers": 1,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 1024,
+        "payload_bytes": 15161344,
+        "checksum": 7861725308
+      },
+      "matches": true
+    },
+    {
+      "trial": 1,
+      "provider": "mimalloc",
+      "producers": 1,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 1024,
+        "payload_bytes": 15161344,
+        "checksum": 7861725308
+      },
+      "matches": true
+    },
+    {
+      "trial": 1,
+      "provider": "gperftools",
+      "producers": 1,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 1024,
+        "payload_bytes": 15161344,
+        "checksum": 7861725308
+      },
+      "matches": true
+    },
+    {
+      "trial": 1,
+      "provider": "jemalloc",
+      "producers": 4,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 4096,
+        "payload_bytes": 60651856,
+        "checksum": 125339911956
+      },
+      "matches": true
+    },
+    {
+      "trial": 1,
+      "provider": "glibc",
+      "producers": 4,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 4096,
+        "payload_bytes": 60651856,
+        "checksum": 125339911956
+      },
+      "matches": true
+    },
+    {
+      "trial": 2,
+      "provider": "mimalloc",
+      "producers": 4,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 4096,
+        "payload_bytes": 60651856,
+        "checksum": 125339911956
+      },
+      "matches": true
+    },
+    {
+      "trial": 2,
+      "provider": "jemalloc",
+      "producers": 4,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 4096,
+        "payload_bytes": 60651856,
+        "checksum": 125339911956
+      },
+      "matches": true
+    },
+    {
+      "trial": 2,
+      "provider": "glibc",
+      "producers": 1,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 1024,
+        "payload_bytes": 15161344,
+        "checksum": 7861725308
+      },
+      "matches": true
+    },
+    {
+      "trial": 2,
+      "provider": "glibc",
+      "producers": 4,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 4096,
+        "payload_bytes": 60651856,
+        "checksum": 125339911956
+      },
+      "matches": true
+    },
+    {
+      "trial": 2,
+      "provider": "jemalloc",
+      "producers": 1,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 1024,
+        "payload_bytes": 15161344,
+        "checksum": 7861725308
+      },
+      "matches": true
+    },
+    {
+      "trial": 2,
+      "provider": "gperftools",
+      "producers": 4,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 4096,
+        "payload_bytes": 60651856,
+        "checksum": 125339911956
+      },
+      "matches": true
+    },
+    {
+      "trial": 2,
+      "provider": "mimalloc",
+      "producers": 1,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 1024,
+        "payload_bytes": 15161344,
+        "checksum": 7861725308
+      },
+      "matches": true
+    },
+    {
+      "trial": 2,
+      "provider": "gperftools",
+      "producers": 1,
+      "process_exit": 0,
+      "stderr": null,
+      "observations": {
+        "count": 1024,
+        "payload_bytes": 15161344,
+        "checksum": 7861725308
+      },
+      "matches": true
+    }
+  ],
+  "pressure": [
+    {
+      "provider": "glibc",
+      "cap_mib": 96,
+      "observation": {
+        "exit": 0,
+        "retained_chunks": 23,
+        "bytes_per_chunk": 4194304,
+        "peak_kib": 95464,
+        "retry_after_drop": true
+      }
+    },
+    {
+      "provider": "glibc",
+      "cap_mib": 192,
+      "observation": {
+        "exit": 0,
+        "retained_chunks": 47,
+        "bytes_per_chunk": 4194304,
+        "peak_kib": 193836,
+        "retry_after_drop": true
+      }
+    },
+    {
+      "provider": "jemalloc",
+      "cap_mib": 96,
+      "observation": {
+        "exit": 0,
+        "retained_chunks": 15,
+        "bytes_per_chunk": 4194304,
+        "peak_kib": 64248,
+        "retry_after_drop": true
+      }
+    },
+    {
+      "provider": "jemalloc",
+      "cap_mib": 192,
+      "observation": {
+        "exit": 0,
+        "retained_chunks": 36,
+        "bytes_per_chunk": 4194304,
+        "peak_kib": 150344,
+        "retry_after_drop": true
+      }
+    },
+    {
+      "provider": "mimalloc",
+      "cap_mib": 96,
+      "observation": {
+        "exit": 0,
+        "retained_chunks": 14,
+        "bytes_per_chunk": 4194304,
+        "peak_kib": 58792,
+        "retry_after_drop": true
+      }
+    },
+    {
+      "provider": "mimalloc",
+      "cap_mib": 192,
+      "observation": {
+        "exit": 0,
+        "retained_chunks": 35,
+        "bytes_per_chunk": 4194304,
+        "peak_kib": 144912,
+        "retry_after_drop": true
+      }
+    },
+    {
+      "provider": "gperftools",
+      "cap_mib": 96,
+      "observation": {
+        "exit": 0,
+        "retained_chunks": 19,
+        "bytes_per_chunk": 4194304,
+        "peak_kib": 83820,
+        "retry_after_drop": true
+      }
+    },
+    {
+      "provider": "gperftools",
+      "cap_mib": 192,
+      "observation": {
+        "exit": 0,
+        "retained_chunks": 43,
+        "bytes_per_chunk": 4194304,
+        "peak_kib": 182240,
+        "retry_after_drop": true
+      }
+    }
+  ]
+}

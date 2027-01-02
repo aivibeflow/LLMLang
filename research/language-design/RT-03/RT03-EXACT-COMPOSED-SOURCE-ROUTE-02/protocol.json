@@ -1,0 +1,37 @@
+{
+  "study": "source-paths-and-cleanup",
+  "criterion": "c3",
+  "experiment": "RT03-EXACT-COMPOSED-SOURCE-ROUTE-02",
+  "git_revision": "b8b6605b72a50525e6290eab9159370586fbb232",
+  "question": "Can the existing maintained RT-03 source route parse/lower one workload composing actual async cancellation, returned abstract ownership, explicit program fuel and cross-call unwind before a divergent cleanup; or is its exact source admission missing an analyzer resource result?",
+  "frontend_path": "research/language-design/RT-03/SOURCE-CLEANUP-CFG-01/flow.py",
+  "frontend_file_sha256": "6b2e052c617d16cd37e4d4fa55770351da299fb70fa3a340f441fa83d5ca768b",
+  "git_blobs": {
+    "research/language-design/RT-03/SOURCE-CLEANUP-CFG-01/flow.py": "7ae07acc2bbd7e55b99f4cc970c93b70abc8e4d4",
+    "draft/src/server/lib.rs": "2af164228dd52d32478ef0a4a0b4c07aefd925de",
+    "draft/src/server/process_contract.rs": "ff7992b0df58271efd632afa5da4a2c7a231d36e",
+    "draft/src/server/boogie_verify.rs": "625d31f74d1167a43f5c08aa52c5fd4a7e950d60"
+  },
+  "local_python": {
+    "version": "3.12.16",
+    "executable_sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796"
+  },
+  "runtime_files": {
+    "workload-r2.py": "d373943824ad73c29fcf88e0424d31f5f3338fdbd6e1f1b48b90765a6bc42a1f",
+    "workload-r3.py": "5ffeb927cd38ba955364ca370f43e16181f3920ec3ae5e3af3fae78e47fc2182",
+    "oracle.py": "e82bcd6efbbdeccd044144952f5793f0fcc8967672db6fed982c643165d2d342",
+    "probes.json": "44c57e7de81c1dda3d6847c5e2f11a8f867902b0dec251e6b5269b097783767e",
+    "check.py": "0576c96841a1d8c6472af082e63f700542a4214f1bf94aa81b223ec0eb861268"
+  },
+  "preregistered_event_oracle": "oracle.py, separately compares each exact observed trace and fuel/termination case. Actual asyncio scheduling is synchronized by Event before Task.cancel; concrete CPython finally/exception semantics, fixture token ownership (no language-level affine proof). Only initial authored work literal FUEL=2 vs FUEL=3 changes between source revisions.",
+  "expected_qualification": "Stock CPython ast.parse plus bytecode compile accept both source revisions. Existing RT-03 lower accepts a simple synchronous supported entry, refuses multi-definition composed source and isolates transfer/async/loop/divergent-finally/malformed causes. Stock lower accepts neither low nor high termination_budget keyword even on the positive fragment; no generated source-bound analyzer obligation is claimed.",
+  "runtime_cases": "Cross {fuel-two,fuel-three} × {finite-tail,divergent-tail}, same exact source on each finite/divergent pair. Every case must actually run worker cancellation and cleanup, transfer-and-return receiver ownership, finite work progression with its explicit budget disposition, then separate owned cross-call exception with cleanup markers and caught exception, then enter tail cleanup. Antecedent missing, wrong order, unsafe write, incorrect boundary or timeout without prefix falsifies comparison. Divergent tail intentionally emits release begin but not end and is killed by a bounded external watchdog, status TIMEOUT_UNRESOLVED. Unknown is not success or source nontermination proof.",
+  "host_watchdog_seconds": 2,
+  "analyst_budget_probes": [
+    1,
+    16
+  ],
+  "negative_controls": "Exact source-bound revision claims reject stale source hash and wrong case before reuse. Independent event mismatch is rejected on finite evidence; timeout stays unknown even if claim predicts a different event list. Malformed control refused by existing AST parser. Fragment positive runs stored CFG execute and returns staged handle with completed cleanup.",
+  "production_boundary": "Current source DTO/artifact inventory only; no new ordinary MCP verify/build claims. r5–r9 existing numeric traces belong to older native branches. Archival binary required by r8 407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9 was not matched by the two server binaries found and must not be silently substituted; current exact Rust source pinned. The CPython route is a reference runtime for the extant research frontend, not the production LLMLang language or a termination analyzer.",
+  "interpretation": "Only actual timeouts and positive concrete finite runs reported; application budget exhaustion is distinct from host timeout and unimplemented/excluded maintained source analysis. No c3 closure without exact compositional LLMLang analysis or accepted research route that genuinely derives and bounds obligations on the whole same source. No production or shared changes."
+}

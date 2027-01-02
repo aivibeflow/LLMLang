@@ -1,0 +1,46 @@
+{"baseline_sha256": "05fb9def8495954217c7d305463ae5b8a0ea3a52fbd6acea3beece74184a5954", "output": "contract.md", "task_id": "T56"}
+{"baseline_sha256": "3b903f8bb1390b40178014eeca1b79b41b462dbb5c83cf2492d34ccc1514a7b5", "output": "audit.md", "task_id": "T57"}
+{"baseline_sha256": "6c03c6ca57551ecb2e4aac78a22cf3941da7f17f1597359d502241bcac49e376", "output": "contract.md", "task_id": "T58"}
+{"baseline_sha256": "fe3971491dab9edf0ff6cab36efe69e24c65d38c8849fc56b9c7f3d86d66da88", "output": "audit.md", "task_id": "T59"}
+{"baseline_sha256": "f6337502e678c7f719637999716d147fa48a4f62b433ea2953134fd91408288b", "output": "contract.md", "task_id": "T60"}
+{"baseline_sha256": "002b24e5e9aea18fb02a0b41a8a6e75d57fbf6075b950c1448cd307139e6b124", "output": "audit.md", "task_id": "T61"}
+{"baseline_sha256": "d4077f495f02e92ef5c32d8e72b3a89f3665c14ab20f74e4ee82738e3d73994f", "output": "contract.md", "task_id": "T62"}
+{"baseline_sha256": "86ede63074bee7023adcf8d9c3a710eedd870bbd38049db63a52f170632c1b55", "output": "audit.md", "task_id": "T63"}
+{"baseline_sha256": "b8f3360448f4a3985e74e00c528c5b9706b2eb8030b8c6a0b83859b2cd2650eb", "output": "contract.md", "task_id": "T64"}
+{"baseline_sha256": "4118f4db9e10ba73518bc11224bc1a1311feb0c97079ac00716280e4dc81c28d", "output": "audit.md", "task_id": "T65"}
+{"baseline_sha256": "a99ef2ba784139f101287a60670eb4ba3be663711c10ec2372559d7f64c40b78", "output": "contract.md", "task_id": "T66"}
+{"baseline_sha256": "045a23722edb7a96d9d2d0d4b3395286879c4bb376ce7b6aa5ef9f3dea6e25d3", "output": "audit.md", "task_id": "T67"}
+{"baseline_sha256": "36a059f9e50f77c71bad86eddab799b3d280bebdf9c7075e0b415a71fa2bd6e6", "output": "contract.md", "task_id": "T68"}
+{"baseline_sha256": "805fb494ad514cba661d54da36344c8b4dbe31b5f4788de28a5f4ea1994aa1af", "output": "audit.md", "task_id": "T69"}
+T56/brief.md ad5949fc324e3981ebd032e78bf465e31657a1912fb09ddcb8a4fabb42367131
+T56/pricing.py 1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7
+T57/brief.md e47f79d6293b0e6d05301fb94a463a9430f4050c19c578351c5b8a818bbc22b1
+T57/pricing.py 1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7
+T58/brief.md c47b4ac7ae1d6dca7466cfaf5f4ab4aeded3b595af2ca43f647532941db5887b
+T58/ledger.py dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c
+T59/brief.md 2bfe1f3a505ba2b8236f5bb6a3ec9f832fa731ef1c017cea781d5ae7af92b316
+T59/ledger.py dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c
+T60/brief.md 1c7c33c63dfc17a71c47762180354ee6f80c5fe7e5658528fb2458c0db98f4cc
+T60/lowering.py 6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c
+T61/brief.md 14286972adf0dd5d641c1663cdfec66d507ae03d47a11692e14f77f87ebce452
+T61/lowering.py 6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c
+T62/brief.md 02154ecf5ac016eeeb681e2ca854c82cee0d2e6cfa91303f693c3bde7da6e71d
+T62/verification.py 617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e
+T63/brief.md f1cfd99143a9f64d4f4da45c04e16c1fe1decf3379701382d03b35612ad97bf8
+T63/verification.py 617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e
+T64/brief.md 941919d4d75b38a9ac005ca2a6dcdbe4f48d7fa7c04e4cec5bfb564784bb02fc
+T64/commit.py d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d
+T65/brief.md a7465b0799282c0af6a9f2785527ef5d9b8e001a0859cb0f8fbfccda92bd8066
+T65/commit.py d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d
+T66/brief.md 0563cd34b10ca4bb3e049f0f1ac1828fbfda57614ffecbe69f6e751ee2d3bc10
+T66/recovery.py 84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a
+T67/brief.md 364a5202cb51c0bf4930ac4c4bfd859a23e3437ad31c26e6e169d3da847fa9fc
+T67/recovery.py 84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a
+T68/brief.md 805b9736fd6dc311c3cd6f0af9b8ac2330f32e7fbdd5aa32fe3f248ca7afea1b
+T68/calculator.json ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8
+T69/brief.md 00d71ee972c2612a4a3a435a154ee04e67e81b568a9bc1f3e1773c0eb03db829
+T69/calculator.json ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8
+auditor/brief.md 4fb89035d21e7e880fc225bb7fd3926a79bd8038fcdd516d4fc8c30480f51326
+auditor/rack.py 161e9f9213c3954ca7a9b68b4ee107e9d4ff78f916564c982208f3359ca21a89
+author/brief.md 18efb7da7fbbc3da5ff92e331822523b459e5fd0ac0df08cc6d472e76dace4fb
+author/rack.py 161e9f9213c3954ca7a9b68b4ee107e9d4ff78f916564c982208f3359ca21a89

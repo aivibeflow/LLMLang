@@ -1,0 +1,84 @@
+/workspace/scratch/optcase/Test.lean:86:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_3 false false false = source false false false (steps body_changed) ∧
+    machine code_changed_3 false false false ≠ invalid
+is false
+/workspace/scratch/optcase/Test.lean:86:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_3 false false true = source false false true (steps body_changed) ∧
+    machine code_changed_3 false false true ≠ invalid
+is false
+/workspace/scratch/optcase/Test.lean:86:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_3 false true false = source false true false (steps body_changed) ∧
+    machine code_changed_3 false true false ≠ invalid
+is false
+/workspace/scratch/optcase/Test.lean:86:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_3 false true true = source false true true (steps body_changed) ∧
+    machine code_changed_3 false true true ≠ invalid
+is false
+/workspace/scratch/optcase/Test.lean:86:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_3 true false false = source true false false (steps body_changed) ∧
+    machine code_changed_3 true false false ≠ invalid
+is false
+/workspace/scratch/optcase/Test.lean:86:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_3 true false true = source true false true (steps body_changed) ∧
+    machine code_changed_3 true false true ≠ invalid
+is false
+/workspace/scratch/optcase/Test.lean:86:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_3 true true false = source true true false (steps body_changed) ∧
+    machine code_changed_3 true true false ≠ invalid
+is false
+/workspace/scratch/optcase/Test.lean:86:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_3 true true true = source true true true (steps body_changed) ∧
+    machine code_changed_3 true true true ≠ invalid
+is false
+'same_changed_3' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+/workspace/scratch/optcase/Test.lean:89:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_s false false false = source false false false (steps body_changed) ∧
+    machine code_changed_s false false false ≠ invalid
+is false
+/workspace/scratch/optcase/Test.lean:89:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_s false false true = source false false true (steps body_changed) ∧
+    machine code_changed_s false false true ≠ invalid
+is false
+/workspace/scratch/optcase/Test.lean:89:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_s false true false = source false true false (steps body_changed) ∧
+    machine code_changed_s false true false ≠ invalid
+is false
+/workspace/scratch/optcase/Test.lean:89:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_s false true true = source false true true (steps body_changed) ∧
+    machine code_changed_s false true true ≠ invalid
+is false
+/workspace/scratch/optcase/Test.lean:89:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_s true false false = source true false false (steps body_changed) ∧
+    machine code_changed_s true false false ≠ invalid
+is false
+/workspace/scratch/optcase/Test.lean:89:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_s true false true = source true false true (steps body_changed) ∧
+    machine code_changed_s true false true ≠ invalid
+is false
+/workspace/scratch/optcase/Test.lean:89:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_s true true false = source true true false (steps body_changed) ∧
+    machine code_changed_s true true false ≠ invalid
+is false
+/workspace/scratch/optcase/Test.lean:89:202: error: Tactic `decide` proved that the proposition
+  machine code_changed_s true true true = source true true true (steps body_changed) ∧
+    machine code_changed_s true true true ≠ invalid
+is false
+'same_changed_s' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'same_digits_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_digits_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_first_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_first_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_lazy_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_lazy_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_reorder_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_reorder_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_reverse_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_reverse_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_swapped_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_swapped_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'different_reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'different_lazy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'different_changed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'different_fields' depends on axioms: [propext, Classical.choice, Quot.sound]
+'wrong_mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'wrong_error' depends on axioms: [propext, Classical.choice, Quot.sound]

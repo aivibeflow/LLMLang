@@ -1,0 +1,20 @@
+{
+ "study":"vcg-04-modular-generation/c3",
+ "experiment":"VCG-MUTUAL-ADMISSION-01",
+ "baseline":"b31944dfe221f85eefe18a6ce8dd61af2c418c2f",
+ "exact_build_revision":"f19868791f96dbc7644676b61c80bc19450e851b",
+ "draft_tree":"42d13d9f7cdfff5fa3a8bc68e782aca64f96a0ea",
+ "server_sha256":"9d43db56c7d7cab26b16f5c63183799f74292b3e02b3c7014c6de099c548bc13",
+ "z3_sha256":"1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+ "boogie_sha256":"fd0bf1524a9509324035bd625f7753274cd7d3886a70dab6ef1d76c3e379d8e2",
+ "scope":"One coherent role comparison. Read only (do not reproduce) existing guarded iterator, projected provider/call/frame, countdown, detached recursion and detached mutually recursive evidence pinned in inputs.json. The new boring parity fixture mirrors RT-32's logical structure but encodes Boolean As I64 0,1 and range 0..3. Use legacy ordinary local exact pins as in r13. No runtime program executed, no rank/contract syntax invented, no alternate production policy.",
+ "cases":"Even and odd have exact bounded parity postconditions; the recursion reference uses both cross-edges with argument n-1, rank n, while a separate one-edge rank control retains n at odd->even. The acyclic cut changes odd to an exact finite table on the same admitted domain, preserving parity result and even->odd occurrence. The acyclic semantic control changes only even's zero result so ordinary checker should find n=0 or the independently specified invocation that triggers it. Run cut positive first; if stock authoring or positive verifier unable to use this actual route, keep exact failure, do not improvise a new representation. For both mutual arms, use live authoring only unless stock authoring really admits the full group and stores edges. Anticipate atomic cycle Conflict with no changed workspace, no solver, and no receipt. Do not synthesize proof and do not rerun prior self-reference or loop subjects.",
+ "role_requirements":{
+   "provider":"Own provided parity relation on each member with exact full-call argument and guard. Proof under assumed member contract does not prove termination.",
+   "public_refinement":"Check exact public/provided contract selection and guard-derived callee precondition per occurrence.",
+   "frame":"Pure scalar by-value inputs; empty write set in this source, no measured nontrivial frame proof. Retain the existing different projected frame subject without replay.",
+   "effect":"No external effects are authored in these scalar sources. Do not infer production effect obligation from zero subprocess solver queries. Existing iterator callback effects test another route.",
+   "termination":"Rank n must remain nonnegative and strictly decrease on every enabled occurrence, separately from result and normal return. No standalone stock rank receipt inferred. Preserve existing loop gate and frame scope distinctly."
+ },
+ "controls":"Independent bounded parity and called-state evaluator identifies cut negative (even n=0), all valid recursive decreases and stutter's odd edge at n=1. Compare actual exact request, changed workspace, known received proofs, observed assertion bytes and explicit commit decision, not only source text."
+}

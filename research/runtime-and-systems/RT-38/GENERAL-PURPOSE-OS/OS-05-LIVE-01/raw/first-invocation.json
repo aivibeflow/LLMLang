@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "timeout",
+    "-k",
+    "2s",
+    "60s",
+    "python3",
+    "-B",
+    "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/run.py",
+    "e31d62ba2a4df250f499d735aed9a9170d9e240a",
+    "first",
+    "/workspace/scratch/os05-live-e31d62ba/out/first.jsonl"
+  ],
+  "cwd": "/workspace/scratch/rt33-history-6a08a9f3",
+  "TMPDIR": "/workspace/scratch",
+  "elapsed_ns": 1056808932,
+  "exit": 0,
+  "files": {
+    "first.jsonl": "2407729e6d6aa16ad546eacb5ab84c052bc0d7b49ff992551166342519dd60ca",
+    "first.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "first.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

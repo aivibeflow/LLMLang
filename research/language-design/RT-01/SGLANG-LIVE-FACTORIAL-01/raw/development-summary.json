@@ -1,0 +1,40 @@
+{
+  "development": {
+    "accepts_per_case": {
+      "dev-harbor": {
+        "fork/schema": 2,
+        "independent/schema": 2
+      }
+    },
+    "arms": {
+      "fork/schema": {
+        "accepted": 2,
+        "attempts": 2,
+        "decode_ns": 12210365276,
+        "distinct_accepted_contexts": 1,
+        "native_decoded_ids_including_eos": 90,
+        "ns_per_accepted": 6112925699.0,
+        "preloads": 1,
+        "prompt_ids": 302,
+        "total_ns": 12225851398
+      },
+      "independent/schema": {
+        "accepted": 2,
+        "attempts": 2,
+        "decode_ns": 14494418827,
+        "distinct_accepted_contexts": 1,
+        "native_decoded_ids_including_eos": 90,
+        "ns_per_accepted": 7255978308.0,
+        "preloads": 0,
+        "prompt_ids": 302,
+        "total_ns": 14511956616
+      }
+    },
+    "known_fit_with_eos": [
+      45,
+      45
+    ],
+    "paired": {},
+    "total_setup_ns": 4443060794
+  }
+}

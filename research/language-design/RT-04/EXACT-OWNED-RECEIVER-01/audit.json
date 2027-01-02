@@ -1,0 +1,58 @@
+{
+  "host": {
+    "declaration": "b36bafcdb6ac48a1254b0bf7878981e69df4d6a3ed6c3c473d6cab7d6764f302",
+    "invalid_unread_field": "state-invariant-on-observation",
+    "noncopy_disposition": "apply_change_set",
+    "providers": {
+      "left": {
+        "exact_call": "e4442dc9cd586cc4d94bdf2a6ccf152b0a8e7dc11d0bef03541b1227343d37bf",
+        "logical_value": 4660,
+        "reads": [
+          [
+            "left"
+          ]
+        ]
+      },
+      "right": {
+        "exact_call": "00c5a581622c59f97b88a4e621dd80e5b0c0af0f7c7f7b63d4668d08c7bcd4d7",
+        "logical_value": 17185,
+        "reads": [
+          [
+            "right"
+          ]
+        ]
+      }
+    },
+    "selected_layout": "235975bbabe42f65a038fa1fbcad7b15246be4a4a12e2d9d65704f122cccdaab",
+    "selected_type": "7f885b497523386be87333b64c4cbc3e50ee130de60206b5dfd41a6399a76938",
+    "wrong_layout_disposition": "apply_change_set"
+  },
+  "network": {
+    "declaration": "b36bafcdb6ac48a1254b0bf7878981e69df4d6a3ed6c3c473d6cab7d6764f302",
+    "invalid_unread_field": "state-invariant-on-observation",
+    "noncopy_disposition": "apply_change_set",
+    "providers": {
+      "left": {
+        "exact_call": "4003bb745dfb26429b55fe895269166e55dca41794c55152e9722e357615aa82",
+        "logical_value": 4660,
+        "reads": [
+          [
+            "left"
+          ]
+        ]
+      },
+      "right": {
+        "exact_call": "3bd160c326e781e4114c79dce0ad2f8cbe7455444edd509d456e28393646fe78",
+        "logical_value": 17185,
+        "reads": [
+          [
+            "right"
+          ]
+        ]
+      }
+    },
+    "selected_layout": "08f8651a7944720009ecd2b8d109abe79a4a54a30b7abd714d6c0354ed43d6da",
+    "selected_type": "1e6e8822e7ac431c43a5761ed6f24c10b67d498e1efc1306aa865d40e47a7c64",
+    "wrong_layout_disposition": "apply_change_set"
+  }
+}

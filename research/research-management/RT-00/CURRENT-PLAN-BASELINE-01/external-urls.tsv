@@ -1,0 +1,5 @@
+url	http_status	curl_exit
+https://github.com/aivibeflow/LLMLang/issues/284	200	0
+https://modelcontextprotocol.io/specification/2026-07-28/basic/index#meta	000	56
+https://pubs.opengroup.org/onlinepubs/9799919799/	000	56
+https://llvm.org/docs/LangRef.html	000	56

@@ -1,0 +1,1612 @@
+{
+  "checked": {
+    "lanes_checked": 105,
+    "omitted_import_controls": 3,
+    "qemu_dup_results_checked": 48,
+    "qemu_read_results_checked": 240,
+    "qemu_syscall_rows_retained": 804,
+    "wasi_imports_checked": 198
+  },
+  "cross_target_moves": {
+    "different": 3,
+    "same": 12
+  },
+  "matrix": {
+    "invalid_source": {
+      "empty": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          }
+        }
+      },
+      "four": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          }
+        }
+      },
+      "one": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          }
+        }
+      }
+    },
+    "invalid_target": {
+      "empty": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          }
+        }
+      },
+      "four": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          }
+        }
+      },
+      "one": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          }
+        }
+      }
+    },
+    "live_distinct": {
+      "empty": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-x86_64-gcc/duplicate"
+            ],
+            [
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-x86_64-gcc/duplicate"
+            ],
+            [
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 24,
+            "first_misleading": null,
+            "match": 25,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 24,
+            "first_misleading": null,
+            "match": 25,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 0,
+            "first_misleading": [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move"
+            ],
+            "match": 49,
+            "misleading_pairs": 24,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 0,
+            "first_misleading": [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move"
+            ],
+            "match": 49,
+            "misleading_pairs": 24,
+            "pairs": 49
+          }
+        }
+      },
+      "four": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-x86_64-gcc/duplicate"
+            ],
+            [
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-x86_64-gcc/duplicate"
+            ],
+            [
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-x86_64-gcc/duplicate"
+            ],
+            [
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 24,
+            "first_misleading": null,
+            "match": 25,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 24,
+            "first_misleading": null,
+            "match": 25,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 24,
+            "first_misleading": null,
+            "match": 25,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 0,
+            "first_misleading": [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move"
+            ],
+            "match": 49,
+            "misleading_pairs": 24,
+            "pairs": 49
+          }
+        }
+      },
+      "one": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-x86_64-gcc/duplicate"
+            ],
+            [
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-x86_64-gcc/duplicate"
+            ],
+            [
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 24,
+            "first_misleading": null,
+            "match": 25,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 24,
+            "first_misleading": null,
+            "match": 25,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 0,
+            "first_misleading": [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move"
+            ],
+            "match": 49,
+            "misleading_pairs": 24,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 0,
+            "first_misleading": [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move"
+            ],
+            "match": 49,
+            "misleading_pairs": 24,
+            "pairs": 49
+          }
+        }
+      }
+    },
+    "self": {
+      "empty": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          }
+        }
+      },
+      "four": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          }
+        }
+      },
+      "one": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 0,
+            "first_misleading": null,
+            "match": 49,
+            "misleading_pairs": 0,
+            "pairs": 49
+          }
+        }
+      }
+    },
+    "vacant_target": {
+      "empty": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-x86_64-gcc/duplicate"
+            ],
+            [
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/move"
+            ],
+            [
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-x86_64-gcc/duplicate"
+            ],
+            [
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/move"
+            ],
+            [
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move"
+            ],
+            [
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 30,
+            "first_misleading": null,
+            "match": 19,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 30,
+            "first_misleading": null,
+            "match": 19,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 0,
+            "first_misleading": [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move"
+            ],
+            "match": 49,
+            "misleading_pairs": 30,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 12,
+            "first_misleading": [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move"
+            ],
+            "match": 37,
+            "misleading_pairs": 18,
+            "pairs": 49
+          }
+        }
+      },
+      "four": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-x86_64-gcc/duplicate"
+            ],
+            [
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/move"
+            ],
+            [
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-x86_64-gcc/duplicate"
+            ],
+            [
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/move"
+            ],
+            [
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-x86_64-gcc/duplicate"
+            ],
+            [
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/move"
+            ],
+            [
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move"
+            ],
+            [
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 30,
+            "first_misleading": null,
+            "match": 19,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 30,
+            "first_misleading": null,
+            "match": 19,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 30,
+            "first_misleading": null,
+            "match": 19,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 12,
+            "first_misleading": [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move"
+            ],
+            "match": 37,
+            "misleading_pairs": 18,
+            "pairs": 49
+          }
+        }
+      },
+      "one": {
+        "classes": {
+          "complete_trace": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-x86_64-gcc/duplicate"
+            ],
+            [
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/move"
+            ],
+            [
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "ownership_lifecycle": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-x86_64-gcc/duplicate"
+            ],
+            [
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/move"
+            ],
+            [
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "target_followup_bytes": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move",
+              "wasm32-clang-node-wasi/move"
+            ]
+          ],
+          "transfer_status": [
+            [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move",
+              "linux-rv64gc-clang-qemu/duplicate",
+              "linux-rv64gc-clang-qemu/move",
+              "linux-x86_64-gcc/duplicate",
+              "linux-x86_64-gcc/move"
+            ],
+            [
+              "wasm32-clang-node-wasi/move"
+            ]
+          ]
+        },
+        "pairs": {
+          "complete_trace": {
+            "different": 30,
+            "first_misleading": null,
+            "match": 19,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "ownership_lifecycle": {
+            "different": 30,
+            "first_misleading": null,
+            "match": 19,
+            "misleading_pairs": 0,
+            "pairs": 49
+          },
+          "target_followup_bytes": {
+            "different": 0,
+            "first_misleading": [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move"
+            ],
+            "match": 49,
+            "misleading_pairs": 30,
+            "pairs": 49
+          },
+          "transfer_status": {
+            "different": 12,
+            "first_misleading": [
+              "linux-aarch64-clang-qemu/duplicate",
+              "linux-aarch64-clang-qemu/move"
+            ],
+            "match": 37,
+            "misleading_pairs": 18,
+            "pairs": 49
+          }
+        }
+      }
+    }
+  },
+  "projections": {
+    "complete_trace": {
+      "different": 162,
+      "match": 573,
+      "misleading_pairs": 0,
+      "pairs": 735
+    },
+    "ownership_lifecycle": {
+      "different": 162,
+      "match": 573,
+      "misleading_pairs": 0,
+      "pairs": 735
+    },
+    "target_followup_bytes": {
+      "different": 54,
+      "match": 681,
+      "misleading_pairs": 108,
+      "pairs": 735
+    },
+    "transfer_status": {
+      "different": 36,
+      "match": 699,
+      "misleading_pairs": 126,
+      "pairs": 735
+    }
+  },
+  "wasi_host_renumber": {
+    "invalid_source": {
+      "empty": [
+        [
+          0,
+          2
+        ],
+        {
+          "after": [
+            "source",
+            "destination"
+          ],
+          "before": [
+            "source",
+            "destination"
+          ],
+          "fd": 2147483647,
+          "name": "fd_renumber",
+          "status": 8,
+          "target": 1
+        }
+      ],
+      "four": [
+        [
+          2,
+          2
+        ],
+        {
+          "after": [
+            "source",
+            "destination"
+          ],
+          "before": [
+            "source",
+            "destination"
+          ],
+          "fd": 2147483647,
+          "name": "fd_renumber",
+          "status": 8,
+          "target": 1
+        }
+      ],
+      "one": [
+        [
+          1,
+          2
+        ],
+        {
+          "after": [
+            "source",
+            "destination"
+          ],
+          "before": [
+            "source",
+            "destination"
+          ],
+          "fd": 2147483647,
+          "name": "fd_renumber",
+          "status": 8,
+          "target": 1
+        }
+      ]
+    },
+    "invalid_target": {
+      "empty": [
+        [
+          0,
+          2
+        ],
+        {
+          "after": [
+            "source",
+            "destination"
+          ],
+          "before": [
+            "source",
+            "destination"
+          ],
+          "fd": 0,
+          "name": "fd_renumber",
+          "status": 8,
+          "target": 2147483647
+        }
+      ],
+      "four": [
+        [
+          2,
+          2
+        ],
+        {
+          "after": [
+            "source",
+            "destination"
+          ],
+          "before": [
+            "source",
+            "destination"
+          ],
+          "fd": 0,
+          "name": "fd_renumber",
+          "status": 8,
+          "target": 2147483647
+        }
+      ],
+      "one": [
+        [
+          1,
+          2
+        ],
+        {
+          "after": [
+            "source",
+            "destination"
+          ],
+          "before": [
+            "source",
+            "destination"
+          ],
+          "fd": 0,
+          "name": "fd_renumber",
+          "status": 8,
+          "target": 2147483647
+        }
+      ]
+    },
+    "live_distinct": {
+      "empty": [
+        [
+          0,
+          0
+        ],
+        {
+          "after": [
+            "source",
+            "EBADF"
+          ],
+          "before": [
+            "source",
+            "destination"
+          ],
+          "fd": 0,
+          "name": "fd_renumber",
+          "status": 0,
+          "target": 1
+        }
+      ],
+      "four": [
+        [
+          3,
+          0
+        ],
+        {
+          "after": [
+            "source",
+            "EBADF"
+          ],
+          "before": [
+            "source",
+            "destination"
+          ],
+          "fd": 0,
+          "name": "fd_renumber",
+          "status": 0,
+          "target": 1
+        }
+      ],
+      "one": [
+        [
+          1,
+          0
+        ],
+        {
+          "after": [
+            "source",
+            "EBADF"
+          ],
+          "before": [
+            "source",
+            "destination"
+          ],
+          "fd": 0,
+          "name": "fd_renumber",
+          "status": 0,
+          "target": 1
+        }
+      ]
+    },
+    "self": {
+      "empty": [
+        [
+          0,
+          2
+        ],
+        {
+          "after": [
+            "source",
+            "destination"
+          ],
+          "before": [
+            "source",
+            "destination"
+          ],
+          "fd": 0,
+          "name": "fd_renumber",
+          "status": 0,
+          "target": 0
+        }
+      ],
+      "four": [
+        [
+          2,
+          2
+        ],
+        {
+          "after": [
+            "source",
+            "destination"
+          ],
+          "before": [
+            "source",
+            "destination"
+          ],
+          "fd": 0,
+          "name": "fd_renumber",
+          "status": 0,
+          "target": 0
+        }
+      ],
+      "one": [
+        [
+          1,
+          2
+        ],
+        {
+          "after": [
+            "source",
+            "destination"
+          ],
+          "before": [
+            "source",
+            "destination"
+          ],
+          "fd": 0,
+          "name": "fd_renumber",
+          "status": 0,
+          "target": 0
+        }
+      ]
+    },
+    "vacant_target": {
+      "empty": [
+        [
+          0,
+          0
+        ],
+        {
+          "after": [
+            "source",
+            "EBADF"
+          ],
+          "before": [
+            "source",
+            "EBADF"
+          ],
+          "fd": 0,
+          "name": "fd_renumber",
+          "status": 8,
+          "target": 1
+        }
+      ],
+      "four": [
+        [
+          2,
+          0
+        ],
+        {
+          "after": [
+            "source",
+            "EBADF"
+          ],
+          "before": [
+            "source",
+            "EBADF"
+          ],
+          "fd": 0,
+          "name": "fd_renumber",
+          "status": 8,
+          "target": 1
+        }
+      ],
+      "one": [
+        [
+          1,
+          0
+        ],
+        {
+          "after": [
+            "source",
+            "EBADF"
+          ],
+          "before": [
+            "source",
+            "EBADF"
+          ],
+          "fd": 0,
+          "name": "fd_renumber",
+          "status": 8,
+          "target": 1
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{ let allowed = call(\"{{provider}}\", \"{{required}}\", a, amount, fail); if allowed == 0 { if amount <= a { return (a - amount) * 16 + b * 2 + reserve; } return a * 16 + b * 2 + reserve; } return 64 + (a - amount) * 16 + (b + amount) * 2 + reserve; }"
+}

@@ -1,0 +1,146 @@
+{
+  "cases": {
+    "RC-02": {
+      "bytes": 1020,
+      "cvc5": {
+        "args": [
+          "--lang",
+          "smt2",
+          "RC-02.smt2"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "sat\n"
+      },
+      "declared_status": "sat",
+      "git_blob": "17cd8dda0f11a15674cea170f3bed595793482b4",
+      "logic": "QF_LIA",
+      "oracle_status": "sat",
+      "oracle_theorem": "rc02_witness",
+      "path": "non-incremental/QF_LIA/20220307-SMPT/Sudoku-PT-AN01/RC-02.smt2",
+      "sha256": "a02f4f2d53b69dd644658a0c542849985ec536b7a039cc849eea11027df24217",
+      "z3": {
+        "args": [
+          "-smt2",
+          "RC-02.smt2"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "sat\n"
+      }
+    },
+    "RC-04": {
+      "bytes": 1018,
+      "cvc5": {
+        "args": [
+          "--lang",
+          "smt2",
+          "RC-04.smt2"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "unsat\n"
+      },
+      "declared_status": "unsat",
+      "git_blob": "0763ec959252d3945a83ef0a40a48e03f677081e",
+      "logic": "QF_LIA",
+      "oracle_status": "unsat",
+      "oracle_theorem": "rc04_refuted",
+      "path": "non-incremental/QF_LIA/20220307-SMPT/Sudoku-PT-AN01/RC-04.smt2",
+      "sha256": "26497be57f9fa820ac937bea62120001bc05c13c88a196390e3f2003bfdc2057",
+      "z3": {
+        "args": [
+          "-smt2",
+          "RC-04.smt2"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "unsat\n"
+      }
+    },
+    "RF-03": {
+      "bytes": 1053,
+      "cvc5": {
+        "args": [
+          "--lang",
+          "smt2",
+          "RF-03.smt2"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "sat\n"
+      },
+      "declared_status": "sat",
+      "git_blob": "451d9fe8bab1c92c8246b1fa579b6b4d6fee4085",
+      "logic": "QF_LIA",
+      "oracle_status": "sat",
+      "oracle_theorem": "rf03_witness",
+      "path": "non-incremental/QF_LIA/20220307-SMPT/Sudoku-PT-AN01/RF-03.smt2",
+      "sha256": "797e7f40652ccaab6fb93e7d45088fabaeeac707494d5b955211aad9c445cc2d",
+      "z3": {
+        "args": [
+          "-smt2",
+          "RF-03.smt2"
+        ],
+        "exit": 0,
+        "stderr": "",
+        "stdout": "sat\n"
+      }
+    },
+    "SWAPPED-RC-02": {
+      "cvc5": {
+        "args": [
+          "--lang",
+          "smt2",
+          "SWAPPED-RC-02.smt2"
+        ],
+        "exit": 1,
+        "stderr": "",
+        "stdout": "(error \"Expected result sat but got unsat\")\n"
+      },
+      "declared_status": "sat",
+      "derivation": "swap RC-02 guard operands",
+      "logic": "QF_LIA",
+      "oracle_status": "unsat",
+      "oracle_theorem": "swapped_rc02_refuted",
+      "sha256": "873b2c844e3affa95d362faeb28247a4909aefc20695a9b867309559cdc88fe6",
+      "z3": {
+        "args": [
+          "-smt2",
+          "SWAPPED-RC-02.smt2"
+        ],
+        "exit": 1,
+        "stderr": "",
+        "stdout": "unsat\n(error \"line 34 column 10: check annotation that says sat\")\n"
+      }
+    }
+  },
+  "commit": "81a39628827f61fbd74c6f3e67feb5c1b740d2f0",
+  "oracle": {
+    "lean": {
+      "args": [
+        "Oracle.lean"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "'rc02_witness' does not depend on any axioms\n'rf03_witness' does not depend on any axioms\n'rc04_refuted' depends on axioms: [propext, Quot.sound]\n'swapped_rc02_refuted' depends on axioms: [propext, Quot.sound]\n"
+    },
+    "sha256": "024230e4ac3212e86fc4e075c72124fbe6686e136e33849fd1d42284ceb7978d"
+  },
+  "python": "3.12.14",
+  "repository": "https://github.com/SMT-LIB/benchmark-submission-2022",
+  "tools": {
+    "cvc5": {
+      "sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+      "version": "cvc5 1.4.2 [git 282d5e0 on branch HEAD]"
+    },
+    "lean": {
+      "sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+    },
+    "z3": {
+      "sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+      "version": "Z3 version 4.13.3 - 64 bit"
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "results": {
+    "cancellation": {
+      "input": "research/language-design/RT-01/T33-RUNTIME-CANCELLATION-PROJECTION-01/evidence.json",
+      "observations": {
+        "both": 24,
+        "different_acknowledgment": 24,
+        "different_flag": 24,
+        "histories_per_optimization": 512
+      },
+      "sha256": "49a4ef9f657051fea4d58dd07cd5b2ab1ebc892b40099868e5a4745ccbcc8fd9"
+    },
+    "links": {
+      "input": "research/formal-verification/RT-07/DAFNY-P04-NATIVE-LINK-01/evidence.json",
+      "observations": {
+        "admitted_arenas_per_variant_and_optimization": 13398,
+        "distinguishing_frame_deletions": 8688
+      },
+      "sha256": "9e5c3b825742722a5356952402de4a82612671c7ba2460f2db37e0ccc28df62c"
+    },
+    "pricing": {
+      "input": "research/language-design/RT-01/T05-T06-PROVIDER-REPLAY-01/evidence.json",
+      "observations": {
+        "candidate_caller_dispositions": {
+          "equivalent": [
+            "VERIFIED",
+            "VERIFIED"
+          ],
+          "positive_gross": [
+            "REJECTED",
+            "REJECTED"
+          ],
+          "weaker": [
+            "UNKNOWN",
+            "UNKNOWN"
+          ]
+        },
+        "native_requests": 1280180
+      },
+      "sha256": "a8db2e5b08c7aafd6c2945dd8f87f26a44a4cafa5c21847853d00420a468abfa"
+    },
+    "rounding": {
+      "input": "research/compiler-and-translation/RT-13/LLMLANG-F64-ROUNDING-01/evidence.json",
+      "observations": {
+        "changed_by_regrouping": 2120,
+        "finite_proof_statuses": {
+          "REJECTED": 4,
+          "VERIFIED": 6
+        },
+        "native_inputs_per_expression": 6859
+      },
+      "sha256": "4f185479c28ab5c980f1f7dc8dd58f7fcf3cc9898b676186c681143aa505fb5c"
+    },
+    "scalar_profiles": {
+      "input": "research/language-design/RT-31/PRODUCTION-SCALAR-PROFILES-01/evidence.json",
+      "observations": {
+        "independent_procedure_comparisons": 3,
+        "matched_native_calls": 504
+      },
+      "sha256": "0b739c79b790e9d6447838aa6eb8c0fc850955446f0b51b99bf31d958518ac5d"
+    },
+    "sort": {
+      "input": "research/formal-verification/RT-07/DAFNY-P03-NATIVE-SORT-01/evidence.json",
+      "observations": {
+        "complete_per_variant_and_optimization": 27262,
+        "prefixes_per_variant_and_optimization": 79456
+      },
+      "sha256": "4dc298ee9a16a6fb82b8f8838a9c9485f6fb0e5794c7238ba95ad5d36c6ea157"
+    },
+    "tokens": {
+      "input": "research/language-design/RT-31/CONTEXT-TOKENIZATION-01/evidence.json",
+      "observations": {
+        "pinned_views_without_required_fact": 4,
+        "public_packet_savings": {
+          "cl100k_base": {
+            "largest_saving": 85,
+            "median_saving": 17,
+            "smallest_saving": 6
+          },
+          "o200k_base": {
+            "largest_saving": 86,
+            "median_saving": 18,
+            "smallest_saving": 7
+          }
+        }
+      },
+      "sha256": "071014ba7d79a98118a703401f2c7476d0ff1f6201a311fa32d8dc8dfd3ff270"
+    },
+    "tree": {
+      "input": "research/formal-verification/RT-07/DAFNY-P05-NATIVE-TREE-01/evidence.json",
+      "observations": {
+        "full_inputs_per_variant_and_optimization": 4122,
+        "wrong_child_distinguishing_inputs": 3934
+      },
+      "sha256": "9ab8804014f857b3b55727aee99b87f9c24ad34f3853ad8f6b70c2ff728e9581"
+    }
+  },
+  "source_revision": "095bf98a0b7da7ee71f6c5f75249bf3c5a116fdc"
+}

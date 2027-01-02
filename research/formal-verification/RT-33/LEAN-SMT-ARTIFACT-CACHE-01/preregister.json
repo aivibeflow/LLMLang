@@ -1,0 +1,20 @@
+{
+  "registry_study": "verification-artifact-cache",
+  "criterion": "c2",
+  "experiment_id": "LEAN-SMT-ARTIFACT-CACHE-01",
+  "baseline": "6855a0a2b6f65a743541d377dd8e5e19d8ca4232",
+  "scope": "Exact maintained nonnegative Account construction in U64 and I64; existing production local and published Alethe recheck plus existing RT-32 research SQLite receipt storage and exact independently checked Lean export; present and next logical epoch only",
+  "authority": "Production server remains authoritative only for observed verify/publication reports and actual checked Carcara calls. Lean SQLite lookup and Nanoda replay are research evidence, with no production Lean admission or general policy claim.",
+  "temporal_scope": {
+    "production": "cold authoring and generated proof, same catalog exact preview from local history with proof file absent, publication and fresh imported history, malformed local candidate with a valid imported history, and separate current signed query refusing the old unsigned proof",
+    "research": "cold Lean build/export/check then reopen SQLite and check exact cached export; different logical epoch and different typed domain miss; a new content address carrying malformed theorem bytes must fail proof checking",
+    "time_measurement": "two serial trials with monotonic wall clock, per MCP request excluding server start/authoring and per Lean build/export/check/lookup; paired command scopes only, retain raw nanoseconds with no performance estimates outside this trace",
+    "scratch_target_bytes": 12582912
+  },
+  "criteria": {
+    "C2-A": "Bind exact Account source, types and negated invariant to the queried SMT bytes and the Lean statement. A mismatched wire, unverified proof origin or false signed witness falsifies correspondence.",
+    "C2-B": "Observe ordinary cold generation and exact cache/history reuse while the real checker inspects current input. Replaying invalid evidence as checked, changing the disposition, or missing evidence about history precedence falsifies bounded safe reuse.",
+    "C2-C": "Use maintained SQLite storage operations then independently check the selected Lean export again; changed typed scope or logical epoch must miss, and a well-addressed but malformed proof body must fail the kernel.",
+    "C2-D": "Preserve time/cost observations and all attempted falsifiers, distinguish independent and production authorities, and leave general production Lean admission open."
+  }
+}

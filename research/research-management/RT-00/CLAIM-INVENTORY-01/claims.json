@@ -1,0 +1,600 @@
+[
+  {
+    "blob": "6906f89d2accef044d23a2877add52791d96c80a",
+    "check and outcome": "Published blob matches cb46005f and precedes results in Git",
+    "class": "provenance",
+    "decision": "Admit as historical pilot",
+    "evidence": {
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/PROTOCOL.md": "4084356cbb5cc8806b7cea9a7bf8ac89742e260e"
+    },
+    "falsifier": "Different specification at registration",
+    "id": "P1",
+    "limit": "Cannot establish when external work occurred",
+    "lines": [
+      1,
+      6
+    ],
+    "path": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md",
+    "proposition": "Pilot c2 and c3 left open after prospective specification",
+    "report": "P",
+    "sha256": "2e2a688a15f4a0e9310089c272cf186d70f80e5eaa1037ee7cf67b3572ec433a"
+  },
+  {
+    "blob": "6906f89d2accef044d23a2877add52791d96c80a",
+    "check and outcome": "Read renderer and order, archive auditor regenerated prompts from readback",
+    "class": "method",
+    "decision": "Interpret tool effect",
+    "evidence": {
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/PROTOCOL.md": "4084356cbb5cc8806b7cea9a7bf8ac89742e260e",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/participant.py": "073b1d798ca6ec2aff97ac7c4bb7934df30f04fc",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/pilot.py": "00e9bb90b2a864bda759cffef636707e8f1629d5"
+    },
+    "falsifier": "Asymmetric task content or repair turn",
+    "id": "P7",
+    "limit": "Tool descriptions also vary and one batch allows no repair",
+    "lines": [
+      7,
+      22
+    ],
+    "path": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md",
+    "proposition": "Public CLI edit compares typed JSON to literal sed through one publication pipeline",
+    "report": "P",
+    "sha256": "7ff63a2bc5b64094c20a3c92277c104c9fd8ce6bda0d3da313ffd1dd60b54880"
+  },
+  {
+    "blob": "6906f89d2accef044d23a2877add52791d96c80a",
+    "check and outcome": "Projection regenerated two public releases and corrected exits, no fresh human data",
+    "class": "scope",
+    "decision": "Choose sampling unit",
+    "evidence": {
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/project.sh": "0539b54d9ee3149c4a0cc1e082160b90b02b2255",
+      "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/exit-correction/RESULT.md": "b9d8ce47393efe3fae4deb062defcbd226455ac3",
+      "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/PREFLIGHT.md": "be89d9fec3c6e84e31211bd921ec9fbdd8b697b3"
+    },
+    "falsifier": "Different parent projects or use of original exit fixture",
+    "id": "P23",
+    "limit": "Holding a public variant back does not create independent sampling or repair earlier failed evidence",
+    "lines": [
+      23,
+      32
+    ],
+    "path": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md",
+    "proposition": "Reversed pairs reuse one project after an exit correction",
+    "report": "P",
+    "sha256": "a97f7b4ddc135eca26ec81daf30f64f657ffd1c643f880acb33f8908632f045a"
+  },
+  {
+    "blob": "6906f89d2accef044d23a2877add52791d96c80a",
+    "check and outcome": "Replayed gate inspection and recounted eight controls, 14 cases per build and 15 native observations per positive or baseline including extra exits",
+    "class": "archive",
+    "decision": "Validate edit discriminator",
+    "evidence": {
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/audit.py": "fd9dc9c7df0a57e1779029f5703d665ec468a853",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/controls.jsonl.gz": "7ec00c0c2e004e4d757b9af6b9be4ee24a94966c"
+    },
+    "falsifier": "Any one-sided acceptance, changed exit or catalog drift",
+    "id": "P33",
+    "limit": "Projected wires only, no new binaries",
+    "lines": [
+      33,
+      40
+    ],
+    "path": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md",
+    "proposition": "Baseline and reference pass, one-sided edits fail on four success or two refusal cases",
+    "report": "P",
+    "sha256": "bbb69dd11a68dceef62ca7bb0816c895c76f01cba7ff7307228da365b2763b62"
+  },
+  {
+    "blob": "6906f89d2accef044d23a2877add52791d96c80a",
+    "check and outcome": "Paired prompt IDs, counted fit tokens and compared four rounded durations and usage fields",
+    "class": "archive",
+    "decision": "Admit matched trials",
+    "evidence": {
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/dev.jsonl.gz": "83fefd3438ee523cebdb10ebb0eee29e893b5765",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/fit.jsonl.gz": "afe789e6a7fe2c23bc2c582bbec92d3d0379c8a2",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/held.jsonl.gz": "e9532c2f0e69c6be3abde3a758513806e3efc972"
+    },
+    "falsifier": "Budget overrun, fit as trial or reordered pair",
+    "id": "P41",
+    "limit": "Teacher forcing establishes fit only",
+    "lines": [
+      41,
+      49
+    ],
+    "path": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md",
+    "proposition": "Four fits and four answers in reversed arm order have the displayed token and time costs",
+    "report": "P",
+    "sha256": "a5077bf71d2905b589d415339bcc638bfced013faeb97dcefdcc1792bd8b46f2"
+  },
+  {
+    "blob": "6906f89d2accef044d23a2877add52791d96c80a",
+    "check and outcome": "Decoded three bad answers and checked absent publication via wire replay, four stop records",
+    "class": "archive",
+    "decision": "Classify first attempts",
+    "evidence": {
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/dev.jsonl.gz": "83fefd3438ee523cebdb10ebb0eee29e893b5765",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/held.jsonl.gz": "e9532c2f0e69c6be3abde3a758513806e3efc972"
+    },
+    "falsifier": "Body change absent or operation submitted on failure",
+    "id": "P50",
+    "limit": "Unlogged retries or missing acquisition cannot be excluded",
+    "lines": [
+      50,
+      58
+    ],
+    "path": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md",
+    "proposition": "Both JSON answers repeat unchanged numeric stdout and development sed uses wrong target and replacement",
+    "report": "P",
+    "sha256": "55925022826e2e3cdd951790fe7287613950e5c0b56f2326651047ffe85b74de"
+  },
+  {
+    "blob": "6906f89d2accef044d23a2877add52791d96c80a",
+    "check and outcome": "Compared reference and trial operations via auditor, checked live snapshot, unequal identities and all 15 judge matches",
+    "class": "archive",
+    "decision": "Credit accepted trial",
+    "evidence": {
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/controls.jsonl.gz": "7ec00c0c2e004e4d757b9af6b9be4ee24a94966c",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/held.jsonl.gz": "e9532c2f0e69c6be3abde3a758513806e3efc972"
+    },
+    "falsifier": "One mismatched refusal exit or same binary identity",
+    "id": "P59",
+    "limit": "Finite observations do not prove equivalence",
+    "lines": [
+      59,
+      66
+    ],
+    "path": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md",
+    "proposition": "Held sed alone publishes declined funds with equivalent operations but different snapshot and binary",
+    "report": "P",
+    "sha256": "012b1f4732f192485c41e987a7fbe6aac19a5c8ed63232863d06b72aec929f83"
+  },
+  {
+    "blob": "6906f89d2accef044d23a2877add52791d96c80a",
+    "check and outcome": "Summed receipt nanoseconds including failures, no semantic cost per success",
+    "class": "recount",
+    "decision": "Compare observed costs",
+    "evidence": {
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/dev.jsonl.gz": "83fefd3438ee523cebdb10ebb0eee29e893b5765",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/held.jsonl.gz": "e9532c2f0e69c6be3abde3a758513806e3efc972",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/pilot.py": "00e9bb90b2a864bda759cffef636707e8f1629d5"
+    },
+    "falsifier": "Different denominator or omitted failure costs",
+    "id": "P67",
+    "limit": "Recorded timers and usage, no tokenizer, wall clock or price attestation",
+    "lines": [
+      67,
+      72
+    ],
+    "path": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md",
+    "proposition": "Semantic 0 of 2 at 668 tokens and 18.809 s, text 1 of 2 at 634 and 26.330 s",
+    "report": "P",
+    "sha256": "b37ac0e8f2f9d5d5188ab2e54084453f02adae002fe5caedb1859ac05c38df60"
+  },
+  {
+    "blob": "6906f89d2accef044d23a2877add52791d96c80a",
+    "check and outcome": "Recomputed binary differences, logical range minus one to one from one shared project",
+    "class": "inference",
+    "decision": "Withhold workflow preference",
+    "evidence": {
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/dev.jsonl.gz": "83fefd3438ee523cebdb10ebb0eee29e893b5765",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/held.jsonl.gz": "e9532c2f0e69c6be3abde3a758513806e3efc972"
+    },
+    "falsifier": "Additional independent projects or reversed outcome",
+    "id": "P73",
+    "limit": "Population uncertainty unavailable, proposed new families untested",
+    "lines": [
+      73,
+      81
+    ],
+    "path": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md",
+    "proposition": "Semantic minus text is 0 and minus one, mean minus one half",
+    "report": "P",
+    "sha256": "0c58f6f7e9515d36bcccdbfa34b8c8a5fe8474d434ecd1b550fb2692f0acaa0c"
+  },
+  {
+    "blob": "6906f89d2accef044d23a2877add52791d96c80a",
+    "check and outcome": "Failed with missing MODEL, import also reads OUT, unused placeholder paths yielded identical bytes",
+    "class": "contradiction",
+    "decision": "Correct replay instructions",
+    "evidence": {
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/audit.py": "fd9dc9c7df0a57e1779029f5703d665ec468a853",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/pilot.py": "00e9bb90b2a864bda759cffef636707e8f1629d5",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/project.sh": "0539b54d9ee3149c4a0cc1e082160b90b02b2255",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/summary.json": "db8fad59d79dc6fb7fd70591192ee0aa041892b1"
+    },
+    "falsifier": "Unmodified command succeeds in clean environment without both variables",
+    "id": "P82",
+    "limit": "Reproduces archive only",
+    "lines": [
+      82,
+      92
+    ],
+    "path": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md",
+    "proposition": "Documented offline recipe needs only GATE",
+    "report": "P",
+    "sha256": "caf94c7ce4b6429f267df850f2b091ebe6129f494a59d986b01aa6854c7f1146"
+  },
+  {
+    "blob": "6906f89d2accef044d23a2877add52791d96c80a",
+    "check and outcome": "Offline mutations passed, inspected projection and digest list",
+    "class": "method",
+    "decision": "Limit provenance credit",
+    "evidence": {
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/archive.py": "66ec24435d9e8feef003288fc95b67c49779cacc",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/audit.py": "fd9dc9c7df0a57e1779029f5703d665ec468a853",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/raw-sha256.txt": "63e7cca078a596bc8cea71ede0031fc28060f9f7"
+    },
+    "falsifier": "Accepted swapped answer or recovered unnormalized working path",
+    "id": "P93",
+    "limit": "Shared renderer, original logs and never-recorded-header assertion not independently attested",
+    "lines": [
+      93,
+      105
+    ],
+    "path": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md",
+    "proposition": "Auditor challenges wire and outcome substitutions on projected traces",
+    "report": "P",
+    "sha256": "edde9fa425fd6a6c8ed2f073184c3b374b6a1e2e9d173de3bceec3ac7abc0d81"
+  },
+  {
+    "blob": "6906f89d2accef044d23a2877add52791d96c80a",
+    "check and outcome": "Projection reported 256 pins and model hash matches constant, acquisition not run",
+    "class": "recipe",
+    "decision": "Require prospective requalification",
+    "evidence": {
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/native-libs.sha256": "86e84124e12cce866a8f1f32f1b85498fcc7026a",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/pilot.py": "00e9bb90b2a864bda759cffef636707e8f1629d5",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/project.sh": "0539b54d9ee3149c4a0cc1e082160b90b02b2255",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/runtime.txt": "d36f7f34dd438170023dd5bbf7f25ae62f951859"
+    },
+    "falsifier": "Different payload or unqualified server digest",
+    "id": "P106",
+    "limit": "Build provenance, npm payload and library identities unverified locally",
+    "lines": [
+      106,
+      136
+    ],
+    "path": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md",
+    "proposition": "Fresh acquisition requires exact build and model pins",
+    "report": "P",
+    "sha256": "c2a0ff9560ec0ce01ad4589f230f7b0739d25f6da4c78718106b70380bd090bf"
+  },
+  {
+    "blob": "6906f89d2accef044d23a2877add52791d96c80a",
+    "check and outcome": "Inspected participant entry and launch, no evidence of separate administrator",
+    "class": "scope",
+    "decision": "No production adoption",
+    "evidence": {
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/participant.py": "073b1d798ca6ec2aff97ac7c4bb7934df30f04fc",
+      "research/language-design/RT-01/AGENT-MARKER-PAIR-01/pilot.py": "00e9bb90b2a864bda759cffef636707e8f1629d5"
+    },
+    "falsifier": "Filesystem tool in participant interface",
+    "id": "P137",
+    "limit": "No isolation theorem or live attestation",
+    "lines": [
+      137,
+      142
+    ],
+    "path": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md",
+    "proposition": "Local prompt-only context is distinct from independent administration",
+    "report": "P",
+    "sha256": "73a1ace2a1b2fe83cee4ecf735b33ca269cbe35aa3ff79138147c7ef466c9886"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Matched protocol to 59505ed5 ancestor of results",
+    "class": "provenance",
+    "decision": "Admit model evidence",
+    "evidence": {
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/protocol.json": "5103374f871eaef0671579b1e78e3ca05a723070"
+    },
+    "falsifier": "Different pre-exploration fixture",
+    "id": "Q1",
+    "limit": "Publication timing beyond Git unverified",
+    "lines": [
+      1,
+      6
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "Cyclic model contributes to open c2 and c3",
+    "report": "Q",
+    "sha256": "d7e365148b734a55b906e038d9153dc0cc0f6b2a000de32e9ed055d0d6a74a51"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Checked historical profile and round scope against reports, no new migration",
+    "class": "historical",
+    "decision": "Select refinement target",
+    "evidence": {
+      "research/runtime-and-systems/RT-38/PC99-SMP-AFFINITY-MIGRATION-01/REPORT.md": "0275e432e02dcb6bd87e0f718cfee161318e0d34",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/protocol.json": "5103374f871eaef0671579b1e78e3ca05a723070",
+      "research/runtime-and-systems/RT-38/RT-38-X64-TWO-CORE-ACK.md": "38a1e5a55d12b49d5a2a709af533cfcc29844b2a"
+    },
+    "falsifier": "Prior study already covers cyclic joint change",
+    "id": "Q7",
+    "limit": "Affinity replay establishes no page-table operation",
+    "lines": [
+      7,
+      19
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "Migration and one-round acknowledgement motivate a synthetic joint transaction",
+    "report": "Q",
+    "sha256": "585b4ab6c2f0ea550a70b8357112b3ddbfe45e8a63b9e40d743c4046a55b7f22"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Compared initial register file and enabled acquire and sample guards",
+    "class": "model",
+    "decision": "Schedule abstraction",
+    "evidence": {
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/audit.py": "d6e3bfacc44153ccfc90f7eaef1168bfd9ff822e",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/explore.py": "76bfa48df89409b9c71c9f4c78baa78dc7eee6f9",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/protocol.json": "5103374f871eaef0671579b1e78e3ca05a723070"
+    },
+    "falsifier": "Successful acquire with pending read",
+    "id": "Q20",
+    "limit": "Dispatch observation only, implicit spins",
+    "lines": [
+      20,
+      30
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "Idle cached zero cores acquire after reads and sample or change under a lock",
+    "report": "Q",
+    "sha256": "8a4f331eba4a3a02893aa43a8bcb2807fe26b070470880e3703cabe5702956a5"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Checked diagram ordering against guards and joint send transition, replayed normal graph",
+    "class": "model",
+    "decision": "Translation assumptions",
+    "evidence": {
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/audit.py": "d6e3bfacc44153ccfc90f7eaef1168bfd9ff822e",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/explore.py": "76bfa48df89409b9c71c9f4c78baa78dc7eee6f9",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/protocol.json": "5103374f871eaef0671579b1e78e3ca05a723070"
+    },
+    "falsifier": "Reach reply before pending read completion",
+    "id": "Q31",
+    "limit": "Aligned atomic PTE, single cache slot, no delayed walk or APIC model",
+    "lines": [
+      31,
+      58
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "FIFO stores drain before invalidation, reply precedes release and handler can interrupt contention",
+    "report": "Q",
+    "sha256": "66469c1f432d9f2013c220aff831b4e40fcf785191508d929dab63d1fde1402a"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Both seeds passed canonical adjacency digest comparison",
+    "class": "method",
+    "decision": "Trust finite graph check",
+    "evidence": {
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/audit.py": "d6e3bfacc44153ccfc90f7eaef1168bfd9ff822e",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/evidence.json": "7716544c8b1ca2f010c4bca80f3b1ed2142314df",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/explore.py": "76bfa48df89409b9c71c9f4c78baa78dc7eee6f9"
+    },
+    "falsifier": "Different successor under matched label",
+    "id": "Q59",
+    "limit": "Common specification and CPython trusted",
+    "lines": [
+      59,
+      71
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "BFS graph agrees with independent flat-state DFS and abstract observer",
+    "report": "Q",
+    "sha256": "72f176431e0812eb2e92d8917a197fff87be7ca2dacf6d325090e78d8fbba399"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Exact coverage assertion passed twice",
+    "class": "rerun",
+    "decision": "Ordering coverage",
+    "evidence": {
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/audit.py": "d6e3bfacc44153ccfc90f7eaef1168bfd9ff822e",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/reproduce.sh": "8cf68208e0a2101e4fb12dfb674ce2aebc53df8c"
+    },
+    "falsifier": "Missing direction or pending service",
+    "id": "Q72",
+    "limit": "Existence only",
+    "lines": [
+      72,
+      75
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "Both directions and roles, spinning and pending-read service and forwarding reached",
+    "report": "Q",
+    "sha256": "52b52aaf213b49613a56765b9f833421d5445c33019f5cfdfa9b8dbc30e7c1eb"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Both DFS counts and reverse reachability passed with matching producer digest",
+    "class": "rerun",
+    "decision": "Forward simulation",
+    "evidence": {
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/audit.py": "d6e3bfacc44153ccfc90f7eaef1168bfd9ff822e",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/evidence.json": "7716544c8b1ca2f010c4bca80f3b1ed2142314df"
+    },
+    "falsifier": "Unreachable return or wrong dispatch bit",
+    "id": "Q76",
+    "limit": "Observable dispatch and commit only",
+    "lines": [
+      76,
+      76
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "654 pairs and 1468 edges simulate serial dispatch and return to initial pair",
+    "report": "Q",
+    "sha256": "82857339105988f0594c2242482dddc46b87f2cdbe5e11f3f4e7c6caf0ed517f"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Replayed owner count and access assertions over reachable transitions",
+    "class": "rerun",
+    "decision": "Race boundary",
+    "evidence": {
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/audit.py": "d6e3bfacc44153ccfc90f7eaef1168bfd9ff822e",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/explore.py": "76bfa48df89409b9c71c9f4c78baa78dc7eee6f9"
+    },
+    "falsifier": "Nonowner drain or sample",
+    "id": "Q77",
+    "limit": "Other shared fields assumed atomic",
+    "lines": [
+      77,
+      77
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "Sole ownership protects ordinary affinity access",
+    "report": "Q",
+    "sha256": "5675342653312ca9b8307aac3d532cbc163ee0702da1af3a9f07d147d9a6d482"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Checked post-state assertion on each commit in finite closure",
+    "class": "rerun",
+    "decision": "Quiescence condition",
+    "evidence": {
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/audit.py": "d6e3bfacc44153ccfc90f7eaef1168bfd9ff822e",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/protocol.json": "5103374f871eaef0671579b1e78e3ca05a723070"
+    },
+    "falsifier": "Old load survives release",
+    "id": "Q78",
+    "limit": "Earlier reads allowed, no arbitrary observer or frame reuse theorem",
+    "lines": [
+      78,
+      84
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "At commit neither cache nor outstanding read retains old translation",
+    "report": "Q",
+    "sha256": "fce72a352b7e546ab876fefa7940de0e539567cf70a7dd7be42f801f3466f507"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Replayed ownership closure and intersection test, every state has a move",
+    "class": "conditional",
+    "decision": "Progress assumption",
+    "evidence": {
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/audit.py": "d6e3bfacc44153ccfc90f7eaef1168bfd9ff822e"
+    },
+    "falsifier": "Closed held cycle without fair exit",
+    "id": "Q85",
+    "limit": "Requires weak fairness of labels and continued execution, no waiter latency guarantee",
+    "lines": [
+      85,
+      95
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "Every held cyclic component has a common enabled exit",
+    "report": "Q",
+    "sha256": "b3bb83ec1de09797ac70946910eccf0ca261f56bcfc5772b38b7da09c5ed4085"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Replayed both witness paths against second semantics",
+    "class": "counterexample",
+    "decision": "Keep fence and invalidation",
+    "evidence": {
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/audit.py": "d6e3bfacc44153ccfc90f7eaef1168bfd9ff822e",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/evidence.json": "7716544c8b1ca2f010c4bca80f3b1ed2142314df"
+    },
+    "falsifier": "No stale peer entry after commit",
+    "id": "Q96",
+    "limit": "Witnesses only, no hardware inference",
+    "lines": [
+      96,
+      102
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "Early fence permits stale refill and skipped invalidation preserves stale cache",
+    "report": "Q",
+    "sha256": "de0c04328c44583c35909e987d605d277a7d4d83e8ff01e22099ba196905690a"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Replayed enabled change and peer sample plus no-move wait",
+    "class": "counterexample",
+    "decision": "Keep exclusivity and service",
+    "evidence": {
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/audit.py": "d6e3bfacc44153ccfc90f7eaef1168bfd9ff822e",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/evidence.json": "7716544c8b1ca2f010c4bca80f3b1ed2142314df"
+    },
+    "falsifier": "Peer sample disabled or masked state has move",
+    "id": "Q103",
+    "limit": "Mutated guards only",
+    "lines": [
+      103,
+      105
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "Split lock allows conflicting access and masked service deadlocks",
+    "report": "Q",
+    "sha256": "4aaa01b3971b0a9d79dd4b7268a0fdfcce90eca16806f86ede9c981b2ad8f6cd"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Order oracle and mutation loop passed, separately enumerated visibility orders",
+    "class": "rerun",
+    "decision": "Ordering discriminator",
+    "evidence": {
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/audit.py": "d6e3bfacc44153ccfc90f7eaef1168bfd9ff822e",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/evidence.json": "7716544c8b1ca2f010c4bca80f3b1ed2142314df"
+    },
+    "falsifier": "Fenced 00 or accepted modified witness",
+    "id": "Q106",
+    "limit": "Symmetric two-word test only",
+    "lines": [
+      106,
+      113
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "Only plain buffering admits 00, and seven bad records are rejected",
+    "report": "Q",
+    "sha256": "b1b275ec7143fede0de585e07f812bc46ff94e19f56bd5b4dd93ca3d7040a00c"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Ran script under CPython 3.12.14 with both 120 second limits",
+    "class": "recipe",
+    "decision": "Reproducibility",
+    "evidence": {
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/protocol.json": "5103374f871eaef0671579b1e78e3ca05a723070",
+      "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/reproduce.sh": "8cf68208e0a2101e4fb12dfb674ce2aebc53df8c"
+    },
+    "falsifier": "Timeout or differing bytes",
+    "id": "Q114",
+    "limit": "No hardware timing, negative searches stop early",
+    "lines": [
+      114,
+      121
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "Two seeds reproduce exact evidence under registered limits",
+    "report": "Q",
+    "sha256": "04110e6406293c2cbc4d99b6a1f7c4c252abb24922eaca9afd01f697f497893c"
+  },
+  {
+    "blob": "b578221434ad3037f93006566b23e1a7e68e6c22",
+    "check and outcome": "Verified ADR-084 status Proposed and model-only protocol scope",
+    "class": "proposal",
+    "decision": "Keep M5 obligations open",
+    "evidence": {
+      "draft/adr/084-sel4-x64-end-to-end-verification.md": "feae14f879cbdbaa8fab4e1a360df2d2f58cad19",
+      "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md": "e22d4267aecad25eb007ab0f491ef4b5406284a8"
+    },
+    "falsifier": "Accepted superseding decision or independent correspondence proof",
+    "id": "Q122",
+    "limit": "No implementation, security or binary proof",
+    "lines": [
+      122,
+      133
+    ],
+    "path": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md",
+    "proposition": "Real handler correspondence and physical controls remain prerequisites",
+    "report": "Q",
+    "sha256": "b8c5d50cf71e731b87bfdb33ce3c085966f544eaef2c0f2903c92b241d4ce335"
+  }
+]

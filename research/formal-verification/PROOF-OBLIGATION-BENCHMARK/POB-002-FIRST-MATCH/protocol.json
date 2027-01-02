@@ -1,0 +1,21 @@
+{
+  "experiment": "POB-002-FIRST-MATCH",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "8f7706cee61229491b278cf917d22e83fbd6c400",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "case": "cases/POB-002.json",
+  "question": "Does the maintained first_byte verifier give exact body and public proof coverage for this bounded POB-002 first-match case, and does it reject a supported wrong-order control and the exact last-match benchmark mutant?",
+  "domain": "All lists of length 0..3 and all needles over -1,0,1. Encode each value x as byte x+1 and keep its original index. There are 120 logical list/needle pairs and 324 inputs across every in-alphabet padding of three ABI cells. None maps to -1 at the ABI projection.",
+  "variants": {
+    "reference": "Maintained forward ByteSlice loop returning the first Some(index), or None",
+    "last": "Exact benchmark mutation, retain the latest matching index and continue, then return it",
+    "skip_first": "Maintain the ordinary first-byte loop shape with initial index one, exposing earlier matches skipped by the control"
+  },
+  "proof": "Request first_byte(bytes, needle) unchanged for each exact (ByteSlice, U8) -> Option<Usize> body. Preserve authoring refusal, proof statuses, source identity, body_conformance and public_refinement, admission, per-subject exact solver wire, and any countermodel. The reference must be verified and publish. The recognized negative should produce a countermodel. The exact last-match mutation must fail admission, with its precise unsupported or countermodel status retained.",
+  "native": "Use the same exact source bodies in a native package with plain contracts if a common strong publication is unavailable. The ABI wrapper accepts the original signed scalars, computes the injective encoding, and projects Option to the defined I64 result. Run O0 and O3 sequentially and retain 324 exact input/return rows per arm per mode. Test every true empty, absent and repeated-match value, including padding that equals the needle.",
+  "independent": "Use an independent index enumeration over signed tuples and compute ordered matching indices. Compare both proof roles and publications, and replay exact archived nonempty query bytes with the pinned Z3 executable. Confirm scopes and every native row. Repeat the semantic comparison with two seeds.",
+  "falsifiers": "A stale/colliding verified role, mismatch with exact query, reference refusal or incorrect native return, publication of either negative under the full claim, padding contributing to result, or unsupported exact last-match classified as a solver-refuted verdict.",
+  "limits": "Equality-preserving finite encoding and plain ABI projection. No checked solver certificate, general translation theorem, arbitrary numerical comparison, native read trace, or conclusion on sort, reversal or tree rotation.",
+  "grounding_extension": "After the ordinary runs and before detached grounding, fix all 120 declared lengths, logical byte arrays and encoded needles in the captured violation formula. Compare reported statuses separately from native outputs. An invariant can fail before any extensional output mismatch, so grounded SAT for skip_first will not be interpreted as an output mismatch on the same finite input. Do not manufacture a query for the unsupported last-match role."
+}

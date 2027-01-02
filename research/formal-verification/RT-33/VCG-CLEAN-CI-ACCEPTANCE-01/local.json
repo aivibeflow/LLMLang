@@ -1,0 +1,126 @@
+{
+  "build_source_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "clean_attempted_exec_basenames": {
+    "authoring": [
+      "llmlang-server",
+      "python3"
+    ],
+    "native_concurrency": [
+      "<generated Linux executable>",
+      "as",
+      "atomic-host",
+      "cc",
+      "cc1",
+      "collect2",
+      "ld",
+      "llmlang-server",
+      "objcopy",
+      "python3",
+      "rustc",
+      "thread-driver",
+      "thread-runtime-probe-O0",
+      "thread-runtime-probe-O3"
+    ]
+  },
+  "command_path_allowlist": [
+    "sh",
+    "bash",
+    "mkdir",
+    "rm",
+    "cp",
+    "chmod",
+    "tee",
+    "cat",
+    "git",
+    "cc",
+    "gcc",
+    "as",
+    "ld",
+    "ar",
+    "readelf",
+    "objdump",
+    "nm",
+    "strip",
+    "ln",
+    "objcopy",
+    "file",
+    "gcc-ar",
+    "ranlib"
+  ],
+  "filesystem_observation": {
+    "dev_shm_mount_options": [
+      "ro",
+      "nosuid",
+      "nodev",
+      "relatime"
+    ],
+    "workspace_available_bytes": 38334464
+  },
+  "linux_syscall_catalog": "358/358 recorded (byte_count: 5, contextual_control: 4, dedicated_continuation: 3, error_only: 2, fork_continuations: 1, no_normal_return: 2, profiled_commands: 11, replace_process_image: 2, value_range: 328)",
+  "linux_syscall_catalog_exit": 0,
+  "maintained_test_sha256": {
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/build/server/tests/atomic_target.py": "3c0e22d135893f6c01342de18f43a095e633f14080c5b4e37c900b0c199c03bc",
+    "draft/build/server/tests/host_threads_target.py": "ce5f713e4fd8ce09fe2d3cacc8aa446eca1995877d4b21d3cb0c1cd420970479",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/native_build_e2e.py": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502",
+    "draft/build/server/tests/syscall_coverage.py": "fd57df290d16137420c677c141ac8ccbce653ed00155add4cd4b604a7bf7da14",
+    "draft/build/server/tests/verification_reuse_target.py": "e75a908e028471dc378a34540b32aead62fd78ef4dfbe1b1e11c49ec06f4c26d",
+    "tools/check_required_ci.py": "63e192243f2d91ca78853494461d71f74a749d3a11d8ea0e99a93f3573249bf7"
+  },
+  "managed_authoring_probe": {
+    "diagnostic": "Boogie was not found through the BOOGIE environment variable or as boogie on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+    "emitted_boogie_sha256": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c",
+    "first_fixture_with_managed_tools_exit": 0,
+    "no_managed_tools_full_command_first_failure": [
+      {
+        "scenario": "check_scalar_verification_reuse",
+        "status": "failed"
+      }
+    ],
+    "verification_status": "ERROR",
+    "with_managed_tools_attempted_exec_basenames": [
+      "boogie",
+      "llmlang-server",
+      "python3",
+      "selected-z3",
+      "z3"
+    ]
+  },
+  "native_concurrency": {
+    "cache_journal_rows": 8,
+    "direct_z3_checks_started_in_cache_journal": 0,
+    "exact_suite_exit": 1,
+    "failure": "ENOSPC",
+    "scenarios": [
+      {
+        "scenario": "check_atomics",
+        "status": "passed"
+      },
+      {
+        "scenario": "hosted thread lifecycle O0",
+        "status": "passed"
+      },
+      {
+        "scenario": "hosted thread failed start O0",
+        "status": "passed"
+      },
+      {
+        "scenario": "hosted thread lifecycle O3",
+        "status": "passed"
+      },
+      {
+        "scenario": "hosted thread failed start O3",
+        "status": "passed"
+      },
+      {
+        "scenario": "check_host_threads",
+        "status": "failed"
+      }
+    ]
+  },
+  "policy_lint_exit": 0,
+  "prepared_server_size_bytes": 212418440,
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_revision": "6cde2554e638bd9cd9027eb991c2488b218580ee"
+}

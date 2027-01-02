@@ -1,0 +1,1096 @@
+{
+  "id": "RT13-PRODUCTION-CHECKED-ADD-01",
+  "baseline": "3970ac7ac8e7a0e2df70bf5278aca3b5629460a8",
+  "profile": "2.5.8.1.1",
+  "symbols": "(a: U32, b: U32, enabled: U32, callback: CFunction<U32,Unit>, slot: CMutPtr<U32>) -> U32",
+  "host": {
+    "arch": "x86_64",
+    "kernel": "6.18.64",
+    "python": "3.12.14"
+  },
+  "inputs": {
+    "criteria.json": {
+      "sha256": "4cd4ebd92a6287e7ad09fcfe6c22ff6241526c7e630bbd89d0a47b8440b4c0be",
+      "bytes": 1645
+    },
+    "preserving.body": {
+      "sha256": "600f69f059079ebe1dfb717c8eb6fa36e5485bca7d4bd6a1ee6500ec9116fbaa",
+      "bytes": 416
+    },
+    "Projection.lean": {
+      "sha256": "7d0cd34985ac3d0f764c9c311296e92f74d345b52c01c5e54ecb7d39f3c746f2",
+      "bytes": 1476
+    },
+    "rustc_trace.py": {
+      "sha256": "3694001a055b0e67c0685e35eabd4cf823ea48aa74f9e5b827125d11b48b7148",
+      "bytes": 1003
+    },
+    "run.py": {
+      "sha256": "a007722d4e556a9fba3782fc2da6fc3a52decee31b73a8b80e98163d0887d673",
+      "bytes": 14644
+    }
+  },
+  "reference_input_sha256": "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+  "reference_result_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+  "source_interpreter": {
+    "checked_add_replay.py": "4eca7b3da7c0eeaa3e673a136d9ea5f3b5010701b1ac10974276e62dd2da92d6",
+    "integer_fixture.py": "6bed6b7656e9da90f82c14d8fa8d14cf0e560ec3f5d315cc231b979fcfdd020e",
+    "llvm_integer_probe.py": "7f73edf6053bab7e39312af51b06e02611bb9ddcef6734befb749296ed30901a"
+  },
+  "graph": {
+    "snapshot": "1f1fafab766350c9e93fc022cc62254821f11dd54645f47649036aa7bacfc92a",
+    "tables": {
+      "functions.json": {
+        "sha256": "877ad343f1a31e1b50c96c6246d17b87f5ef55c2761252e6034b2fb1a4ed644c",
+        "bytes": 3633
+      },
+      "function_signatures.json": {
+        "sha256": "b7534769c3dbb43d895f343b94cdc0c7219b1b36167c15a561d652bd7bc7cf7c",
+        "bytes": 215
+      },
+      "interfaces.json": {
+        "sha256": "a82517208271a7c3ef440088c6d744986147565f949c94cdf4b9878d41fd8aa0",
+        "bytes": 1011
+      },
+      "bindings.json": {
+        "sha256": "d69e9729282c88e15e8d6050a11f084b877026a9ef15994472a6d78bcae266d8",
+        "bytes": 1318
+      },
+      "exports.json": {
+        "sha256": "3c058fd249a09b209a08115652d91b14df1fbe919744c48b6459a1d4cc8fb310",
+        "bytes": 1246
+      },
+      "contracts.json": {
+        "sha256": "a3733a721622ef2c9ea16b58761abb0d48ea43c81f9aeb4676af7239a4561412",
+        "bytes": 114
+      },
+      "contract_rules.json": {
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "bytes": 3
+      },
+      "verification_obligations.json": {
+        "sha256": "41bfba9384d8606c2185d33cc1557c49103ea6d2b5292cecef0cd5a42918a401",
+        "bytes": 1453
+      },
+      "verification_runs.json": {
+        "sha256": "657e066bef1015938699db7d10e4aaa7363ac27f7aba1a1eee471463dde39737",
+        "bytes": 3003
+      },
+      "package.json": {
+        "sha256": "ee36fb5c782662d57252f104deaae9404f526af5a770cffb1ef86c440a3166d1",
+        "bytes": 158
+      }
+    },
+    "entries": {
+      "preserving": {
+        "interface": "e61c1dec4b6fb7f7100873930a4d37f7c39fa5e6b921f9e7dd56572763c49feb",
+        "binding": {
+          "arch": "",
+          "implHash": "150f84082ac629836961d53d2900a82342940926f1f6c5d0c3866aa5d1df36ea",
+          "interfaceHash": "e61c1dec4b6fb7f7100873930a4d37f7c39fa5e6b921f9e7dd56572763c49feb",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "150f84082ac629836961d53d2900a82342940926f1f6c5d0c3866aa5d1df36ea",
+        "export": {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_preserving"
+          },
+          "interfaceHash": "e61c1dec4b6fb7f7100873930a4d37f7c39fa5e6b921f9e7dd56572763c49feb",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "signature": "65d2eda480f78b80e2c12a9f46f282237d2bb366dd2a57113a2d4b5bd0aea0f8",
+        "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "canonical_body_sha256": "600f69f059079ebe1dfb717c8eb6fa36e5485bca7d4bd6a1ee6500ec9116fbaa"
+      },
+      "reverse-effects": {
+        "interface": "164b52d79d77cb4b6e4069ac7a5ad0b8769881ab4d00f928d9bb5ecd77ea64c7",
+        "binding": {
+          "arch": "",
+          "implHash": "a145e86f07672ed5c42ccc17c80bb70bac68df1dc3ac5cc59f82973593d2cf80",
+          "interfaceHash": "164b52d79d77cb4b6e4069ac7a5ad0b8769881ab4d00f928d9bb5ecd77ea64c7",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "a145e86f07672ed5c42ccc17c80bb70bac68df1dc3ac5cc59f82973593d2cf80",
+        "export": {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_reverse_effects"
+          },
+          "interfaceHash": "164b52d79d77cb4b6e4069ac7a5ad0b8769881ab4d00f928d9bb5ecd77ea64c7",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "signature": "65d2eda480f78b80e2c12a9f46f282237d2bb366dd2a57113a2d4b5bd0aea0f8",
+        "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "canonical_body_sha256": "e19613734458b3e6e08db724f5e3d4ae1759b11d50a09830e1b2678d934045af"
+      },
+      "store-on-overflow": {
+        "interface": "c8613b0324f0dc4e006e73d4471a390ddeb047f0e0db33ee55559f76d0e6aeee",
+        "binding": {
+          "arch": "",
+          "implHash": "26e71d32572b65ef4457e70712a9eb128791695a137fe303a318811944f89cbd",
+          "interfaceHash": "c8613b0324f0dc4e006e73d4471a390ddeb047f0e0db33ee55559f76d0e6aeee",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "26e71d32572b65ef4457e70712a9eb128791695a137fe303a318811944f89cbd",
+        "export": {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_store_on_overflow"
+          },
+          "interfaceHash": "c8613b0324f0dc4e006e73d4471a390ddeb047f0e0db33ee55559f76d0e6aeee",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "signature": "65d2eda480f78b80e2c12a9f46f282237d2bb366dd2a57113a2d4b5bd0aea0f8",
+        "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "canonical_body_sha256": "e1806c69a543eeffcc850b4ee8a5aa2c1a1842619e2022817edd910f9cb7ba3a"
+      },
+      "drop-overflow-guard": {
+        "interface": "a7f794ed255c9ed179e980b01287c1dc228180bb28f0ecb1def0f38ee5829fe2",
+        "binding": {
+          "arch": "",
+          "implHash": "5692c849cdfc86b007decbc870f461231044874e7f56524049c6e8937fb41b54",
+          "interfaceHash": "a7f794ed255c9ed179e980b01287c1dc228180bb28f0ecb1def0f38ee5829fe2",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "5692c849cdfc86b007decbc870f461231044874e7f56524049c6e8937fb41b54",
+        "export": {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_drop_overflow_guard"
+          },
+          "interfaceHash": "a7f794ed255c9ed179e980b01287c1dc228180bb28f0ecb1def0f38ee5829fe2",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "signature": "65d2eda480f78b80e2c12a9f46f282237d2bb366dd2a57113a2d4b5bd0aea0f8",
+        "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "canonical_body_sha256": "bc1b4646cd9f051da698a45fc101f58cf8eab9fda31249ec8768513ea8c9a28d"
+      },
+      "store-before-final-callback": {
+        "interface": "ffaed2a6699949ec99f5624c33550ce1d7114a2a1ea634832a79037590d1be9d",
+        "binding": {
+          "arch": "",
+          "implHash": "cfb65d0b870203f009323ffb7274f737b6b6650b0278b1441a928e1048f0d0eb",
+          "interfaceHash": "ffaed2a6699949ec99f5624c33550ce1d7114a2a1ea634832a79037590d1be9d",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "cfb65d0b870203f009323ffb7274f737b6b6650b0278b1441a928e1048f0d0eb",
+        "export": {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_store_before_final_callback"
+          },
+          "interfaceHash": "ffaed2a6699949ec99f5624c33550ce1d7114a2a1ea634832a79037590d1be9d",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "signature": "65d2eda480f78b80e2c12a9f46f282237d2bb366dd2a57113a2d4b5bd0aea0f8",
+        "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "canonical_body_sha256": "824b6936b1c58f874798e132022d49b1d36c8c8a589941f434e4c790aa1ccc3e"
+      }
+    },
+    "verification_primitive_boundaries": [
+      [
+        "unsafe_source",
+        "ASSUMED"
+      ]
+    ]
+  },
+  "levels": {
+    "0": {
+      "artifact": {
+        "sha256": "b6cff728e85eb687912bc08ee54afb13c57ededcea580f03d17066d32eaf4dda",
+        "bytes": 3942352
+      },
+      "header": {
+        "sha256": "c0e414e0ec150b938a5d0dfa637767fbd2f6d60cc89417526d072744ec5048c5",
+        "bytes": 1817
+      },
+      "compiler": {
+        "sha256": "7003e7c9e167df0be5a0897873fe8938c4d2ce8c49e2f92b2e02d731a398b003",
+        "bytes": 31337,
+        "args": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ]
+      },
+      "dynamic_dependencies": [
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "generated_adapters": {
+        "llmlang_c_preserving": "llmlang_source_150f84082ac629836961d53d2900a82342940926f1f6c5d0c3866aa5d1df36ea",
+        "llmlang_c_reverse_effects": "llmlang_source_a145e86f07672ed5c42ccc17c80bb70bac68df1dc3ac5cc59f82973593d2cf80",
+        "llmlang_c_store_on_overflow": "llmlang_source_26e71d32572b65ef4457e70712a9eb128791695a137fe303a318811944f89cbd",
+        "llmlang_c_drop_overflow_guard": "llmlang_source_5692c849cdfc86b007decbc870f461231044874e7f56524049c6e8937fb41b54",
+        "llmlang_c_store_before_final_callback": "llmlang_source_cfb65d0b870203f009323ffb7274f737b6b6650b0278b1441a928e1048f0d0eb"
+      },
+      "observations": {
+        "preserving": {
+          "cases": 4596,
+          "trace_sha256": "e4953e2fe3669095b30e020ddedb856383de6feae5c7618c3f2c8feafd0a534d",
+          "rejected": {
+            "status-slot": 0,
+            "status-effects": 0,
+            "complete-prior": 0,
+            "slot-visible-at-callback": 0
+          },
+          "first_counterexamples": {}
+        },
+        "reverse-effects": {
+          "cases": 4596,
+          "trace_sha256": "4611c1439287b98d9ed09bc4375df14eb37e08998a5184223401bd81da3431c4",
+          "rejected": {
+            "status-slot": 0,
+            "status-effects": 3661,
+            "complete-prior": 3661,
+            "slot-visible-at-callback": 3661
+          },
+          "first_counterexamples": {
+            "status-effects": {
+              "case": [
+                0,
+                1,
+                0
+              ],
+              "reference": {
+                "status": 0,
+                "out_slot": 1,
+                "effects": [
+                  0,
+                  1
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 1,
+                "effects": [
+                  1,
+                  0
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              }
+            },
+            "complete-prior": {
+              "case": [
+                0,
+                1,
+                0
+              ],
+              "reference": {
+                "status": 0,
+                "out_slot": 1,
+                "effects": [
+                  0,
+                  1
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 1,
+                "effects": [
+                  1,
+                  0
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              }
+            },
+            "slot-visible-at-callback": {
+              "case": [
+                0,
+                1,
+                0
+              ],
+              "reference": {
+                "status": 0,
+                "out_slot": 1,
+                "effects": [
+                  0,
+                  1
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 1,
+                "effects": [
+                  1,
+                  0
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              }
+            }
+          }
+        },
+        "store-on-overflow": {
+          "cases": 4596,
+          "trace_sha256": "a9ed2fd974866a76c206b662bbce2bba87b2e2040e3573c926c18329c1aef3a5",
+          "rejected": {
+            "status-slot": 885,
+            "status-effects": 0,
+            "complete-prior": 885,
+            "slot-visible-at-callback": 885
+          },
+          "first_counterexamples": {
+            "status-slot": {
+              "case": [
+                1,
+                2147483647,
+                1
+              ],
+              "reference": {
+                "status": 1,
+                "out_slot": 2880246324,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 1,
+                "out_slot": 0,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              }
+            },
+            "complete-prior": {
+              "case": [
+                1,
+                2147483647,
+                1
+              ],
+              "reference": {
+                "status": 1,
+                "out_slot": 2880246324,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 1,
+                "out_slot": 0,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              }
+            },
+            "slot-visible-at-callback": {
+              "case": [
+                1,
+                2147483647,
+                1
+              ],
+              "reference": {
+                "status": 1,
+                "out_slot": 2880246324,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 1,
+                "out_slot": 0,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              }
+            }
+          }
+        },
+        "drop-overflow-guard": {
+          "cases": 4596,
+          "trace_sha256": "b6fcb46a5e87c4edb72f3eab93bdb7ddd5bda4c5e59ad79c510f07558a79b0a0",
+          "rejected": {
+            "status-slot": 885,
+            "status-effects": 885,
+            "complete-prior": 885,
+            "slot-visible-at-callback": 885
+          },
+          "first_counterexamples": {
+            "status-slot": {
+              "case": [
+                1,
+                2147483647,
+                1
+              ],
+              "reference": {
+                "status": 1,
+                "out_slot": 2880246324,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 2147483648,
+                "effects": [
+                  1,
+                  2147483648
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              }
+            },
+            "status-effects": {
+              "case": [
+                1,
+                2147483647,
+                1
+              ],
+              "reference": {
+                "status": 1,
+                "out_slot": 2880246324,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 2147483648,
+                "effects": [
+                  1,
+                  2147483648
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              }
+            },
+            "complete-prior": {
+              "case": [
+                1,
+                2147483647,
+                1
+              ],
+              "reference": {
+                "status": 1,
+                "out_slot": 2880246324,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 2147483648,
+                "effects": [
+                  1,
+                  2147483648
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              }
+            },
+            "slot-visible-at-callback": {
+              "case": [
+                1,
+                2147483647,
+                1
+              ],
+              "reference": {
+                "status": 1,
+                "out_slot": 2880246324,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 2147483648,
+                "effects": [
+                  1,
+                  2147483648
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              }
+            }
+          }
+        },
+        "store-before-final-callback": {
+          "cases": 4596,
+          "trace_sha256": "ca1b1322869a368dd6a4478095369402e4710eab31ec7896097dcb1e12c1c370",
+          "rejected": {
+            "status-slot": 0,
+            "status-effects": 0,
+            "complete-prior": 0,
+            "slot-visible-at-callback": 3711
+          },
+          "first_counterexamples": {
+            "slot-visible-at-callback": {
+              "case": [
+                0,
+                0,
+                0
+              ],
+              "reference": {
+                "status": 0,
+                "out_slot": 0,
+                "effects": [
+                  0,
+                  0
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 0,
+                "effects": [
+                  0,
+                  0
+                ],
+                "callback_slots": [
+                  2880246324,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "3": {
+      "artifact": {
+        "sha256": "e9e5bfd8748eea76c1436f01ad385595dcdb068f8986705c6e8d3c0724b071b8",
+        "bytes": 3550480
+      },
+      "header": {
+        "sha256": "c0e414e0ec150b938a5d0dfa637767fbd2f6d60cc89417526d072744ec5048c5",
+        "bytes": 1817
+      },
+      "compiler": {
+        "sha256": "7003e7c9e167df0be5a0897873fe8938c4d2ce8c49e2f92b2e02d731a398b003",
+        "bytes": 31337,
+        "args": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ]
+      },
+      "dynamic_dependencies": [
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "generated_adapters": {
+        "llmlang_c_preserving": "llmlang_source_150f84082ac629836961d53d2900a82342940926f1f6c5d0c3866aa5d1df36ea",
+        "llmlang_c_reverse_effects": "llmlang_source_a145e86f07672ed5c42ccc17c80bb70bac68df1dc3ac5cc59f82973593d2cf80",
+        "llmlang_c_store_on_overflow": "llmlang_source_26e71d32572b65ef4457e70712a9eb128791695a137fe303a318811944f89cbd",
+        "llmlang_c_drop_overflow_guard": "llmlang_source_5692c849cdfc86b007decbc870f461231044874e7f56524049c6e8937fb41b54",
+        "llmlang_c_store_before_final_callback": "llmlang_source_cfb65d0b870203f009323ffb7274f737b6b6650b0278b1441a928e1048f0d0eb"
+      },
+      "observations": {
+        "preserving": {
+          "cases": 4596,
+          "trace_sha256": "e4953e2fe3669095b30e020ddedb856383de6feae5c7618c3f2c8feafd0a534d",
+          "rejected": {
+            "status-slot": 0,
+            "status-effects": 0,
+            "complete-prior": 0,
+            "slot-visible-at-callback": 0
+          },
+          "first_counterexamples": {}
+        },
+        "reverse-effects": {
+          "cases": 4596,
+          "trace_sha256": "4611c1439287b98d9ed09bc4375df14eb37e08998a5184223401bd81da3431c4",
+          "rejected": {
+            "status-slot": 0,
+            "status-effects": 3661,
+            "complete-prior": 3661,
+            "slot-visible-at-callback": 3661
+          },
+          "first_counterexamples": {
+            "status-effects": {
+              "case": [
+                0,
+                1,
+                0
+              ],
+              "reference": {
+                "status": 0,
+                "out_slot": 1,
+                "effects": [
+                  0,
+                  1
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 1,
+                "effects": [
+                  1,
+                  0
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              }
+            },
+            "complete-prior": {
+              "case": [
+                0,
+                1,
+                0
+              ],
+              "reference": {
+                "status": 0,
+                "out_slot": 1,
+                "effects": [
+                  0,
+                  1
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 1,
+                "effects": [
+                  1,
+                  0
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              }
+            },
+            "slot-visible-at-callback": {
+              "case": [
+                0,
+                1,
+                0
+              ],
+              "reference": {
+                "status": 0,
+                "out_slot": 1,
+                "effects": [
+                  0,
+                  1
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 1,
+                "effects": [
+                  1,
+                  0
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              }
+            }
+          }
+        },
+        "store-on-overflow": {
+          "cases": 4596,
+          "trace_sha256": "a9ed2fd974866a76c206b662bbce2bba87b2e2040e3573c926c18329c1aef3a5",
+          "rejected": {
+            "status-slot": 885,
+            "status-effects": 0,
+            "complete-prior": 885,
+            "slot-visible-at-callback": 885
+          },
+          "first_counterexamples": {
+            "status-slot": {
+              "case": [
+                1,
+                2147483647,
+                1
+              ],
+              "reference": {
+                "status": 1,
+                "out_slot": 2880246324,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 1,
+                "out_slot": 0,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              }
+            },
+            "complete-prior": {
+              "case": [
+                1,
+                2147483647,
+                1
+              ],
+              "reference": {
+                "status": 1,
+                "out_slot": 2880246324,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 1,
+                "out_slot": 0,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              }
+            },
+            "slot-visible-at-callback": {
+              "case": [
+                1,
+                2147483647,
+                1
+              ],
+              "reference": {
+                "status": 1,
+                "out_slot": 2880246324,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 1,
+                "out_slot": 0,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              }
+            }
+          }
+        },
+        "drop-overflow-guard": {
+          "cases": 4596,
+          "trace_sha256": "b6fcb46a5e87c4edb72f3eab93bdb7ddd5bda4c5e59ad79c510f07558a79b0a0",
+          "rejected": {
+            "status-slot": 885,
+            "status-effects": 885,
+            "complete-prior": 885,
+            "slot-visible-at-callback": 885
+          },
+          "first_counterexamples": {
+            "status-slot": {
+              "case": [
+                1,
+                2147483647,
+                1
+              ],
+              "reference": {
+                "status": 1,
+                "out_slot": 2880246324,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 2147483648,
+                "effects": [
+                  1,
+                  2147483648
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              }
+            },
+            "status-effects": {
+              "case": [
+                1,
+                2147483647,
+                1
+              ],
+              "reference": {
+                "status": 1,
+                "out_slot": 2880246324,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 2147483648,
+                "effects": [
+                  1,
+                  2147483648
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              }
+            },
+            "complete-prior": {
+              "case": [
+                1,
+                2147483647,
+                1
+              ],
+              "reference": {
+                "status": 1,
+                "out_slot": 2880246324,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 2147483648,
+                "effects": [
+                  1,
+                  2147483648
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              }
+            },
+            "slot-visible-at-callback": {
+              "case": [
+                1,
+                2147483647,
+                1
+              ],
+              "reference": {
+                "status": 1,
+                "out_slot": 2880246324,
+                "effects": [
+                  1
+                ],
+                "callback_slots": [
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 2147483648,
+                "effects": [
+                  1,
+                  2147483648
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              }
+            }
+          }
+        },
+        "store-before-final-callback": {
+          "cases": 4596,
+          "trace_sha256": "ca1b1322869a368dd6a4478095369402e4710eab31ec7896097dcb1e12c1c370",
+          "rejected": {
+            "status-slot": 0,
+            "status-effects": 0,
+            "complete-prior": 0,
+            "slot-visible-at-callback": 3711
+          },
+          "first_counterexamples": {
+            "slot-visible-at-callback": {
+              "case": [
+                0,
+                0,
+                0
+              ],
+              "reference": {
+                "status": 0,
+                "out_slot": 0,
+                "effects": [
+                  0,
+                  0
+                ],
+                "callback_slots": [
+                  2880246324,
+                  2880246324
+                ]
+              },
+              "observed": {
+                "status": 0,
+                "out_slot": 0,
+                "effects": [
+                  0,
+                  0
+                ],
+                "callback_slots": [
+                  2880246324,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "server": {
+    "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "bytes": 212418440,
+    "source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1"
+  },
+  "rustc": {
+    "sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "bytes": 643384,
+    "version": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7"
+  },
+  "projection_proof": {
+    "sha256": "f419936ef7d59e71dcb6fa50b35ea246b5fc877d0237d089501fde003fb4a425",
+    "bytes": 184
+  },
+  "symbolic_prior": {
+    "sha256": "7cbab41fe9ab36ccc201d618e70edf8d065d465fc97a6eb0af72410adfdeadcb",
+    "bytes": 4437
+  },
+  "hosted_ci": {
+    "sha256": "23afea525863d8026b9c59147e6da53df3e7c7488beea797d4240b062321efdb",
+    "bytes": 2346,
+    "workflow": {
+      "sha256": "21a66bc344c3a6c5ccf6aeb9185e78706e0b2447a8851b7b1078cbed50bb9506",
+      "bytes": 1687
+    },
+    "exact_replayed_ledgers": [
+      "GRAPH-OCCURRENCE-01",
+      "EXHAUSTIVE-EVIDENCE-01",
+      "DIFFERENTIAL-SHRINK-01",
+      "PASS-COMPOSITION-01"
+    ],
+    "new_binding_covered": false
+  }
+}

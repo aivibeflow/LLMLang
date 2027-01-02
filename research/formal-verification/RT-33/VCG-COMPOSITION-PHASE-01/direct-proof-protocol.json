@@ -1,0 +1,8 @@
+{
+  "parentExperiment": "VCG-COMPOSITION-PHASE-01",
+  "reason": "Both cvc5 macro certificates carried an untranslated rewrite hole under the existing Carcara release. Independently assemble a supported linear-arithmetic contradiction to establish whether the exact same problem can still be checked.",
+  "inputs": "Both same-scope captured lt formulas normalized by certificate-protocol.json, plus the original ge negative controls.",
+  "construction": "Assume the two exact opposed comparisons. Apply la_generic with unit coefficients to get the two-literal clause that negates each comparison, and resolve against both named premises to the empty clause. Preserve exact input and assembled proof bytes. The two additional I64 bounds need not be used.",
+  "criteria": "Carcara 1.2.0 emits valid with exit zero on both exact conflicts, and invalid with nonzero exit for those proofs against the associated ge inputs and for the same input with a premise mutation in the assembled proof.",
+  "measurement": "One standard Python assembly sample and one distinct wait4 fresh Carcara sample per origin. Diagnostic checks only, no cache and no claim of cvc5 proof admission."
+}

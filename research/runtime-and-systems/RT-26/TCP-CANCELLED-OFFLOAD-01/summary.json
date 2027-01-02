@@ -1,0 +1,75 @@
+{
+  "baseline": "4d0f9605659a1007f75e8860123c98142083918d",
+  "delegate_cpu_brackets": {
+    "max_ns": 3063,
+    "min_ns": 1801,
+    "n": 8
+  },
+  "negative_assertion_checks": 48,
+  "processes": 8,
+  "profiles": [
+    {
+      "cancellation_acknowledged": false,
+      "delegate_copied_and_dequeued_bytes": 2,
+      "delegate_logical_cap_excess_observed": 0,
+      "delegate_logical_delivered_bytes": 2,
+      "mode": 0,
+      "observer_drain_bytes": 0,
+      "peer_peek_copied_bytes": 2,
+      "provider_available_after_terminal": 3,
+      "provider_charged_after_terminal": 2,
+      "provider_held_after_terminal": 0,
+      "scoped_tcp_payload_bytes": 2,
+      "sender_retransmitted_bytes": 0,
+      "tcp_queue_after_worker": 0
+    },
+    {
+      "cancellation_acknowledged": false,
+      "delegate_copied_and_dequeued_bytes": 3,
+      "delegate_logical_cap_excess_observed": 0,
+      "delegate_logical_delivered_bytes": 3,
+      "mode": 1,
+      "observer_drain_bytes": 4,
+      "peer_peek_copied_bytes": 2,
+      "provider_available_after_terminal": 2,
+      "provider_charged_after_terminal": 3,
+      "provider_held_after_terminal": 0,
+      "scoped_tcp_payload_bytes": 7,
+      "sender_retransmitted_bytes": 0,
+      "tcp_queue_after_worker": 4
+    },
+    {
+      "cancellation_acknowledged": true,
+      "delegate_copied_and_dequeued_bytes": 2,
+      "delegate_logical_cap_excess_observed": 0,
+      "delegate_logical_delivered_bytes": 0,
+      "mode": 2,
+      "observer_drain_bytes": 0,
+      "peer_peek_copied_bytes": 2,
+      "provider_available_after_terminal": 2,
+      "provider_charged_after_terminal": 0,
+      "provider_held_after_terminal": 3,
+      "scoped_tcp_payload_bytes": 2,
+      "sender_retransmitted_bytes": 0,
+      "tcp_queue_after_worker": 0
+    },
+    {
+      "cancellation_acknowledged": true,
+      "delegate_copied_and_dequeued_bytes": 3,
+      "delegate_logical_cap_excess_observed": 0,
+      "delegate_logical_delivered_bytes": 0,
+      "mode": 3,
+      "observer_drain_bytes": 4,
+      "peer_peek_copied_bytes": 2,
+      "provider_available_after_terminal": 2,
+      "provider_charged_after_terminal": 0,
+      "provider_held_after_terminal": 3,
+      "scoped_tcp_payload_bytes": 7,
+      "sender_retransmitted_bytes": 0,
+      "tcp_queue_after_worker": 4
+    }
+  ],
+  "provider_authority": "fixture_only",
+  "runs": 2,
+  "tcp_scope": "one_private_loopback_connection"
+}

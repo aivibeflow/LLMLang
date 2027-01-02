@@ -1,0 +1,156 @@
+{
+  "native": {
+    "O0": {
+      "frame": {
+        "carrier": {
+          "any": 288,
+          "both": 0,
+          "inside": 0,
+          "outside": 288
+        },
+        "logical": {
+          "any": 196,
+          "both": 0,
+          "inside": 0,
+          "outside": 196
+        }
+      },
+      "ref": {
+        "carrier": {
+          "any": 0,
+          "both": 0,
+          "inside": 0,
+          "outside": 0
+        },
+        "logical": {
+          "any": 0,
+          "both": 0,
+          "inside": 0,
+          "outside": 0
+        }
+      },
+      "whole": {
+        "carrier": {
+          "any": 264,
+          "both": 108,
+          "inside": 120,
+          "outside": 252
+        },
+        "logical": {
+          "any": 204,
+          "both": 84,
+          "inside": 96,
+          "outside": 192
+        }
+      }
+    },
+    "O3": {
+      "frame": {
+        "carrier": {
+          "any": 288,
+          "both": 0,
+          "inside": 0,
+          "outside": 288
+        },
+        "logical": {
+          "any": 196,
+          "both": 0,
+          "inside": 0,
+          "outside": 196
+        }
+      },
+      "ref": {
+        "carrier": {
+          "any": 0,
+          "both": 0,
+          "inside": 0,
+          "outside": 0
+        },
+        "logical": {
+          "any": 0,
+          "both": 0,
+          "inside": 0,
+          "outside": 0
+        }
+      },
+      "whole": {
+        "carrier": {
+          "any": 264,
+          "both": 108,
+          "inside": 120,
+          "outside": 252
+        },
+        "logical": {
+          "any": 204,
+          "both": 84,
+          "inside": 96,
+          "outside": 192
+        }
+      }
+    }
+  },
+  "record": {
+    "after": {
+      "a": 0,
+      "b": 0,
+      "c": 0
+    },
+    "before": {
+      "a": 0,
+      "b": 0,
+      "c": -1
+    },
+    "inside": "de15d264519f3d4047332df831da540a257f423d45c9f8fa5f90c0792ce3732f",
+    "outside": "ba4564e0b682b6ca49ec84093bfc0e24c41ceb892e378f274aeaef6a8e50cade"
+  },
+  "scalar": {
+    "scalar_ref": {
+      "carrier": {
+        "any": 0,
+        "both": 0,
+        "inside": 0,
+        "outside": 0
+      },
+      "logical": {
+        "any": 0,
+        "both": 0,
+        "inside": 0,
+        "outside": 0
+      }
+    },
+    "scalar_whole": {
+      "carrier": {
+        "any": 264,
+        "both": 108,
+        "inside": 120,
+        "outside": 252
+      },
+      "counterexample": {
+        "expected": [
+          0,
+          -1,
+          -1
+        ],
+        "input": [
+          3,
+          0,
+          2,
+          -1,
+          0,
+          -1
+        ],
+        "observed": [
+          -1,
+          0,
+          -1
+        ]
+      },
+      "logical": {
+        "any": 204,
+        "both": 84,
+        "inside": 96,
+        "outside": 192
+      }
+    }
+  }
+}

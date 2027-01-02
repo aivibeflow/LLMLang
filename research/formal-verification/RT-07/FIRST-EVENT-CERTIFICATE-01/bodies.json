@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "canonicalBody": "{\n    for item in value {\n        return Some(item);\n    }\n    None\n}"
+  },
+  "rename": {
+    "canonicalBody": "{\n    for first in value {\n        return Some(first);\n    }\n    None\n}"
+  },
+  "drop": {
+    "canonicalBody": "{\n    for item in value {\n        return None;\n    }\n    None\n}"
+  },
+  "continue": {
+    "canonicalBody": "{\n    for item in value {\n        continue;\n    }\n    None\n}"
+  },
+  "unsupported": {
+    "canonicalBody": "{\n    for item in value {\n        return Some({ item });\n    }\n    None\n}"
+  }
+}

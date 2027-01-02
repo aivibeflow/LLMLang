@@ -1,0 +1,34 @@
+{
+  "id": "ENGINE-CPU-ROUTE-PREFLIGHT-01",
+  "criterion": "vllm-sglang-prefix-reuse/c3",
+  "baseline": "6a87c588821c7daa4be01480b8787709132f947e",
+  "upstream": {
+    "sglang": "40fa10022ceab0c782dd59ce956b70551fbb5c1c",
+    "vllm": "01efc7ef781391e744ed08c3292817a773d654e6"
+  },
+  "pinned_files": {
+    "sglang-40fa": {
+      "docs/docs/hardware-platforms/cpu_server.mdx": "dd5edb04767c8fc19e0c5c21f523f1dc7ef606894f104ebb1e056f3d3a968959",
+      "python/sglang/srt/arg_groups/platform_hook.py": "df0353a6306f23e1439b7ee9cadd91a0bbb8b1f03d561367b1fbe44ec2248154",
+      "python/sglang/srt/utils/device.py": "21579ad765d419cecc8969054a0085f4527511c94ccb5f6f1dc18bcd88a4c84b",
+      "python/sglang/srt/layers/attention/attention_registry.py": "3757c8bc3bee85b3ae56618de27433934b0a1032bdf605b2b040aed898b1c67b",
+      "python/sglang/srt/layers/attention/torch_native_backend.py": "3b30d2ff7e68e48f5e56a2bafd1584e1c4bc12daedf67cb3a6ab9d6d8894e0b7",
+      ".github/workflows/release-docker-xeon.yml": "e7c8f6d81255f20c5e7a4f82d52bb7b078564d0a1f5f007b25a7798c9752a7b9"
+    },
+    "vllm-0.10.2": {
+      "docs/getting_started/installation/cpu/x86.inc.md": "6b39c4b0692adefb6b726d895acfeaeeb54a8ba9f0234429f0c85afadb22a69a",
+      "vllm/platforms/cpu.py": "f610f7d3d8a6d2bb206caaa1b57e78283c30702ac76d75b2eae4d1c73d483ee8",
+      ".buildkite/release-pipeline.yaml": "2f40e0b785718e8be888d98d118b8ffe00da7f395f02aa2d544036a40d89484d",
+      "docker/Dockerfile.cpu": "250c36ee0ae6f26b23c67fc0e9c0c5b209570c091cd6bda26f3b94242a23091e"
+    }
+  },
+  "question": "Can the available Intel x86-64 host CPU features and publicly identified CPU packaging justify a common candidate route into an actual pinned prefix-cache experiment?",
+  "method": "Compare native CPUID capability bits with an independent intersection of the permitted CPUs' Linux flags. Inspect exact server platform selection and explicit overrides, upstream published build settings and compatible cache dtype. Query only the named public vLLM release manifest and its platform config when available; bind immutable descriptors and digest without pulling layers. Require exact revision evidence for engine packaging.",
+  "controls": [
+    "Alter the claimed AMX, VNNI or BF16 fact and require rejection against the independent host intersection.",
+    "Keep SGLang's default selection distinct from an explicit backend override and its unmeasured runtime.",
+    "Treat an available OCI descriptor and a declared or compiled feature separately from actual execution.",
+    "Do not count manifest retrieval, frontend loopback or source slices as production engine/cache telemetry."
+  ],
+  "scope": "Linux x86-64, no production model calls or cache timing. A preflight can reject a documented candidate or identify a route that needs live qualification. Criterion c3 stays open unless the original matched replay actually runs."
+}

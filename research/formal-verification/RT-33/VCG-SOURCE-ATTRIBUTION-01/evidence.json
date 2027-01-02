@@ -1,0 +1,533 @@
+{
+  "attributed": {
+    "guarded": {
+      "binding": {
+        "identities": {
+          "api": "ca96dd5172b65e5b82b90eac72e0300ade0f37333c3bd001288d780500d1cd4b",
+          "f": "e3bf37850dc5588f970782a91563d623164b98a9dc8dcd01151993a94a4896f6",
+          "goal": "e3e6b8ef29717f2b2ce48e82f21ecf0678b3116877149def9a38903f43975d4a"
+        },
+        "source_digest": "9cd2749349fe4ae5d5c0858a2ba06d6fa88ee20be56a52dd56b1db7d4b79feaf",
+        "target": "linux-x86_64-sysv",
+        "vir_identity": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56"
+      },
+      "paths": [
+        {
+          "guard_sources": [
+            {
+              "expected": true,
+              "role": "comparison",
+              "source": "< 0",
+              "span": [
+                7,
+                10
+              ]
+            }
+          ],
+          "path": {
+            "cell": "entry_cell",
+            "exit": [
+              "returned",
+              "input"
+            ],
+            "guard": [
+              [
+                [
+                  "lt",
+                  "input",
+                  [
+                    "literal",
+                    0
+                  ]
+                ],
+                true
+              ]
+            ]
+          },
+          "terminal_source": {
+            "role": "return",
+            "source": "n",
+            "span": [
+              20,
+              21
+            ]
+          }
+        },
+        {
+          "guard_sources": [
+            {
+              "expected": false,
+              "role": "comparison",
+              "source": "< 0",
+              "span": [
+                7,
+                10
+              ]
+            },
+            {
+              "expected": true,
+              "role": "checked-add",
+              "source": "n + 1",
+              "span": [
+                32,
+                37
+              ]
+            }
+          ],
+          "path": {
+            "cell": [
+              "add",
+              "input",
+              [
+                "literal",
+                1
+              ]
+            ],
+            "exit": [
+              "returned",
+              [
+                "add",
+                "input",
+                [
+                  "literal",
+                  1
+                ]
+              ]
+            ],
+            "guard": [
+              [
+                [
+                  "lt",
+                  "input",
+                  [
+                    "literal",
+                    0
+                  ]
+                ],
+                false
+              ],
+              [
+                [
+                  "i64",
+                  [
+                    "add",
+                    "input",
+                    [
+                      "literal",
+                      1
+                    ]
+                  ]
+                ],
+                true
+              ]
+            ]
+          },
+          "terminal_source": {
+            "role": "return-after-check",
+            "source": "n + 1",
+            "span": [
+              32,
+              37
+            ]
+          }
+        },
+        {
+          "guard_sources": [
+            {
+              "expected": false,
+              "role": "comparison",
+              "source": "< 0",
+              "span": [
+                7,
+                10
+              ]
+            },
+            {
+              "expected": false,
+              "role": "checked-add",
+              "source": "n + 1",
+              "span": [
+                32,
+                37
+              ]
+            }
+          ],
+          "path": {
+            "cell": "entry_cell",
+            "exit": "overflow",
+            "guard": [
+              [
+                [
+                  "lt",
+                  "input",
+                  [
+                    "literal",
+                    0
+                  ]
+                ],
+                false
+              ],
+              [
+                [
+                  "i64",
+                  [
+                    "add",
+                    "input",
+                    [
+                      "literal",
+                      1
+                    ]
+                  ]
+                ],
+                false
+              ]
+            ]
+          },
+          "terminal_source": {
+            "role": "arithmetic-overflow",
+            "source": "n + 1",
+            "span": [
+              32,
+              37
+            ]
+          }
+        }
+      ]
+    },
+    "increment": {
+      "binding": {
+        "identities": {
+          "api": "565e45506af5395cd4994560ad635f1eb4717db64304f5c72a64bb5abe982d65",
+          "f": "79190f22e2d2dee715509590cca539fff6833e468e10d909b7e30808739b384a",
+          "goal": "e5ce995de2eec4f62d77f8a78fa047e0c806a8ef6fd59539f917cd50a7be559e"
+        },
+        "source_digest": "a9f85e62090cc0e05ef2f58005914e79640f408d4257b7a5cb7d8f0b496df2a5",
+        "target": "linux-x86_64-sysv",
+        "vir_identity": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c"
+      },
+      "paths": [
+        {
+          "guard_sources": [
+            {
+              "expected": true,
+              "role": "checked-add",
+              "source": "n + 1",
+              "span": [
+                9,
+                14
+              ]
+            }
+          ],
+          "path": {
+            "cell": [
+              "add",
+              "input",
+              [
+                "literal",
+                1
+              ]
+            ],
+            "exit": [
+              "returned",
+              [
+                "add",
+                "input",
+                [
+                  "literal",
+                  1
+                ]
+              ]
+            ],
+            "guard": [
+              [
+                [
+                  "i64",
+                  [
+                    "add",
+                    "input",
+                    [
+                      "literal",
+                      1
+                    ]
+                  ]
+                ],
+                true
+              ]
+            ]
+          },
+          "terminal_source": {
+            "role": "return-after-check",
+            "source": "n + 1",
+            "span": [
+              9,
+              14
+            ]
+          }
+        },
+        {
+          "guard_sources": [
+            {
+              "expected": false,
+              "role": "checked-add",
+              "source": "n + 1",
+              "span": [
+                9,
+                14
+              ]
+            }
+          ],
+          "path": {
+            "cell": "entry_cell",
+            "exit": "overflow",
+            "guard": [
+              [
+                [
+                  "i64",
+                  [
+                    "add",
+                    "input",
+                    [
+                      "literal",
+                      1
+                    ]
+                  ]
+                ],
+                false
+              ]
+            ]
+          },
+          "terminal_source": {
+            "role": "arithmetic-overflow",
+            "source": "n + 1",
+            "span": [
+              9,
+              14
+            ]
+          }
+        }
+      ]
+    },
+    "saturating": {
+      "binding": {
+        "identities": {
+          "api": "3e63de90bc2029d9ef31c41b5b889161f445550fbc84dcd23973bc114a7831a5",
+          "f": "5596f0f5a715cd3c1f9a68b2bb072bb09d11aa33fe286890b8092bcc1414e38c",
+          "goal": "2cd98a59ece1c20591e9daca5983ff5f660ebd065d4be9eeda092d5c20d9277d"
+        },
+        "source_digest": "48b00802511cd3afadced731c7baaee1936ce8bfd45422a75226243fbded2311",
+        "target": "linux-x86_64-sysv",
+        "vir_identity": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297"
+      },
+      "paths": [
+        {
+          "guard_sources": [
+            {
+              "expected": true,
+              "role": "comparison",
+              "source": "== 9223372036854775807",
+              "span": [
+                7,
+                29
+              ]
+            }
+          ],
+          "path": {
+            "cell": "entry_cell",
+            "exit": [
+              "returned",
+              "input"
+            ],
+            "guard": [
+              [
+                [
+                  "eq",
+                  "input",
+                  [
+                    "literal",
+                    9223372036854775807
+                  ]
+                ],
+                true
+              ]
+            ]
+          },
+          "terminal_source": {
+            "role": "return",
+            "source": "n",
+            "span": [
+              39,
+              40
+            ]
+          }
+        },
+        {
+          "guard_sources": [
+            {
+              "expected": false,
+              "role": "comparison",
+              "source": "== 9223372036854775807",
+              "span": [
+                7,
+                29
+              ]
+            },
+            {
+              "expected": true,
+              "role": "checked-add",
+              "source": "n + 1",
+              "span": [
+                51,
+                56
+              ]
+            }
+          ],
+          "path": {
+            "cell": [
+              "add",
+              "input",
+              [
+                "literal",
+                1
+              ]
+            ],
+            "exit": [
+              "returned",
+              [
+                "add",
+                "input",
+                [
+                  "literal",
+                  1
+                ]
+              ]
+            ],
+            "guard": [
+              [
+                [
+                  "eq",
+                  "input",
+                  [
+                    "literal",
+                    9223372036854775807
+                  ]
+                ],
+                false
+              ],
+              [
+                [
+                  "i64",
+                  [
+                    "add",
+                    "input",
+                    [
+                      "literal",
+                      1
+                    ]
+                  ]
+                ],
+                true
+              ]
+            ]
+          },
+          "terminal_source": {
+            "role": "return-after-check",
+            "source": "n + 1",
+            "span": [
+              51,
+              56
+            ]
+          }
+        },
+        {
+          "guard_sources": [
+            {
+              "expected": false,
+              "role": "comparison",
+              "source": "== 9223372036854775807",
+              "span": [
+                7,
+                29
+              ]
+            },
+            {
+              "expected": false,
+              "role": "checked-add",
+              "source": "n + 1",
+              "span": [
+                51,
+                56
+              ]
+            }
+          ],
+          "path": {
+            "cell": "entry_cell",
+            "exit": "overflow",
+            "guard": [
+              [
+                [
+                  "eq",
+                  "input",
+                  [
+                    "literal",
+                    9223372036854775807
+                  ]
+                ],
+                false
+              ],
+              [
+                [
+                  "i64",
+                  [
+                    "add",
+                    "input",
+                    [
+                      "literal",
+                      1
+                    ]
+                  ]
+                ],
+                false
+              ]
+            ]
+          },
+          "terminal_source": {
+            "role": "arithmetic-overflow",
+            "source": "n + 1",
+            "span": [
+              51,
+              56
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "division_refused": true,
+  "path_count": 8,
+  "python": "3.12.14",
+  "replay_controls": {
+    "moved-range": {
+      "artifact_digest": "ee365ef20c1863ea6dcd63bc22c57c3d1725615030f19be5ee2e0d42f2827bf3",
+      "disposition": "source-attribution"
+    },
+    "omit-overflow": {
+      "artifact_digest": "385592ea95efdeea3593d3e6c21f7e1adf3492aa297e31cfbcba742056da51d6",
+      "disposition": "path-family"
+    },
+    "wrong-role": {
+      "artifact_digest": "392245c6db2d67cbb141f17f7536450a881b0610e3477c559c9254f1f86db305",
+      "disposition": "source-attribution"
+    },
+    "wrong-subject": {
+      "artifact_digest": "e1b5f73f1b82e692f6d33766ebf352344f28a0461005ac2f105c8a943b5d5682",
+      "disposition": "subject-binding"
+    }
+  },
+  "revision": "9c52e00cfcb85239e0088af1a00fcd66e69cfcc7",
+  "source_receipts": {
+    "research/formal-verification/RT-33/NATIVE-VCG-SYMBOLIC-PATHS-01/evidence.json": "aa824f5c90721c0f060de13ea7170701c87237732a4812d330826b20e0c3c792",
+    "research/formal-verification/RT-33/NATIVE-VCG-TRANSFORMERS-01/evidence.json": "0de406c22988e031c460e7bcd57bb73dcdd015686509695a72ea2749e872f395",
+    "research/formal-verification/RT-33/NATIVE-VIR-SPG-01/evidence.json": "0f275541b9c79fc0ad86601c0267d47a644cc575b29fbd043d02c9821c3a119f",
+    "research/formal-verification/RT-33/VIR-SUBJECT-BINDING-01/evidence.json": "03adf893c650baf682e0b3e8e0a0ecee2c7f1dd6313830274c490588ab2ad7a8"
+  }
+}

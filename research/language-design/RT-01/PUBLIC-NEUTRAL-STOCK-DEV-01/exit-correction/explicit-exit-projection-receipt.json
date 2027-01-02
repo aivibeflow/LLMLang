@@ -1,0 +1,30 @@
+{
+  "changed_files": [
+    "audit_gate.py",
+    "native_judge.py",
+    "projects.json"
+  ],
+  "corrected_sha256": {
+    "audit_gate.py": "917ae3377a64fca041de814efd0776e6d99eed9f47f493e8ebf733eea2ff8308",
+    "baseline-cases.json": "19c9f096f420dae001c1461af9fea36a5fc39c6a570c62dee26467ef1d1a218a",
+    "gate.py": "7aaf2577758fa4147279b204f175b626d84df5c030dba1c95cbc3986dda19f23",
+    "native_judge.py": "a21d5a5c150bcff7e7b04d2890806b7baaeb0c68f94c999cdffd6ae1f794bbc1",
+    "pins.json": "a58141bfceec4bf550726531d9330be74b643f5d93cb97115f23be4758d356bc",
+    "projects.json": "f3dfe7eafde9f40e69771dac3ebf08828ece344174024c2cb304b8e56ee44222"
+  },
+  "heldout_runs": 0,
+  "independently_derived_extra_exits": {
+    "extra-refusal-event": 1,
+    "extra-success-event": 0
+  },
+  "model_calls": 0,
+  "original_sha256": {
+    "audit_gate.py": "8061a043274f7b30ec46dc05d0782d308dd693635ea9106c30d8a1634f541373",
+    "baseline-cases.json": "19c9f096f420dae001c1461af9fea36a5fc39c6a570c62dee26467ef1d1a218a",
+    "gate.py": "7aaf2577758fa4147279b204f175b626d84df5c030dba1c95cbc3986dda19f23",
+    "native_judge.py": "7be8eb20c61a9263641b03f86240fbf4eeb9b60106829d73bc9308da353ea1d8",
+    "pins.json": "a58141bfceec4bf550726531d9330be74b643f5d93cb97115f23be4758d356bc",
+    "projects.json": "e8c2a52706fa39c4b07caeac11ce6eaa81cbb4c9e03e7a15ad80e9b71d6ab6cc"
+  },
+  "public_spec_sha256": "d6e2633dff8ce35b3752a20e40bb9fbde985de7d273067fa5ee61744211ded0e"
+}

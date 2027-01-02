@@ -1,0 +1,73 @@
+{
+  "registered": true,
+  "events_sha256": "1112f0c175599cd35ffec05210bc64984897a6ae0b5a6ed0816bd8fcbe985121",
+  "rows": [
+    {
+      "offer": "93",
+      "consumer": "checkout",
+      "refusal": {
+        "code": "ValidationFailed",
+        "message": "missing callee contract"
+      },
+      "retained_status": "VERIFIED",
+      "selected": false,
+      "matches": true
+    },
+    {
+      "offer": "93",
+      "consumer": "receipt",
+      "refusal": {
+        "code": "ValidationFailed",
+        "message": "missing callee contract"
+      },
+      "retained_status": "VERIFIED",
+      "selected": false,
+      "matches": true
+    },
+    {
+      "offer": "51",
+      "consumer": "checkout",
+      "refusal": {
+        "code": "ValidationFailed",
+        "message": "missing callee contract"
+      },
+      "retained_status": "VERIFIED",
+      "selected": false,
+      "matches": true
+    },
+    {
+      "offer": "51",
+      "consumer": "receipt",
+      "refusal": {
+        "code": "ValidationFailed",
+        "message": "missing callee contract"
+      },
+      "retained_status": "VERIFIED",
+      "selected": false,
+      "matches": true
+    },
+    {
+      "offer": "74",
+      "consumer": "checkout",
+      "refusal": {
+        "code": "ValidationFailed",
+        "message": "missing callee contract"
+      },
+      "retained_status": "VERIFIED",
+      "selected": false,
+      "matches": false
+    },
+    {
+      "offer": "74",
+      "consumer": "receipt",
+      "refusal": {
+        "code": "ValidationFailed",
+        "message": "missing callee contract"
+      },
+      "retained_status": "VERIFIED",
+      "selected": false,
+      "matches": false
+    }
+  ],
+  "compatible_only": false
+}

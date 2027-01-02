@@ -1,0 +1,15 @@
+{
+  "study": "compiler-invalidation",
+  "criterion": "c2",
+  "experiment": "ORDINARY-RUSTC-DECODED-METADATA-01",
+  "baseline": "0bbb18f085bb698f70aa097c48a192b5d7f0ee54",
+  "question": "Which decoded crate metadata fields differ after a real consumed-contract edit when warm and clean archives already disagree in raw lib.rmeta bytes while their tested public consumers agree?",
+  "subjects": "The exact three archives retained by ORDINARY-RUSTC-METADATA-CONSUMER-01: v1 warm_base, v2 warm_edited, v2 fresh_edited. Rebuild via that unchanged ordinary author/build capture and assert exact full archive and compiled-source hashes before inspecting their metadata.",
+  "checks": [
+    "Use the same standalone official Rust 1.85.1 executable as the original experiment. Enable its documented diagnostic -Zls projections only for archive inspection, not for package verification, source compilation or publication. Capture all, root, items, features and lang_items as independent executions on each exact archive.",
+    "Compare exact and normalized directory-free stdout, failed decoder or unsupported output, internal root and dependency sections, item names and root header. No suppressed byte difference, no equality inferred for opaque tables. Negative: the archived v1 has a distinct exact source identity and entry names, so a comparator ignoring route subjects must fail.",
+    "Compare exact native object/member identities and two downstream consumer outputs already available at the pinned scope. Independently recheck what printed equality would justify versus exact byte correspondence or compiler-wide equivalence. Repeat both seeds. Record any differing metadata field or inaccessible serialization without labeling a stale cache hit based on unequal bytes alone."
+  ],
+  "falsifiers": "A fresh input digest or source identity drifts, inspection modifies the selected package, a reported same decoded field differs at the exact measured boundary, or the v1 control appears interchangeable with v2.",
+  "limits": "Scoped compiler diagnostic, not a complete serialization decoder or independent guarantee about rustc. Measured closure and native authority remain limited to the original provider/consumer fixture. No build settings or legacy verification gates changed."
+}

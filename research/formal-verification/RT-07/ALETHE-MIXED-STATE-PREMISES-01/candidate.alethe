@@ -1,0 +1,7 @@
+(assume lower (>= arg_0 0))
+(assume failed (not (and (= arg_1 arg_1) (>= arg_0 0))))
+(step sameBool (cl (= arg_1 arg_1)) :rule refl)
+(step combine (cl (and (= arg_1 arg_1) (>= arg_0 0)) (not (= arg_1 arg_1)) (not (>= arg_0 0))) :rule and_neg)
+(step withBool (cl (and (= arg_1 arg_1) (>= arg_0 0)) (not (>= arg_0 0))) :rule resolution :premises (sameBool combine) :args ((= arg_1 arg_1) true))
+(step withAmount (cl (and (= arg_1 arg_1) (>= arg_0 0))) :rule resolution :premises (lower withBool) :args ((>= arg_0 0) true))
+(step contradiction (cl) :rule resolution :premises (withAmount failed) :args ((and (= arg_1 arg_1) (>= arg_0 0)) true))

@@ -1,0 +1,4000 @@
+{
+  "base": "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+  "direct_control_protocol_sha256": "5a8fb0f8937baf3635daa6f8323bd33bec76b5d1f7fe09a7e2a121abfd7b76cc",
+  "protocol_sha256": "72a27f4dcb8088bc7641bd7876c4f33e20b3a50faa4ac22590a8fc00d7183107",
+  "python": "3.12.14",
+  "results": {
+    "A": {
+      "direct": {
+        "commit": {
+          "backend": [],
+          "cache_entries": 2,
+          "verdict": {
+            "published": true,
+            "runs": [
+              [
+                "body_conformance",
+                "VERIFIED",
+                "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+                false
+              ],
+              [
+                "body_conformance",
+                "VERIFIED",
+                "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+                false
+              ],
+              [
+                "body_conformance",
+                "VERIFIED",
+                "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+                false
+              ],
+              [
+                "public_refinement",
+                "VERIFIED",
+                "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+                false
+              ],
+              [
+                "public_refinement",
+                "VERIFIED",
+                "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+                false
+              ],
+              [
+                "public_refinement",
+                "VERIFIED",
+                "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+                false
+              ]
+            ]
+          }
+        },
+        "fresh": {
+          "backend": [],
+          "cache_entries": 2,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 4,
+                "misses": 2
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "kind": "body_conformance",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "VERIFIED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+                "kind": "public_refinement",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "VERIFIED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "VERIFIED"
+          }
+        },
+        "repeat": {
+          "backend": [],
+          "cache_entries": 2,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 2,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "reused_state_checks": 2,
+            "rows": [
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "kind": "body_conformance",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "VERIFIED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+                "kind": "public_refinement",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "VERIFIED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "VERIFIED"
+          }
+        },
+        "schema": {
+          "commit_workspace": {
+            "additionalProperties": false,
+            "properties": {
+              "expected_revision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "run_process_cases": {
+                "default": false,
+                "type": "boolean"
+              },
+              "workspace_id": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace_id",
+              "expected_revision"
+            ],
+            "type": "object"
+          },
+          "verify_workspace": {
+            "additionalProperties": false,
+            "properties": {
+              "expected_revision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "run_process_cases": {
+                "default": false,
+                "type": "boolean"
+              },
+              "workspace_id": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace_id",
+              "expected_revision"
+            ],
+            "type": "object"
+          }
+        },
+        "scope": {
+          "api": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+          "contract": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+          "impl": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+          "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        }
+      },
+      "fresh": {
+        "commit": {
+          "backend": [],
+          "cache_entries": 2,
+          "verdict": {
+            "published": true,
+            "runs": [
+              [
+                "body_conformance",
+                "VERIFIED",
+                "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+                false
+              ],
+              [
+                "body_conformance",
+                "VERIFIED",
+                "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+                false
+              ],
+              [
+                "body_conformance",
+                "VERIFIED",
+                "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+                false
+              ],
+              [
+                "public_refinement",
+                "VERIFIED",
+                "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+                false
+              ],
+              [
+                "public_refinement",
+                "VERIFIED",
+                "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+                false
+              ],
+              [
+                "public_refinement",
+                "VERIFIED",
+                "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+                false
+              ]
+            ]
+          }
+        },
+        "fresh": {
+          "backend": [
+            {
+              "child": 0,
+              "event": "spawn"
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :version)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :version)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:version \"4.13.3\")"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unsat"
+              ],
+              "rlimit": 0
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unsat"
+              ],
+              "rlimit": 0
+            }
+          ],
+          "cache_entries": 2,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 4,
+                "misses": 2
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "kind": "body_conformance",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "VERIFIED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+                "kind": "public_refinement",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "VERIFIED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "VERIFIED"
+          }
+        },
+        "repeat": {
+          "backend": [],
+          "cache_entries": 2,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 2,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "reused_state_checks": 2,
+            "rows": [
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "kind": "body_conformance",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "VERIFIED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+                "kind": "public_refinement",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "VERIFIED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "VERIFIED"
+          }
+        },
+        "schema": {
+          "commit_workspace": {
+            "additionalProperties": false,
+            "properties": {
+              "expected_revision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "run_process_cases": {
+                "default": false,
+                "type": "boolean"
+              },
+              "workspace_id": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace_id",
+              "expected_revision"
+            ],
+            "type": "object"
+          },
+          "verify_workspace": {
+            "additionalProperties": false,
+            "properties": {
+              "expected_revision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "run_process_cases": {
+                "default": false,
+                "type": "boolean"
+              },
+              "workspace_id": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace_id",
+              "expected_revision"
+            ],
+            "type": "object"
+          }
+        },
+        "scope": {
+          "api": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+          "contract": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+          "impl": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+          "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        }
+      },
+      "grounded": {
+        "inputs": [
+          0,
+          255
+        ],
+        "sat": 0,
+        "unsat": 256
+      },
+      "transition": {
+        "commit": {
+          "backend": [],
+          "cache_entries": 2,
+          "verdict": {
+            "published": true,
+            "runs": [
+              [
+                "body_conformance",
+                "UNKNOWN",
+                "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+                false
+              ],
+              [
+                "body_conformance",
+                "UNKNOWN",
+                "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+                false
+              ],
+              [
+                "body_conformance",
+                "UNKNOWN",
+                "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+                false
+              ],
+              [
+                "body_conformance",
+                "VERIFIED",
+                "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+                false
+              ],
+              [
+                "body_conformance",
+                "VERIFIED",
+                "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+                false
+              ],
+              [
+                "body_conformance",
+                "VERIFIED",
+                "416a8d92f37b3601f4704bbe261db2c71b599e1cd680fb5a00d04a60b3d07f67",
+                false
+              ],
+              [
+                "public_refinement",
+                "UNKNOWN",
+                "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+                false
+              ],
+              [
+                "public_refinement",
+                "UNKNOWN",
+                "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+                false
+              ],
+              [
+                "public_refinement",
+                "UNKNOWN",
+                "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+                false
+              ],
+              [
+                "public_refinement",
+                "VERIFIED",
+                "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+                false
+              ],
+              [
+                "public_refinement",
+                "VERIFIED",
+                "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+                false
+              ],
+              [
+                "public_refinement",
+                "VERIFIED",
+                "9893b151a67a5a1b904c0dcd6b4f38a7edc96476eb472ad0e26de498b85fd6f2",
+                false
+              ]
+            ]
+          }
+        },
+        "low_commit": {
+          "backend": [
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 1)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unknown"
+              ],
+              "rlimit": 1
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:reason-unknown \"max. resource limit exceeded\")"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 1)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unknown"
+              ],
+              "rlimit": 1
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:reason-unknown \"max. resource limit exceeded\")"
+              ],
+              "rlimit": null
+            }
+          ],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "code": "VerificationFailed",
+            "failures": [],
+            "published": false,
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "kind": "body_conformance",
+                "reason": "max. resource limit exceeded",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "UNKNOWN",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+                "kind": "public_refinement",
+                "reason": "max. resource limit exceeded",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "UNKNOWN",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "UNKNOWN"
+          }
+        },
+        "low_first": {
+          "backend": [
+            {
+              "child": 0,
+              "event": "spawn"
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :version)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :version)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:version \"4.13.3\")"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 1)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unknown"
+              ],
+              "rlimit": 1
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:reason-unknown \"max. resource limit exceeded\")"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 1)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unknown"
+              ],
+              "rlimit": 1
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:reason-unknown \"max. resource limit exceeded\")"
+              ],
+              "rlimit": null
+            }
+          ],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 4,
+                "misses": 2
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "kind": "body_conformance",
+                "reason": "max. resource limit exceeded",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "UNKNOWN",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+                "kind": "public_refinement",
+                "reason": "max. resource limit exceeded",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "UNKNOWN",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "UNKNOWN"
+          }
+        },
+        "low_repeat": {
+          "backend": [
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 1)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unknown"
+              ],
+              "rlimit": 1
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:reason-unknown \"max. resource limit exceeded\")"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 1)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unknown"
+              ],
+              "rlimit": 1
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:reason-unknown \"max. resource limit exceeded\")"
+              ],
+              "rlimit": null
+            }
+          ],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "kind": "body_conformance",
+                "reason": "max. resource limit exceeded",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "UNKNOWN",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+                "kind": "public_refinement",
+                "reason": "max. resource limit exceeded",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "UNKNOWN",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "UNKNOWN"
+          }
+        },
+        "repeat": {
+          "backend": [],
+          "cache_entries": 2,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 2,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "reused_state_checks": 2,
+            "rows": [
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "kind": "body_conformance",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "VERIFIED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+                "kind": "public_refinement",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "VERIFIED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "VERIFIED"
+          }
+        },
+        "retry": {
+          "backend": [
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unsat"
+              ],
+              "rlimit": 0
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 1)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unsat"
+              ],
+              "rlimit": 0
+            }
+          ],
+          "cache_entries": 2,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "kind": "body_conformance",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "VERIFIED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "contract_hash": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+                "implementation_hash": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+                "interface_hash": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+                "kind": "public_refinement",
+                "rule_hash": "8c30da9fa9dfbd7d5e436ab3f77fcbefcf57b66f130da821f2d35d347e949439",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "VERIFIED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "VERIFIED"
+          }
+        },
+        "schema": {
+          "commit_workspace": {
+            "additionalProperties": false,
+            "properties": {
+              "expected_revision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "run_process_cases": {
+                "default": false,
+                "type": "boolean"
+              },
+              "workspace_id": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace_id",
+              "expected_revision"
+            ],
+            "type": "object"
+          },
+          "verify_workspace": {
+            "additionalProperties": false,
+            "properties": {
+              "expected_revision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "run_process_cases": {
+                "default": false,
+                "type": "boolean"
+              },
+              "workspace_id": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace_id",
+              "expected_revision"
+            ],
+            "type": "object"
+          }
+        },
+        "scope": {
+          "api": "23dc6f67467082472425aecc1e6a795cb4d912ee0410d1f7e9fa7785bb94fabd",
+          "contract": "7c2e258442364bd1a9a07badec9e317146ede45a1ed1cb4257689cbb7c1aa461",
+          "impl": "482c05d21d3d6102bcaa449b0e4101ebb287e16d5f5dd8d7ac6a57f485ca097b",
+          "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        }
+      }
+    },
+    "wrong": {
+      "direct": {
+        "commit": {
+          "backend": [],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "code": "VerificationFailed",
+            "failures": [
+              "record-result-postcondition",
+              "record-result-postcondition"
+            ],
+            "published": false,
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "kind": "body_conformance",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+                "kind": "public_refinement",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "REJECTED"
+          }
+        },
+        "fresh": {
+          "backend": [],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 4,
+                "misses": 2
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [
+              "record-result-postcondition",
+              "record-result-postcondition"
+            ],
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "kind": "body_conformance",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+                "kind": "public_refinement",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "REJECTED"
+          }
+        },
+        "repeat": {
+          "backend": [],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [
+              "record-result-postcondition",
+              "record-result-postcondition"
+            ],
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "kind": "body_conformance",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+                "kind": "public_refinement",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "REJECTED"
+          }
+        },
+        "schema": {
+          "commit_workspace": {
+            "additionalProperties": false,
+            "properties": {
+              "expected_revision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "run_process_cases": {
+                "default": false,
+                "type": "boolean"
+              },
+              "workspace_id": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace_id",
+              "expected_revision"
+            ],
+            "type": "object"
+          },
+          "verify_workspace": {
+            "additionalProperties": false,
+            "properties": {
+              "expected_revision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "run_process_cases": {
+                "default": false,
+                "type": "boolean"
+              },
+              "workspace_id": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace_id",
+              "expected_revision"
+            ],
+            "type": "object"
+          }
+        },
+        "scope": {
+          "api": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+          "contract": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+          "impl": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+          "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        }
+      },
+      "fresh": {
+        "commit": {
+          "backend": [
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "sat"
+              ],
+              "rlimit": 0
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "((record_input_0 0)",
+                " (record_actual_1 1)",
+                " (record_actual_0 0)",
+                " (record_expected_1 2)",
+                " (record_expected_0 0))"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "sat"
+              ],
+              "rlimit": 0
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "((record_input_0 0)",
+                " (record_actual_1 1)",
+                " (record_actual_0 0)",
+                " (record_expected_1 2)",
+                " (record_expected_0 0))"
+              ],
+              "rlimit": null
+            }
+          ],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "code": "VerificationFailed",
+            "failures": [
+              "record-result-postcondition",
+              "record-result-postcondition"
+            ],
+            "published": false,
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "kind": "body_conformance",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+                "kind": "public_refinement",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "REJECTED"
+          }
+        },
+        "fresh": {
+          "backend": [
+            {
+              "child": 0,
+              "event": "spawn"
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :version)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :version)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:version \"4.13.3\")"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "sat"
+              ],
+              "rlimit": 0
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "((record_input_0 0)",
+                " (record_actual_1 1)",
+                " (record_actual_0 0)",
+                " (record_expected_1 2)",
+                " (record_expected_0 0))"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "sat"
+              ],
+              "rlimit": 0
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "((record_input_0 0)",
+                " (record_actual_1 1)",
+                " (record_actual_0 0)",
+                " (record_expected_1 2)",
+                " (record_expected_0 0))"
+              ],
+              "rlimit": null
+            }
+          ],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 4,
+                "misses": 2
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [
+              "record-result-postcondition",
+              "record-result-postcondition"
+            ],
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "kind": "body_conformance",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+                "kind": "public_refinement",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "REJECTED"
+          }
+        },
+        "repeat": {
+          "backend": [
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "sat"
+              ],
+              "rlimit": 0
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "((record_input_0 0)",
+                " (record_actual_1 1)",
+                " (record_actual_0 0)",
+                " (record_expected_1 2)",
+                " (record_expected_0 0))"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "sat"
+              ],
+              "rlimit": 0
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "((record_input_0 0)",
+                " (record_actual_1 1)",
+                " (record_actual_0 0)",
+                " (record_expected_1 2)",
+                " (record_expected_0 0))"
+              ],
+              "rlimit": null
+            }
+          ],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [
+              "record-result-postcondition",
+              "record-result-postcondition"
+            ],
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "kind": "body_conformance",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+                "kind": "public_refinement",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "REJECTED"
+          }
+        },
+        "schema": {
+          "commit_workspace": {
+            "additionalProperties": false,
+            "properties": {
+              "expected_revision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "run_process_cases": {
+                "default": false,
+                "type": "boolean"
+              },
+              "workspace_id": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace_id",
+              "expected_revision"
+            ],
+            "type": "object"
+          },
+          "verify_workspace": {
+            "additionalProperties": false,
+            "properties": {
+              "expected_revision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "run_process_cases": {
+                "default": false,
+                "type": "boolean"
+              },
+              "workspace_id": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace_id",
+              "expected_revision"
+            ],
+            "type": "object"
+          }
+        },
+        "scope": {
+          "api": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+          "contract": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+          "impl": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+          "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        }
+      },
+      "grounded": {
+        "inputs": [
+          0,
+          255
+        ],
+        "sat": 256,
+        "unsat": 0
+      },
+      "transition": {
+        "commit": {
+          "backend": [
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "sat"
+              ],
+              "rlimit": 0
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "((record_input_0 0)",
+                " (record_actual_1 1)",
+                " (record_actual_0 0)",
+                " (record_expected_1 2)",
+                " (record_expected_0 0))"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "sat"
+              ],
+              "rlimit": 0
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "((record_input_0 0)",
+                " (record_actual_1 1)",
+                " (record_actual_0 0)",
+                " (record_expected_1 2)",
+                " (record_expected_0 0))"
+              ],
+              "rlimit": null
+            }
+          ],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "code": "VerificationFailed",
+            "failures": [
+              "record-result-postcondition",
+              "record-result-postcondition"
+            ],
+            "published": false,
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "kind": "body_conformance",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+                "kind": "public_refinement",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "REJECTED"
+          }
+        },
+        "low_commit": {
+          "backend": [
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 1)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unknown"
+              ],
+              "rlimit": 1
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:reason-unknown \"max. resource limit exceeded\")"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 1)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unknown"
+              ],
+              "rlimit": 1
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:reason-unknown \"max. resource limit exceeded\")"
+              ],
+              "rlimit": null
+            }
+          ],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "code": "VerificationFailed",
+            "failures": [],
+            "published": false,
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "kind": "body_conformance",
+                "reason": "max. resource limit exceeded",
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "UNKNOWN",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+                "kind": "public_refinement",
+                "reason": "max. resource limit exceeded",
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "UNKNOWN",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "UNKNOWN"
+          }
+        },
+        "low_first": {
+          "backend": [
+            {
+              "child": 0,
+              "event": "spawn"
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :version)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :version)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:version \"4.13.3\")"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 1)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unknown"
+              ],
+              "rlimit": 1
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:reason-unknown \"max. resource limit exceeded\")"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 1)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unknown"
+              ],
+              "rlimit": 1
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:reason-unknown \"max. resource limit exceeded\")"
+              ],
+              "rlimit": null
+            }
+          ],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 4,
+                "misses": 2
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "kind": "body_conformance",
+                "reason": "max. resource limit exceeded",
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "UNKNOWN",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+                "kind": "public_refinement",
+                "reason": "max. resource limit exceeded",
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "UNKNOWN",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "UNKNOWN"
+          }
+        },
+        "low_repeat": {
+          "backend": [
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 1)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unknown"
+              ],
+              "rlimit": 1
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:reason-unknown \"max. resource limit exceeded\")"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 1)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "unknown"
+              ],
+              "rlimit": 1
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-info :reason-unknown)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "(:reason-unknown \"max. resource limit exceeded\")"
+              ],
+              "rlimit": null
+            }
+          ],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "kind": "body_conformance",
+                "reason": "max. resource limit exceeded",
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "UNKNOWN",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+                "kind": "public_refinement",
+                "reason": "max. resource limit exceeded",
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "UNKNOWN",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "UNKNOWN"
+          }
+        },
+        "repeat": {
+          "backend": [
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "sat"
+              ],
+              "rlimit": 0
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "((record_input_0 0)",
+                " (record_actual_1 1)",
+                " (record_actual_0 0)",
+                " (record_expected_1 2)",
+                " (record_expected_0 0))"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "sat"
+              ],
+              "rlimit": 0
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "((record_input_0 0)",
+                " (record_actual_1 1)",
+                " (record_actual_0 0)",
+                " (record_expected_1 2)",
+                " (record_expected_0 0))"
+              ],
+              "rlimit": null
+            }
+          ],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [
+              "record-result-postcondition",
+              "record-result-postcondition"
+            ],
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "kind": "body_conformance",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+                "kind": "public_refinement",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "REJECTED"
+          }
+        },
+        "retry": {
+          "backend": [
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "sat"
+              ],
+              "rlimit": 0
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "((record_input_0 0)",
+                " (record_actual_1 1)",
+                " (record_actual_0 0)",
+                " (record_expected_1 2)",
+                " (record_expected_0 0))"
+              ],
+              "rlimit": null
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(set-option :rlimit 0)",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(reset)",
+                "(set-option :produce-models true)",
+                "(set-option :produce-unsat-cores false)",
+                "(set-option :timeout 5000)",
+                "(declare-const record_input_0 Int)",
+                "(assert (and (<= 0 record_input_0) (<= record_input_0 255)))",
+                "(define-fun record_actual_0 () Int record_input_0)",
+                "(define-fun record_expected_0 () Int record_input_0)",
+                "(define-fun record_actual_1 () Int 1)",
+                "(define-fun record_expected_1 () Int 2)",
+                "(assert (not (and (= record_actual_0 record_expected_0) (= record_actual_1 record_expected_1))))",
+                "",
+                "(check-sat)",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "sat"
+              ],
+              "rlimit": 0
+            },
+            {
+              "child": 0,
+              "event": "transaction",
+              "forwarded": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "request": [
+                "(get-value (record_input_0 record_actual_1 record_actual_0 record_expected_1 record_expected_0))",
+                "(echo \"llmlang-response-end\")"
+              ],
+              "response": [
+                "((record_input_0 0)",
+                " (record_actual_1 1)",
+                " (record_actual_0 0)",
+                " (record_expected_1 2)",
+                " (record_expected_0 0))"
+              ],
+              "rlimit": null
+            }
+          ],
+          "cache_entries": 0,
+          "verdict": {
+            "check_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 2,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [
+              "record-result-postcondition",
+              "record-result-postcondition"
+            ],
+            "reused_state_checks": 0,
+            "rows": [
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "kind": "body_conformance",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              },
+              {
+                "arguments": {
+                  "sample": 0
+                },
+                "contract_hash": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+                "expected": {
+                  "tag": 2,
+                  "value": 0
+                },
+                "implementation_hash": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+                "interface_hash": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+                "kind": "public_refinement",
+                "result": {
+                  "tag": 1,
+                  "value": 0
+                },
+                "rule_hash": "dad96ffb1247be34884788ef0f6304095cfe7a98c58619689963036a86a2fe77",
+                "signature": {
+                  "roles": [
+                    {
+                      "name": "result",
+                      "shape": {
+                        "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+                      }
+                    }
+                  ]
+                },
+                "status": "REJECTED",
+                "struct_impl_hash": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+              }
+            ],
+            "status": "REJECTED"
+          }
+        },
+        "schema": {
+          "commit_workspace": {
+            "additionalProperties": false,
+            "properties": {
+              "expected_revision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "run_process_cases": {
+                "default": false,
+                "type": "boolean"
+              },
+              "workspace_id": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace_id",
+              "expected_revision"
+            ],
+            "type": "object"
+          },
+          "verify_workspace": {
+            "additionalProperties": false,
+            "properties": {
+              "expected_revision": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "run_process_cases": {
+                "default": false,
+                "type": "boolean"
+              },
+              "workspace_id": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "workspace_id",
+              "expected_revision"
+            ],
+            "type": "object"
+          }
+        },
+        "scope": {
+          "api": "7ff490487ad298e0daca6ae90e95891067a7df3c1ad48e7ce7c5a67dbe28277f",
+          "contract": "e36c5870dd3287cc4eba1d251cf9f5ee75bac42b084eb1d2ea927ad7ed7bc538",
+          "impl": "c5ccc7728f78baa86e22f49174d6b216c49907feab98c72a8bfb66f8527be3af",
+          "record": "76a4e01286c69fc5076753f625f62f76946ed6d11d3bdd9f6238f93183e2641c"
+        }
+      }
+    }
+  },
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "z3_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+}

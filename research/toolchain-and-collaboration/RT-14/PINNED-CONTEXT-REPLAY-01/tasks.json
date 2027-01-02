@@ -1,0 +1,19 @@
+{
+  "snapshots": [
+    "dbaa4ce34eb108f19e78144f258745158d937916",
+    "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68"
+  ],
+  "tasks": {
+    "guarded-call-review": {
+      "contract": ["draft/adr/020-immutable-objects-and-implhash-calls.md", "3. **Pin direct calls.**"],
+      "test": ["research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md", "| Left provider rebound |"],
+      "note": ["research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md", "The native paths answer different questions."],
+      "legacy_test": ["draft/adr/020-immutable-objects-and-implhash-calls.md", "- Reject missing or mismatched pins"]
+    },
+    "scalar-authoring-review": {
+      "contract": ["research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md", "Take the [scalar workspace example]"],
+      "test": ["research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md", "| What branches? |"],
+      "note": ["research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md", "For illustration, four requests"]
+    }
+  }
+}

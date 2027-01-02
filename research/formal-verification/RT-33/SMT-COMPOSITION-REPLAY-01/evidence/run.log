@@ -1,0 +1,48 @@
+Sat Dec 26 20:34:35 UTC 2026
+2fc57ba82fcdae85c15de49a04a18c64f70fc4a2 2a271dc326121083c63fdfa373bb5a9e7250f3d0 a059d732f4d629e09a2e4cf010a732895e943311
+## HEAD (no branch)
+Linux x86_64
+rustc 1.85.1 (4eb161250 2025-03-15)
+binary: rustc
+commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181
+commit-date: 2025-03-15
+host: x86_64-unknown-linux-gnu
+release: 1.85.1
+LLVM version: 19.1.7
+cargo 1.85.1 (d73d2caf9 2024-12-31)
+Python 3.12.14
+Z3 version 4.13.3 - 64 bit
+f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed  /workspace/tooling/rust/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/rustc
+87e9ff02f95ea17d877e7c4eeb0f365f50fe3827f5afec132131ff3b8031a57e  /workspace/tooling/rust/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/cargo
+fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3
+1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c  /workspace/tooling/py/bin/z3
+083d59e8182a6641bbf8ca121dc1e7389f7098e2ec8e44e4cf173f1e69a08fae  draft/build/server/Cargo.toml
+0836396db7325a4f0056ccebbc6c4a065b4af5f9d6f0b3fb9519ffa5b6734b6f  draft/build/server/Cargo.lock
+81aac5b0d4051f785d8aba64fcba63ab8996c454cf021a16e61ff5d6b7d83a70  draft/src/server/state_solver.rs
+e8bb444a8ca786bcfd45cbe59a6cd55125ad709eeef53f9e4fe5d968f0e08c3a  draft/src/server/state_solver/composition_model.rs
+38514d4c3e7ee933198231189907440308f239a0520cda46987bfaf99579e0c7  research/formal-verification/RT-33/SMT-COMPOSITION-REPLAY-01/audit.py
+a5df06b831c0e7d7ad4e5dd42142a9e6db6cb8516eaf63287297e1ba6d79fee6  research/formal-verification/RT-33/SMT-COMPOSITION-REPLAY-01/exercise.py
+d477dec43cacd60da331b1d9d12d6717fa48972e89dd7d1db9e1e84ef7359a2f  research/formal-verification/RT-33/SMT-COMPOSITION-REPLAY-01/protocol.md
+83167512bc551386779640e463e6015f78b92f82573592534508b5967fa09de8  research/formal-verification/RT-33/SMT-COMPOSITION-REPLAY-01/../SMT-SHARED-STATE-COMBINATION-01/check.py
+d846b9900d68671be01cef545db6b0782a3696863cb4b8556bd3641c6cb7ac29  research/formal-verification/RT-33/SMT-COMPOSITION-REPLAY-01/../SMT-SHARED-STATE-COMBINATION-01/protocol.json
+4d2484572bbd88306f5326d1ee696c6b39681948e92d7d7317c521e00917decf  research/formal-verification/RT-33/SMT-COMPOSITION-REPLAY-01/../SMT-SHARED-STATE-COMBINATION-01/bodies.json
+114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba  draft/build/server/tests/mcp_e2e.py
+92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319  draft/build/server/tests/associated_operations_target.py
+            cases = ["development"] if relation == "development" else [
+                "flip", "swap", "sort", "range", "missing", "extra", "origin", "rule", "root", "duplicate"]
+            for case in cases:
+--
+    for relation in (["embedded", "parent"] if args.prospective else ["development"]):
+        folder = args.output / relation
+        folder.mkdir()
+build timeout 600 cargo build --locked --offline -j 3 --manifest-path draft/build/server/Cargo.toml --features checked-state-composition --bin llmlang-server
+build exit=0 elapsed_ns=139079183224
+bbaad41a7c778b115d9f0a69f9a2071d5d9255fe8163030fa9dd349976099186  /workspace/c4-out/target/debug/llmlang-server
+collect timeout 180 python3 research/formal-verification/RT-33/SMT-COMPOSITION-REPLAY-01/exercise.py /workspace/c4-out/target/debug/llmlang-server /workspace/c4-out/raw --prospective
+collect exit=0 elapsed_ns=1534821647
+bbaad41a7c778b115d9f0a69f9a2071d5d9255fe8163030fa9dd349976099186  /workspace/c4-out/target/debug/llmlang-server
+/workspace/c4-out/target/debug/llmlang-server: OK
+audit timeout 30 python3 research/formal-verification/RT-33/SMT-COMPOSITION-REPLAY-01/audit.py /workspace/c4-out/raw
+audit exit=0 elapsed_ns=306579408
+## HEAD (no branch)
+Sat Dec 26 20:36:58 UTC 2026

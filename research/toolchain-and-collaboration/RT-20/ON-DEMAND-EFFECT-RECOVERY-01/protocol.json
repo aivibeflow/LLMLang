@@ -1,0 +1,8 @@
+{
+ "study":"verified-caller-migration/c3,c4",
+ "experiment":"ON-DEMAND-EFFECT-RECOVERY-01",
+ "scope":"Held-out finite Boolean demand, ordinary hosted provider rebinding and exact same-workspace repair, cold O0/O3.",
+ "requirements":["Old bound operation executes only if requested, independently checks sibling completion and prior value.","Attempt dependency-only selection of the transitive blocking provider and require named rejection without mutation. Repair that same opened workspace in one typed change set and require stale commit revision refusal.","New caller preserves bypass value and performs one delegated provider result check on demand. The independent C marker emits F before false and T before true; marker P follows only the actual newly delegated bound provider. Require FT with exit 7 before edit, FTP with exit 23 after edit.","Observe exact callee and caller-required identity, selected dependency, same unchanged entry body, and cold package snapshots across O0/O3."],
+ "falsifier":"Dependency-only edit is accepted or changes revision, stale commit publishes, wrong selected edge/effect receipt, extra marker on bypass, missing demanded provider, or optimization alters the result.",
+ "limits":"Finite bound-method site, hosted fixture marker, standalone Toolchain package publication, no production CIP, participant, arbitrary dynamic target or absolute thread-attribution claim."
+}

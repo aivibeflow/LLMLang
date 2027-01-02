@@ -1,0 +1,17 @@
+{
+  "revision": "aa61bf9c878a8e9d129307f263d2c9edf639cd53",
+  "registration": "ac9ec2d11d8c70ce5d1da1789a2b7424a7a98eef",
+  "sha256": {
+    "REPORT.md": "9865f4eeb72f633f94727f9acd24d3f9ff02aabe29141838ecb7121ebaeae365",
+    "cases.json": "7498f39e8d55398a67f0c45078060abfde65485507a5f5a9da19b4e1c3e4952f",
+    "check.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "check.py": "4f314cef6ee2b2738ab0f49614c893b95c4759167f3c17ae671cbbe4fa7d234d",
+    "check.py.stderr": "95a8690876fdde6319d07a5b17dca9065d417622ebced4df4bf4d50d19d8115a",
+    "host.py": "b19e7cb8433bd220a1cf04dca7b5c071f636dca1b546fe6446286739ffafafab",
+    "host.py.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pin.py": "623fb6a7a3a764494c30171994f3d40321758f3550984abd0ebf0d61e77f5a43",
+    "protocol.md": "1109203ee3d0bc5b76a1afdb5d13f9353a91273f8a1957ebfa6782ead8cec063",
+    "raw.jsonl": "c4816ed10f05001663c2821b785183ced3e7d5f3d47d3934d9466664fb07fbfb",
+    "receipt.json": "7d1d8d5b0e2ff80238d8ab412b5c1c9334d2e7716da297456501347801177cdd"
+  }
+}

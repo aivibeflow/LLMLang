@@ -1,0 +1,19 @@
+{
+  "development": [
+    ["single-right", "Set right offset to 41", ["op", 35, 44, false], ["op", 41, 44, false]],
+    ["single-fallback", "Set fallback offset to -43", ["pin", 38, 46, false], ["pin", 38, -43, false]],
+    ["single-binding", "Pin primary", ["op", 34, -47, false], ["pin", 34, -47, false]],
+    ["unsupported", "Await network input", ["op", -49, 50, true], null]
+  ],
+  "heldout": [
+    ["pin-right", "Pin primary and set right offset to -71", ["op", 61, 62, false], ["pin", -71, 62, false]],
+    ["pin-right", "Set right offset to 72 and pin primary", ["op", -63, 64, true], ["pin", 72, 64, true]],
+    ["pin-fallback", "Set fallback offset to 73 and pin primary", ["op", -65, 66, false], ["pin", -65, 73, false]],
+    ["pin-fallback", "Pin primary and set fallback offset to -74", ["op", 67, 68, true], ["pin", 67, -74, true]],
+    ["dispatch-right", "Use named provider and set right offset to 75", ["pin", 81, 82, true], ["op", 75, 82, true]],
+    ["dispatch-right", "Set right offset to -76 and use named provider", ["pin", 83, -84, false], ["op", -76, -84, false]],
+    ["dispatch-fallback", "Set fallback offset to -77 and use named provider", ["pin", -85, 86, true], ["op", -85, -77, true]],
+    ["dispatch-fallback", "Use named provider and set fallback offset to 78", ["pin", 87, 88, false], ["op", 87, 78, false]],
+    ["unsupported", "Await asynchronous disk input", ["op", 89, 90, true], null]
+  ]
+}

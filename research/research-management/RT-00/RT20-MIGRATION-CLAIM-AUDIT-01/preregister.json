@@ -1,0 +1,28 @@
+{
+  "id": "RT20-MIGRATION-CLAIM-AUDIT-01",
+  "study": "corpus-claim-evidence",
+  "criteria": ["c3", "c4"],
+  "baseline": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+  "question": "Which archived ordinary caller migration observations support their exact claims about bound calls, demanded calls, state projections, selective migration and checked commit?",
+  "reports": {
+    "BOUND-RECEIVER-EFFECT-MIGRATION": "BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-37.json",
+    "NATIVE-CALLER-PROPAGATION-2026-11-25": "NATIVE-PROPAGATION-01/evidence.json",
+    "ON-DEMAND-EFFECT-RECOVERY": "ON-DEMAND-EFFECT-RECOVERY-01/replay-37.json",
+    "ORDINARY-CALLER-REVISION-COMMIT": "ORDINARY-CALLER-REVISION-COMMIT-01/evidence-37.json",
+    "PROJECTED-STATE-CALLER-MIGRATION": "PROJECTED-STATE-CALLER-MIGRATION-01/replay-37.json",
+    "VERIFIED-GUARDED-CALLER-SPLIT": "GUARDED-CALLER-SPLIT-01/evidence.json"
+  },
+  "selection": "Named ordinary caller migration execution reports with retained behavioral or commit outcomes; excludes reverse-only search, CIP schema proposals and standalone synthetic acceptance protocol reports. Include the named reports regardless of structural warning status. This explicitly defines a subcohort of RT-20, not a complete RT-20 inventory.",
+  "unit": "One material result, evidence boundary or decision-bearing claim group anchored to exact lines. Record exact Git source and raw receipt identifiers, check result, limitations, falsifier and Stage 7 criterion.",
+  "independent_samples": [
+    "Reconstruct native return values, state triples and ordered markers directly from fixed source fixtures and compare raw observations rather than producer summary counts.",
+    "Recompute edge cardinality, source versus summary identity and verified obligation/revision report distinctions from saved ordinary Toolchain receipts.",
+    "Count structural warnings separately and prove report/source selector equality against the Git tree."
+  ],
+  "falsifiers": [
+    "A named report or receipt is missing, a source digest cannot be matched or an exact line is outside its source.",
+    "Independent predicted output, state, obligation count or revision/refinement identity disagrees with the archived observation.",
+    "An ordinary semantic snapshot or native program observation is promoted to complete Change Impact Plan validation or an exact verified Git commit without a corresponding actual observation."
+  ],
+  "bounds": "Read archived Git evidence and run finite ordinary semantic oracles. No new authoring actions, unsupported interface exercises, network acquisition or production behavior claims."
+}

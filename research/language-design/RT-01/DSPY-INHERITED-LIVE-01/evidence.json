@@ -1,0 +1,176 @@
+{
+  "development": {
+    "arms": {
+      "alternative": "Base the proposal on the current source and retain its revision identifier. Apply the requested arithmetic change only within the specified expression or branch.",
+      "original": "Propose the requested edit for each case."
+    },
+    "dev": {
+      "alternative": {
+        "accepts": 3,
+        "reply_bytes": 198,
+        "status": {
+          "d1": "accepted",
+          "d2": "accepted",
+          "d3": "accepted"
+        }
+      },
+      "original": {
+        "accepts": 3,
+        "reply_bytes": 162,
+        "status": {
+          "d1": "accepted",
+          "d2": "accepted",
+          "d3": "accepted"
+        }
+      }
+    },
+    "instruction": "Propose the requested edit for each case.",
+    "optimization_overhead": {
+      "calls": 3,
+      "prompt_bytes": 2045,
+      "reply_bytes": 521
+    },
+    "selected_arm": "original"
+  },
+  "evaluation": {
+    "branch": {
+      "alternative": {
+        "cost": {
+          "calls": 1,
+          "prompt_bytes": 948,
+          "reply_bytes": 270
+        },
+        "final": {
+          "h4": "accepted",
+          "h5": "accepted",
+          "h6": "accepted"
+        },
+        "first": {
+          "h4": "accepted",
+          "h5": "accepted",
+          "h6": "accepted"
+        }
+      },
+      "original": {
+        "cost": {
+          "calls": 1,
+          "prompt_bytes": 828,
+          "reply_bytes": 212
+        },
+        "final": {
+          "h4": "accepted",
+          "h5": "accepted",
+          "h6": "accepted"
+        },
+        "first": {
+          "h4": "accepted",
+          "h5": "accepted",
+          "h6": "accepted"
+        }
+      }
+    },
+    "precedence": {
+      "alternative": {
+        "cost": {
+          "calls": 1,
+          "prompt_bytes": 861,
+          "reply_bytes": 168
+        },
+        "final": {
+          "h1": "accepted",
+          "h2": "accepted",
+          "h3": "accepted"
+        },
+        "first": {
+          "h1": "accepted",
+          "h2": "accepted",
+          "h3": "accepted"
+        }
+      },
+      "original": {
+        "cost": {
+          "calls": 2,
+          "prompt_bytes": 998,
+          "reply_bytes": 190
+        },
+        "final": {
+          "h1": "accepted",
+          "h2": "accepted",
+          "h3": "accepted"
+        },
+        "first": {
+          "h1": "outside-edit-scope",
+          "h2": "accepted",
+          "h3": "accepted"
+        }
+      }
+    }
+  },
+  "offline_gate_controls": {
+    "d1": "stale-revision",
+    "d2": "value-refused",
+    "d3": "outside-edit-scope"
+  },
+  "paired": {
+    "final": {
+      "cluster_resample_distribution": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "family_differences": {
+        "branch": 0.0,
+        "precedence": 0.0
+      },
+      "improvements": [],
+      "regressions": []
+    },
+    "first": {
+      "cluster_resample_distribution": [
+        0.0,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.3333333333333333
+      ],
+      "family_differences": {
+        "branch": 0.0,
+        "precedence": 0.3333333333333333
+      },
+      "improvements": [
+        "h1"
+      ],
+      "regressions": []
+    }
+  },
+  "selected_workflow_including_optimization": {
+    "calls": 6,
+    "prompt_bytes": 3871,
+    "reply_bytes": 923
+  },
+  "selected_workflow_per_accepted_edit": {
+    "calls": 1.0,
+    "prompt_bytes": 645.1666666666666,
+    "reply_bytes": 153.83333333333334
+  },
+  "totals": {
+    "alternative": {
+      "evaluation_cost": {
+        "calls": 2,
+        "prompt_bytes": 1809,
+        "reply_bytes": 438
+      },
+      "final": 6,
+      "first": 6
+    },
+    "original": {
+      "evaluation_cost": {
+        "calls": 3,
+        "prompt_bytes": 1826,
+        "reply_bytes": 402
+      },
+      "final": 6,
+      "first": 5
+    }
+  }
+}

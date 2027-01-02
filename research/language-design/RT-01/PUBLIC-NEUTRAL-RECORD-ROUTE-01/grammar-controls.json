@@ -1,0 +1,16 @@
+{
+  "grammar_admits":{
+    "wrong-author-value-and-unknown-case":"BODY 99 + 17 = wrong\nCASE NOT-A-PROJECT-CASE deliberately false\n",
+    "wrong-allowed-id-and-wrong-value":"BODY declined funds\nCASE T-0010-01 no bytes asserted\n",
+    "arbitrary-printable-punctuation":"BODY \"/; []() unexpected body\nCASE unknown_case.9 ??? & ^",
+    "multiple-arbitrary-cases":"BODY stage? any\nCASE invalid-one untrue\nCASE invalid-two other",
+    "wrong-numeric-policy":"BODY no-op 18\nCASE T-0010-03 committed 1 2 3\\n"
+  },
+  "grammar_refuses":{
+    "only-body":"BODY posted",
+    "only-case":"CASE T-0010-01 maybe",
+    "truncated-case":"BODY posted\nCASE T-0010-01",
+    "missing-case-value":"BODY posted\nCASE T-0010-01 ",
+    "empty-body-value":"BODY \nCASE x y"
+  }
+}

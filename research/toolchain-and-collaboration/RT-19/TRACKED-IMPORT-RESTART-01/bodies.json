@@ -1,0 +1,16 @@
+{
+  "37": {
+    "dependency_old": {"value": 137, "canonicalBody": "{ return 137; }"},
+    "dependency_fresh": {"value": 237, "canonicalBody": "{ return 237; }"},
+    "consumer_old": {"value": 37, "canonicalBody": "{ return 37; }"},
+    "consumer_fresh": {"value": 38, "canonicalBody": "{ return 38; }"},
+    "local_edit": {"value": 39, "canonicalBody": "{ return 39; }"}
+  },
+  "91": {
+    "dependency_old": {"value": 191, "canonicalBody": "{ return 191; }"},
+    "dependency_fresh": {"value": 291, "canonicalBody": "{ return 291; }"},
+    "consumer_old": {"value": 91, "canonicalBody": "{ return 91; }"},
+    "consumer_fresh": {"value": 92, "canonicalBody": "{ return 92; }"},
+    "local_edit": {"value": 93, "canonicalBody": "{ return 93; }"}
+  }
+}

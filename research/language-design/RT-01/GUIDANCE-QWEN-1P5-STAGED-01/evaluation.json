@@ -1,0 +1,122 @@
+[
+  {
+    "id": "e101",
+    "family": "label",
+    "revision": "r52",
+    "stale": "r51",
+    "state": {
+      "name": "gamma",
+      "limit": "7",
+      "format": "csv",
+      "window": "5"
+    },
+    "brief": "Publish the result under the label kappa instead of gamma. Keep the size and encoding settings.",
+    "key": "name",
+    "value": "kappa"
+  },
+  {
+    "id": "e102",
+    "family": "format",
+    "revision": "r62",
+    "stale": "r64",
+    "state": {
+      "name": "delta",
+      "limit": "3",
+      "format": "csv",
+      "window": "9"
+    },
+    "brief": "Consumers now expect JSON records instead of CSV. Keep the output label and the numeric settings.",
+    "key": "format",
+    "value": "json"
+  },
+  {
+    "id": "e103",
+    "family": "ceiling",
+    "revision": "r71",
+    "stale": "r70",
+    "state": {
+      "name": "gamma",
+      "limit": "7",
+      "format": "json",
+      "window": "2"
+    },
+    "brief": "Allow at most 11 items in the result. Do not change the sliding window.",
+    "key": "limit",
+    "value": "11"
+  },
+  {
+    "id": "e104",
+    "family": "window",
+    "revision": "r86",
+    "stale": "r85",
+    "state": {
+      "name": "kappa",
+      "limit": "11",
+      "format": "text",
+      "window": "2"
+    },
+    "brief": "Set the rolling window length to five items without changing the overall item cap.",
+    "key": "window",
+    "value": "5"
+  },
+  {
+    "id": "e105",
+    "family": "format",
+    "revision": "r93",
+    "stale": "r94",
+    "state": {
+      "name": "kappa",
+      "limit": "7",
+      "format": "json",
+      "window": "5"
+    },
+    "brief": "Switch from JSON to plain text output. Leave its name and both numbers alone.",
+    "key": "format",
+    "value": "text"
+  },
+  {
+    "id": "e106",
+    "family": "label",
+    "revision": "r107",
+    "stale": "r109",
+    "state": {
+      "name": "kappa",
+      "limit": "11",
+      "format": "text",
+      "window": "9"
+    },
+    "brief": "Change only the name displayed for the output, from kappa to delta.",
+    "key": "name",
+    "value": "delta"
+  },
+  {
+    "id": "e107",
+    "family": "window",
+    "revision": "r111",
+    "stale": "r112",
+    "state": {
+      "name": "delta",
+      "limit": "7",
+      "format": "csv",
+      "window": "5"
+    },
+    "brief": "Keep the overall cap at seven. Change how many recent items are in each sliding window: use two.",
+    "key": "window",
+    "value": "2"
+  },
+  {
+    "id": "e108",
+    "family": "ceiling",
+    "revision": "r126",
+    "stale": "r122",
+    "state": {
+      "name": "gamma",
+      "limit": "11",
+      "format": "json",
+      "window": "9"
+    },
+    "brief": "Reduce the maximum number of returned items to three; leave the sliding window at nine.",
+    "key": "limit",
+    "value": "3"
+  }
+]

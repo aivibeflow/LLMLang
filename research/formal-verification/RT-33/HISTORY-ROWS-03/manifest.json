@@ -1,0 +1,76 @@
+{
+  "base": "b4b37fcc577822494853a7b32dfd715f7c3311db",
+  "inputs": {
+    "draft": "6def01d240b791b170f8ec29340a097eabdb55ce",
+    "language-components.toml": "501f3ccd4611f98f3f2d1c672d5b4eab196af203",
+    "research/formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/service.json": "47eefef3bb6984c84032aff2192ddc18a8955cf6",
+    "research/formal-verification/RT-33/SEQUENCE-REPLAY-01/audit.py": "bdb0b2a802e9de9771232c4a86b29ed5d58cc43d",
+    "research/formal-verification/RT-33/HISTORY-ROWS-02": "c2c20ff7d405def28de0bd1b187a6b0581a0f83d"
+  },
+  "tools": {
+    "python3": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+    "z3": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+    "boogie": "f12bb65978acce5285020d3bfa1d187a3818a84cdfc76b104d658cbb866ceea9"
+  },
+  "imports": [
+    "builtin",
+    "syscalls",
+    "darwin_io",
+    "stdlib"
+  ],
+  "positive": [
+    {
+      "op": "set_version",
+      "expected_version": "0.9.42",
+      "version": "0.9.42-history02"
+    }
+  ],
+  "domains": {
+    "first": 2,
+    "zip": 4
+  },
+  "history_rows": 6,
+  "server": "81691767a375ac35de9872d37927cb39bb4c74a497c014daad919ea66b1dbc4e",
+  "limits": {
+    "domain": [
+      "first",
+      true,
+      1,
+      6,
+      "BooleanReplayLimit"
+    ],
+    "exact": [
+      "first",
+      true,
+      2,
+      6,
+      "unsat"
+    ],
+    "aggregate": [
+      "zip",
+      false,
+      4,
+      5,
+      "BooleanHistoryLimit"
+    ]
+  },
+  "arms": [
+    {
+      "name": "control",
+      "steps": [
+        "domain",
+        "exact"
+      ],
+      "calls": 22
+    },
+    {
+      "name": "exhaustion",
+      "steps": [
+        "domain",
+        "exact",
+        "aggregate"
+      ],
+      "calls": 24
+    }
+  ]
+}

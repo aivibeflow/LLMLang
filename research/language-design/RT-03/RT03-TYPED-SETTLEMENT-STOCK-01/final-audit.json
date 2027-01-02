@@ -1,0 +1,93 @@
+{
+  "cases": {
+    "budget": {
+      "code": "InvalidArguments",
+      "expected": true,
+      "stage": "request"
+    },
+    "cancel": {
+      "code": null,
+      "diagnostic": null,
+      "diagnostics": [],
+      "expected": true,
+      "ok": true,
+      "stage": "build_package",
+      "trace": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "10 20 30 50 51 80 90\n"
+      },
+      "verification": "ASSUMPTIONS_RECORDED"
+    },
+    "consume": {
+      "code": null,
+      "diagnostic": null,
+      "diagnostics": [],
+      "expected": true,
+      "ok": true,
+      "stage": "build_package",
+      "trace": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "10 20 37 40 41 70 90\n"
+      },
+      "verification": "ASSUMPTIONS_RECORDED"
+    },
+    "expired": {
+      "code": "BuildFailed",
+      "diagnostic": null,
+      "diagnostics": [
+        "E0597"
+      ],
+      "expected": true,
+      "ok": false,
+      "stage": "build_package",
+      "trace": null,
+      "verification": "ASSUMPTIONS_RECORDED"
+    },
+    "moved": {
+      "code": "BuildFailed",
+      "diagnostic": null,
+      "diagnostics": [
+        "E0382"
+      ],
+      "expected": true,
+      "ok": false,
+      "stage": "build_package",
+      "trace": null,
+      "verification": "ASSUMPTIONS_RECORDED"
+    },
+    "retain": {
+      "code": null,
+      "diagnostic": null,
+      "diagnostics": [],
+      "expected": true,
+      "ok": true,
+      "stage": "build_package",
+      "trace": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "10 20 37 40 42 71 50 51 90\n"
+      },
+      "verification": "ASSUMPTIONS_RECORDED"
+    },
+    "typed_offload": {
+      "code": "ValidationFailed",
+      "diagnostic": "task offload requires a concrete synchronous provider returning I64 and taking only scalar arguments",
+      "diagnostics": [],
+      "expected": true,
+      "ok": false,
+      "stage": "apply_change_set",
+      "trace": null,
+      "verification": null
+    }
+  },
+  "mutations": {
+    "duplicate": true,
+    "omitted": true,
+    "reordered": true,
+    "wrong_same_status_disposition": true,
+    "wrong_snapshot": true,
+    "wrong_trace_order": true
+  }
+}

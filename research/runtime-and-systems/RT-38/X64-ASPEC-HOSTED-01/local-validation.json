@@ -1,0 +1,17 @@
+{
+  "hosted_aspec_runs": 0,
+  "recorded_input_mutations_rejected": [
+    "generated Git revision",
+    "missing X64 ARCH document",
+    "changed generated API input"
+  ],
+  "request_marker_controls": [
+    "ExecSpec-only",
+    "ASpec-only",
+    "wrong head",
+    "unchanged marker",
+    "wrong marker family",
+    "symlink"
+  ],
+  "workflow_and_shell_shape": "validated"
+}

@@ -1,0 +1,15 @@
+{
+ "criterion": "contract-corpus-routing/c3",
+ "experiment": "POB025-SIGNATURE-LADDER-01",
+ "base": "eba4baacbc1186dfae121f380c049f173ed7a0e9",
+ "exact_build_revision": "f19868791f96dbc7644676b61c80bc19450e851b",
+ "prior_stock_measured_source": "153976c60f209f761da543f3a8b7e3e3760287f9",
+ "common_draft_tree": "42d13d9f7cdfff5fa3a8bc68e782aca64f96a0ea",
+ "binary_sha256": "9d43db56c7d7cab26b16f5c63183799f74292b3e02b3c7014c6de099c548bc13",
+ "z3_sha256": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+ "exact_original": "The original four classes are pinned in original-blobs.json: benchmark seed with lengths 0..3 and requested indexes -1..3 over index-valued arrays, maintained direct packed fixture, direct signed record fixture, and detached same-source Lean control. Use the independent finite oracle to score O1 (computed signed index before guard) separately from O2 (returned exact requested slot and byte), with all outside-admission rows separate. For the original bounded case expect reference and algebraic 6/6 for O1 and O2, guarded shift 3/6 O1 and 0/6 O2 with last-element guard preventing any invalid load. This is an expectation/semantic reference, not ordinary proof evidence. Larger same-byte cases are prior archived controls only.",
+ "incremental_ladder": "Only the four exact argument lists in subjects.json differ. Author identical two-U8 record literal body/contract with x:U8 alone, then unused spare:U8 as a positive arity control, then separately same spare:I64 or ByteSlice. Read premise and canonical body and roles. Reference and extra-U8 control are predicted to verify and emit a supported actual ordinary record-result query; if the reference refuses or no asserted query reaches the solver, stop and report the genuine boundary. Unused I64 and unused ByteSlice both should author, record unsupported body and public roles, and emit no solver query. Never run a body with an unsafe physical access; this diagnostic contains no indexing, guards, branch, casts or spare use. Assert comparisons isolate signature selection, not inherent solver inability.",
+ "boundary": "Follow-up conditional stop. If current exact maintained draft tree is identical to prior freshly measured source, and separate single-variation unavailable controls match expectations, do not rerun the original three direct probes or their commits. Original no-query evidence belongs to the archived measured cohort, not this diagnostic. If source equality or role expectations differ, preserve exact facts and stop before embarking on a separately registered actual original fallback. c3 and exact O1/O2 remain open. Do not infer proof of addressed element from same-value outputs or from a neighboring verified copy/first-match route.",
+ "boogie_launcher_sha256": "fd0bf1524a9509324035bd625f7753274cd7d3886a70dab6ef1d76c3e379d8e2",
+ "engine_instrumentation": "Pin genuine Z3 and Boogie launches. Forward each command and snapshot actual selected assertion input; nonproof version requests do not count as proof queries. Direct simple positive uses Z3, not Boogie. Never turn off a verifier to force refusal."
+}

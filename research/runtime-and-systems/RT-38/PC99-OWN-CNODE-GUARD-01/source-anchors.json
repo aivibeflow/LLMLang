@@ -1,0 +1,12 @@
+{
+  "include/object/structures_64.bf": ["field capCNodeGuard       64", "field capCNodeGuardSize   6", "field capCNodeRadix       6"],
+  "libsel4/include/interfaces/object-api.xml": ["id=\"CNodeCopy\"", "id=\"CNodeMint\""],
+  "libsel4/include/sel4/bootinfo_types.h": ["seL4_CapInitThreadTCB       =  1", "seL4_CapInitThreadCNode     =  2"],
+  "libsel4/include/sel4/constants.h": ["seL4_GuardMismatch"],
+  "libsel4/include/sel4/errors.h": ["seL4_FailedLookup"],
+  "src/api/faults.c": ["lookup_fault_guard_mismatch_get_bitsLeft", "lookup_fault_guard_mismatch_get_guardFound", "lookup_fault_guard_mismatch_get_bitsFound"],
+  "src/kernel/cspace.c": ["guard != capGuard", "lookup_fault_guard_mismatch_new(capGuard, n_bits, guardBits)", "return lookupSlotForCNodeOp(true, root, capptr, depth);"],
+  "src/object/cnode.c": ["status = ensureEmptySlot(destSlot);", "lu_ret = lookupSourceSlot(srcRoot, srcIndex, srcDepth);", "cteInsert(cap, srcSlot, destSlot);"],
+  "src/object/objecttype.c": ["cap_cnode_cap_set_capCNodeGuard(cap, guard);"],
+  "src/object/tcb.c": ["current_syscall_error.failedLookupWasSource ? 1 : 0"]
+}

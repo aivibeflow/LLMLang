@@ -1,0 +1,16 @@
+{
+  "command": [
+    "timeout",
+    "900",
+    "python3",
+    "-B",
+    "research/runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/run.py",
+    "4226e85ad1f7b96635de3615986389b533b169b4",
+    "/workspace/scratch/42dda6eb8825/native-budget-4226/out"
+  ],
+  "start_ns": 5645471446725,
+  "elapsed_ns": 20562779949,
+  "exit": 0,
+  "stdout": "",
+  "stderr": ""
+}

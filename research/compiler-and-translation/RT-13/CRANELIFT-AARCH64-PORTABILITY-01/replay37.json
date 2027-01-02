@@ -1,0 +1,32 @@
+{
+  "calls": 4596000,
+  "cases": 4596,
+  "driver_sha256": "0aaec771f0bb2aca0ddeb21b1b9166e6e6ed361bb5d8324bd77eb73ad3a17107",
+  "elf_sha256": "e6b3d037632200670b2585a246aabf18e555ca3733aaf8f3d34e983cf8c5ca87",
+  "fixture_sha256": "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+  "guest_dependencies": {
+    "/lib/ld-linux-aarch64.so.1": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+    "libc.so.6": "8ca3645e66bacafe8f1f0d3a1919ec2b1f3931ec99015beec432a88ec5a4704e",
+    "libgcc_s.so.1": "9a146967dc38c3820c5dc21c3209812655f66b6551264072b187bd0e787947e0"
+  },
+  "loader_sha256": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+  "observations": {
+    "reference": {
+      "machine_bytes": 152,
+      "machine_sha256": "bac04458211fe5b2467937f2d972cb5d94c145efd9188cbab0057ee6fad1c20f",
+      "materialization_ns": 103607492,
+      "timed_checksum": 165448370733903000,
+      "warm_checksum": 82724185366951500,
+      "warm_ns": 481739393
+    },
+    "reverse": {
+      "machine_bytes": 152,
+      "machine_sha256": "dfbcb75a878b7986c6555bf7f9a1f4ac927fe905148fece1cf72dfa7bfae225f",
+      "materialization_ns": 102237294,
+      "mismatches": 3661
+    }
+  },
+  "oracle_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+  "qemu_sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+  "target": "aarch64-unknown-linux-gnu"
+}

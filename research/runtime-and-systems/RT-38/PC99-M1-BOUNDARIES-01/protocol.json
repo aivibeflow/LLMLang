@@ -1,0 +1,42 @@
+{
+  "id": "RT38-PC99-M1-BOUNDARIES-01",
+  "study": "x64-m1-machine-model/c3,c4",
+  "base": "77ece82ea0c5914db87b1838e38d3eee32c27d0f",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7",
+  "profiles": {
+    "fastpath-disabled": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+    "upstream-default": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7"
+  },
+  "inputs": {
+    "PC99-PAT-INITIALIZATION-01/evidence.json": "7feb6a08e1d8c0faa1417f944d0a17d87134caee7e48e6b3638fc05a66a9b135",
+    "PC99-PAT-INITIALIZATION-01/observer-source.json": "650aed2759149f197fb599390704f1197b1ae61e2b04a086174096ed996e5be4",
+    "PC99-PAT-INITIALIZATION-01/protocol.json": "3df59f96dd75b60c24e668237cf0d35e991c6778bdd8a0617f513b586cb6123e",
+    "PC99-PAT-INITIALIZATION-01/raw-observation.json": "6b39cf8322c3add675dbdfbb065b110c77209485db889f3795f806139ea253f7",
+    "PC99-TSS-IST-01/evidence.json": "a6fb355fed901cad97caf5dfe2f46e72fea3d502e4b237346befd20951da5aa4",
+    "PC99-TSS-IST-01/protocol.json": "21ec98d78e734083de1c7fb77ee472365dd1ee2b4683a07bff512ead9afeb121",
+    "PC99-TSS-IST-01/raw-observation.json": "6d06c65c71e9ace487ae5847618c93ef90d67bfb3bca6662dbbfd60536b1e6eb",
+    "PC99-SYSCALL-RETURN-FLAGS-01/audit-evidence.json": "42b0f98e5279e5da1c4a7385b9acc3903b80bf2a8ac1793566ed3189ee489543",
+    "PC99-SYSCALL-RETURN-FLAGS-01/evidence.json": "bcabe9795407fc6b160aaab673f9e2e076ce3debb2312da88f62063bd1e2d820",
+    "PC99-SYSCALL-RETURN-FLAGS-01/protocol.json": "3c10b416dbcd56d5b53448e5994b829aa57685afe616b833492b9e732585681a",
+    "PC99-SYSCALL-RETURN-FLAGS-01/raw-observation.json": "10cd4f61c4f48a47f7f752092f07a22cb314a0131160b84098fdbb1bacdc6fc5",
+    "SEL4-X64-BOCHS-YIELD-01/evidence.json": "34da75015c3294242c33b1903a8a5dddba3225ee27e6a108eebf92466778e691",
+    "SEL4-X64-BOCHS-YIELD-01/probe.S": "8f70980015b32d2c22b47f76145a868335e7ce1c1ee22f047947f1531dfdd012",
+    "SEL4-X64-BOCHS-YIELD-01/raw-observation.json": "7b176b04611667859e3eb4ec49a34a17b41fdd444655daf1f8e6fc888df47a39",
+    "SEL4-X64-PC99-PAGE-WALK-01/evidence.json": "610e0e7a43da6da4953f79d5b25e0403fb4df8f36d393dd0410d2fdedaa8dc12",
+    "SEL4-X64-PC99-PAGE-WALK-01/raw-observation.json": "658cd28337fe07ec49397ac18fd6624260e1ef2c0a8f4dd2d138a3e34107692e",
+    "SEL4-X64-PC99-TIMER-IRQ-01/evidence.json": "0a07c99573e44254321fd32b26cd0c0a22359b555de85fe9a124c34a21622ddb",
+    "SEL4-X64-PC99-TIMER-IRQ-01/protocol.json": "6cc7f347f7bf8e0c38a0c9567e6fa7596a6ef768d90ed4397d2ac621b9ea26c3",
+    "SEL4-X64-PC99-TIMER-IRQ-01/raw-observation.json": "57576b85ec9ea6faa5f09414c25348a41953e1c5dcaab55f25724c4e911a501e",
+    "SEL4-X64-PC99-INVPCID-01/evidence.json": "332bf7e3afc55ecffff10c274312338402e1ebff060d83baa40a31f4387d04dd",
+    "SEL4-X64-PC99-INVPCID-01/raw-observation.json": "c35f9464ffe76f15c12682f50a0b0adf95ea204e05d716fa860169364251939f"
+  },
+  "question": "Can a checked boundary model predict both observed user continuations and distinguish privilege and translation failures given the pinned boot state?",
+  "cases": [
+    "Yield and same-width no-op through user stack restore. Decode startup MSRs, SYSCALL, SYSRETQ and MOV. Reject absent SCE, user SYSRETQ and noncanonical RCX in offline model.",
+    "Timer gate and IST1 with dummy push, separate IRETQ frame and resumed loop. Check bounds, selectors and flags. Contrast wrong gate, stack and return PC.",
+    "PCID and physical table walk through code and null, PAT leaf selection. Vary presence, U, W, NX/NXE, WP, SMEP, SMAP, AC and cache index offline.",
+    "Type 2 INVPCID operand and retirement, model local global and tagged removal against preserving countermodel. No actual flush verdict from retirement alone."
+  ],
+  "budget": "Historical Bochs raw replay only, both profiles, stored seed_37 where labeled. CPython 3.12.14 and Lean 4.36.0, two deterministic replays with hash seeds 37 and 91, 120 seconds each. Repeat after documented implementation corrections.",
+  "decision": "Require independent raw-word Python checks and Lean kernel reduction on extracted fixtures. Any mismatched successor, frame, permissions, opcode, identity, accepted missing, duplicate, stale, swapped or modified record defeats that projection. Unsupported states and all gaps between observations stay open. No full ELF, CPU, device, execution continuity across runs or compiler claim."
+}

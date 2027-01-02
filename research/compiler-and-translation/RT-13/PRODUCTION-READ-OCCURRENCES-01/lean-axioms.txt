@@ -1,0 +1,5 @@
+'domain_cardinality' does not depend on any axioms
+'node_changes_scalar' does not depend on any axioms
+'node_changes_ordered' does not depend on any axioms
+'logical_value_preserves_scalar' does not depend on any axioms
+'logical_value_changes_ordered' does not depend on any axioms

@@ -1,0 +1,550 @@
+{
+  "CPython": "3.12.16",
+  "by_profile": {
+    "actor-unimplemented": {
+      "unresolved": 2160
+    },
+    "handler": {
+      "compatible": 1242,
+      "conflicting": 684,
+      "unresolved": 234
+    },
+    "owner": {
+      "compatible": 1242,
+      "conflicting": 684,
+      "unresolved": 234
+    },
+    "plan": {
+      "unresolved": 2160
+    }
+  },
+  "by_reason": {
+    "changed_numeric_domain_or_effect": 864,
+    "exact_ordered_terminal": 432,
+    "exact_pre_effect_capacity": 1188,
+    "exact_pre_effect_overflow": 864,
+    "known_other_provider": 468,
+    "missing_exact_provider_receipt": 468,
+    "missing_integrated_profile": 4320,
+    "wrong_settlement_basis": 36
+  },
+  "controls": {
+    "ancestor_only_blocks": true,
+    "arithmetic_overflow_no_effect_vs_wrapped_zero_effect": true,
+    "distinct_routes_agree_when_both_implemented": true,
+    "known_other_provider_fails_matching": true,
+    "leaf_only_blocks": true,
+    "missing_provider_is_unresolved": true,
+    "overread_physical_model_refused": true,
+    "proper_zero_invocation_has_matching_terminal": true,
+    "same_logical_result_different_private_bytes": true,
+    "short_requested_model_refused": true
+  },
+  "counts": {
+    "compatible": 2484,
+    "conflicting": 1368,
+    "unresolved": 4788
+  },
+  "exact_axes": [
+    "addends",
+    "scope_caps",
+    "selector",
+    "offered_provider",
+    "builder",
+    "ledger",
+    "profile"
+  ],
+  "examples": {
+    "changed_numeric_domain_or_effect": [
+      [
+        [
+          128,
+          128
+        ],
+        [
+          0,
+          0
+        ],
+        "full",
+        "same",
+        "wrap-negative",
+        "logical",
+        "owner"
+      ],
+      [
+        "terminal",
+        0,
+        0,
+        0,
+        255,
+        [
+          [
+            "reserve",
+            0,
+            0
+          ],
+          [
+            "read",
+            "full",
+            0
+          ],
+          [
+            "public",
+            0
+          ],
+          [
+            "settle",
+            0,
+            0
+          ],
+          [
+            "release",
+            1
+          ]
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        "overflow-before-reservation",
+        0,
+        [],
+        [
+          0,
+          0
+        ]
+      ]
+    ],
+    "exact_ordered_terminal": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        "full",
+        "same",
+        "checked",
+        "logical",
+        "owner"
+      ],
+      [
+        "terminal",
+        0,
+        0,
+        0,
+        255,
+        [
+          [
+            "reserve",
+            0,
+            0
+          ],
+          [
+            "read",
+            "full",
+            0
+          ],
+          [
+            "public",
+            0
+          ],
+          [
+            "settle",
+            0,
+            0
+          ],
+          [
+            "release",
+            1
+          ]
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        "terminal",
+        0,
+        0,
+        0,
+        255,
+        [
+          [
+            "reserve",
+            0,
+            0
+          ],
+          [
+            "read",
+            "full",
+            0
+          ],
+          [
+            "public",
+            0
+          ],
+          [
+            "settle",
+            0,
+            0
+          ],
+          [
+            "release",
+            1
+          ]
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    ],
+    "exact_pre_effect_capacity": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          0
+        ],
+        "full",
+        "same",
+        "checked",
+        "logical",
+        "owner"
+      ],
+      [
+        "capacity-refusal",
+        1,
+        [],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        "capacity-refusal",
+        1,
+        [],
+        [
+          0,
+          0
+        ]
+      ]
+    ],
+    "exact_pre_effect_overflow": [
+      [
+        [
+          128,
+          128
+        ],
+        [
+          0,
+          0
+        ],
+        "full",
+        "same",
+        "checked",
+        "logical",
+        "owner"
+      ],
+      [
+        "overflow-before-reservation",
+        0,
+        [],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        "overflow-before-reservation",
+        0,
+        [],
+        [
+          0,
+          0
+        ]
+      ]
+    ],
+    "known_other_provider": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        "full",
+        "different",
+        "checked",
+        "logical",
+        "owner"
+      ],
+      [
+        "binding-refusal",
+        0,
+        [],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        "binding-refusal",
+        0,
+        [],
+        [
+          0,
+          0
+        ]
+      ]
+    ],
+    "missing_exact_provider_receipt": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        "full",
+        "unrecorded",
+        "checked",
+        "logical",
+        "owner"
+      ],
+      [
+        "missing-binding-receipt",
+        0,
+        [],
+        [
+          0,
+          0
+        ]
+      ],
+      [
+        "missing-binding-receipt",
+        0,
+        [],
+        [
+          0,
+          0
+        ]
+      ]
+    ],
+    "missing_integrated_profile": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        "full",
+        "same",
+        "checked",
+        "logical",
+        "plan"
+      ],
+      [
+        "no-implementation"
+      ],
+      [
+        "no-implementation"
+      ]
+    ],
+    "wrong_settlement_basis": [
+      [
+        [
+          3,
+          3
+        ],
+        [
+          255,
+          255
+        ],
+        "short",
+        "same",
+        "checked",
+        "requested-negative",
+        "owner"
+      ],
+      [
+        "terminal",
+        6,
+        3,
+        3,
+        252,
+        [
+          [
+            "reserve",
+            6,
+            6
+          ],
+          [
+            "read",
+            "short",
+            6
+          ],
+          [
+            "public",
+            3
+          ],
+          [
+            "settle",
+            6,
+            6
+          ],
+          [
+            "release",
+            1
+          ]
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      [
+        "terminal",
+        6,
+        3,
+        3,
+        252,
+        [
+          [
+            "reserve",
+            6,
+            6
+          ],
+          [
+            "read",
+            "short",
+            6
+          ],
+          [
+            "public",
+            3
+          ],
+          [
+            "settle",
+            3,
+            3
+          ],
+          [
+            "release",
+            1
+          ]
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    ]
+  },
+  "ledger_sha256": "b64dcf5df53b3f7b5ab9250adae0be239a32f31a2b9636ddcac31a3cd4840773",
+  "paired_private_read": {
+    "overread": [
+      "terminal",
+      11,
+      11,
+      3,
+      244,
+      [
+        [
+          "reserve",
+          11,
+          11
+        ],
+        [
+          "read",
+          "overread",
+          11
+        ],
+        [
+          "public",
+          3
+        ],
+        [
+          "settle",
+          3,
+          3
+        ],
+        [
+          "release",
+          1
+        ]
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "short": [
+      "terminal",
+      11,
+      3,
+      3,
+      252,
+      [
+        [
+          "reserve",
+          11,
+          11
+        ],
+        [
+          "read",
+          "short",
+          11
+        ],
+        [
+          "public",
+          3
+        ],
+        [
+          "settle",
+          3,
+          3
+        ],
+        [
+          "release",
+          1
+        ]
+      ],
+      [
+        3,
+        3
+      ]
+    ]
+  },
+  "registered_dependencies": [
+    "DEP-004",
+    "DEP-007",
+    "DEP-012",
+    "DEP-016",
+    "DEP-019",
+    "DEP-024",
+    "DEP-039"
+  ],
+  "runtime_observations": {
+    "native_pipe_calls": 684,
+    "verified_owner_releases": 684
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "action_tags_checked": {
+    "actions/checkout@v4.2.2": "11bd71901bbe5b1630ceea73d27597364c9af683",
+    "actions/upload-artifact@v4.6.2": "ea165f8d65b6e75b540449e92b4886f43607fa02"
+  },
+  "release_commit": "e64f55a6b7d0e803f73f13e346e7630f3f021dc8",
+  "release_files": {
+    "etc/options": {
+      "sha256": "a5b78d43e2194ccc9d4637578cc434b5c2086c586a7e16915b23fd0c84cd8fe8",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/etc/options"
+    },
+    "etc/settings": {
+      "sha256": "aaa6cc6b78a3a17d0b7707166a20161c1a2c8c51a6534bb4f97fd340749a872f",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/etc/settings"
+    },
+    "lib/Tools/getenv": {
+      "sha256": "e1c424a6bbd56560528da2f7383e146b023ac4cb41c766d3f4380757ac2a914f",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/lib/Tools/getenv"
+    },
+    "lib/Tools/version": {
+      "sha256": "4bf251ec5ab100852a2ed1c209a71040d75457acbbaba1403c948717a12f153e",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/lib/Tools/version"
+    },
+    "lib/scripts/getsettings": {
+      "sha256": "8489c50eb513a46649c3ed35116558d62a6c14c49cea028ff361e14598408bd3",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/lib/scripts/getsettings"
+    },
+    "src/Pure/Build/build.scala": {
+      "sha256": "93003247831acb858f132a5174209c9b1513345ca0cb37059f7a0b3830617d10",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/Build/build.scala"
+    },
+    "src/Pure/Build/build_job.scala": {
+      "sha256": "ac1d9a9b3a7b24cbcf0aae26584aef35ec564957ea76986b6db97f20df358b81",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/Build/build_job.scala"
+    },
+    "src/Pure/Isar/proof.ML": {
+      "sha256": "f24dd6ca2efc926b2417b89b0dd6442f320969953f2b97a5ea74e4f6e2340e80",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/Isar/proof.ML"
+    },
+    "src/Pure/System/options.scala": {
+      "sha256": "5a05d3fcf8bfc82f398d0826455318143b598cea000494dad94bb05eed94519c",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/System/options.scala"
+    },
+    "src/Pure/System/process_result.scala": {
+      "sha256": "8403109b3da2b9d6ec1de9097ec73139312d790a8bd6b81b516d69c783fc3d55",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/System/process_result.scala"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{"control": "omit", "result": "roster length", "length": 95, "first_difference": 1}
+{"control": "duplicate", "result": "roster length", "length": 97, "first_difference": 2}
+{"control": "order", "result": "record 1", "length": 96, "first_difference": 1}
+{"control": "revision", "result": "record 1", "length": 96, "first_difference": 1}
+{"control": "subject", "result": "record 1", "length": 96, "first_difference": 1}
+{"control": "override", "result": "record 18", "length": 96, "first_difference": 18}
+{"control": "relaunch", "result": "record 10", "length": 96, "first_difference": 10}
+{"control": "reply", "result": "record 1", "length": 96, "first_difference": 1}
+{"control": "authority", "result": "record 1", "length": 96, "first_difference": 1}
+{"control": "verdict", "result": "record 1", "length": 96, "first_difference": 1}

@@ -1,0 +1,14 @@
+{
+  "experiment": "POB009-BOUNDED-PROGRESS-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "615f369de38f4919b191ffd00b6828c0b21e1a6b",
+  "question": "Can the ordinary bounded scalar route verify the complete three-tick pending-state and service-event trace under the exact benchmark fairness premise?",
+  "inputs": "All eight binary service schedules; six admitted to the bounded-progress claim. A separate total observation interface may execute all eight schedules without claiming the bounded premise.",
+  "criteria": [
+    "Capture exact ordinary verification procedures with or without the named premise; distinguish processing the pending request from a scalar completion code.",
+    "Reference ordinary native trace on all eight schedules must match independent tick execution. Both the source mutation that ignores first two opportunities and a status-only mutation must fail claim under unchanged contract, with source-confirmed witnesses where supported.",
+    "Retain exact interval/status inputs and unadmitted schedules separately; do not claim physical scheduler fairness or unbounded progress."
+  ],
+  "encoding": "Trace word = eight times the three-bit service event mask plus two times first completion tick plus final pending bit. No completion uses first tick 0."
+}

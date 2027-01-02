@@ -1,0 +1,762 @@
+{
+  "axioms": [
+    "'emitted_guarded_composes' depends on axioms: [propext, Quot.sound]",
+    "'emitted_increment_composes' depends on axioms: [propext, Quot.sound]",
+    "'emitted_saturating_composes' depends on axioms: [propext, Quot.sound]",
+    "'missing_overflow_disagrees' depends on axioms: [propext, Quot.sound]"
+  ],
+  "inputs": {
+    "research/formal-verification/RT-33/NATIVE-VCG-DIRECT-SMT-01/check.py": "ac87f9ee08eb9dbdbab4e18973be3247512525e19720f18d2fb40208c7994ebe",
+    "research/formal-verification/RT-33/NATIVE-VCG-DIRECT-SMT-01/evidence.json": "197cd9f5afc315ed95afacfc87ca820a71af42801fb00d30abf4d7fa85e83482",
+    "research/formal-verification/RT-33/NATIVE-VCG-INDEPENDENT-01/check.py": "7e4b670612fdf95efa56e405bd9f0239f14d669d9e931ff567a0b8cdd91429b8",
+    "research/formal-verification/RT-33/NATIVE-VCG-INDEPENDENT-01/evidence.json": "c3df9d3c4e434f02ad055bf327af9d0d3b458db3ee4bd5c308fda743423d1471",
+    "research/formal-verification/RT-33/NATIVE-VCG-PATHS-01/Paths.lean": "bec26903a7a8e14c66e2360dbee37fe768c5823d616541b778e73a609f4f93ce",
+    "research/formal-verification/RT-33/NATIVE-VCG-PATHS-01/evidence.json": "1491bdbd4ce64d1ae6f009b77889bef342b0482418b5d187997444cd8fb05457",
+    "research/formal-verification/RT-33/NATIVE-VIR-SPG-01/check.py": "9d31b7aae5ed3f479796022b83480fcdfa642b8ff5786712c0199f1c731eb657",
+    "research/formal-verification/RT-33/NATIVE-VIR-SPG-01/evidence.json": "0f275541b9c79fc0ad86601c0267d47a644cc575b29fbd043d02c9821c3a119f"
+  },
+  "lean_proof": "import Paths\nopen NativeVCGPaths\nset_option maxHeartbeats 4000000\ndef observed (paths : List (Bool \u00d7 Result)) : List Result :=\n  (paths.filter Prod.fst).map Prod.snd\ntheorem signed_low_literal : lower = (-9223372036854775808 : Int) := by decide\ntheorem signed_high_literal : upper = (9223372036854775807 : Int) := by decide\ndef program_guarded : Program := (.branch (.less (.slot .input) (.literal (0))) (.finish .input) (.assign (.add (.slot .input) (.literal (1))) (.finish .cell)))\ndef emitted_guarded (n : Int) : List (Bool \u00d7 Result) := [(decide ((n < (0 : Int))), .returned (n)), (decide (((\u00ac (n < (0 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))), .returned ((n + (1 : Int)))), (decide (((\u00ac (n < (0 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))))), .overflow)]\ntheorem emitted_guarded_composes (n cell : Int) :\n    observed (emitted_guarded n) = (selected (generate program_guarded) \u27e8n, cell\u27e9).map Observation.result := by\n  rw [exact_paths]\n  by_cases hFit : -9223372036854775808 \u2264 n + 1 \u2227 n + 1 \u2264 9223372036854775807 <;>\n  by_cases hBranch : n < 0 <;>\n  simp [observed, emitted_guarded, program_guarded, execute, holds, eval, readOperand, readSlot,\n    assignValue, fits, signed_low_literal, signed_high_literal, hFit, hBranch]\n#print axioms emitted_guarded_composes\ndef program_increment : Program := (.assign (.add (.slot .input) (.literal (1))) (.finish .cell))\ndef emitted_increment (n : Int) : List (Bool \u00d7 Result) := [(decide ((((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))), .returned ((n + (1 : Int)))), (decide ((\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))), .overflow)]\ntheorem emitted_increment_composes (n cell : Int) :\n    observed (emitted_increment n) = (selected (generate program_increment) \u27e8n, cell\u27e9).map Observation.result := by\n  rw [exact_paths]\n  by_cases hFit : -9223372036854775808 \u2264 n + 1 \u2227 n + 1 \u2264 9223372036854775807 <;>\n  simp [observed, emitted_increment, program_increment, execute, eval, readOperand, readSlot,\n    assignValue, fits, signed_low_literal, signed_high_literal, hFit]\n#print axioms emitted_increment_composes\ndef program_saturating : Program := (.branch (.equal (.slot .input) (.literal (9223372036854775807))) (.finish .input) (.assign (.add (.slot .input) (.literal (1))) (.finish .cell)))\ndef emitted_saturating (n : Int) : List (Bool \u00d7 Result) := [(decide ((n = (9223372036854775807 : Int))), .returned (n)), (decide (((\u00ac (n = (9223372036854775807 : Int))) \u2227 (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int))))), .returned ((n + (1 : Int)))), (decide (((\u00ac (n = (9223372036854775807 : Int))) \u2227 (\u00ac (((-9223372036854775808 : Int) \u2264 (n + (1 : Int))) \u2227 ((n + (1 : Int)) \u2264 (9223372036854775807 : Int)))))), .overflow)]\ntheorem emitted_saturating_composes (n cell : Int) :\n    observed (emitted_saturating n) = (selected (generate program_saturating) \u27e8n, cell\u27e9).map Observation.result := by\n  rw [exact_paths]\n  by_cases hFit : -9223372036854775808 \u2264 n + 1 \u2227 n + 1 \u2264 9223372036854775807 <;>\n  by_cases hBranch : n = 9223372036854775807 <;>\n  simp [observed, emitted_saturating, program_saturating, execute, holds, eval, readOperand, readSlot,\n    assignValue, fits, signed_low_literal, signed_high_literal, hFit, hBranch]\n#print axioms emitted_saturating_composes\ntheorem missing_overflow_disagrees (cell : Int) :\n    observed ((emitted_increment upper).take 1) \u2260\n      (selected (generate program_increment) \u27e8upper, cell\u27e9).map Observation.result := by\n  rw [\u2190 emitted_increment_composes]\n  decide\n#print axioms missing_overflow_disagrees\n",
+  "lean_proof_sha256": "a3a8738ec6567897291b308ae64c7b3f213c024a811d1c057a05faf89aa63980",
+  "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "python": "3.12.14",
+  "scope": "exact emitted guards and tagged outcomes for three scalar subjects",
+  "source_revision": "3ddc4a049178ab61dd83bb6ddde51e868a0be805",
+  "subjects": {
+    "guarded": {
+      "emitted_guard_artifacts": [
+        {
+          "case": "guarded.path-0",
+          "guard": {
+            "args": [
+              {
+                "args": [],
+                "atom": "n",
+                "op": "symbol",
+                "sort": "Int"
+              },
+              {
+                "args": [],
+                "atom": 0,
+                "op": "int",
+                "sort": "Int"
+              }
+            ],
+            "atom": null,
+            "op": "lt",
+            "sort": "Bool"
+          },
+          "signed_value": {
+            "args": [],
+            "atom": "n",
+            "op": "symbol",
+            "sort": "Int"
+          },
+          "wire_sha256": "5f23e8f6452aa9ccbf49d02091eb66b0e39a85794de4b80e4d90a94ebcf75d1c"
+        },
+        {
+          "case": "guarded.path-1",
+          "guard": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": "n",
+                        "op": "symbol",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 0,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "lt",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "not",
+                "sort": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": -9223372036854775808,
+                        "op": "int",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 9223372036854775807,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "and",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "and",
+            "sort": "Bool"
+          },
+          "signed_value": {
+            "args": [
+              {
+                "args": [],
+                "atom": "n",
+                "op": "symbol",
+                "sort": "Int"
+              },
+              {
+                "args": [],
+                "atom": 1,
+                "op": "int",
+                "sort": "Int"
+              }
+            ],
+            "atom": null,
+            "op": "add",
+            "sort": "Int"
+          },
+          "wire_sha256": "d9626c00bb5946c995c27f64e0b17473f496da867024a5a245c61d0b8ba14fe3"
+        },
+        {
+          "case": "guarded.path-2",
+          "guard": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": "n",
+                        "op": "symbol",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 0,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "lt",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "not",
+                "sort": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": -9223372036854775808,
+                            "op": "int",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 1,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "add",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "le",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 1,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "add",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 9223372036854775807,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "le",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "not",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "and",
+            "sort": "Bool"
+          },
+          "signed_value": null,
+          "wire_sha256": "c9e63f36a422b9df3f0b408081f85ffccd83cf6053035824aef36bfbd5d57696"
+        }
+      ],
+      "source_identity": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56"
+    },
+    "increment": {
+      "emitted_guard_artifacts": [
+        {
+          "case": "increment.path-0",
+          "guard": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [],
+                    "atom": -9223372036854775808,
+                    "op": "int",
+                    "sort": "Int"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": "n",
+                        "op": "symbol",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 1,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "add",
+                    "sort": "Int"
+                  }
+                ],
+                "atom": null,
+                "op": "le",
+                "sort": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": "n",
+                        "op": "symbol",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 1,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "add",
+                    "sort": "Int"
+                  },
+                  {
+                    "args": [],
+                    "atom": 9223372036854775807,
+                    "op": "int",
+                    "sort": "Int"
+                  }
+                ],
+                "atom": null,
+                "op": "le",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "and",
+            "sort": "Bool"
+          },
+          "signed_value": {
+            "args": [
+              {
+                "args": [],
+                "atom": "n",
+                "op": "symbol",
+                "sort": "Int"
+              },
+              {
+                "args": [],
+                "atom": 1,
+                "op": "int",
+                "sort": "Int"
+              }
+            ],
+            "atom": null,
+            "op": "add",
+            "sort": "Int"
+          },
+          "wire_sha256": "6d4932ef6b82f445d65a962304d9011fd1bfd453b39fc7d75cffc3e254c8cac0"
+        },
+        {
+          "case": "increment.path-1",
+          "guard": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": -9223372036854775808,
+                        "op": "int",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 9223372036854775807,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "and",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "not",
+            "sort": "Bool"
+          },
+          "signed_value": null,
+          "wire_sha256": "ed3a946124d6895a3afb34cb65ceddd2f6157fa6880679257e4627f1444a6dbd"
+        }
+      ],
+      "source_identity": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c"
+    },
+    "saturating": {
+      "emitted_guard_artifacts": [
+        {
+          "case": "saturating.path-0",
+          "guard": {
+            "args": [
+              {
+                "args": [],
+                "atom": "n",
+                "op": "symbol",
+                "sort": "Int"
+              },
+              {
+                "args": [],
+                "atom": 9223372036854775807,
+                "op": "int",
+                "sort": "Int"
+              }
+            ],
+            "atom": null,
+            "op": "eq",
+            "sort": "Bool"
+          },
+          "signed_value": {
+            "args": [],
+            "atom": "n",
+            "op": "symbol",
+            "sort": "Int"
+          },
+          "wire_sha256": "a40f2c6caeb996e85f83197a637c54d315de6dc8c772b90b0106a42b7e686154"
+        },
+        {
+          "case": "saturating.path-1",
+          "guard": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": "n",
+                        "op": "symbol",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 9223372036854775807,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "eq",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "not",
+                "sort": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": -9223372036854775808,
+                        "op": "int",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "add",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 9223372036854775807,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "le",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "and",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "and",
+            "sort": "Bool"
+          },
+          "signed_value": {
+            "args": [
+              {
+                "args": [],
+                "atom": "n",
+                "op": "symbol",
+                "sort": "Int"
+              },
+              {
+                "args": [],
+                "atom": 1,
+                "op": "int",
+                "sort": "Int"
+              }
+            ],
+            "atom": null,
+            "op": "add",
+            "sort": "Int"
+          },
+          "wire_sha256": "907c60087786bac296e959785a7940a8fd6f303e3c9fed37295011fcf5384785"
+        },
+        {
+          "case": "saturating.path-2",
+          "guard": {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [],
+                        "atom": "n",
+                        "op": "symbol",
+                        "sort": "Int"
+                      },
+                      {
+                        "args": [],
+                        "atom": 9223372036854775807,
+                        "op": "int",
+                        "sort": "Int"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "eq",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "not",
+                "sort": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": -9223372036854775808,
+                            "op": "int",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 1,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "add",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "le",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 1,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "add",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 9223372036854775807,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "le",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "not",
+                "sort": "Bool"
+              }
+            ],
+            "atom": null,
+            "op": "and",
+            "sort": "Bool"
+          },
+          "signed_value": null,
+          "wire_sha256": "c87a616f746dce3f8863a208d75325866b41450402325c78448557732b6c0fd6"
+        }
+      ],
+      "source_identity": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297"
+    }
+  }
+}

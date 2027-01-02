@@ -1,0 +1,72 @@
+{
+  "fastpath-disabled": {
+    "kernel_cr3": "0xa1e000",
+    "leaves": [
+      {
+        "physical": "0x0",
+        "size": 1073741824,
+        "virtual": "0xffffffff80000000"
+      }
+    ],
+    "matched_4k_subpages": 22,
+    "matched_bytes": 84758,
+    "matched_ranges": {
+      ".rodata": {
+        "bytes": 2701,
+        "sha256": "1ab7028612be103f8b716c20db472d003c4fa2ab08141638ec824c6e8c372181",
+        "subpages": 2
+      },
+      ".text": {
+        "bytes": 82057,
+        "sha256": "5f9b83933af854ba7b5b1c77d17e31f5a33dcb33031297d0c2fa5870a48d8ade",
+        "subpages": 21
+      }
+    },
+    "matched_table_words": 2,
+    "matches_grub_third_load_prefix_sha256": "7aa1b02c1e1b7a6acfc598f99c6e20e08b85298411ced82181792fd117a2b95e",
+    "refusals": [
+      "changed-text-byte",
+      "changed-rodata-byte",
+      "wrong-physical-word",
+      "wrong-monitor-frame",
+      "wrong-phase",
+      "other-profile"
+    ],
+    "resumed_user_cr3": "0xf001001"
+  },
+  "upstream-default": {
+    "kernel_cr3": "0xa1e000",
+    "leaves": [
+      {
+        "physical": "0x0",
+        "size": 1073741824,
+        "virtual": "0xffffffff80000000"
+      }
+    ],
+    "matched_4k_subpages": 22,
+    "matched_bytes": 84790,
+    "matched_ranges": {
+      ".rodata": {
+        "bytes": 2701,
+        "sha256": "1ab7028612be103f8b716c20db472d003c4fa2ab08141638ec824c6e8c372181",
+        "subpages": 2
+      },
+      ".text": {
+        "bytes": 82089,
+        "sha256": "70e13c992a19b73d447655915d27a892a899b273681b8240dfe6c12f3b7b3e27",
+        "subpages": 21
+      }
+    },
+    "matched_table_words": 2,
+    "matches_grub_third_load_prefix_sha256": "9802ec8d91db60cea8afbb910ff1ba9ae6a51e15322241dc0841cb7be6b77359",
+    "refusals": [
+      "changed-text-byte",
+      "changed-rodata-byte",
+      "wrong-physical-word",
+      "wrong-monitor-frame",
+      "wrong-phase",
+      "other-profile"
+    ],
+    "resumed_user_cr3": "0xf001001"
+  }
+}

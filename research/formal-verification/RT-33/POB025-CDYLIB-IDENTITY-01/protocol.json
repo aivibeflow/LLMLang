@@ -1,0 +1,16 @@
+{
+  "id": "POB025-CDYLIB-IDENTITY-01",
+  "criterion": "backend-claim-correspondence/c3",
+  "baseline": "a8a5e16bb199a7408dc5252f22c5bfe46f695157",
+  "fixture": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-GUARDED-INDEX-01",
+  "prior": "research/formal-verification/RT-33/RT-33-EXACT-RUST-METADATA-PATH.md",
+  "question": "Which linked ELF sections and loader-visible segment bytes account for changing ordinary guarded-index shared-library identities, and how do source-path and cwd changes affect the same emitted Rust?",
+  "scope": "The exact three POB-025 plain-contract typed slice exports, ordinary Linux x86-64 C-shared package route, pinned Rust 1.85.1 and normal system linker, O0 with O3 control.",
+  "tests": [
+    "Compile each optimization twice in the normal path with a fixed subject and capture exact source bytes, arguments, cwd and environment dependency names.",
+    "Compare complete ELF, each named section, ordered header/segment metadata, and actual PT_LOAD file bytes. Keep loader-visible identity separate from the observed ABI.",
+    "Replay the O0 invocation at two independent fixed path roots, varying absolute source, working directory or remapping under declared controls. Run the complete 20-input POB-025 independent oracle for normal ABI outputs."
+  ],
+  "falsifier": "A generated-source/flag mismatch invalidates the path-only hypothesis. Any differing exercised ABI return or native code bytes refutes a debug-only claim. If source-path/cwd controls do not reproduce the same difference, retain the remaining cause as unmeasured.",
+  "limits": "No general reproducibility promise, artifact substitution, proof widening, viewer/export option change, or production compiler changes."
+}

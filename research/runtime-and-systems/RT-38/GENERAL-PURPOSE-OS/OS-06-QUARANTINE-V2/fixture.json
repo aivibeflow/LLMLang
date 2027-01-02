@@ -1,0 +1,32 @@
+{
+  "queries": [
+    "02:B",
+    "02:X"
+  ],
+  "cases": [
+    [
+      "clean",
+      "01:A\n02:B\n"
+    ],
+    [
+      "missing-lf",
+      "01:A\n02:B"
+    ],
+    [
+      "partial",
+      "01:A\n02:"
+    ],
+    [
+      "conflict-bx",
+      "01:A\n02:B\n02:X\n"
+    ],
+    [
+      "conflict-xb",
+      "01:A\n02:X\n02:B\n"
+    ],
+    [
+      "identical",
+      "01:A\n02:B\n02:B\n"
+    ]
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "ARCHIVE-REUSE-SPECIFICATION-01",
+  "study": "synthesis-specification-space",
+  "criterion": "c2",
+  "baseline": "e2c9992d9b9984c0f662a362af228c57816401d5",
+  "fixture": "research/toolchain-and-collaboration/RT-11/ARCHIVE-ACTION-IDENTITY-01/evidence.json",
+  "comparison": "research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md",
+  "question": "When source and compiler arguments are identical, how do the exact selected archive and the observation demanded affect the finite set of viable artifact-reuse rules?",
+  "axes": {
+    "requested_action": "Each of the seven archived ordinary requests, including the explicit selected archive absence",
+    "candidate_output": ["no cached output", "exact first A output", "exact first B output"],
+    "strategy": ["fresh build", "selected archive-bound reuse", "projection that ignores archive bytes"],
+    "comparison_observations": ["whole exact linked artifact", "all three archived ABI values", "negative-input ABI value alone"]
+  },
+  "oracle": "Reconstruct exact selected inputs, ordinary ELF and native outcomes from the archived raw rows and independently predict count distributions from four available A requests, two available B requests and one refused request.",
+  "falsifier": "A count or outcome contrary to the independently derived distribution, any wrongly reused finite artifact class with matching archived exact whole bytes, or any projection-only positive claim that jumps from the model to actual production reuse.",
+  "expected": "There are 63 decision cells before making the three separate observations. A missing selected input is blocked before any reuse decision. Archive-omitting policy admits six wrong ELF candidates; all six are invisible to the single negative input and visible in the full three-input observed set.",
+  "limits": "One C ABI fixture with two legitimate selected archive bytes, research-only identity strategies, fixed compiler and target, no observed cache hits, no new security or runtime authority rules, and no change to ordinary artifact admission."
+}

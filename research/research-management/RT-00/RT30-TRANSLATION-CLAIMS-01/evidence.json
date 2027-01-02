@@ -1,0 +1,1649 @@
+{
+  "archives": {
+    "controls": {
+      "changed_value_same_scope": true,
+      "missing_document": true,
+      "native_import_not_execution": true,
+      "omitted_material_span": true,
+      "overlapping_claim": true,
+      "universal_scope_unsupported": true,
+      "wrong_plain_char_length": true
+    },
+    "lifecycle": {
+      "artifact_trace_receipts": 16,
+      "digest_bound_historical_native_slots": 8192,
+      "distinct_oracle_rows": 1024,
+      "raw_timing_rows": 160,
+      "same_scalar_wrong_owner_mutation_receipts": 4,
+      "saved_native_examples_recalculated": 80
+    },
+    "matrix": {
+      "archived_native_observations": 740400,
+      "direct_import_subjects": 48,
+      "expected_trace_sha256": "4ebf99c9f7ead0643e905c6d8ff92a5befc503b70f2233b2d3122e60217a9b37",
+      "finite_vectors_per_program": 3085,
+      "native_route_receipts": 20,
+      "reference_rows": 37020
+    },
+    "plain_char": {
+      "direct_count": 1024,
+      "first_high_byte": [
+        -128,
+        384
+      ],
+      "generated_count": 2048,
+      "profile_mismatch_count": 128,
+      "refusals": 3
+    },
+    "provenance": {
+      "bound_receipt_accepts": 48,
+      "graphs": 48,
+      "ordered_pairs": 2304,
+      "reported_route_coverage": {
+        "direct": 148080,
+        "hybrid": 148080,
+        "normalized": 148080
+      },
+      "semantic_only_wrong": 144
+    },
+    "roundtrips": {
+      "archive_cells": 666360,
+      "archive_cells_by_family": {
+        "c_family": 296160,
+        "go": 74040,
+        "rust": 296160
+      },
+      "common_corpus_rows": 37020,
+      "distinct_refusals": {
+        "c": 8,
+        "cpp": 9,
+        "go": 10,
+        "rust": 10
+      },
+      "replay_ledger_negative_controls": 6
+    },
+    "runtime_receivers": {
+      "archive_no_link_refusals": 4,
+      "archived_rows": 13440,
+      "builds": 4
+    },
+    "shared_owners": {
+      "archive_scenarios": 1152,
+      "archive_steps": 12672,
+      "changed_full": 2304,
+      "changes_hidden_by_result_only": 288,
+      "generation_ops": 131072,
+      "recounted_timing_rows": 28,
+      "timing_min_median_max_ns": {
+        "c": [
+          2.98,
+          2.98,
+          3.77
+        ],
+        "cpp": [
+          2.98,
+          3.55,
+          5.61
+        ],
+        "go": [
+          114.19,
+          125.91,
+          144.27
+        ],
+        "rust": [
+          2.98,
+          3.36,
+          5.51
+        ]
+      }
+    }
+  },
+  "claims": 75,
+  "ledger": [
+    {
+      "blob": "fd650b5add42608a40e8f28cd6e82eda691ae1d3",
+      "claims": [
+        {
+          "affected_decision": "Research scope",
+          "check": "read exact status and scope",
+          "claim": "Brief explicitly proposes two translation directions without selecting an architecture.",
+          "class": "proposal",
+          "falsifier": "A linked accepted decision supersedes the brief.",
+          "id": "RT30-01-C01",
+          "limit": "Not adoption.",
+          "lines": [
+            4,
+            5
+          ],
+          "slice_sha256": "700dd8ea632371437f83167e3244a842578deaeb178f9676eb1cb6561cd5f54e"
+        },
+        {
+          "affected_decision": "Translation contract",
+          "check": "read declared objectives",
+          "claim": "Design targets source, import, re-emission and explicit differences from FFI or textual fidelity.",
+          "class": "proposal",
+          "falsifier": "A cited proof does not cover assumed import behavior.",
+          "id": "RT30-01-C02",
+          "limit": "No executable workflow as a whole from this paragraph.",
+          "lines": [
+            9,
+            16
+          ],
+          "slice_sha256": "a4247b1a778d302a661f0ada4f670a401fb26410d059a07834d294b30aba179d"
+        },
+        {
+          "affected_decision": "Frontends and lowerings",
+          "check": "review exact candidate list",
+          "claim": "Outgoing and incoming directions require independently specified lowering, source semantics and language-specific constraints.",
+          "class": "proposal",
+          "falsifier": "A source-specific operation has no faithful representation in a claimed profile.",
+          "id": "RT30-01-C03",
+          "limit": "No complete C/C++/Go/Rust frontend or target shown.",
+          "lines": [
+            22,
+            45
+          ],
+          "slice_sha256": "24ac0ba3e37e738a09a8a218af25cf3fad43a2191b985ba2504a4c809c9513dd"
+        },
+        {
+          "affected_decision": "Source fidelity",
+          "check": "review named boundaries",
+          "claim": "Same-language and cross-language semantic round trips, mixed modules and provenance form separate deliverables.",
+          "class": "proposal",
+          "falsifier": "Two distinct source occurrences share semantic result.",
+          "id": "RT30-01-C04",
+          "limit": "Semantic equivalence cannot imply textual recovery.",
+          "lines": [
+            49,
+            57
+          ],
+          "slice_sha256": "59355d5d618ce39cc0fe1e9e03e85a2dd2a3ccac4bc76919910680ab8c23e286"
+        },
+        {
+          "affected_decision": "Runtime choice",
+          "check": "read exact nonnormative qualifier",
+          "claim": "Shared C runtime is a candidate to be measured; it must not define LLMLang semantics.",
+          "class": "proposal",
+          "falsifier": "An admitted runtime action fails target constraints.",
+          "id": "RT30-01-C05",
+          "limit": "Receiver/lifecycle experiments do not suffice for allocation, concurrency or portability.",
+          "lines": [
+            61,
+            71
+          ],
+          "slice_sha256": "2229313de6fccfeecb998ad09c96d4e45a4161d252a2f03710571e852db0e456"
+        },
+        {
+          "affected_decision": "Outcome contract",
+          "check": "check distinct diagnostic projections",
+          "claim": "Six translation result classes require declared observations and treatment of undefined/implementation-defined behavior.",
+          "class": "proposal",
+          "falsifier": "Unverified or undefined source result called exact.",
+          "id": "RT30-01-C06",
+          "limit": "No automatic result upgraded because code emits.",
+          "lines": [
+            75,
+            86
+          ],
+          "slice_sha256": "ff649bf087da3a7893d01ab870b7dadd3eb7d09ecaac1e98c266243d3036dfe6"
+        },
+        {
+          "affected_decision": "IR architecture",
+          "check": "read alternative list",
+          "claim": "Three architecture alternatives are proposed; universal IR cost and extensibility remain open.",
+          "class": "proposal",
+          "falsifier": "A required operation cannot fit the chosen candidate without an unmodeled extension.",
+          "id": "RT30-01-C07",
+          "limit": "No comparative selection.",
+          "lines": [
+            90,
+            97
+          ],
+          "slice_sha256": "d8b8c5fa7296e0b71ce31842854e9edfae381b5960a13f048afd848533fbd2ed"
+        },
+        {
+          "affected_decision": "Completion",
+          "check": "count requested family, not executed rows",
+          "claim": "Manifest asks for 20 ordered language-pair entries, broader semantics and reproducible differential tests.",
+          "class": "proposal",
+          "falsifier": "Report conflates 20 fixed scalar native routes with full five-language preservation.",
+          "id": "RT30-01-C08",
+          "limit": "The later matrix's 20 native routes use restricted scalar supports and different route units.",
+          "lines": [
+            101,
+            108
+          ],
+          "slice_sha256": "510565bae128f984de6efdff95f1a4d0f9aa9b5347cf32fc615b573c04c3cf4c"
+        },
+        {
+          "affected_decision": "Cross-study dependency",
+          "check": "read declared relationship",
+          "claim": "Dependencies span semantics/proof, runtime, toolchain and migration; evidence transferable only at scope.",
+          "class": "proposal",
+          "falsifier": "A referenced component does not match source or observation.",
+          "id": "RT30-01-C09",
+          "limit": "No implementation or experiment checked by a reference alone.",
+          "lines": [
+            112,
+            124
+          ],
+          "slice_sha256": "e223bc0e0105e1daf256a728d7d46a88ae49ed77d737e38b72102b7f41f93af7"
+        },
+        {
+          "affected_decision": "Criterion authority",
+          "check": "read limitations",
+          "claim": "The brief explicitly leaves broad feasibility, runtime identity and languages uncovered until stated criteria satisfied.",
+          "class": "scope-open",
+          "falsifier": "An accepted scoped result is used to mark whole translation complete.",
+          "id": "RT30-01-C10",
+          "limit": "No accepted core tooling or source identity choice.",
+          "lines": [
+            128,
+            137
+          ],
+          "slice_sha256": "bf85749d8c0679d5234dcbbf63033de522704ac349f715fc3158658f7f672e24"
+        },
+        {
+          "affected_decision": "Proof portability",
+          "check": "read exact follow-up source text",
+          "claim": "A conditional theorem needs exact source/target/premises and compatible observations; bindings are not implementation proof.",
+          "class": "scope-open",
+          "falsifier": "Premise substitution or unmatched target behavior.",
+          "id": "RT30-01-C11",
+          "limit": "Referenced RT36 theorem evidence not reaudited.",
+          "lines": [
+            141,
+            141
+          ],
+          "slice_sha256": "34dca88f5b9a940026b9620e3a7a66cf1fd9e814adf428f857c878f9eb6e4dd1"
+        }
+      ],
+      "lines": [
+        1,
+        141
+      ],
+      "nonclaim_prose_review": [
+        3
+      ],
+      "nonclaim_ranges": [
+        [
+          1,
+          3
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          17,
+          21
+        ],
+        [
+          46,
+          48
+        ],
+        [
+          58,
+          60
+        ],
+        [
+          72,
+          74
+        ],
+        [
+          87,
+          89
+        ],
+        [
+          98,
+          100
+        ],
+        [
+          109,
+          111
+        ],
+        [
+          125,
+          127
+        ],
+        [
+          138,
+          140
+        ]
+      ],
+      "path": "research/compiler-and-translation/RT-30/RT-30-BIDIRECTIONAL-SEMANTIC-TRANSLATION.md"
+    },
+    {
+      "blob": "5d70bcd00f3ee4d75b70bc2b5982746254a5d2ab",
+      "claims": [
+        {
+          "affected_decision": "C-family profile",
+          "check": "read exact status and archived tools",
+          "claim": "Reproduced claim limited to C17/C++20 x86-64 closed input.",
+          "class": "scope",
+          "falsifier": "Wrong standards or artifact profile.",
+          "id": "RT30-02-C01",
+          "limit": "Not general importer coverage.",
+          "lines": [
+            5,
+            5
+          ],
+          "slice_sha256": "0d699c60c931e695bd712487323272b1927846c5a97f1d5589cb89352b094834"
+        },
+        {
+          "affected_decision": "Typed import",
+          "check": "read pinned source and report",
+          "claim": "Checks typed Clang AST shape and normalized source identifiers against restricted operation profile.",
+          "class": "method",
+          "falsifier": "Exact operand/order maps differently.",
+          "id": "RT30-02-C02",
+          "limit": "No general AST parser soundness claim.",
+          "lines": [
+            9,
+            11
+          ],
+          "slice_sha256": "e81262af8d060b50187862cf1685ae73ef3b29c3e7f52bfd1061a85596d74898"
+        },
+        {
+          "affected_decision": "C\u2194C++ scalar translation",
+          "check": "independent 37,020 input+trace digest and archive route counts",
+          "claim": "24 accepted typed imports and 24 reimports; four origins/routes \u00d7 O0/O2 give eight archived 37020-row streams.",
+          "class": "archive-reconstruct",
+          "falsifier": "Changed route, case or ordered event changes digest.",
+          "id": "RT30-02-C03",
+          "limit": "Native executions were originally recorded, not fresh; summary/reconstructed full expected trace rather than fresh compiler.",
+          "lines": [
+            27,
+            34
+          ],
+          "slice_sha256": "413260cc69dc2309a55b360913579abc2c51f9360627f539e6273db09b4d9842"
+        },
+        {
+          "affected_decision": "Admission",
+          "check": "count exact 8/9 control labels",
+          "claim": "17 reported typed-control refusals across C and C++ ledger keys.",
+          "class": "archive-recount",
+          "falsifier": "A missing or aliased negative case.",
+          "id": "RT30-02-C04",
+          "limit": "No new Clang parser replay.",
+          "lines": [
+            36,
+            36
+          ],
+          "slice_sha256": "20daaa0ab7b28c8bc608545ea83de910e6700fb370236ab7739907630ae747a2"
+        },
+        {
+          "affected_decision": "Deployment",
+          "check": "read scope",
+          "claim": "Narrow matched AST source; other equivalent source and generalized language/build may be refused.",
+          "class": "scope-open",
+          "falsifier": "Claim extends to macros, multi-file build or unavailable artifact.",
+          "id": "RT30-02-C05",
+          "limit": "Unsupported syntax not semantic impossibility.",
+          "lines": [
+            40,
+            40
+          ],
+          "slice_sha256": "1c4d5e7e65497cca14a0c9d850ef7cb6ad209a9b2e6bc13f8d605b6b1aa492d6"
+        },
+        {
+          "affected_decision": "Reproduction",
+          "check": "bind archive source identities",
+          "claim": "Document names pinned local Clang/Python/linker replay and exact original receipt comparison.",
+          "class": "replay-method",
+          "falsifier": "Tools or input mismatched.",
+          "id": "RT30-02-C06",
+          "limit": "No tool install or fresh artifact byte comparison.",
+          "lines": [
+            44,
+            44
+          ],
+          "slice_sha256": "32bd850f3c6ccbdb9426289380a24b5f3cac8742e6c44523871166cf36f119e4"
+        }
+      ],
+      "lines": [
+        1,
+        53
+      ],
+      "nonclaim_prose_review": [
+        3,
+        4
+      ],
+      "nonclaim_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          12,
+          26
+        ],
+        [
+          35,
+          35
+        ],
+        [
+          37,
+          39
+        ],
+        [
+          41,
+          43
+        ],
+        [
+          45,
+          53
+        ]
+      ],
+      "path": "research/compiler-and-translation/RT-30/RT-30-C-FAMILY-WRAPPING-CROSS-TARGET-2026-11-25.md"
+    },
+    {
+      "blob": "f568766fd4ca3bbaab9bcc0e2fb43f5c7f1681e7",
+      "claims": [
+        {
+          "affected_decision": "Direction identity",
+          "check": "read declared observable contract",
+          "claim": "Typed ingress, native egress and compound routes distinct for fixed wrapping and callbacks.",
+          "class": "method",
+          "falsifier": "Identical results but reversed callbacks.",
+          "id": "RT30-03-C01",
+          "limit": "No source generality.",
+          "lines": [
+            5,
+            5
+          ],
+          "slice_sha256": "5d4e15a430f6995cecdce3a03a35f8bca3b891e641bb4f84ad385dd223f4fd3f"
+        },
+        {
+          "affected_decision": "Translation coverage",
+          "check": "reconstruct matrix and check exact separately grouped build counts",
+          "claim": "Four ingress, four fixture egress, four same-language and twelve cross-target routes; separate round trips total 666,360.",
+          "class": "archive-reconstruct",
+          "falsifier": "Omitted duplicate or wrong route, or ingress counted as native.",
+          "id": "RT30-03-C02",
+          "limit": "Related observations reuse same finite corpus; these are slots, not independent programs.",
+          "lines": [
+            7,
+            14
+          ],
+          "slice_sha256": "ef71489c7d8c153ea0228479eec55bc1cfae6d51331ce0f6ebbc98b25addc313"
+        },
+        {
+          "affected_decision": "Reproduction policy",
+          "check": "recount exact changed-scope keys and check named sources",
+          "claim": "37 importer refusal keys and six archive-validation alterations; Claimed two reproductions preserve exact aliases except Clang install path.",
+          "class": "archive-recount",
+          "falsifier": "Harmless locator changes versus wrong trace or subject.",
+          "id": "RT30-03-C03",
+          "limit": "Original repeat logs beyond saved receipts not freshly observed.",
+          "lines": [
+            16,
+            18
+          ],
+          "slice_sha256": "7636378250146afc598c4bec83b802208aa71fb9cdcaeee0c7124999ddbf8e5a"
+        },
+        {
+          "affected_decision": "Repeatability",
+          "check": "archive tool names retained",
+          "claim": "Reports exact Python/Clang/Go/Rust stack and pinned Go archive subject.",
+          "class": "replay-method",
+          "falsifier": "Wrong tool selection cannot be transparent.",
+          "id": "RT30-03-C04",
+          "limit": "No independent verification of network artifact.",
+          "lines": [
+            22,
+            22
+          ],
+          "slice_sha256": "5a1c0f5b44fe4740ae67d7a323e4bbb11144afc525647c0a3335acb03053e76c"
+        },
+        {
+          "affected_decision": "Historical custody",
+          "check": "pinned archive plus report only",
+          "claim": "Report says two fresh historic repeats produced identical audit ledgers.",
+          "class": "archive-reported",
+          "falsifier": "Independent proof would require both exact original producer outputs.",
+          "id": "RT30-03-C05",
+          "limit": "Original historical repetition is not deduced merely from one aggregate JSON.",
+          "lines": [
+            32,
+            32
+          ],
+          "slice_sha256": "07035922cfaf3f19686b012c5417e5e65425646a9d156e9fe6164168d65903e6"
+        }
+      ],
+      "lines": [
+        1,
+        32
+      ],
+      "nonclaim_prose_review": [],
+      "nonclaim_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          19,
+          21
+        ],
+        [
+          23,
+          31
+        ]
+      ],
+      "path": "research/compiler-and-translation/RT-30/RT-30-DIRECTIONAL-REPLAY-2026-11-25.md"
+    },
+    {
+      "blob": "d9bc72c5dc9b6d2f8252dce10a5f733fa90c4b5d",
+      "claims": [
+        {
+          "affected_decision": "Go scope",
+          "check": "scope from heading and strict archived runtime keys",
+          "claim": "One restricted Go profile was reproduced.",
+          "class": "scope",
+          "falsifier": "Unknown build settings not accepted.",
+          "id": "RT30-04-C01",
+          "limit": "No other Go profile.",
+          "lines": [
+            5,
+            5
+          ],
+          "slice_sha256": "d753f2caafbab31fe267f3c6a95fce4ef5566e4a4348f487d430499a9ae990e0"
+        },
+        {
+          "affected_decision": "Go import",
+          "check": "read pinned importer/receipt at stated scope",
+          "claim": "Typed Go declaration importer preserves allowed naming/trivia variation, but requires recognized fixed declaration shape.",
+          "class": "method",
+          "falsifier": "Different semantic declaration outside known checks.",
+          "id": "RT30-04-C02",
+          "limit": "Not authority on full module resolver.",
+          "lines": [
+            9,
+            11
+          ],
+          "slice_sha256": "8d83366d7db7171585544d7cfbfe60c5b9d781b8f22647a4d3be18a11ae1a72d"
+        },
+        {
+          "affected_decision": "Go re-export",
+          "check": "verify exact matrix receipt values and binary IDs",
+          "claim": "12 imports and 12 reimports; distinct binaries report 37,020 matching per profile.",
+          "class": "archive-recount",
+          "falsifier": "Same program or missing profile counted twice.",
+          "id": "RT30-04-C03",
+          "limit": "Go separate ledger supplies counts, not a complete independently retained trace stream in this data schema.",
+          "lines": [
+            28,
+            28
+          ],
+          "slice_sha256": "c81f70fa1c379797f535ca9ff74353e77a680167c02df98a0df0ba5edb66ec64"
+        },
+        {
+          "affected_decision": "Go observation",
+          "check": "check preserved refusal roster and actual vs expected tuples",
+          "claim": "Ten refusals and two native discriminators; narrow enable condition loses slot/callback, changed first event may preserve final slot.",
+          "class": "archive-recount",
+          "falsifier": "A reordered callback not changing status is accepted as exact.",
+          "id": "RT30-04-C04",
+          "limit": "Historical controls only.",
+          "lines": [
+            30,
+            30
+          ],
+          "slice_sha256": "ac4b36d68488330412eecac96b7bfbdb8312172a2a83ba6084573c1f90725734"
+        },
+        {
+          "affected_decision": "Go adoption",
+          "check": "read boundary before applying combined matrix",
+          "claim": "Restricts sources and host; general alias/failure/module variety and cross-language policy remain open in report.",
+          "class": "scope-open",
+          "falsifier": "Native flavor or unsupported source type treated as covered.",
+          "id": "RT30-04-C05",
+          "limit": "Later matrix is independently bounded.",
+          "lines": [
+            34,
+            34
+          ],
+          "slice_sha256": "e6207357da4eaef5652dffbe6a19e6113581f4d9420fe2c0f4f4156bb94491a9"
+        },
+        {
+          "affected_decision": "Reproducibility",
+          "check": "check archive declared tool pin only",
+          "claim": "Exact local Go 1.27.4/cgo-off replay recipe names selected archive.",
+          "class": "replay-method",
+          "falsifier": "Mismatched archive/build route.",
+          "id": "RT30-04-C06",
+          "limit": "Current alternate Go not a reproduction.",
+          "lines": [
+            38,
+            38
+          ],
+          "slice_sha256": "b6288c9f40f1883184ae69eaf5d73b4a5b57a65930b53299f7205db551b9048b"
+        }
+      ],
+      "lines": [
+        1,
+        47
+      ],
+      "nonclaim_prose_review": [
+        3,
+        4
+      ],
+      "nonclaim_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          12,
+          27
+        ],
+        [
+          29,
+          29
+        ],
+        [
+          31,
+          33
+        ],
+        [
+          35,
+          37
+        ],
+        [
+          39,
+          47
+        ]
+      ],
+      "path": "research/compiler-and-translation/RT-30/RT-30-GO-WRAPPING-ROUNDTRIP-2026-11-25.md"
+    },
+    {
+      "blob": "9c6247540c179f52c1d45550854da7f0a5afff4a",
+      "claims": [
+        {
+          "affected_decision": "Lifecycle profile",
+          "check": "verify named cohort, baseline and exact method",
+          "claim": "One bounded native Linux C/LLMLang/Rust lifecycle suite with no production change decision.",
+          "class": "scope",
+          "falsifier": "Native archive claims unsupported route.",
+          "id": "RT30-05-C01",
+          "limit": "No general ownership inference.",
+          "lines": [
+            3,
+            13
+          ],
+          "slice_sha256": "6dfa24f5f0ee33d0d7309abb61f75f481b9544ab70a83f00015ca8d211eb100e"
+        },
+        {
+          "affected_decision": "Research boundary",
+          "check": "read experiment statement and exact registered criteria artifact",
+          "claim": "Extends scalar replay to one observed lifecycle with fixed provider and prospective selection.",
+          "class": "proposal",
+          "falsifier": "Independent provider/expected order not pinned.",
+          "id": "RT30-05-C02",
+          "limit": "Not broad transfer.",
+          "lines": [
+            17,
+            21
+          ],
+          "slice_sha256": "64aaf0ec158971bc36258a3f9529144c61e333ff70c52e5ab866b6f6f2e67ad0"
+        },
+        {
+          "affected_decision": "Ownership roundtrip",
+          "check": "reconstruct all 1,024 exact distinct expected case rows and verify 16 archived stream digests plus provider mutation",
+          "claim": "Two direction loops; eight artefacts per replay; six refusal controls per direction and same-result cleanup failure distinguished.",
+          "class": "archive-reconstruct",
+          "falsifier": "Changed owner, missing close, or wrong return route counts.",
+          "id": "RT30-05-C03",
+          "limit": "No rerun of native server/build; typed ingress and emit treated as original receipt only.",
+          "lines": [
+            23,
+            28
+          ],
+          "slice_sha256": "f4de7e93c9489c052d054bf6a82259164b5762ea32cc35bacff7d0f3db785a2e"
+        },
+        {
+          "affected_decision": "Provenance and ownership",
+          "check": "verify intact source and declared traces; independently derive branches",
+          "claim": "Whole-token admitted source transaction with source occurrence and fixed generation-linked provider state.",
+          "class": "method",
+          "falsifier": "Unbound source or live state missing from trace.",
+          "id": "RT30-05-C04",
+          "limit": "No generalized owned type importer.",
+          "lines": [
+            32,
+            38
+          ],
+          "slice_sha256": "3746ab16fb24e9cf05c4884d32813c46f38d3a7f4139bdb6f38e6a762298160d"
+        },
+        {
+          "affected_decision": "Scope reproducibility",
+          "check": "reconstruct case product and call histograms; compare artifact receipts",
+          "claim": "Two closed route loops and fixed host inputs/case budget; per artifact 512 exact ordered requests.",
+          "class": "archive-recount",
+          "falsifier": "Omitted resource state or nonmatching tool.",
+          "id": "RT30-05-C05",
+          "limit": "Compiler identities ledger-backed, no fresh installation.",
+          "lines": [
+            55,
+            65
+          ],
+          "slice_sha256": "faa0a560c63f30dbe11f6c571d985cf64ba5565bf4c65b6b0309375a7d407a2a"
+        },
+        {
+          "affected_decision": "Lifecycle observability",
+          "check": "validate count distribution/digests and exact per-transaction wall time formula",
+          "claim": "Each of eight original artifacts matches all 512 traces; archived call counts and timing units stable.",
+          "class": "archive-reconstruct",
+          "falsifier": "Correct scalar with incorrect live provider state.",
+          "id": "RT30-05-C06",
+          "limit": "Full expected stream reproduced; historical raw full observed stream survives as digests plus examples.",
+          "lines": [
+            69,
+            71
+          ],
+          "slice_sha256": "d8f64d3bf58cf8bb0a7bf1876abba44819f0cd9a8e98eccfbf66d659936508ec"
+        },
+        {
+          "affected_decision": "Timing and footprint",
+          "check": "recalculate 160 raw timing observations / 16 cells and both archived artifact identities",
+          "claim": "Two observed timing modes and archived ELF byte receipts for eight artifacts.",
+          "class": "archive-recount",
+          "falsifier": "Denominator or mode substitutions change timing.",
+          "id": "RT30-05-C07",
+          "limit": "No native startup overhead or cross-language causal attribution.",
+          "lines": [
+            73,
+            82
+          ],
+          "slice_sha256": "ab0152dadce096e46d61ebb9a40de66164b076b2e83b6bf3bbd0a79155a4c165"
+        },
+        {
+          "affected_decision": "Performance",
+          "check": "read boundary",
+          "claim": "Middle route includes ordinary bridge/runtime packaging; no language-wide overhead inference.",
+          "class": "scope",
+          "falsifier": "Apples-to-oranges aggregate claimed as universal.",
+          "id": "RT30-05-C08",
+          "limit": "No selected deployment.",
+          "lines": [
+            86,
+            86
+          ],
+          "slice_sha256": "20f1bd674cf1e0f4ff2609ca55c8d04201c83e089d1320dde03bf9eeb495b79e"
+        },
+        {
+          "affected_decision": "Lifecycle checker",
+          "check": "independent branch oracle plus truncated release prefix and raw artifact mutations",
+          "claim": "Exact source provenance/refusal distinctions and omitted cleanup control retain exact status 1 but wrong owner state.",
+          "class": "archive-reconstruct",
+          "falsifier": "Same returned word accepted without checking owner.",
+          "id": "RT30-05-C09",
+          "limit": "No fresh native mutation; `same primary status` is not full semantic equality.",
+          "lines": [
+            90,
+            92
+          ],
+          "slice_sha256": "34bff55ddece0a8d257b41cbeaa62eddbc40676928918dde42a2dfbf8ed16245"
+        },
+        {
+          "affected_decision": "Adoption",
+          "check": "read stated conclusion and reporting link",
+          "claim": "Forward and backward bounded candidate uses same provider; neither general compiler nor provider translated.",
+          "class": "scope-open",
+          "falsifier": "Any claim of all target/provider independence.",
+          "id": "RT30-05-C10",
+          "limit": "No change to registry statuses in this study.",
+          "lines": [
+            96,
+            100
+          ],
+          "slice_sha256": "a96288370d04cf16a45c8862b8ab091c58287b9d14ee2726e8050a9e0b357de7"
+        },
+        {
+          "affected_decision": "Reproduction",
+          "check": "preserve original identities",
+          "claim": "Exact server, tool and affinity needed for timing comparison.",
+          "class": "replay-method",
+          "falsifier": "Fork changed source or reused prior state.",
+          "id": "RT30-05-C11",
+          "limit": "No independent new tool acquisition.",
+          "lines": [
+            104,
+            104
+          ],
+          "slice_sha256": "45bf6bc4eef8fe3bb9c132274f689a09e2980190447d947690174dbab4afd0d4"
+        },
+        {
+          "affected_decision": "Source custody",
+          "check": "template artifact exists and original receipt pins old packaging",
+          "claim": "Report records review and current canonicalBody packaging distinction from original receipts.",
+          "class": "archive-reported",
+          "falsifier": "Using packaged body as historical runner identity.",
+          "id": "RT30-05-C12",
+          "limit": "No reconstructed original decoded template-byte proof for this audit.",
+          "lines": [
+            117,
+            123
+          ],
+          "slice_sha256": "454c7ebb82dda9d227453857ad10ad94fd6cdb13629dad52f1bc600a8991cda3"
+        }
+      ],
+      "lines": [
+        1,
+        123
+      ],
+      "nonclaim_prose_review": [],
+      "nonclaim_ranges": [
+        [
+          1,
+          2
+        ],
+        [
+          14,
+          16
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          29,
+          31
+        ],
+        [
+          39,
+          54
+        ],
+        [
+          66,
+          68
+        ],
+        [
+          72,
+          72
+        ],
+        [
+          83,
+          85
+        ],
+        [
+          87,
+          89
+        ],
+        [
+          93,
+          95
+        ],
+        [
+          101,
+          103
+        ],
+        [
+          105,
+          116
+        ]
+      ],
+      "path": "research/compiler-and-translation/RT-30/RT-30-OWNED-LIFECYCLE-ROUNDTRIP.md"
+    },
+    {
+      "blob": "80489ea5f3988a461118850a89bd88b2816fbeae",
+      "claims": [
+        {
+          "affected_decision": "Implementation-defined source",
+          "check": "read scope and compare both archived concrete outcomes",
+          "claim": "Declared signedness boundary on one exact source file.",
+          "class": "scope",
+          "falsifier": "Incorrect source profile preserves scalar on low bytes only.",
+          "id": "RT30-06-C01",
+          "limit": "No generalized language documentation claim.",
+          "lines": [
+            5,
+            5
+          ],
+          "slice_sha256": "dd41a9dd17619e93418a074f1e066f080f365d9880de7e4bc4fbef1615772985"
+        },
+        {
+          "affected_decision": "Translation profile",
+          "check": "regenerate complete signed/unsigned outputs and compare exact original/generated target probes",
+          "claim": "Pin source 8-bit signed/unsigned behavior; generated C/C++ opposite target mode preserves selected fixed-width interpretation.",
+          "class": "archive-reconstruct",
+          "falsifier": "Testing only 0..127 hides target mismatch.",
+          "id": "RT30-06-C02",
+          "limit": "Host-default isn't a valid source profile witness.",
+          "lines": [
+            9,
+            11
+          ],
+          "slice_sha256": "c8a8807ceed85655563c1b330de86e74880164dc83411774dc31d760abd35da0"
+        },
+        {
+          "affected_decision": "Lowering eligibility",
+          "check": "verify source and target probes matched independent arithmetic",
+          "claim": "Meaning of model is selected before target lowering.",
+          "class": "scope",
+          "falsifier": "Reverse source profile changes meaning despite intact target.",
+          "id": "RT30-06-C03",
+          "limit": "No production source parser.",
+          "lines": [
+            26,
+            26
+          ],
+          "slice_sha256": "5ca38f0b3f8a6c0a88991242fe638398ed6ae3c954598eb2e579a25a7992568b"
+        },
+        {
+          "affected_decision": "Plain char behavior",
+          "check": "byte-domain exact arithmetic and archive value arrays",
+          "claim": "1024 original and 2048 emitted observed outputs all reconstructed; 128 wrong signedness high values and three refusal receipts.",
+          "class": "archive-reconstruct",
+          "falsifier": "Tampered high-byte result or dropped case.",
+          "id": "RT30-06-C04",
+          "limit": "No new native execution or broad ABI evidence.",
+          "lines": [
+            30,
+            37
+          ],
+          "slice_sha256": "bdc7b8a1564e93834c905a89cbad4ddc80c4c2289d076ae6440bb3eb7687b9a1"
+        },
+        {
+          "affected_decision": "Adoption",
+          "check": "read scope boundary",
+          "claim": "No general layouts, undefined behavior, whole parser or incremental result.",
+          "class": "scope-open",
+          "falsifier": "Different semantic model claimed supported from equal low bytes.",
+          "id": "RT30-06-C05",
+          "limit": "Keep unsupported explicitly.",
+          "lines": [
+            39,
+            39
+          ],
+          "slice_sha256": "e513c530ea24adfcc722294035f09fa1d45fdb66ab3eeeaae07374defa769699"
+        },
+        {
+          "affected_decision": "Reproduction",
+          "check": "read receipt scope",
+          "claim": "Exact Linux tool versions and archived Go release pin are part of original recipe.",
+          "class": "replay-method",
+          "falsifier": "Archive pin absent makes origin unverified.",
+          "id": "RT30-06-C06",
+          "limit": "No external download or tool discovery for replay.",
+          "lines": [
+            43,
+            43
+          ],
+          "slice_sha256": "2f09039731b60b81220c29bfae0d67999839fc9c436ef34e1059cf8f3242ce79"
+        }
+      ],
+      "lines": [
+        1,
+        49
+      ],
+      "nonclaim_prose_review": [
+        3
+      ],
+      "nonclaim_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          12,
+          25
+        ],
+        [
+          27,
+          29
+        ],
+        [
+          38,
+          38
+        ],
+        [
+          40,
+          42
+        ],
+        [
+          44,
+          49
+        ]
+      ],
+      "path": "research/compiler-and-translation/RT-30/RT-30-PLAIN-CHAR-TRANSLATION-2026-11-25.md"
+    },
+    {
+      "blob": "17ce8ec658cccac2eda250d5e2d0738babf0091f",
+      "claims": [
+        {
+          "affected_decision": "Provenance scope",
+          "check": "read retained fixture and state scope",
+          "claim": "Restricted scalar dry comparison only.",
+          "class": "scope",
+          "falsifier": "Procedure requires unsupported multi-source importer.",
+          "id": "RT30-07-C01",
+          "limit": "No maintained language-wide proof.",
+          "lines": [
+            5,
+            5
+          ],
+          "slice_sha256": "3de34fea6365bf9c26e6c0e6b1b6307e529099a4d3f81ccbb26f454bfc287c81"
+        },
+        {
+          "affected_decision": "Provenance design",
+          "check": "systematic 12\u00d74 roster and independent admission matrix",
+          "claim": "48 recording variants share scalar identities on selected same programs; three routes preserve source locations differently.",
+          "class": "method",
+          "falsifier": "A different source location maps to equal scalar and is still stale.",
+          "id": "RT30-07-C02",
+          "limit": "No diagnostics UX or full package profile.",
+          "lines": [
+            9,
+            15
+          ],
+          "slice_sha256": "1f106124efc0c00f2011ba3d884da200e77879edbfd4a5f9b017764914f9d48f"
+        },
+        {
+          "affected_decision": "Source-oriented lookup",
+          "check": "recompute per-program observation stream hashes and independent count Exact vs weak",
+          "claim": "148,080 observations per generated Python route and 2,304 origin pairings; weak lookup falsely admits 144, exact admits 48.",
+          "class": "archive-reconstruct",
+          "falsifier": "Remove one location or reuse semantic-key-only hit as exact navigation.",
+          "id": "RT30-07-C03",
+          "limit": "Saved trace digests and aggregate outcomes, no hit-rate projection.",
+          "lines": [
+            31,
+            33
+          ],
+          "slice_sha256": "c293378e80666fca7fa71ad77ae68cbb9c504df974c5ccad8afc3df50963d10e"
+        },
+        {
+          "affected_decision": "Architecture",
+          "check": "read result implications with cross-check same-program collisions",
+          "claim": "Separate identity and navigational receipt; shared generated code not source identity.",
+          "class": "scope-open",
+          "falsifier": "Spurious architectural transfer from synthetic source variants.",
+          "id": "RT30-07-C04",
+          "limit": "No global provenance strategy adopted.",
+          "lines": [
+            37,
+            37
+          ],
+          "slice_sha256": "13bb3f0701bcaa7e3608f52c1a916d7a5024884db26b59eebd7a45926d55fe91"
+        },
+        {
+          "affected_decision": "Reproduction",
+          "check": "pin original runner only",
+          "claim": "Python-only generated runtime prints replayable source projection audit.",
+          "class": "replay-method",
+          "falsifier": "Misidentify generated-Python trace as native target.",
+          "id": "RT30-07-C05",
+          "limit": "Fresh native LLVM/C evidence not claimed.",
+          "lines": [
+            41,
+            41
+          ],
+          "slice_sha256": "efb56c5c0c138f11ea446c93598eeac48d29e28e5544cf6004b244ce37437b29"
+        }
+      ],
+      "lines": [
+        1,
+        50
+      ],
+      "nonclaim_prose_review": [
+        3,
+        4
+      ],
+      "nonclaim_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          16,
+          30
+        ],
+        [
+          34,
+          36
+        ],
+        [
+          38,
+          40
+        ],
+        [
+          42,
+          50
+        ]
+      ],
+      "path": "research/compiler-and-translation/RT-30/RT-30-PROVENANCE-ROUTES-2026-11-25.md"
+    },
+    {
+      "blob": "92cc415bf649ab5e45d7953ad45458c6df0ee7a8",
+      "claims": [
+        {
+          "affected_decision": "Rust scope",
+          "check": "read declaration and report bounds",
+          "claim": "One closed Rust 2021 native profile.",
+          "class": "scope",
+          "falsifier": "Typed borrow/runtime outside fixture.",
+          "id": "RT30-08-C01",
+          "limit": "Not whole Rust.",
+          "lines": [
+            5,
+            5
+          ],
+          "slice_sha256": "c61a31a398929f27c733bced0fc20ba97677ef60398d1b17c4ad17fb2133a232"
+        },
+        {
+          "affected_decision": "Rust importer",
+          "check": "read pinned parser and archived profiles",
+          "claim": "Exact Syn shape and explicit wrapping mode admit renamed/commented source; whole compiler still needed for native evidence.",
+          "class": "method",
+          "falsifier": "Operation silently replaced by bare addition.",
+          "id": "RT30-08-C02",
+          "limit": "Syntax matching not standalone type checking.",
+          "lines": [
+            9,
+            11
+          ],
+          "slice_sha256": "811bfcfbe7efa6ab342a7f0980afed19ddf3a1d328315e00f33ce193f53cad40"
+        },
+        {
+          "affected_decision": "Native Rust normalization",
+          "check": "independent full stream digest matches every archive build (O0/O3\u00d7overflow)",
+          "claim": "Twelve imports/reimports; 8\u00d737,020 full status, written slot and callbacks.",
+          "class": "archive-reconstruct",
+          "falsifier": "Wrong unit or artifact route duplicate.",
+          "id": "RT30-08-C03",
+          "limit": "No fresh rustc build.",
+          "lines": [
+            26,
+            26
+          ],
+          "slice_sha256": "b781ccac2214d673b1f6f20c0a17f32875e69566d5ce0805cb9cff725eb330d3"
+        },
+        {
+          "affected_decision": "Numeric policy",
+          "check": "verify exact bare-add archive states and refusal count",
+          "claim": "Ten controls; ordinary addition panics with checks on and wraps zero with off.",
+          "class": "archive-recount",
+          "falsifier": "Checked saturating can share one value yet not full operation.",
+          "id": "RT30-08-C04",
+          "limit": "No generalized Rust overflow mode.",
+          "lines": [
+            28,
+            28
+          ],
+          "slice_sha256": "fc2253233fca0cf936aca5244a63532f27a7011a1c5f921050df288af1cbfe19"
+        },
+        {
+          "affected_decision": "Rust/ABI limitations",
+          "check": "read scope",
+          "claim": "Full crates, macros, traits, ownership adaptation and callbacks not validated.",
+          "class": "scope-open",
+          "falsifier": "Treat parse and emit as universal execution proof.",
+          "id": "RT30-08-C05",
+          "limit": "No whole target selection.",
+          "lines": [
+            32,
+            32
+          ],
+          "slice_sha256": "04e6071d339ee644ad22815b001ceb0537779eff23720eec4bbad7d02e33a120"
+        },
+        {
+          "affected_decision": "Reproducibility",
+          "check": "read pinned source data; no external fetch",
+          "claim": "Locked parser dependency and exact rustc recipe remain original instructions for historical replay.",
+          "class": "replay-method",
+          "falsifier": "Unmatched source lock.",
+          "id": "RT30-08-C06",
+          "limit": "No fresh runtime availability.",
+          "lines": [
+            36,
+            36
+          ],
+          "slice_sha256": "6466af3825656e0a90fab4069da33186031d9f523a34acb695a5a51d4f105d2f"
+        }
+      ],
+      "lines": [
+        1,
+        46
+      ],
+      "nonclaim_prose_review": [
+        3,
+        4
+      ],
+      "nonclaim_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          12,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          29,
+          31
+        ],
+        [
+          33,
+          35
+        ],
+        [
+          37,
+          46
+        ]
+      ],
+      "path": "research/compiler-and-translation/RT-30/RT-30-RUST-WRAPPING-ROUNDTRIP-2026-11-25.md"
+    },
+    {
+      "blob": "a512fa36ed0ee2182cb7a672f746f7a855e6f214",
+      "claims": [
+        {
+          "affected_decision": "ABI scope",
+          "check": "archive identity, no runtime selection",
+          "claim": "Common runtime tested through four scoped adapters.",
+          "class": "scope",
+          "falsifier": "Different runtime closure not a matched compare.",
+          "id": "RT30-09-C01",
+          "limit": "No production LLMLang backend.",
+          "lines": [
+            5,
+            5
+          ],
+          "slice_sha256": "262f9165bc0158de451bc12d31f177c6575aeff968fcf629a44f8474c3a3387b"
+        },
+        {
+          "affected_decision": "Runtime call interface",
+          "check": "read pinned C/adapter sources and selected tool scopes",
+          "claim": "Fixed C receiver dispatcher and packed typed observations with two receiver classes.",
+          "class": "method",
+          "falsifier": "Changing receiver tag or capability axis invalidates scope.",
+          "id": "RT30-09-C02",
+          "limit": "No dynamically discovered public ABI.",
+          "lines": [
+            9,
+            11
+          ],
+          "slice_sha256": "d959b7a4b1867f9d9dd44a577370cd07bc9567077e987c9a9838177154816e2b"
+        },
+        {
+          "affected_decision": "Runtime packaging",
+          "check": "recount preserved statuses and dependencies, no fresh link invocation",
+          "claim": "Four adapters times 1680 original + stripped observations = 13,440; exact archive footprint rows and missing-link refusals.",
+          "class": "archive-recount",
+          "falsifier": "Different dependency and/or trace identity than exact fixture.",
+          "id": "RT30-09-C03",
+          "limit": "Original native row arrays retained as digests/status counts.",
+          "lines": [
+            24,
+            31
+          ],
+          "slice_sha256": "610bb24cd5ed60f7838e474a8dad311518a138cc292d383280c5465f728a7f4f"
+        },
+        {
+          "affected_decision": "Footprint",
+          "check": "check named units against archived rows",
+          "claim": "ELF raw bytes include debug, runtime support and code; stripped sizes and text answer different questions.",
+          "class": "scope",
+          "falsifier": "Raw debug bytes sold as runtime code increase.",
+          "id": "RT30-09-C04",
+          "limit": "No deployment language tax causal interpretation.",
+          "lines": [
+            33,
+            33
+          ],
+          "slice_sha256": "00a33d62625ec043d982a5d75f4fbf4832c027df5a64f056f8fd8e0bdafb9bf1"
+        },
+        {
+          "affected_decision": "Runtime requirements",
+          "check": "read remaining assumptions",
+          "claim": "No allocator, concurrent or broad object/lifetime claims from serialized dispatch.",
+          "class": "scope-open",
+          "falsifier": "Foreign adapter with ownership retained treated supported.",
+          "id": "RT30-09-C05",
+          "limit": "Exact observed receiver only.",
+          "lines": [
+            37,
+            37
+          ],
+          "slice_sha256": "6d18e985eeb514e259d69b9347d4503787c46ce1b066207e87fb324e447938d7"
+        },
+        {
+          "affected_decision": "Reproduction",
+          "check": "read archive tool metadata",
+          "claim": "Pinned GCC/G++/binutils/Go/Rust recipe for originally measured scope.",
+          "class": "replay-method",
+          "falsifier": "Receipt bound to different cgo/ELF world.",
+          "id": "RT30-09-C06",
+          "limit": "No fresh external tool resolution.",
+          "lines": [
+            41,
+            41
+          ],
+          "slice_sha256": "04206e6b42d72c9bfcc3fc738800b3653a6ec66ea5e41026110b6b4413c439f1"
+        }
+      ],
+      "lines": [
+        1,
+        50
+      ],
+      "nonclaim_prose_review": [
+        3,
+        4
+      ],
+      "nonclaim_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          12,
+          23
+        ],
+        [
+          32,
+          32
+        ],
+        [
+          34,
+          36
+        ],
+        [
+          38,
+          40
+        ],
+        [
+          42,
+          50
+        ]
+      ],
+      "path": "research/compiler-and-translation/RT-30/RT-30-SHARED-C-RUNTIME-2026-11-25.md"
+    },
+    {
+      "blob": "a41e1c4ac8b84de81eeaccf02cbbb8e6c33abb11",
+      "claims": [
+        {
+          "affected_decision": "Ownership runtime",
+          "check": "read pinned artifact/spec and original ABI role",
+          "claim": "One process and one shared C provider slot, generation and owner tracked.",
+          "class": "method",
+          "falsifier": "Different session or multiple slots violates model.",
+          "id": "RT30-10-C01",
+          "limit": "No general OS resource generation guarantee.",
+          "lines": [
+            5,
+            5
+          ],
+          "slice_sha256": "d1054b55f53490e74398de6c166f41125084ba0fed0f05186e2635b76a7fa285"
+        },
+        {
+          "affected_decision": "Generation accounting",
+          "check": "rederive finite domain by permutations and archive row counts",
+          "claim": "1152 scenarios \u00d7 eleven steps and 131072 exhaustion calls; only one runtime session.",
+          "class": "archive-recount",
+          "falsifier": "Drop one owner order or treat post-wrap handle valid.",
+          "id": "RT30-10-C02",
+          "limit": "Native stream carried as hash and aggregate; no new calls.",
+          "lines": [
+            9,
+            11
+          ],
+          "slice_sha256": "cec25f719d4d136a067d9bdfb844230bc28e10f92a4cbcfdd5a299bff99c3927"
+        },
+        {
+          "affected_decision": "Incremental runtime",
+          "check": "subtract independently preserved state and raw-result mismatch counts; keep original receipt labels",
+          "claim": "Changed C++ adapter produces 2304 full mismatches, 288 hidden by result-only check.",
+          "class": "archive-recount",
+          "falsifier": "Equal ABI/dependency link wrongly treated as semantic parity.",
+          "id": "RT30-10-C03",
+          "limit": "No separate fresh build or cross-target generalized causality.",
+          "lines": [
+            13,
+            13
+          ],
+          "slice_sha256": "a976874ccf21139427484bc2fc58ebaa888989e43f5547b5436ee7bf7f6538f5"
+        },
+        {
+          "affected_decision": "Overhead",
+          "check": "recompute timing per call from 28 retained rows and report archive binaries",
+          "claim": "Exact four adapter footprints and timing observations distinguish ELF, stripped size and .text.",
+          "class": "archive-recount",
+          "falsifier": "Footprint column or latency unit change.",
+          "id": "RT30-10-C04",
+          "limit": "Actual ELF bytes are recorded, not re-read artifacts in audit.",
+          "lines": [
+            17,
+            24
+          ],
+          "slice_sha256": "114bcafda7706f9f652f5e14e50dee87ac75a0e7692df7123de0409104c56fff"
+        },
+        {
+          "affected_decision": "Broader runtime",
+          "check": "verify timing budget fields and exact limitation",
+          "claim": "One pinned logical CPU with shared provider, no cold, allocator or concurrent generalization.",
+          "class": "scope-open",
+          "falsifier": "Result presented as platform-neutral cost.",
+          "id": "RT30-10-C05",
+          "limit": "No task scheduler, representative application or production runtime proof.",
+          "lines": [
+            26,
+            28
+          ],
+          "slice_sha256": "9d1071eeebf180b30974c2086e2e773a8e3eba3d9437b195a2d06face9590ca9"
+        },
+        {
+          "affected_decision": "Reproduction",
+          "check": "read exact archive scope without running host experiment",
+          "claim": "Recipe versions and file identities survive.",
+          "class": "replay-method",
+          "falsifier": "Toolchain unpinned.",
+          "id": "RT30-10-C06",
+          "limit": "Current host not assigned to reproduction.",
+          "lines": [
+            32,
+            32
+          ],
+          "slice_sha256": "4331c700f690b2708d50b0ffe48caabce08d9145f6fff064311cdda4b6c12f28"
+        },
+        {
+          "affected_decision": "Reproduction",
+          "check": "scope retained and enforce raw seven rounds",
+          "claim": "Timing must be captured separately under pinned affinity.",
+          "class": "replay-method",
+          "falsifier": "Mixing host counters or ELF sizes with call latency.",
+          "id": "RT30-10-C07",
+          "limit": "Does not imply new timing or separate host runs.",
+          "lines": [
+            42,
+            42
+          ],
+          "slice_sha256": "be44dc3e8882dd570285545f7470d2c91dbff8251f133753f5439167f10f978c"
+        }
+      ],
+      "lines": [
+        1,
+        42
+      ],
+      "nonclaim_prose_review": [],
+      "nonclaim_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          14,
+          16
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          29,
+          31
+        ],
+        [
+          33,
+          41
+        ]
+      ],
+      "path": "research/compiler-and-translation/RT-30/RT-30-SHARED-OWNERSHIP-RUNTIME-2026-11-25.md"
+    },
+    {
+      "blob": "80f08984b980bdb77531b66f41c56d1b52b943d3",
+      "claims": [
+        {
+          "affected_decision": "Matrix scope",
+          "check": "check original roster from archive",
+          "claim": "Scoped scalar translation, Linux x86-64 only.",
+          "class": "scope",
+          "falsifier": "Unsupported route treated as implemented.",
+          "id": "RT30-11-C01",
+          "limit": "No whole frontend closure.",
+          "lines": [
+            5,
+            5
+          ],
+          "slice_sha256": "72c14ca81adb2c14a5f6618b8312e491edd6035985b001eee16a5c171edcc691"
+        },
+        {
+          "affected_decision": "Reference semantics",
+          "check": "independent ordered input reconstruction",
+          "claim": "Twelve typed combinations of wrapping operation and operand order with explicit outputs/event and 3085 input vectors.",
+          "class": "method",
+          "falsifier": "Changed ordering not detected by final result alone.",
+          "id": "RT30-11-C02",
+          "limit": "Limited observation contract; source text identity not guaranteed.",
+          "lines": [
+            9,
+            11
+          ],
+          "slice_sha256": "ce4d69e269fd36b6dba00a25b0f8808461beee6de420365a9bd2df91553edf32"
+        },
+        {
+          "affected_decision": "Directional coverage",
+          "check": "exact Cartesian route receipt and independent full trace",
+          "claim": "20 native result routes, 4 typed ingress only, 1 identity. Same 37020 expected byte trace per selected native route.",
+          "class": "archive-reconstruct",
+          "falsifier": "Promote typed import or identity into emitted route, or omit target.",
+          "id": "RT30-11-C03",
+          "limit": "Native observations are historically recorded; no new native compilers.",
+          "lines": [
+            26,
+            36
+          ],
+          "slice_sha256": "013ad11ffc3c32f7a8858df0a209331571847888f6ef6002f10298b1d82a98ea"
+        },
+        {
+          "affected_decision": "Evidence policy",
+          "check": "review precise declared labels and compare recorded statuses",
+          "claim": "Six candidate outcomes require different evidence; narrow matrix uses restricted differential pass, not universal equivalence.",
+          "class": "proposal",
+          "falsifier": "Compiler success incorrectly classed as exact preservation.",
+          "id": "RT30-11-C04",
+          "limit": "No runtime dependency adoption taken from cited wide division.",
+          "lines": [
+            40,
+            49
+          ],
+          "slice_sha256": "6a5eb26052436b768c088f2092141057a72743554333017cb3f5c1616c78548b"
+        },
+        {
+          "affected_decision": "Reproducibility",
+          "check": "reconcile archive tools and code receipt",
+          "claim": "Original toolchain is pinned including Go release family and Rust overflow config.",
+          "class": "replay-method",
+          "falsifier": "Mismatched output ABI or tool is not the exact run.",
+          "id": "RT30-11-C05",
+          "limit": "No fresh native replay; source packaging versions not assumed.",
+          "lines": [
+            53,
+            53
+          ],
+          "slice_sha256": "05902998a5dfb618ecdaa7b69f6d45cdd7e44e463e497f5c0298ab43a46ffdc7"
+        }
+      ],
+      "lines": [
+        1,
+        63
+      ],
+      "nonclaim_prose_review": [
+        3,
+        4
+      ],
+      "nonclaim_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          12,
+          25
+        ],
+        [
+          37,
+          39
+        ],
+        [
+          50,
+          52
+        ],
+        [
+          54,
+          63
+        ]
+      ],
+      "path": "research/compiler-and-translation/RT-30/RT-30-WRAPPING-TRANSLATION-MATRIX-2026-11-25.md"
+    }
+  ],
+  "lines": 696,
+  "material_lines": 308
+}

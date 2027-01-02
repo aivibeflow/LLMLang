@@ -1,0 +1,203 @@
+{
+  "baseline": "e80332e5c07acb492cf51fe142cb7d6bda26ba95",
+  "urls": {
+    "https://cl-informatik.uibk.ac.at/software/ceta/": [
+      {
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+        "blob": "ff4c4fad63822ef9140e905b043d1cf96a192bdc",
+        "block_start_line": 30,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://cvc5.github.io/docs/latest/proofs/output_alethe.html": [
+      {
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+        "blob": "ff4c4fad63822ef9140e905b043d1cf96a192bdc",
+        "block_start_line": 28,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://cvc5.github.io/docs/latest/proofs/output_cpc.html": [
+      {
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+        "blob": "ff4c4fad63822ef9140e905b043d1cf96a192bdc",
+        "block_start_line": 28,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://cvc5.github.io/docs/latest/proofs/proofs.html": [
+      {
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+        "blob": "ff4c4fad63822ef9140e905b043d1cf96a192bdc",
+        "block_start_line": 28,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://docs.sel4.systems/Hardware/": [
+      {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md",
+        "blob": "40e5a52cb8dd2954f96ad8755870947432a505b6",
+        "block_start_line": 11,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://doi.org/10.1007/978-3-030-29007-8_13": [
+      {
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+        "blob": "ff4c4fad63822ef9140e905b043d1cf96a192bdc",
+        "block_start_line": 30,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/issues/1091": [
+      {
+        "path": "research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md",
+        "blob": "c0126f3848b7c9c67845f7e57a02f2e83d08d2ae",
+        "block_start_line": 5,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/issues/1093": [
+      {
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+        "blob": "ff4c4fad63822ef9140e905b043d1cf96a192bdc",
+        "block_start_line": 3,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/issues/1095": [
+      {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md",
+        "blob": "40e5a52cb8dd2954f96ad8755870947432a505b6",
+        "block_start_line": 3,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/pull/1069": [
+      {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md",
+        "blob": "40e5a52cb8dd2954f96ad8755870947432a505b6",
+        "block_start_line": 54,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/pull/1090": [
+      {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md",
+        "blob": "40e5a52cb8dd2954f96ad8755870947432a505b6",
+        "block_start_line": 53,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/cvc5/LFSC/tree/5a127dbbcf9a0f822768e783dbf892ee90c435d5": [
+      {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-PROOF-INVENTORY.md",
+        "blob": "5572c4a37629458d1d82f1a6f73f26112ff05efc",
+        "block_start_line": 41,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/cvc5/cvc5": [
+      {
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+        "blob": "ff4c4fad63822ef9140e905b043d1cf96a192bdc",
+        "block_start_line": 26,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/marijnheule/drat-trim/blob/2e3b2dc0ecf938addbd779d42877b6ed69d9a985/README.md": [
+      {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-PROOF-INVENTORY.md",
+        "blob": "5572c4a37629458d1d82f1a6f73f26112ff05efc",
+        "block_start_line": 38,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/seL4/docs/blob/97021d2f0b9458703d2254a34553a57f1f2ec3a1/Hardware/X64.md": [
+      {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-UPSTREAM-BASELINE.md",
+        "blob": "ceb1b55efb1f1e0014f2b416795c6ee8016ac43b",
+        "block_start_line": 24,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/seL4/docs/blob/97021d2f0b9458703d2254a34553a57f1f2ec3a1/projects/sel4/verified-configurations.md": [
+      {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-UPSTREAM-BASELINE.md",
+        "blob": "ceb1b55efb1f1e0014f2b416795c6ee8016ac43b",
+        "block_start_line": 24,
+        "kind": "link",
+        "fragment": "intel-x64-x64"
+      }
+    ],
+    "https://github.com/seL4/l4v/actions/runs/40997518952": [
+      {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-UPSTREAM-CI.md",
+        "blob": "d3889d6b6a3be651de033bdd04a9493566799a8c",
+        "block_start_line": 21,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/seL4/l4v/actions/runs/40998086597": [
+      {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-UPSTREAM-CI.md",
+        "blob": "d3889d6b6a3be651de033bdd04a9493566799a8c",
+        "block_start_line": 22,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/seL4/l4v/actions/runs/41129766894": [
+      {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-UPSTREAM-CI.md",
+        "blob": "d3889d6b6a3be651de033bdd04a9493566799a8c",
+        "block_start_line": 23,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/ufmg-smite/carcara/blob/5cf6733639f1e80d5192d574da5b259548a01544/docs/src/checking/rare.md": [
+      {
+        "path": "research/formal-verification/RT-33/RT-33-ALETHE-CERTIFICATE-SCOPE.md",
+        "blob": "ddbb61d94a7bb1201c5b94bfa61addb885ba901e",
+        "block_start_line": 7,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/ufmg-smite/carcara/releases/tag/carcara-1.2.0": [
+      {
+        "path": "research/formal-verification/RT-33/RT-33-ALETHE-CERTIFICATE-SCOPE.md",
+        "blob": "ddbb61d94a7bb1201c5b94bfa61addb885ba901e",
+        "block_start_line": 37,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://smtcoq.github.io/": [
+      {
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+        "blob": "ff4c4fad63822ef9140e905b043d1cf96a192bdc",
+        "block_start_line": 27,
+        "kind": "link",
+        "fragment": ""
+      }
+    ]
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "audit_sha256": "ef355da6bdb86f16b86180a81966091a65c497ddf79b27e2ac4a5a9e4db8d704",
+  "capture_sha256": "9d5b8ae32253609fcca62c27c0e22fbc3dfbc8b3571f48aa4d7c35fd7f3e2e4e",
+  "cases": {
+    "broadened_public": {
+      "body_probe": {
+        "0x0000": "unsat",
+        "0x0001": "unsat",
+        "0x0002": "unsat",
+        "0x03ff": "unsat",
+        "0x0400": "unsat",
+        "0x0401": "unsat",
+        "0x3555": "unsat",
+        "0x3c00": "unsat",
+        "0x3c01": "unsat",
+        "0x4000": "unsat",
+        "0x7bff": "unsat",
+        "0x7c00": "unsat",
+        "0x7c01": "unsat",
+        "0x7dff": "unsat",
+        "0x7e00": "unsat",
+        "0x7fff": "unsat",
+        "0x8000": "unsat",
+        "0x8001": "unsat",
+        "0x83ff": "unsat",
+        "0x8400": "unsat",
+        "0xbc00": "unsat",
+        "0xfbff": "unsat",
+        "0xfc00": "unsat",
+        "0xfc01": "unsat",
+        "0xffff": "unsat"
+      },
+      "excluding_negative_zero_in_failing_query": "unsat",
+      "query_sha256": [
+        "c09c2ce30457ba47edcece8d0871a129015defa57159f4d037ff95ed4fe7ffcb",
+        "6cf031a3a460856d50c981cf0e718fd773e7af4fffdb735f49cb37fcbd359668",
+        "056dfc1cf7c6f2bb31b4e1242ec81a1bcd81cdcea23de613eff011fc70283224",
+        "76a4618098d7bbcc6511d8a9296d14485317c45f05c7301401f6ae7114ee3b2b",
+        "32372d90f037590de91b9c4a9f8c6b9b1fff06c1630edf4f7615c96892cf7418"
+      ],
+      "refinement_precondition_probe": {
+        "0x0000": "unsat",
+        "0x0001": "unsat",
+        "0x0002": "unsat",
+        "0x03ff": "unsat",
+        "0x0400": "unsat",
+        "0x0401": "unsat",
+        "0x3555": "unsat",
+        "0x3c00": "unsat",
+        "0x3c01": "unsat",
+        "0x4000": "unsat",
+        "0x7bff": "unsat",
+        "0x7c00": "unsat",
+        "0x7c01": "unsat",
+        "0x7dff": "unsat",
+        "0x7e00": "unsat",
+        "0x7fff": "unsat",
+        "0x8000": "sat",
+        "0x8001": "unsat",
+        "0x83ff": "unsat",
+        "0x8400": "unsat",
+        "0xbc00": "unsat",
+        "0xfbff": "unsat",
+        "0xfc00": "unsat",
+        "0xfc01": "unsat",
+        "0xffff": "unsat"
+      },
+      "unsigned_word_oracle": [],
+      "verdicts": [
+        "sat",
+        "unsat",
+        "sat",
+        "sat",
+        "sat"
+      ]
+    },
+    "lost_sign": {
+      "body_probe": {
+        "0x0000": "unsat",
+        "0x0001": "unsat",
+        "0x0002": "unsat",
+        "0x03ff": "unsat",
+        "0x0400": "unsat",
+        "0x0401": "unsat",
+        "0x3555": "unsat",
+        "0x3c00": "unsat",
+        "0x3c01": "unsat",
+        "0x4000": "unsat",
+        "0x7bff": "unsat",
+        "0x7c00": "unsat",
+        "0x7c01": "unsat",
+        "0x7dff": "unsat",
+        "0x7e00": "unsat",
+        "0x7fff": "unsat",
+        "0x8000": "sat",
+        "0x8001": "unsat",
+        "0x83ff": "unsat",
+        "0x8400": "unsat",
+        "0xbc00": "unsat",
+        "0xfbff": "unsat",
+        "0xfc00": "unsat",
+        "0xfc01": "unsat",
+        "0xffff": "unsat"
+      },
+      "excluding_negative_zero_in_failing_query": "unsat",
+      "query_sha256": [
+        "7ba1c0f4f7aff8ae5cf11578e4ff245e9ef50b78c500a1b67ba43110822ef995",
+        "a2c046c48d5357bcf7a3cad7cae89b61a8962d539087c7c3b4f6dde22f59057d",
+        "2247b73fd3e79cb9ca7890a4d8375133205d42e3a76c60f9fc613b28634c2497",
+        "2f22d8343e4e052e2f1f3c886ab51b07906fa7eabad3c21ee7e1bae254cdb221",
+        "1a083c02a6f36c727ecac27e05468ff463603d11f769c681aa8e4f4ddb11328c"
+      ],
+      "refinement_precondition_probe": null,
+      "unsigned_word_oracle": [],
+      "verdicts": [
+        "sat",
+        "sat",
+        "sat",
+        "unsat",
+        "unsat"
+      ]
+    },
+    "reference": {
+      "body_probe": {
+        "0x0000": "unsat",
+        "0x0001": "unsat",
+        "0x0002": "unsat",
+        "0x03ff": "unsat",
+        "0x0400": "unsat",
+        "0x0401": "unsat",
+        "0x3555": "unsat",
+        "0x3c00": "unsat",
+        "0x3c01": "unsat",
+        "0x4000": "unsat",
+        "0x7bff": "unsat",
+        "0x7c00": "unsat",
+        "0x7c01": "unsat",
+        "0x7dff": "unsat",
+        "0x7e00": "unsat",
+        "0x7fff": "unsat",
+        "0x8000": "unsat",
+        "0x8001": "unsat",
+        "0x83ff": "unsat",
+        "0x8400": "unsat",
+        "0xbc00": "unsat",
+        "0xfbff": "unsat",
+        "0xfc00": "unsat",
+        "0xfc01": "unsat",
+        "0xffff": "unsat"
+      },
+      "excluding_negative_zero_in_failing_query": null,
+      "query_sha256": [
+        "a9c66517bf8066f97b2d68341de9053d4ef653ef945a021b6367b25ad4fcde78",
+        "c5062027fcdb01d7f2819b85cc712f978c52530de010c1c6f5c0172c3fb2840c",
+        "2247b73fd3e79cb9ca7890a4d8375133205d42e3a76c60f9fc613b28634c2497",
+        "2f22d8343e4e052e2f1f3c886ab51b07906fa7eabad3c21ee7e1bae254cdb221",
+        "1a083c02a6f36c727ecac27e05468ff463603d11f769c681aa8e4f4ddb11328c"
+      ],
+      "refinement_precondition_probe": null,
+      "unsigned_word_oracle": [
+        {
+          "mode": 0,
+          "stream_sha256": "ab6a6d41103dd6c19c26239061159bde9f845192267e18571c1ee65b9b9023db",
+          "verified_outputs": 65536
+        },
+        {
+          "mode": 3,
+          "stream_sha256": "ab6a6d41103dd6c19c26239061159bde9f845192267e18571c1ee65b9b9023db",
+          "verified_outputs": 65536
+        }
+      ],
+      "verdicts": [
+        "sat",
+        "unsat",
+        "sat",
+        "unsat",
+        "unsat"
+      ]
+    },
+    "restricted": {
+      "body_probe": {
+        "0x0000": "unsat",
+        "0x0001": "unsat",
+        "0x0002": "unsat",
+        "0x03ff": "unsat",
+        "0x0400": "unsat",
+        "0x0401": "unsat",
+        "0x3555": "unsat",
+        "0x3c00": "unsat",
+        "0x3c01": "unsat",
+        "0x4000": "unsat",
+        "0x7bff": "unsat",
+        "0x7c00": "unsat",
+        "0x7c01": "unsat",
+        "0x7dff": "unsat",
+        "0x7e00": "unsat",
+        "0x7fff": "unsat",
+        "0x8000": "unsat",
+        "0x8001": "unsat",
+        "0x83ff": "unsat",
+        "0x8400": "unsat",
+        "0xbc00": "unsat",
+        "0xfbff": "unsat",
+        "0xfc00": "unsat",
+        "0xfc01": "unsat",
+        "0xffff": "unsat"
+      },
+      "excluding_negative_zero_in_failing_query": null,
+      "query_sha256": [
+        "c09c2ce30457ba47edcece8d0871a129015defa57159f4d037ff95ed4fe7ffcb",
+        "6cf031a3a460856d50c981cf0e718fd773e7af4fffdb735f49cb37fcbd359668",
+        "782a11ddb143e72dd9fef9e3f385270e4da25a04f2eff700afac9e29c17ccc1a",
+        "d626b442768e3d5242a6db3617c30349ae1214e959bca00849871c066dee6319",
+        "777e675133f088642e4801438d815fa5a0fed1b1cb6fbee7fe96d30473fda030"
+      ],
+      "refinement_precondition_probe": null,
+      "unsigned_word_oracle": [
+        {
+          "mode": 0,
+          "stream_sha256": "b68a253594c7392a93bb32cf2108ae518650b834ca77977149a75f1e7d18ddff",
+          "verified_outputs": 65535
+        },
+        {
+          "mode": 3,
+          "stream_sha256": "b68a253594c7392a93bb32cf2108ae518650b834ca77977149a75f1e7d18ddff",
+          "verified_outputs": 65535
+        }
+      ],
+      "verdicts": [
+        "sat",
+        "unsat",
+        "sat",
+        "unsat",
+        "unsat"
+      ]
+    }
+  }
+}

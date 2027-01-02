@@ -1,0 +1,5035 @@
+{
+  "protocol": "c4353182f040bdcb81db572c10ce40a28bb27a5c",
+  "predecessor": "30b776039924bf685798ebba1178f7c08e7019f5",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "adjudicated": 151,
+  "scope": {
+    "navigation-or-roadmap": 71,
+    "composition-or-prerequisite": 53,
+    "bounded-evidence-extension": 27
+  },
+  "changed": 61,
+  "controls": {
+    "native_cases": 49198,
+    "positive_case_families": 5,
+    "refused_publication_without_native_execution": "zero_wrong_goal",
+    "controls": [
+      "changed digest",
+      "unpaired optimization",
+      "promoted refused build"
+    ],
+    "receipt": "research/formal-verification/RT-33/F64-NATIVE-BRIDGE-01/evidence.json",
+    "blob": "c80ae5e007147a96caa83b9cdb3f0e4b6c5e0a32"
+  },
+  "remaining_ordinals": [
+    5,
+    58,
+    59,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    88,
+    89,
+    100,
+    102,
+    103,
+    104,
+    105,
+    123,
+    193,
+    194,
+    195,
+    196,
+    197,
+    200,
+    250,
+    347,
+    348,
+    350,
+    351,
+    352,
+    353,
+    354,
+    391,
+    398,
+    414,
+    416,
+    417,
+    445,
+    451,
+    467,
+    472,
+    473,
+    474,
+    477,
+    486,
+    586,
+    587,
+    588,
+    589,
+    590,
+    591,
+    592,
+    594,
+    596,
+    597,
+    598,
+    599,
+    600,
+    601,
+    615,
+    624,
+    625,
+    626,
+    627,
+    628,
+    629,
+    630,
+    631,
+    632,
+    633,
+    634,
+    635,
+    636,
+    646,
+    647,
+    648,
+    649
+  ],
+  "adjudications": [
+    {
+      "ordinal": 6,
+      "disposition": "navigation-or-roadmap",
+      "finding": "P02 signed loop compares frozen arithmetic and progress assumptions; Dafny and LLMLang are not generally equivalent.",
+      "source": {
+        "path": "research/formal-verification/RT-07/RT-07-DAFNY-P02-SIGNED-LOOP.md",
+        "blob": "a032a925d6df8a95f4b386029643f4139ee86c51",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "2b5d673b834da342f4f85c5cb759362f94cb07c7"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          404,
+          414
+        ],
+        "other_passage": "d",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "dafny-language-and-verification-transfer-study-cross-cutting-stage-2"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 314,
+          "current_coordinate": 404,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        },
+        {
+          "side": "source",
+          "frozen_blob": "2b5d673b834da342f4f85c5cb759362f94cb07c7",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 7,
+      "disposition": "navigation-or-roadmap",
+      "finding": "P03 supplies ordered-pass scope for exact known sorting bodies; not a theorem for every source-to-native pass.",
+      "source": {
+        "path": "research/formal-verification/RT-07/RT-07-DAFNY-P03-ORDERED-PASSES.md",
+        "blob": "fa0f33b77e543538c30c68946d1fe54e169d5bbb",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "94e6b90d6556563903e7d835f0ddae30a671a4b0"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          404,
+          414
+        ],
+        "other_passage": "d",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "dafny-language-and-verification-transfer-study-cross-cutting-stage-2"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "94e6b90d6556563903e7d835f0ddae30a671a4b0",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        },
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 314,
+          "current_coordinate": 404,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 8,
+      "disposition": "navigation-or-roadmap",
+      "finding": "P04 addresses bounded arena updates, not a general memory model correspondence.",
+      "source": {
+        "path": "research/formal-verification/RT-07/RT-07-DAFNY-P04-ARENA-PROOF.md",
+        "blob": "1ee567315e9a790c7bc4e9c1acdd944cc0ce7c94",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "e028840d40a730ee05a0491cedb81c5f88a4197e"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          404,
+          414
+        ],
+        "other_passage": "d",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "dafny-language-and-verification-transfer-study-cross-cutting-stage-2"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "e028840d40a730ee05a0491cedb81c5f88a4197e",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        },
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 314,
+          "current_coordinate": 404,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 9,
+      "disposition": "navigation-or-roadmap",
+      "finding": "P05 studies two exact recursive subjects; no unrestricted recursion or termination transfer.",
+      "source": {
+        "path": "research/formal-verification/RT-07/RT-07-DAFNY-P05-ARENA-PROOF.md",
+        "blob": "41c03298ef3ec1406608a6d5d417956d1f65dfa1",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "a30b76320f6a1a048176dad5f33f4363946b2f7a"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          404,
+          414
+        ],
+        "other_passage": "d",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "dafny-language-and-verification-transfer-study-cross-cutting-stage-2"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 314,
+          "current_coordinate": 404,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        },
+        {
+          "side": "source",
+          "frozen_blob": "a30b76320f6a1a048176dad5f33f4363946b2f7a",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 10,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Finite control accounts distinguish several observation profiles, not a selected language semantics.",
+      "source": {
+        "path": "research/formal-verification/RT-07/RT-07-FINITE-CONTROL-SEMANTIC-ACCOUNTS-2026-11-25.md",
+        "blob": "34332511cc90b2abb6a42defc775c7a66b0cf422",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "34332511cc90b2abb6a42defc775c7a66b0cf422"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          346,
+          356
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "21-formal-semantics-of-the-language"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 272,
+          "current_coordinate": 346,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 11,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Joint observations prevent results from wrongly composing across incompatible traces; finite refinement pilot not general equivalence.",
+      "source": {
+        "path": "research/formal-verification/RT-07/RT-07-JOINT-OBSERVATION-REFINEMENT-2026-11-25.md",
+        "blob": "bd8fb886f29b31b0649b0c0b20770dbf9d19e383",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "bd8fb886f29b31b0649b0c0b20770dbf9d19e383"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          346,
+          356
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "21-formal-semantics-of-the-language"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 272,
+          "current_coordinate": 346,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 12,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Conditional embedding extends a call-free proof model under explicit premises; does not close external behavior.",
+      "source": {
+        "path": "research/formal-verification/RT-32/RT-32-CONDITIONAL-EMBEDDING-CORRESPONDENCE-2026-11-25.md",
+        "blob": "0aa2bcc8327d2989156319c4bc14ed60e9f3c647",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "0aa2bcc8327d2989156319c4bc14ed60e9f3c647"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          373,
+          383
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "24-verified-spg-to-lean-pipeline-rt-32"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 290,
+          "current_coordinate": 373,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 13,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Two proof routes attach to a countdown corpus; no universal toolchain overhead/portability conclusion.",
+      "source": {
+        "path": "research/formal-verification/RT-32/RT-32-PROOF-ROUTE-COMPARISON-2026-11-25.md",
+        "blob": "516a6d1d419f80f6d8782660b18d271f2c2ec937",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "516a6d1d419f80f6d8782660b18d271f2c2ec937"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          373,
+          383
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "24-verified-spg-to-lean-pipeline-rt-32"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 290,
+          "current_coordinate": 373,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 14,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Occurrence receipts refine proof dependency inventory for selected projects; no complete production call closure.",
+      "source": {
+        "path": "research/formal-verification/RT-32/RT-32-SPG-PDG-OCCURRENCES-2026-11-25.md",
+        "blob": "27301e1e1feb00bc7d5f87857c41b90551b43694",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "27301e1e1feb00bc7d5f87857c41b90551b43694"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          373,
+          383
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "24-verified-spg-to-lean-pipeline-rt-32"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 290,
+          "current_coordinate": 373,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 17,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Formal bit-preservation and finite ABI observations support plan verification gate; not unrestricted backend correspondence.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-F64-NATIVE-BRIDGE.md",
+        "blob": "1bfa07ce28a5c29be513a9f5af40bd523aee84f3",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "1bfa07ce28a5c29be513a9f5af40bd523aee84f3"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          193,
+          203
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "132-contract-ir-and-controlled-natural-language-rendering"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 145,
+          "current_coordinate": 193,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 18,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Checked I64 overflow handling supports scoped error-refinement evidence, not full Contract IR.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-I64-ERROR-REFINEMENT.md",
+        "blob": "cc603f568556de44b9d778b1ce78105ca984bca3",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "cc603f568556de44b9d778b1ce78105ca984bca3"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": "r",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "review-and-verification-gates"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": null,
+          "current_coordinate": 3,
+          "frozen_cue_changed": null,
+          "disposition": "selected line not identical; current reviewed disposition only"
+        }
+      ]
+    },
+    {
+      "ordinal": 19,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Error-tag ordering distinguishes matching successful values from correct failure precedence.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-I64-TWO-ERROR-ORDER.md",
+        "blob": "ce598333bb3053b4e15406f2a9e7dd610a9bbab3",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "ce598333bb3053b4e15406f2a9e7dd610a9bbab3"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": "r",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "review-and-verification-gates"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": null,
+          "current_coordinate": 3,
+          "frozen_cue_changed": null,
+          "disposition": "selected line not identical; current reviewed disposition only"
+        }
+      ]
+    },
+    {
+      "ordinal": 20,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Transport faults are outcomes different from solver SAT/UNSAT; process fixture does not close production migration.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md",
+        "blob": "f2653946e87f85cde3aec6c6dd8bda0e2864c4f6",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "f2653946e87f85cde3aec6c6dd8bda0e2864c4f6"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          411,
+          421
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "27-native-verification-ir-and-certified-vcg"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 320,
+          "current_coordinate": 411,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 21,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Frozen route inventory maps obligations and negative controls; coverage counts do not establish sound replacement.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-ROUTE-INVENTORY.md",
+        "blob": "7f41719842a2049efb3df123b8ddd4d7d1954b01",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "7f41719842a2049efb3df123b8ddd4d7d1954b01"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          411,
+          421
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "27-native-verification-ir-and-certified-vcg"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 320,
+          "current_coordinate": 411,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 23,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Lean exact decoder exercises a supported grammar; there is no general correspondence theorem to ordinary Toolchain input.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VIR-LEAN-DECODER.md",
+        "blob": "4f49e07abff779e87fa416ee07195916e4a755cf",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "4f49e07abff779e87fa416ee07195916e4a755cf"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          411,
+          421
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "27-native-verification-ir-and-certified-vcg"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 320,
+          "current_coordinate": 411,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 24,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Source spelling equivalence, content identity, and exact proof reuse are distinct in the plan's proof obligations.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md",
+        "blob": "64f65ac751d0b06823d02c7b8e636a438c8e6359",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "64f65ac751d0b06823d02c7b8e636a438c8e6359"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": "r",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "review-and-verification-gates"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": null,
+          "current_coordinate": 3,
+          "frozen_cue_changed": null,
+          "disposition": "selected line not identical; current reviewed disposition only"
+        }
+      ]
+    },
+    {
+      "ordinal": 25,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Symbolic rehosting over full scalar ranges is separate from finite native execution and from a whole-backend theorem.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-SCALAR-WIDE-CORRESPONDENCE.md",
+        "blob": "d76023513ac07192faa88c629e30293ef0dd878e",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "d76023513ac07192faa88c629e30293ef0dd878e"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": "r",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "review-and-verification-gates"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": null,
+          "current_coordinate": 3,
+          "frozen_cue_changed": null,
+          "disposition": "selected line not identical; current reviewed disposition only"
+        }
+      ]
+    },
+    {
+      "ordinal": 26,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Bind VIR subject to resolved stored inputs; repository identity is not proof of adequacy for unsupported subjects.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-VIR-SUBJECT-BINDING.md",
+        "blob": "d7dfb7d9da699ee8cbf9b2c382fa01f568f1038d",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "d7dfb7d9da699ee8cbf9b2c382fa01f568f1038d"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          411,
+          421
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "27-native-verification-ir-and-certified-vcg"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 320,
+          "current_coordinate": 411,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 27,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Public T04 references calibrate, not part of private confirmation or live evaluation.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T04-VARIANT-CALIBRATION.md",
+        "blob": "47b685444e31930fb1bad631a3cb46915c263b29",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "47b685444e31930fb1bad631a3cb46915c263b29"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          938,
+          948
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "75-developer-experience-and-adoption"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 744,
+          "current_coordinate": 938,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 28,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Native domain runner plus host journal tests public retry/conflict only; not persistence or scored participant evidence.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T09-IDEMPOTENT-COMPOSITION.md",
+        "blob": "c880e84f6066f20f85c2dd39d3c033c2f6e88994",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "c880e84f6066f20f85c2dd39d3c033c2f6e88994"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          938,
+          948
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "75-developer-experience-and-adoption"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 744,
+          "current_coordinate": 938,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 29,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Per-step observation for exact hardware/OS surface is not generic compiler correctness or full source proof.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T50-STEP-CORRESPONDENCE.md",
+        "blob": "1f8b9678006b0372d46d360a51fee4e79f1e0bd7",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "288ef739daa39d173df07401f2629a2e1b4b94cb"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": "r",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "review-and-verification-gates"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "288ef739daa39d173df07401f2629a2e1b4b94cb",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        },
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": null,
+          "current_coordinate": 3,
+          "frozen_cue_changed": null,
+          "disposition": "selected line not identical; current reviewed disposition only"
+        }
+      ]
+    },
+    {
+      "ordinal": 31,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Authority-screen example: Exact ADR wording and historical scope only.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md",
+        "blob": "53569ee77c8ae61bc4fa8f668cfd3c00fcfcf018",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "53569ee77c8ae61bc4fa8f668cfd3c00fcfcf018"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          87,
+          97
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "01-reconcile-the-research-corpus"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 72,
+          "current_coordinate": 87,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 34,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Receipt provenance supports plan's material-claim audit; no original-run inference.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-BRANCH-RECEIPT-PROVENANCE.md",
+        "blob": "f654dafb872c74c1ce4503ff7a82bb3a58f7b868",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "f654dafb872c74c1ce4503ff7a82bb3a58f7b868"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          103,
+          113
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "02-establish-research-quality-and-decision-rules"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 82,
+          "current_coordinate": 103,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 35,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Evidence ledger identities instantiate inventory hygiene; not all ledger schemas.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-C-EVIDENCE-IDENTITY-DELTA-2026-11-25.md",
+        "blob": "a1e637e1e7414f47b348b08ef0bbcf99b49913dd",
+        "current_link_line": 5,
+        "frozen_lines": [
+          5,
+          5
+        ],
+        "frozen_blob": "a1e637e1e7414f47b348b08ef0bbcf99b49913dd"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          87,
+          97
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "01-reconcile-the-research-corpus"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 72,
+          "current_coordinate": 87,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 36,
+      "disposition": "navigation-or-roadmap",
+      "finding": "External reference continuation belongs to corpus reconciliation, not proof of service availability at current date.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-CITATION-CONTINUATION.md",
+        "blob": "5e3dba8810913d5d4c3cb273cdf70ee2cf6c827e",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "5e3dba8810913d5d4c3cb273cdf70ee2cf6c827e"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          87,
+          97
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "01-reconcile-the-research-corpus"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 72,
+          "current_coordinate": 87,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 37,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Dated companion scope and authority are separate from a localization decision.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-COMPANION-ARCHITECTURE.md",
+        "blob": "9c93ab4bab6fd25b3a3d66d7401786be21a545c1",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "9c93ab4bab6fd25b3a3d66d7401786be21a545c1"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          87,
+          97
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "01-reconcile-the-research-corpus"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 72,
+          "current_coordinate": 87,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 39,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Archived Dafny oracle comparison addresses exact claims, not whole production correspondence.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-DAFNY-ABI-ORACLE-AUDIT.md",
+        "blob": "b1ae4747cf8ee44fac422591ecbfc47886a57e5c",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "b1ae4747cf8ee44fac422591ecbfc47886a57e5c"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          103,
+          113
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "02-establish-research-quality-and-decision-rules"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 82,
+          "current_coordinate": 103,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 40,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Pinned explicit document navigation follows Stage 0.1; it does not establish semantic correctness.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-DOCUMENT-NAVIGATION-CLOSURE.md",
+        "blob": "532ad99afb47ff5b12f2b9745cb16a09805cd029",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "532ad99afb47ff5b12f2b9745cb16a09805cd029"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          87,
+          97
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "01-reconcile-the-research-corpus"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 72,
+          "current_coordinate": 87,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 42,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Local link replay maps to the named corpus path check, not external reachability.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-LATEST-LINK-ANCHOR-REPLAY.md",
+        "blob": "07941473481b4e19ac17b6ef9804e182ca6d9997",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "07941473481b4e19ac17b6ef9804e182ca6d9997"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          87,
+          97
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "01-reconcile-the-research-corpus"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 72,
+          "current_coordinate": 87,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 43,
+      "disposition": "navigation-or-roadmap",
+      "finding": "MCP schema portfolio supplies both named plan anchors, but does not establish Toolchain protocol applicability.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-MCP-SCHEMA-PORTABILITY.md",
+        "blob": "9830e8edb5b49b872c14726a8d81e90f304946b9",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "9830e8edb5b49b872c14726a8d81e90f304946b9"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          87,
+          97
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "01-reconcile-the-research-corpus"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 72,
+          "current_coordinate": 87,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 44,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Exact imported closure is narrow completeness evidence, not a general upstream snapshot guarantee.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-REAPI-IMPORT-CLOSURE.md",
+        "blob": "1a261f40442340f67d9f43cc84cefdb8cb631db3",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "1a261f40442340f67d9f43cc84cefdb8cb631db3"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          87,
+          97
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "01-reconcile-the-research-corpus"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 72,
+          "current_coordinate": 87,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 47,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Static producer paths and verification validity are separate claims.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-RECEIPT-PRODUCER-PATHS.md",
+        "blob": "d72baec61c34c4937d7c4416a0114c6d7d833762",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "d72baec61c34c4937d7c4416a0114c6d7d833762"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          103,
+          113
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "02-establish-research-quality-and-decision-rules"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 82,
+          "current_coordinate": 103,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 49,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Exact finite observation audits contribute a claim subset, not the global corpus completion.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-RECENT-VERIFICATION-CLAIMS.md",
+        "blob": "ff906bcff0d33344bce2e04b577cccb963cbece2",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "ff906bcff0d33344bce2e04b577cccb963cbece2"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          103,
+          113
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "02-establish-research-quality-and-decision-rules"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 82,
+          "current_coordinate": 103,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 51,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Cue screen recall/effort measurement is distinct from semantic adjudication.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-CUE-EXTENSION.md",
+        "blob": "67d34b37daa30c8a412e7d9c7cc50ecc0544d5de",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "67d34b37daa30c8a412e7d9c7cc50ecc0544d5de"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          87,
+          97
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "01-reconcile-the-research-corpus"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 72,
+          "current_coordinate": 87,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 54,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Pinned SMT/Bochs comparisons support claim audit, not proof of their complete pipelines.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md",
+        "blob": "ac1dca1dbd22d097e4a37ee4151c303c0c164d69",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "ac1dca1dbd22d097e4a37ee4151c303c0c164d69"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          103,
+          113
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "02-establish-research-quality-and-decision-rules"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 82,
+          "current_coordinate": 103,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 56,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Citation delta does not settle current service or content conformance.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-VERIFICATION-CITATION-DELTA.md",
+        "blob": "20c0b45a12d23791fb154bf8ed77c52714960321",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "20c0b45a12d23791fb154bf8ed77c52714960321"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          87,
+          97
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "01-reconcile-the-research-corpus"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 72,
+          "current_coordinate": 87,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 60,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Kernel build-scope receipt does not close all build/ISA prerequisites in X64-M0/M1.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BUILD-SCOPE.md",
+        "blob": "530ae03a20a85faf7194a24d934e5b690345bc60",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "530ae03a20a85faf7194a24d934e5b690345bc60"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          789,
+          799
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "651-sel4-x86-64-end-to-end-verification-rt-38-extension"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 622,
+          "current_coordinate": 789,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 61,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Kernel config audited source/theory inputs, not every X64-M0 proof replay.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-KERNEL-CONFIG.md",
+        "blob": "66dda179fe73b80a7edcc66a2f126eb2cab9fb6e",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "66dda179fe73b80a7edcc66a2f126eb2cab9fb6e"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          789,
+          799
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "651-sel4-x86-64-end-to-end-verification-rt-38-extension"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 622,
+          "current_coordinate": 789,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 62,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Six successful upstream X64 official jobs distinguish evidence availability from independent prover execution.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-UPSTREAM-CI.md",
+        "blob": "fa8dd6d5bc5eaa3bb88f35b345dbd834fa7acf68",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "d3889d6b6a3be651de033bdd04a9493566799a8c"
+      },
+      "target": {
+        "path": "PLAN.md",
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "current_passage": [
+          789,
+          799
+        ],
+        "other_passage": "#",
+        "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "fragment": "651-sel4-x86-64-end-to-end-verification-rt-38-extension"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "d3889d6b6a3be651de033bdd04a9493566799a8c",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        },
+        {
+          "side": "target",
+          "frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "frozen_line_matching_current": 622,
+          "current_coordinate": 789,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 71,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Public oracle work uses the same protocol tasks but does not substitute for independent author and auditor evidence.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+        "blob": "d08a7854492f894c63b51081d6f03e6566fb799b",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "d08a7854492f894c63b51081d6f03e6566fb799b"
+      },
+      "target": {
+        "path": "agent-test-tasks/CONTRACT-ONLY.md",
+        "blob": "385245f3beca4da03c927fed5c2d92ea2f27c2d9",
+        "current_passage": [
+          25,
+          35
+        ],
+        "other_passage": null,
+        "frozen_blob": "385245f3beca4da03c927fed5c2d92ea2f27c2d9",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 73,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Variant requirements separate public calibration from a new independent confirmation cohort.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T04-VARIANT-CALIBRATION.md",
+        "blob": "47b685444e31930fb1bad631a3cb46915c263b29",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "47b685444e31930fb1bad631a3cb46915c263b29"
+      },
+      "target": {
+        "path": "agent-test-tasks/VARIANTS.md",
+        "blob": "adcf3c1ee959e2affeacf98c16204b64e228a9e3",
+        "current_passage": [
+          12,
+          22
+        ],
+        "other_passage": 15,
+        "frozen_blob": "adcf3c1ee959e2affeacf98c16204b64e228a9e3",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 74,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Idempotent fixture instantiates exact first command/reply and conflict outcome, not distributed durability.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T09-IDEMPOTENT-COMPOSITION.md",
+        "blob": "c880e84f6066f20f85c2dd39d3c033c2f6e88994",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "c880e84f6066f20f85c2dd39d3c033c2f6e88994"
+      },
+      "target": {
+        "path": "agent-test-tasks/examples/T09-idempotent-commands.md",
+        "blob": "dc2473e2db7bbf8e92734bf6b20fdaeb39345a54",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": null,
+        "frozen_blob": "dc2473e2db7bbf8e92734bf6b20fdaeb39345a54",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 75,
+      "disposition": "navigation-or-roadmap",
+      "finding": "T26 shared-adapter candidate supplies a finite transitive migration trace, not support across arbitrary dependency trees.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T26-TRANSITIVE-REBATE.md",
+        "blob": "7513da6da218b04cf63e223a9ca6b2a1b9299a8a",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "7513da6da218b04cf63e223a9ca6b2a1b9299a8a"
+      },
+      "target": {
+        "path": "agent-test-tasks/examples/T26-transitive-contract-change.md",
+        "blob": "82f79e999e4ba457ee672f24737f9810673d966b",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": null,
+        "frozen_blob": "82f79e999e4ba457ee672f24737f9810673d966b",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 76,
+      "disposition": "navigation-or-roadmap",
+      "finding": "T27 authored selective migration probes opaque consumer roles, not production validation.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T27-MANY-CONSUMERS.md",
+        "blob": "e0027b8d4d8f4e1037c3f1f8c1622b9daf192e13",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "e0027b8d4d8f4e1037c3f1f8c1622b9daf192e13"
+      },
+      "target": {
+        "path": "agent-test-tasks/examples/T27-many-consumers.md",
+        "blob": "167700805c818dc6ad467dcdc1db808723a554ac",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": null,
+        "frozen_blob": "167700805c818dc6ad467dcdc1db808723a554ac",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 77,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Finite T33 histories distinguish cancellation/return events; fairness and exact code correspondence are separate requirements.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T33-CANCELLATION-HISTORIES.md",
+        "blob": "1b9cb719d1fd1cae94a16c19d25d373c907b3328",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "1b9cb719d1fd1cae94a16c19d25d373c907b3328"
+      },
+      "target": {
+        "path": "agent-test-tasks/examples/T33-scheduler-cancellation.md",
+        "blob": "e9923b756c3cb5ee9be66f80a8e1e54a46a2757c",
+        "current_passage": [
+          34,
+          42
+        ],
+        "other_passage": 37,
+        "frozen_blob": "e9923b756c3cb5ee9be66f80a8e1e54a46a2757c",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 80,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Native transition replay informs T33 without proving runtime linearization or fairness.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md",
+        "blob": "41597864890edd2c95876cf2be75b2944131aa37",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "78fcd83da2ff250f470c1b6d7f8a83de37e9b0c2"
+      },
+      "target": {
+        "path": "agent-test-tasks/examples/T33-scheduler-cancellation.md",
+        "blob": "e9923b756c3cb5ee9be66f80a8e1e54a46a2757c",
+        "current_passage": [
+          34,
+          42
+        ],
+        "other_passage": 37,
+        "frozen_blob": "e9923b756c3cb5ee9be66f80a8e1e54a46a2757c",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "78fcd83da2ff250f470c1b6d7f8a83de37e9b0c2",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 81,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Exact ordered copy observations support the narrow T42 model; abstract rank obligations and production concurrency remain distinct.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md",
+        "blob": "6a1a1b14dacc3cc088934719176827ca0e44390d",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "1b8288c7a74cccba61bf3d7393d17d3efccc4a57"
+      },
+      "target": {
+        "path": "agent-test-tasks/examples/T42-range-copy.md",
+        "blob": "555ee6461b88effe225b55b80cb4db6dc689af86",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": null,
+        "frozen_blob": "555ee6461b88effe225b55b80cb4db6dc689af86",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "1b8288c7a74cccba61bf3d7393d17d3efccc4a57",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 82,
+      "disposition": "navigation-or-roadmap",
+      "finding": "T45 task demands representation/behavior relation for empty and reversed list, not just one link update.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T45-LIST-REVERSAL.md",
+        "blob": "ee774ed1eb60fa9dc8500851ee6b6e1461a512bf",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "ac720ca7fae7bd3a82d66376e96d6e3a73bad9a1"
+      },
+      "target": {
+        "path": "agent-test-tasks/examples/T45-linked-list-reversal.md",
+        "blob": "104775d55ce4faceb5d539f63ed2f5b7850dfcbc",
+        "current_passage": [
+          19,
+          26
+        ],
+        "other_passage": null,
+        "frozen_blob": "104775d55ce4faceb5d539f63ed2f5b7850dfcbc",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "ac720ca7fae7bd3a82d66376e96d6e3a73bad9a1",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 83,
+      "disposition": "navigation-or-roadmap",
+      "finding": "T50 loaded-routine contract requires stack/register/effect coverage; check results limited to public controls.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T50-ORGANIZER-CONTROLS.md",
+        "blob": "84c31fb0023302f1b9f392b18dc6398bd51d22fc",
+        "current_link_line": 5,
+        "frozen_lines": [
+          5,
+          5
+        ],
+        "frozen_blob": "84c31fb0023302f1b9f392b18dc6398bd51d22fc"
+      },
+      "target": {
+        "path": "agent-test-tasks/examples/T50-linked-range-copy.md",
+        "blob": "c68959370014dd392dbcf8956406c5ed614bd2b8",
+        "current_passage": [
+          19,
+          28
+        ],
+        "other_passage": null,
+        "frozen_blob": "c68959370014dd392dbcf8956406c5ed614bd2b8",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 84,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Joint ledger study composes bounded local Lean and model evidence, not arbitrary outstanding writers.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md",
+        "blob": "e94b308f741f322b2b951b6da535316755a085ee",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "3602a3389ec39fb1f81f02e0e4d3483bd946acc5"
+      },
+      "target": {
+        "path": "agent-test-tasks/examples/T51-concurrent-bank-ledger.md",
+        "blob": "c120371a1c4ff55676804aa3d4f6b54de5d15f03",
+        "current_passage": [
+          23,
+          30
+        ],
+        "other_passage": 25,
+        "frozen_blob": "c120371a1c4ff55676804aa3d4f6b54de5d15f03",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "3602a3389ec39fb1f81f02e0e4d3483bd946acc5",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 85,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Overlapping-writer schedule supplies finite transition evidence; does not prove production publication or I/O durability.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T51-OVERLAPPING-WRITERS.md",
+        "blob": "0308b8068733ec27054073f5e159ff9845a5cd32",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "1215d631b831ca94267b6ffcad1c04df4cc3a353"
+      },
+      "target": {
+        "path": "agent-test-tasks/examples/T51-concurrent-bank-ledger.md",
+        "blob": "c120371a1c4ff55676804aa3d4f6b54de5d15f03",
+        "current_passage": [
+          23,
+          30
+        ],
+        "other_passage": 25,
+        "frozen_blob": "c120371a1c4ff55676804aa3d4f6b54de5d15f03",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "1215d631b831ca94267b6ffcad1c04df4cc3a353",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 86,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Generation-token case extends delayed publication behavior, not all queue lengths and scheduling.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T52-GENERATION-QUEUE.md",
+        "blob": "267ad4f9087313e7fc17fa768fecde9305e36851",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "267ad4f9087313e7fc17fa768fecde9305e36851"
+      },
+      "target": {
+        "path": "agent-test-tasks/examples/T52-concurrent-queue.md",
+        "blob": "e16c5edcf34e3be1848468d59e98a7a960e664e3",
+        "current_passage": [
+          15,
+          25
+        ],
+        "other_passage": 25,
+        "frozen_blob": "e16c5edcf34e3be1848468d59e98a7a960e664e3",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 87,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Quota close/spend transfer probes are bounded to named conservation conditions.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T53-QUOTA-TRANSFERS.md",
+        "blob": "42cdda1331bd78dba53f56984cac01317a55c818",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "42cdda1331bd78dba53f56984cac01317a55c818"
+      },
+      "target": {
+        "path": "agent-test-tasks/examples/T53-hierarchical-quota-transfers.md",
+        "blob": "0de7696aa268492abd464dfc8fc47e7bb490a480",
+        "current_passage": [
+          21,
+          31
+        ],
+        "other_passage": 29,
+        "frozen_blob": "0de7696aa268492abd464dfc8fc47e7bb490a480",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 109,
+      "disposition": "navigation-or-roadmap",
+      "finding": "ADR-082 specifies architectural ownership of typed VIR, while source study supports one restricted implementation route.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VIR-SPG.md",
+        "blob": "587eb5cbf5c3475fa4bd05765b32d0a65edf1e05",
+        "current_link_line": 5,
+        "frozen_lines": [
+          5,
+          5
+        ],
+        "frozen_blob": "587eb5cbf5c3475fa4bd05765b32d0a65edf1e05"
+      },
+      "target": {
+        "path": "draft/adr/082-native-verification-ir-and-vcg.md",
+        "blob": "f080c7a28d0eab42b2671a0f844b09fcad1110f3",
+        "current_passage": [
+          127,
+          137
+        ],
+        "other_passage": null,
+        "frozen_blob": "f080c7a28d0eab42b2671a0f844b09fcad1110f3",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 111,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Accepted ADR-083 sets architecture only; normative scope does not assert all solver/checker stages implemented.",
+      "source": {
+        "path": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md",
+        "blob": "7a7100f1fd4227fd72c3f839077cc63f60274957",
+        "current_link_line": 78,
+        "frozen_lines": [
+          78,
+          78
+        ],
+        "frozen_blob": "7a7100f1fd4227fd72c3f839077cc63f60274957"
+      },
+      "target": {
+        "path": "draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md",
+        "blob": "7e9548d516f66a5cf9fb16f258dd9598ca5419b2",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": null,
+        "frozen_blob": "7e9548d516f66a5cf9fb16f258dd9598ca5419b2",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 112,
+      "disposition": "navigation-or-roadmap",
+      "finding": "ADR-083 accepts independently checked solver architecture; benchmark addition remains scoped research evidence.",
+      "source": {
+        "path": "research/formal-verification/RT-33/PROOF-OBLIGATION-BENCHMARK.md",
+        "blob": "dc76ae00c637e7f5b7294d59ce29342c63f30f30",
+        "current_link_line": 175,
+        "frozen_lines": [
+          175,
+          175
+        ],
+        "frozen_blob": "dc76ae00c637e7f5b7294d59ce29342c63f30f30"
+      },
+      "target": {
+        "path": "draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md",
+        "blob": "7e9548d516f66a5cf9fb16f258dd9598ca5419b2",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": null,
+        "frozen_blob": "7e9548d516f66a5cf9fb16f258dd9598ca5419b2",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 114,
+      "disposition": "navigation-or-roadmap",
+      "finding": "DIMACS parsing and formula bytes are upstream premises for exact LRAT checking, not general solver verification.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md",
+        "blob": "01b31460a4553bed6d2505c63c4020f9717fb640",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "01b31460a4553bed6d2505c63c4020f9717fb640"
+      },
+      "target": {
+        "path": "plan-smt.md",
+        "blob": "97d11e49a27599aa445252b825e0501f4465a2f0",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": null,
+        "frozen_blob": "cfab70734d866647b07ebc706f4b3501066c070b",
+        "fragment": "b-independently-certified-checker"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "cfab70734d866647b07ebc706f4b3501066c070b",
+          "frozen_line_matching_current": null,
+          "current_coordinate": 3,
+          "frozen_cue_changed": null,
+          "disposition": "selected line not identical; current reviewed disposition only"
+        }
+      ]
+    },
+    {
+      "ordinal": 115,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Ordered certificate checker scope is limited to the represented proof fragment; project plan is not closure of arbitrary TRAT/LRAT variants.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-ORDERED.md",
+        "blob": "aa61af97c7a2b302964c7a628920e51aa647a472",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "99fb8e765487fe7850acc34bab67f8dbfc137eff"
+      },
+      "target": {
+        "path": "plan-smt.md",
+        "blob": "97d11e49a27599aa445252b825e0501f4465a2f0",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": null,
+        "frozen_blob": "cfab70734d866647b07ebc706f4b3501066c070b",
+        "fragment": "b-independently-certified-checker"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "99fb8e765487fe7850acc34bab67f8dbfc137eff",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        },
+        {
+          "side": "target",
+          "frozen_blob": "cfab70734d866647b07ebc706f4b3501066c070b",
+          "frozen_line_matching_current": null,
+          "current_coordinate": 3,
+          "frozen_cue_changed": null,
+          "disposition": "selected line not identical; current reviewed disposition only"
+        }
+      ]
+    },
+    {
+      "ordinal": 117,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Finite model replay fits typed array-theory tasks, not arbitrary extensional arrays or scoped discharge of UNSAT.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-MODELS.md",
+        "blob": "5ff4e394d3533278776d1233dd841f58fe1250ed",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "5ff4e394d3533278776d1233dd841f58fe1250ed"
+      },
+      "target": {
+        "path": "plan-smt.md",
+        "blob": "97d11e49a27599aa445252b825e0501f4465a2f0",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": null,
+        "frozen_blob": "cfab70734d866647b07ebc706f4b3501066c070b",
+        "fragment": "d-theory-modules-and-combination"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "cfab70734d866647b07ebc706f4b3501066c070b",
+          "frozen_line_matching_current": null,
+          "current_coordinate": 3,
+          "frozen_cue_changed": null,
+          "disposition": "selected line not identical; current reviewed disposition only"
+        }
+      ]
+    },
+    {
+      "ordinal": 118,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Observed veriT artifact availability is an acquisition disposition; absence at one route is not a checker result.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md",
+        "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "15220eac7a673981d8afbd1c1849568385bfa87c"
+      },
+      "target": {
+        "path": "plan-smt.md",
+        "blob": "97d11e49a27599aa445252b825e0501f4465a2f0",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": null,
+        "frozen_blob": "cfab70734d866647b07ebc706f4b3501066c070b",
+        "fragment": "a-research-and-formalization"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "cfab70734d866647b07ebc706f4b3501066c070b",
+          "frozen_line_matching_current": null,
+          "current_coordinate": 3,
+          "frozen_cue_changed": null,
+          "disposition": "selected line not identical; current reviewed disposition only"
+        }
+      ]
+    },
+    {
+      "ordinal": 192,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Original flags/operand study supplies exact witnesses; later replay does not add unsupported optimization guarantees.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-C-LLVM-FP-FLAGS-REPLAY-2026-11-25.md",
+        "blob": "76517235f40731e43b0b5d6ae57af5caa4801dea",
+        "current_link_line": 27,
+        "frozen_lines": [
+          27,
+          27
+        ],
+        "frozen_blob": "76517235f40731e43b0b5d6ae57af5caa4801dea"
+      },
+      "target": {
+        "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-FP-FLAGS-2026-11-25.md",
+        "blob": "c62eca2b71aeaa2da8d67c47abde6f30c07f683a",
+        "current_passage": [
+          42,
+          52
+        ],
+        "other_passage": null,
+        "frozen_blob": "c62eca2b71aeaa2da8d67c47abde6f30c07f683a",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 199,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Composition report's fixed 798 register traces ground three-backend comparison; no general backend equivalence.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-QUALITY-RULES-THREE-BACKEND-REPLAY-2026-11-24.md",
+        "blob": "e5db1fcacffabd1e9d0ddf94c1b1348a1b9c940c",
+        "current_link_line": 13,
+        "frozen_lines": [
+          13,
+          13
+        ],
+        "frozen_blob": "e5db1fcacffabd1e9d0ddf94c1b1348a1b9c940c"
+      },
+      "target": {
+        "path": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md",
+        "blob": "1a88bc2b93f0515f79b2eb49ba52107ab4d45f6e",
+        "current_passage": [
+          38,
+          48
+        ],
+        "other_passage": 60,
+        "frozen_blob": "1a88bc2b93f0515f79b2eb49ba52107ab4d45f6e",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 209,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Navigation index now links batch results; not a new standalone proof.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+        "blob": "00b280eaa4116d9ae87f7d3c3c15a4fcd60cc006",
+        "current_link_line": 41,
+        "frozen_lines": [
+          41,
+          41
+        ],
+        "frozen_blob": "00b280eaa4116d9ae87f7d3c3c15a4fcd60cc006"
+      },
+      "target": {
+        "path": "research/formal-verification/README.md",
+        "blob": "6f89c6a8f6eab4a5987bbbfc0cc8af7874f6c135",
+        "current_passage": [
+          183,
+          193
+        ],
+        "other_passage": 203,
+        "frozen_blob": "b4a1042a66970012efa3ec82a4e39eecf1fba85d",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "b4a1042a66970012efa3ec82a4e39eecf1fba85d",
+          "frozen_line_matching_current": 90,
+          "current_coordinate": 183,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 211,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Exact-query cohort is research protocol evidence; no whole native solver adoption.",
+      "source": {
+        "path": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md",
+        "blob": "7a7100f1fd4227fd72c3f839077cc63f60274957",
+        "current_link_line": 78,
+        "frozen_lines": [
+          78,
+          78
+        ],
+        "frozen_blob": "7a7100f1fd4227fd72c3f839077cc63f60274957"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+        "blob": "88e41a8fde26b6f3741ac78f270a792a22965236",
+        "current_passage": [
+          91,
+          101
+        ],
+        "other_passage": 128,
+        "frozen_blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+          "frozen_line_matching_current": 91,
+          "current_coordinate": 91,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 212,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Concrete conformance/refinement tests illustrate concepts without a general theorem for capabilities or foreign execution.",
+      "source": {
+        "path": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md",
+        "blob": "7a7100f1fd4227fd72c3f839077cc63f60274957",
+        "current_link_line": 242,
+        "frozen_lines": [
+          242,
+          242
+        ],
+        "frozen_blob": "7a7100f1fd4227fd72c3f839077cc63f60274957"
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "current_passage": [
+          234,
+          244
+        ],
+        "other_passage": 253,
+        "frozen_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 213,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Russian reference records the same target topic but exact scope still belongs to the pinned experiment, not presumed full translation parity.",
+      "source": {
+        "path": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md",
+        "blob": "8c1cba9c15dea029bc01cd9ebce8ae4830c55929",
+        "current_link_line": 223,
+        "frozen_lines": [
+          223,
+          223
+        ],
+        "frozen_blob": "8c1cba9c15dea029bc01cd9ebce8ae4830c55929"
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "current_passage": [
+          234,
+          244
+        ],
+        "other_passage": 253,
+        "frozen_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 260,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Dafny native report is an exact historical outcome source; reconstructed denominators do not replay current binaries.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-DAFNY-ABI-ORACLE-AUDIT.md",
+        "blob": "b1ae4747cf8ee44fac422591ecbfc47886a57e5c",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "b1ae4747cf8ee44fac422591ecbfc47886a57e5c"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-07/RT-07-DAFNY-NATIVE-TRANSFER.md",
+        "blob": "c47a185db751fb9a13eb8a45918b6fd17cc7f9da",
+        "current_passage": [
+          64,
+          74
+        ],
+        "other_passage": 68,
+        "frozen_blob": "9f0af48811bc4464cf6258f2001c04a8309faf56",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "9f0af48811bc4464cf6258f2001c04a8309faf56",
+          "frozen_line_matching_current": null,
+          "current_coordinate": 64,
+          "frozen_cue_changed": null,
+          "disposition": "selected line not identical; current reviewed disposition only"
+        }
+      ]
+    },
+    {
+      "ordinal": 261,
+      "disposition": "bounded-evidence-extension",
+      "finding": "T42 deliberately excludes overlapping borrowed ranges; the later overlap example needs distinct premises and observable order.",
+      "source": {
+        "path": "research/formal-verification/RT-07/RT-07-DAFNY-P01-NATIVE-OVERLAP.md",
+        "blob": "089a8328e50393a1cdf6ca2584380eda003807ef",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "63a7880570081d91ce370cef4f8501fc6dcd52ee"
+      },
+      "target": {
+        "path": "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md",
+        "blob": "6a1a1b14dacc3cc088934719176827ca0e44390d",
+        "current_passage": [
+          21,
+          31
+        ],
+        "other_passage": 23,
+        "frozen_blob": "1b8288c7a74cccba61bf3d7393d17d3efccc4a57",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "1b8288c7a74cccba61bf3d7393d17d3efccc4a57",
+          "frozen_line_matching_current": 21,
+          "current_coordinate": 21,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        },
+        {
+          "side": "source",
+          "frozen_blob": "63a7880570081d91ce370cef4f8501fc6dcd52ee",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 264,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Earlier P03 proof fixes signed pass and exact stored subject; unsigned offsets change the consumed semantics.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T44-UNSIGNED-SORT.md",
+        "blob": "c8534d11de25b1aac813dbd149f236d66225b213",
+        "current_link_line": 5,
+        "frozen_lines": [
+          5,
+          5
+        ],
+        "frozen_blob": "32575781f7df8b337a2523bfb0fd97c4fddb9e15"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-07/RT-07-DAFNY-P03-ORDERED-PASSES.md",
+        "blob": "fa0f33b77e543538c30c68946d1fe54e169d5bbb",
+        "current_passage": [
+          24,
+          34
+        ],
+        "other_passage": 39,
+        "frozen_blob": "94e6b90d6556563903e7d835f0ddae30a671a4b0",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "32575781f7df8b337a2523bfb0fd97c4fddb9e15",
+          "frozen_line_matching_current": 5,
+          "current_coordinate": 5,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        },
+        {
+          "side": "target",
+          "frozen_blob": "94e6b90d6556563903e7d835f0ddae30a671a4b0",
+          "frozen_line_matching_current": 24,
+          "current_coordinate": 24,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 266,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Earlier P04 proof of two native link updates supports a prior lemma, not full reversal proof transfer.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T45-LIST-REVERSAL.md",
+        "blob": "ee774ed1eb60fa9dc8500851ee6b6e1461a512bf",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "ac720ca7fae7bd3a82d66376e96d6e3a73bad9a1"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-07/RT-07-DAFNY-P04-ARENA-PROOF.md",
+        "blob": "1ee567315e9a790c7bc4e9c1acdd944cc0ce7c94",
+        "current_passage": [
+          33,
+          43
+        ],
+        "other_passage": 37,
+        "frozen_blob": "e028840d40a730ee05a0491cedb81c5f88a4197e",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "ac720ca7fae7bd3a82d66376e96d6e3a73bad9a1",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        },
+        {
+          "side": "target",
+          "frozen_blob": "e028840d40a730ee05a0491cedb81c5f88a4197e",
+          "frozen_line_matching_current": 33,
+          "current_coordinate": 33,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 270,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Dependency register links the finite sequential-history discriminator; a map is not general concurrent proof.",
+      "source": {
+        "path": "research/formal-verification/RT-07/RT-07-FOUR-COUNTER-HISTORIES-2026-11-25.md",
+        "blob": "8fe921a621267ae702c4910a9ef832d658b70a53",
+        "current_link_line": 37,
+        "frozen_lines": [
+          37,
+          37
+        ],
+        "frozen_blob": "8fe921a621267ae702c4910a9ef832d658b70a53"
+      },
+      "target": {
+        "path": "research/research-management/RESEARCH-DEPENDENCY-MAP.md",
+        "blob": "78d21376a7bf7ff3a732457739b06881b672c49b",
+        "current_passage": [
+          747,
+          757
+        ],
+        "other_passage": 751,
+        "frozen_blob": "78d21376a7bf7ff3a732457739b06881b672c49b",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 271,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Four-participant history moves beyond isolated frame outcome but stays within admitted finite schedules.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-DAFNY-FRAME-REPLAY-2026-11-25.md",
+        "blob": "ffeae699b3b55b08b9af46d9d3305db3b1dc98de",
+        "current_link_line": 28,
+        "frozen_lines": [
+          28,
+          28
+        ],
+        "frozen_blob": "ffeae699b3b55b08b9af46d9d3305db3b1dc98de"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-07/RT-07-FOUR-COUNTER-HISTORIES-2026-11-25.md",
+        "blob": "8fe921a621267ae702c4910a9ef832d658b70a53",
+        "current_passage": [
+          37,
+          47
+        ],
+        "other_passage": null,
+        "frozen_blob": "8fe921a621267ae702c4910a9ef832d658b70a53",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 278,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Earlier checker build pins and route are inputs; narrower affine certificate replay does not prove all CPC obligations.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md",
+        "blob": "88385c93f41c2078a490a5244772e7e5a3549c72",
+        "current_link_line": 36,
+        "frozen_lines": [
+          36,
+          36
+        ],
+        "frozen_blob": "ff0021fbb5c53991e53b0e92fa96cff251b56ad5"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-07/RT-07-LOGOS-VERDICT-PROOF-2026-11-25.md",
+        "blob": "022bbcaddbf4afc0557f06f7daa6f93a2da08039",
+        "current_passage": [
+          42,
+          52
+        ],
+        "other_passage": 48,
+        "frozen_blob": "022bbcaddbf4afc0557f06f7daa6f93a2da08039",
+        "fragment": "reproduce"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "ff0021fbb5c53991e53b0e92fa96cff251b56ad5",
+          "frozen_line_matching_current": 36,
+          "current_coordinate": 36,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 280,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Recovery composition uses deterministic typed effect/grant names; actual device effects and concurrent grants are outside the source model.",
+      "source": {
+        "path": "research/formal-verification/RT-07/RT-07-RECOVERY-CONTRACT-COMPOSITION-2026-11-25.md",
+        "blob": "009444f20724517fd500beb81dddc0a53f16fb3f",
+        "current_link_line": 5,
+        "frozen_lines": [
+          5,
+          5
+        ],
+        "frozen_blob": "009444f20724517fd500beb81dddc0a53f16fb3f"
+      },
+      "target": {
+        "path": "research/language-design/RT-04/RT-04-RECOVERY-EFFECTS-AND-CAPABILITIES-2026-11-25.md",
+        "blob": "59653f7565cfb4e6b6f68ce3542ea3c460200f23",
+        "current_passage": [
+          5,
+          15
+        ],
+        "other_passage": 29,
+        "frozen_blob": "59653f7565cfb4e6b6f68ce3542ea3c460200f23",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 284,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Checked scalar source bytes and model syntax assume unproved parsing; later conditional correspondence adds a separate extension.",
+      "source": {
+        "path": "research/formal-verification/RT-32/RT-32-CONDITIONAL-EMBEDDING-CORRESPONDENCE-2026-11-25.md",
+        "blob": "0aa2bcc8327d2989156319c4bc14ed60e9f3c647",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "0aa2bcc8327d2989156319c4bc14ed60e9f3c647"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-32/RT-32-SPG-LEAN-OBSERVATION-BINDING-2026-11-24.md",
+        "blob": "3890b526f575d60fb0f23e5d296fd46a5061f243",
+        "current_passage": [
+          35,
+          36
+        ],
+        "other_passage": null,
+        "frozen_blob": "3890b526f575d60fb0f23e5d296fd46a5061f243",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 285,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Eighty exact ordered observations for two members support fixture selection without proving general recursive lowering.",
+      "source": {
+        "path": "research/formal-verification/RT-32/RT-32-CORE-OBLIGATION-CORPUS-2026-11-25.md",
+        "blob": "dd658271e488a6fab750359c308331dac748f783",
+        "current_link_line": 10,
+        "frozen_lines": [
+          10,
+          10
+        ],
+        "frozen_blob": "dd658271e488a6fab750359c308331dac748f783"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-32/RT-32-MUTUAL-RECURSIVE-EFFECTS-2026-11-24.md",
+        "blob": "41657d4f84c6cbfb9f4d6a4e432cd5a98a8009b0",
+        "current_passage": [
+          29,
+          39
+        ],
+        "other_passage": 35,
+        "frozen_blob": "41657d4f84c6cbfb9f4d6a4e432cd5a98a8009b0",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 286,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Countdown loop assumptions require the named trace, invariant and progress control; a route comparison is not general equivalence.",
+      "source": {
+        "path": "research/formal-verification/RT-32/RT-32-PROOF-ROUTE-COMPARISON-2026-11-25.md",
+        "blob": "516a6d1d419f80f6d8782660b18d271f2c2ec937",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "516a6d1d419f80f6d8782660b18d271f2c2ec937"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-32/RT-32-COUNTDOWN-LOOP-OBLIGATIONS-2026-11-24.md",
+        "blob": "046e3db819b2fdc718d196b19d68266361a4242d",
+        "current_passage": [
+          25,
+          35
+        ],
+        "other_passage": 55,
+        "frozen_blob": "046e3db819b2fdc718d196b19d68266361a4242d",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 287,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Exact Lean cases supply a pinned modular call boundary and finite native checks; not arbitrary caller production closure.",
+      "source": {
+        "path": "research/formal-verification/RT-32/RT-32-SPG-PDG-OCCURRENCES-2026-11-25.md",
+        "blob": "27301e1e1feb00bc7d5f87857c41b90551b43694",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "27301e1e1feb00bc7d5f87857c41b90551b43694"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-32/RT-32-GENERATED-CALL-CONTRACTS-2026-11-24.md",
+        "blob": "d628751165bb578e009b226262cf1e4ede04c105",
+        "current_passage": [
+          36,
+          46
+        ],
+        "other_passage": 40,
+        "frozen_blob": "d628751165bb578e009b226262cf1e4ede04c105",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 290,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Exact proof-field miss and successful fresh proof can coexist. Lifecycle applicability differs from emission correctness.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+        "blob": "d8553aee961e15fccde0a5c1bc75efbea2c451d0",
+        "current_link_line": 31,
+        "frozen_lines": [
+          31,
+          31
+        ],
+        "frozen_blob": "d8553aee961e15fccde0a5c1bc75efbea2c451d0"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md",
+        "blob": "7b2eaf580a3c8b4a4cce6ac123590479d38ee1aa",
+        "current_passage": [
+          27,
+          37
+        ],
+        "other_passage": 29,
+        "frozen_blob": "7b2eaf580a3c8b4a4cce6ac123590479d38ee1aa",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 293,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Fixture graph closure trusts its declared expected inventory; occurrence study cannot derive completeness from checked receipts alone.",
+      "source": {
+        "path": "research/formal-verification/RT-32/RT-32-SPG-PDG-OCCURRENCES-2026-11-25.md",
+        "blob": "27301e1e1feb00bc7d5f87857c41b90551b43694",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "27301e1e1feb00bc7d5f87857c41b90551b43694"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-32/RT-32-TRANSITIVE-PROOF-CLOSURE-2026-11-24.md",
+        "blob": "8a8df20076a77a2b047af25a79c9afc36df57f7c",
+        "current_passage": [
+          47,
+          57
+        ],
+        "other_passage": 51,
+        "frozen_blob": "8a8df20076a77a2b047af25a79c9afc36df57f7c",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 294,
+      "disposition": "navigation-or-roadmap",
+      "finding": "RT-36 typed provenance/premise proposal is complementary and not policy adoption.",
+      "source": {
+        "path": "research/formal-verification/RT-32/RT-32-VERIFIED-SPG-TO-LEAN-PIPELINE.md",
+        "blob": "0d087bbb31bbfcd08ac9861548264ff9a9ace312",
+        "current_link_line": 163,
+        "frozen_lines": [
+          163,
+          163
+        ],
+        "frozen_blob": "0d087bbb31bbfcd08ac9861548264ff9a9ace312"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md",
+        "blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "current_passage": [
+          200,
+          209
+        ],
+        "other_passage": 204,
+        "frozen_blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 296,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Project solver plan calls for explicit finite cohorts and checker boundaries; roadmap link alone supplies neither.",
+      "source": {
+        "path": "research/formal-verification/RT-33/PROOF-OBLIGATION-BENCHMARK.md",
+        "blob": "dc76ae00c637e7f5b7294d59ce29342c63f30f30",
+        "current_link_line": 175,
+        "frozen_lines": [
+          175,
+          175
+        ],
+        "frozen_blob": "dc76ae00c637e7f5b7294d59ce29342c63f30f30"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md",
+        "blob": "88e41a8fde26b6f3741ac78f270a792a22965236",
+        "current_passage": [
+          91,
+          101
+        ],
+        "other_passage": 128,
+        "frozen_blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+        "fragment": "required-solver-and-checker-benchmark-cohort"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+          "frozen_line_matching_current": 91,
+          "current_coordinate": 91,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 297,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Typed premise and status design is related but its candidate advisory text is not an executable trust proof.",
+      "source": {
+        "path": "research/formal-verification/RT-33/PROOF-OBLIGATION-BENCHMARK.md",
+        "blob": "dc76ae00c637e7f5b7294d59ce29342c63f30f30",
+        "current_link_line": 202,
+        "frozen_lines": [
+          202,
+          202
+        ],
+        "frozen_blob": "dc76ae00c637e7f5b7294d59ce29342c63f30f30"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md",
+        "blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "current_passage": [
+          200,
+          209
+        ],
+        "other_passage": 204,
+        "frozen_blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 298,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Finite body/refinement evidence explains benchmark dimensions; no general provider safety result follows.",
+      "source": {
+        "path": "research/formal-verification/RT-33/PROOF-OBLIGATION-BENCHMARK.md",
+        "blob": "dc76ae00c637e7f5b7294d59ce29342c63f30f30",
+        "current_link_line": 198,
+        "frozen_lines": [
+          198,
+          198
+        ],
+        "frozen_blob": "dc76ae00c637e7f5b7294d59ce29342c63f30f30"
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "current_passage": [
+          234,
+          244
+        ],
+        "other_passage": 253,
+        "frozen_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 300,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Exact scalar formulas give the starting artifacts. Agreement over those formulas is distinct from admitted Alethe certificates.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-ALETHE-CERTIFICATE-SCOPE.md",
+        "blob": "ddbb61d94a7bb1201c5b94bfa61addb885ba901e",
+        "current_link_line": 5,
+        "frozen_lines": [
+          5,
+          5
+        ],
+        "frozen_blob": "ddbb61d94a7bb1201c5b94bfa61addb885ba901e"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md",
+        "blob": "c52995dc8f842d8cd583e25bec625232197fe352",
+        "current_passage": [
+          23,
+          33
+        ],
+        "other_passage": 40,
+        "frozen_blob": "c52995dc8f842d8cd583e25bec625232197fe352",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 301,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Independent kernel re-derivation is not checking an arbitrary emitted Alethe proof.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-ALETHE-CERTIFICATE-SCOPE.md",
+        "blob": "ddbb61d94a7bb1201c5b94bfa61addb885ba901e",
+        "current_link_line": 5,
+        "frozen_lines": [
+          5,
+          5
+        ],
+        "frozen_blob": "ddbb61d94a7bb1201c5b94bfa61addb885ba901e"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-INDEPENDENT.md",
+        "blob": "e5ce0e6fd77c42cbd539dfe64774f23229e477f1",
+        "current_passage": [
+          39,
+          49
+        ],
+        "other_passage": 54,
+        "frozen_blob": "e5ce0e6fd77c42cbd539dfe64774f23229e477f1",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 304,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Share exact LRAT formulas across checker routes, but same `VERIFIED` can establish a formula contradiction without accepting a supplied proof.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-PROOF-INVENTORY.md",
+        "blob": "5572c4a37629458d1d82f1a6f73f26112ff05efc",
+        "current_link_line": 38,
+        "frozen_lines": [
+          38,
+          38
+        ],
+        "frozen_blob": "5572c4a37629458d1d82f1a6f73f26112ff05efc"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-DRAT-MATCHED-SCOPE.md",
+        "blob": "55c917680a70450554fbb67248d36b4fc7744591",
+        "current_passage": [
+          29,
+          39
+        ],
+        "other_passage": 47,
+        "frozen_blob": "55c917680a70450554fbb67248d36b4fc7744591",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 305,
+      "disposition": "bounded-evidence-extension",
+      "finding": "U64 word bridge extends native observations of named F64 providers and keeps direct public F64 export refusal.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md",
+        "blob": "97288a2a440d6bba267d722637b67bc9e26c6d5e",
+        "current_link_line": 38,
+        "frozen_lines": [
+          38,
+          38
+        ],
+        "frozen_blob": "97288a2a440d6bba267d722637b67bc9e26c6d5e"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-F64-NATIVE-BRIDGE.md",
+        "blob": "1bfa07ce28a5c29be513a9f5af40bd523aee84f3",
+        "current_passage": [
+          31,
+          41
+        ],
+        "other_passage": 33,
+        "frozen_blob": "1bfa07ce28a5c29be513a9f5af40bd523aee84f3",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 307,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Exact pinned call concrete replay and abstract required-call premise are distinct failure explanations.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-I64-TWO-ERROR-ORDER.md",
+        "blob": "ce598333bb3053b4e15406f2a9e7dd610a9bbab3",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "ce598333bb3053b4e15406f2a9e7dd610a9bbab3"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-I64-CALL-ERROR.md",
+        "blob": "65e9a3858089304dca0b92c59ad32ebf034e5e40",
+        "current_passage": [
+          32,
+          42
+        ],
+        "other_passage": 34,
+        "frozen_blob": "65e9a3858089304dca0b92c59ad32ebf034e5e40",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 309,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Successful-scalar refinement is the earlier restricted predicate case; checked arithmetic errors require separate conditions.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-I64-ERROR-REFINEMENT.md",
+        "blob": "cc603f568556de44b9d778b1ce78105ca984bca3",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "cc603f568556de44b9d778b1ce78105ca984bca3"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-I64-PUBLIC-REFINEMENT.md",
+        "blob": "1396c26ce268b25e45341f1b0cdf07dc630ff0b8",
+        "current_passage": [
+          40,
+          50
+        ],
+        "other_passage": null,
+        "frozen_blob": "1396c26ce268b25e45341f1b0cdf07dc630ff0b8",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 310,
+      "disposition": "composition-or-prerequisite",
+      "finding": "One overflow condition supplies a predecessor, not evidence for the priority between two simultaneous errors.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-I64-TWO-ERROR-ORDER.md",
+        "blob": "ce598333bb3053b4e15406f2a9e7dd610a9bbab3",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "ce598333bb3053b4e15406f2a9e7dd610a9bbab3"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-I64-ERROR-REFINEMENT.md",
+        "blob": "cc603f568556de44b9d778b1ce78105ca984bca3",
+        "current_passage": [
+          31,
+          41
+        ],
+        "other_passage": 33,
+        "frozen_blob": "cc603f568556de44b9d778b1ce78105ca984bca3",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 311,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Ordered proof traces define action semantics; adding DIMACS input restricts and checks admitted parsing separately.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md",
+        "blob": "01b31460a4553bed6d2505c63c4020f9717fb640",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "01b31460a4553bed6d2505c63c4020f9717fb640"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-TRACE.md",
+        "blob": "f554f05942ddc8541aecbb939755837e0c447a61",
+        "current_passage": [
+          29,
+          39
+        ],
+        "other_passage": 33,
+        "frozen_blob": "f554f05942ddc8541aecbb939755837e0c447a61",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 312,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Finite order-insensitive entailment does not discharge ordered proof-trace acceptance.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-MASK.md",
+        "blob": "f164dbd5c9f649dc200a845f7484e116723dfd05",
+        "current_link_line": 35,
+        "frozen_lines": [
+          35,
+          35
+        ],
+        "frozen_blob": "8e12a4f1708cf54bad9d5f81155e619062b5d37b"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-ORDERED.md",
+        "blob": "aa61af97c7a2b302964c7a628920e51aa647a472",
+        "current_passage": [
+          29,
+          39
+        ],
+        "other_passage": 33,
+        "frozen_blob": "99fb8e765487fe7850acc34bab67f8dbfc137eff",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "8e12a4f1708cf54bad9d5f81155e619062b5d37b",
+          "frozen_line_matching_current": 35,
+          "current_coordinate": 35,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        },
+        {
+          "side": "target",
+          "frozen_blob": "99fb8e765487fe7850acc34bab67f8dbfc137eff",
+          "frozen_line_matching_current": 29,
+          "current_coordinate": 29,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 313,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Earlier 25 exact Boogie inputs instantiate the candidate route inventory, not all reachable verification conditions.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-ROUTE-INVENTORY.md",
+        "blob": "7f41719842a2049efb3df123b8ddd4d7d1954b01",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "7f41719842a2049efb3df123b8ddd4d7d1954b01"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-BASELINE.md",
+        "blob": "5dd5df684afa1b667a3663b58038e47093493a9d",
+        "current_passage": [
+          55,
+          56
+        ],
+        "other_passage": null,
+        "frozen_blob": "5dd5df684afa1b667a3663b58038e47093493a9d",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 323,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Nine exact changed requests separate fixed-obligation premise reuse and weaker formula key from broader memoization.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-INDEPENDENT.md",
+        "blob": "e5ce0e6fd77c42cbd539dfe64774f23229e477f1",
+        "current_link_line": 39,
+        "frozen_lines": [
+          39,
+          39
+        ],
+        "frozen_blob": "e5ce0e6fd77c42cbd539dfe64774f23229e477f1"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-REUSE.md",
+        "blob": "3a2a57f21bd394609b071843c46d61be94b2f9a7",
+        "current_passage": [
+          38,
+          48
+        ],
+        "other_passage": 40,
+        "frozen_blob": "3a2a57f21bd394609b071843c46d61be94b2f9a7",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 325,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Why3 route consumes three paired source cases and fault variants. Agreement cannot replace the production gate.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-VCG-WHY3-DIFFERENTIAL.md",
+        "blob": "85bcb6aa5fb5110d9b1fd66799cc156cb45b351c",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "85bcb6aa5fb5110d9b1fd66799cc156cb45b351c"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-PAIRED.md",
+        "blob": "21e834b09e0d68e10e21366750d64ec242303552",
+        "current_passage": [
+          34,
+          44
+        ],
+        "other_passage": 36,
+        "frozen_blob": "21e834b09e0d68e10e21366750d64ec242303552",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 327,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Three exact stored scalar bodies instantiate the local path theorem's restricted model, without full extraction proof.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VCG-PATHS.md",
+        "blob": "a6da2524b36c7a91c85cb6c9ea4814e8b3dcee10",
+        "current_link_line": 36,
+        "frozen_lines": [
+          36,
+          36
+        ],
+        "frozen_blob": "a6da2524b36c7a91c85cb6c9ea4814e8b3dcee10"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VIR-SPG.md",
+        "blob": "587eb5cbf5c3475fa4bd05765b32d0a65edf1e05",
+        "current_passage": [
+          35,
+          45
+        ],
+        "other_passage": 59,
+        "frozen_blob": "587eb5cbf5c3475fa4bd05765b32d0a65edf1e05",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 333,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Regular-expression source decoder motivates a checked typed successor; same fixture does not prove all text support.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VIR-LEAN-DECODER.md",
+        "blob": "4f49e07abff779e87fa416ee07195916e4a755cf",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "4f49e07abff779e87fa416ee07195916e4a755cf"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VIR-SPG.md",
+        "blob": "587eb5cbf5c3475fa4bd05765b32d0a65edf1e05",
+        "current_passage": [
+          35,
+          45
+        ],
+        "other_passage": 59,
+        "frozen_blob": "587eb5cbf5c3475fa4bd05765b32d0a65edf1e05",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 334,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Checked Lean decoder provides bounded single-I64 interpretation prior to subject binding; no native backend theorem.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-VIR-SUBJECT-BINDING.md",
+        "blob": "d7dfb7d9da699ee8cbf9b2c382fa01f568f1038d",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "d7dfb7d9da699ee8cbf9b2c382fa01f568f1038d"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VIR-LEAN-DECODER.md",
+        "blob": "4f49e07abff779e87fa416ee07195916e4a755cf",
+        "current_passage": [
+          35,
+          45
+        ],
+        "other_passage": null,
+        "frozen_blob": "4f49e07abff779e87fa416ee07195916e4a755cf",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 335,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Use exact workspace fixtures and source probes; those references do not turn finite Boogie observations into a parser proof.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VIR-SPG.md",
+        "blob": "587eb5cbf5c3475fa4bd05765b32d0a65edf1e05",
+        "current_link_line": 5,
+        "frozen_lines": [
+          5,
+          5
+        ],
+        "frozen_blob": "587eb5cbf5c3475fa4bd05765b32d0a65edf1e05"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+        "blob": "d8553aee961e15fccde0a5c1bc75efbea2c451d0",
+        "current_passage": [
+          21,
+          31
+        ],
+        "other_passage": 31,
+        "frozen_blob": "d8553aee961e15fccde0a5c1bc75efbea2c451d0",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 336,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Prior SPG fixture establishes which pinned body and proof keys are tested; general source machinery remains open.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-VIR-SUBJECT-BINDING.md",
+        "blob": "d7dfb7d9da699ee8cbf9b2c382fa01f568f1038d",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "d7dfb7d9da699ee8cbf9b2c382fa01f568f1038d"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-NATIVE-VIR-SPG.md",
+        "blob": "587eb5cbf5c3475fa4bd05765b32d0a65edf1e05",
+        "current_passage": [
+          35,
+          45
+        ],
+        "other_passage": 59,
+        "frozen_blob": "587eb5cbf5c3475fa4bd05765b32d0a65edf1e05",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 337,
+      "disposition": "navigation-or-roadmap",
+      "finding": "RT-36 candidate policy dimensions cover conditional assumptions, not adoption of any specific external backend.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-PROOF-BACKEND-SELECTION-AND-ORCHESTRATION.md",
+        "blob": "11897e3124a2e2beb78c9596cd077dbccb41fd50",
+        "current_link_line": 134,
+        "frozen_lines": [
+          134,
+          134
+        ],
+        "frozen_blob": "11897e3124a2e2beb78c9596cd077dbccb41fd50"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md",
+        "blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "current_passage": [
+          200,
+          209
+        ],
+        "other_passage": 204,
+        "frozen_blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 338,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Public provider refinement is a related role, not implication that any backend evidence closes it.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-PROOF-BACKEND-SELECTION-AND-ORCHESTRATION.md",
+        "blob": "11897e3124a2e2beb78c9596cd077dbccb41fd50",
+        "current_link_line": 130,
+        "frozen_lines": [
+          130,
+          130
+        ],
+        "frozen_blob": "11897e3124a2e2beb78c9596cd077dbccb41fd50"
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "current_passage": [
+          234,
+          244
+        ],
+        "other_passage": 253,
+        "frozen_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 339,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Full-range scalar rehosting mathematically broadens captured commands; it does not compare every native program.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+        "blob": "d8553aee961e15fccde0a5c1bc75efbea2c451d0",
+        "current_link_line": 33,
+        "frozen_lines": [
+          33,
+          33
+        ],
+        "frozen_blob": "d8553aee961e15fccde0a5c1bc75efbea2c451d0"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-SCALAR-WIDE-CORRESPONDENCE.md",
+        "blob": "d76023513ac07192faa88c629e30293ef0dd878e",
+        "current_passage": [
+          19,
+          29
+        ],
+        "other_passage": 33,
+        "frozen_blob": "d76023513ac07192faa88c629e30293ef0dd878e",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 340,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Verifier status routes distinguish exact material and injected deadline from source semantics.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+        "blob": "d8553aee961e15fccde0a5c1bc75efbea2c451d0",
+        "current_link_line": 31,
+        "frozen_lines": [
+          31,
+          31
+        ],
+        "frozen_blob": "d8553aee961e15fccde0a5c1bc75efbea2c451d0"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
+        "blob": "6c9c4e91c812628d8c190de13415d036304ef16c",
+        "current_passage": [
+          18,
+          28
+        ],
+        "other_passage": 41,
+        "frozen_blob": "6c9c4e91c812628d8c190de13415d036304ef16c",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 343,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Equivalent scalar spellings expose separate implementation identity questions; neither native oracle nor a spelling match authorizes arbitrary reuse.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md",
+        "blob": "64f65ac751d0b06823d02c7b8e636a438c8e6359",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "64f65ac751d0b06823d02c7b8e636a438c8e6359"
+      },
+      "target": {
+        "path": "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md",
+        "blob": "428cdf2b6a4d647efa2a16d07782d33c430d1e07",
+        "current_passage": [
+          27,
+          37
+        ],
+        "other_passage": null,
+        "frozen_blob": "428cdf2b6a4d647efa2a16d07782d33c430d1e07",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 344,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Six returned finite models extend SAT witness validation, not universality of all array models.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-FRAME.md",
+        "blob": "458f35b36b04b83b2bce5b9ff5d2ab6d4e47b7ab",
+        "current_link_line": 38,
+        "frozen_lines": [
+          38,
+          38
+        ],
+        "frozen_blob": "458f35b36b04b83b2bce5b9ff5d2ab6d4e47b7ab"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-ARRAY-MODELS.md",
+        "blob": "5ff4e394d3533278776d1233dd841f58fe1250ed",
+        "current_passage": [
+          19,
+          29
+        ],
+        "other_passage": 25,
+        "frozen_blob": "5ff4e394d3533278776d1233dd841f58fe1250ed",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 346,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Previously blocked verifier route and narrowed checker support require independent tool/artifact qualification.",
+      "source": {
+        "path": "research/formal-verification/RT-33/RT-33-VERIT-ARTIFACT-AVAILABILITY.md",
+        "blob": "15220eac7a673981d8afbd1c1849568385bfa87c",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "15220eac7a673981d8afbd1c1849568385bfa87c"
+      },
+      "target": {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-PROOF-INVENTORY.md",
+        "blob": "5572c4a37629458d1d82f1a6f73f26112ff05efc",
+        "current_passage": [
+          43,
+          53
+        ],
+        "other_passage": 59,
+        "frozen_blob": "5572c4a37629458d1d82f1a6f73f26112ff05efc",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 375,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Cleanup gate fixture extends local cancellation observations; not a general scheduler proof.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md",
+        "blob": "be78c380a3891cdb2d4535c26e8ebf072d94e7d1",
+        "current_link_line": 28,
+        "frozen_lines": [
+          28,
+          28
+        ],
+        "frozen_blob": "be78c380a3891cdb2d4535c26e8ebf072d94e7d1"
+      },
+      "target": {
+        "path": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md",
+        "blob": "fad9e3621a356cf93949f857111b6656bf8b78ab",
+        "current_passage": [
+          41,
+          51
+        ],
+        "other_passage": 47,
+        "frozen_blob": "fad9e3621a356cf93949f857111b6656bf8b78ab",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 376,
+      "disposition": "bounded-evidence-extension",
+      "finding": "One native handoff and cleanup-wait fixture extends scope; full worker transfer and logical wait remain open.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md",
+        "blob": "be78c380a3891cdb2d4535c26e8ebf072d94e7d1",
+        "current_link_line": 28,
+        "frozen_lines": [
+          28,
+          28
+        ],
+        "frozen_blob": "be78c380a3891cdb2d4535c26e8ebf072d94e7d1"
+      },
+      "target": {
+        "path": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md",
+        "blob": "6a62313880d7a50e3393865b201dcbffd072f773",
+        "current_passage": [
+          41,
+          51
+        ],
+        "other_passage": 45,
+        "frozen_blob": "6a62313880d7a50e3393865b201dcbffd072f773",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 459,
+      "disposition": "composition-or-prerequisite",
+      "finding": "RT-31 is the exact replay recipe and finite ABI oracle, not proof of universal identity equivalence.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md",
+        "blob": "c08909b89256f2b8c92b0228b60c523b55bcd50e",
+        "current_link_line": 41,
+        "frozen_lines": [
+          41,
+          41
+        ],
+        "frozen_blob": "c08909b89256f2b8c92b0228b60c523b55bcd50e"
+      },
+      "target": {
+        "path": "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md",
+        "blob": "428cdf2b6a4d647efa2a16d07782d33c430d1e07",
+        "current_passage": [
+          27,
+          37
+        ],
+        "other_passage": null,
+        "frozen_blob": "428cdf2b6a4d647efa2a16d07782d33c430d1e07",
+        "fragment": "reproduce"
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 527,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Historical 82 local errors belong to partial upstream references; later exact local closure is not upstream closure.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-LATEST-LINK-ANCHOR-REPLAY.md",
+        "blob": "07941473481b4e19ac17b6ef9804e182ca6d9997",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "07941473481b4e19ac17b6ef9804e182ca6d9997"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-A-CURRENT-MAIN-LINK-ANCHOR-AUDIT-2026-11-25.md",
+        "blob": "bbd8c69a93c218089b9cfc606a41ff2f4b1a0fa8",
+        "current_passage": [
+          30,
+          34
+        ],
+        "other_passage": 32,
+        "frozen_blob": "bbd8c69a93c218089b9cfc606a41ff2f4b1a0fa8",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 528,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Role cohort is integrated as a historical inventory slice; do not generalize to current tree.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-G-CURRENT-STATUS-AND-EXIT-REPORT-2026-11-21.md",
+        "blob": "064ef55c0acbcc68bedb048ea4c95ebe8dca4ff8",
+        "current_link_line": 493,
+        "frozen_lines": [
+          493,
+          493
+        ],
+        "frozen_blob": "064ef55c0acbcc68bedb048ea4c95ebe8dca4ff8"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-A-PROTOTYPE-ROLE-REVIEW-2026-11-23.md",
+        "blob": "6031465c9ced1df8746b056470acc16cd1953d64",
+        "current_passage": [
+          138,
+          143
+        ],
+        "other_passage": 142,
+        "frozen_blob": "6031465c9ced1df8746b056470acc16cd1953d64",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 529,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Immediate predecessor supplies 231 revised records, including lexical relinks; individual role adjudication is separate.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-B-11-CHANGED-ARTIFACT-ROLES-2026-11-24.md",
+        "blob": "6646b751daad034922bb28eb22c724db4981fd2f",
+        "current_link_line": 13,
+        "frozen_lines": [
+          13,
+          13
+        ],
+        "frozen_blob": "6646b751daad034922bb28eb22c724db4981fd2f"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-A-THEMATIC-INVENTORY-REFRESH-2026-11-24.md",
+        "blob": "67a6462fd4097d4dc7f9b1a34c3c2b01c1f99276",
+        "current_passage": [
+          32,
+          42
+        ],
+        "other_passage": 48,
+        "frozen_blob": "67a6462fd4097d4dc7f9b1a34c3c2b01c1f99276",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 530,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Earlier 19 phrase hits concern explicit wording; later authority review does not close implicit contradictions.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md",
+        "blob": "53569ee77c8ae61bc4fa8f668cfd3c00fcfcf018",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "53569ee77c8ae61bc4fa8f668cfd3c00fcfcf018"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md",
+        "blob": "76d4d9d0bcf929ee402294de34e7f655020ad73e",
+        "current_passage": [
+          11,
+          21
+        ],
+        "other_passage": 26,
+        "frozen_blob": "76d4d9d0bcf929ee402294de34e7f655020ad73e",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 537,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Prior navigation checks supply a shared-branch baseline; current pinned tree requires its own coverage.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "blob": "1fc04745a35cc3ff476742561f07c13686979eb6",
+        "current_link_line": 19,
+        "frozen_lines": [
+          19,
+          19
+        ],
+        "frozen_blob": "1fc04745a35cc3ff476742561f07c13686979eb6"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-B-19-PLAN-PATHS-AND-NAVIGATION-2026-11-25.md",
+        "blob": "8b2591877b11cfbca5e823fcb06c897ec573f7b7",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": null,
+        "frozen_blob": "8b2591877b11cfbca5e823fcb06c897ec573f7b7",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 541,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Three same-stem pairs and one orphan are inputs to later companion work, not full Russian parity.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-COMPANION-ARCHITECTURE.md",
+        "blob": "9c93ab4bab6fd25b3a3d66d7401786be21a545c1",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "9c93ab4bab6fd25b3a3d66d7401786be21a545c1"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+        "blob": "4902c6c6b38d31eba24d578df26cca7839b01296",
+        "current_passage": [
+          34,
+          44
+        ],
+        "other_passage": 43,
+        "frozen_blob": "4902c6c6b38d31eba24d578df26cca7839b01296",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 546,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Artifact reachability and direct link discovery test different repository predicates.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-DOCUMENT-NAVIGATION-CLOSURE.md",
+        "blob": "532ad99afb47ff5b12f2b9745cb16a09805cd029",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "532ad99afb47ff5b12f2b9745cb16a09805cd029"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+        "blob": "bb3b6d41e074a28d25289e5d47a3f1f66bc6f738",
+        "current_passage": [
+          86,
+          96
+        ],
+        "other_passage": 97,
+        "frozen_blob": "bb3b6d41e074a28d25289e5d47a3f1f66bc6f738",
+        "fragment": "verification-continuation-checkpoint"
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 547,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Inventory path presence differs from each resolved Markdown fragment and from external links.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-LATEST-LINK-ANCHOR-REPLAY.md",
+        "blob": "07941473481b4e19ac17b6ef9804e182ca6d9997",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "07941473481b4e19ac17b6ef9804e182ca6d9997"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+        "blob": "bb3b6d41e074a28d25289e5d47a3f1f66bc6f738",
+        "current_passage": [
+          86,
+          96
+        ],
+        "other_passage": 97,
+        "frozen_blob": "bb3b6d41e074a28d25289e5d47a3f1f66bc6f738",
+        "fragment": "latest-checkpoint-and-repeated-proof-inputs"
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 549,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Older 67-ledger schema cohort is the starting point, not a baseline that covers later fields.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-BRANCH-RECEIPT-PROVENANCE.md",
+        "blob": "f654dafb872c74c1ce4503ff7a82bb3a58f7b868",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "f654dafb872c74c1ce4503ff7a82bb3a58f7b868"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-C-EVIDENCE-IDENTITY-DELTA-2026-11-25.md",
+        "blob": "a1e637e1e7414f47b348b08ef0bbcf99b49913dd",
+        "current_passage": [
+          7,
+          17
+        ],
+        "other_passage": 46,
+        "frozen_blob": "a1e637e1e7414f47b348b08ef0bbcf99b49913dd",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 551,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Track source role and exact file identity beyond digest equality; neither check reruns experiments.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-C-EVIDENCE-IDENTITY-DELTA-2026-11-25.md",
+        "blob": "a1e637e1e7414f47b348b08ef0bbcf99b49913dd",
+        "current_link_line": 5,
+        "frozen_lines": [
+          5,
+          5
+        ],
+        "frozen_blob": "a1e637e1e7414f47b348b08ef0bbcf99b49913dd"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-C-EVIDENCE-LEDGER-IDENTITIES-2026-11-25.md",
+        "blob": "e5e43503efc3bd0c94f2ab2ee767d725a7723609",
+        "current_passage": [
+          46,
+          56
+        ],
+        "other_passage": 58,
+        "frozen_blob": "e5e43503efc3bd0c94f2ab2ee767d725a7723609",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 552,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Entry-point attribution extends source metadata but gives no original execution attestation.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-C-RT13-REPLAY-METADATA-2026-11-25.md",
+        "blob": "45cea3bf679e943b66db74bd05f99c31d42a0171",
+        "current_link_line": 5,
+        "frozen_lines": [
+          5,
+          5
+        ],
+        "frozen_blob": "45cea3bf679e943b66db74bd05f99c31d42a0171"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-C-EVIDENCE-LEDGER-IDENTITIES-2026-11-25.md",
+        "blob": "e5e43503efc3bd0c94f2ab2ee767d725a7723609",
+        "current_passage": [
+          46,
+          56
+        ],
+        "other_passage": 58,
+        "frozen_blob": "e5e43503efc3bd0c94f2ab2ee767d725a7723609",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 553,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Finite conditional-call example exposes skipped-call path loss; no sound may-skip extractor theorem.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-DEPENDENCY-REGISTER-AND-PATH-BOUNDARY-2026-11-25.md",
+        "blob": "3e912c7873cb0a90ad434db213b09d77dc18542d",
+        "current_link_line": 27,
+        "frozen_lines": [
+          27,
+          27
+        ],
+        "frozen_blob": "3e912c7873cb0a90ad434db213b09d77dc18542d"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-C-RT06-PATH-COMPLETENESS-REPLAY-2026-11-25.md",
+        "blob": "c745602f04af092ce2855165bb013f22efb48fdd",
+        "current_passage": [
+          55,
+          65
+        ],
+        "other_passage": 57,
+        "frozen_blob": "c745602f04af092ce2855165bb013f22efb48fdd",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 554,
+      "disposition": "bounded-evidence-extension",
+      "finding": "1,205 distinct request URL inventory is historical. Content meaning and current external failures are separate.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-CITATION-CONTINUATION.md",
+        "blob": "5e3dba8810913d5d4c3cb273cdf70ee2cf6c827e",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "5e3dba8810913d5d4c3cb273cdf70ee2cf6c827e"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md",
+        "blob": "cb4cb3ac68c021d15b1ccfef9b28ff90709d2e3a",
+        "current_passage": [
+          35,
+          45
+        ],
+        "other_passage": 41,
+        "frozen_blob": "cb4cb3ac68c021d15b1ccfef9b28ff90709d2e3a",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 555,
+      "disposition": "composition-or-prerequisite",
+      "finding": "The 31-request increment refers to the exact earlier 1,232-URL checkpoint; not vendor snapshot completeness.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-VERIFICATION-CITATION-DELTA.md",
+        "blob": "20c0b45a12d23791fb154bf8ed77c52714960321",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "20c0b45a12d23791fb154bf8ed77c52714960321"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-CITATION-CONTINUATION.md",
+        "blob": "5e3dba8810913d5d4c3cb273cdf70ee2cf6c827e",
+        "current_passage": [
+          19,
+          29
+        ],
+        "other_passage": 27,
+        "frozen_blob": "5e3dba8810913d5d4c3cb273cdf70ee2cf6c827e",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 556,
+      "disposition": "composition-or-prerequisite",
+      "finding": "22 scoped translation rows support a counterpart document, not policy for backend approval.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-COMPANION-ARCHITECTURE.md",
+        "blob": "9c93ab4bab6fd25b3a3d66d7401786be21a545c1",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "9c93ab4bab6fd25b3a3d66d7401786be21a545c1"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+        "blob": "315f825910b0a55b1a755dc6854690c5f4a9bc05",
+        "current_passage": [
+          11,
+          21
+        ],
+        "other_passage": 17,
+        "frozen_blob": "315f825910b0a55b1a755dc6854690c5f4a9bc05",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 563,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Pinned MCP byte/source integrity supports portability checks, not official deployment behavior.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-MCP-SCHEMA-PORTABILITY.md",
+        "blob": "9830e8edb5b49b872c14726a8d81e90f304946b9",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "9830e8edb5b49b872c14726a8d81e90f304946b9"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-D-EXTERNAL-SNAPSHOT-PROVENANCE-AUDIT-2026-11-20.md",
+        "blob": "0727ebbcbbc9fba8af0b3e1249a8b6064a3b3423",
+        "current_passage": [
+          118,
+          121
+        ],
+        "other_passage": 120,
+        "frozen_blob": "0727ebbcbbc9fba8af0b3e1249a8b6064a3b3423",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 564,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Original direct import omission identifies the earlier gap; reconstructed dependency closure is a separate activity.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-REAPI-IMPORT-CLOSURE.md",
+        "blob": "1a261f40442340f67d9f43cc84cefdb8cb631db3",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "1a261f40442340f67d9f43cc84cefdb8cb631db3"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-D-EXTERNAL-SNAPSHOT-PROVENANCE-AUDIT-2026-11-20.md",
+        "blob": "0727ebbcbbc9fba8af0b3e1249a8b6064a3b3423",
+        "current_passage": [
+          118,
+          121
+        ],
+        "other_passage": 120,
+        "frozen_blob": "0727ebbcbbc9fba8af0b3e1249a8b6064a3b3423",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 565,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Earlier comparative audit supplies archived denominators and faults, not current solver-native proof coherence.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-DAFNY-ABI-ORACLE-AUDIT.md",
+        "blob": "b1ae4747cf8ee44fac422591ecbfc47886a57e5c",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "b1ae4747cf8ee44fac422591ecbfc47886a57e5c"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-NATIVE-COMPARATIVE-CLAIMS.md",
+        "blob": "8a5e02bb261733f0a170c66e2504dd144e3b6869",
+        "current_passage": [
+          3,
+          13
+        ],
+        "other_passage": 25,
+        "frozen_blob": "8a5e02bb261733f0a170c66e2504dd144e3b6869",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 566,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Conditional closure study demonstrates one named typed relation; it cannot settle recovery for unmodeled paths.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-DEPENDENCY-REGISTER-AND-PATH-BOUNDARY-2026-11-25.md",
+        "blob": "3e912c7873cb0a90ad434db213b09d77dc18542d",
+        "current_link_line": 27,
+        "frozen_lines": [
+          27,
+          27
+        ],
+        "frozen_blob": "3e912c7873cb0a90ad434db213b09d77dc18542d"
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-06/RT-06-CONDITIONAL-DEPENDENCY-CLOSURE-2026-11-25.md",
+        "blob": "5f9f9b4beaedb53e0057fa44b284d1a891c39e76",
+        "current_passage": [
+          7,
+          17
+        ],
+        "other_passage": null,
+        "frozen_blob": "5f9f9b4beaedb53e0057fa44b284d1a891c39e76",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 568,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Handoff review names 8 claims, independent of the separate 24-document screening cohort.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md",
+        "blob": "f1708a3ace61d1b1e7c5efdd8ccef982825e7a4e",
+        "current_link_line": 60,
+        "frozen_lines": [
+          60,
+          60
+        ],
+        "frozen_blob": "f1708a3ace61d1b1e7c5efdd8ccef982825e7a4e"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md",
+        "blob": "329da6381381757ddb117962ea2b34661943d327",
+        "current_passage": [
+          64,
+          74
+        ],
+        "other_passage": 80,
+        "frozen_blob": "329da6381381757ddb117962ea2b34661943d327",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 569,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Bochs boot and one-context paging evidence augment exact PC99 scope, not production SMP and hardware verification.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-PC99-REPORT-RELATIONSHIPS.md",
+        "blob": "17d407cd7e84f49b8a0f48c68d70810e869504d6",
+        "current_link_line": 15,
+        "frozen_lines": [
+          15,
+          15
+        ],
+        "frozen_blob": "17d407cd7e84f49b8a0f48c68d70810e869504d6"
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md",
+        "blob": "bde916bb3f01d1ee69cbc3993872d1e830659789",
+        "current_passage": [
+          19,
+          29
+        ],
+        "other_passage": 34,
+        "frozen_blob": "bde916bb3f01d1ee69cbc3993872d1e830659789",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 570,
+      "disposition": "bounded-evidence-extension",
+      "finding": "QEMU handoff module scope and boot-output qualification differ from later Bochs result; neither proves kernel correctness.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-PC99-REPORT-RELATIONSHIPS.md",
+        "blob": "17d407cd7e84f49b8a0f48c68d70810e869504d6",
+        "current_link_line": 15,
+        "frozen_lines": [
+          15,
+          15
+        ],
+        "frozen_blob": "17d407cd7e84f49b8a0f48c68d70810e869504d6"
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOOT-QUALIFICATION.md",
+        "blob": "b5665c99fec12c931d4979d6fc17a441da3a327b",
+        "current_passage": [
+          34,
+          44
+        ],
+        "other_passage": 51,
+        "frozen_blob": "b5665c99fec12c931d4979d6fc17a441da3a327b",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 571,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Earlier two-query replay provides a scoped proof identity precedent, not evidence for the new three-backend workload.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-QUALITY-RULES-THREE-BACKEND-REPLAY-2026-11-24.md",
+        "blob": "e5db1fcacffabd1e9d0ddf94c1b1348a1b9c940c",
+        "current_link_line": 13,
+        "frozen_lines": [
+          13,
+          13
+        ],
+        "frozen_blob": "e5db1fcacffabd1e9d0ddf94c1b1348a1b9c940c"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-QUALITY-RULES-PROOF-CHAIN-REPLAY-2026-11-24.md",
+        "blob": "383f2d9a2c4672c70ef06be74de7c1f05593c6b9",
+        "current_passage": [
+          41,
+          51
+        ],
+        "other_passage": 69,
+        "frozen_blob": "383f2d9a2c4672c70ef06be74de7c1f05593c6b9",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 572,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Historical frozen 24-doc roster controls the relocation audit; current tree and original execution attestations are distinct.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-QUALITY-RULES-QUEUE-RELOCATION-2026-11-24.md",
+        "blob": "6cd80737256b93dd2bf9b33579698a7d8c8ae953",
+        "current_link_line": 13,
+        "frozen_lines": [
+          13,
+          13
+        ],
+        "frozen_blob": "6cd80737256b93dd2bf9b33579698a7d8c8ae953"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-QUALITY-RULES-ROOT-CORPUS-CENSUS-2026-11-23.md",
+        "blob": "5e267f1f3354e666153414c372bed94fab7369de",
+        "current_passage": [
+          27,
+          37
+        ],
+        "other_passage": 69,
+        "frozen_blob": "5e267f1f3354e666153414c372bed94fab7369de",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 578,
+      "disposition": "composition-or-prerequisite",
+      "finding": "New comparison adds seven scoped reports; prior six groups and 196 input identities retain their own limits.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md",
+        "blob": "ac1dca1dbd22d097e4a37ee4151c303c0c164d69",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "ac1dca1dbd22d097e4a37ee4151c303c0c164d69"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-RECENT-VERIFICATION-CLAIMS.md",
+        "blob": "ff906bcff0d33344bce2e04b577cccb963cbece2",
+        "current_passage": [
+          24,
+          34
+        ],
+        "other_passage": 28,
+        "frozen_blob": "ff906bcff0d33344bce2e04b577cccb963cbece2",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 579,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Prior actual missed relations are positive controls for screen tuning; count not evidence of whole-corpus recall.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-CUE-EXTENSION.md",
+        "blob": "67d34b37daa30c8a412e7d9c7cc50ecc0544d5de",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "67d34b37daa30c8a412e7d9c7cc50ecc0544d5de"
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md",
+        "blob": "be78c380a3891cdb2d4535c26e8ebf072d94e7d1",
+        "current_passage": [
+          32,
+          42
+        ],
+        "other_passage": null,
+        "frozen_blob": "be78c380a3891cdb2d4535c26e8ebf072d94e7d1",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 584,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Unison report is one bounded identity lineage comparison; directory redirection does not imply upstream semantic parity.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+        "blob": "00b280eaa4116d9ae87f7d3c3c15a4fcd60cc006",
+        "current_link_line": 41,
+        "frozen_lines": [
+          41,
+          41
+        ],
+        "frozen_blob": "00b280eaa4116d9ae87f7d3c3c15a4fcd60cc006"
+      },
+      "target": {
+        "path": "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md",
+        "blob": "42fd21793382e47983d6f13ba82007910570b416",
+        "current_passage": [
+          28,
+          38
+        ],
+        "other_passage": 40,
+        "frozen_blob": "42fd21793382e47983d6f13ba82007910570b416",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 585,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Exact RT-24 publication fixes the seven-test fixture's identity, not generic Git publication correctness.",
+      "source": {
+        "path": "research/research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md",
+        "blob": "12fbe0195fd497a4ac445e7bc4be06ab6da321b8",
+        "current_link_line": 31,
+        "frozen_lines": [
+          31,
+          31
+        ],
+        "frozen_blob": "0d5a1934844e83af18926960b75693f479b4230d"
+      },
+      "target": {
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-MERGED-TREE-SOURCE-COMPLETENESS.md",
+        "blob": "17dd456ac9670b4be1e57258a1e6e4bda319ae97",
+        "current_passage": [
+          57,
+          67
+        ],
+        "other_passage": 59,
+        "frozen_blob": "17dd456ac9670b4be1e57258a1e6e4bda319ae97",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "0d5a1934844e83af18926960b75693f479b4230d",
+          "frozen_line_matching_current": 31,
+          "current_coordinate": 31,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 602,
+      "disposition": "bounded-evidence-extension",
+      "finding": "One fixed initial RV64 mapping experiment precedes remap/revoke; former boot result does not prove dynamic transitions.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SV39-REMAP-REVOKE-2026-11-24.md",
+        "blob": "d5dc05794f162bb60483513784b4b8bb0f50db2d",
+        "current_link_line": 7,
+        "frozen_lines": [
+          7,
+          7
+        ],
+        "frozen_blob": "d5dc05794f162bb60483513784b4b8bb0f50db2d"
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-RV64-PMP-SV39-TRAP-ISOLATION-2026-11-24.md",
+        "blob": "02423f232bc90c7f218ee64181267ed38990ecc8",
+        "current_passage": [
+          24,
+          34
+        ],
+        "other_passage": 37,
+        "frozen_blob": "02423f232bc90c7f218ee64181267ed38990ecc8",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 603,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Executable-design wrapper checks generic arguments, whereas abstract invariants restrict reachable states.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-ABSTRACT-LOOKUP-INVARIANTS-2026-11-24.md",
+        "blob": "f1a1ebeedc8fd810d00b4e72ebc78494a47f774e",
+        "current_link_line": 7,
+        "frozen_lines": [
+          7,
+          7
+        ],
+        "frozen_blob": "f1a1ebeedc8fd810d00b4e72ebc78494a47f774e"
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-CAPABILITY-LOOKUP-ISABELLE-2026-11-24.md",
+        "blob": "b5f8b53866b1c7182a983d7125f407b0ed4bbda3",
+        "current_passage": [
+          42,
+          52
+        ],
+        "other_passage": 50,
+        "frozen_blob": "b5f8b53866b1c7182a983d7125f407b0ed4bbda3",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 604,
+      "disposition": "composition-or-prerequisite",
+      "finding": "C-input target and generated bitfield definitions identify distinct proof inputs, not replayed Isabelle sessions.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-CSPEC-INPUT.md",
+        "blob": "8044829c4a5f9eada3fe1dafd799ac737649171d",
+        "current_link_line": 33,
+        "frozen_lines": [
+          33,
+          33
+        ],
+        "frozen_blob": "8044829c4a5f9eada3fe1dafd799ac737649171d"
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BITFIELD-DEFS.md",
+        "blob": "ee8159b8fcb4ad4d919234b83ff85d4bc5c2f942",
+        "current_passage": [
+          32,
+          42
+        ],
+        "other_passage": 36,
+        "frozen_blob": "ee8159b8fcb4ad4d919234b83ff85d4bc5c2f942",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 606,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Pinned Bochs boot and one context provide observed paging state, not verified page-walk correspondence.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-PAGE-WALK.md",
+        "blob": "5c27d51a11cdcefd9500437c91a970875cd78a6f",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "5c27d51a11cdcefd9500437c91a970875cd78a6f"
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md",
+        "blob": "bde916bb3f01d1ee69cbc3993872d1e830659789",
+        "current_passage": [
+          19,
+          29
+        ],
+        "other_passage": 34,
+        "frozen_blob": "bde916bb3f01d1ee69cbc3993872d1e830659789",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 607,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Single ordinary yield and restore were observed; do not generalize to interrupts or all transitions.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-PAGE-WALK.md",
+        "blob": "5c27d51a11cdcefd9500437c91a970875cd78a6f",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "5c27d51a11cdcefd9500437c91a970875cd78a6f"
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-YIELD.md",
+        "blob": "c294fbceffe9b0b5508dddaccdade8919ea59f5b",
+        "current_passage": [
+          36,
+          46
+        ],
+        "other_passage": 49,
+        "frozen_blob": "c294fbceffe9b0b5508dddaccdade8919ea59f5b",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 608,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Yield ABI round-trip is the observation boundary; dispatch proof correspondence requires separately bound assumptions.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md",
+        "blob": "09db9566bd06d159afd7e2f4eb427555f3b8f9ee",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "09db9566bd06d159afd7e2f4eb427555f3b8f9ee"
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-YIELD.md",
+        "blob": "c294fbceffe9b0b5508dddaccdade8919ea59f5b",
+        "current_passage": [
+          36,
+          46
+        ],
+        "other_passage": 49,
+        "frozen_blob": "c294fbceffe9b0b5508dddaccdade8919ea59f5b",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 609,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Pinned upstream baseline excludes the fast path and distinguishes proposed replay from observed scope.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BUILD-SCOPE.md",
+        "blob": "530ae03a20a85faf7194a24d934e5b690345bc60",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "530ae03a20a85faf7194a24d934e5b690345bc60"
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-UPSTREAM-BASELINE.md",
+        "blob": "ceb1b55efb1f1e0014f2b416795c6ee8016ac43b",
+        "current_passage": [
+          41,
+          51
+        ],
+        "other_passage": 47,
+        "frozen_blob": "ceb1b55efb1f1e0014f2b416795c6ee8016ac43b",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 610,
+      "disposition": "composition-or-prerequisite",
+      "finding": "C preprocessing succeeds for exact material but records zero Isabelle sessions and does not validate theorem compilation.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-KERNEL-CONFIG.md",
+        "blob": "66dda179fe73b80a7edcc66a2f126eb2cab9fb6e",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "66dda179fe73b80a7edcc66a2f126eb2cab9fb6e"
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-CSPEC-INPUT.md",
+        "blob": "8044829c4a5f9eada3fe1dafd799ac737649171d",
+        "current_passage": [
+          20,
+          30
+        ],
+        "other_passage": 35,
+        "frozen_blob": "8044829c4a5f9eada3fe1dafd799ac737649171d",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 611,
+      "disposition": "navigation-or-roadmap",
+      "finding": "Loaded entry premises belong to revised X64-M3 path, not boot test success alone.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md",
+        "blob": "77934b32f016d2ecf35335cc9878337908f30fdd",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "eed4a0ca7d7f93304eaea9532ef0f02abbd7f045"
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md",
+        "blob": "e22d4267aecad25eb007ab0f491ef4b5406284a8",
+        "current_passage": [
+          125,
+          135
+        ],
+        "other_passage": 152,
+        "frozen_blob": "d142f812a49e5833cfd588139c9389b61503b5a7",
+        "fragment": "4-staged-research-and-exit-criteria"
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "eed4a0ca7d7f93304eaea9532ef0f02abbd7f045",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        },
+        {
+          "side": "target",
+          "frozen_blob": "d142f812a49e5833cfd588139c9389b61503b5a7",
+          "frozen_line_matching_current": 109,
+          "current_coordinate": 125,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 612,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Upstream baseline still excludes fast path despite checking local config theory text.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-KERNEL-CONFIG.md",
+        "blob": "66dda179fe73b80a7edcc66a2f126eb2cab9fb6e",
+        "current_link_line": 35,
+        "frozen_lines": [
+          35,
+          35
+        ],
+        "frozen_blob": "66dda179fe73b80a7edcc66a2f126eb2cab9fb6e"
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-UPSTREAM-BASELINE.md",
+        "blob": "ceb1b55efb1f1e0014f2b416795c6ee8016ac43b",
+        "current_passage": [
+          41,
+          51
+        ],
+        "other_passage": 47,
+        "frozen_blob": "ceb1b55efb1f1e0014f2b416795c6ee8016ac43b",
+        "fragment": ""
+      },
+      "mechanical_prior": "same-blobs",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun."
+    },
+    {
+      "ordinal": 613,
+      "disposition": "composition-or-prerequisite",
+      "finding": "Synthetic ELF relation and metadata controls do not show actual loader establishes the relation.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md",
+        "blob": "77934b32f016d2ecf35335cc9878337908f30fdd",
+        "current_link_line": 3,
+        "frozen_lines": [
+          3,
+          3
+        ],
+        "frozen_blob": "eed4a0ca7d7f93304eaea9532ef0f02abbd7f045"
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md",
+        "blob": "676e3aad05b810717e6d9c0ff6049b227b35f8c9",
+        "current_passage": [
+          31,
+          41
+        ],
+        "other_passage": 48,
+        "frozen_blob": "676e3aad05b810717e6d9c0ff6049b227b35f8c9",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "source",
+          "frozen_blob": "eed4a0ca7d7f93304eaea9532ef0f02abbd7f045",
+          "frozen_line_matching_current": 3,
+          "current_coordinate": 3,
+          "frozen_cue_changed": false,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    },
+    {
+      "ordinal": 614,
+      "disposition": "bounded-evidence-extension",
+      "finding": "Upstream repo shows six exact job records, not independent full replay or LLMLang-port proof.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-UPSTREAM-BASELINE.md",
+        "blob": "ceb1b55efb1f1e0014f2b416795c6ee8016ac43b",
+        "current_link_line": 49,
+        "frozen_lines": [
+          49,
+          49
+        ],
+        "frozen_blob": "ceb1b55efb1f1e0014f2b416795c6ee8016ac43b"
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-UPSTREAM-CI.md",
+        "blob": "fa8dd6d5bc5eaa3bb88f35b345dbd834fa7acf68",
+        "current_passage": [
+          27,
+          37
+        ],
+        "other_passage": 42,
+        "frozen_blob": "d3889d6b6a3be651de033bdd04a9493566799a8c",
+        "fragment": ""
+      },
+      "mechanical_prior": "changed-review-current-context",
+      "applicability": "Pinned source review only. No normative authority or fresh rerun.",
+      "changed_context": [
+        {
+          "side": "target",
+          "frozen_blob": "d3889d6b6a3be651de033bdd04a9493566799a8c",
+          "frozen_line_matching_current": 27,
+          "current_coordinate": 27,
+          "frozen_cue_changed": null,
+          "disposition": "exact selected line retained (whole blob changed)"
+        }
+      ]
+    }
+  ]
+}

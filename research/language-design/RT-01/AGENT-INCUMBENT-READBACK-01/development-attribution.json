@@ -1,0 +1,21 @@
+{
+  "attribution": {
+    "dev-river": {
+      "automatic_reads": 2,
+      "boundary_witnesses": [
+        [
+          7,
+          11,
+          7
+        ]
+      ],
+      "on_request_reads": 1,
+      "repeated_raw_witness_count": 2,
+      "source_read_utf8": "{ if x < 7 { return x + 2; } return x; }"
+    }
+  },
+  "projection_counts": {
+    "build_package": 4,
+    "commit_workspace": 4
+  }
+}

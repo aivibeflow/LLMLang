@@ -1,0 +1,2508 @@
+{
+  "filesystem": "overlayfs",
+  "historical": {
+    "all_admitted_inputs": 18,
+    "all_variant_inputs": 36,
+    "case_sha256": "625fed3000849e9d70ad6df173d83e86bdcedabc4dbf8f98d4e045393af9b3a9",
+    "oracle_sha256": "d4e94510d5e835a194371582f7af4b5d79aee25df4819d65e2bf9526aa3e8a98",
+    "variants": {
+      "alternative": {
+        "actual": [
+          [
+            [
+              false,
+              0,
+              false
+            ],
+            false,
+            false,
+            true
+          ],
+          [
+            [
+              false,
+              0,
+              true
+            ],
+            false,
+            false,
+            false
+          ],
+          [
+            [
+              false,
+              1,
+              false
+            ],
+            false,
+            false,
+            true
+          ],
+          [
+            [
+              false,
+              1,
+              true
+            ],
+            false,
+            false,
+            false
+          ],
+          [
+            [
+              false,
+              2,
+              false
+            ],
+            false,
+            false,
+            true
+          ],
+          [
+            [
+              false,
+              2,
+              true
+            ],
+            false,
+            false,
+            false
+          ],
+          [
+            [
+              true,
+              0,
+              false
+            ],
+            true,
+            true,
+            true
+          ],
+          [
+            [
+              true,
+              0,
+              true
+            ],
+            true,
+            true,
+            true
+          ],
+          [
+            [
+              true,
+              1,
+              false
+            ],
+            true,
+            true,
+            true
+          ],
+          [
+            [
+              true,
+              1,
+              true
+            ],
+            true,
+            true,
+            true
+          ],
+          [
+            [
+              true,
+              2,
+              false
+            ],
+            true,
+            true,
+            true
+          ],
+          [
+            [
+              true,
+              2,
+              true
+            ],
+            true,
+            true,
+            true
+          ]
+        ],
+        "admitted": 6,
+        "admitted_disagreements": [],
+        "classification": "bounded_pass",
+        "outside_assumption": 6
+      },
+      "mutation": {
+        "actual": [
+          [
+            [
+              false,
+              0,
+              false
+            ],
+            false,
+            false,
+            true
+          ],
+          [
+            [
+              false,
+              0,
+              true
+            ],
+            false,
+            false,
+            false
+          ],
+          [
+            [
+              false,
+              1,
+              false
+            ],
+            false,
+            false,
+            true
+          ],
+          [
+            [
+              false,
+              1,
+              true
+            ],
+            false,
+            false,
+            false
+          ],
+          [
+            [
+              false,
+              2,
+              false
+            ],
+            false,
+            false,
+            true
+          ],
+          [
+            [
+              false,
+              2,
+              true
+            ],
+            false,
+            false,
+            false
+          ],
+          [
+            [
+              true,
+              0,
+              false
+            ],
+            true,
+            true,
+            true
+          ],
+          [
+            [
+              true,
+              0,
+              true
+            ],
+            true,
+            true,
+            false
+          ],
+          [
+            [
+              true,
+              1,
+              false
+            ],
+            true,
+            true,
+            true
+          ],
+          [
+            [
+              true,
+              1,
+              true
+            ],
+            true,
+            true,
+            false
+          ],
+          [
+            [
+              true,
+              2,
+              false
+            ],
+            true,
+            true,
+            true
+          ],
+          [
+            [
+              true,
+              2,
+              true
+            ],
+            true,
+            true,
+            false
+          ]
+        ],
+        "admitted": 6,
+        "admitted_disagreements": [
+          [
+            true,
+            0,
+            true
+          ],
+          [
+            true,
+            1,
+            true
+          ],
+          [
+            true,
+            2,
+            true
+          ]
+        ],
+        "classification": "disproven",
+        "outside_assumption": 6
+      },
+      "reference": {
+        "actual": [
+          [
+            [
+              false,
+              0,
+              false
+            ],
+            false,
+            false,
+            true
+          ],
+          [
+            [
+              false,
+              0,
+              true
+            ],
+            false,
+            false,
+            false
+          ],
+          [
+            [
+              false,
+              1,
+              false
+            ],
+            false,
+            false,
+            true
+          ],
+          [
+            [
+              false,
+              1,
+              true
+            ],
+            false,
+            false,
+            false
+          ],
+          [
+            [
+              false,
+              2,
+              false
+            ],
+            false,
+            false,
+            true
+          ],
+          [
+            [
+              false,
+              2,
+              true
+            ],
+            false,
+            false,
+            false
+          ],
+          [
+            [
+              true,
+              0,
+              false
+            ],
+            true,
+            true,
+            true
+          ],
+          [
+            [
+              true,
+              0,
+              true
+            ],
+            true,
+            true,
+            true
+          ],
+          [
+            [
+              true,
+              1,
+              false
+            ],
+            true,
+            true,
+            true
+          ],
+          [
+            [
+              true,
+              1,
+              true
+            ],
+            true,
+            true,
+            true
+          ],
+          [
+            [
+              true,
+              2,
+              false
+            ],
+            true,
+            true,
+            true
+          ],
+          [
+            [
+              true,
+              2,
+              true
+            ],
+            true,
+            true,
+            true
+          ]
+        ],
+        "admitted": 6,
+        "admitted_disagreements": [],
+        "classification": "bounded_pass",
+        "outside_assumption": 6
+      }
+    }
+  },
+  "journal_worker_sha256": "7b446e7631ff0d320eae9c94c0e9a6955fc103211a354ed2eea3058b9b9a9902",
+  "kernel_release": "6.18.64",
+  "local": {
+    "counts": {
+      "abrupt_recovery_exits": 3,
+      "abrupt_worker_exits": 15,
+      "completed_fresh_recoveries": 60,
+      "ignored_undo_stays_changed": 3,
+      "returned_old_with_tentative_state": 3
+    },
+    "observation_count": 30,
+    "observations": [
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": null
+        },
+        "old": 0,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "ordinary_success",
+        "update": {
+          "code": 0,
+          "reply": {
+            "returned_value": 1,
+            "status": "committed"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": null
+        },
+        "old": 0,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+              },
+              "state": {
+                "value": 0
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 0,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+              },
+              "state": {
+                "value": 0
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 0,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "ordinary_failure",
+        "update": {
+          "code": 2,
+          "reply": {
+            "returned_value": 0,
+            "status": "failed"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": null
+        },
+        "old": 0,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+              },
+              "state": {
+                "value": 0
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 0,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+              },
+              "state": {
+                "value": 0
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 0,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "missing_journal_admission",
+        "update": {
+          "code": 3,
+          "reply": {
+            "returned_value": 0,
+            "status": "journal-unavailable"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": null
+        },
+        "old": 0,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "ignore_undo_control",
+        "update": {
+          "code": 2,
+          "reply": {
+            "returned_value": 1,
+            "status": "failed"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624",
+            "undo.json": "92058514a45557ef8768500a685ac6753be7de6d180a73f4d6be44e2ea2bce8a"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": {
+            "prior": 0,
+            "tentative": 1
+          }
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": null
+        },
+        "old": 0,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+              },
+              "state": {
+                "value": 0
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 0,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+              },
+              "state": {
+                "value": 0
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 0,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "return_only_control",
+        "update": {
+          "code": 2,
+          "reply": {
+            "returned_value": 0,
+            "status": "failed"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": null
+        },
+        "old": 0,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+              },
+              "state": {
+                "value": 0
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 0,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+              },
+              "state": {
+                "value": 0
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 0,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "before_prepare",
+        "update": {
+          "code": 70,
+          "reply": null
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28",
+            "undo.json": "92058514a45557ef8768500a685ac6753be7de6d180a73f4d6be44e2ea2bce8a"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": {
+            "prior": 0,
+            "tentative": 1
+          }
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": null
+        },
+        "old": 0,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+              },
+              "state": {
+                "value": 0
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 0,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+              },
+              "state": {
+                "value": 0
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 0,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "after_prepare",
+        "update": {
+          "code": 71,
+          "reply": null
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624",
+            "undo.json": "92058514a45557ef8768500a685ac6753be7de6d180a73f4d6be44e2ea2bce8a"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": {
+            "prior": 0,
+            "tentative": 1
+          }
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": null
+        },
+        "old": 0,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+              },
+              "state": {
+                "value": 0
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 0,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+              },
+              "state": {
+                "value": 0
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 0,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "after_tentative",
+        "update": {
+          "code": 72,
+          "reply": null
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": null
+        },
+        "old": 0,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "after_commit",
+        "update": {
+          "code": 73,
+          "reply": null
+        }
+      },
+      {
+        "after_stopped_recovery": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28",
+            "undo.json": "92058514a45557ef8768500a685ac6753be7de6d180a73f4d6be44e2ea2bce8a"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": {
+            "prior": 0,
+            "tentative": 1
+          }
+        },
+        "after_update": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624",
+            "undo.json": "92058514a45557ef8768500a685ac6753be7de6d180a73f4d6be44e2ea2bce8a"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": {
+            "prior": 0,
+            "tentative": 1
+          }
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+          },
+          "state": {
+            "value": 0
+          },
+          "undo": null
+        },
+        "old": 0,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+              },
+              "state": {
+                "value": 0
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 0,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "2cb5e96e08607ddbc0bd13fb3a5e75e3245b536c076ad46bf3d66fc9f69f0b28"
+              },
+              "state": {
+                "value": 0
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 0,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "after_recovery_write",
+        "update": {
+          "code": 72,
+          "reply": null
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "old": 1,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "ordinary_success",
+        "update": {
+          "code": 0,
+          "reply": {
+            "returned_value": 2,
+            "status": "committed"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "old": 1,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "ordinary_failure",
+        "update": {
+          "code": 2,
+          "reply": {
+            "returned_value": 1,
+            "status": "failed"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "old": 1,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "missing_journal_admission",
+        "update": {
+          "code": 3,
+          "reply": {
+            "returned_value": 1,
+            "status": "journal-unavailable"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "old": 1,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "ignore_undo_control",
+        "update": {
+          "code": 2,
+          "reply": {
+            "returned_value": 2,
+            "status": "failed"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40",
+            "undo.json": "8fd57146cb3a1b813df8a6954d7cbe3f57ef2cc0e157717523ffacce90ee3233"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": {
+            "prior": 1,
+            "tentative": 2
+          }
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "old": 1,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "return_only_control",
+        "update": {
+          "code": 2,
+          "reply": {
+            "returned_value": 1,
+            "status": "failed"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "old": 1,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "before_prepare",
+        "update": {
+          "code": 70,
+          "reply": null
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624",
+            "undo.json": "8fd57146cb3a1b813df8a6954d7cbe3f57ef2cc0e157717523ffacce90ee3233"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": {
+            "prior": 1,
+            "tentative": 2
+          }
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "old": 1,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "after_prepare",
+        "update": {
+          "code": 71,
+          "reply": null
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40",
+            "undo.json": "8fd57146cb3a1b813df8a6954d7cbe3f57ef2cc0e157717523ffacce90ee3233"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": {
+            "prior": 1,
+            "tentative": 2
+          }
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "old": 1,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "after_tentative",
+        "update": {
+          "code": 72,
+          "reply": null
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "old": 1,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "after_commit",
+        "update": {
+          "code": 73,
+          "reply": null
+        }
+      },
+      {
+        "after_stopped_recovery": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624",
+            "undo.json": "8fd57146cb3a1b813df8a6954d7cbe3f57ef2cc0e157717523ffacce90ee3233"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": {
+            "prior": 1,
+            "tentative": 2
+          }
+        },
+        "after_update": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40",
+            "undo.json": "8fd57146cb3a1b813df8a6954d7cbe3f57ef2cc0e157717523ffacce90ee3233"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": {
+            "prior": 1,
+            "tentative": 2
+          }
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+          },
+          "state": {
+            "value": 1
+          },
+          "undo": null
+        },
+        "old": 1,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "3a37782e8974c48eebf2a0517c866ad15641c53b3d31993188796b56aeb79624"
+              },
+              "state": {
+                "value": 1
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 1,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "after_recovery_write",
+        "update": {
+          "code": 72,
+          "reply": null
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "f07eacdbd7b52059f0e9fc2ed691570348d9d12fa2d6d2dc20e29f9bf88a48b7"
+          },
+          "state": {
+            "value": 3
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "old": 2,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "f07eacdbd7b52059f0e9fc2ed691570348d9d12fa2d6d2dc20e29f9bf88a48b7"
+              },
+              "state": {
+                "value": 3
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 3,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "f07eacdbd7b52059f0e9fc2ed691570348d9d12fa2d6d2dc20e29f9bf88a48b7"
+              },
+              "state": {
+                "value": 3
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 3,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "ordinary_success",
+        "update": {
+          "code": 0,
+          "reply": {
+            "returned_value": 3,
+            "status": "committed"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "old": 2,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "ordinary_failure",
+        "update": {
+          "code": 2,
+          "reply": {
+            "returned_value": 2,
+            "status": "failed"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "old": 2,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "missing_journal_admission",
+        "update": {
+          "code": 3,
+          "reply": {
+            "returned_value": 2,
+            "status": "journal-unavailable"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "f07eacdbd7b52059f0e9fc2ed691570348d9d12fa2d6d2dc20e29f9bf88a48b7"
+          },
+          "state": {
+            "value": 3
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "old": 2,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "f07eacdbd7b52059f0e9fc2ed691570348d9d12fa2d6d2dc20e29f9bf88a48b7"
+              },
+              "state": {
+                "value": 3
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 3,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "f07eacdbd7b52059f0e9fc2ed691570348d9d12fa2d6d2dc20e29f9bf88a48b7"
+              },
+              "state": {
+                "value": 3
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 3,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "ignore_undo_control",
+        "update": {
+          "code": 2,
+          "reply": {
+            "returned_value": 3,
+            "status": "failed"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "f07eacdbd7b52059f0e9fc2ed691570348d9d12fa2d6d2dc20e29f9bf88a48b7",
+            "undo.json": "706047ab686811c2ab941449f04ba413725c65f80d3fa8fdf4b0ea32f46ac3d1"
+          },
+          "state": {
+            "value": 3
+          },
+          "undo": {
+            "prior": 2,
+            "tentative": 3
+          }
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "old": 2,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "return_only_control",
+        "update": {
+          "code": 2,
+          "reply": {
+            "returned_value": 2,
+            "status": "failed"
+          }
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "old": 2,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "before_prepare",
+        "update": {
+          "code": 70,
+          "reply": null
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40",
+            "undo.json": "706047ab686811c2ab941449f04ba413725c65f80d3fa8fdf4b0ea32f46ac3d1"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": {
+            "prior": 2,
+            "tentative": 3
+          }
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "old": 2,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "after_prepare",
+        "update": {
+          "code": 71,
+          "reply": null
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "f07eacdbd7b52059f0e9fc2ed691570348d9d12fa2d6d2dc20e29f9bf88a48b7",
+            "undo.json": "706047ab686811c2ab941449f04ba413725c65f80d3fa8fdf4b0ea32f46ac3d1"
+          },
+          "state": {
+            "value": 3
+          },
+          "undo": {
+            "prior": 2,
+            "tentative": 3
+          }
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "old": 2,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "after_tentative",
+        "update": {
+          "code": 72,
+          "reply": null
+        }
+      },
+      {
+        "after_stopped_recovery": null,
+        "after_update": {
+          "file_sha256": {
+            "state.json": "f07eacdbd7b52059f0e9fc2ed691570348d9d12fa2d6d2dc20e29f9bf88a48b7"
+          },
+          "state": {
+            "value": 3
+          },
+          "undo": null
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "old": 2,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "f07eacdbd7b52059f0e9fc2ed691570348d9d12fa2d6d2dc20e29f9bf88a48b7"
+              },
+              "state": {
+                "value": 3
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 3,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "f07eacdbd7b52059f0e9fc2ed691570348d9d12fa2d6d2dc20e29f9bf88a48b7"
+              },
+              "state": {
+                "value": 3
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 3,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "after_commit",
+        "update": {
+          "code": 73,
+          "reply": null
+        }
+      },
+      {
+        "after_stopped_recovery": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40",
+            "undo.json": "706047ab686811c2ab941449f04ba413725c65f80d3fa8fdf4b0ea32f46ac3d1"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": {
+            "prior": 2,
+            "tentative": 3
+          }
+        },
+        "after_update": {
+          "file_sha256": {
+            "state.json": "f07eacdbd7b52059f0e9fc2ed691570348d9d12fa2d6d2dc20e29f9bf88a48b7",
+            "undo.json": "706047ab686811c2ab941449f04ba413725c65f80d3fa8fdf4b0ea32f46ac3d1"
+          },
+          "state": {
+            "value": 3
+          },
+          "undo": {
+            "prior": 2,
+            "tentative": 3
+          }
+        },
+        "initial_files": {
+          "file_sha256": {
+            "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+          },
+          "state": {
+            "value": 2
+          },
+          "undo": null
+        },
+        "old": 2,
+        "recoveries": [
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          },
+          {
+            "files": {
+              "file_sha256": {
+                "state.json": "6e0d9d0268c35e8b9c620e4f529378b20d9e71af3a03cd57ad43c1f74a9ebc40"
+              },
+              "state": {
+                "value": 2
+              },
+              "undo": null
+            },
+            "process": {
+              "code": 0,
+              "reply": {
+                "returned_value": 2,
+                "status": "recovered"
+              }
+            }
+          }
+        ],
+        "scenario": "after_recovery_write",
+        "update": {
+          "code": 72,
+          "reply": null
+        }
+      }
+    ]
+  },
+  "observed_maintained_proof_routing_cases": 0,
+  "protocol_sha256": "23c886bbb47e7380904082565b3cab4783eedef4ff5d1f9f7a3c98f5eaf8c54a",
+  "python": "3.12.14",
+  "source_revision": "4e70cf996ef4598521c62f59b98af55f22967a6c"
+}

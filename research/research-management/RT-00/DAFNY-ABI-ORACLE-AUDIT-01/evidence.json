@@ -1,0 +1,303 @@
+{
+  "auditor_sha256": "b8504b65956e0cc5e8de0d00fcca64676cb8d4fd206506dfb3f1d9a69722096f",
+  "cases": {
+    "P01-SNAPSHOT-FAULT": {
+      "checked_variants": {
+        "reference": {
+          "counts": {
+            "cases": 885,
+            "destination_failures": 0,
+            "frame_failures": 0,
+            "padding_changed": 0,
+            "wrong_result": 0
+          },
+          "dafny_input": {
+            "expected": [
+              8,
+              8,
+              0,
+              251
+            ],
+            "initial": [
+              8,
+              1,
+              0,
+              251
+            ],
+            "observed": [
+              8,
+              8,
+              0,
+              251
+            ]
+          },
+          "null_empty": true,
+          "output_sha256": "baefa0e20bbd9b5f98e28e0ff3689ce9ea4dcd529e49b0bbb682c5423adf190d"
+        },
+        "shifted": {
+          "counts": {
+            "cases": 885,
+            "destination_failures": 403,
+            "frame_failures": 399,
+            "padding_changed": 114,
+            "wrong_result": 458
+          },
+          "dafny_input": {
+            "expected": [
+              8,
+              8,
+              0,
+              251
+            ],
+            "initial": [
+              8,
+              1,
+              0,
+              251
+            ],
+            "observed": [
+              8,
+              1,
+              8,
+              251
+            ]
+          },
+          "null_empty": true,
+          "output_sha256": "0509080b7903ebf95a9ac66c7fe1ecf9eff48454fd70634f392377d97f85df32"
+        }
+      },
+      "receipt": "research/formal-verification/RT-07/DAFNY-P01-SNAPSHOT-FAULT-01/evidence.json",
+      "sha256": "e01885d59ddaefc6c53486fccef6647056ed2462fb3e3b59ac1c991fcfb0b275"
+    },
+    "P02-NATIVE-SEARCH": {
+      "archived_timeout_only": {
+        "0": {
+          "deadline_ms": 1000,
+          "key": 2,
+          "termination": "deadline-after-native-entry",
+          "values": [
+            1
+          ]
+        },
+        "3": {
+          "deadline_ms": 1000,
+          "key": 2,
+          "termination": "deadline-after-native-entry",
+          "values": [
+            1
+          ]
+        }
+      },
+      "checked_variants": {
+        "discard_lower": {
+          "contract_failures": 1315,
+          "executions": 11702,
+          "first": {
+            "key": -1,
+            "model": 2,
+            "observed": -1,
+            "values": [
+              -3,
+              -3,
+              -1
+            ]
+          },
+          "outputs_sha256": "b4b86f3e8a430f13876f371d378b70bca124facf50bc66c781236ae50e6eca3c"
+        },
+        "reference": {
+          "contract_failures": 0,
+          "executions": 11702,
+          "first": null,
+          "outputs_sha256": "83e708081259272e05d77f8d20a672016fc35eb84041afe61c99dd23ec9dd9da"
+        }
+      },
+      "receipt": "research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01/evidence.json",
+      "sha256": "5aa568ac692995cc8c79a6b46eb30db1fd0d1b5616621c906d6727d2650bc3a6"
+    },
+    "P03-NATIVE-SORT": {
+      "checked_variants": {
+        "duplicate_write": {
+          "counts": {
+            "complete": 27262,
+            "complete_multiplicity_failures": 8697,
+            "executions": 79456,
+            "multiplicity_failures": 29791,
+            "proper_prefix": 52194
+          },
+          "first_fault": {
+            "correct_range": [
+              -1,
+              0
+            ],
+            "entry": [
+              0,
+              -1
+            ],
+            "length": 2,
+            "observed": [
+              -1,
+              -1
+            ],
+            "passes": 1,
+            "start": 0
+          },
+          "result_sha256": "f06bcc2bfbc85fed1179dd85c77cedf782a0c237c1522a2f730dc347a02828d2"
+        },
+        "reference": {
+          "counts": {
+            "complete": 27262,
+            "complete_multiplicity_failures": 0,
+            "executions": 79456,
+            "multiplicity_failures": 0,
+            "proper_prefix": 52194
+          },
+          "first_fault": null,
+          "result_sha256": "60c46faa8a3aae5373dafd8d338a3cab9cf26b955f041b8534af2986a32818af"
+        }
+      },
+      "receipt": "research/formal-verification/RT-07/DAFNY-P03-NATIVE-SORT-01/evidence.json",
+      "sha256": "4dc298ee9a16a6fb82b8f8838a9c9485f6fb0e5794c7238ba95ad5d36c6ea157"
+    },
+    "P04-NATIVE-LINK": {
+      "checked_variants": {
+        "delete_unrelated": {
+          "counts": {
+            "cases": 13398,
+            "cases_len_3": 42,
+            "cases_len_4": 816,
+            "cases_len_5": 12540,
+            "endpoint_failures": 0,
+            "exact_result_failures": 8688,
+            "frame_failures": 8688,
+            "reciprocity_failures": 0
+          },
+          "first_failure": {
+            "expected": [
+              2,
+              1,
+              0,
+              -1,
+              -1,
+              0
+            ],
+            "initial": [
+              2,
+              -1,
+              -1,
+              -1,
+              -1,
+              0
+            ],
+            "left": 0,
+            "observed": [
+              -1,
+              1,
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "right": 1,
+            "unrelated": 2
+          },
+          "result_words_sha256": "2b6eea234e03b173c4ddcba2f5e22ff849869608b3de4aadca73f4dedefeee4f"
+        },
+        "reference": {
+          "counts": {
+            "cases": 13398,
+            "cases_len_3": 42,
+            "cases_len_4": 816,
+            "cases_len_5": 12540,
+            "endpoint_failures": 0,
+            "exact_result_failures": 0,
+            "frame_failures": 0,
+            "reciprocity_failures": 0
+          },
+          "first_failure": null,
+          "result_words_sha256": "a5f5009b5170c1550090115f90d02313f84e09266a7ff71018e6f67525d718b2"
+        },
+        "unilateral": {
+          "counts": {
+            "cases": 13398,
+            "cases_len_3": 42,
+            "cases_len_4": 816,
+            "cases_len_5": 12540,
+            "endpoint_failures": 13398,
+            "exact_result_failures": 13398,
+            "frame_failures": 0,
+            "reciprocity_failures": 13398
+          },
+          "first_failure": {
+            "expected": [
+              -1,
+              1,
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "initial": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "left": 0,
+            "observed": [
+              -1,
+              1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "right": 1,
+            "unrelated": 2
+          },
+          "result_words_sha256": "3d9d10f43feb0e43528c5cf77a8187330b85b9cc4e4f2c020e12637c930b35f8"
+        }
+      },
+      "receipt": "research/formal-verification/RT-07/DAFNY-P04-NATIVE-LINK-01/evidence.json",
+      "sha256": "9e5c3b825742722a5356952402de4a82612671c7ba2460f2db37e0ccc28df62c"
+    },
+    "P05-NATIVE-TREE": {
+      "checked_variants": {
+        "reference": {
+          "cases": 4122,
+          "counts_sha256": "432ee214c051ed8cd962cfdb251e010b047e31a76dd930426542d28068b7b808",
+          "deep_inputs": 10,
+          "first_wrong_count": null,
+          "inputs_sha256": "b5e1b735f35b5171bb4f78de79d6cebc57213181f73eaad7ac5eda7c502f9220",
+          "null_empty_inputs": 1,
+          "wrong_counts": 0
+        },
+        "wrong_child": {
+          "cases": 4122,
+          "counts_sha256": "cc8c7e8e0ce54e2496fc6b524f2ccc835723b64603acd27a5339e66157b9da61",
+          "deep_inputs": 10,
+          "first_wrong_count": {
+            "cells": [
+              -1,
+              -1,
+              -1,
+              0
+            ],
+            "expected": 2,
+            "observed": 1,
+            "root": 1
+          },
+          "inputs_sha256": "b5e1b735f35b5171bb4f78de79d6cebc57213181f73eaad7ac5eda7c502f9220",
+          "null_empty_inputs": 1,
+          "wrong_counts": 3934
+        }
+      },
+      "receipt": "research/formal-verification/RT-07/DAFNY-P05-NATIVE-TREE-01/evidence.json",
+      "sha256": "9ab8804014f857b3b55727aee99b87f9c24ad34f3853ad8f6b70c2ff728e9581"
+    }
+  },
+  "enumerated_observations": 465048,
+  "python": "3.12.14",
+  "revision": "16aa9067541d375550ce22b642ab6715c8207c6d"
+}

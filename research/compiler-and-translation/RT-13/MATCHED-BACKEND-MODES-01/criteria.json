@@ -1,0 +1,17 @@
+{
+  "id": "RT13-MATCHED-BACKEND-MODES-01",
+  "criterion": "backend-mode-alternatives/c2",
+  "related": "backend-mode-alternatives/c3",
+  "baseline": "a2bdd53425e67d6108182174f5cc1df7461d1a8b",
+  "fixture": "Exact Scenario 96A checked signed-add function, prior shared JIT 4,596-row corpus, status/slot/ordered callback oracle.",
+  "target": "Linux x86-64",
+  "profiles": ["shared-llvm-debug-O0", "shared-llvm-release-O3", "gcc-cpp-debug-Og", "rust-release-O3", "llvm-orc-O3", "cranelift-speed"],
+  "repetitions": 5,
+  "seed": 9413,
+  "tests": [
+    "Each native artifact passes every reference case, and each runtime route reports the specific wrong-effect witness without conflating status or output slot.",
+    "Both Debug callback instruction PCs resolve to expected checked source locations. Both Release routes bind split DWARF to the corresponding artifact and resolve the same sites. Wrong source line and wrong debug pair are refused despite independently validated executable correctness.",
+    "Report actual compiler/source diagnostics, unsupported source shapes and missing live debugger or JIT debug facilities with exact runnable inputs.",
+    "Repeat the same observational workload across native Debug, Release and JIT over matched fresh process boundaries. Separate AOT preparation and JIT materialization, capture differences in executable packaging and known tool/dependency maintenance footprint. Keep cross-target and unmeasured maintenance comparisons open."
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "marker": {"canonicalBody": "{ return 0; }"},
+  "constructor": {"canonicalBody": "{ record::shared_state_fixture::Outer { part: record::shared_state_fixture::Leaf { amount: 0i64, active: false } } }"},
+  "wrong_constructor": {"canonicalBody": "{ record::shared_state_fixture::Outer { part: record::shared_state_fixture::Leaf { amount: 0i64, active: true } } }"}
+}

@@ -1,0 +1,8 @@
+{
+  "axis": "threshold",
+  "starter": "neighbor_revision",
+  "u": [255, 263],
+  "q": [4, 4],
+  "prior": {"threshold": 1020, "inclusive": true, "reduction": 100, "floor": 0, "qmax": 20},
+  "revised": {"threshold": 1047, "inclusive": true, "reduction": 100, "floor": 0, "qmax": 20}
+}

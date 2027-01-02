@@ -1,0 +1,35 @@
+{
+  "id": "EXACT-SELECTION-EVIDENCE-01",
+  "criterion": "verified-caller-migration/c4",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "evidence_inputs": {
+    "evidence-37.json": "9308c023aa8dfad1fc16a231ec7decf04391e9bb",
+    "evidence-91.json": "c1bd0f4f231b9739bd6d10b6827e3244534298c7"
+  },
+  "question": "Which layer distinguishes a complete scoped migration from ordinary verified publication of the wrong selection, and which app-layer/Git mismatches are invisible to a single-layer check?",
+  "design": "Retrospective analysis of two already archived ordinary Toolchain cohorts. For each cohort compare the complete case and the two actually published omission cases. The expected policy binds the ordered action labels, exact expected entry and public binding scopes, verified call roster, and reference prepared commit/tree. Treat the reference identities as pinned fixture inputs, not general authority. Exercise the analytical gate with five explicit synthetic substituted or incomplete evidence shapes per cohort, holding other observations fixed.",
+  "policy_comparisons": [
+    "ordinary verification status",
+    "status plus exact verified edge roster",
+    "status plus graph and Toolchain selectors",
+    "status plus graph and exported Git selectors",
+    "both selector views plus exact action order and prepared identities"
+  ],
+  "controls": {
+    "real": [
+      "complete",
+      "bind",
+      "set_entry_point"
+    ],
+    "synthetic": [
+      "toolchain-entry-only",
+      "git-binding-only",
+      "same-tree-different-commit",
+      "action-reordered",
+      "verification-edge-missing"
+    ]
+  },
+  "rule": "A complete case must pass every policy. All real omissions and synthetic inconsistent receipts must be rejected by the full checker. Evaluate missing distinctions per weaker policy. A second checker derives the two selected constant results from archived canonical source and cohort specifications, checks fixed exact Git identities in the reference and reconstructs the entire registered verdict roster from inputs and mutation definitions; it does not infer source-to-binary conformance.",
+  "reproducibility": "Pinned Git blobs, two separate standard-library Python scripts or commands, no network during analysis, no timing claim. The archival data are not a new Toolchain run. Synthetic cases are offline observation substitutions, not real executed state transitions.",
+  "limit": "The scoped checker is a research discriminator, not an accepted publication policy. It cannot prove origin or completeness of observation, a live Git CAS, all action execution, authorization, or native integration."
+}

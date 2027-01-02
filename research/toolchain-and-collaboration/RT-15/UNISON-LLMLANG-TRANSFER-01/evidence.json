@@ -1,0 +1,2142 @@
+{
+  "archived_ucm_sha256": "b47fb2c268929590fabbc0b33f799f441b61ff4d2da672218a2e73ff8a2203c5",
+  "archived_ucm_symmetry": {
+    "bug_reference": "E253299",
+    "diagnostic": "The following cyclic definition sets could not be completely ordered:\n  * User \"odd\", User \"tick\"",
+    "exit": 1
+  },
+  "archived_ucm_version": "ucm version: release/2.0.2 (built on 2026-11-22)",
+  "candidate_modes": {
+    "keyed": {
+      "matching_ucm_role_equality_comparisons": 100,
+      "matching_ucm_watch": [
+        [
+          3,
+          7,
+          true,
+          false
+        ],
+        [
+          4,
+          7,
+          true,
+          false
+        ],
+        [
+          4,
+          7,
+          false,
+          false
+        ]
+      ],
+      "ordinary_stages": {
+        "base": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": true
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ],
+              "slot": "parity-first"
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ],
+              "slot": "parity-second"
+            }
+          ],
+          "catalog": "5d8a24e3ed2c7442308407d7a810a88870200037c64e7e375f2e92e653ad58ee",
+          "component": "7b63e222c3bc406c658d35bb1fe4463d77eabc6f7c0226c440628589c6b5062c",
+          "observations": {
+            "caller": [
+              3,
+              7
+            ],
+            "first_caller": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "first_member": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "provider": [
+              3
+            ],
+            "second_caller": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ],
+            "second_member": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          },
+          "roles": {
+            "caller": "64dad9337a5c9a2a02aa17faa6d1d53eecd21c4787509700b829ef664fec3555",
+            "first_caller": "bbec5d98d07d14ca3dd8918ca0b1071ee2537ab782e865eb64da7eb0569ea351",
+            "first_member": "eb1fff19646c27686b3b36419e23a134fb1973161d259461bca75a8c2fc8fe7f",
+            "provider": "1402bcc8a554d4964456818734b29f8cd915b63eeaa5a51e20bf4d40dbd6c70b",
+            "second_caller": "9d256b2cb91d5010878cc9a0b768304a02bed68ad1d5872e9bde026ef0e358b3",
+            "second_member": "ab73c05aa31d54f2b4d06f60aa85157609656d755debab9139c0c08feee2bf34"
+          },
+          "selections": {
+            "choose": "64dad9337a5c9a2a02aa17faa6d1d53eecd21c4787509700b829ef664fec3555",
+            "even": "eb1fff19646c27686b3b36419e23a134fb1973161d259461bca75a8c2fc8fe7f",
+            "first_caller": "bbec5d98d07d14ca3dd8918ca0b1071ee2537ab782e865eb64da7eb0569ea351",
+            "left": "1402bcc8a554d4964456818734b29f8cd915b63eeaa5a51e20bf4d40dbd6c70b",
+            "odd": "ab73c05aa31d54f2b4d06f60aa85157609656d755debab9139c0c08feee2bf34",
+            "second_caller": "9d256b2cb91d5010878cc9a0b768304a02bed68ad1d5872e9bde026ef0e358b3"
+          },
+          "selectors": [
+            0,
+            1
+          ]
+        },
+        "edit_component": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": true
+                },
+                {
+                  "literal": 2
+                },
+                {
+                  "local_call": 1
+                }
+              ],
+              "slot": "parity-first"
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ],
+              "slot": "parity-second"
+            }
+          ],
+          "catalog": "e64c57bd945af1ebd08a0a9912f7831b5e7ebee32aaffe757c7c5d1f28580433",
+          "component": "3198720575d2974d7f67b62fe71fd3d7b42e633731919674287e00ef197441a4",
+          "observations": {
+            "caller": [
+              4,
+              7
+            ],
+            "first_caller": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true
+            ],
+            "first_member": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true
+            ],
+            "provider": [
+              4
+            ],
+            "second_caller": [
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false
+            ],
+            "second_member": [
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false
+            ]
+          },
+          "roles": {
+            "caller": "bbd9e36a43fbe95e1560fce3024273f9cbb34e0736db80626b0cb94f3696672f",
+            "first_caller": "fe7a38a74c0332d908566af23fcab869d25c6dc814692398db863e27d267d911",
+            "first_member": "82622dbf9973212441c50c4881d106c5b7059c99e24e367697f10ca384ef35cc",
+            "provider": "9d9eab05f048b8aa28bbb78a710d773a2d788afd48a65492b767f76e5dc5bda4",
+            "second_caller": "8cafc72302801f8327244a2a5a2ba5be8d2bbb3b1238e8365f678188c470011c",
+            "second_member": "69dd4bafffd4b88a96ee6d49b30eeb9f0ced9154e3f71fb581283d6381320246"
+          },
+          "selections": {
+            "choose": "bbd9e36a43fbe95e1560fce3024273f9cbb34e0736db80626b0cb94f3696672f",
+            "first_caller": "fe7a38a74c0332d908566af23fcab869d25c6dc814692398db863e27d267d911",
+            "odd": "69dd4bafffd4b88a96ee6d49b30eeb9f0ced9154e3f71fb581283d6381320246",
+            "renamed": "9d9eab05f048b8aa28bbb78a710d773a2d788afd48a65492b767f76e5dc5bda4",
+            "second_caller": "8cafc72302801f8327244a2a5a2ba5be8d2bbb3b1238e8365f678188c470011c",
+            "tick": "82622dbf9973212441c50c4881d106c5b7059c99e24e367697f10ca384ef35cc"
+          },
+          "selectors": [
+            0,
+            1
+          ]
+        },
+        "reauthor": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": true
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ],
+              "slot": "parity-first"
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ],
+              "slot": "parity-second"
+            }
+          ],
+          "catalog": "3f8ac049e085589bd3563d4ec676b2cc651e65c0c4bddf4ed9d4b48b34495455",
+          "component": "7b63e222c3bc406c658d35bb1fe4463d77eabc6f7c0226c440628589c6b5062c",
+          "observations": {
+            "caller": [
+              3,
+              7
+            ],
+            "first_caller": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "first_member": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "provider": [
+              3
+            ],
+            "second_caller": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ],
+            "second_member": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          },
+          "roles": {
+            "caller": "64dad9337a5c9a2a02aa17faa6d1d53eecd21c4787509700b829ef664fec3555",
+            "first_caller": "bbec5d98d07d14ca3dd8918ca0b1071ee2537ab782e865eb64da7eb0569ea351",
+            "first_member": "eb1fff19646c27686b3b36419e23a134fb1973161d259461bca75a8c2fc8fe7f",
+            "provider": "1402bcc8a554d4964456818734b29f8cd915b63eeaa5a51e20bf4d40dbd6c70b",
+            "second_caller": "9d256b2cb91d5010878cc9a0b768304a02bed68ad1d5872e9bde026ef0e358b3",
+            "second_member": "ab73c05aa31d54f2b4d06f60aa85157609656d755debab9139c0c08feee2bf34"
+          },
+          "selections": {
+            "choose": "64dad9337a5c9a2a02aa17faa6d1d53eecd21c4787509700b829ef664fec3555",
+            "first_caller": "bbec5d98d07d14ca3dd8918ca0b1071ee2537ab782e865eb64da7eb0569ea351",
+            "odd": "ab73c05aa31d54f2b4d06f60aa85157609656d755debab9139c0c08feee2bf34",
+            "renamed": "1402bcc8a554d4964456818734b29f8cd915b63eeaa5a51e20bf4d40dbd6c70b",
+            "second_caller": "9d256b2cb91d5010878cc9a0b768304a02bed68ad1d5872e9bde026ef0e358b3",
+            "tick": "eb1fff19646c27686b3b36419e23a134fb1973161d259461bca75a8c2fc8fe7f"
+          },
+          "selectors": [
+            0,
+            1
+          ]
+        },
+        "rename": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": true
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ],
+              "slot": "parity-first"
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ],
+              "slot": "parity-second"
+            }
+          ],
+          "catalog": "3f8ac049e085589bd3563d4ec676b2cc651e65c0c4bddf4ed9d4b48b34495455",
+          "component": "7b63e222c3bc406c658d35bb1fe4463d77eabc6f7c0226c440628589c6b5062c",
+          "observations": {
+            "caller": [
+              3,
+              7
+            ],
+            "first_caller": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "first_member": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "provider": [
+              3
+            ],
+            "second_caller": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ],
+            "second_member": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          },
+          "roles": {
+            "caller": "64dad9337a5c9a2a02aa17faa6d1d53eecd21c4787509700b829ef664fec3555",
+            "first_caller": "bbec5d98d07d14ca3dd8918ca0b1071ee2537ab782e865eb64da7eb0569ea351",
+            "first_member": "eb1fff19646c27686b3b36419e23a134fb1973161d259461bca75a8c2fc8fe7f",
+            "provider": "1402bcc8a554d4964456818734b29f8cd915b63eeaa5a51e20bf4d40dbd6c70b",
+            "second_caller": "9d256b2cb91d5010878cc9a0b768304a02bed68ad1d5872e9bde026ef0e358b3",
+            "second_member": "ab73c05aa31d54f2b4d06f60aa85157609656d755debab9139c0c08feee2bf34"
+          },
+          "selections": {
+            "choose": "64dad9337a5c9a2a02aa17faa6d1d53eecd21c4787509700b829ef664fec3555",
+            "first_caller": "bbec5d98d07d14ca3dd8918ca0b1071ee2537ab782e865eb64da7eb0569ea351",
+            "odd": "ab73c05aa31d54f2b4d06f60aa85157609656d755debab9139c0c08feee2bf34",
+            "renamed": "1402bcc8a554d4964456818734b29f8cd915b63eeaa5a51e20bf4d40dbd6c70b",
+            "second_caller": "9d256b2cb91d5010878cc9a0b768304a02bed68ad1d5872e9bde026ef0e358b3",
+            "tick": "eb1fff19646c27686b3b36419e23a134fb1973161d259461bca75a8c2fc8fe7f"
+          },
+          "selectors": [
+            0,
+            1
+          ]
+        },
+        "replace_provider": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": true
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ],
+              "slot": "parity-first"
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ],
+              "slot": "parity-second"
+            }
+          ],
+          "catalog": "806812bd1a8a037187b9f9834324e8d13b00f81fe9ff5baf1d7ad9d39ca012d0",
+          "component": "7b63e222c3bc406c658d35bb1fe4463d77eabc6f7c0226c440628589c6b5062c",
+          "observations": {
+            "caller": [
+              4,
+              7
+            ],
+            "first_caller": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "first_member": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "provider": [
+              4
+            ],
+            "second_caller": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ],
+            "second_member": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          },
+          "roles": {
+            "caller": "bbd9e36a43fbe95e1560fce3024273f9cbb34e0736db80626b0cb94f3696672f",
+            "first_caller": "bbec5d98d07d14ca3dd8918ca0b1071ee2537ab782e865eb64da7eb0569ea351",
+            "first_member": "eb1fff19646c27686b3b36419e23a134fb1973161d259461bca75a8c2fc8fe7f",
+            "provider": "9d9eab05f048b8aa28bbb78a710d773a2d788afd48a65492b767f76e5dc5bda4",
+            "second_caller": "9d256b2cb91d5010878cc9a0b768304a02bed68ad1d5872e9bde026ef0e358b3",
+            "second_member": "ab73c05aa31d54f2b4d06f60aa85157609656d755debab9139c0c08feee2bf34"
+          },
+          "selections": {
+            "choose": "bbd9e36a43fbe95e1560fce3024273f9cbb34e0736db80626b0cb94f3696672f",
+            "first_caller": "bbec5d98d07d14ca3dd8918ca0b1071ee2537ab782e865eb64da7eb0569ea351",
+            "odd": "ab73c05aa31d54f2b4d06f60aa85157609656d755debab9139c0c08feee2bf34",
+            "renamed": "9d9eab05f048b8aa28bbb78a710d773a2d788afd48a65492b767f76e5dc5bda4",
+            "second_caller": "9d256b2cb91d5010878cc9a0b768304a02bed68ad1d5872e9bde026ef0e358b3",
+            "tick": "eb1fff19646c27686b3b36419e23a134fb1973161d259461bca75a8c2fc8fe7f"
+          },
+          "selectors": [
+            0,
+            1
+          ]
+        }
+      },
+      "ordinary_transitions": {
+        "base/rename": [],
+        "reauthor/replace_provider": [
+          "caller",
+          "provider"
+        ],
+        "rename/reauthor": [],
+        "replace_provider/edit_component": [
+          "first_caller",
+          "first_member",
+          "second_caller",
+          "second_member"
+        ]
+      },
+      "retained_exact_caller_checks": [
+        3,
+        4,
+        true,
+        false,
+        false,
+        true
+      ],
+      "symmetric_stages": {
+        "symmetric": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ],
+              "slot": "parity-first"
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ],
+              "slot": "parity-second"
+            }
+          ],
+          "catalog": "ebca23ab49b2fb7e27cd05857be02f3cf18c11b3dd3a246e43693c12912031a9",
+          "component": "49f5e49b171bb063cef33bf57be54a8d442a50c4fbea2b780e7353d8be19ab0c",
+          "observations": {
+            "first_caller": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "first_member": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "second_caller": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "second_member": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "roles": {
+            "first_caller": "be18e05b64736b8b9d854a5b746776ed2a4c48efa2e24a29b5553c77cecec5cd",
+            "first_member": "e8f6bfa2599beaccb0eaf06947990118f80aab0b35877040eb5c779f356f90f9",
+            "second_caller": "10494655e873c6f45484d71d261459a69dbb258039b374bde499b06bc90eda49",
+            "second_member": "1446fd9ae3c96bc0006135117401766354a183e5b179665a56dd4721f54905bf"
+          },
+          "selections": {
+            "first_caller": "be18e05b64736b8b9d854a5b746776ed2a4c48efa2e24a29b5553c77cecec5cd",
+            "odd": "1446fd9ae3c96bc0006135117401766354a183e5b179665a56dd4721f54905bf",
+            "second_caller": "10494655e873c6f45484d71d261459a69dbb258039b374bde499b06bc90eda49",
+            "tick": "e8f6bfa2599beaccb0eaf06947990118f80aab0b35877040eb5c779f356f90f9"
+          },
+          "selectors": [
+            0,
+            1
+          ]
+        },
+        "symmetric_rename": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ],
+              "slot": "parity-first"
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ],
+              "slot": "parity-second"
+            }
+          ],
+          "catalog": "4490e0b624abd445f775b8a7fb8747f66112fd18948424aa32a92d731b90b89e",
+          "component": "49f5e49b171bb063cef33bf57be54a8d442a50c4fbea2b780e7353d8be19ab0c",
+          "observations": {
+            "first_caller": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "first_member": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "second_caller": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "second_member": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "roles": {
+            "first_caller": "be18e05b64736b8b9d854a5b746776ed2a4c48efa2e24a29b5553c77cecec5cd",
+            "first_member": "e8f6bfa2599beaccb0eaf06947990118f80aab0b35877040eb5c779f356f90f9",
+            "second_caller": "10494655e873c6f45484d71d261459a69dbb258039b374bde499b06bc90eda49",
+            "second_member": "1446fd9ae3c96bc0006135117401766354a183e5b179665a56dd4721f54905bf"
+          },
+          "selections": {
+            "first_caller": "be18e05b64736b8b9d854a5b746776ed2a4c48efa2e24a29b5553c77cecec5cd",
+            "left": "e8f6bfa2599beaccb0eaf06947990118f80aab0b35877040eb5c779f356f90f9",
+            "right": "1446fd9ae3c96bc0006135117401766354a183e5b179665a56dd4721f54905bf",
+            "second_caller": "10494655e873c6f45484d71d261459a69dbb258039b374bde499b06bc90eda49"
+          },
+          "selectors": [
+            0,
+            1
+          ]
+        },
+        "symmetry_break": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": true
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ],
+              "slot": "parity-first"
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ],
+              "slot": "parity-second"
+            }
+          ],
+          "catalog": "6b36ae7c5772063b7536978f5eaa751024340b76d83d79bc344f63d092c24528",
+          "component": "7b63e222c3bc406c658d35bb1fe4463d77eabc6f7c0226c440628589c6b5062c",
+          "observations": {
+            "first_caller": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "first_member": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "second_caller": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ],
+            "second_member": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          },
+          "roles": {
+            "first_caller": "bbec5d98d07d14ca3dd8918ca0b1071ee2537ab782e865eb64da7eb0569ea351",
+            "first_member": "eb1fff19646c27686b3b36419e23a134fb1973161d259461bca75a8c2fc8fe7f",
+            "second_caller": "9d256b2cb91d5010878cc9a0b768304a02bed68ad1d5872e9bde026ef0e358b3",
+            "second_member": "ab73c05aa31d54f2b4d06f60aa85157609656d755debab9139c0c08feee2bf34"
+          },
+          "selections": {
+            "first_caller": "bbec5d98d07d14ca3dd8918ca0b1071ee2537ab782e865eb64da7eb0569ea351",
+            "left": "eb1fff19646c27686b3b36419e23a134fb1973161d259461bca75a8c2fc8fe7f",
+            "right": "ab73c05aa31d54f2b4d06f60aa85157609656d755debab9139c0c08feee2bf34",
+            "second_caller": "9d256b2cb91d5010878cc9a0b768304a02bed68ad1d5872e9bde026ef0e358b3"
+          },
+          "selectors": [
+            0,
+            1
+          ]
+        }
+      },
+      "symmetric_transitions": {
+        "symmetric/symmetric_rename": [],
+        "symmetric_rename/symmetry_break": [
+          "first_caller",
+          "first_member",
+          "second_caller",
+          "second_member"
+        ]
+      }
+    },
+    "structural": {
+      "matching_ucm_role_equality_comparisons": 100,
+      "matching_ucm_watch": [
+        [
+          3,
+          7,
+          true,
+          false
+        ],
+        [
+          4,
+          7,
+          true,
+          false
+        ],
+        [
+          4,
+          7,
+          false,
+          false
+        ]
+      ],
+      "ordinary_stages": {
+        "base": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ]
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": true
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ]
+            }
+          ],
+          "catalog": "ba12adc99e3c8f7406fb00dfd3d952a61a6f7071b1d44b8c2182905061258e6b",
+          "component": "d10c4332c18a4ffcade82b22bb629dc1f5957a6c0428cbc62f67e015bbed54f7",
+          "observations": {
+            "caller": [
+              3,
+              7
+            ],
+            "first_caller": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "first_member": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "provider": [
+              3
+            ],
+            "second_caller": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ],
+            "second_member": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          },
+          "roles": {
+            "caller": "64dad9337a5c9a2a02aa17faa6d1d53eecd21c4787509700b829ef664fec3555",
+            "first_caller": "c8149f06342dcf09b53233547b443ccf7f50cca856253d9951e4a8b827d9d1af",
+            "first_member": "fbd8992154471ee3053cdb452318d12e9f78dd93ff87d1138c9af31f06aae65e",
+            "provider": "1402bcc8a554d4964456818734b29f8cd915b63eeaa5a51e20bf4d40dbd6c70b",
+            "second_caller": "c6fcbb7bcb6d77c850506968e3b8242023075d9a98d31b0ea519fafca5913cb8",
+            "second_member": "a35eee3cb50be7901f6147c592d272a97270c760def83596a55e28574152b935"
+          },
+          "selections": {
+            "choose": "64dad9337a5c9a2a02aa17faa6d1d53eecd21c4787509700b829ef664fec3555",
+            "even": "fbd8992154471ee3053cdb452318d12e9f78dd93ff87d1138c9af31f06aae65e",
+            "first_caller": "c8149f06342dcf09b53233547b443ccf7f50cca856253d9951e4a8b827d9d1af",
+            "left": "1402bcc8a554d4964456818734b29f8cd915b63eeaa5a51e20bf4d40dbd6c70b",
+            "odd": "a35eee3cb50be7901f6147c592d272a97270c760def83596a55e28574152b935",
+            "second_caller": "c6fcbb7bcb6d77c850506968e3b8242023075d9a98d31b0ea519fafca5913cb8"
+          },
+          "selectors": [
+            1,
+            0
+          ]
+        },
+        "edit_component": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ]
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": true
+                },
+                {
+                  "literal": 2
+                },
+                {
+                  "local_call": 0
+                }
+              ]
+            }
+          ],
+          "catalog": "90a26c21ff45fa3ec410074bd9cccfa13babe4a36121d8aa4aa6dcc7b2d125fc",
+          "component": "79e742446512f2e1179f54496320358ecaf12f8eab4ca7211029cd635fe452cf",
+          "observations": {
+            "caller": [
+              4,
+              7
+            ],
+            "first_caller": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true
+            ],
+            "first_member": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true
+            ],
+            "provider": [
+              4
+            ],
+            "second_caller": [
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false
+            ],
+            "second_member": [
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false
+            ]
+          },
+          "roles": {
+            "caller": "bbd9e36a43fbe95e1560fce3024273f9cbb34e0736db80626b0cb94f3696672f",
+            "first_caller": "45ffdd2720955ae97ef97f1f55a1a804757811925be0487d5024d1191a689ced",
+            "first_member": "2f28a5a2e4ed388e0a90b632bae2e53ce60c6ac00db7ced2072cb67a0f84603e",
+            "provider": "9d9eab05f048b8aa28bbb78a710d773a2d788afd48a65492b767f76e5dc5bda4",
+            "second_caller": "f1b73c355a476e7162415bc1db0fe443e73faf063a61b590a5cf6487164b4321",
+            "second_member": "8fd4832a75fb94c106fa83993bb8f447cb5512a64a47ea5f16aac5125d1d2852"
+          },
+          "selections": {
+            "choose": "bbd9e36a43fbe95e1560fce3024273f9cbb34e0736db80626b0cb94f3696672f",
+            "first_caller": "45ffdd2720955ae97ef97f1f55a1a804757811925be0487d5024d1191a689ced",
+            "odd": "8fd4832a75fb94c106fa83993bb8f447cb5512a64a47ea5f16aac5125d1d2852",
+            "renamed": "9d9eab05f048b8aa28bbb78a710d773a2d788afd48a65492b767f76e5dc5bda4",
+            "second_caller": "f1b73c355a476e7162415bc1db0fe443e73faf063a61b590a5cf6487164b4321",
+            "tick": "2f28a5a2e4ed388e0a90b632bae2e53ce60c6ac00db7ced2072cb67a0f84603e"
+          },
+          "selectors": [
+            1,
+            0
+          ]
+        },
+        "reauthor": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ]
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": true
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ]
+            }
+          ],
+          "catalog": "3839a90ba0b33eaf8c2e401d7bd4e9b32ca6bfb3940cd23b3ce6bc61aea6c13a",
+          "component": "d10c4332c18a4ffcade82b22bb629dc1f5957a6c0428cbc62f67e015bbed54f7",
+          "observations": {
+            "caller": [
+              3,
+              7
+            ],
+            "first_caller": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "first_member": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "provider": [
+              3
+            ],
+            "second_caller": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ],
+            "second_member": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          },
+          "roles": {
+            "caller": "64dad9337a5c9a2a02aa17faa6d1d53eecd21c4787509700b829ef664fec3555",
+            "first_caller": "c8149f06342dcf09b53233547b443ccf7f50cca856253d9951e4a8b827d9d1af",
+            "first_member": "fbd8992154471ee3053cdb452318d12e9f78dd93ff87d1138c9af31f06aae65e",
+            "provider": "1402bcc8a554d4964456818734b29f8cd915b63eeaa5a51e20bf4d40dbd6c70b",
+            "second_caller": "c6fcbb7bcb6d77c850506968e3b8242023075d9a98d31b0ea519fafca5913cb8",
+            "second_member": "a35eee3cb50be7901f6147c592d272a97270c760def83596a55e28574152b935"
+          },
+          "selections": {
+            "choose": "64dad9337a5c9a2a02aa17faa6d1d53eecd21c4787509700b829ef664fec3555",
+            "first_caller": "c8149f06342dcf09b53233547b443ccf7f50cca856253d9951e4a8b827d9d1af",
+            "odd": "a35eee3cb50be7901f6147c592d272a97270c760def83596a55e28574152b935",
+            "renamed": "1402bcc8a554d4964456818734b29f8cd915b63eeaa5a51e20bf4d40dbd6c70b",
+            "second_caller": "c6fcbb7bcb6d77c850506968e3b8242023075d9a98d31b0ea519fafca5913cb8",
+            "tick": "fbd8992154471ee3053cdb452318d12e9f78dd93ff87d1138c9af31f06aae65e"
+          },
+          "selectors": [
+            1,
+            0
+          ]
+        },
+        "rename": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ]
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": true
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ]
+            }
+          ],
+          "catalog": "3839a90ba0b33eaf8c2e401d7bd4e9b32ca6bfb3940cd23b3ce6bc61aea6c13a",
+          "component": "d10c4332c18a4ffcade82b22bb629dc1f5957a6c0428cbc62f67e015bbed54f7",
+          "observations": {
+            "caller": [
+              3,
+              7
+            ],
+            "first_caller": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "first_member": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "provider": [
+              3
+            ],
+            "second_caller": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ],
+            "second_member": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          },
+          "roles": {
+            "caller": "64dad9337a5c9a2a02aa17faa6d1d53eecd21c4787509700b829ef664fec3555",
+            "first_caller": "c8149f06342dcf09b53233547b443ccf7f50cca856253d9951e4a8b827d9d1af",
+            "first_member": "fbd8992154471ee3053cdb452318d12e9f78dd93ff87d1138c9af31f06aae65e",
+            "provider": "1402bcc8a554d4964456818734b29f8cd915b63eeaa5a51e20bf4d40dbd6c70b",
+            "second_caller": "c6fcbb7bcb6d77c850506968e3b8242023075d9a98d31b0ea519fafca5913cb8",
+            "second_member": "a35eee3cb50be7901f6147c592d272a97270c760def83596a55e28574152b935"
+          },
+          "selections": {
+            "choose": "64dad9337a5c9a2a02aa17faa6d1d53eecd21c4787509700b829ef664fec3555",
+            "first_caller": "c8149f06342dcf09b53233547b443ccf7f50cca856253d9951e4a8b827d9d1af",
+            "odd": "a35eee3cb50be7901f6147c592d272a97270c760def83596a55e28574152b935",
+            "renamed": "1402bcc8a554d4964456818734b29f8cd915b63eeaa5a51e20bf4d40dbd6c70b",
+            "second_caller": "c6fcbb7bcb6d77c850506968e3b8242023075d9a98d31b0ea519fafca5913cb8",
+            "tick": "fbd8992154471ee3053cdb452318d12e9f78dd93ff87d1138c9af31f06aae65e"
+          },
+          "selectors": [
+            1,
+            0
+          ]
+        },
+        "replace_provider": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ]
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": true
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ]
+            }
+          ],
+          "catalog": "78d953445816741c18f161cc8c8e5d92143c982c1cfe9356245dc9d5ddb72948",
+          "component": "d10c4332c18a4ffcade82b22bb629dc1f5957a6c0428cbc62f67e015bbed54f7",
+          "observations": {
+            "caller": [
+              4,
+              7
+            ],
+            "first_caller": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "first_member": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "provider": [
+              4
+            ],
+            "second_caller": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ],
+            "second_member": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          },
+          "roles": {
+            "caller": "bbd9e36a43fbe95e1560fce3024273f9cbb34e0736db80626b0cb94f3696672f",
+            "first_caller": "c8149f06342dcf09b53233547b443ccf7f50cca856253d9951e4a8b827d9d1af",
+            "first_member": "fbd8992154471ee3053cdb452318d12e9f78dd93ff87d1138c9af31f06aae65e",
+            "provider": "9d9eab05f048b8aa28bbb78a710d773a2d788afd48a65492b767f76e5dc5bda4",
+            "second_caller": "c6fcbb7bcb6d77c850506968e3b8242023075d9a98d31b0ea519fafca5913cb8",
+            "second_member": "a35eee3cb50be7901f6147c592d272a97270c760def83596a55e28574152b935"
+          },
+          "selections": {
+            "choose": "bbd9e36a43fbe95e1560fce3024273f9cbb34e0736db80626b0cb94f3696672f",
+            "first_caller": "c8149f06342dcf09b53233547b443ccf7f50cca856253d9951e4a8b827d9d1af",
+            "odd": "a35eee3cb50be7901f6147c592d272a97270c760def83596a55e28574152b935",
+            "renamed": "9d9eab05f048b8aa28bbb78a710d773a2d788afd48a65492b767f76e5dc5bda4",
+            "second_caller": "c6fcbb7bcb6d77c850506968e3b8242023075d9a98d31b0ea519fafca5913cb8",
+            "tick": "fbd8992154471ee3053cdb452318d12e9f78dd93ff87d1138c9af31f06aae65e"
+          },
+          "selectors": [
+            1,
+            0
+          ]
+        }
+      },
+      "ordinary_transitions": {
+        "base/rename": [],
+        "reauthor/replace_provider": [
+          "caller",
+          "provider"
+        ],
+        "rename/reauthor": [],
+        "replace_provider/edit_component": [
+          "first_caller",
+          "first_member",
+          "second_caller",
+          "second_member"
+        ]
+      },
+      "retained_exact_caller_checks": [
+        3,
+        4,
+        true,
+        false,
+        false,
+        true
+      ],
+      "symmetric_stages": {
+        "symmetric": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ]
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ]
+            }
+          ],
+          "catalog": "34ca228baec628838194396ea9ffa7947590d23f3de76c8957ef2ac577e9841a",
+          "component": "1d3c3cf94583abceff9e576fa205d910c57bbdf3b3b1519359c489f06717846c",
+          "observations": {
+            "first_caller": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "first_member": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "second_caller": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "second_member": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "roles": {
+            "first_caller": "3d652a4f9d41edc40db8219c262e338ee228e581d99450d2b500a1049fa7bceb",
+            "first_member": "ada6989c5aba96a6d60c8a5ec39d1257e93540fac5737dc5e0ce7e997edfe62d",
+            "second_caller": "3d652a4f9d41edc40db8219c262e338ee228e581d99450d2b500a1049fa7bceb",
+            "second_member": "ada6989c5aba96a6d60c8a5ec39d1257e93540fac5737dc5e0ce7e997edfe62d"
+          },
+          "selections": {
+            "first_caller": "3d652a4f9d41edc40db8219c262e338ee228e581d99450d2b500a1049fa7bceb",
+            "odd": "ada6989c5aba96a6d60c8a5ec39d1257e93540fac5737dc5e0ce7e997edfe62d",
+            "second_caller": "3d652a4f9d41edc40db8219c262e338ee228e581d99450d2b500a1049fa7bceb",
+            "tick": "ada6989c5aba96a6d60c8a5ec39d1257e93540fac5737dc5e0ce7e997edfe62d"
+          },
+          "selectors": [
+            0,
+            0
+          ]
+        },
+        "symmetric_rename": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ]
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ]
+            }
+          ],
+          "catalog": "3167192d91ad0cc9af471aff2912f08814eca8ce666421acb16609af7a145fc4",
+          "component": "1d3c3cf94583abceff9e576fa205d910c57bbdf3b3b1519359c489f06717846c",
+          "observations": {
+            "first_caller": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "first_member": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "second_caller": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            "second_member": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          "roles": {
+            "first_caller": "3d652a4f9d41edc40db8219c262e338ee228e581d99450d2b500a1049fa7bceb",
+            "first_member": "ada6989c5aba96a6d60c8a5ec39d1257e93540fac5737dc5e0ce7e997edfe62d",
+            "second_caller": "3d652a4f9d41edc40db8219c262e338ee228e581d99450d2b500a1049fa7bceb",
+            "second_member": "ada6989c5aba96a6d60c8a5ec39d1257e93540fac5737dc5e0ce7e997edfe62d"
+          },
+          "selections": {
+            "first_caller": "3d652a4f9d41edc40db8219c262e338ee228e581d99450d2b500a1049fa7bceb",
+            "left": "ada6989c5aba96a6d60c8a5ec39d1257e93540fac5737dc5e0ce7e997edfe62d",
+            "right": "ada6989c5aba96a6d60c8a5ec39d1257e93540fac5737dc5e0ce7e997edfe62d",
+            "second_caller": "3d652a4f9d41edc40db8219c262e338ee228e581d99450d2b500a1049fa7bceb"
+          },
+          "selectors": [
+            0,
+            0
+          ]
+        },
+        "symmetry_break": {
+          "canonical_group": [
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": false
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 1
+                }
+              ]
+            },
+            {
+              "body": [
+                {
+                  "literal": "drop"
+                },
+                {
+                  "literal": true
+                },
+                {
+                  "literal": 1
+                },
+                {
+                  "local_call": 0
+                }
+              ]
+            }
+          ],
+          "catalog": "1ea363a1d1d26dff8cc2a790dcc35b76337e8f152c87d08ac86de31690490023",
+          "component": "d10c4332c18a4ffcade82b22bb629dc1f5957a6c0428cbc62f67e015bbed54f7",
+          "observations": {
+            "first_caller": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "first_member": [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true
+            ],
+            "second_caller": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ],
+            "second_member": [
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          },
+          "roles": {
+            "first_caller": "c8149f06342dcf09b53233547b443ccf7f50cca856253d9951e4a8b827d9d1af",
+            "first_member": "fbd8992154471ee3053cdb452318d12e9f78dd93ff87d1138c9af31f06aae65e",
+            "second_caller": "c6fcbb7bcb6d77c850506968e3b8242023075d9a98d31b0ea519fafca5913cb8",
+            "second_member": "a35eee3cb50be7901f6147c592d272a97270c760def83596a55e28574152b935"
+          },
+          "selections": {
+            "first_caller": "c8149f06342dcf09b53233547b443ccf7f50cca856253d9951e4a8b827d9d1af",
+            "left": "fbd8992154471ee3053cdb452318d12e9f78dd93ff87d1138c9af31f06aae65e",
+            "right": "a35eee3cb50be7901f6147c592d272a97270c760def83596a55e28574152b935",
+            "second_caller": "c6fcbb7bcb6d77c850506968e3b8242023075d9a98d31b0ea519fafca5913cb8"
+          },
+          "selectors": [
+            1,
+            0
+          ]
+        }
+      },
+      "symmetric_transitions": {
+        "symmetric/symmetric_rename": [],
+        "symmetric_rename/symmetry_break": [
+          "first_caller",
+          "first_member",
+          "second_caller",
+          "second_member"
+        ]
+      }
+    }
+  },
+  "candidate_observation_count": 862,
+  "dag_refusals": {
+    "ordinary": "recursive component is unsupported by dag-only policy",
+    "symmetric": "recursive component is unsupported by dag-only policy"
+  },
+  "input_naturals": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "pin": "bd7f6cf381af991ed3a581e63bd2b18b12bad3f0",
+  "preregister_sha256": "77c0b3003b363d5ff5010e519914036f159f6c33b1783af0f628ef34e0b6fedb",
+  "python": "3.12.14",
+  "runner_sha256": "a3f5b56e6d63e5e4fa213e315e8dc5040969e94a48b77bbd10f008036afc24f9",
+  "source_sha256": {
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py": "78d838d4216ed21bf85f5d5610bf5167dba718a1296ee2c5b381fdb308d24356",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py": "9fbdf8dca6f3b15a7866ec1855cc9f8f94e52d64f78e056c11aea70440d2e556",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea",
+    "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/evidence.json": "64d08e317cdbe46bd15981b5e0fed327801a2e978f20c30b11a7ed5cee76a7ab",
+    "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/identity.md": "253d0bee349ecc34daec7b5a5021d0ff35efd4b0ad819638da44e95a1724e35e",
+    "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/run.py": "f1183bde4b5bf45266ce541a5dd0b1586ee97e2ed095a4dfba937d07bf95e16b",
+    "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/symmetric.md": "0046a5f17251c026805d66f249bea8f14c23f527490e43731dc30bd2e134b701"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "argv": [
+    "timeout",
+    "-k",
+    "2s",
+    "30s",
+    "python3",
+    "-B",
+    "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/audit.py",
+    "e31d62ba2a4df250f499d735aed9a9170d9e240a",
+    "/workspace/scratch/os05-live-e31d62ba/out/first.jsonl",
+    "/workspace/scratch/os05-live-e31d62ba/out/clean.jsonl"
+  ],
+  "cwd": "/workspace/scratch/os05-live-e31d62ba/clean",
+  "TMPDIR": "/workspace/scratch",
+  "elapsed_ns": 117729865,
+  "exit": 0,
+  "files": {
+    "audit.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "audit.stdout": "96ec2ea4b6a3348b15dec29d63afd56261cca575dc50da92989f33b0e671e862",
+    "clean.jsonl": "7dd3158bc843571f7375e933365c863c91af770bf2126005d664e6aa60c4f5db",
+    "clean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "clean.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "first.jsonl": "2407729e6d6aa16ad546eacb5ab84c052bc0d7b49ff992551166342519dd60ca",
+    "first.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "first.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

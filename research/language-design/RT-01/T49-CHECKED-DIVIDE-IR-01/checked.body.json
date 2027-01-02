@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    if d == 0i32 { return 4294967296i64; }\n    if x == -2147483648i32 && d == -1i32 { return 4294967297i64; }\n    unsafe { *count += 1u64; }\n    (x / d) as I64\n}\n"
+}

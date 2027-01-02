@@ -1,0 +1,6 @@
+{
+  "parent_preregistration": "b142fe1f79f0aefa8453f325b0c3245cf52f3f71",
+  "observed_before_amendment": "Development baseline and positive controls verified, published and each matched 21 native oracle rows. Adjacent-boundary control reached verification but publication was refused. The first automatic context then stopped on actual resources/read: Invalid resource URI (RpcError). No model generation and no on-request arm took place. The caught outer error and three archived control receipts are separate from the complete development repeat; no later result is imputed to this start.",
+  "correction": "Use the maintained resource address /object/functions/<incumbent-id> under the workspace URI, as used by draft/build/server/tests/mcp_e2e.py:3501-3503 at the pinned draft tree. Preserve the exact same existing body, model prompt, outcomes, controls, heldouts and budgets. Archive further caught incomplete trials with their frames instead of losing the call frame when an uncaught validation error unwinds the session.",
+  "rerun": "Do not start either development model arm until this amendment is reachable. Repeat development from baseline and positive/negative controls; no held-outs until the original registered gate."
+}

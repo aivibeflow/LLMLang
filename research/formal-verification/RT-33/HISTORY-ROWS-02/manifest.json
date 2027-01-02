@@ -1,0 +1,26 @@
+{
+  "base": "e6e790707fa9339bcc724f8475091c338e478392",
+  "inputs": {
+    "draft": "6def01d240b791b170f8ec29340a097eabdb55ce",
+    "language-components.toml": "501f3ccd4611f98f3f2d1c672d5b4eab196af203",
+    "research/formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/service.json": "47eefef3bb6984c84032aff2192ddc18a8955cf6",
+    "research/formal-verification/RT-33/SEQUENCE-REPLAY-01/audit.py": "bdb0b2a802e9de9771232c4a86b29ed5d58cc43d"
+  },
+  "tools": {
+    "python3": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+    "z3": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+    "boogie": "f12bb65978acce5285020d3bfa1d187a3818a84cdfc76b104d658cbb866ceea9"
+  },
+  "imports": ["builtin", "syscalls", "darwin_io", "stdlib"],
+  "positive": [
+    {"op":"set_version","expected_version":"0.9.42","version":"0.9.42-history02"}
+  ],
+  "negative": [
+    {"op":"set_version","expected_version":"0.9.42-history02","version":"0.9.42-history02-bad"},
+    {"op":"put_function","id":"miss","signature":"<T>(value: MutIterator<T>) -> Option<T>","canonical_body":"{ for item in value { return None; } None }","provided_contract":"a50b874877e3fe5f0d7090112980498dced352cdd48f15d94584b21677a2064f"},
+    {"op":"bind","interface":"1c0c754daf260dc6c4086721c537314fb29d70e81b2d2e2e4fbcd894bcd3ca5c","implementation":{"local":"miss"},"expected_implementation":"64af36a1ebdac06dde640e795d66d4c77a9a6dfbefd0e891a76a1eaa5c331745"}
+  ],
+  "negative_wire": "(declare-const yielded Bool)\n        (assert (or (and yielded (not (not yielded))) (and (not yielded) (not (not yielded)))))",
+  "domains": {"first":2,"zip":4},
+  "history_rows":6
+}

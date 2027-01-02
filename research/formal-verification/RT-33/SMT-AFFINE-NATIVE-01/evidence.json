@@ -1,0 +1,1150 @@
+{
+  "baseline": "d398b421bec056fb77623fd530581dceac4bc60f",
+  "cases": [
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "base",
+          "polarity": "satisfiability",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              -1,
+              -1,
+              -4
+            ]
+          ]
+        },
+        "weights": [
+          1,
+          1,
+          1
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        0,
+        -1,
+        -1
+      ],
+      "expected": false,
+      "independent_checks": {
+        "exact_subject": false,
+        "one_nonnegative_weight_per_row": true,
+        "satisfiability": true,
+        "strictly_negative_upper": true,
+        "zero_variable_columns": false
+      },
+      "name": "changed_coefficient",
+      "query": {
+        "context": "base",
+        "polarity": "satisfiability",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            -1,
+            -2,
+            -4
+          ]
+        ]
+      }
+    },
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "base",
+          "polarity": "satisfiability",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              -1,
+              -1,
+              -4
+            ]
+          ]
+        },
+        "weights": [
+          1,
+          1,
+          1
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        0,
+        0,
+        -1
+      ],
+      "expected": false,
+      "independent_checks": {
+        "exact_subject": false,
+        "one_nonnegative_weight_per_row": true,
+        "satisfiability": true,
+        "strictly_negative_upper": true,
+        "zero_variable_columns": true
+      },
+      "name": "changed_order",
+      "query": {
+        "context": "base",
+        "polarity": "satisfiability",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            -1,
+            -1,
+            -4
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "base",
+          "polarity": "satisfiability",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              -1,
+              -1,
+              -4
+            ]
+          ]
+        },
+        "weights": [
+          1,
+          1,
+          1
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        0,
+        0,
+        -1
+      ],
+      "expected": false,
+      "independent_checks": {
+        "exact_subject": false,
+        "one_nonnegative_weight_per_row": true,
+        "satisfiability": false,
+        "strictly_negative_upper": true,
+        "zero_variable_columns": true
+      },
+      "name": "changed_polarity",
+      "query": {
+        "context": "base",
+        "polarity": "other",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            -1,
+            -1,
+            -4
+          ]
+        ]
+      }
+    },
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "base",
+          "polarity": "satisfiability",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              -1,
+              -1,
+              -4
+            ]
+          ]
+        },
+        "weights": [
+          1,
+          1,
+          1
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        0,
+        0,
+        -1
+      ],
+      "expected": true,
+      "independent_checks": {
+        "exact_subject": true,
+        "one_nonnegative_weight_per_row": true,
+        "satisfiability": true,
+        "strictly_negative_upper": true,
+        "zero_variable_columns": true
+      },
+      "name": "direct",
+      "query": {
+        "context": "base",
+        "polarity": "satisfiability",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            -1,
+            -1,
+            -4
+          ]
+        ]
+      }
+    },
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "base",
+          "polarity": "satisfiability",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              -1,
+              -1,
+              -4
+            ]
+          ]
+        },
+        "weights": [
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        0,
+        0,
+        -1
+      ],
+      "expected": false,
+      "independent_checks": {
+        "exact_subject": true,
+        "one_nonnegative_weight_per_row": false,
+        "satisfiability": true,
+        "strictly_negative_upper": true,
+        "zero_variable_columns": true
+      },
+      "name": "extra_weights",
+      "query": {
+        "context": "base",
+        "polarity": "satisfiability",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            -1,
+            -1,
+            -4
+          ]
+        ]
+      }
+    },
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "fractional",
+          "polarity": "satisfiability",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              2,
+              0,
+              1
+            ],
+            [
+              -2,
+              0,
+              -1
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              -1,
+              0
+            ]
+          ]
+        },
+        "weights": [
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        0,
+        0,
+        0
+      ],
+      "expected": false,
+      "independent_checks": {
+        "exact_subject": true,
+        "one_nonnegative_weight_per_row": true,
+        "satisfiability": true,
+        "strictly_negative_upper": false,
+        "zero_variable_columns": true
+      },
+      "name": "fractional_model",
+      "query": {
+        "context": "fractional",
+        "polarity": "satisfiability",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            -2,
+            0,
+            -1
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "base",
+          "polarity": "satisfiability",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              -1,
+              -1,
+              -4
+            ]
+          ]
+        },
+        "weights": [
+          0,
+          1,
+          1
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        -1,
+        0,
+        -2
+      ],
+      "expected": false,
+      "independent_checks": {
+        "exact_subject": true,
+        "one_nonnegative_weight_per_row": true,
+        "satisfiability": true,
+        "strictly_negative_upper": true,
+        "zero_variable_columns": false
+      },
+      "name": "missing_cancellation",
+      "query": {
+        "context": "base",
+        "polarity": "satisfiability",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            -1,
+            -1,
+            -4
+          ]
+        ]
+      }
+    },
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "negative",
+          "polarity": "satisfiability",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ]
+        },
+        "weights": [
+          1,
+          -1
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        0,
+        0,
+        -1
+      ],
+      "expected": false,
+      "independent_checks": {
+        "exact_subject": true,
+        "one_nonnegative_weight_per_row": false,
+        "satisfiability": true,
+        "strictly_negative_upper": true,
+        "zero_variable_columns": true
+      },
+      "name": "negative_weight",
+      "query": {
+        "context": "negative",
+        "polarity": "satisfiability",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "boundary",
+          "polarity": "satisfiability",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              -1,
+              -1,
+              -3
+            ]
+          ]
+        },
+        "weights": [
+          1,
+          1,
+          1
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        0,
+        0,
+        0
+      ],
+      "expected": false,
+      "independent_checks": {
+        "exact_subject": true,
+        "one_nonnegative_weight_per_row": true,
+        "satisfiability": true,
+        "strictly_negative_upper": false,
+        "zero_variable_columns": true
+      },
+      "name": "nonnegative_bound",
+      "query": {
+        "context": "boundary",
+        "polarity": "satisfiability",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            -1,
+            -1,
+            -3
+          ]
+        ]
+      }
+    },
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "base",
+          "polarity": "satisfiability",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              -1,
+              -1,
+              -4
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ]
+        },
+        "weights": [
+          1,
+          1,
+          1
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        0,
+        0,
+        -1
+      ],
+      "expected": true,
+      "independent_checks": {
+        "exact_subject": true,
+        "one_nonnegative_weight_per_row": true,
+        "satisfiability": true,
+        "strictly_negative_upper": true,
+        "zero_variable_columns": true
+      },
+      "name": "regenerated_order",
+      "query": {
+        "context": "base",
+        "polarity": "satisfiability",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            -1,
+            -1,
+            -4
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "base",
+          "polarity": "satisfiability",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              -1,
+              -1,
+              -4
+            ]
+          ]
+        },
+        "weights": [
+          1,
+          1
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        1,
+        1,
+        3
+      ],
+      "expected": false,
+      "independent_checks": {
+        "exact_subject": true,
+        "one_nonnegative_weight_per_row": false,
+        "satisfiability": true,
+        "strictly_negative_upper": false,
+        "zero_variable_columns": false
+      },
+      "name": "short_weights",
+      "query": {
+        "context": "base",
+        "polarity": "satisfiability",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            -1,
+            -1,
+            -4
+          ]
+        ]
+      }
+    },
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "base",
+          "polarity": "satisfiability",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              -1,
+              -1,
+              -4
+            ]
+          ]
+        },
+        "weights": [
+          1,
+          1,
+          1
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        0,
+        0,
+        -1
+      ],
+      "expected": false,
+      "independent_checks": {
+        "exact_subject": false,
+        "one_nonnegative_weight_per_row": true,
+        "satisfiability": true,
+        "strictly_negative_upper": true,
+        "zero_variable_columns": true
+      },
+      "name": "stale_scope",
+      "query": {
+        "context": "new-context",
+        "polarity": "satisfiability",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            -1,
+            -1,
+            -4
+          ]
+        ]
+      }
+    },
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "base",
+          "polarity": "other",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              -1,
+              -1,
+              -4
+            ]
+          ]
+        },
+        "weights": [
+          1,
+          1,
+          1
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        0,
+        0,
+        -1
+      ],
+      "expected": false,
+      "independent_checks": {
+        "exact_subject": true,
+        "one_nonnegative_weight_per_row": true,
+        "satisfiability": false,
+        "strictly_negative_upper": true,
+        "zero_variable_columns": true
+      },
+      "name": "unsupported_polarity",
+      "query": {
+        "context": "base",
+        "polarity": "other",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            -1,
+            -1,
+            -4
+          ]
+        ]
+      }
+    },
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "weighted",
+          "polarity": "satisfiability",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              -1,
+              2,
+              -1
+            ],
+            [
+              0,
+              -5,
+              -1
+            ]
+          ]
+        },
+        "weights": [
+          1,
+          2,
+          1
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        0,
+        0,
+        -2
+      ],
+      "expected": true,
+      "independent_checks": {
+        "exact_subject": true,
+        "one_nonnegative_weight_per_row": true,
+        "satisfiability": true,
+        "strictly_negative_upper": true,
+        "zero_variable_columns": true
+      },
+      "name": "weighted",
+      "query": {
+        "context": "weighted",
+        "polarity": "satisfiability",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            -1,
+            2,
+            -1
+          ],
+          [
+            0,
+            -5,
+            -1
+          ]
+        ]
+      }
+    },
+    {
+      "certificate": {
+        "rule": "nonnegative-combination/v1",
+        "subject": {
+          "context": "base",
+          "polarity": "satisfiability",
+          "profile": "non-strict-two-real-variables/v1",
+          "rows": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              -1,
+              -1,
+              -4
+            ]
+          ]
+        },
+        "weights": [
+          0,
+          0,
+          0
+        ]
+      },
+      "column_sums_pairing_available_rows": [
+        0,
+        0,
+        0
+      ],
+      "expected": false,
+      "independent_checks": {
+        "exact_subject": true,
+        "one_nonnegative_weight_per_row": true,
+        "satisfiability": true,
+        "strictly_negative_upper": false,
+        "zero_variable_columns": true
+      },
+      "name": "zero_sum",
+      "query": {
+        "context": "base",
+        "polarity": "satisfiability",
+        "profile": "non-strict-two-real-variables/v1",
+        "rows": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            -1,
+            -1,
+            -4
+          ]
+        ]
+      }
+    }
+  ],
+  "inputs": {
+    "research/formal-verification/RT-33/LINEAR-CERTIFICATE-BINDING-01/LinearCertificate.lean": "fffe22058cb00d213f117442e53f506c27cb6f1089215e29078a4a448d7d391a",
+    "research/formal-verification/RT-33/LINEAR-CERTIFICATE-BINDING-01/evidence.json": "be6d6c62b0c3c248682341c7cec640c1613fb65a41bc14a34e4469f07ab3d972",
+    "research/formal-verification/RT-33/SMT-KERNEL-EXPORT-RECHECK-01/evidence.json": "d0405e9681418d58b17c4ac16fe8ad6b01877db1c121a9bd99a358344347d414"
+  },
+  "kernel_builds": {
+    "Exercise": {
+      "axiom_output": "'fixture_agreement' depends on axioms: [propext]\n'LinearCertificate.sound' depends on axioms: [propext, Classical.choice, Quot.sound]\n'LinearCertificate.exact_binding' depends on axioms: [propext]\n",
+      "sha256": {
+        "c": "24b1e02094debdb1513335a9c0de3d420079b001a2005fd966535e37905a9b40",
+        "lean": "0e4d8763709322648c4333043fb4e4252794994eaca8865813922aa598a3c7f5",
+        "olean": "98982dd8dffdf8b58ce13306488faca413a9c80040f1789d7340c93c1669cb04"
+      }
+    },
+    "LinearCertificate": {
+      "axiom_output": "'LinearCertificate.combination_holds' depends on axioms: [propext, Classical.choice, Quot.sound]\n'LinearCertificate.exact_binding' depends on axioms: [propext]\n'LinearCertificate.sound' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "sha256": {
+        "c": "a22a1065a9cc43665dd1f819f6c07f7d7f3738aa75654c8cea2949d111df6320",
+        "lean": "fffe22058cb00d213f117442e53f506c27cb6f1089215e29078a4a448d7d391a",
+        "olean": "d9b6b30d2f83b87cffb80e67f83b89fb73882234c9607f2acc7ffd07ef796653"
+      }
+    }
+  },
+  "native": {
+    "O0": {
+      "checker_symbol": "l_LinearCertificate_check",
+      "compile_args": [
+        "cc",
+        "-O0",
+        "-I<Lean prefix>/include",
+        "-o",
+        "runtime-O0",
+        "LinearCertificate.c",
+        "Exercise.c",
+        "-L<Lean prefix>/lib/lean",
+        "-lleanshared"
+      ],
+      "dynamic_needed": [
+        "libleanshared.so",
+        "libc.so.6"
+      ],
+      "elf_bytes": 111928,
+      "elf_sha256": "4c93106aa151b13c349c22314af1348306e904196e3878a71c8244268a69e393",
+      "observations": {
+        "changed_coefficient": "false",
+        "changed_order": "false",
+        "changed_polarity": "false",
+        "direct": "true",
+        "extra_weights": "false",
+        "fractional_model": "false",
+        "missing_cancellation": "false",
+        "negative_weight": "false",
+        "nonnegative_bound": "false",
+        "regenerated_order": "true",
+        "short_weights": "false",
+        "stale_scope": "false",
+        "unsupported_polarity": "false",
+        "weighted": "true",
+        "zero_sum": "false"
+      },
+      "resolved_library_digests": {
+        "libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+        "libdl.so.2": "295fa521a03cd2faa99974f378c9e23dd622021ec7d32bcad4f8ea61aec8a872",
+        "libleanshared.so": "e2c403b411497bbc325d0a26bf57ba0132271750bf6d84e32cd61a9db4777252",
+        "libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+        "libpthread.so.0": "85e21f7dba0394411d00959176fd18b470e575b0b05f1f4f41e5636802ce0500",
+        "librt.so.1": "7b7b84d1aedda0e0b2bdfc68844362782132180b8f02be1300e21e77572e514b"
+      }
+    },
+    "O2": {
+      "checker_symbol": "l_LinearCertificate_check",
+      "compile_args": [
+        "cc",
+        "-O2",
+        "-I<Lean prefix>/include",
+        "-o",
+        "runtime-O2",
+        "LinearCertificate.c",
+        "Exercise.c",
+        "-L<Lean prefix>/lib/lean",
+        "-lleanshared"
+      ],
+      "dynamic_needed": [
+        "libleanshared.so",
+        "libc.so.6"
+      ],
+      "elf_bytes": 115440,
+      "elf_sha256": "07fe7649349049deb01f52e12425b70f2dc5bf2b4cebeec7e3b123350ecd583e",
+      "observations": {
+        "changed_coefficient": "false",
+        "changed_order": "false",
+        "changed_polarity": "false",
+        "direct": "true",
+        "extra_weights": "false",
+        "fractional_model": "false",
+        "missing_cancellation": "false",
+        "negative_weight": "false",
+        "nonnegative_bound": "false",
+        "regenerated_order": "true",
+        "short_weights": "false",
+        "stale_scope": "false",
+        "unsupported_polarity": "false",
+        "weighted": "true",
+        "zero_sum": "false"
+      },
+      "resolved_library_digests": {
+        "libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+        "libdl.so.2": "295fa521a03cd2faa99974f378c9e23dd622021ec7d32bcad4f8ea61aec8a872",
+        "libleanshared.so": "e2c403b411497bbc325d0a26bf57ba0132271750bf6d84e32cd61a9db4777252",
+        "libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+        "libpthread.so.0": "85e21f7dba0394411d00959176fd18b470e575b0b05f1f4f41e5636802ce0500",
+        "librt.so.1": "7b7b84d1aedda0e0b2bdfc68844362782132180b8f02be1300e21e77572e514b"
+      }
+    }
+  },
+  "negative_kernel_exit": 1,
+  "protocol_sha256": "408793b4cc522adef249ecc75ef5fa3e5b299df77c1bb9aafa640fd56bd79a6e",
+  "python": "3.12.14",
+  "runner_sha256": "f85964d68b3fe4a1527b523c685c80f33f966a28db79f163dd3bb74492847079",
+  "tools_sha256": {
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "loader": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+    "readelf": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "op": {"enum": ["replace_body"]},
+    "expected_revision": {"enum": ["r0", "r1"]},
+    "body": {"type": "string"}
+  },
+  "required": ["op", "expected_revision", "body"],
+  "additionalProperties": false
+}

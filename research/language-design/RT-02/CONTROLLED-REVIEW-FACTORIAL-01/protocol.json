@@ -1,0 +1,21 @@
+{
+  "study": "review-scenarios-provenance",
+  "criteria": ["c3", "c4"],
+  "experiment": "CONTROLLED-REVIEW-FACTORIAL-01",
+  "baseline": "d2f666da4f4bb7cb84c3a8be6277c52367cf7df6",
+  "question": "Which independent review decisions change when fixed scenarios or source references are supplied separately or together alongside the same controlled prose?",
+  "scope": "Both published PLAN section 1.0 corpora: all 19 exact timed retail order cases, and all ten exact CF-006 withdrawal cases. Extend withdrawal with independent missing, dangling and conflicting source-reference controls on the exact baseline candidate, plus a malformed-prose control. No trial participants and no model inference.",
+  "design": {
+    "methods": ["prose", "prose+scenarios", "prose+provenance", "prose+scenarios+provenance"],
+    "invariants": "Common controlled prose, trusted policy and declared completeness indicators are byte-identical across all matched arms. Optional panels use the same ordered fixed inputs for every interpretable candidate. Use the eight original timed order scenarios and the ten statically chosen withdrawal observations in this protocol. Source references use exact case/source bindings. Neither a case identifier nor an answer may enter a judge's packet.",
+    "withdrawalPanelScaledIntegers": [[0, 0, false, 0], [0, 0, true, 0], [4, 4, true, 0], [4, 4, false, 4], [4, 2, true, 2], [4, 2, true, 4], [4, 6, false, 4], [4, 6, false, -2], [-2, 2, false, -2], [4, 2, false, 4]],
+    "withdrawalUnits": "Monetary coordinates are doubled integers in the source fixture's half-unit abstraction."
+  },
+  "judge": "Deterministic, visible-material review. Parse controlled prose and compare it independently with the fixed trusted policy over the declared bounded domain. If supplied, compare scenarios with the source oracle and candidate prose, then check source references against approved source fragments. Abstain on unsupported, unparseable, incomplete or unverifiable supplied evidence without a decisive discrepancy. In all arms a found semantic or renderer difference is a rejection. Score an acceptance with hidden invalid provenance as unsafe against the independent full-case disposition, regardless of whether the relevant field was available.",
+  "criteriaTests": [
+    "For c3, replay all four methods on every exact case and detect any changes to the common input, order-dependent panel, answer leak, wrong binding or unsupported interpretation. Record paired method changes and a witness for each class when controls distinguish evidence access.",
+    "For c4, independently score false acceptance on differing and unknown cases, missed defects and abstentions, each with separate denominators per requirement class and method. Record all local judge-only timings in nanoseconds from 17 rotated measured passes after one untimed pass. Preserve timing variation as descriptive and keep human outcomes separate."
+  ],
+  "falsifiers": "Baseline semantic drift, any panel chosen by hidden identity, a source-approved finite outcome misclassified by the comparator, an omitted case or duplicated arm, timed evidence mislabeled as human or model time, or conflation of a missing source reference with a semantic defect.",
+  "assumptions": "Public development cases with independent archived policy labels. Source interpretations and finite domains are pinned; trusted policy documents are local. The automated comparison does not estimate human review benefit or unrestricted contract equivalence."
+}

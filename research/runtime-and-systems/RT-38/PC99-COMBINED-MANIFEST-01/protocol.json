@@ -1,0 +1,41 @@
+{
+  "baseline": "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+  "boot": {
+    "cpu": "corei7_haswell_4770",
+    "max_seconds_per_run": 95,
+    "media": "Prior inert padded fixture with no guest or device operations",
+    "memory_mib": 256,
+    "vcpus": 2
+  },
+  "checks": {
+    "clean": "For each case independently start with a fresh Ninja build using the archived exact requested flags, verify all 1010 regular archive files against pinned upstream Git blobs, compare generated JSON digest to the archived configure-only case, and compare exact kernel ELF across two detached replays.",
+    "linked": "Independently decode ELF loads against readelf and bind kernel entry, AP entry, and VMX and VT-d initialization symbols to file-backed bytes. Verification-build control must retain SMP and omit both virtualization/VT-d provider paths.",
+    "observed": "Use standard unchanged stock Bochs and GRUB with the inert user payload and read-only observation. Bind packaged ELF and actual low entry bytes, then observe linked init_cpu, vtx_init/VMXON or ordinary failure path, VT-d init with discovered unit count or not reached, and AP/user endpoints if reached. Preserve missed stops, bounded failure or lack of guest and device evidence; never infer initialized features from startup or configuration alone.",
+    "refusals": "Reject transplant of previous features-off SMP ELF, replacing verified source or config, claims of execution from the linked image alone, and any guest/device/physical/proof conclusions lacking corresponding direct observation."
+  },
+  "criterion": "c3",
+  "id": "RT38-PC99-COMBINED-MANIFEST-01",
+  "inputs": {
+    "PC99-SMP-STARTUP-01/evidence.json": "b0f7459df41ea6fc245a735dfc91f7b2db3d259e5085be9b7f0703d9452213e0",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BOOT-QUALIFICATION-01/probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+    "SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006",
+    "SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+    "SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b",
+    "SEL4-X64-XSAVE-BOOT-01/check.py": "53bc871a6c7f3109007929cf0fae9f8eb64cdc4b611d97e4f35baef6f132b63a",
+    "X64-PROFILE-COMPOSITION-AUDIT-01/evidence.json": "b120d3bd01e424d62f365f0882788984a6496b7a849646d224f0dcad71faa963"
+  },
+  "limits": "Two independent clean builds on one hosted executor and benign ordinary startup through one emulator; no guest launches, device bus or DMA activity, profile promotion, physical target, formal proof, build-system changes, or emulator feature mutation.",
+  "profiles": {
+    "combined": "domains-1-nodes-2",
+    "verification-control": "verification-flag-control"
+  },
+  "question": "Does the exact two-core, one-domain combined configuration build reproducibly from detached LLMLang inputs and verified fresh seL4 source, and which of compiled support, loaded artifact, ordinary initialization and behavior are distinguishable on the pinned two-vCPU Bochs emulator?",
+  "source_archive": "8cb77d4b4966874c51083d120d6ad39c98d62fa684f709ec3ff478b9fb1d05ae",
+  "source_tree": "9e5ba7946aa633c1b7af41f2c2e48714c8cd6bde216fe1fdf13c5775ef747143",
+  "study": "x64-m7-combined-profile",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

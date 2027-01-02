@@ -1,0 +1,21 @@
+{
+  "id": "RT26-CANCELLED-OFFLOAD-DELIVERY-01",
+  "study": "runtime-budget-settlement",
+  "criteria": ["c2", "c3"],
+  "baseline": "cb892961ffb18600f0ce3cfc7f08d733d96b3e1b",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "decisions": ["ADR-052", "ADR-053", "ADR-056", "ADR-057", "ADR-063", "ADR-070"],
+  "question": "Does a normal awaited blocking offload retain a live result and provider-owned hold across task cancellation until the worker settles, and can the caller distinguish copied, dequeued and actually delivered data?",
+  "route": "Ordinary task_run_cancellable_pair_i64 and task_offload_i64. Independent peer observes an actual TaskCompletion while the private foreign worker waits at a release gate. Task-owned noncopyable witness checks cleanup timing.",
+  "domain": "Four ordinary runs crossing payload 2 or 7 bytes with requested cancellation or no cancellation. Receive capacity 3 bytes, shared fixture quota 5 bytes. Same declared task and invocation roles across each case, fresh process for every case.",
+  "expected": [
+    "Peer attempts two live three-byte admissions at held=3 spent=0, both refused before native receive.",
+    "After active dispatch and before gate release the real TaskCompletion is pending, no task cleanup has occurred and no provider bytes have been read; cancellation acknowledgment does not change the credit.",
+    "Worker finishes actual recvmsg before task-owned frame cleanup and completion. 2/7 bytes dequeued, 2/3 copied to private buffer. The worker runs on a thread distinct from both ordinary tasks.",
+    "Without cancellation, the positive task sees the exact packed count and bytes, resumes, and a matching terminal observation moves the 3-byte hold to one logical charge of 2/3; repeat and wrong receipt refuse.",
+    "With cancellation, the scheduler produces no ordinary task return, the awaiting body records no delivery, and provider completion alone leaves the research ledger held at 3 and spent at 0. No refund or charge is inferred from provider-copied data."
+  ],
+  "falsifiers": ["Any early completion or cleanup before provider settlement, additional read, mismatched task and worker brackets, admission of the competing three-byte request while first is held, duplicate charging, or a stronger runtime-authority claim than the tested provider."],
+  "limits": "Linux x86-64 O3. One private datagram per process. No migration in this fixed local pair, enforced runtime byte quota, portable descriptor claims, authority revocation, process-wide metric or adopted delivery disposition policy. Bound helper waits and process lifetime."
+}

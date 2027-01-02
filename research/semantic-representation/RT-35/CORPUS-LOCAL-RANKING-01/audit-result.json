@@ -1,0 +1,67 @@
+{
+  "comparison": {
+    "attempts": 16,
+    "score_checks": 32,
+    "max_abs_difference": 0,
+    "orders": {
+      "baseline": {
+        "shared": [
+          "A-parse",
+          "B-format"
+        ],
+        "dedicated": [
+          "A-parse",
+          "B-format"
+        ]
+      },
+      "parse-oriented-archive": {
+        "shared": [
+          "B-format",
+          "A-parse"
+        ],
+        "dedicated": [
+          "A-parse",
+          "B-format"
+        ]
+      },
+      "format-oriented-archive": {
+        "shared": [
+          "A-parse",
+          "B-format"
+        ],
+        "dedicated": [
+          "A-parse",
+          "B-format"
+        ]
+      },
+      "balanced-archive": {
+        "shared": [
+          "A-parse",
+          "B-format"
+        ],
+        "dedicated": [
+          "A-parse",
+          "B-format"
+        ]
+      }
+    }
+  },
+  "negative_controls": {
+    "omitted": {
+      "exit_code": 1,
+      "diagnostic": "ValueError: wrong evidence subject, registration, or attempt roster/order"
+    },
+    "duplicate": {
+      "exit_code": 1,
+      "diagnostic": "ValueError: wrong evidence subject, registration, or attempt roster/order"
+    },
+    "wrong_subject": {
+      "exit_code": 1,
+      "diagnostic": "ValueError: wrong evidence subject, registration, or attempt roster/order"
+    },
+    "wrong_score": {
+      "exit_code": 1,
+      "diagnostic": "ValueError: score disagreement: -1.0216512475319814 vs -0.5108256237659907"
+    }
+  }
+}

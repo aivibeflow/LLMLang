@@ -1,0 +1,18 @@
+{
+  "author": {
+    "T56": {
+      "P1":{"helper":"independent","domain":"full","effects":"none"},
+      "P2":{"store threshold":"1000","member divisor":"12","member cap":"250","offer":"larger"},
+      "P3":{"zero label":"None","strict win":"winner","positive tie":"either"},
+      "P4":{"gross":"unit times count","net":"gross minus rebate","cross call tie":"free"}
+    },
+    "T60": {
+      "R1":{"min operand":"-128","max length":"6","emit tags":"0 or 1"},
+      "R2":{"overflow":"stop","trace":"ordered with repeats","failure prefix":"retain"},
+      "R3":{"effects":"none","length":"no longer","zero add":"forbidden","termination":"deterministic"},
+      "R4":{"initial":"every","comparison":"complete observation","encoding":"any matching"}
+    }
+  },
+  "auditor":{"T57":{"C1":"aligned","C2":"aligned","C3":"aligned","C4":"aligned"},"T61":{"C1":"too strict","C2":"aligned","C3":"too weak","C4":"too weak","C5":"too strict"}},
+  "body":{"pricing":{"public verdict":"conforms","faulty body":"none"},"lowering":{"public verdict":"violates","faulty body":"lower"}}
+}

@@ -1,0 +1,12 @@
+{
+  "command": [
+    "lean",
+    "--run",
+    "Main.lean"
+  ],
+  "producer": "b7aea46825290481dbcc3870b56d4f8ae8d4bdf8cf14f4c37f7d7d3f9aaf3b20",
+  "proof": "2a433aab483e3ae1fa171ea0ad5a432de84b16393a6eed77cf4971df666d118c",
+  "protocol": "468841c37bc953d4afc3a7e1686ab821306dd6fc",
+  "status": 0,
+  "stdout": "ba6e1dd457fa6f6735a6e5908f87dd0502412d2424f110be1a2705754e4e6326"
+}

@@ -1,0 +1,69 @@
+2026-12-20T08:55:02+00:00
+Linux 6.18.64 x86_64
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+Filesystem       1B-blocks       Used   Available Use% Mounted on
+overlay        33770192896 3121885184 28913545216  10% /workspace
+
+cpu.max
+400000 100000
+
+cpu.stat
+usage_usec 86290882
+user_usec 48869473
+system_usec 37421409
+nice_usec 0
+nr_periods 4883
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+
+memory.max
+17179869184
+
+memory.peak
+3643461632
+
+memory.current
+3642986496
+
+memory.events
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+oom_group_kill 0
+git version 2.56.1
+14.2.0
+GNU ld (GNU Binutils for Debian) 2.44
+GNU Make 4.4.1
+Python 3.12.14
+cmake version 3.31.6
+1.13.0.git.kitware.jobserver-pipe-1
+rsync  version 3.5.0  protocol version 32
+MLton fixture OK
+autopep8==2.3.2
+beautifulsoup4==4.15.0
+bs4==0.0.2
+cmake==3.31.6
+cmake-format==0.6.13
+cmakelang==0.6.13
+future==1.0.0
+guardonce==2.4.0
+Jinja2==3.1.6
+libarchive-c==5.3
+MarkupSafe==3.0.4
+ninja==1.13.0
+ply==3.11
+protobuf==3.20.3
+pycodestyle==2.15.0
+pyelftools==0.33
+pyfdt==0.3
+sel4-deps==0.9.0
+sh==2.4.0
+six==1.17.0
+soupsieve==4.1.6
+7617277f2d0caba880df572f6ab7f11df3110439c2a4dab9dd1ba2e1e7cd4ce6  mlton-20241230-1.amd64-linux.ubuntu-24.04_static.tgz
+ae4136280d73f307f0908d9aa8e0f05d94b9ad8c35124ba9b83cb994c2f337e8  rsync.deb
+07f649b706852af937654295697dcfc7858f3295718ec18681dce1704663e4f2  libpopt0.deb

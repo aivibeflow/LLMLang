@@ -1,0 +1,23 @@
+{
+  "id": "RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT-01",
+  "registry": "runtime-budget-settlement/c3",
+  "baseline": "a2bdd53425e67d6108182174f5cc1df7461d1a8b",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "Can a normal migrated LLMLang task and delegated blocking receipt keep CPU brackets, exact logical bytes, transport dequeue and memory observations distinct under an independently checked serial settlement?",
+  "scope": "Two serial cases for one native movable child at a time, normal worker migration and blocking offload, private Unix datagrams of two and seven bytes with a three-byte limit, and a private three-page mapping with one touched page. The named task and invocation values are fixture-scoped and carried through the real maintained path. They do not expose or certify a maintained internal quota or public accounting provider.",
+  "criteria": {
+    "owner": {
+      "test": "Trace one task tag across its initial worker, destination worker, dedicated delegated worker and the resumed destination task. Reconstruct same-thread CPU deltas and verify separate own/delegated totals and exact-once inclusive aggregation.",
+      "falsifier": "A missing or ambiguous owner, unchanged migration worker, delegated work on an observed task worker, nonpositive paired interval, or counting delegated CPU twice."
+    },
+    "quantities": {
+      "test": "Observe delivered bytes versus entire dequeued datagram, then observe virtual and resident bytes before/touch/release at the same separate mapping. Reconstruct quantities independently from the fixture payload and page contract.",
+      "falsifier": "A delivered/dequeued conflation, missing actual byte prefix, virtual/resident conflation or retained live mapping after confirmed cleanup."
+    },
+    "settlement": {
+      "test": "Refuse a wrong invocation before delegated I/O, preserve a three-byte hold after a mismatched terminal result, commit only the matched count and reject repeat settlement or a retired invocation without another native effect.",
+      "falsifier": "An effect under the wrong or retired grant, early release, duplicate debit, delivery past the cap, or a refusal that mutates accounting."
+    }
+  },
+  "boundary": "Fixed real Linux Linux x86-64 fixture with no concurrent admitted operation, no kernel-wide controls and no extrapolation to device/wire traffic, hard CPU limits, resident-memory budgets, maintained quota API or production task-generation exposure. Raw clock values are observations, never timing acceptance limits."
+}

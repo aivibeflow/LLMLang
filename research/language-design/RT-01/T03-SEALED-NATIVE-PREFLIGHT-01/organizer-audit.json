@@ -1,0 +1,14 @@
+{
+  "direct_only_omission_cells": 2,
+  "exact_call_bindings_in_candidate_packages": 40,
+  "prior_public_development_cells": 10,
+  "prior_public_replayed_here": false,
+  "private_commitments_opened": 10,
+  "public_input_overlap": {
+    "direct_helper": false,
+    "quote": false
+  },
+  "quote_visible_omission_cells": 8,
+  "sealed_native_cells_audited": 10,
+  "wrong_operand_refusals": 1
+}

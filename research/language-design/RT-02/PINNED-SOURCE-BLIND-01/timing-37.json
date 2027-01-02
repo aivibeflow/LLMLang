@@ -1,0 +1,34 @@
+{
+  "narrative_control": {
+    "child_cpu_ns": 529062000,
+    "wall_ns": 540209809
+  },
+  "order/T1": {
+    "child_cpu_ns": 4776552000,
+    "wall_ns": 4784125619
+  },
+  "order/T2": {
+    "child_cpu_ns": 4787534000,
+    "wall_ns": 4816135078
+  },
+  "order/T3": {
+    "child_cpu_ns": 4183466000,
+    "wall_ns": 4185460023
+  },
+  "reference_control": {
+    "child_cpu_ns": 424163000,
+    "wall_ns": 424759827
+  },
+  "withdrawal/T1": {
+    "child_cpu_ns": 4532774000,
+    "wall_ns": 4534457017
+  },
+  "withdrawal/T2": {
+    "child_cpu_ns": 4517061000,
+    "wall_ns": 4529975443
+  },
+  "withdrawal/T3": {
+    "child_cpu_ns": 4469852000,
+    "wall_ns": 4488360912
+  }
+}

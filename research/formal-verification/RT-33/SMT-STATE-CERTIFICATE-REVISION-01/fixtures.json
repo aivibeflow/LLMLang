@@ -1,0 +1,7 @@
+{
+  "package": "revision_state",
+  "language_version": "2.5.8.1.1",
+  "A": {"kind": "U64", "record": "UnsignedAccount", "signature": "(amount: U64) -> Structure<revision_state.UnsignedAccount>", "canonicalBody": "{ record::revision_state::UnsignedAccount { balance: amount } }"},
+  "B": {"kind": "I64", "record": "SignedAccount", "signature": "(amount: I64) -> Structure<revision_state.SignedAccount>", "canonicalBody": "{ record::revision_state::SignedAccount { balance: amount } }"},
+  "literal_diagnostic": {"kind": "I64", "record": "SignedAccount", "signature": "(amount: I64) -> Structure<revision_state.SignedAccount>", "canonicalBody": "{ record::revision_state::SignedAccount { balance: 0i64 } }"}
+}

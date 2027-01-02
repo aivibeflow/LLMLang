@@ -1,0 +1,68 @@
+{
+  "criterion": "open for ordinary per-principal and coordinated Git publication evidence",
+  "local_context_controls": {
+    "cookie_only_mcp_mutations_refused": 8,
+    "exact_owner_retries": 4,
+    "observer_reads": 8,
+    "paired_routes": 4,
+    "retired_bearers_refused": 4,
+    "retired_observers_refused": 4,
+    "stale_edits_refused": 4,
+    "unsafe_directory_starts_refused": 4
+  },
+  "prior": {
+    "artifact_sha256": {
+      "r10": "8dce0183e8e3a179541125130cacd649d27c6d31706557b0ff538d23a0dc0d16",
+      "r12": "4ea1eb8dc5f9e80fa058dfd296aaee2c788d71f0ab06401bed78a66c6e705c08",
+      "r14": "95fe544a16419d0a2535d5d832fbadeea27ff45618d46e8c982ad7e758c7d584",
+      "r8": "7a0ddbce15fdb849140b31930b8a25f4a30ce29b06a4e442a50f09bc438351fc"
+    },
+    "r10": {
+      "changed_payload_refused": 8,
+      "same_authority_edit_cuts": 8
+    },
+    "r12": {
+      "endpoint_mode_observations": 8,
+      "git_to_spg_matches": 16,
+      "route_fixture_sequences": 4,
+      "stale_refusals": 4,
+      "tracked_blob_observations": 752,
+      "workspace_retention_matches": 8
+    },
+    "r14": {
+      "idle_native_daemon_kills": 32,
+      "independent_matrix_cases": 64,
+      "one_bearer_context_http_401s": 384,
+      "ref_cuts_with_no_reply": 32
+    },
+    "r8": {
+      "actual_publication_cuts_per_replay": 8,
+      "exact_after_publication": 4,
+      "permissions": {
+        "endpoint_mode": "0600",
+        "unauthenticated_http_after": 401,
+        "unauthenticated_http_before": 401
+      },
+      "staged_only_discarded": 4
+    }
+  },
+  "source_boundary": {
+    "mcp_auth_context": "single configured bearer",
+    "observer_context": "issued local cookie dedicated to inspect_spg",
+    "ordinary_advertised_tools": [
+      "apply_change_set",
+      "build_package",
+      "commit_workspace",
+      "create_package",
+      "find_functions_by_parameter_types",
+      "import_package",
+      "inspect_spg",
+      "inspect_workspace",
+      "open_workspace",
+      "verify_workspace"
+    ],
+    "ordinary_git_publication_tool": false,
+    "ordinary_per_workspace_non_owner_authorization": false,
+    "receipt_provenance": "state directory owner UID, not a request identity"
+  }
+}

@@ -1,0 +1,234 @@
+{
+  "baseline": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+  "cases_per_profile": 80,
+  "environment": {
+    "kernel": "6.18.64",
+    "machine": "x86_64",
+    "python": "3.12.14"
+  },
+  "input_sha256": "5af465e57e58ad3f97a1f88e2c89f9429c45e6f22f1de7f68c31c5b16f379c11",
+  "pinned_prior_inputs": {
+    "draft/adr/052-ownership-and-memory-model.md": "63faa948ea80a078b2b04f5ae7fc8d25f637273f575fe10fffcde3fcf63d9ebd",
+    "draft/adr/063-structure-cleanup.md": "1324fb2fcb200833c20580c8409b2f795251e34cab6bfbf567457b6f890cf224",
+    "draft/adr/070-scheduling-effect-contracts.md": "5cbbfb8f9b1f857b85d611a5780f3d5ea0721ad576e25407107e1f23f0033335",
+    "draft/adr/076-target-profile-capability-bitset.md": "7ddf5508ac54ee18035165208956ad4330e95e302c77c1f7a26762d26038b0a7",
+    "research/compiler-and-translation/RT-13/RT-13-JS-HOST-DESCRIPTOR.md": "18f052d63c031512ef3b50155888bc71fec98d849687505f04726d4311b8e2f8",
+    "research/compiler-and-translation/RT-13/RT-13-ORDERED-ROLLBACK-CROSS-BACKEND-2026-11-25.md": "0f7c10dbbad0102a2c516498f80eec90902f1cd21d82ebb5fc3027e433fa686b"
+  },
+  "profiles": {
+    "native-O0": {
+      "artifact": {
+        "bytes": 17400,
+        "sha256": "109f6343578812361018cce63f419ca75e025fefe6270bfa0ac9b714c7320ecd"
+      },
+      "linked_function_symbols": [
+        "fixture_acquire",
+        "fixture_cancelled",
+        "fixture_release",
+        "fixture_write",
+        "run_case"
+      ],
+      "missing_release": {
+        "phase": "static_link",
+        "reasons": [
+          "to `fixture_release'"
+        ],
+        "returncode": 1
+      },
+      "target": "x86_64-linux",
+      "trace_sha256": "cbda8b2dab40af3d2d0523204f4275431ee784709789868b13bedf31cd119c71"
+    },
+    "native-O2": {
+      "artifact": {
+        "bytes": 17384,
+        "sha256": "f84f169313b1608151593fdc1a60195f18b506ea06d510fc32d30b02fd44fa2d"
+      },
+      "linked_function_symbols": [
+        "fixture_acquire",
+        "fixture_cancelled",
+        "fixture_release",
+        "fixture_write",
+        "run_case"
+      ],
+      "missing_release": {
+        "phase": "static_link",
+        "reasons": [
+          "to `fixture_release'",
+          "to `fixture_release'",
+          "to `fixture_release'"
+        ],
+        "returncode": 1
+      },
+      "target": "x86_64-linux",
+      "trace_sha256": "cbda8b2dab40af3d2d0523204f4275431ee784709789868b13bedf31cd119c71"
+    },
+    "wasm-O0": {
+      "artifact": {
+        "bytes": 862,
+        "sha256": "1aad7d20b31c7ad7ae4a49bc435912688a2e4a5e8b99afd24933379effa2ec9c"
+      },
+      "missing_release": {
+        "error": "LinkError",
+        "missing_import": "fixture.release",
+        "observed": []
+      },
+      "module_boundary": {
+        "exports": [
+          [
+            "memory",
+            "memory"
+          ],
+          [
+            "run_case",
+            "function"
+          ]
+        ],
+        "required": [
+          [
+            "fixture",
+            "acquire",
+            "function"
+          ],
+          [
+            "fixture",
+            "cancelled",
+            "function"
+          ],
+          [
+            "fixture",
+            "release",
+            "function"
+          ],
+          [
+            "fixture",
+            "write",
+            "function"
+          ]
+        ]
+      },
+      "target": "wasm32",
+      "trace_sha256": "cbda8b2dab40af3d2d0523204f4275431ee784709789868b13bedf31cd119c71"
+    },
+    "wasm-O2": {
+      "artifact": {
+        "bytes": 689,
+        "sha256": "25ef2bfea7acd8cef1eac85a0fd34d7b5b901ed85051f34bfcdb26f4817bbc34"
+      },
+      "missing_release": {
+        "error": "LinkError",
+        "missing_import": "fixture.release",
+        "observed": []
+      },
+      "module_boundary": {
+        "exports": [
+          [
+            "memory",
+            "memory"
+          ],
+          [
+            "run_case",
+            "function"
+          ]
+        ],
+        "required": [
+          [
+            "fixture",
+            "acquire",
+            "function"
+          ],
+          [
+            "fixture",
+            "cancelled",
+            "function"
+          ],
+          [
+            "fixture",
+            "release",
+            "function"
+          ],
+          [
+            "fixture",
+            "write",
+            "function"
+          ]
+        ]
+      },
+      "target": "wasm32",
+      "trace_sha256": "cbda8b2dab40af3d2d0523204f4275431ee784709789868b13bedf31cd119c71"
+    }
+  },
+  "raw_observations": {
+    "bytes": 61784,
+    "sha256": "cc591de3436b0ef9b2545bba916d02332dcc075c57c9216e74f5b08c86a05bea"
+  },
+  "sources": {
+    "check.py": {
+      "bytes": 9292,
+      "sha256": "ecfbdbfc0a2502a3e2c382aefeeb42bfda1b5868a4358d030a202408d94e8f28"
+    },
+    "native-core.cpp": {
+      "bytes": 1312,
+      "sha256": "82ca2a74388ef11296a6d1001ac86007b984bd8d2c3900bbc48a55fd3c90c9e3"
+    },
+    "native-host.c": {
+      "bytes": 3001,
+      "sha256": "fbb1baa8aa41348a4e93e7fddeee39f475705467766442c78a3785ad31a81dad"
+    },
+    "protocol.json": {
+      "bytes": 2397,
+      "sha256": "b9f6293cb234a183bd5a90aace5b5e503ad9e2c81722118f659ca6cab9a6dad2"
+    },
+    "wasm-core.c": {
+      "bytes": 913,
+      "sha256": "6847e61f5646bb78d5b9445d9c289663e44bcaabc65094b8384a9f06073a53ea"
+    },
+    "wasm-host.mjs": {
+      "bytes": 3180,
+      "sha256": "aa25082bf9a3b45ded9d7bec7bc18a43b74bf7a356a7cce051e64d4bbcfe6990"
+    }
+  },
+  "tools": {
+    "cc": {
+      "identity": {
+        "bytes": 1162264,
+        "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+      },
+      "version": "gcc (Debian 14.2.0-19) 14.2.0"
+    },
+    "clang": {
+      "identity": {
+        "bytes": 119280,
+        "sha256": "df2e7d9b9e23822587cf04ac28f206a1ddaac5053312a4c875acf5608701b9d2"
+      },
+      "version": "clang version 23.1.1 (https://github.com/llvm/llvm-project 6dfe1677ab8dffbc6ec13d53a1e0215d75147689)"
+    },
+    "cxx": {
+      "identity": {
+        "bytes": 1166360,
+        "sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d"
+      },
+      "version": "g++ (Debian 14.2.0-19) 14.2.0"
+    },
+    "node": {
+      "identity": {
+        "bytes": 126951512,
+        "sha256": "acbe4b8d9153b841ed0697cbfc4f93e767386620edb745ab9358306c0a6f31aa"
+      },
+      "version": "v24.22.3"
+    },
+    "readelf": {
+      "identity": {
+        "bytes": 777864,
+        "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de"
+      },
+      "version": "GNU readelf (GNU Binutils for Debian) 2.44"
+    },
+    "wasm_ld": {
+      "identity": {
+        "bytes": 5634096,
+        "sha256": "7a2fd87d82662beac4371a1a21067b37cd4b7d43777aa61c089d85c45f772f6e"
+      },
+      "version": "Debian LLD 19.1.7"
+    }
+  }
+}

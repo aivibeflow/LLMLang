@@ -1,0 +1,131 @@
+{
+  "artifacts": {
+    "c2_native_owned_state": {
+      "bytes": 16064,
+      "sha256": "1db00be6a6d458188d1f02833b66a436d727e2420412a4ba05e3c3e874a9ab04"
+    },
+    "c2_omit_release_event": {
+      "bytes": 16064,
+      "sha256": "d95031a35c9dc69821954c4dd47fe5d8d3a42e3b4750dd20d6e922c787dea5c3"
+    }
+  },
+  "baseline": "d398b421bec056fb77623fd530581dceac4bc60f",
+  "cases": 784,
+  "checked_observations": 3920,
+  "cxx": {
+    "sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+    "version": "x86_64-linux-gnu-g++-14 (Debian 14.2.0-19) 14.2.0"
+  },
+  "generated_native_sha256": "5f90c9f14696e170db93d5362e4db20dfc1b27a3e1a8bbb2818856b29b559472",
+  "handler_sha256": "63e999fcee9fea14ea98190532e7cd80a1bf72db33022d89bfb20d1f0d88c84f",
+  "input_hashes": {
+    "Observer.java.in": "d26e57c4720ebd9e7f14c7e145198116d591fb2998bdfa19e9da0d26a999bd97",
+    "contract.json": "0a9bc124b2d966fe0afae908a8875dafd5e64068ae4abc1d43c55eaff50f7253",
+    "evidence.json": "12ed1cfc3b1e5cc4230deb653a02de3f36949dc27cfe02acd3201b5abffb1f07",
+    "observer.cpp.in": "a3869016b3e57a8637b41cf4d7f22fcd34f935d0d6caf37a26e9a122d13bc159",
+    "observer.go.in": "e5e053dc196b85ea2aabb8eb75eb6c6ea60ab52d9b3aef7cb0aa278c891da651",
+    "observer.py.in": "0ddc65612283ff7dc1196c7c56a55e3932008e364a2accebdd05aa1ebb3a23f5",
+    "observer.rs.in": "a6fe633764e475f3e1c2ffb0a229d7420ed76884ef7c42a6c7bc6174f524a41e",
+    "run.py": "d3993b30e047c130d8dcef03f9bd6bc192c840a4358265a63eb38f745ee60b46"
+  },
+  "outcomes": {
+    "c2_native_owned_state": {
+      "differing_fields": {
+        "cleanup": 0,
+        "ordered_effects": 0,
+        "ownership": 0,
+        "primary": 0,
+        "state": 0,
+        "value": 0
+      },
+      "first_row": null,
+      "mismatches": 0,
+      "rows": 784,
+      "trace_sha256": "685a5960ae0dcf654eb400cbdba970f4bbdf9bf1397074706a20dc9320d5d0a0"
+    },
+    "c2_omit_release_event": {
+      "differing_fields": {
+        "cleanup": 0,
+        "ordered_effects": 392,
+        "ownership": 0,
+        "primary": 0,
+        "state": 0,
+        "value": 0
+      },
+      "first_row": 8,
+      "mismatches": 392,
+      "rows": 784,
+      "trace_sha256": "931cdfeae28b71afbca8a49b9b35fbbe2c2cd4f5d24c8de5fea883e2aeb5422d"
+    },
+    "c4_discard_failed_owner": {
+      "differing_fields": {
+        "cleanup": 0,
+        "ordered_effects": 0,
+        "ownership": 196,
+        "primary": 0,
+        "state": 0,
+        "value": 0
+      },
+      "first_row": 8,
+      "mismatches": 196,
+      "rows": 784,
+      "trace_sha256": "eedbb04a065e642f91f9c17b32d94902a38a521b1b60d6601066a6639cc991bc"
+    },
+    "c4_omit_release_event": {
+      "differing_fields": {
+        "cleanup": 0,
+        "ordered_effects": 392,
+        "ownership": 0,
+        "primary": 0,
+        "state": 0,
+        "value": 0
+      },
+      "first_row": 8,
+      "mismatches": 392,
+      "rows": 784,
+      "trace_sha256": "931cdfeae28b71afbca8a49b9b35fbbe2c2cd4f5d24c8de5fea883e2aeb5422d"
+    },
+    "c4_resuming_handler": {
+      "differing_fields": {
+        "cleanup": 0,
+        "ordered_effects": 0,
+        "ownership": 0,
+        "primary": 0,
+        "state": 0,
+        "value": 0
+      },
+      "first_row": null,
+      "mismatches": 0,
+      "rows": 784,
+      "trace_sha256": "685a5960ae0dcf654eb400cbdba970f4bbdf9bf1397074706a20dc9320d5d0a0"
+    }
+  },
+  "protocol_sha256": "e74b596d92546f550e4bf9ecb414da701299e679cc86c6f8e0cb37f2ed5d7a01",
+  "raw_sha256": "4f575d8bfdb0c69c12d608b5051dbe29e8b73bf3d2233e3a2c37c4ed3a048c03",
+  "runtime": {
+    "host": [
+      "Linux",
+      "x86_64",
+      "6.18.64"
+    ],
+    "python": "3.12.14"
+  },
+  "scope": {
+    "contract_sha256": "0a9bc124b2d966fe0afae908a8875dafd5e64068ae4abc1d43c55eaff50f7253",
+    "input_sha256": "89b01cc47b9f24d60dd75acd422b403c2703bbc8b97962ad5d6ccf56f7856d1b",
+    "observations": [
+      "primary error",
+      "cleanup bitset",
+      "optional value",
+      "final byte",
+      "retained owner",
+      "ordered effect codes"
+    ]
+  },
+  "scope_controls": {
+    "reordered_cases": "unresolved_input_sha256",
+    "same_full": "matched_scope",
+    "scalar_only": "unresolved_observations",
+    "unmeasured_vector": "unresolved_missing_vector"
+  }
+}

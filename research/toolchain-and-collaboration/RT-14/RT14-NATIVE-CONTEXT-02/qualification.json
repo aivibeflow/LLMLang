@@ -1,0 +1,23 @@
+[
+  {
+    "id": "accent",
+    "target": "accent",
+    "other": "border",
+    "note": "Design note: the preview grid uses three equally spaced tiles, and the cover-page heading is unchanged.",
+    "values": [
+      "blue",
+      "orange",
+      "purple"
+    ],
+    "initial": {
+      "accent": "black",
+      "border": "thin"
+    },
+    "permutation": [
+      2,
+      0,
+      3,
+      1
+    ]
+  }
+]

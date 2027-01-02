@@ -1,0 +1,6 @@
+{
+  "provider_1": {"canonicalBody": "{ self.upper = 2i64; self.lower = 1i64; }"},
+  "provider_2": {"canonicalBody": "{ self.upper = 3i64; self.lower = 2i64; }"},
+  "projected_call": {"canonicalBody": "{ call(\"CALLEE\", \"REQUIRED\", &mut self.left.base); }"},
+  "construct_owner": {"canonicalBody": "{ record::state_migrate_consumer::Owner { left: record::state_migrate_consumer::Branch { base: record::state_migrate_provider::Leaf { lower: 0i64, upper: 0i64 } }, reserve: 7i64 } }"}
+}

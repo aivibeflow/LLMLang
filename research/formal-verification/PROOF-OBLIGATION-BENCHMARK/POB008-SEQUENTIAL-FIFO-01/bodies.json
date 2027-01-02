@@ -1,0 +1,4 @@
+{
+  "reference": {"canonicalBody": "{ if op < 2 { let digit = op + 1; if q < 10 { if q == 0 { return 4 * digit; } else { return 4 * (q + 10 * digit); } } if q < 100 { return 4 * (q + 100 * digit); } else { return 4 * (q + 1000 * digit); } } if q == 0 { return 1; } let remainder = q / 10; let head = q - remainder * 10; return 4 * remainder + head + 1; }"},
+  "mutant": {"canonicalBody": "{ if op < 2 { let digit = op + 1; if q < 10 { if q == 0 { return 4 * digit; } else { return 4 * (q + 10 * digit); } } if q < 100 { return 4 * (q + 100 * digit); } else { return 4 * (q + 1000 * digit); } } if q == 0 { return 1; } if q < 10 { return q + 1; } if q < 100 { let tail = q / 10; return 4 * (q - 10 * tail) + tail + 1; } if q < 1000 { let tail = q / 100; return 4 * (q - 100 * tail) + tail + 1; } else { let tail = q / 1000; return 4 * (q - 1000 * tail) + tail + 1; } }"}
+}

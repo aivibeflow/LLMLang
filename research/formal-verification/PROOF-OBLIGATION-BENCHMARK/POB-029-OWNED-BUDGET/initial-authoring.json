@@ -1,0 +1,1 @@
+{"code":"MissingReference","message":"local plain does not identify a contracts","fix":"Declare the empty C import contract under the maintained binding helper local alias plain instead of foreign_plain. No bodies or predicate changes."}

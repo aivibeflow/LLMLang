@@ -1,0 +1,28 @@
+{
+  "id": "SAME-WORKLOAD-ASPECT-COMPOSITION-01",
+  "study": "synthesis-aspect-coverage",
+  "criterion": "c2",
+  "baseline": "489f4f227125481d5ae194185a82c8ef04a6b109",
+  "question": "Which semantics, type, ownership, effect and local authority observations compose on the same parsed resource case across C1\u2013C4, and does the existing exact gate refuse all transfers of a valid packet to a different profile under the same source, provider and generation?",
+  "workload": "Exact RT-03 parsed public fixture, all 768 archived inputs. C1, C2 and C4 use fixed axb; C3's declared scope retains all six orders. Keep source, provider and exact fixed-order observation the same across C1\u2013C4.",
+  "profile_aspects": {
+    "C1": "Immutable effect descriptions and returned ownership in a fixed order",
+    "C2": "Mutable state under one owner with fixed order",
+    "C3": "Actor mailbox with one explicit supplied delivery list per each of six ordered observations",
+    "C4": "Synchronous handler with explicit effect availability before owner dispatch"
+  },
+  "effects": "Omit each of six existing primitive clauses through the interpreter's current option on each case. Determine usage independently from typed journal. Require C4 refusal before first unavailable dispatch if used, compare exact preceding dispatch prefix and retained logical owner state, or full equal output if unused. Compare C1\u2013C3 in common fixed order under the same argument and require observed unchanged full results. This is the supplied toy handler roster, not an access control bypass or change to a real effect policy.",
+  "publication": "Use the existing forty-eight balanced strata selector and authentic exact full-scope packets of all four profiles in the ordinary local experimental Git/SQLite gate. Try all ordered producer/consumer pairs. Same-profile matches conditionally publish; cross-profile packets should refuse with profile mismatch even for identical observations. Compare SQL state before/after refusals. Retire the experimental local generation after current successful transactions and retry exact prior packets under the same old generation. Reopen and inspect complete retained history.",
+  "controls": "Existing parsed type error and manual full trace oracle; independent local grant/cancel settlement check; exact actor order and compare canonical typed values, journals, retain/release; independent recomputation of crossed admission, control counts and availability prefix from raw records.",
+  "falsifiers": [
+    "Out-of-scope source/inputs or nonidentical fixed-order observations.",
+    "A stored publication crosses profile, or eligibility inferred from equal balancing.",
+    "Refusal arrives after omitted C4 primitive dispatch, bypasses earlier observable effect records, or blocks a never-used primitive.",
+    "Retired local generation mutates selection history or invalid profile proof is promoted to production evidence."
+  ],
+  "limitations": "One shared bounded parser, no four maintained language front ends, real resources, dynamic scheduling, external authentication or signed/remote publication. No new policy and no cryptographic evaluations.",
+  "hash_seeds": [
+    37,
+    91
+  ]
+}

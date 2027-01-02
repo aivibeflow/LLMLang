@@ -1,0 +1,102 @@
+{
+  "protocol_sha256": "e21be1072b8721317edaaa5ab6f6b73ed07c278e2fdf5f007fc8074d1aa4ce87",
+  "family_roster_sha256": "5270265baf150823f7dd702b7aae2c09ef0f78c317aee486d8c68f741796a86d",
+  "raw_cell_table_sha256": "325245898832399a6b7465cf7316a5d9350858f222188fef271110e388ba30ae",
+  "baseline": "d2f666da4f4bb7cb84c3a8be6277c52367cf7df6",
+  "tool_versions": {
+    "python": "3.12.14",
+    "git": "git version 2.56.1"
+  },
+  "decision_roster": {
+    "new_bounded": 6,
+    "related_bounded": 14,
+    "unresolved_in_enum": 39
+  },
+  "native_rebind_comparisons": {
+    "before_cleanup": {
+      "changed_rows": 5720,
+      "rows": 20992
+    },
+    "after_cleanup": {
+      "changed_rows": 5720,
+      "rows": 20992
+    }
+  },
+  "rollback_projection_comparisons": {
+    "rows": 784,
+    "changes_by_projection": {
+      "c2_native_owned_state": {
+        "full": 0,
+        "omit_effects": 0,
+        "omit_owner": 0,
+        "scalar": 0
+      },
+      "c4_resuming_handler": {
+        "full": 0,
+        "omit_effects": 0,
+        "omit_owner": 0,
+        "scalar": 0
+      },
+      "c2_omit_release_event": {
+        "full": 392,
+        "omit_effects": 0,
+        "omit_owner": 392,
+        "scalar": 0
+      },
+      "c4_omit_release_event": {
+        "full": 392,
+        "omit_effects": 0,
+        "omit_owner": 392,
+        "scalar": 0
+      },
+      "c4_discard_failed_owner": {
+        "full": 196,
+        "omit_effects": 196,
+        "omit_owner": 0,
+        "scalar": 0
+      }
+    }
+  },
+  "classes": {
+    "native/after_cleanup/consume-retained": [
+      "native/after_cleanup/consume-retained/C",
+      "native/after_cleanup/consume-retained/Rust"
+    ],
+    "native/after_cleanup/scripted": [
+      "native/after_cleanup/scripted/C",
+      "native/after_cleanup/scripted/Rust"
+    ],
+    "native/before_cleanup/consume-retained": [
+      "native/before_cleanup/consume-retained/C",
+      "native/before_cleanup/consume-retained/Rust"
+    ],
+    "native/before_cleanup/scripted": [
+      "native/before_cleanup/scripted/C",
+      "native/before_cleanup/scripted/Rust"
+    ],
+    "rollback": [
+      "rollback/c2_native_owned_state",
+      "rollback/c4_resuming_handler"
+    ]
+  },
+  "counts": {
+    "requests": 10,
+    "offers": 14,
+    "cells": 3360,
+    "supported_cells_by_claim": {
+      "exact_route_receipt": 20,
+      "same_cohort_observation": 40
+    },
+    "excluded_cells": 3300,
+    "failure_reason_counts_overlap": {
+      "absent_receipt": 240,
+      "binding_lacks_selected_implementation": 1120,
+      "different_complete_observations": 1296,
+      "different_execution_scope": 768,
+      "different_provider": 768,
+      "different_route": 480,
+      "different_workload": 1344,
+      "projected_observation": 2520
+    }
+  }
+}

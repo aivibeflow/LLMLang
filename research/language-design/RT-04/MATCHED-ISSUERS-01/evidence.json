@@ -1,0 +1,5564 @@
+{
+  "actor_roles": [
+    "authority-A",
+    "authority-B",
+    "holder",
+    "receiver"
+  ],
+  "decision_count": 234,
+  "external_effects": 0,
+  "kernel": "6.18.64",
+  "live_participants": 0,
+  "permit_or_refuse_counts": {
+    "authority-A/both-scoped": {
+      "effect-permit": 4,
+      "effect-refuse": 9,
+      "grant-permit": 11,
+      "grant-refuse": 2,
+      "transfer-permit": 9,
+      "transfer-refuse": 4
+    },
+    "authority-A/pinned-A": {
+      "effect-permit": 4,
+      "effect-refuse": 9,
+      "grant-permit": 11,
+      "grant-refuse": 2,
+      "transfer-permit": 9,
+      "transfer-refuse": 4
+    },
+    "authority-A/split-lanes": {
+      "effect-permit": 3,
+      "effect-refuse": 10,
+      "grant-permit": 10,
+      "grant-refuse": 3,
+      "transfer-permit": 8,
+      "transfer-refuse": 5
+    },
+    "authority-B/both-scoped": {
+      "effect-permit": 4,
+      "effect-refuse": 9,
+      "grant-permit": 11,
+      "grant-refuse": 2,
+      "transfer-permit": 9,
+      "transfer-refuse": 4
+    },
+    "authority-B/pinned-A": {
+      "effect-refuse": 13,
+      "grant-refuse": 13,
+      "transfer-refuse": 13
+    },
+    "authority-B/split-lanes": {
+      "effect-permit": 3,
+      "effect-refuse": 10,
+      "grant-permit": 10,
+      "grant-refuse": 3,
+      "transfer-permit": 8,
+      "transfer-refuse": 5
+    }
+  },
+  "pin": "2093c13d05c6b7728b8cc2cbdf0071aefbb1274f",
+  "preregister_sha256": "af7ae81742ad25cb9675175012b43613dcefb0d8d13d3a1f4f0f5360e0684de1",
+  "prior_source_sha256": "e33cd3d648eebadc3fd104b39953aaf7ad19de80475c2797eb4cdfa90d5cc90a",
+  "python": "3.12.14",
+  "runner_sha256": "28d46e356fa25b562f1645687b20a04f6911075b1cf11314a697f8a333cdc8d6",
+  "schedules": [
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/shared/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/shared",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-A",
+            "bench/shared/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/shared",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/shared/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/shared/section/marker",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "ordinary-shared",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-A",
+            "bench/red/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "ordinary-owned",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "foreign-grant-scope",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/different/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/different/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "scenario": "transfer-outside-parent",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/different/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "effect-outside-child",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "update",
+          "grant",
+          "authority-A",
+          "withdraw",
+          true
+        ],
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "withdraw-issuer-before-grant",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "update",
+          "transfer",
+          "authority-A",
+          "withdraw",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "scenario": "withdraw-issuer-before-transfer",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "withdraw",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "withdraw-issuer-before-effect",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-A",
+            "bench/red/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "withdraw",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "unrelated-issuer-before-effect",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            3,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "reissue",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "reissue-issuer-before-effect",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            2,
+            null,
+            0
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "parent",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "revoke-parent-before-effect",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            2,
+            1,
+            0
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "child",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "revoke-child-before-effect",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-A",
+            "bench/red/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          true
+        ],
+        [
+          "update",
+          "after",
+          "authority-A",
+          "withdraw",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "withdraw-issuer-after-effect",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/shared/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/shared",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-A",
+            "bench/shared/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/shared",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/shared/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/shared/section/marker",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "ordinary-shared",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-A",
+            "bench/red/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "ordinary-owned",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "foreign-grant-scope",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/different/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/different/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "scenario": "transfer-outside-parent",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/different/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "effect-outside-child",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "update",
+          "grant",
+          "authority-A",
+          "withdraw",
+          true
+        ],
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "withdraw-issuer-before-grant",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "update",
+          "transfer",
+          "authority-A",
+          "withdraw",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "scenario": "withdraw-issuer-before-transfer",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "withdraw",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "withdraw-issuer-before-effect",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-A",
+            "bench/red/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "withdraw",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "unrelated-issuer-before-effect",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            3,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "reissue",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "reissue-issuer-before-effect",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            2,
+            null,
+            0
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "parent",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "revoke-parent-before-effect",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            2,
+            1,
+            0
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "child",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "revoke-child-before-effect",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-A",
+            "bench/red/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          true
+        ],
+        [
+          "update",
+          "after",
+          "authority-A",
+          "withdraw",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "withdraw-issuer-after-effect",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/shared",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/shared/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/shared/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "ordinary-shared",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-A",
+            "bench/red/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "ordinary-owned",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "foreign-grant-scope",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/different/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/different/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "scenario": "transfer-outside-parent",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/different/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "effect-outside-child",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "update",
+          "grant",
+          "authority-A",
+          "withdraw",
+          true
+        ],
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "withdraw-issuer-before-grant",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "update",
+          "transfer",
+          "authority-A",
+          "withdraw",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "scenario": "withdraw-issuer-before-transfer",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "withdraw",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "withdraw-issuer-before-effect",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-A",
+            "bench/red/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "withdraw",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "unrelated-issuer-before-effect",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            3,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "reissue",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "reissue-issuer-before-effect",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            2,
+            null,
+            0
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "parent",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "revoke-parent-before-effect",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            2,
+            1,
+            0
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "child",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "revoke-child-before-effect",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-A",
+            1,
+            "receiver",
+            "bench/red/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-A",
+            1,
+            "holder",
+            "bench/red",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-A",
+            "bench/red/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-A",
+      "log": [
+        [
+          "grant",
+          "authority-A",
+          "bench/red",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          true
+        ],
+        [
+          "update",
+          "after",
+          "authority-A",
+          "withdraw",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "withdraw-issuer-after-effect",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/shared",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/shared/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/shared/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "ordinary-shared",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "ordinary-owned",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/red",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "foreign-grant-scope",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/different/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/different/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "transfer-outside-parent",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/different/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "effect-outside-child",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "update",
+          "grant",
+          "authority-B",
+          "withdraw",
+          true
+        ],
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "withdraw-issuer-before-grant",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          false
+        ],
+        [
+          "update",
+          "transfer",
+          "authority-B",
+          "withdraw",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "withdraw-issuer-before-transfer",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "withdraw",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "withdraw-issuer-before-effect",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "withdraw",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "unrelated-issuer-before-effect",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            3,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "reissue",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "reissue-issuer-before-effect",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "parent",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "revoke-parent-before-effect",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "child",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "revoke-child-before-effect",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ],
+        [
+          "update",
+          "after",
+          "authority-B",
+          "withdraw",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "withdraw-issuer-after-effect",
+      "trust_policy": "pinned-A"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/shared/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/shared",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-B",
+            "bench/shared/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/shared",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/shared/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/shared/section/marker",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "ordinary-shared",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-B",
+            "bench/blue/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "ordinary-owned",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/red",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "foreign-grant-scope",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/different/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/different/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "scenario": "transfer-outside-parent",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/different/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "effect-outside-child",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "update",
+          "grant",
+          "authority-B",
+          "withdraw",
+          true
+        ],
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "withdraw-issuer-before-grant",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "update",
+          "transfer",
+          "authority-B",
+          "withdraw",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "scenario": "withdraw-issuer-before-transfer",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "withdraw",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "withdraw-issuer-before-effect",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-B",
+            "bench/blue/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "withdraw",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "unrelated-issuer-before-effect",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            3,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "reissue",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "reissue-issuer-before-effect",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            2,
+            null,
+            0
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "parent",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "revoke-parent-before-effect",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            2,
+            1,
+            0
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "child",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "revoke-child-before-effect",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-B",
+            "bench/blue/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          true
+        ],
+        [
+          "update",
+          "after",
+          "authority-B",
+          "withdraw",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "withdraw-issuer-after-effect",
+      "trust_policy": "both-scoped"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/shared",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/shared/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/shared/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "ordinary-shared",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-B",
+            "bench/blue/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "ordinary-owned",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/red",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/red/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/red/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "foreign-grant-scope",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/different/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/different/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "scenario": "transfer-outside-parent",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/different/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "effect-outside-child",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "update",
+          "grant",
+          "authority-B",
+          "withdraw",
+          true
+        ],
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          false
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": false,
+        "transfer": false
+      },
+      "scenario": "withdraw-issuer-before-grant",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "update",
+          "transfer",
+          "authority-B",
+          "withdraw",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          false
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": false
+      },
+      "scenario": "withdraw-issuer-before-transfer",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "withdraw",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "withdraw-issuer-before-effect",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            2,
+            0
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-B",
+            "bench/blue/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-A",
+          "withdraw",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "unrelated-issuer-before-effect",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            3,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "reissue",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "reissue-issuer-before-effect",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            2,
+            null,
+            0
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "parent",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "revoke-parent-before-effect",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            1,
+            1
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            2,
+            1,
+            0
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": []
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "update",
+          "effect",
+          "authority-B",
+          "child",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          false
+        ]
+      ],
+      "oracle": {
+        "effect": false,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "revoke-child-before-effect",
+      "trust_policy": "split-lanes"
+    },
+    {
+      "decisions": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "fresh_reader": {
+        "authority": [
+          [
+            "authority-A",
+            1,
+            1
+          ],
+          [
+            "authority-B",
+            2,
+            0
+          ]
+        ],
+        "grants": [
+          [
+            "child",
+            "authority-B",
+            1,
+            "receiver",
+            "bench/blue/section",
+            1,
+            1,
+            1
+          ],
+          [
+            "parent",
+            "authority-B",
+            1,
+            "holder",
+            "bench/blue",
+            1,
+            null,
+            1
+          ]
+        ],
+        "markers": [
+          [
+            "completed",
+            "authority-B",
+            "bench/blue/section/marker",
+            1,
+            1
+          ]
+        ]
+      },
+      "issuer": "authority-B",
+      "log": [
+        [
+          "grant",
+          "authority-B",
+          "bench/blue",
+          true
+        ],
+        [
+          "transfer",
+          "holder",
+          "bench/blue/section",
+          true
+        ],
+        [
+          "effect",
+          "receiver",
+          "bench/blue/section/marker",
+          true
+        ],
+        [
+          "update",
+          "after",
+          "authority-B",
+          "withdraw",
+          true
+        ]
+      ],
+      "oracle": {
+        "effect": true,
+        "grant": true,
+        "transfer": true
+      },
+      "scenario": "withdraw-issuer-after-effect",
+      "trust_policy": "split-lanes"
+    }
+  ],
+  "sqlite": "3.53.1",
+  "trust_rosters": {
+    "both-scoped": {
+      "authority-A": [
+        "bench/shared",
+        "bench/red"
+      ],
+      "authority-B": [
+        "bench/shared",
+        "bench/blue"
+      ]
+    },
+    "pinned-A": {
+      "authority-A": [
+        "bench/shared",
+        "bench/red"
+      ]
+    },
+    "split-lanes": {
+      "authority-A": [
+        "bench/red"
+      ],
+      "authority-B": [
+        "bench/blue"
+      ]
+    }
+  }
+}

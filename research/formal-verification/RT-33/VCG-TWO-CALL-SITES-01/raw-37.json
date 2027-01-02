@@ -1,0 +1,3485 @@
+{
+  "baseline": "3970ac7ac8e7a0e2df70bf5278aca3b5629460a8",
+  "cases": {
+    "changed_provider": {
+      "evidence": {
+        "obligations": [
+          {
+            "role": "first_precondition",
+            "witnesses": []
+          },
+          {
+            "role": "first_provider_body",
+            "witnesses": []
+          },
+          {
+            "role": "first_required_input",
+            "witnesses": []
+          },
+          {
+            "role": "first_required_outcome",
+            "witnesses": []
+          },
+          {
+            "role": "second_precondition",
+            "witnesses": []
+          },
+          {
+            "role": "second_provider_body",
+            "witnesses": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                4,
+                6
+              ]
+            ]
+          },
+          {
+            "role": "second_required_input",
+            "witnesses": []
+          },
+          {
+            "role": "second_required_outcome",
+            "witnesses": []
+          },
+          {
+            "role": "caller_outcome",
+            "witnesses": []
+          },
+          {
+            "role": "public_input",
+            "witnesses": []
+          },
+          {
+            "role": "public_outcome",
+            "witnesses": []
+          }
+        ],
+        "subject": "750e72ae0b35afc62676ea0f088862a31f4a979ca93e739e4ae8b63c478cc628"
+      },
+      "legacy": {
+        "accepted": false,
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "9ceedb09743742cd4edbaaaa1be5878d21081df4d0c79a661bd71d2e6022af7b",
+              "kind": "body_conformance",
+              "obligation_hash": "65d885a9f51c38fb918bfd9bd97afda559c5e690d77b71abe357c9d03d0ba543",
+              "verification_context_hash": "db3ab1f123f74d4878a2585c8dbb5f43fb5bd122a19f6635dbe6bc945600d792"
+            },
+            "status": "REJECTED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "595fd71e44e911ec01ebb3c14413c506eebb9bf013b7da2133bf3f4a605cb50e",
+              "kind": "public_refinement",
+              "obligation_hash": "791ba4ddb5580f349c2ced1b4c76869f3da0286ebbdf98ad2849905ab877e1a9",
+              "public_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "verification_context_hash": "b2eb02678b662d097588edf865f9cb8dce6e5f7c79ae2267fa322078fa7123f1"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "kind": "body_conformance",
+              "obligation_hash": "bdffdad9f8310f52d5b81ad6f5e3f00a29f379e677257c1b18eba5d2fffe2981",
+              "verification_context_hash": "db3ab1f123f74d4878a2585c8dbb5f43fb5bd122a19f6635dbe6bc945600d792"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "callee_impl_hash": "9ceedb09743742cd4edbaaaa1be5878d21081df4d0c79a661bd71d2e6022af7b",
+              "caller_impl_hash": "595fd71e44e911ec01ebb3c14413c506eebb9bf013b7da2133bf3f4a605cb50e",
+              "caller_required_contract_hash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+              "kind": "call_compatibility",
+              "obligation_hash": "c727ce1ec5ccd4d640e32f083c5a538abae9b7e80b186c6bd9f66af5d05ca8c4",
+              "verification_context_hash": "362937baaefee594e735816b9c0ad281f5eabbc5fafb629858540bc9ee2e2e6d"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "595fd71e44e911ec01ebb3c14413c506eebb9bf013b7da2133bf3f4a605cb50e",
+              "kind": "body_conformance",
+              "obligation_hash": "d731bfc70d8be2a389ec2db34c51a50f4b6c0695d08968162fdd977fa477b883",
+              "verification_context_hash": "4a2211f47782a68440ec9ce1514e8536f52ec0d783cb8bb97f8f27a3bcc50317"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "callee_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "caller_impl_hash": "595fd71e44e911ec01ebb3c14413c506eebb9bf013b7da2133bf3f4a605cb50e",
+              "caller_required_contract_hash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+              "kind": "call_compatibility",
+              "obligation_hash": "e7ab33d587c28eb8c8366b6c4bfffbc62ec0b62911f7eedae70d4a31badc7566",
+              "verification_context_hash": "362937baaefee594e735816b9c0ad281f5eabbc5fafb629858540bc9ee2e2e6d"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          }
+        ],
+        "failures": [
+          {
+            "contract": {
+              "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "contract_kind": "function",
+              "ir": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "name": "result",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1"
+                          }
+                        ],
+                        "op": "+",
+                        "type": "Int"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "n",
+                    "type": "I64"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "4"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              },
+              "review_records": [],
+              "rules": [
+                {
+                  "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "requires",
+                  "predicate": "0 <= n <= 4",
+                  "rule_hash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                },
+                {
+                  "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "ensures",
+                  "predicate": "result == n + 1",
+                  "rule_hash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                }
+              ],
+              "user_request_texts": []
+            },
+            "contract_role": "provided",
+            "evidence": {
+              "arguments": {
+                "n": 0
+              },
+              "kind": "body-postcondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 2
+              },
+              "status": "confirmed-source"
+            },
+            "function": {
+              "arch": "",
+              "canonical_body": "{ return n + 2; }",
+              "function_signature": {
+                "function_signature_content": "(n: I64) -> I64",
+                "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+                "typed_signature": {
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    }
+                  ],
+                  "result": "I64"
+                }
+              },
+              "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+              "impl_hash": "9ceedb09743742cd4edbaaaa1be5878d21081df4d0c79a661bd71d2e6022af7b",
+              "os": "",
+              "provided_contract": {
+                "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                "contract_kind": "function",
+                "ir": {
+                  "ensures": [
+                    {
+                      "args": [
+                        {
+                          "name": "result",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "+",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "==",
+                      "type": "Bool"
+                    }
+                  ],
+                  "errors": {},
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    }
+                  ],
+                  "requires": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            },
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "4"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "returns": "I64",
+                  "schema": "llmlang-contract-ir/scalar-v1"
+                },
+                "review_records": [],
+                "rules": [
+                  {
+                    "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                    "kind": "requires",
+                    "predicate": "0 <= n <= 4",
+                    "rule_hash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                  },
+                  {
+                    "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                    "kind": "ensures",
+                    "predicate": "result == n + 1",
+                    "rule_hash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                  }
+                ],
+                "user_request_texts": []
+              },
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b"
+            },
+            "kind": "body-postcondition"
+          },
+          {
+            "contract": {
+              "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "contract_kind": "function",
+              "ir": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "name": "result",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1"
+                          }
+                        ],
+                        "op": "+",
+                        "type": "Int"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "n",
+                    "type": "I64"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "4"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              },
+              "review_records": [],
+              "rules": [
+                {
+                  "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "requires",
+                  "predicate": "0 <= n <= 4",
+                  "rule_hash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                },
+                {
+                  "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "ensures",
+                  "predicate": "result == n + 1",
+                  "rule_hash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                }
+              ],
+              "user_request_texts": []
+            },
+            "contract_role": "provided",
+            "evidence": {
+              "arguments": {
+                "n": 0
+              },
+              "kind": "body-postcondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 2
+              },
+              "status": "confirmed-source"
+            },
+            "function": {
+              "arch": "",
+              "canonical_body": "{ return n + 2; }",
+              "function_signature": {
+                "function_signature_content": "(n: I64) -> I64",
+                "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+                "typed_signature": {
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    }
+                  ],
+                  "result": "I64"
+                }
+              },
+              "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+              "impl_hash": "9ceedb09743742cd4edbaaaa1be5878d21081df4d0c79a661bd71d2e6022af7b",
+              "os": "",
+              "provided_contract": {
+                "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                "contract_kind": "function",
+                "ir": {
+                  "ensures": [
+                    {
+                      "args": [
+                        {
+                          "name": "result",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "+",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "==",
+                      "type": "Bool"
+                    }
+                  ],
+                  "errors": {},
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    }
+                  ],
+                  "requires": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            },
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "4"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "returns": "I64",
+                  "schema": "llmlang-contract-ir/scalar-v1"
+                },
+                "review_records": [],
+                "rules": [
+                  {
+                    "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                    "kind": "requires",
+                    "predicate": "0 <= n <= 4",
+                    "rule_hash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                  },
+                  {
+                    "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                    "kind": "ensures",
+                    "predicate": "result == n + 1",
+                    "rule_hash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                  }
+                ],
+                "user_request_texts": []
+              },
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b"
+            },
+            "kind": "body-postcondition"
+          }
+        ],
+        "native": null,
+        "procedures": [
+          {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "n": 0
+                },
+                "kind": "body-postcondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 2
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_4915d9d409a4c89716ba98fc3bfe996af350375795ae17b8b51d028371a253cd",
+            "function": "function_4915d9d409a4c89716ba98fc3bfe996af350375795ae17b8b51d028371a253cd",
+            "identity": {
+              "implementation_hash": "9ceedb09743742cd4edbaaaa1be5878d21081df4d0c79a661bd71d2e6022af7b",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_4915d9d409a4c89716ba98fc3bfe996af350375795ae17b8b51d028371a253cd"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7",
+            "function": "function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7",
+            "identity": {
+              "implementation_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_bdccaed4429f00e80346ffddf10048d60db66d2b0bfb0836640b20e46f3df5b8",
+            "function": "function_bdccaed4429f00e80346ffddf10048d60db66d2b0bfb0836640b20e46f3df5b8",
+            "identity": {
+              "implementation_hash": "595fd71e44e911ec01ebb3c14413c506eebb9bf013b7da2133bf3f4a605cb50e",
+              "provided_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "required_or_public_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_bdccaed4429f00e80346ffddf10048d60db66d2b0bfb0836640b20e46f3df5b8"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_d72678c487207f525e7c54b52219205ca265c43a1f05bc5e77fc3ec2f7337075",
+            "function": "function_d72678c487207f525e7c54b52219205ca265c43a1f05bc5e77fc3ec2f7337075",
+            "identity": {
+              "implementation_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_d72678c487207f525e7c54b52219205ca265c43a1f05bc5e77fc3ec2f7337075"
+          },
+          {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "n": 0
+                },
+                "kind": "body-postcondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 2
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_f721e652e201ca54a4396407d7bae13a9e50a6f57721d10493de3517e43cfc99",
+            "function": "function_f721e652e201ca54a4396407d7bae13a9e50a6f57721d10493de3517e43cfc99",
+            "identity": {
+              "implementation_hash": "9ceedb09743742cd4edbaaaa1be5878d21081df4d0c79a661bd71d2e6022af7b",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_f721e652e201ca54a4396407d7bae13a9e50a6f57721d10493de3517e43cfc99"
+          }
+        ],
+        "status": "REJECTED",
+        "wire_sha256": "3cadc541b0f4342ad8701d9f529c786ead7779a4690e5ed7f9efbea4a44bc74f"
+      },
+      "obligations": [
+        {
+          "role": "first_precondition",
+          "witnesses": []
+        },
+        {
+          "role": "first_provider_body",
+          "witnesses": []
+        },
+        {
+          "role": "first_required_input",
+          "witnesses": []
+        },
+        {
+          "role": "first_required_outcome",
+          "witnesses": []
+        },
+        {
+          "role": "second_precondition",
+          "witnesses": []
+        },
+        {
+          "role": "second_provider_body",
+          "witnesses": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              4,
+              6
+            ]
+          ]
+        },
+        {
+          "role": "second_required_input",
+          "witnesses": []
+        },
+        {
+          "role": "second_required_outcome",
+          "witnesses": []
+        },
+        {
+          "role": "caller_outcome",
+          "witnesses": []
+        },
+        {
+          "role": "public_input",
+          "witnesses": []
+        },
+        {
+          "role": "public_outcome",
+          "witnesses": []
+        }
+      ],
+      "vir": {
+        "binding": {
+          "arch": "",
+          "implHash": "595fd71e44e911ec01ebb3c14413c506eebb9bf013b7da2133bf3f4a605cb50e",
+          "interfaceHash": "e54e18ddbd9c0bb1083fbdaef9fc6fa2f36cfd5854b39e157a57002d50631833",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "caller": {
+          "bumps": [
+            2
+          ],
+          "hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+          "hi": 2,
+          "lo": 0,
+          "rules": [
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= n <= 2"
+              },
+              "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+            },
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "result == n + 2"
+              },
+              "ruleHash": "dbdf9307baff00fe143a44bc33c0366e67b2351a86767581dbf3c661e57eca2d"
+            }
+          ]
+        },
+        "edition": "2.5.8.1.1",
+        "implementation": "595fd71e44e911ec01ebb3c14413c506eebb9bf013b7da2133bf3f4a605cb50e",
+        "interface": "e54e18ddbd9c0bb1083fbdaef9fc6fa2f36cfd5854b39e157a57002d50631833",
+        "public": {
+          "bumps": [
+            2
+          ],
+          "hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+          "hi": 2,
+          "lo": 0,
+          "rules": [
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= n <= 2"
+              },
+              "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+            },
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "result == n + 2"
+              },
+              "ruleHash": "dbdf9307baff00fe143a44bc33c0366e67b2351a86767581dbf3c661e57eca2d"
+            }
+          ]
+        },
+        "schema": "research-vir-two-pinned-calls/1",
+        "sites": [
+          {
+            "body": "{ return n + 1; }",
+            "delta": 1,
+            "input": "n",
+            "provided": {
+              "bumps": [
+                1
+              ],
+              "hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "hi": 4,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 4"
+                  },
+                  "ruleHash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                },
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                }
+              ]
+            },
+            "provider": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+            "required": {
+              "bumps": [
+                1
+              ],
+              "hash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+              "hi": 2,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                },
+                {
+                  "contractHash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 2"
+                  },
+                  "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+                }
+              ]
+            },
+            "site": "first",
+            "source_bytes": [
+              10,
+              153
+            ],
+            "type": "I64"
+          },
+          {
+            "body": "{ return n + 2; }",
+            "delta": 2,
+            "input": "a",
+            "provided": {
+              "bumps": [
+                1
+              ],
+              "hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "hi": 4,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 4"
+                  },
+                  "ruleHash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                },
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                }
+              ]
+            },
+            "provider": "9ceedb09743742cd4edbaaaa1be5878d21081df4d0c79a661bd71d2e6022af7b",
+            "required": {
+              "bumps": [
+                1
+              ],
+              "hash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+              "hi": 3,
+              "lo": 1,
+              "rules": [
+                {
+                  "contractHash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                },
+                {
+                  "contractHash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "1 <= n <= 3"
+                  },
+                  "ruleHash": "b491bb17ced5ae9ea14a4a65415b7ca4e9d00e6b552cf9bad4e7ce1bb189ebf7"
+                }
+              ]
+            },
+            "site": "second",
+            "source_bytes": [
+              162,
+              305
+            ],
+            "type": "I64"
+          }
+        ],
+        "source": "{ let a = call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77\", n); return call(\"9ceedb09743742cd4edbaaaa1be5878d21081df4d0c79a661bd71d2e6022af7b\", \"15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2\", a); }",
+        "target": "linux-x86_64"
+      }
+    },
+    "changed_public": {
+      "evidence": {
+        "obligations": [
+          {
+            "role": "first_precondition",
+            "witnesses": []
+          },
+          {
+            "role": "first_provider_body",
+            "witnesses": []
+          },
+          {
+            "role": "first_required_input",
+            "witnesses": []
+          },
+          {
+            "role": "first_required_outcome",
+            "witnesses": []
+          },
+          {
+            "role": "second_precondition",
+            "witnesses": []
+          },
+          {
+            "role": "second_provider_body",
+            "witnesses": []
+          },
+          {
+            "role": "second_required_input",
+            "witnesses": []
+          },
+          {
+            "role": "second_required_outcome",
+            "witnesses": []
+          },
+          {
+            "role": "caller_outcome",
+            "witnesses": []
+          },
+          {
+            "role": "public_input",
+            "witnesses": []
+          },
+          {
+            "role": "public_outcome",
+            "witnesses": [
+              [
+                0,
+                2
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                4
+              ]
+            ]
+          }
+        ],
+        "subject": "d8094a36b156b86373e23a4508d4957191c1dde75b7bee81d3693e330cb002c6"
+      },
+      "legacy": {
+        "accepted": false,
+        "attempts": [
+          {
+            "obligation": {
+              "callee_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "caller_impl_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+              "caller_required_contract_hash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+              "kind": "call_compatibility",
+              "obligation_hash": "066464984e5e7dd5c858d13162b5218f058407b85eee79464382df1ed9c3e00f",
+              "verification_context_hash": "362937baaefee594e735816b9c0ad281f5eabbc5fafb629858540bc9ee2e2e6d"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+              "kind": "body_conformance",
+              "obligation_hash": "645fb3f2a6c895c665521aa4d3ed37359c6a72ee25c9ee001dde65c1d4a42664",
+              "verification_context_hash": "462141ff6f39e73858bea8690ec1aeea89dfe1466c358c8bee5a5395dc3023d2"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "kind": "body_conformance",
+              "obligation_hash": "efad5481ac699a2fc69f1bb82f116643ec53fd58b980e10a4b3f03329cfa1077",
+              "verification_context_hash": "a001bf87a44ed3504e58df885ccca7ded1a2b4e0f640525a084434d134749f5f"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "callee_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "caller_impl_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+              "caller_required_contract_hash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+              "kind": "call_compatibility",
+              "obligation_hash": "f36af369fc086eccfd7b08dfec58e89b9e22eab7425c60d56605fdbaa297db20",
+              "verification_context_hash": "362937baaefee594e735816b9c0ad281f5eabbc5fafb629858540bc9ee2e2e6d"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+              "kind": "public_refinement",
+              "obligation_hash": "fa15972c56b9118b0584fa7823a4a05a838db7537a7e89cedd3ab329f342ebae",
+              "public_contract_hash": "07e6443ee26ff37850ac20ab58b48e115829e8d14a0a2f95d5d0ebdfb3026b98",
+              "verification_context_hash": "db5ae33b5465c5e1a6a2e2da4aa8b0bf907e93fda2ad3ac5caa34d87a6167683"
+            },
+            "status": "REJECTED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          }
+        ],
+        "failures": [
+          {
+            "comparison_contract": {
+              "contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "contract_kind": "function",
+              "ir": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "name": "result",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "2"
+                          }
+                        ],
+                        "op": "+",
+                        "type": "Int"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "n",
+                    "type": "I64"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "2"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              },
+              "review_records": [],
+              "rules": [
+                {
+                  "contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+                  "kind": "requires",
+                  "predicate": "0 <= n <= 2",
+                  "rule_hash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+                },
+                {
+                  "contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+                  "kind": "ensures",
+                  "predicate": "result == n + 2",
+                  "rule_hash": "dbdf9307baff00fe143a44bc33c0366e67b2351a86767581dbf3c661e57eca2d"
+                }
+              ],
+              "user_request_texts": []
+            },
+            "contract": {
+              "contract_hash": "07e6443ee26ff37850ac20ab58b48e115829e8d14a0a2f95d5d0ebdfb3026b98",
+              "contract_kind": "function",
+              "ir": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "name": "result",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "3"
+                          }
+                        ],
+                        "op": "+",
+                        "type": "Int"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "n",
+                    "type": "I64"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "2"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              },
+              "review_records": [],
+              "rules": [
+                {
+                  "contract_hash": "07e6443ee26ff37850ac20ab58b48e115829e8d14a0a2f95d5d0ebdfb3026b98",
+                  "kind": "ensures",
+                  "predicate": "result == n + 3",
+                  "rule_hash": "1e8f038e8e2807667163fbd3ec1ce00d6c038a202f4b3e5568e1118baf4c9845"
+                },
+                {
+                  "contract_hash": "07e6443ee26ff37850ac20ab58b48e115829e8d14a0a2f95d5d0ebdfb3026b98",
+                  "kind": "requires",
+                  "predicate": "0 <= n <= 2",
+                  "rule_hash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+                }
+              ],
+              "user_request_texts": []
+            },
+            "contract_role": "public_or_required",
+            "evidence": {
+              "arguments": {
+                "n": 0
+              },
+              "kind": "provider-guarantee",
+              "model_outcome": {
+                "error": null,
+                "value": 2
+              },
+              "observed_outcome": {
+                "error": null,
+                "value": 2
+              },
+              "status": "confirmed-source"
+            },
+            "function": {
+              "arch": "",
+              "canonical_body": "{ let a = call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77\", n); return call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2\", a); }",
+              "function_signature": {
+                "function_signature_content": "(n: I64) -> I64",
+                "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+                "typed_signature": {
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    }
+                  ],
+                  "result": "I64"
+                }
+              },
+              "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+              "impl_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+              "os": "",
+              "provided_contract": {
+                "contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+                "contract_kind": "function",
+                "ir": {
+                  "ensures": [
+                    {
+                      "args": [
+                        {
+                          "name": "result",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "2"
+                            }
+                          ],
+                          "op": "+",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "==",
+                      "type": "Bool"
+                    }
+                  ],
+                  "errors": {},
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    }
+                  ],
+                  "requires": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            },
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "2"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "returns": "I64",
+                  "schema": "llmlang-contract-ir/scalar-v1"
+                },
+                "review_records": [],
+                "rules": [
+                  {
+                    "contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+                    "kind": "requires",
+                    "predicate": "0 <= n <= 2",
+                    "rule_hash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+                  },
+                  {
+                    "contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+                    "kind": "ensures",
+                    "predicate": "result == n + 2",
+                    "rule_hash": "dbdf9307baff00fe143a44bc33c0366e67b2351a86767581dbf3c661e57eca2d"
+                  }
+                ],
+                "user_request_texts": []
+              },
+              "provided_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249"
+            },
+            "kind": "provider-guarantee"
+          }
+        ],
+        "native": null,
+        "procedures": [
+          {
+            "body": "verified",
+            "body_procedure": "body_function_524a3c1069ebb5987ab4c5e760fb88b1cde7510cafb4c991fd5de625ce8dcbe8",
+            "function": "function_524a3c1069ebb5987ab4c5e760fb88b1cde7510cafb4c991fd5de625ce8dcbe8",
+            "identity": {
+              "implementation_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+              "provided_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "required_or_public_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_524a3c1069ebb5987ab4c5e760fb88b1cde7510cafb4c991fd5de625ce8dcbe8"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7",
+            "function": "function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7",
+            "identity": {
+              "implementation_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_901ee47e5de1da6c24ce5ef7ed8f6b235a8aecb8e0c0f4fa46a2d5c1fd23cfa1",
+            "function": "function_901ee47e5de1da6c24ce5ef7ed8f6b235a8aecb8e0c0f4fa46a2d5c1fd23cfa1",
+            "identity": {
+              "implementation_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_901ee47e5de1da6c24ce5ef7ed8f6b235a8aecb8e0c0f4fa46a2d5c1fd23cfa1"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_d72678c487207f525e7c54b52219205ca265c43a1f05bc5e77fc3ec2f7337075",
+            "function": "function_d72678c487207f525e7c54b52219205ca265c43a1f05bc5e77fc3ec2f7337075",
+            "identity": {
+              "implementation_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_d72678c487207f525e7c54b52219205ca265c43a1f05bc5e77fc3ec2f7337075"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_fcf0ead1586050b2a39840e9ec9e8136cbf3c6bf843961bfb52af4b88a67f4a7",
+            "function": "function_fcf0ead1586050b2a39840e9ec9e8136cbf3c6bf843961bfb52af4b88a67f4a7",
+            "identity": {
+              "implementation_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+              "provided_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "required_or_public_contract_hash": "07e6443ee26ff37850ac20ab58b48e115829e8d14a0a2f95d5d0ebdfb3026b98"
+            },
+            "refinement": "error",
+            "refinement_counterexamples": [
+              {
+                "arguments": {
+                  "n": 0
+                },
+                "kind": "provider-guarantee",
+                "model_outcome": {
+                  "error": null,
+                  "value": 2
+                },
+                "observed_outcome": {
+                  "error": null,
+                  "value": 2
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "refinement_procedure": "refinement_function_fcf0ead1586050b2a39840e9ec9e8136cbf3c6bf843961bfb52af4b88a67f4a7"
+          }
+        ],
+        "status": "REJECTED",
+        "wire_sha256": "1806320c982debcbc5227bacb805fa2dfa7fd4686da11547f7dc2b07aa5e82a9"
+      },
+      "obligations": [
+        {
+          "role": "first_precondition",
+          "witnesses": []
+        },
+        {
+          "role": "first_provider_body",
+          "witnesses": []
+        },
+        {
+          "role": "first_required_input",
+          "witnesses": []
+        },
+        {
+          "role": "first_required_outcome",
+          "witnesses": []
+        },
+        {
+          "role": "second_precondition",
+          "witnesses": []
+        },
+        {
+          "role": "second_provider_body",
+          "witnesses": []
+        },
+        {
+          "role": "second_required_input",
+          "witnesses": []
+        },
+        {
+          "role": "second_required_outcome",
+          "witnesses": []
+        },
+        {
+          "role": "caller_outcome",
+          "witnesses": []
+        },
+        {
+          "role": "public_input",
+          "witnesses": []
+        },
+        {
+          "role": "public_outcome",
+          "witnesses": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        }
+      ],
+      "vir": {
+        "binding": {
+          "arch": "",
+          "implHash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+          "interfaceHash": "a19f74fa3b07dbc5be8045e162e846aa2966043b74dbf1e829d97fd216e0611c",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "caller": {
+          "bumps": [
+            2
+          ],
+          "hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+          "hi": 2,
+          "lo": 0,
+          "rules": [
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= n <= 2"
+              },
+              "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+            },
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "result == n + 2"
+              },
+              "ruleHash": "dbdf9307baff00fe143a44bc33c0366e67b2351a86767581dbf3c661e57eca2d"
+            }
+          ]
+        },
+        "edition": "2.5.8.1.1",
+        "implementation": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+        "interface": "a19f74fa3b07dbc5be8045e162e846aa2966043b74dbf1e829d97fd216e0611c",
+        "public": {
+          "bumps": [
+            3
+          ],
+          "hash": "07e6443ee26ff37850ac20ab58b48e115829e8d14a0a2f95d5d0ebdfb3026b98",
+          "hi": 2,
+          "lo": 0,
+          "rules": [
+            {
+              "contractHash": "07e6443ee26ff37850ac20ab58b48e115829e8d14a0a2f95d5d0ebdfb3026b98",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "result == n + 3"
+              },
+              "ruleHash": "1e8f038e8e2807667163fbd3ec1ce00d6c038a202f4b3e5568e1118baf4c9845"
+            },
+            {
+              "contractHash": "07e6443ee26ff37850ac20ab58b48e115829e8d14a0a2f95d5d0ebdfb3026b98",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= n <= 2"
+              },
+              "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+            }
+          ]
+        },
+        "schema": "research-vir-two-pinned-calls/1",
+        "sites": [
+          {
+            "body": "{ return n + 1; }",
+            "delta": 1,
+            "input": "n",
+            "provided": {
+              "bumps": [
+                1
+              ],
+              "hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "hi": 4,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 4"
+                  },
+                  "ruleHash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                },
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                }
+              ]
+            },
+            "provider": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+            "required": {
+              "bumps": [
+                1
+              ],
+              "hash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+              "hi": 2,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                },
+                {
+                  "contractHash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 2"
+                  },
+                  "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+                }
+              ]
+            },
+            "site": "first",
+            "source_bytes": [
+              10,
+              153
+            ],
+            "type": "I64"
+          },
+          {
+            "body": "{ return n + 1; }",
+            "delta": 1,
+            "input": "a",
+            "provided": {
+              "bumps": [
+                1
+              ],
+              "hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "hi": 4,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 4"
+                  },
+                  "ruleHash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                },
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                }
+              ]
+            },
+            "provider": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+            "required": {
+              "bumps": [
+                1
+              ],
+              "hash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+              "hi": 3,
+              "lo": 1,
+              "rules": [
+                {
+                  "contractHash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                },
+                {
+                  "contractHash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "1 <= n <= 3"
+                  },
+                  "ruleHash": "b491bb17ced5ae9ea14a4a65415b7ca4e9d00e6b552cf9bad4e7ce1bb189ebf7"
+                }
+              ]
+            },
+            "site": "second",
+            "source_bytes": [
+              162,
+              305
+            ],
+            "type": "I64"
+          }
+        ],
+        "source": "{ let a = call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77\", n); return call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2\", a); }",
+        "target": "linux-x86_64"
+      }
+    },
+    "reference": {
+      "evidence": {
+        "obligations": [
+          {
+            "role": "first_precondition",
+            "witnesses": []
+          },
+          {
+            "role": "first_provider_body",
+            "witnesses": []
+          },
+          {
+            "role": "first_required_input",
+            "witnesses": []
+          },
+          {
+            "role": "first_required_outcome",
+            "witnesses": []
+          },
+          {
+            "role": "second_precondition",
+            "witnesses": []
+          },
+          {
+            "role": "second_provider_body",
+            "witnesses": []
+          },
+          {
+            "role": "second_required_input",
+            "witnesses": []
+          },
+          {
+            "role": "second_required_outcome",
+            "witnesses": []
+          },
+          {
+            "role": "caller_outcome",
+            "witnesses": []
+          },
+          {
+            "role": "public_input",
+            "witnesses": []
+          },
+          {
+            "role": "public_outcome",
+            "witnesses": []
+          }
+        ],
+        "subject": "5cb0199a718901983f4233a1561c80a33033492bc442a12f08ff4ce28c14f596"
+      },
+      "legacy": {
+        "accepted": true,
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+              "kind": "public_refinement",
+              "obligation_hash": "0160ec5ba5a0e6d9386b1ade91fa18d614fa5efa4cb5c2f205c0803d7f9d04c3",
+              "public_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "verification_context_hash": "1fb8893618461234f2e414ac5711397811ffa86b51235fff7f89903408679bcc"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "callee_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "caller_impl_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+              "caller_required_contract_hash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+              "kind": "call_compatibility",
+              "obligation_hash": "066464984e5e7dd5c858d13162b5218f058407b85eee79464382df1ed9c3e00f",
+              "verification_context_hash": "362937baaefee594e735816b9c0ad281f5eabbc5fafb629858540bc9ee2e2e6d"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+              "kind": "body_conformance",
+              "obligation_hash": "16b0957ecac77d39e159f97a27090062925ac5dbc566209c36d4f68517fd92c4",
+              "verification_context_hash": "bd402c0e8f119d121e61a8c51b145ee1cc5eb3ef98ebc44a4debf55864d34f21"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "kind": "body_conformance",
+              "obligation_hash": "6e856f82a99728e71e3c078ddeca3ce0bd8646460a67e3322d105587727386d0",
+              "verification_context_hash": "4fd762ced18669db1044196e2720a67e4acbb2ec72d0aeb976dfc27e1f632985"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "callee_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "caller_impl_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+              "caller_required_contract_hash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+              "kind": "call_compatibility",
+              "obligation_hash": "f36af369fc086eccfd7b08dfec58e89b9e22eab7425c60d56605fdbaa297db20",
+              "verification_context_hash": "362937baaefee594e735816b9c0ad281f5eabbc5fafb629858540bc9ee2e2e6d"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          }
+        ],
+        "failures": [],
+        "native": {
+          "artifact_sha256": "0e96134f797df525399eef1a8935eed69b4b93d5636ba5bae23545c9663afcff",
+          "snapshot": "56fe2387ce26d0e1c8ae30432a3568743f3fb96239bf8892f1e17f7b4e788a90",
+          "values": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        },
+        "procedures": [
+          {
+            "body": "verified",
+            "body_procedure": "body_function_524a3c1069ebb5987ab4c5e760fb88b1cde7510cafb4c991fd5de625ce8dcbe8",
+            "function": "function_524a3c1069ebb5987ab4c5e760fb88b1cde7510cafb4c991fd5de625ce8dcbe8",
+            "identity": {
+              "implementation_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+              "provided_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "required_or_public_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_524a3c1069ebb5987ab4c5e760fb88b1cde7510cafb4c991fd5de625ce8dcbe8"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7",
+            "function": "function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7",
+            "identity": {
+              "implementation_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_901ee47e5de1da6c24ce5ef7ed8f6b235a8aecb8e0c0f4fa46a2d5c1fd23cfa1",
+            "function": "function_901ee47e5de1da6c24ce5ef7ed8f6b235a8aecb8e0c0f4fa46a2d5c1fd23cfa1",
+            "identity": {
+              "implementation_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_901ee47e5de1da6c24ce5ef7ed8f6b235a8aecb8e0c0f4fa46a2d5c1fd23cfa1"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_d72678c487207f525e7c54b52219205ca265c43a1f05bc5e77fc3ec2f7337075",
+            "function": "function_d72678c487207f525e7c54b52219205ca265c43a1f05bc5e77fc3ec2f7337075",
+            "identity": {
+              "implementation_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_d72678c487207f525e7c54b52219205ca265c43a1f05bc5e77fc3ec2f7337075"
+          }
+        ],
+        "status": "VERIFIED",
+        "wire_sha256": "772730adcd889387b9724d84896ad78ef22f72a8bfdf6e13649abae292022908"
+      },
+      "obligations": [
+        {
+          "role": "first_precondition",
+          "witnesses": []
+        },
+        {
+          "role": "first_provider_body",
+          "witnesses": []
+        },
+        {
+          "role": "first_required_input",
+          "witnesses": []
+        },
+        {
+          "role": "first_required_outcome",
+          "witnesses": []
+        },
+        {
+          "role": "second_precondition",
+          "witnesses": []
+        },
+        {
+          "role": "second_provider_body",
+          "witnesses": []
+        },
+        {
+          "role": "second_required_input",
+          "witnesses": []
+        },
+        {
+          "role": "second_required_outcome",
+          "witnesses": []
+        },
+        {
+          "role": "caller_outcome",
+          "witnesses": []
+        },
+        {
+          "role": "public_input",
+          "witnesses": []
+        },
+        {
+          "role": "public_outcome",
+          "witnesses": []
+        }
+      ],
+      "vir": {
+        "binding": {
+          "arch": "",
+          "implHash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+          "interfaceHash": "e54e18ddbd9c0bb1083fbdaef9fc6fa2f36cfd5854b39e157a57002d50631833",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "caller": {
+          "bumps": [
+            2
+          ],
+          "hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+          "hi": 2,
+          "lo": 0,
+          "rules": [
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= n <= 2"
+              },
+              "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+            },
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "result == n + 2"
+              },
+              "ruleHash": "dbdf9307baff00fe143a44bc33c0366e67b2351a86767581dbf3c661e57eca2d"
+            }
+          ]
+        },
+        "edition": "2.5.8.1.1",
+        "implementation": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+        "interface": "e54e18ddbd9c0bb1083fbdaef9fc6fa2f36cfd5854b39e157a57002d50631833",
+        "public": {
+          "bumps": [
+            2
+          ],
+          "hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+          "hi": 2,
+          "lo": 0,
+          "rules": [
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= n <= 2"
+              },
+              "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+            },
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "result == n + 2"
+              },
+              "ruleHash": "dbdf9307baff00fe143a44bc33c0366e67b2351a86767581dbf3c661e57eca2d"
+            }
+          ]
+        },
+        "schema": "research-vir-two-pinned-calls/1",
+        "sites": [
+          {
+            "body": "{ return n + 1; }",
+            "delta": 1,
+            "input": "n",
+            "provided": {
+              "bumps": [
+                1
+              ],
+              "hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "hi": 4,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 4"
+                  },
+                  "ruleHash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                },
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                }
+              ]
+            },
+            "provider": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+            "required": {
+              "bumps": [
+                1
+              ],
+              "hash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+              "hi": 2,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                },
+                {
+                  "contractHash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 2"
+                  },
+                  "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+                }
+              ]
+            },
+            "site": "first",
+            "source_bytes": [
+              10,
+              153
+            ],
+            "type": "I64"
+          },
+          {
+            "body": "{ return n + 1; }",
+            "delta": 1,
+            "input": "a",
+            "provided": {
+              "bumps": [
+                1
+              ],
+              "hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "hi": 4,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 4"
+                  },
+                  "ruleHash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                },
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                }
+              ]
+            },
+            "provider": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+            "required": {
+              "bumps": [
+                1
+              ],
+              "hash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+              "hi": 3,
+              "lo": 1,
+              "rules": [
+                {
+                  "contractHash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                },
+                {
+                  "contractHash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "1 <= n <= 3"
+                  },
+                  "ruleHash": "b491bb17ced5ae9ea14a4a65415b7ca4e9d00e6b552cf9bad4e7ce1bb189ebf7"
+                }
+              ]
+            },
+            "site": "second",
+            "source_bytes": [
+              162,
+              305
+            ],
+            "type": "I64"
+          }
+        ],
+        "source": "{ let a = call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77\", n); return call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2\", a); }",
+        "target": "linux-x86_64"
+      }
+    },
+    "tight_second": {
+      "evidence": {
+        "obligations": [
+          {
+            "role": "first_precondition",
+            "witnesses": []
+          },
+          {
+            "role": "first_provider_body",
+            "witnesses": []
+          },
+          {
+            "role": "first_required_input",
+            "witnesses": []
+          },
+          {
+            "role": "first_required_outcome",
+            "witnesses": []
+          },
+          {
+            "role": "second_precondition",
+            "witnesses": [
+              [
+                2,
+                3
+              ]
+            ]
+          },
+          {
+            "role": "second_provider_body",
+            "witnesses": []
+          },
+          {
+            "role": "second_required_input",
+            "witnesses": []
+          },
+          {
+            "role": "second_required_outcome",
+            "witnesses": []
+          },
+          {
+            "role": "caller_outcome",
+            "witnesses": []
+          },
+          {
+            "role": "public_input",
+            "witnesses": []
+          },
+          {
+            "role": "public_outcome",
+            "witnesses": []
+          }
+        ],
+        "subject": "12b0320a0011ad4318352734096e0fd152399fe6be661c22b2d48c0af6bc154c"
+      },
+      "legacy": {
+        "accepted": false,
+        "attempts": [
+          {
+            "obligation": {
+              "callee_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "caller_impl_hash": "ef7d05e173be4ae0247a833450a5be531cadce5ee3712b28bf66043b34c75894",
+              "caller_required_contract_hash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+              "kind": "call_compatibility",
+              "obligation_hash": "3a88a4beaaccd2d50a653fd7edb4c6de7a3342f92441c6204d96e13c61e7954f",
+              "verification_context_hash": "362937baaefee594e735816b9c0ad281f5eabbc5fafb629858540bc9ee2e2e6d"
+            },
+            "status": "UNKNOWN",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "callee_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "caller_impl_hash": "ef7d05e173be4ae0247a833450a5be531cadce5ee3712b28bf66043b34c75894",
+              "caller_required_contract_hash": "12b62015fe9112face72e5906a9fc926a138092b77bfe4dd0660af3b95598b39",
+              "kind": "call_compatibility",
+              "obligation_hash": "5c15137ae756215f8c9b86699660224db83e90dfb26311a75d20e91135841577",
+              "verification_context_hash": "362937baaefee594e735816b9c0ad281f5eabbc5fafb629858540bc9ee2e2e6d"
+            },
+            "status": "REJECTED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "kind": "body_conformance",
+              "obligation_hash": "862cddfacd78b82e94cd342997ef748e4644681c1dc322a53c1855ecad578655",
+              "verification_context_hash": "770e984ef169abf0c36e9b9e820c2455d6b6c76f5cef05566249db097b8c27a9"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "ef7d05e173be4ae0247a833450a5be531cadce5ee3712b28bf66043b34c75894",
+              "kind": "public_refinement",
+              "obligation_hash": "90d4f6c48657c3a490932bd6fc2a2fc35e3a1390f0ee3098862c3b1ab1af901a",
+              "public_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "verification_context_hash": "97955809ce8e94caf59e06aa8ca635937727aee8e1abe2f8f3972e1484cc73bd"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "ef7d05e173be4ae0247a833450a5be531cadce5ee3712b28bf66043b34c75894",
+              "kind": "body_conformance",
+              "obligation_hash": "f6bbf90ee78c3e82de4befc069e58f6f60428c01a5002e398d4dfafab14b95eb",
+              "verification_context_hash": "f41f350b4c86f716a7640d2cd4fb77b210c8283b4abb04f628f0cf3c108d511d"
+            },
+            "status": "REJECTED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          }
+        ],
+        "failures": [
+          {
+            "callee": {
+              "arch": "",
+              "canonical_body": "{ return n + 1; }",
+              "function_signature": {
+                "function_signature_content": "(n: I64) -> I64",
+                "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+                "typed_signature": {
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    }
+                  ],
+                  "result": "I64"
+                }
+              },
+              "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+              "impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "os": "",
+              "provided_contract": {
+                "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                "contract_kind": "function",
+                "ir": {
+                  "ensures": [
+                    {
+                      "args": [
+                        {
+                          "name": "result",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "+",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "==",
+                      "type": "Bool"
+                    }
+                  ],
+                  "errors": {},
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    }
+                  ],
+                  "requires": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            },
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "4"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "returns": "I64",
+                  "schema": "llmlang-contract-ir/scalar-v1"
+                },
+                "review_records": [],
+                "rules": [
+                  {
+                    "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                    "kind": "requires",
+                    "predicate": "0 <= n <= 4",
+                    "rule_hash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                  },
+                  {
+                    "contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                    "kind": "ensures",
+                    "predicate": "result == n + 1",
+                    "rule_hash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                  }
+                ],
+                "user_request_texts": []
+              },
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b"
+            },
+            "contract": {
+              "contract_hash": "12b62015fe9112face72e5906a9fc926a138092b77bfe4dd0660af3b95598b39",
+              "contract_kind": "function",
+              "ir": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "name": "result",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1"
+                          }
+                        ],
+                        "op": "+",
+                        "type": "Int"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "n",
+                    "type": "I64"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1"
+                          },
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "2"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              },
+              "review_records": [],
+              "rules": [
+                {
+                  "contract_hash": "12b62015fe9112face72e5906a9fc926a138092b77bfe4dd0660af3b95598b39",
+                  "kind": "requires",
+                  "predicate": "1 <= n <= 2",
+                  "rule_hash": "63ad59499fde3187f746a88bec6fc6a909bc95d8f4afb3c1b2a7dda3cf894a96"
+                },
+                {
+                  "contract_hash": "12b62015fe9112face72e5906a9fc926a138092b77bfe4dd0660af3b95598b39",
+                  "kind": "ensures",
+                  "predicate": "result == n + 1",
+                  "rule_hash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                }
+              ],
+              "user_request_texts": []
+            },
+            "contract_role": "required",
+            "evidence": {
+              "arguments": {
+                "n": 2
+              },
+              "invalid_call": {
+                "arguments": {
+                  "n": 3
+                },
+                "callee": "function_b16e16b640e553129c1240a13493f4ace2aee8c99f485b1c20f1744b82d31df7"
+              },
+              "kind": "callee-precondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 4
+              },
+              "status": "confirmed-source"
+            },
+            "function": {
+              "arch": "",
+              "canonical_body": "{ let a = call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77\", n); return call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"12b62015fe9112face72e5906a9fc926a138092b77bfe4dd0660af3b95598b39\", a); }",
+              "function_signature": {
+                "function_signature_content": "(n: I64) -> I64",
+                "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+                "typed_signature": {
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    }
+                  ],
+                  "result": "I64"
+                }
+              },
+              "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+              "impl_hash": "ef7d05e173be4ae0247a833450a5be531cadce5ee3712b28bf66043b34c75894",
+              "os": "",
+              "provided_contract": {
+                "contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+                "contract_kind": "function",
+                "ir": {
+                  "ensures": [
+                    {
+                      "args": [
+                        {
+                          "name": "result",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "2"
+                            }
+                          ],
+                          "op": "+",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "==",
+                      "type": "Bool"
+                    }
+                  ],
+                  "errors": {},
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    }
+                  ],
+                  "requires": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            },
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "2"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "returns": "I64",
+                  "schema": "llmlang-contract-ir/scalar-v1"
+                },
+                "review_records": [],
+                "rules": [
+                  {
+                    "contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+                    "kind": "requires",
+                    "predicate": "0 <= n <= 2",
+                    "rule_hash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+                  },
+                  {
+                    "contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+                    "kind": "ensures",
+                    "predicate": "result == n + 2",
+                    "rule_hash": "dbdf9307baff00fe143a44bc33c0366e67b2351a86767581dbf3c661e57eca2d"
+                  }
+                ],
+                "user_request_texts": []
+              },
+              "provided_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249"
+            },
+            "kind": "callee-precondition"
+          }
+        ],
+        "native": null,
+        "procedures": [
+          {
+            "body": "verified",
+            "body_procedure": "body_function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7",
+            "function": "function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7",
+            "identity": {
+              "implementation_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_b16e16b640e553129c1240a13493f4ace2aee8c99f485b1c20f1744b82d31df7",
+            "function": "function_b16e16b640e553129c1240a13493f4ace2aee8c99f485b1c20f1744b82d31df7",
+            "identity": {
+              "implementation_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "12b62015fe9112face72e5906a9fc926a138092b77bfe4dd0660af3b95598b39"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_b16e16b640e553129c1240a13493f4ace2aee8c99f485b1c20f1744b82d31df7"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_d72678c487207f525e7c54b52219205ca265c43a1f05bc5e77fc3ec2f7337075",
+            "function": "function_d72678c487207f525e7c54b52219205ca265c43a1f05bc5e77fc3ec2f7337075",
+            "identity": {
+              "implementation_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_d72678c487207f525e7c54b52219205ca265c43a1f05bc5e77fc3ec2f7337075"
+          },
+          {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "n": 2
+                },
+                "invalid_call": {
+                  "arguments": {
+                    "n": 3
+                  },
+                  "callee": "function_b16e16b640e553129c1240a13493f4ace2aee8c99f485b1c20f1744b82d31df7"
+                },
+                "kind": "callee-precondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 4
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_e977548e261bde1c997b2ba2b088c935c475d7ce36f00ef6cc42e059df092896",
+            "function": "function_e977548e261bde1c997b2ba2b088c935c475d7ce36f00ef6cc42e059df092896",
+            "identity": {
+              "implementation_hash": "ef7d05e173be4ae0247a833450a5be531cadce5ee3712b28bf66043b34c75894",
+              "provided_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "required_or_public_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_e977548e261bde1c997b2ba2b088c935c475d7ce36f00ef6cc42e059df092896"
+          }
+        ],
+        "status": "REJECTED",
+        "wire_sha256": "7cb40facacfe7b4615b951c570a2ee1f8f8cfbad67f7d24d350381155fd7cb34"
+      },
+      "obligations": [
+        {
+          "role": "first_precondition",
+          "witnesses": []
+        },
+        {
+          "role": "first_provider_body",
+          "witnesses": []
+        },
+        {
+          "role": "first_required_input",
+          "witnesses": []
+        },
+        {
+          "role": "first_required_outcome",
+          "witnesses": []
+        },
+        {
+          "role": "second_precondition",
+          "witnesses": [
+            [
+              2,
+              3
+            ]
+          ]
+        },
+        {
+          "role": "second_provider_body",
+          "witnesses": []
+        },
+        {
+          "role": "second_required_input",
+          "witnesses": []
+        },
+        {
+          "role": "second_required_outcome",
+          "witnesses": []
+        },
+        {
+          "role": "caller_outcome",
+          "witnesses": []
+        },
+        {
+          "role": "public_input",
+          "witnesses": []
+        },
+        {
+          "role": "public_outcome",
+          "witnesses": []
+        }
+      ],
+      "vir": {
+        "binding": {
+          "arch": "",
+          "implHash": "ef7d05e173be4ae0247a833450a5be531cadce5ee3712b28bf66043b34c75894",
+          "interfaceHash": "e54e18ddbd9c0bb1083fbdaef9fc6fa2f36cfd5854b39e157a57002d50631833",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "caller": {
+          "bumps": [
+            2
+          ],
+          "hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+          "hi": 2,
+          "lo": 0,
+          "rules": [
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= n <= 2"
+              },
+              "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+            },
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "result == n + 2"
+              },
+              "ruleHash": "dbdf9307baff00fe143a44bc33c0366e67b2351a86767581dbf3c661e57eca2d"
+            }
+          ]
+        },
+        "edition": "2.5.8.1.1",
+        "implementation": "ef7d05e173be4ae0247a833450a5be531cadce5ee3712b28bf66043b34c75894",
+        "interface": "e54e18ddbd9c0bb1083fbdaef9fc6fa2f36cfd5854b39e157a57002d50631833",
+        "public": {
+          "bumps": [
+            2
+          ],
+          "hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+          "hi": 2,
+          "lo": 0,
+          "rules": [
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= n <= 2"
+              },
+              "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+            },
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "result == n + 2"
+              },
+              "ruleHash": "dbdf9307baff00fe143a44bc33c0366e67b2351a86767581dbf3c661e57eca2d"
+            }
+          ]
+        },
+        "schema": "research-vir-two-pinned-calls/1",
+        "sites": [
+          {
+            "body": "{ return n + 1; }",
+            "delta": 1,
+            "input": "n",
+            "provided": {
+              "bumps": [
+                1
+              ],
+              "hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "hi": 4,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 4"
+                  },
+                  "ruleHash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                },
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                }
+              ]
+            },
+            "provider": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+            "required": {
+              "bumps": [
+                1
+              ],
+              "hash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+              "hi": 2,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                },
+                {
+                  "contractHash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 2"
+                  },
+                  "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+                }
+              ]
+            },
+            "site": "first",
+            "source_bytes": [
+              10,
+              153
+            ],
+            "type": "I64"
+          },
+          {
+            "body": "{ return n + 1; }",
+            "delta": 1,
+            "input": "a",
+            "provided": {
+              "bumps": [
+                1
+              ],
+              "hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "hi": 4,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 4"
+                  },
+                  "ruleHash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                },
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                }
+              ]
+            },
+            "provider": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+            "required": {
+              "bumps": [
+                1
+              ],
+              "hash": "12b62015fe9112face72e5906a9fc926a138092b77bfe4dd0660af3b95598b39",
+              "hi": 2,
+              "lo": 1,
+              "rules": [
+                {
+                  "contractHash": "12b62015fe9112face72e5906a9fc926a138092b77bfe4dd0660af3b95598b39",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "1 <= n <= 2"
+                  },
+                  "ruleHash": "63ad59499fde3187f746a88bec6fc6a909bc95d8f4afb3c1b2a7dda3cf894a96"
+                },
+                {
+                  "contractHash": "12b62015fe9112face72e5906a9fc926a138092b77bfe4dd0660af3b95598b39",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                }
+              ]
+            },
+            "site": "second",
+            "source_bytes": [
+              162,
+              305
+            ],
+            "type": "I64"
+          }
+        ],
+        "source": "{ let a = call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77\", n); return call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"12b62015fe9112face72e5906a9fc926a138092b77bfe4dd0660af3b95598b39\", a); }",
+        "target": "linux-x86_64"
+      }
+    },
+    "wide_first": {
+      "evidence": {
+        "obligations": [
+          {
+            "role": "first_precondition",
+            "witnesses": []
+          },
+          {
+            "role": "first_provider_body",
+            "witnesses": []
+          },
+          {
+            "role": "first_required_input",
+            "witnesses": []
+          },
+          {
+            "role": "first_required_outcome",
+            "witnesses": []
+          },
+          {
+            "role": "second_precondition",
+            "witnesses": [
+              [
+                2,
+                4
+              ]
+            ]
+          },
+          {
+            "role": "second_provider_body",
+            "witnesses": []
+          },
+          {
+            "role": "second_required_input",
+            "witnesses": []
+          },
+          {
+            "role": "second_required_outcome",
+            "witnesses": []
+          },
+          {
+            "role": "caller_outcome",
+            "witnesses": [
+              [
+                0,
+                2,
+                3
+              ],
+              [
+                1,
+                3,
+                4
+              ]
+            ]
+          },
+          {
+            "role": "public_input",
+            "witnesses": []
+          },
+          {
+            "role": "public_outcome",
+            "witnesses": []
+          }
+        ],
+        "subject": "31f67810ba1870add935e5a235749cf3028f54d8393b605122ad3018db1a6d69"
+      },
+      "legacy": {
+        "accepted": false,
+        "attempts": [
+          {
+            "obligation": {
+              "callee_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "caller_impl_hash": "2c69a3d62d23b134769b9e9461341788cbcbe32a105fc4460d114eac4638eb87",
+              "caller_required_contract_hash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+              "kind": "call_compatibility",
+              "obligation_hash": "445229f77a892a384e190d6d992e3eb38ea1f530ebb5c78107f008b7ffd7df20",
+              "verification_context_hash": "362937baaefee594e735816b9c0ad281f5eabbc5fafb629858540bc9ee2e2e6d"
+            },
+            "status": "UNKNOWN",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "2c69a3d62d23b134769b9e9461341788cbcbe32a105fc4460d114eac4638eb87",
+              "kind": "body_conformance",
+              "obligation_hash": "579350558a681a3d8cffb627d0f50f5c826d06c967eefefe79ff4f8275d6121f",
+              "verification_context_hash": "d4e700e2b836a29a42a73b34f97707f9256b5bec02dc5da839f416732582bb62"
+            },
+            "status": "UNKNOWN",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "kind": "body_conformance",
+              "obligation_hash": "a13dacfb8bcb7d91c29b66a5b9e40313f680d69eb103d4077dafae4b12b98c0b",
+              "verification_context_hash": "67ed4733a3ccc3dfe7a8ae8c2ba0af400250bcac8b9026c55d88626d0fce2ac2"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "callee_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "caller_impl_hash": "2c69a3d62d23b134769b9e9461341788cbcbe32a105fc4460d114eac4638eb87",
+              "caller_required_contract_hash": "1c022169039cb32e126b83de820374c02816aca54911878d3115360297454ed1",
+              "kind": "call_compatibility",
+              "obligation_hash": "db5ee60836fb246d94a360164e510f2ac3a3327e3d34a47c6872f13c58b3adec",
+              "verification_context_hash": "362937baaefee594e735816b9c0ad281f5eabbc5fafb629858540bc9ee2e2e6d"
+            },
+            "status": "UNKNOWN",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "2c69a3d62d23b134769b9e9461341788cbcbe32a105fc4460d114eac4638eb87",
+              "kind": "public_refinement",
+              "obligation_hash": "e23d7e8eba2a37dad29858456eb70219d994b53105a8e98f6ef0cbcca7d68311",
+              "public_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "verification_context_hash": "6c039dab0b96f75e72d147237ecec77b1adbf89b5ee593002152ec92112af0c9"
+            },
+            "status": "VERIFIED",
+            "toolchain": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+          }
+        ],
+        "failures": [],
+        "native": null,
+        "procedures": [
+          {
+            "body": "verified",
+            "body_procedure": "body_function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7",
+            "function": "function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7",
+            "identity": {
+              "implementation_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_6e3894221db3ce582247e7b244a4dc56977cf8e60450cba22a81ce72d1b733e7"
+          },
+          {
+            "body": "errors",
+            "body_procedure": "body_function_8a7296ddb1cc889181bd748b4043995be37ada3aeec58bb2a56147aaba01e9fd",
+            "function": "function_8a7296ddb1cc889181bd748b4043995be37ada3aeec58bb2a56147aaba01e9fd",
+            "identity": {
+              "implementation_hash": "2c69a3d62d23b134769b9e9461341788cbcbe32a105fc4460d114eac4638eb87",
+              "provided_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "required_or_public_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_8a7296ddb1cc889181bd748b4043995be37ada3aeec58bb2a56147aaba01e9fd"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_901ee47e5de1da6c24ce5ef7ed8f6b235a8aecb8e0c0f4fa46a2d5c1fd23cfa1",
+            "function": "function_901ee47e5de1da6c24ce5ef7ed8f6b235a8aecb8e0c0f4fa46a2d5c1fd23cfa1",
+            "identity": {
+              "implementation_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_901ee47e5de1da6c24ce5ef7ed8f6b235a8aecb8e0c0f4fa46a2d5c1fd23cfa1"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_dfdcd181f1da7252a7b59b4bafa5dece9595266988255b93b4663f623e2940e0",
+            "function": "function_dfdcd181f1da7252a7b59b4bafa5dece9595266988255b93b4663f623e2940e0",
+            "identity": {
+              "implementation_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+              "provided_contract_hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "required_or_public_contract_hash": "1c022169039cb32e126b83de820374c02816aca54911878d3115360297454ed1"
+            },
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_dfdcd181f1da7252a7b59b4bafa5dece9595266988255b93b4663f623e2940e0"
+          }
+        ],
+        "status": "UNKNOWN",
+        "wire_sha256": "0f777e3cc8f59a7baaaf7d8e94ea16cbce168a8f8e6efd1d6baf484ea25de126"
+      },
+      "obligations": [
+        {
+          "role": "first_precondition",
+          "witnesses": []
+        },
+        {
+          "role": "first_provider_body",
+          "witnesses": []
+        },
+        {
+          "role": "first_required_input",
+          "witnesses": []
+        },
+        {
+          "role": "first_required_outcome",
+          "witnesses": []
+        },
+        {
+          "role": "second_precondition",
+          "witnesses": [
+            [
+              2,
+              4
+            ]
+          ]
+        },
+        {
+          "role": "second_provider_body",
+          "witnesses": []
+        },
+        {
+          "role": "second_required_input",
+          "witnesses": []
+        },
+        {
+          "role": "second_required_outcome",
+          "witnesses": []
+        },
+        {
+          "role": "caller_outcome",
+          "witnesses": [
+            [
+              0,
+              2,
+              3
+            ],
+            [
+              1,
+              3,
+              4
+            ]
+          ]
+        },
+        {
+          "role": "public_input",
+          "witnesses": []
+        },
+        {
+          "role": "public_outcome",
+          "witnesses": []
+        }
+      ],
+      "vir": {
+        "binding": {
+          "arch": "",
+          "implHash": "2c69a3d62d23b134769b9e9461341788cbcbe32a105fc4460d114eac4638eb87",
+          "interfaceHash": "e54e18ddbd9c0bb1083fbdaef9fc6fa2f36cfd5854b39e157a57002d50631833",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "caller": {
+          "bumps": [
+            2
+          ],
+          "hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+          "hi": 2,
+          "lo": 0,
+          "rules": [
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= n <= 2"
+              },
+              "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+            },
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "result == n + 2"
+              },
+              "ruleHash": "dbdf9307baff00fe143a44bc33c0366e67b2351a86767581dbf3c661e57eca2d"
+            }
+          ]
+        },
+        "edition": "2.5.8.1.1",
+        "implementation": "2c69a3d62d23b134769b9e9461341788cbcbe32a105fc4460d114eac4638eb87",
+        "interface": "e54e18ddbd9c0bb1083fbdaef9fc6fa2f36cfd5854b39e157a57002d50631833",
+        "public": {
+          "bumps": [
+            2
+          ],
+          "hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+          "hi": 2,
+          "lo": 0,
+          "rules": [
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= n <= 2"
+              },
+              "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+            },
+            {
+              "contractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "result == n + 2"
+              },
+              "ruleHash": "dbdf9307baff00fe143a44bc33c0366e67b2351a86767581dbf3c661e57eca2d"
+            }
+          ]
+        },
+        "schema": "research-vir-two-pinned-calls/1",
+        "sites": [
+          {
+            "body": "{ return n + 1; }",
+            "delta": 1,
+            "input": "n",
+            "provided": {
+              "bumps": [
+                1
+              ],
+              "hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "hi": 4,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 4"
+                  },
+                  "ruleHash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                },
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                }
+              ]
+            },
+            "provider": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+            "required": {
+              "bumps": [
+                1,
+                2
+              ],
+              "hash": "1c022169039cb32e126b83de820374c02816aca54911878d3115360297454ed1",
+              "hi": 2,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "1c022169039cb32e126b83de820374c02816aca54911878d3115360297454ed1",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1 or result == n + 2"
+                  },
+                  "ruleHash": "d31ad1d283dc18c43dfedf580c6817056246fb836f92f9a2a383ee9a18d8bf17"
+                },
+                {
+                  "contractHash": "1c022169039cb32e126b83de820374c02816aca54911878d3115360297454ed1",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 2"
+                  },
+                  "ruleHash": "d70828b4bfe71f9c014212f0910ada40adb78c908d99f8a5c6bab402647f5273"
+                }
+              ]
+            },
+            "site": "first",
+            "source_bytes": [
+              10,
+              153
+            ],
+            "type": "I64"
+          },
+          {
+            "body": "{ return n + 1; }",
+            "delta": 1,
+            "input": "a",
+            "provided": {
+              "bumps": [
+                1
+              ],
+              "hash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+              "hi": 4,
+              "lo": 0,
+              "rules": [
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "0 <= n <= 4"
+                  },
+                  "ruleHash": "46893b3a525638592e37160e10efba1bd3ee16d1e744bee67b8d5d4b1fdcc018"
+                },
+                {
+                  "contractHash": "40ffd01df2ffbd93a8ab4511185fd35727f1ad349bd70c09356e64a21763732b",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                }
+              ]
+            },
+            "provider": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+            "required": {
+              "bumps": [
+                1
+              ],
+              "hash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+              "hi": 3,
+              "lo": 1,
+              "rules": [
+                {
+                  "contractHash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+                  "kind": "ensures",
+                  "predicate": {
+                    "expression": "result == n + 1"
+                  },
+                  "ruleHash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+                },
+                {
+                  "contractHash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+                  "kind": "requires",
+                  "predicate": {
+                    "expression": "1 <= n <= 3"
+                  },
+                  "ruleHash": "b491bb17ced5ae9ea14a4a65415b7ca4e9d00e6b552cf9bad4e7ce1bb189ebf7"
+                }
+              ]
+            },
+            "site": "second",
+            "source_bytes": [
+              162,
+              305
+            ],
+            "type": "I64"
+          }
+        ],
+        "source": "{ let a = call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"1c022169039cb32e126b83de820374c02816aca54911878d3115360297454ed1\", n); return call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2\", a); }",
+        "target": "linux-x86_64"
+      }
+    }
+  },
+  "controls": {
+    "changed_provider": "stale and relabeled bundle refused",
+    "changed_public": "stale and relabeled bundle refused",
+    "missing_second_precondition": "refused",
+    "tight_second": "stale and relabeled bundle refused",
+    "wide_first": "stale and relabeled bundle refused"
+  },
+  "detached": {
+    "axiom_audit": [
+      "'checked_reference' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'checked_tight_second' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'checked_wide_first' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'checked_changed_provider' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'checked_changed_public' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "generated_module_sha256": "55dc52f9f459ceb0bfa67a00c29af4d3c04d697d68158dbb7dc7a478c4eb9a66"
+  },
+  "hash_seed": "37",
+  "model_sha256": "3588d3cf8b45914310748047289abf2354b1162bb82311ff1b288d00d30d0d82",
+  "python": "3.12.14",
+  "sampled_scratch_bytes": 3624567,
+  "sources": {
+    "draft/adr/082-native-verification-ir-and-vcg.md": "fb7f3ff552465196fcaca507bff0b6b7a76697dce8a8b21099a9950f9aca2e02",
+    "draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md": "d3430837cbadc66bd769796ccc016f53fe965cce5a58137093e2ede24b2e0173",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/src/server/inspection.rs": "c2ec0f9a6871178ce608d20d534a10ea00f13f37e8d1ab932c0c51b1e1ac89d8",
+    "draft/src/server/scalar_source.rs": "e942541313b7e4f38d478758a501adbd0acfaac641cccdd285699843d2f4bfd6",
+    "draft/src/server/verification_runs.rs": "065b06cc18e310913d244154f58775fbab4b966c655bafde344d9e72ea24d897",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "tools": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "identity": {
+    "canonicalBody": "{ value }"
+  },
+  "round_trip": {
+    "canonicalBody": "{ bitcast::<U64, F64>(bitcast::<F64, U64>(value)) }"
+  },
+  "positive_zero_add": {
+    "canonicalBody": "{ value + 0.0f64 }"
+  },
+  "bridge_identity": {
+    "canonicalBody": "{ let value = bitcast::<U64, F64>(word); bitcast::<F64, U64>(value) }"
+  },
+  "bridge_round_trip": {
+    "canonicalBody": "{ let value = bitcast::<U64, F64>(word); bitcast::<F64, U64>(bitcast::<U64, F64>(bitcast::<F64, U64>(value))) }"
+  },
+  "bridge_positive_zero_add": {
+    "canonicalBody": "{ let value = bitcast::<U64, F64>(word); bitcast::<F64, U64>(value + 0.0f64) }"
+  }
+}

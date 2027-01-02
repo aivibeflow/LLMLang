@@ -1,0 +1,259 @@
+{
+  "source_baselines": {
+    "pactern": "29f020f4a3929d2245caa962d94de001b06313ac",
+    "llmlang": "3030a53f7cd86107e3a18ad0d0c2389dc8677c92"
+  },
+  "environment": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "python": "3.12.12",
+    "pactern": "pactern 0.1.0\nCLI: 0.1.0\nLanguage: 0.1.0 (developer preview)\nProtocol: 0.1.0",
+    "pactern_sha256": "01012f5b91bb3d4e023f699a523879c8da02a699f9406e96c58b9d92fb136a9e",
+    "z3": "Z3 version 5.3.1 - 64 bit - build hashcode ac9156f97cb44e56472e1c841f7a2beb1e976b24",
+    "z3_sha256": "cce8b44cd5ecae2cc9287e1732b6cd7c613b041ee7f877f4e2a199cb56060673"
+  },
+  "pactern_sources": {
+    "docs/candidate.md": "ace33460b1c7cb7803eeca860135f839398debbcf3fe5eb99d4a2a96783c4bf8",
+    "docs/semantic.md": "8f5c5eb26bdd8d90d89005143e5f50987a45b847e501bffc54543a6bb2cdf16e",
+    "Cargo.lock": "3424701cd63845234927ab9b682cc6ab2bdc05a351e1b7031d079c2a6162fabf",
+    "crates/pactern/src/acceptance.rs": "b7770648470d5f6bdea7f6675908bc776d29453af65bce59e5f73b6667c8648a",
+    "crates/pactern/src/workspace.rs": "cf18ab249e207449cc3b3a7339b353f7ebfd1a72a5aa5a78b8ced2b8ccd8790e",
+    "crates/pactern-cli/src/project_commands.rs": "c35675bcfe50c149e426c9ae5781c40d39d925b5bf24d956cff9802a0b370b4c"
+  },
+  "llmlang_sources": {
+    "draft/src/server/lib.rs": "2af164228dd52d32478ef0a4a0b4c07aefd925de",
+    "draft/build/server/tests/verification_reuse_target.py": "5b9b9dedd5c10032758a82e2271fd96f127c7c57",
+    "draft/build/server/tests/mcp_e2e.py": "343ed76975d4a9851973dba00b0bc786d6c36e03"
+  },
+  "contract": "module main;\npact answer_is_42 for answer {\n    ensures result == 42;\n}\n",
+  "cases": {
+    "42": {
+      "body_sha256": "7f4e8a285d97c134666befe842e99239d5e32d5e9ce54cd6c997dfc8aa82a54f",
+      "frontend": {
+        "status": 0,
+        "report": {
+          "cli_version": "0.1.0",
+          "kind": "check",
+          "source_revision": "sha256:d62f4c71c794cfad6042760aeed9d94950f529b2fe921e1338630c3f169c1bcc",
+          "check_only": true,
+          "files": [
+            {
+              "path": "contracts/main.pact.ptn",
+              "changed": false
+            },
+            {
+              "path": "src/main.ptn",
+              "changed": false
+            }
+          ]
+        },
+        "stderr": ""
+      },
+      "verification": {
+        "status": 0,
+        "report": {
+          "inventory": {
+            "obligations": [
+              {
+                "clause": 0,
+                "end_byte": 69,
+                "id": "obl_e81b1302bd47bca52d67b47939ce7b7b7b23d13f5cddbbce315c9a2e82ce55bd",
+                "pact": 23,
+                "path": "contracts/main.pact.ptn",
+                "phase": "ensures",
+                "reason": null,
+                "runtime_guard_eligible": true,
+                "start_byte": 48,
+                "support": "supported",
+                "target": 24
+              }
+            ],
+            "revision": "sha256:d62f4c71c794cfad6042760aeed9d94950f529b2fe921e1338630c3f169c1bcc"
+          },
+          "kind": "verification",
+          "passed": true,
+          "proofs": [
+            {
+              "absence_of_traps": {
+                "counterexample": null,
+                "reason": "unbounded SMT counterexample query",
+                "status": "proved"
+              },
+              "assumptions": [
+                "Checked core IR and the C/Wasm translation must preserve language semantics",
+                "Termination assumes sufficient fuel, memory, and stack; host failures are excluded",
+                "External solver answers are trusted; no proof certificate is checked"
+              ],
+              "exploration_bound": null,
+              "function": 24,
+              "postcondition": {
+                "counterexample": null,
+                "reason": "unbounded SMT counterexample query",
+                "status": "proved"
+              },
+              "precondition_consistency": {
+                "counterexample": null,
+                "reason": "SMT precondition satisfiability",
+                "status": "proved"
+              },
+              "program_hash": "sha256:18a393d934e0c49b3600a31390fbbceab9f6986d11fd28d245571096c3746454",
+              "solver": "Z3 version 5.3.1 - 64 bit - build hashcode ac9156f97cb44e56472e1c841f7a2beb1e976b24",
+              "termination": {
+                "counterexample": null,
+                "reason": "finite loop-free body and acyclic inlined calls; sufficient execution resources assumed",
+                "status": "proved"
+              }
+            }
+          ],
+          "protocol_version": "0.1.0",
+          "source_revision": "sha256:d62f4c71c794cfad6042760aeed9d94950f529b2fe921e1338630c3f169c1bcc"
+        },
+        "stderr": ""
+      }
+    },
+    "41": {
+      "body_sha256": "674955d2b753a2fcf054a708ffc0341dc3bcf9e2b54eae0c4179706a22323bfc",
+      "frontend": {
+        "status": 0,
+        "report": {
+          "cli_version": "0.1.0",
+          "kind": "check",
+          "source_revision": "sha256:4300fcd5fba6fcd3b5d84262014fe8a77e2e17fce4e48bf42aad85910c33e98b",
+          "check_only": true,
+          "files": [
+            {
+              "path": "contracts/main.pact.ptn",
+              "changed": false
+            },
+            {
+              "path": "src/main.ptn",
+              "changed": false
+            }
+          ]
+        },
+        "stderr": ""
+      },
+      "verification": {
+        "status": 1,
+        "report": {
+          "inventory": {
+            "obligations": [
+              {
+                "clause": 0,
+                "end_byte": 69,
+                "id": "obl_8d8bd2870b50efec3ab8d6408c2f2f1677f370f556f64b19e04342b3b68994ed",
+                "pact": 23,
+                "path": "contracts/main.pact.ptn",
+                "phase": "ensures",
+                "reason": null,
+                "runtime_guard_eligible": true,
+                "start_byte": 48,
+                "support": "supported",
+                "target": 24
+              }
+            ],
+            "revision": "sha256:4300fcd5fba6fcd3b5d84262014fe8a77e2e17fce4e48bf42aad85910c33e98b"
+          },
+          "kind": "verification",
+          "passed": false,
+          "proofs": [
+            {
+              "absence_of_traps": {
+                "counterexample": null,
+                "reason": "unbounded SMT counterexample query",
+                "status": "proved"
+              },
+              "assumptions": [
+                "Checked core IR and the C/Wasm translation must preserve language semantics",
+                "Termination assumes sufficient fuel, memory, and stack; host failures are excluded",
+                "External solver answers are trusted; no proof certificate is checked"
+              ],
+              "exploration_bound": null,
+              "function": 24,
+              "postcondition": {
+                "counterexample": "sat\n(\n)\n",
+                "reason": "unbounded SMT counterexample query",
+                "status": "refuted"
+              },
+              "precondition_consistency": {
+                "counterexample": null,
+                "reason": "SMT precondition satisfiability",
+                "status": "proved"
+              },
+              "program_hash": "sha256:0aef7cb878903a151b6f19d97e07b0c1375acb58e4740bdd10118e4c0010883d",
+              "solver": "Z3 version 5.3.1 - 64 bit - build hashcode ac9156f97cb44e56472e1c841f7a2beb1e976b24",
+              "termination": {
+                "counterexample": null,
+                "reason": "finite loop-free body and acyclic inlined calls; sufficient execution resources assumed",
+                "status": "proved"
+              }
+            }
+          ],
+          "protocol_version": "0.1.0",
+          "source_revision": "sha256:4300fcd5fba6fcd3b5d84262014fe8a77e2e17fce4e48bf42aad85910c33e98b"
+        },
+        "stderr": ""
+      }
+    }
+  },
+  "solver_unavailable_control": {
+    "status": 1,
+    "report": {
+      "inventory": {
+        "obligations": [
+          {
+            "clause": 0,
+            "end_byte": 69,
+            "id": "obl_e81b1302bd47bca52d67b47939ce7b7b7b23d13f5cddbbce315c9a2e82ce55bd",
+            "pact": 23,
+            "path": "contracts/main.pact.ptn",
+            "phase": "ensures",
+            "reason": null,
+            "runtime_guard_eligible": true,
+            "start_byte": 48,
+            "support": "supported",
+            "target": 24
+          }
+        ],
+        "revision": "sha256:d62f4c71c794cfad6042760aeed9d94950f529b2fe921e1338630c3f169c1bcc"
+      },
+      "kind": "verification",
+      "passed": false,
+      "proofs": [
+        {
+          "absence_of_traps": {
+            "counterexample": null,
+            "reason": "solver unavailable: No such file or directory (os error 2)",
+            "status": "unknown"
+          },
+          "assumptions": [
+            "Checked core IR and the C/Wasm translation must preserve language semantics",
+            "Termination assumes sufficient fuel, memory, and stack; host failures are excluded",
+            "External solver answers are trusted; no proof certificate is checked"
+          ],
+          "exploration_bound": null,
+          "function": 24,
+          "postcondition": {
+            "counterexample": null,
+            "reason": "solver unavailable: No such file or directory (os error 2)",
+            "status": "unknown"
+          },
+          "precondition_consistency": {
+            "counterexample": null,
+            "reason": "solver unavailable: No such file or directory (os error 2)",
+            "status": "unknown"
+          },
+          "program_hash": "sha256:18a393d934e0c49b3600a31390fbbceab9f6986d11fd28d245571096c3746454",
+          "solver": "unavailable",
+          "termination": {
+            "counterexample": null,
+            "reason": "finite loop-free body and acyclic inlined calls; sufficient execution resources assumed",
+            "status": "proved"
+          }
+        }
+      ],
+      "protocol_version": "0.1.0",
+      "source_revision": "sha256:d62f4c71c794cfad6042760aeed9d94950f529b2fe921e1338630c3f169c1bcc"
+    },
+    "stderr": ""
+  }
+}

@@ -1,0 +1,6 @@
+skip_proofs = false
+quick_and_dirty = false
+document_variants = ""
+threads = 1
+system_heaps = false
+parallel_proofs = 0

@@ -1,0 +1,12 @@
+{
+  "research/formal-verification/RT-33/VCG-TERMINATION-ADMISSION-01/fixtures.json": "eb9349cded846d0304c42fff10d2731d24fa162a",
+  "research/formal-verification/RT-33/NATIVE-VCG-RECURSION-01/evidence.json": "5bc61e3dee33cc7fc6d583af11fa2587d001ce54",
+  "research/formal-verification/RT-32/MUTUAL-TERMINATION-01/evidence.json": "4354d17562dc936f64884d2937484ae79d2c6e79",
+  "research/formal-verification/RT-33/VCG-MODULAR-WAVE-01/bodies.json": "5322e4eed330fe5d184d3cafa77b26bba1de2c4f",
+  "draft/src/server/verification_report.rs": "e8fbf7957fd407268b33c19777b963aba4bdcaa8",
+  "research/formal-verification/RT-33/VCG-MODULAR-WAVE-01/audit.json": "e8419948f59ad7a55c55ab2d1522b5fad61b1885",
+  "draft/src/server/sequence_proof.rs": "f4b0b2c1f31ddbfc18bedd8b0746c7210361d361",
+  "research/formal-verification/RT-33/VCG-TERMINATION-ADMISSION-01/audit.json": "a5d862ee8c89903fe5d97089a20040f7048a5157",
+  "draft/src/server/lib.rs": "2af164228dd52d32478ef0a4a0b4c07aefd925de",
+  "draft/src/server/changes.rs": "e5e39e40546608727f7ce7aa3fbefc2fc80defdb"
+}

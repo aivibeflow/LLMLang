@@ -1,0 +1,12 @@
+{
+  "by_source": {
+    "research/references/snapshots/Alive2/README.md": 6,
+    "research/references/snapshots/MCP/authorization.mdx": 11,
+    "research/references/snapshots/MCP/basic-index.mdx": 23,
+    "research/references/snapshots/MCP/transports.mdx": 10,
+    "research/references/snapshots/OCI/descriptor.md": 6,
+    "research/references/snapshots/OCI/image-layout.md": 7,
+    "research/references/snapshots/OCI/manifest.md": 19
+  },
+  "rejected_controls": 9
+}

@@ -1,0 +1,14 @@
+{
+  "typed_reference": {
+    "canonicalBody": "{\n    if n < 0 || n > 3 { return 0; }\n    let data = [a, b, c];\n    let values = &data[..(n as Usize)];\n    let length = slice::len(values);\n    let mut i: Usize = 0;\n    let mut sum: I64 = 0;\n    while i < length {\n        sum = sum + values[i];\n        i = i + 1;\n    }\n    sum\n}"
+  },
+  "typed_drop_last": {
+    "canonicalBody": "{\n    if n < 0 || n > 3 { return 0; }\n    let data = [a, b, c];\n    let values = &data[..(n as Usize)];\n    let length = slice::len(values);\n    let mut i: Usize = 0;\n    let mut sum: I64 = 0;\n    while i + 1 < length {\n        sum = sum + values[i];\n        i = i + 1;\n    }\n    sum\n}"
+  },
+  "scalar_reference": {
+    "canonicalBody": "{\n    if n <= 0 { return 0; }\n    if n == 1 { return a; }\n    if n == 2 { return a + b; }\n    a + b + c\n}"
+  },
+  "scalar_drop_last": {
+    "canonicalBody": "{\n    if n <= 1 { return 0; }\n    if n == 2 { return a; }\n    a + b\n}"
+  }
+}

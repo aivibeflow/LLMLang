@@ -1,0 +1,1059 @@
+{
+  "baseline": "1233bb1dc2c38873df7735e62ec8f39e9300a982",
+  "cc": "cc (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+  "cranelift": "rustc 1.90.0-nightly (adcb3d3b4 2025-07-31)\nbinary: rustc\ncommit-hash: adcb3d3b4cd3b7c4cde642f3ed537037f293738e\ncommit-date: 2025-07-31\nhost: x86_64-unknown-linux-gnu\nrelease: 1.90.0-nightly\nCranelift version: 0.121.0",
+  "functions": [
+    {
+      "arch": "x86_64",
+      "canonicalBody": {
+        "foreign": {
+          "importHash": "c67c9f0458afda27f97e6a1c424741c869b10bb3ee097d7d404159390da65046",
+          "symbol": "rt_close"
+        }
+      },
+      "functionSignatureHash": "28256ef8eefb87be436c57e7744cde3b01b76c54d8974228dbcd4c4bc2841275",
+      "implHash": "0857a7eb371d4639fa3d247289ee6c4e324062473cbbeb6847d6b262b4136f79",
+      "os": "linux",
+      "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    },
+    {
+      "arch": "aarch64",
+      "canonicalBody": {
+        "foreign": {
+          "importHash": "4871ea7f8c1947fcce8a5c9845f3cbaf84aeb7a9dbab0d2ce74eff310201f5ad",
+          "symbol": "lseek"
+        }
+      },
+      "functionSignatureHash": "98717f6a9c82fd3186a12a332b599773911a834da59eabff04b2b2d90c6e01ae",
+      "implHash": "0b00818aa3fa7a7a3801d4bc7266d8132c92e2fc15eedf0fca458b1c9089ac08",
+      "os": "macos",
+      "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    },
+    {
+      "arch": "aarch64",
+      "canonicalBody": {
+        "foreign": {
+          "importHash": "4871ea7f8c1947fcce8a5c9845f3cbaf84aeb7a9dbab0d2ce74eff310201f5ad",
+          "symbol": "close"
+        }
+      },
+      "functionSignatureHash": "28256ef8eefb87be436c57e7744cde3b01b76c54d8974228dbcd4c4bc2841275",
+      "implHash": "3770494499197b3deecd649acce1f16f5f88607ed8815cc3a42cefd4c5d5036d",
+      "os": "macos",
+      "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    },
+    {
+      "arch": "",
+      "canonicalBody": {
+        "source": "{ unsafe { cursor::shut(fd) } }"
+      },
+      "functionSignatureHash": "28256ef8eefb87be436c57e7744cde3b01b76c54d8974228dbcd4c4bc2841275",
+      "implHash": "a2c2dfe70484bf94629f99b59e9d5bda18f0e20c5f0d7d314fd0ce91ecba1d60",
+      "os": "",
+      "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    },
+    {
+      "arch": "",
+      "canonicalBody": {
+        "source": "{ unsafe { cursor::seek(fd, offset, origin) } }"
+      },
+      "functionSignatureHash": "98717f6a9c82fd3186a12a332b599773911a834da59eabff04b2b2d90c6e01ae",
+      "implHash": "ab7cc3dc40a2a6d0193a6235e676ea59654419ea15d80cdbcf4adea59ebb678d",
+      "os": "",
+      "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    },
+    {
+      "arch": "x86_64",
+      "canonicalBody": {
+        "foreign": {
+          "importHash": "c67c9f0458afda27f97e6a1c424741c869b10bb3ee097d7d404159390da65046",
+          "symbol": "rt_seek"
+        }
+      },
+      "functionSignatureHash": "98717f6a9c82fd3186a12a332b599773911a834da59eabff04b2b2d90c6e01ae",
+      "implHash": "d30e75fafac42873b5632ed26a7bbc0b6efe849a8d1581d307a2b5d505480a5a",
+      "os": "linux",
+      "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    }
+  ],
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "inputs": {
+    "bodies.json": "baac12641fc183b65ba9f0bc36ceb1d4ffce6a7aee60febeda3a89c33ac573f5",
+    "probe.rs": "3de438f4cb34ca1f8e8604c55fb1a82f538fd9aab502c26271a4e5f27ef890c9",
+    "protocol.json": "f235bad2b1303feb4363a18938ea8fea203c929d210349d90f2e679cc1678c5d",
+    "provider.c": "66d575c70db6ef608efb8b6018588c99f6058a662a02b5882991614bba70467d",
+    "run.py": "e236552c3c6d85f0558b7fdae92140e36dc0a79a1e619dd42eed880284eaaeeb"
+  },
+  "llvm": "rustc 1.90.0-nightly (adcb3d3b4 2025-07-31)\nbinary: rustc\ncommit-hash: adcb3d3b4cd3b7c4cde642f3ed537037f293738e\ncommit-date: 2025-07-31\nhost: x86_64-unknown-linux-gnu\nrelease: 1.90.0-nightly\nLLVM version: 20.1.8",
+  "operations": [
+    {
+      "expected_version": null,
+      "op": "set_version",
+      "version": "1"
+    },
+    {
+      "id": "plain",
+      "op": "put_contract",
+      "rules": []
+    },
+    {
+      "id": "seekapi",
+      "name": "seek",
+      "op": "put_interface",
+      "public_contract": {
+        "local": "plain"
+      }
+    },
+    {
+      "id": "shutapi",
+      "name": "shut",
+      "op": "put_interface",
+      "public_contract": {
+        "local": "plain"
+      }
+    },
+    {
+      "id": "positionapi",
+      "name": "position",
+      "op": "put_interface",
+      "public_contract": {
+        "local": "plain"
+      }
+    },
+    {
+      "id": "releaseapi",
+      "name": "release",
+      "op": "put_interface",
+      "public_contract": {
+        "local": "plain"
+      }
+    },
+    {
+      "id": "linux",
+      "op": "put_import",
+      "provider": {
+        "abi": "linux-x86_64-sysv",
+        "library": "rtcursor",
+        "linkage": "static_archive"
+      }
+    },
+    {
+      "arch": "x86_64",
+      "canonical_body": {
+        "foreign": {
+          "import": {
+            "local": "linux"
+          },
+          "symbol": "rt_seek"
+        }
+      },
+      "id": "seeklinux",
+      "op": "put_function",
+      "os": "linux",
+      "provided_contract": {
+        "local": "plain"
+      },
+      "signature": "unsafe (fd: I32, offset: I64, origin: I32) -> I64"
+    },
+    {
+      "arch": "x86_64",
+      "expected_implementation": null,
+      "implementation": {
+        "local": "seeklinux"
+      },
+      "interface": {
+        "local": "seekapi"
+      },
+      "op": "bind",
+      "os": "linux"
+    },
+    {
+      "arch": "x86_64",
+      "canonical_body": {
+        "foreign": {
+          "import": {
+            "local": "linux"
+          },
+          "symbol": "rt_close"
+        }
+      },
+      "id": "shutlinux",
+      "op": "put_function",
+      "os": "linux",
+      "provided_contract": {
+        "local": "plain"
+      },
+      "signature": "unsafe (fd: I32) -> I32"
+    },
+    {
+      "arch": "x86_64",
+      "expected_implementation": null,
+      "implementation": {
+        "local": "shutlinux"
+      },
+      "interface": {
+        "local": "shutapi"
+      },
+      "op": "bind",
+      "os": "linux"
+    },
+    {
+      "id": "macos",
+      "op": "put_import",
+      "provider": {
+        "abi": "macos-aarch64-c",
+        "library": "System",
+        "linkage": "system_library"
+      }
+    },
+    {
+      "arch": "aarch64",
+      "canonical_body": {
+        "foreign": {
+          "import": {
+            "local": "macos"
+          },
+          "symbol": "lseek"
+        }
+      },
+      "id": "seekmacos",
+      "op": "put_function",
+      "os": "macos",
+      "provided_contract": {
+        "local": "plain"
+      },
+      "signature": "unsafe (fd: I32, offset: I64, origin: I32) -> I64"
+    },
+    {
+      "arch": "aarch64",
+      "expected_implementation": null,
+      "implementation": {
+        "local": "seekmacos"
+      },
+      "interface": {
+        "local": "seekapi"
+      },
+      "op": "bind",
+      "os": "macos"
+    },
+    {
+      "arch": "aarch64",
+      "canonical_body": {
+        "foreign": {
+          "import": {
+            "local": "macos"
+          },
+          "symbol": "close"
+        }
+      },
+      "id": "shutmacos",
+      "op": "put_function",
+      "os": "macos",
+      "provided_contract": {
+        "local": "plain"
+      },
+      "signature": "unsafe (fd: I32) -> I32"
+    },
+    {
+      "arch": "aarch64",
+      "expected_implementation": null,
+      "implementation": {
+        "local": "shutmacos"
+      },
+      "interface": {
+        "local": "shutapi"
+      },
+      "op": "bind",
+      "os": "macos"
+    },
+    {
+      "canonical_body": "{ unsafe { cursor::seek(fd, offset, origin) } }",
+      "id": "position",
+      "op": "put_function",
+      "provided_contract": {
+        "local": "plain"
+      },
+      "signature": "unsafe (fd: I32, offset: I64, origin: I32) -> I64"
+    },
+    {
+      "expected_implementation": null,
+      "implementation": {
+        "local": "position"
+      },
+      "interface": {
+        "local": "positionapi"
+      },
+      "op": "bind"
+    },
+    {
+      "canonical_body": "{ unsafe { cursor::shut(fd) } }",
+      "id": "release",
+      "op": "put_function",
+      "provided_contract": {
+        "local": "plain"
+      },
+      "signature": "unsafe (fd: I32) -> I32"
+    },
+    {
+      "expected_implementation": null,
+      "implementation": {
+        "local": "release"
+      },
+      "interface": {
+        "local": "releaseapi"
+      },
+      "op": "bind"
+    }
+  ],
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "rows": [
+    {
+      "backend": "llvm",
+      "case": "missing",
+      "error": "BuildFailed",
+      "message": "missing C import archive librtcursor.a for linux-x86_64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-x86_64"
+      }
+    },
+    {
+      "archive": "3969484706d10c3ac6d1ba4178ec4ab5727d354b1acd1a6e0d43a4fcdc2c7ce1",
+      "artifact": "c2ab3136e2b95d3d3cd4fc128b5eb81397eeac4b2c1640d98ba618037ae81764",
+      "backend": "llvm",
+      "case": "linux-x86_64",
+      "consumer": "5d3977ac212c4a17d83fddf0dbc11cebcfd7efbe64fe794d02a384f55982fc84",
+      "exports": {
+        "cursor.position": "llmlang_source_ab7cc3dc40a2a6d0193a6235e676ea59654419ea15d80cdbcf4adea59ebb678d",
+        "cursor.release": "llmlang_source_a2c2dfe70484bf94629f99b59e9d5bda18f0e20c5f0d7d314fd0ce91ecba1d60",
+        "cursor.seek": "llmlang_source_d30e75fafac42873b5632ed26a7bbc0b6efe849a8d1581d307a2b5d505480a5a",
+        "cursor.shut": "llmlang_source_0857a7eb371d4639fa3d247289ee6c4e324062473cbbeb6847d6b262b4136f79"
+      },
+      "headers": {
+        "program.llmlang_native.27eea70f30fa13d2-cgu.0.rcgu.o": "7f454c4602010100000000000000000001003e00",
+        "provider_9b206f9b3a50099d44368481a3ee28ccdfc656f79ee97d7fe3ef386b71dee763.o": "7f454c4602010100000000000000000001003e00"
+      },
+      "imports": {
+        "0857a7eb371d4639fa3d247289ee6c4e324062473cbbeb6847d6b262b4136f79": {
+          "abi": "linux-x86_64-sysv",
+          "library": "rtcursor",
+          "linkage": "static_archive",
+          "symbol": "rt_close"
+        },
+        "d30e75fafac42873b5632ed26a7bbc0b6efe849a8d1581d307a2b5d505480a5a": {
+          "abi": "linux-x86_64-sysv",
+          "library": "rtcursor",
+          "linkage": "static_archive",
+          "symbol": "rt_seek"
+        }
+      },
+      "request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-x86_64"
+      },
+      "snapshot": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+      "source": "0b03d580b03f0fb7a56643d51c587e35683cf6f6ad0f4cae7e7b76ac5c3b3bcd",
+      "traces": [
+        [
+          "dup2",
+          [
+            2,
+            2,
+            99,
+            97,
+            3,
+            0,
+            -1,
+            100,
+            0,
+            -1,
+            4,
+            4,
+            "abcdef"
+          ]
+        ],
+        [
+          "open2",
+          [
+            2,
+            0,
+            97,
+            97,
+            1,
+            0,
+            -1,
+            98,
+            0,
+            -1,
+            2,
+            2,
+            "abcdef"
+          ]
+        ],
+        [
+          "dup6",
+          [
+            6,
+            6,
+            -2,
+            97,
+            6,
+            0,
+            -1,
+            -2,
+            0,
+            -1,
+            6,
+            6,
+            "abcdef"
+          ]
+        ],
+        [
+          "open6",
+          [
+            6,
+            0,
+            97,
+            97,
+            1,
+            0,
+            -1,
+            98,
+            0,
+            -1,
+            6,
+            2,
+            "abcdef"
+          ]
+        ]
+      ],
+      "verification": "unchecked"
+    },
+    {
+      "backend": "llvm",
+      "case": "macos-aarch64",
+      "error": "BuildFailed",
+      "message": "xcrun: No such file or directory (os error 2)",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "macos-aarch64"
+      }
+    },
+    {
+      "backend": "llvm",
+      "case": "linux-aarch64",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-aarch64"
+      }
+    },
+    {
+      "backend": "llvm",
+      "case": "linux-riscv64",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-riscv64"
+      }
+    },
+    {
+      "backend": "llvm",
+      "case": "wasm32-wasi",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "wasm32-wasi"
+      }
+    },
+    {
+      "backend": "llvm",
+      "case": "windows-x86_64",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "windows-x86_64"
+      }
+    },
+    {
+      "backend": "llvm",
+      "case": "missing",
+      "error": "BuildFailed",
+      "message": "missing C import archive librtcursor.a for linux-x86_64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-x86_64"
+      }
+    },
+    {
+      "archive": "3969484706d10c3ac6d1ba4178ec4ab5727d354b1acd1a6e0d43a4fcdc2c7ce1",
+      "artifact": "e86861834d834b34cf231b260b58b8648929add709a3c547854bc744c9e03dd1",
+      "backend": "llvm",
+      "case": "linux-x86_64",
+      "consumer": "ecad4296357d1d32edc51d051c1ea7b1e384907f85f42a12d16ac07ec427b09b",
+      "exports": {
+        "cursor.position": "llmlang_source_ab7cc3dc40a2a6d0193a6235e676ea59654419ea15d80cdbcf4adea59ebb678d",
+        "cursor.release": "llmlang_source_a2c2dfe70484bf94629f99b59e9d5bda18f0e20c5f0d7d314fd0ce91ecba1d60",
+        "cursor.seek": "llmlang_source_d30e75fafac42873b5632ed26a7bbc0b6efe849a8d1581d307a2b5d505480a5a",
+        "cursor.shut": "llmlang_source_0857a7eb371d4639fa3d247289ee6c4e324062473cbbeb6847d6b262b4136f79"
+      },
+      "headers": {
+        "program.llmlang_native.27eea70f30fa13d2-cgu.0.rcgu.o": "7f454c4602010100000000000000000001003e00",
+        "provider_9b206f9b3a50099d44368481a3ee28ccdfc656f79ee97d7fe3ef386b71dee763.o": "7f454c4602010100000000000000000001003e00"
+      },
+      "imports": {
+        "0857a7eb371d4639fa3d247289ee6c4e324062473cbbeb6847d6b262b4136f79": {
+          "abi": "linux-x86_64-sysv",
+          "library": "rtcursor",
+          "linkage": "static_archive",
+          "symbol": "rt_close"
+        },
+        "d30e75fafac42873b5632ed26a7bbc0b6efe849a8d1581d307a2b5d505480a5a": {
+          "abi": "linux-x86_64-sysv",
+          "library": "rtcursor",
+          "linkage": "static_archive",
+          "symbol": "rt_seek"
+        }
+      },
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-x86_64"
+      },
+      "snapshot": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+      "source": "0b03d580b03f0fb7a56643d51c587e35683cf6f6ad0f4cae7e7b76ac5c3b3bcd",
+      "traces": [
+        [
+          "dup2",
+          [
+            2,
+            2,
+            99,
+            97,
+            3,
+            0,
+            -1,
+            100,
+            0,
+            -1,
+            4,
+            4,
+            "abcdef"
+          ]
+        ],
+        [
+          "open2",
+          [
+            2,
+            0,
+            97,
+            97,
+            1,
+            0,
+            -1,
+            98,
+            0,
+            -1,
+            2,
+            2,
+            "abcdef"
+          ]
+        ],
+        [
+          "dup6",
+          [
+            6,
+            6,
+            -2,
+            97,
+            6,
+            0,
+            -1,
+            -2,
+            0,
+            -1,
+            6,
+            6,
+            "abcdef"
+          ]
+        ],
+        [
+          "open6",
+          [
+            6,
+            0,
+            97,
+            97,
+            1,
+            0,
+            -1,
+            98,
+            0,
+            -1,
+            6,
+            2,
+            "abcdef"
+          ]
+        ]
+      ],
+      "verification": "unchecked"
+    },
+    {
+      "backend": "llvm",
+      "case": "macos-aarch64",
+      "error": "BuildFailed",
+      "message": "xcrun: No such file or directory (os error 2)",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "macos-aarch64"
+      }
+    },
+    {
+      "backend": "llvm",
+      "case": "linux-aarch64",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-aarch64"
+      }
+    },
+    {
+      "backend": "llvm",
+      "case": "linux-riscv64",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-riscv64"
+      }
+    },
+    {
+      "backend": "llvm",
+      "case": "wasm32-wasi",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "wasm32-wasi"
+      }
+    },
+    {
+      "backend": "llvm",
+      "case": "windows-x86_64",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "windows-x86_64"
+      }
+    },
+    {
+      "backend": "cranelift",
+      "case": "missing",
+      "error": "BuildFailed",
+      "message": "missing C import archive librtcursor.a for linux-x86_64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-x86_64"
+      }
+    },
+    {
+      "archive": "3969484706d10c3ac6d1ba4178ec4ab5727d354b1acd1a6e0d43a4fcdc2c7ce1",
+      "artifact": "57f708214ca2c0b78be7a19b0fcf033c860db08b7a661947cdd08be251268406",
+      "backend": "cranelift",
+      "case": "linux-x86_64",
+      "consumer": "fcb01c7930824a421c3a524927ad3474bfab33e9677dc744fa801d5bba34a056",
+      "exports": {
+        "cursor.position": "llmlang_source_ab7cc3dc40a2a6d0193a6235e676ea59654419ea15d80cdbcf4adea59ebb678d",
+        "cursor.release": "llmlang_source_a2c2dfe70484bf94629f99b59e9d5bda18f0e20c5f0d7d314fd0ce91ecba1d60",
+        "cursor.seek": "llmlang_source_d30e75fafac42873b5632ed26a7bbc0b6efe849a8d1581d307a2b5d505480a5a",
+        "cursor.shut": "llmlang_source_0857a7eb371d4639fa3d247289ee6c4e324062473cbbeb6847d6b262b4136f79"
+      },
+      "headers": {
+        "program.llmlang_native.27eea70f30fa13d2-cgu.0.rcgu.asm.o": "7f454c4602010100000000000000000001003e00",
+        "program.llmlang_native.27eea70f30fa13d2-cgu.0.rcgu.o": "7f454c4602010100000000000000000001003e00",
+        "provider_9b206f9b3a50099d44368481a3ee28ccdfc656f79ee97d7fe3ef386b71dee763.o": "7f454c4602010100000000000000000001003e00"
+      },
+      "imports": {
+        "0857a7eb371d4639fa3d247289ee6c4e324062473cbbeb6847d6b262b4136f79": {
+          "abi": "linux-x86_64-sysv",
+          "library": "rtcursor",
+          "linkage": "static_archive",
+          "symbol": "rt_close"
+        },
+        "d30e75fafac42873b5632ed26a7bbc0b6efe849a8d1581d307a2b5d505480a5a": {
+          "abi": "linux-x86_64-sysv",
+          "library": "rtcursor",
+          "linkage": "static_archive",
+          "symbol": "rt_seek"
+        }
+      },
+      "request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-x86_64"
+      },
+      "snapshot": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+      "source": "0b03d580b03f0fb7a56643d51c587e35683cf6f6ad0f4cae7e7b76ac5c3b3bcd",
+      "traces": [
+        [
+          "dup2",
+          [
+            2,
+            2,
+            99,
+            97,
+            3,
+            0,
+            -1,
+            100,
+            0,
+            -1,
+            4,
+            4,
+            "abcdef"
+          ]
+        ],
+        [
+          "open2",
+          [
+            2,
+            0,
+            97,
+            97,
+            1,
+            0,
+            -1,
+            98,
+            0,
+            -1,
+            2,
+            2,
+            "abcdef"
+          ]
+        ],
+        [
+          "dup6",
+          [
+            6,
+            6,
+            -2,
+            97,
+            6,
+            0,
+            -1,
+            -2,
+            0,
+            -1,
+            6,
+            6,
+            "abcdef"
+          ]
+        ],
+        [
+          "open6",
+          [
+            6,
+            0,
+            97,
+            97,
+            1,
+            0,
+            -1,
+            98,
+            0,
+            -1,
+            6,
+            2,
+            "abcdef"
+          ]
+        ]
+      ],
+      "verification": "unchecked"
+    },
+    {
+      "backend": "cranelift",
+      "case": "macos-aarch64",
+      "error": "BuildFailed",
+      "message": "xcrun: No such file or directory (os error 2)",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "macos-aarch64"
+      }
+    },
+    {
+      "backend": "cranelift",
+      "case": "linux-aarch64",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-aarch64"
+      }
+    },
+    {
+      "backend": "cranelift",
+      "case": "linux-riscv64",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-riscv64"
+      }
+    },
+    {
+      "backend": "cranelift",
+      "case": "wasm32-wasi",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "wasm32-wasi"
+      }
+    },
+    {
+      "backend": "cranelift",
+      "case": "windows-x86_64",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": false,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "windows-x86_64"
+      }
+    },
+    {
+      "backend": "cranelift",
+      "case": "missing",
+      "error": "BuildFailed",
+      "message": "missing C import archive librtcursor.a for linux-x86_64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-x86_64"
+      }
+    },
+    {
+      "archive": "3969484706d10c3ac6d1ba4178ec4ab5727d354b1acd1a6e0d43a4fcdc2c7ce1",
+      "artifact": "af808a523f0007ed6aa05034c95404cfd85d6eb674e1fa5999e9d41fc5f5b196",
+      "backend": "cranelift",
+      "case": "linux-x86_64",
+      "consumer": "b6cdc7faf9d41c9964c92dd53d920920eeb35d59eaa7dea8955b529ccd6607dd",
+      "exports": {
+        "cursor.position": "llmlang_source_ab7cc3dc40a2a6d0193a6235e676ea59654419ea15d80cdbcf4adea59ebb678d",
+        "cursor.release": "llmlang_source_a2c2dfe70484bf94629f99b59e9d5bda18f0e20c5f0d7d314fd0ce91ecba1d60",
+        "cursor.seek": "llmlang_source_d30e75fafac42873b5632ed26a7bbc0b6efe849a8d1581d307a2b5d505480a5a",
+        "cursor.shut": "llmlang_source_0857a7eb371d4639fa3d247289ee6c4e324062473cbbeb6847d6b262b4136f79"
+      },
+      "headers": {
+        "program.llmlang_native.27eea70f30fa13d2-cgu.0.rcgu.asm.o": "7f454c4602010100000000000000000001003e00",
+        "program.llmlang_native.27eea70f30fa13d2-cgu.0.rcgu.o": "7f454c4602010100000000000000000001003e00",
+        "provider_9b206f9b3a50099d44368481a3ee28ccdfc656f79ee97d7fe3ef386b71dee763.o": "7f454c4602010100000000000000000001003e00"
+      },
+      "imports": {
+        "0857a7eb371d4639fa3d247289ee6c4e324062473cbbeb6847d6b262b4136f79": {
+          "abi": "linux-x86_64-sysv",
+          "library": "rtcursor",
+          "linkage": "static_archive",
+          "symbol": "rt_close"
+        },
+        "d30e75fafac42873b5632ed26a7bbc0b6efe849a8d1581d307a2b5d505480a5a": {
+          "abi": "linux-x86_64-sysv",
+          "library": "rtcursor",
+          "linkage": "static_archive",
+          "symbol": "rt_seek"
+        }
+      },
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-x86_64"
+      },
+      "snapshot": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+      "source": "0b03d580b03f0fb7a56643d51c587e35683cf6f6ad0f4cae7e7b76ac5c3b3bcd",
+      "traces": [
+        [
+          "dup2",
+          [
+            2,
+            2,
+            99,
+            97,
+            3,
+            0,
+            -1,
+            100,
+            0,
+            -1,
+            4,
+            4,
+            "abcdef"
+          ]
+        ],
+        [
+          "open2",
+          [
+            2,
+            0,
+            97,
+            97,
+            1,
+            0,
+            -1,
+            98,
+            0,
+            -1,
+            2,
+            2,
+            "abcdef"
+          ]
+        ],
+        [
+          "dup6",
+          [
+            6,
+            6,
+            -2,
+            97,
+            6,
+            0,
+            -1,
+            -2,
+            0,
+            -1,
+            6,
+            6,
+            "abcdef"
+          ]
+        ],
+        [
+          "open6",
+          [
+            6,
+            0,
+            97,
+            97,
+            1,
+            0,
+            -1,
+            98,
+            0,
+            -1,
+            6,
+            2,
+            "abcdef"
+          ]
+        ]
+      ],
+      "verification": "unchecked"
+    },
+    {
+      "backend": "cranelift",
+      "case": "macos-aarch64",
+      "error": "BuildFailed",
+      "message": "xcrun: No such file or directory (os error 2)",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "macos-aarch64"
+      }
+    },
+    {
+      "backend": "cranelift",
+      "case": "linux-aarch64",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-aarch64"
+      }
+    },
+    {
+      "backend": "cranelift",
+      "case": "linux-riscv64",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "linux-riscv64"
+      }
+    },
+    {
+      "backend": "cranelift",
+      "case": "wasm32-wasi",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "wasm32-wasi"
+      }
+    },
+    {
+      "backend": "cranelift",
+      "case": "windows-x86_64",
+      "error": "UnsupportedProfile",
+      "message": "expected linux-x86_64 or macos-aarch64",
+      "request": {
+        "artifact_kind": "native",
+        "optimize": true,
+        "snapshot_id": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a",
+        "target": "windows-x86_64"
+      }
+    }
+  ],
+  "server": "5c21a78d87d34d4406019516a880c8c10c952f02ac57b234a0beb81aa93c3c51",
+  "snapshot": "a2587f00d2c03baf517235e667aa555a317038e21d210e6f02f092028c4d894a"
+}

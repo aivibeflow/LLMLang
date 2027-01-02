@@ -1,0 +1,75 @@
+{
+  "study": "synthesis-specification-space/c2",
+  "option_row": "Value construction and initialization invariants",
+  "experiment": "CONSTRUCTION-PUBLICATION-01",
+  "baseline": "f7f904ee133a1664c6e2e9a5f23247bf0cc93f17",
+  "scope": "Stock Rust and C17 native comparisons at O0/O3 only, with matching fixture and externally visible event contract. LLMLang syntax, compiler, type system and product behavior are not tested.",
+  "program": "An operation acquires two independently open read-only handles to the same tiny fixture. On success it publishes count with initialized A and B and closes B then A. On failure after A or B it emits no publication and closes only the acquired handles in reverse order.",
+  "axes": {
+    "implementations": [
+      "rust",
+      "c17"
+    ],
+    "opt_levels": [
+      "0",
+      "3"
+    ],
+    "policies": [
+      "complete",
+      "validated"
+    ],
+    "domains": [
+      "positive",
+      "zero-ok"
+    ],
+    "cases": [
+      "valid",
+      "zero",
+      "large",
+      "fail-a",
+      "fail-b"
+    ]
+  },
+  "domain": {
+    "positive": "1..8",
+    "zero-ok": "0..8"
+  },
+  "values": {
+    "valid": 3,
+    "zero": 0,
+    "large": 9,
+    "fail-a": 3,
+    "fail-b": 3
+  },
+  "expected": "open:A and open:B represent actual distinct descriptors. close markers are emitted after close and independent FD-liveness check. No publication on a deliberately stopped acquisition. Structural complete option deliberately publishes even from outside the declared numerical domain. Validated option checks before publication. Changing the domain to zero-ok restores the zero case only; large remains wrong under complete. Dispose B then A after both acquired. Captured stdout and status are exact. Original fixture bytes must be unchanged.",
+  "cases": {
+    "valid": [
+      "initialized",
+      "in-domain"
+    ],
+    "zero": [
+      "initialized",
+      "reversal-control"
+    ],
+    "large": [
+      "initialized",
+      "always-out-of-domain"
+    ],
+    "fail-a": [
+      "opened-A",
+      "explicit-early-exit"
+    ],
+    "fail-b": [
+      "opened-A-and-B",
+      "explicit-early-exit"
+    ]
+  },
+  "falsifiers": [
+    "trace claims opening or closing parts not acquired",
+    "unproven early publication or changed expected zero policy",
+    "successful publication outside domain under validated policy",
+    "control fails to distinguish initialized aggregate from domain-valid value",
+    "nominally equivalent C/Rust observations differ within declared scope"
+  ],
+  "status": "Open after this experiment for application/profile-level language vectors, panics/unwind, default recursion, race/concurrency, constructor escape via callback, field evolution, and arbitrary ordering. No delays or performance inference."
+}

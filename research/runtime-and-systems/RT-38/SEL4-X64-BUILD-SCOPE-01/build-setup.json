@@ -1,0 +1,22 @@
+{
+  "build_dependency_refusals": [
+    "missing xmllint",
+    "missing Python typing_extensions"
+  ],
+  "initial_tool_discovery": [
+    "cmake",
+    "ninja",
+    "xmllint"
+  ],
+  "native_execution": false,
+  "recovery": "unpacked exact Debian packages in temporary workspace",
+  "system_packages": {
+    "libarchive13t64": "3.7.4-4+deb13u1",
+    "libcurl4t64": "8.14.1-2+deb13u7",
+    "libjsoncpp26": "1.9.6-3",
+    "libxml2": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+    "python3-ply": "3.11-9",
+    "python3-yaml": "6.0.2-1+b2"
+  },
+  "upstream_proof_sessions": false
+}

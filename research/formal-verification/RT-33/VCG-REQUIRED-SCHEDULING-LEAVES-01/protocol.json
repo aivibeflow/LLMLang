@@ -1,0 +1,40 @@
+{
+  "id": "VCG-REQUIRED-SCHEDULING-LEAVES-01",
+  "study": "vcg-10-migration",
+  "criterion": "c5",
+  "baseline": "010724e976153ef454fc5ba687a252983eac7222",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "inputs": {
+    "draft/build/server/tests/local_semaphore_target.py": "804868cb3958e6ab531bde7339e581888aa8edd2c5332209014c403a58f4fca2",
+    "draft/build/server/tests/serialized_executor_target.py": "43bad694dc059210ad04c1cc4e2e4bd2cf7431353b7c7b4a8f339c22f0a1174f",
+    "draft/build/server/tests/pinned_fiber_target.py": "4c6dd7ab04e514189046eaa59da76437af478f460f837d4bc6fc6a28b0cb82dd",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/build/server/tests/libc_fixtures.py": "7361df4a4334daf72e900b6401f27b92613d97e41750f4c407f548ab351764ab",
+    ".github/workflows/llmlang-server.yml": "a3123f3d0303d8072f8c51683e374be6a87973b5ed0c77e87614fda84507d05c",
+    ".github/workflows/ci-required.yml": "5cd508e53984f2efb2c1c2cf0549b55c7661d8b910dcc0ea6875da88d69cecaa",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/src/server/native_fiber_stack.rs": "6e0072ea580d6dfa63b9f8b0bec2c394ae2a83ab6a0712b9dbe1d17c8d6a1970",
+    "draft/src/server/native_local_tasks.rs": "f33238f461361d2e1b5b9ca931591e9d34852d647c36546cbe88349671bd0eac",
+    "draft/src/server/heavy_policy.rs": "bca2990755c61fbb6f079501bee9e84d540444c883e0bac4424836cc00e147b4"
+  },
+  "cases": [
+    "local_semaphore",
+    "serialized_executor",
+    "pinned_fiber"
+  ],
+  "question": "Can three exact mandatory scheduling scenario calls verify, publish and run their fixed native runtime controls under a discovery environment without managed verification, compared to a separately enabled managed control?",
+  "design": "Resolve candidates from unchanged exercise_scheduling AST and run three independent existing function bodies as authored, one sterile catalog per arm and scenario. Observe RPCs and native return codes without changing Toolchain outcomes. The restricted arm allowlists native executables and traces actual invocations. The control arm adds the pinned Boogie and dotnet only. Repeat at Python hash seeds 37 and 91.",
+  "checks": {
+    "local_semaphore": "Original cancellation-before/after-release, wake, close, capacity conditions reach successful exit at O0/O3; thread-movable local placement must fail the ordinary build gate.",
+    "serialized_executor": "Both cancel and natural wake conditions run on the executor with six ordered events and no overlapping owners, with original success at O0/O3.",
+    "pinned_fiber": "Observe exact unchanged scenario including two generated native runs, actual primitive assumption records, refusals, both optimization levels of maintained Rust runtime fixture and their exit status."
+  },
+  "falsifiers": [
+    "A selected function is not an actual required callsite, a fixture changes, or any skipped/failing outcome is counted as passing.",
+    "Restricted discovery executes a managed verifier, the exact published programs differ in disposition between matching arms, or a refused build reaches successful artifact execution.",
+    "An assumed primitive or captured observed aggregate exit is upgraded into an independent whole-runtime proof."
+  ],
+  "limits": "Selected scheduling leaves on an already prepared server. Compiling actual application artifacts does not demonstrate a clean locked server build or install, the entire required scheduling group, other legacy jobs, a hosted gate, or universal scheduler semantics."
+}

@@ -1,0 +1,506 @@
+[
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"body1\", 8, 8, \"x == 8\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 48819,
+  "solve_ns": 39990,
+  "encoding_ns": 16073,
+  "check_ns": 19526,
+  "total_ns": 124408
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"body1\", 8, 8, \"x == 8\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 10758,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 10345,
+  "total_ns": 21357
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"refine1\", 8, 8, \"x >= 1\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 7838,
+  "solve_ns": 16862,
+  "encoding_ns": 7660,
+  "check_ns": 6905,
+  "total_ns": 39265
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"refine1\", 8, 8, \"x >= 1\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 7402,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 4368,
+  "total_ns": 11949
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"consumer1\", 1, 2147483648, \"x >= 1\"], \"points\": [1, 2147483648], \"valid\": true}",
+  "generation_ns": 6911,
+  "solve_ns": 17713,
+  "encoding_ns": 5246,
+  "check_ns": 8395,
+  "total_ns": 38265
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"consumer1\", 1, 2147483648, \"x >= 1\"], \"points\": [1, 2147483648], \"valid\": true}",
+  "generation_ns": 7378,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 5316,
+  "total_ns": 12840
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"body2\", 8, 8, \"x == 5 + 2 + 1\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 6090,
+  "solve_ns": 11354,
+  "encoding_ns": 3554,
+  "check_ns": 5337,
+  "total_ns": 26335
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"body2\", 8, 8, \"x == 5 + 2 + 1\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 6448,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 4024,
+  "total_ns": 10636
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"refine2\", 8, 8, \"x >= 1\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 5883,
+  "solve_ns": 10294,
+  "encoding_ns": 3878,
+  "check_ns": 3573,
+  "total_ns": 23628
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"refine2\", 8, 8, \"x >= 1\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 6175,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 2772,
+  "total_ns": 9062
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"consumer2\", 1, 2147483648, \"x >= 1\"], \"points\": [1, 2147483648], \"valid\": true}",
+  "generation_ns": 5908,
+  "solve_ns": 14288,
+  "encoding_ns": 3210,
+  "check_ns": 4885,
+  "total_ns": 28291
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"consumer2\", 1, 2147483648, \"x >= 1\"], \"points\": [1, 2147483648], \"valid\": true}",
+  "generation_ns": 6703,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 4371,
+  "total_ns": 11244
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"body3\", 8, 8, \"x == 8\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 5911,
+  "solve_ns": 7688,
+  "encoding_ns": 2737,
+  "check_ns": 4128,
+  "total_ns": 20464
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"body3\", 8, 8, \"x == 8\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 5822,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 3689,
+  "total_ns": 9592
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"refine3\", 8, 8, \"x >= 0\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 5291,
+  "solve_ns": 7498,
+  "encoding_ns": 2723,
+  "check_ns": 3598,
+  "total_ns": 19110
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"refine3\", 8, 8, \"x >= 0\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 6822,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 3139,
+  "total_ns": 10077
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"consumer3\", 0, 2147483648, \"x >= 1\"], \"points\": [0, 1, 2147483648], \"valid\": false}",
+  "generation_ns": 5813,
+  "solve_ns": 12277,
+  "encoding_ns": 2831,
+  "check_ns": 5615,
+  "total_ns": 26536
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"consumer3\", 0, 2147483648, \"x >= 1\"], \"points\": [0, 1, 2147483648], \"valid\": false}",
+  "generation_ns": 6238,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 4183,
+  "total_ns": 10555
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"body4\", 8, 8, \"x == 8\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 6476,
+  "solve_ns": 7590,
+  "encoding_ns": 2488,
+  "check_ns": 3897,
+  "total_ns": 20451
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"body4\", 8, 8, \"x == 8\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 5765,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 3139,
+  "total_ns": 8991
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"refine4\", 8, 8, \"x >= 2\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 5304,
+  "solve_ns": 9267,
+  "encoding_ns": 2711,
+  "check_ns": 3168,
+  "total_ns": 20450
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"refine4\", 8, 8, \"x >= 2\"], \"points\": [8], \"valid\": true}",
+  "generation_ns": 5612,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 2770,
+  "total_ns": 8444
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"consumer4\", 2, 2147483648, \"x >= 1\"], \"points\": [2, 2147483648], \"valid\": true}",
+  "generation_ns": 5160,
+  "solve_ns": 12735,
+  "encoding_ns": 3051,
+  "check_ns": 4125,
+  "total_ns": 25071
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"consumer4\", 2, 2147483648, \"x >= 1\"], \"points\": [2, 2147483648], \"valid\": true}",
+  "generation_ns": 5484,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 3435,
+  "total_ns": 9015
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"body5\", 9, 9, \"x == 9\"], \"points\": [9], \"valid\": true}",
+  "generation_ns": 5097,
+  "solve_ns": 7125,
+  "encoding_ns": 2218,
+  "check_ns": 3818,
+  "total_ns": 18258
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"body5\", 9, 9, \"x == 9\"], \"points\": [9], \"valid\": true}",
+  "generation_ns": 5192,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 2947,
+  "total_ns": 8223
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"refine5\", 9, 9, \"x >= 1\"], \"points\": [9], \"valid\": true}",
+  "generation_ns": 5083,
+  "solve_ns": 6664,
+  "encoding_ns": 2477,
+  "check_ns": 4022,
+  "total_ns": 18246
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"refine5\", 9, 9, \"x >= 1\"], \"points\": [9], \"valid\": true}",
+  "generation_ns": 5472,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 2999,
+  "total_ns": 8583
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"consumer5\", 1, 2147483648, \"x >= 1\"], \"points\": [1, 2147483648], \"valid\": true}",
+  "generation_ns": 5067,
+  "solve_ns": 14784,
+  "encoding_ns": 2803,
+  "check_ns": 4166,
+  "total_ns": 26820
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"consumer5\", 1, 2147483648, \"x >= 1\"], \"points\": [1, 2147483648], \"valid\": true}",
+  "generation_ns": 5636,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 3570,
+  "total_ns": 9291
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"body6\", 0, 0, \"x == 0\"], \"points\": [0], \"valid\": true}",
+  "generation_ns": 5616,
+  "solve_ns": 7527,
+  "encoding_ns": 2373,
+  "check_ns": 3050,
+  "total_ns": 18566
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"body6\", 0, 0, \"x == 0\"], \"points\": [0], \"valid\": true}",
+  "generation_ns": 5689,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 2775,
+  "total_ns": 8572
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"refine6\", 0, 0, \"x >= 0\"], \"points\": [0], \"valid\": true}",
+  "generation_ns": 5310,
+  "solve_ns": 7554,
+  "encoding_ns": 2728,
+  "check_ns": 3456,
+  "total_ns": 19048
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"refine6\", 0, 0, \"x >= 0\"], \"points\": [0], \"valid\": true}",
+  "generation_ns": 5391,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 3071,
+  "total_ns": 8552
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"consumer6\", 0, 2147483648, \"x >= 1\"], \"points\": [0, 1, 2147483648], \"valid\": false}",
+  "generation_ns": 7204,
+  "solve_ns": 8067,
+  "encoding_ns": 2414,
+  "check_ns": 4275,
+  "total_ns": 21960
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"consumer6\", 0, 2147483648, \"x >= 1\"], \"points\": [0, 1, 2147483648], \"valid\": false}",
+  "generation_ns": 5874,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 4393,
+  "total_ns": 10389
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"body7\", 0, 0, \"x == 0\"], \"points\": [0], \"valid\": true}",
+  "generation_ns": 5440,
+  "solve_ns": 7386,
+  "encoding_ns": 2331,
+  "check_ns": 3223,
+  "total_ns": 18380
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"body7\", 0, 0, \"x == 0\"], \"points\": [0], \"valid\": true}",
+  "generation_ns": 5529,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 3036,
+  "total_ns": 8663
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"refine7\", 0, 0, \"x >= 1\"], \"points\": [0], \"valid\": false}",
+  "generation_ns": 5352,
+  "solve_ns": 7026,
+  "encoding_ns": 2403,
+  "check_ns": 2979,
+  "total_ns": 17760
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"refine7\", 0, 0, \"x >= 1\"], \"points\": [0], \"valid\": false}",
+  "generation_ns": 5323,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 2600,
+  "total_ns": 8008
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"embeddedgood\", 0, 0, \"x >= 0\"], \"points\": [0], \"valid\": true}",
+  "generation_ns": 5294,
+  "solve_ns": 6994,
+  "encoding_ns": 4173,
+  "check_ns": 4837,
+  "total_ns": 21298
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"embeddedgood\", 0, 0, \"x >= 0\"], \"points\": [0], \"valid\": true}",
+  "generation_ns": 5792,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 3784,
+  "total_ns": 9679
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"embeddedbad\", 0, 0, \"x < 0\"], \"points\": [0], \"valid\": false}",
+  "generation_ns": 4987,
+  "solve_ns": 7764,
+  "encoding_ns": 4220,
+  "check_ns": 3367,
+  "total_ns": 20338
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"embeddedbad\", 0, 0, \"x < 0\"], \"points\": [0], \"valid\": false}",
+  "generation_ns": 5165,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 3211,
+  "total_ns": 8443
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"parentgood\", 0, 0, \"x >= 0\"], \"points\": [0], \"valid\": true}",
+  "generation_ns": 5439,
+  "solve_ns": 7426,
+  "encoding_ns": 2493,
+  "check_ns": 3240,
+  "total_ns": 18598
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"parentgood\", 0, 0, \"x >= 0\"], \"points\": [0], \"valid\": true}",
+  "generation_ns": 5476,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 2713,
+  "total_ns": 8279
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"parentbad\", 0, 0, \"x < 0\"], \"points\": [0], \"valid\": false}",
+  "generation_ns": 5253,
+  "solve_ns": 7760,
+  "encoding_ns": 2760,
+  "check_ns": 3112,
+  "total_ns": 18885
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"parentbad\", 0, 0, \"x < 0\"], \"points\": [0], \"valid\": false}",
+  "generation_ns": 5389,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 4758,
+  "total_ns": 10228
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"downrank\", 1, 3, \"x - 1 < x\"], \"points\": [3, 2, 1, 0], \"valid\": true}",
+  "generation_ns": 5347,
+  "solve_ns": 26591,
+  "encoding_ns": 3105,
+  "check_ns": 7946,
+  "total_ns": 42989
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"downrank\", 1, 3, \"x - 1 < x\"], \"points\": [3, 2, 1, 0], \"valid\": true}",
+  "generation_ns": 5877,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 5960,
+  "total_ns": 11959
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"downpost\", 3, 3, \"x - 1 - 1 - 1 == 0\"], \"points\": [3], \"valid\": true}",
+  "generation_ns": 5787,
+  "solve_ns": 12805,
+  "encoding_ns": 2750,
+  "check_ns": 36509,
+  "total_ns": 57851
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"downpost\", 3, 3, \"x - 1 - 1 - 1 == 0\"], \"points\": [3], \"valid\": true}",
+  "generation_ns": 6410,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 5455,
+  "total_ns": 11983
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"stillrank\", 1, 3, \"x - 0 < x\"], \"points\": [3, 3], \"valid\": false}",
+  "generation_ns": 5968,
+  "solve_ns": 16747,
+  "encoding_ns": 4611,
+  "check_ns": 5698,
+  "total_ns": 33024
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"stillrank\", 1, 3, \"x - 0 < x\"], \"points\": [3, 3], \"valid\": false}",
+  "generation_ns": 6299,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 4203,
+  "total_ns": 10574
+ },
+ {
+  "phase": "construct",
+  "wire": "{\"input\": [\"stillpost\", 3, 3, \"x - 0 - 0 - 0 == 0\"], \"points\": [3], \"valid\": false}",
+  "generation_ns": 5539,
+  "solve_ns": 12155,
+  "encoding_ns": 6050,
+  "check_ns": 7579,
+  "total_ns": 31323
+ },
+ {
+  "phase": "reuse",
+  "wire": "{\"input\": [\"stillpost\", 3, 3, \"x - 0 - 0 - 0 == 0\"], \"points\": [3], \"valid\": false}",
+  "generation_ns": 97672,
+  "solve_ns": null,
+  "encoding_ns": null,
+  "check_ns": 10434,
+  "total_ns": 108265
+ }
+]

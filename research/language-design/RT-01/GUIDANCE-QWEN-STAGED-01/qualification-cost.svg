@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 155" role="img" aria-labelledby="title desc">
+<title id="title">Whole and staged development elapsed time</title>
+<desc id="desc">Four actual local Qwen tasks per arm, with native decode time nested inside route time.</desc>
+<rect width="710" height="155" fill="white"/>
+<g font-family="system-ui" font-size="15" fill="#0f172a">
+<text x="18" y="42">Whole</text>
+<rect x="150" y="26" width="377.1" height="20" fill="#bae6fd"/>
+<rect x="150" y="26" width="359.3" height="20" fill="#075985"/>
+<text x="537.1" y="42">15.08 s</text>
+<text x="18" y="84">Staged</text>
+<rect x="150" y="68" width="346.7" height="20" fill="#bae6fd"/>
+<rect x="150" y="68" width="327.1" height="20" fill="#075985"/>
+<text x="506.7" y="84">13.87 s</text>
+<text x="18" y="142">Dark: native decode time. Total: full route. Setup and controls excluded.</text>
+</g>
+</svg>

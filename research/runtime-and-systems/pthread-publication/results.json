@@ -1,0 +1,32 @@
+{
+  "None": {
+    "violated_invariant": null,
+    "distinct_states": 17,
+    "tlc": "2026.11.19.180144 (rev: bc1b506)",
+    "seconds": 3.053
+  },
+  "PublishOnFailure": {
+    "violated_invariant": "NoFailedPublication",
+    "distinct_states": 3,
+    "tlc": "2026.11.19.180144 (rev: bc1b506)",
+    "seconds": 9.004
+  },
+  "LeakOnFailure": {
+    "violated_invariant": "NoFailedOwnership",
+    "distinct_states": 3,
+    "tlc": "2026.11.19.180144 (rev: bc1b506)",
+    "seconds": 4.65
+  },
+  "RetainClaim": {
+    "violated_invariant": "ExclusiveClaim",
+    "distinct_states": 14,
+    "tlc": "2026.11.19.180144 (rev: bc1b506)",
+    "seconds": 3.324
+  },
+  "JoinBeforeCleanup": {
+    "violated_invariant": "JoinObservesExit",
+    "distinct_states": 16,
+    "tlc": "2026.11.19.180144 (rev: bc1b506)",
+    "seconds": 3.977
+  }
+}

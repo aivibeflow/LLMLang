@@ -1,0 +1,110 @@
+{
+  "cases": {
+    "order/T1": {
+      "deterministic": "eligible",
+      "fallback_used": true,
+      "generated_tokens": 80,
+      "hybrid": "eligible",
+      "live_source_difference": null,
+      "model_fidelity": "unreadable",
+      "positive_tokens_including_stop": 58,
+      "prompt_tokens": 165,
+      "terminated": false,
+      "typed_source_difference": {
+        "candidate_only": 0,
+        "source_only": 0
+      }
+    },
+    "order/T2": {
+      "deterministic": "source-disagreement",
+      "fallback_used": true,
+      "generated_tokens": 56,
+      "hybrid": "source-disagreement",
+      "live_source_difference": null,
+      "model_fidelity": "unreadable",
+      "positive_tokens_including_stop": 58,
+      "prompt_tokens": 165,
+      "terminated": true,
+      "typed_source_difference": {
+        "candidate_only": 22,
+        "source_only": 0
+      }
+    },
+    "order/T3": {
+      "deterministic": "source-disagreement",
+      "fallback_used": true,
+      "generated_tokens": 80,
+      "hybrid": "source-disagreement",
+      "live_source_difference": null,
+      "model_fidelity": "unreadable",
+      "positive_tokens_including_stop": 36,
+      "prompt_tokens": 131,
+      "terminated": false,
+      "typed_source_difference": {
+        "candidate_only": 110,
+        "source_only": 0
+      }
+    },
+    "withdrawal/T1": {
+      "deterministic": "eligible",
+      "fallback_used": true,
+      "generated_tokens": 38,
+      "hybrid": "eligible",
+      "live_source_difference": null,
+      "model_fidelity": "unreadable",
+      "positive_tokens_including_stop": 55,
+      "prompt_tokens": 173,
+      "terminated": true,
+      "typed_source_difference": {
+        "candidate_only": 0,
+        "source_only": 0
+      }
+    },
+    "withdrawal/T2": {
+      "deterministic": "source-disagreement",
+      "fallback_used": true,
+      "generated_tokens": 40,
+      "hybrid": "source-disagreement",
+      "live_source_difference": null,
+      "model_fidelity": "unreadable",
+      "positive_tokens_including_stop": 56,
+      "prompt_tokens": 174,
+      "terminated": true,
+      "typed_source_difference": {
+        "candidate_only": 7,
+        "source_only": 7
+      }
+    },
+    "withdrawal/T3": {
+      "deterministic": "source-disagreement",
+      "fallback_used": true,
+      "generated_tokens": 37,
+      "hybrid": "source-disagreement",
+      "live_source_difference": null,
+      "model_fidelity": "unreadable",
+      "positive_tokens_including_stop": 43,
+      "prompt_tokens": 165,
+      "terminated": true,
+      "typed_source_difference": {
+        "candidate_only": 1200,
+        "source_only": 0
+      }
+    }
+  },
+  "stable_equal": true,
+  "timings": {
+    "37": {
+      "child_cpu_ns": 33327820000,
+      "wall_ns": 33427394590
+    },
+    "91": {
+      "child_cpu_ns": 29461964000,
+      "wall_ns": 29649721169
+    }
+  },
+  "altered_evidence": [
+    "ALTERED omit exit=1",
+    "ALTERED bytes exit=1",
+    "ALTERED registration exit=1"
+  ]
+}

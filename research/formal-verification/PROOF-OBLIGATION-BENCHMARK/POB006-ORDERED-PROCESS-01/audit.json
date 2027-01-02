@@ -1,0 +1,395 @@
+{
+  "deferred/deferred": {
+    "cases": [
+      {
+        "cleanup_o1": true,
+        "events": [
+          900,
+          950,
+          960
+        ],
+        "failure": false,
+        "n": 0,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          901,
+          950,
+          960
+        ],
+        "failure": true,
+        "n": 0,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          100,
+          900,
+          200,
+          950,
+          960
+        ],
+        "failure": false,
+        "n": 1,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": false,
+        "events": [
+          100,
+          901,
+          950,
+          200,
+          960
+        ],
+        "failure": true,
+        "n": 1,
+        "process_status": "PASSED",
+        "retained_at_inner": [
+          0
+        ]
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          100,
+          101,
+          900,
+          201,
+          200,
+          950,
+          960
+        ],
+        "failure": false,
+        "n": 2,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": false,
+        "events": [
+          100,
+          101,
+          901,
+          200,
+          950,
+          201,
+          960
+        ],
+        "failure": true,
+        "n": 2,
+        "process_status": "PASSED",
+        "retained_at_inner": [
+          1
+        ]
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          100,
+          101,
+          102,
+          900,
+          202,
+          201,
+          200,
+          950,
+          960
+        ],
+        "failure": false,
+        "n": 3,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": false,
+        "events": [
+          100,
+          101,
+          102,
+          901,
+          201,
+          200,
+          950,
+          202,
+          960
+        ],
+        "failure": true,
+        "n": 3,
+        "process_status": "PASSED",
+        "retained_at_inner": [
+          2
+        ]
+      }
+    ],
+    "formal_status": "ASSUMPTIONS_RECORDED",
+    "process_gate": "published",
+    "verified_process": "PASSED"
+  },
+  "deferred/reference": {
+    "cases": [
+      {
+        "cleanup_o1": true,
+        "events": [
+          900,
+          950,
+          960
+        ],
+        "failure": false,
+        "n": 0,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          901,
+          950,
+          960
+        ],
+        "failure": true,
+        "n": 0,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          100,
+          900,
+          200,
+          950,
+          960
+        ],
+        "failure": false,
+        "n": 1,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": false,
+        "events": [
+          100,
+          901,
+          950,
+          200,
+          960
+        ],
+        "failure": true,
+        "n": 1,
+        "process_status": "FAILED",
+        "retained_at_inner": [
+          0
+        ]
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          100,
+          101,
+          900,
+          201,
+          200,
+          950,
+          960
+        ],
+        "failure": false,
+        "n": 2,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": false,
+        "events": [
+          100,
+          101,
+          901,
+          200,
+          950,
+          201,
+          960
+        ],
+        "failure": true,
+        "n": 2,
+        "process_status": "FAILED",
+        "retained_at_inner": [
+          1
+        ]
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          100,
+          101,
+          102,
+          900,
+          202,
+          201,
+          200,
+          950,
+          960
+        ],
+        "failure": false,
+        "n": 3,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": false,
+        "events": [
+          100,
+          101,
+          102,
+          901,
+          201,
+          200,
+          950,
+          202,
+          960
+        ],
+        "failure": true,
+        "n": 3,
+        "process_status": "FAILED",
+        "retained_at_inner": [
+          2
+        ]
+      }
+    ],
+    "formal_status": "ASSUMPTIONS_RECORDED",
+    "process_gate": "VerificationFailed",
+    "verified_process": "FAILED"
+  },
+  "reference/reference": {
+    "cases": [
+      {
+        "cleanup_o1": true,
+        "events": [
+          900,
+          950,
+          960
+        ],
+        "failure": false,
+        "n": 0,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          901,
+          950,
+          960
+        ],
+        "failure": true,
+        "n": 0,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          100,
+          900,
+          200,
+          950,
+          960
+        ],
+        "failure": false,
+        "n": 1,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          100,
+          901,
+          200,
+          950,
+          960
+        ],
+        "failure": true,
+        "n": 1,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          100,
+          101,
+          900,
+          201,
+          200,
+          950,
+          960
+        ],
+        "failure": false,
+        "n": 2,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          100,
+          101,
+          901,
+          201,
+          200,
+          950,
+          960
+        ],
+        "failure": true,
+        "n": 2,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          100,
+          101,
+          102,
+          900,
+          202,
+          201,
+          200,
+          950,
+          960
+        ],
+        "failure": false,
+        "n": 3,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      },
+      {
+        "cleanup_o1": true,
+        "events": [
+          100,
+          101,
+          102,
+          901,
+          202,
+          201,
+          200,
+          950,
+          960
+        ],
+        "failure": true,
+        "n": 3,
+        "process_status": "PASSED",
+        "retained_at_inner": []
+      }
+    ],
+    "formal_status": "ASSUMPTIONS_RECORDED",
+    "process_gate": "published",
+    "verified_process": "PASSED"
+  }
+}

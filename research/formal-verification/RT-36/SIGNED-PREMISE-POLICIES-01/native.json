@@ -1,0 +1,4926 @@
+{
+  "alt_apply": {
+    "args": {
+      "expected_revision": 0,
+      "idempotency_key": "single-exact-call",
+      "operations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1.0.0"
+        },
+        {
+          "id": "contract",
+          "op": "put_contract",
+          "rules": [
+            {
+              "kind": "ensures",
+              "predicate": "result == 43"
+            }
+          ]
+        },
+        {
+          "canonical_body": [
+            [
+              "return",
+              [
+                "i64",
+                43
+              ]
+            ]
+          ],
+          "id": "add",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "contract"
+          },
+          "signature": "() -> I64"
+        },
+        {
+          "canonical_body": [
+            [
+              "return",
+              {
+                "arguments": [],
+                "callee_impl_hash": {
+                  "local": "add"
+                },
+                "required_contract_hash": {
+                  "local": "contract"
+                }
+              }
+            ]
+          ],
+          "id": "main",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "contract"
+          },
+          "signature": "() -> I64"
+        },
+        {
+          "id": "public",
+          "name": "main",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "contract"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "main"
+          },
+          "interface": {
+            "local": "public"
+          },
+          "op": "bind"
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "main"
+          },
+          "op": "set_entry_point"
+        }
+      ],
+      "workspace_id": "workspace-4fbffeb7f09f721373cfccc1bddecc11-1"
+    },
+    "result": {
+      "affected_functions": [],
+      "base_snapshot": "f109b900f0b55a4ed864c2ae920445f66c5c85bfb60bae11c020787c77092f0c",
+      "entry_point": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+      "exports": [
+        {
+          "arch": "",
+          "impl_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+          "interface_hash": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d",
+          "name": "main",
+          "os": ""
+        }
+      ],
+      "identities": {
+        "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+        "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+        "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+        "public": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d"
+      },
+      "manifest": {
+        "dependencies": {},
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "0.1.0.0.0"
+      },
+      "package": "issuer_fixture",
+      "resource_uri": "llmlang://workspace/workspace-4fbffeb7f09f721373cfccc1bddecc11-1",
+      "revision": 1,
+      "snapshot_id": null,
+      "state": "open",
+      "version": "1.0.0",
+      "workspace_id": "workspace-4fbffeb7f09f721373cfccc1bddecc11-1"
+    },
+    "tool": "apply_change_set"
+  },
+  "alt_create": {
+    "args": {
+      "language_version": "0.1.0.0.0",
+      "name": "issuer_fixture"
+    },
+    "result": {
+      "base_snapshot": "f109b900f0b55a4ed864c2ae920445f66c5c85bfb60bae11c020787c77092f0c",
+      "entry_point": null,
+      "exports": [],
+      "manifest": {
+        "dependencies": {},
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "0.1.0.0.0"
+      },
+      "package": "issuer_fixture",
+      "resource_uri": "llmlang://workspace/workspace-4fbffeb7f09f721373cfccc1bddecc11-1",
+      "revision": 0,
+      "snapshot_id": null,
+      "state": "open",
+      "version": null,
+      "workspace_id": "workspace-4fbffeb7f09f721373cfccc1bddecc11-1"
+    },
+    "tool": "create_package"
+  },
+  "alt_preview": {
+    "args": {
+      "expected_revision": 1,
+      "workspace_id": "workspace-4fbffeb7f09f721373cfccc1bddecc11-1"
+    },
+    "result": {
+      "cache_stats": {
+        "certificates": {
+          "generated": 0,
+          "replayed": 0
+        },
+        "direct_z3_checks_started": 0,
+        "generation": {
+          "hits": 4,
+          "misses": 3
+        },
+        "verdicts": {
+          "hits": 0,
+          "misses": 0
+        },
+        "verification_runs": {
+          "certificates_rechecked": 0,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 0,
+            "misses": 0
+          },
+          "package_rows": 0,
+          "package_solver_checks_avoided": 0,
+          "solver_checks_avoided": 0
+        }
+      },
+      "failures": [],
+      "report": {
+        "ok": true,
+        "report": {
+          "boogie_source_sha256": "9d7e5928e4dbeaacf601d1f0c1d88f3050187817cb424dcefcc37f1e227712c1",
+          "boogie_summary": {
+            "errors": 0,
+            "expected_input_domain_probe_errors": 0,
+            "verified": 4
+          },
+          "calls": [
+            {
+              "callee_impl_hash": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "caller_impl_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "required_contract_hash": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+            }
+          ],
+          "checks": [
+            {
+              "body": "verified",
+              "body_procedure": "body_function_196636a8d361142a9f29e84780182621936185f1a759a872993e1acf08c84867",
+              "domains": {
+                "provided": {
+                  "arguments": {},
+                  "status": "inhabited"
+                },
+                "public": {
+                  "arguments": {},
+                  "status": "inhabited"
+                }
+              },
+              "function": "function_196636a8d361142a9f29e84780182621936185f1a759a872993e1acf08c84867",
+              "impl_hash": "sha256:28d606033f62504394eea632b90c3bc1074d92da29472b21456b3a8fe1b0e359",
+              "provided_contract_hash": "sha256:d8e6ba873284c04620577a72fc5646bc9a00209367a5c4d86e0ec057bc9518fc",
+              "public_contract_hash": "sha256:d8e6ba873284c04620577a72fc5646bc9a00209367a5c4d86e0ec057bc9518fc",
+              "refinement": "verified",
+              "refinement_procedure": "refinement_function_196636a8d361142a9f29e84780182621936185f1a759a872993e1acf08c84867"
+            },
+            {
+              "body": "verified",
+              "body_procedure": "body_function_be118ebf4d6867b4d8296a5214f079097d570a3f9b6a75099a50917ca3b36be4",
+              "domains": {
+                "provided": {
+                  "arguments": {},
+                  "status": "inhabited"
+                },
+                "public": {
+                  "arguments": {},
+                  "status": "inhabited"
+                }
+              },
+              "function": "function_be118ebf4d6867b4d8296a5214f079097d570a3f9b6a75099a50917ca3b36be4",
+              "impl_hash": "sha256:3df38225ec9df58875b1ff6236cf035c5162f4c547ad58c1c7863cea87a138d9",
+              "provided_contract_hash": "sha256:d8e6ba873284c04620577a72fc5646bc9a00209367a5c4d86e0ec057bc9518fc",
+              "public_contract_hash": "sha256:d8e6ba873284c04620577a72fc5646bc9a00209367a5c4d86e0ec057bc9518fc",
+              "refinement": "verified",
+              "refinement_procedure": "refinement_function_be118ebf4d6867b4d8296a5214f079097d570a3f9b6a75099a50917ca3b36be4"
+            }
+          ],
+          "contract_ir": {
+            "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7": {
+              "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "name": "result",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "43"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [],
+                "requires": [],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              }
+            },
+            "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488": {
+              "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "name": "result",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "43"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [],
+                "requires": [],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              }
+            }
+          },
+          "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_196636a8d361142a9f29e84780182621936185f1a759a872993e1acf08c84867 ...\n\nVerifying refinement_function_196636a8d361142a9f29e84780182621936185f1a759a872993e1acf08c84867 ...\n\nVerifying body_function_be118ebf4d6867b4d8296a5214f079097d570a3f9b6a75099a50917ca3b36be4 ...\n\nVerifying refinement_function_be118ebf4d6867b4d8296a5214f079097d570a3f9b6a75099a50917ca3b36be4 ...\n\nBoogie program verifier finished with 4 verified, 0 errors",
+          "identities": {
+            "function_196636a8d361142a9f29e84780182621936185f1a759a872993e1acf08c84867": {
+              "implementation_hash": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "provided_contract_hash": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+              "required_or_public_contract_hash": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+            },
+            "function_be118ebf4d6867b4d8296a5214f079097d570a3f9b6a75099a50917ca3b36be4": {
+              "implementation_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "provided_contract_hash": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+              "required_or_public_contract_hash": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+            }
+          },
+          "no_behavioral_obligations": [],
+          "primitive_boundaries": [],
+          "scalar_status": "VERIFIED",
+          "status": "VERIFIED",
+          "timeout_seconds": 30,
+          "tools": {
+            "Boogie": {
+              "executable_sha256": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e",
+              "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+            },
+            "Z3": {
+              "executable_sha256": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+              "version": "Z3 version 4.13.3 - 64 bit"
+            }
+          }
+        }
+      },
+      "revision": 1,
+      "run_ids": [
+        "21986a00316fdd2612f7a2b9abde2637b4f4040b84402971cc30d9c6d447c3f1",
+        "d4a2aaf8767a18639c36a5e77027767ec8c90686c6a077ccf9fcc4ffc644419a",
+        "5176adf5ec0ae81de2b40c6c7cbc91eca1861f8132099f8b4e0df7fbddd6fbef",
+        "17b2489e65d038973e747da8b58881085cf08eb75274de308926b19f15859dfb"
+      ],
+      "workspace_id": "workspace-4fbffeb7f09f721373cfccc1bddecc11-1"
+    },
+    "tool": "verify_workspace"
+  },
+  "alt_publish": {
+    "args": {
+      "expected_revision": 1,
+      "workspace_id": "workspace-4fbffeb7f09f721373cfccc1bddecc11-1"
+    },
+    "result": {
+      "cache_stats": {
+        "certificates": {
+          "generated": 0,
+          "replayed": 0
+        },
+        "direct_z3_checks_started": 0,
+        "generation": {
+          "hits": 5,
+          "misses": 0
+        },
+        "verdicts": {
+          "hits": 0,
+          "misses": 0
+        },
+        "verification_runs": {
+          "certificates_rechecked": 0,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 0,
+            "misses": 0
+          },
+          "package_rows": 0,
+          "package_solver_checks_avoided": 0,
+          "solver_checks_avoided": 0
+        }
+      },
+      "package_path": "/tmp/tmp7f5yjg5n/alternate/packages/issuer_fixture/1.0.0",
+      "revision": 1,
+      "snapshot_id": "33525126fe8fa8c3862a8b85cd27283353e193459771f52b90fc89049618eb77",
+      "version": "1.0.0"
+    },
+    "tool": "commit_workspace"
+  },
+  "apply": {
+    "args": {
+      "expected_revision": 0,
+      "idempotency_key": "single-exact-call",
+      "operations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1.0.0"
+        },
+        {
+          "id": "contract",
+          "op": "put_contract",
+          "rules": [
+            {
+              "kind": "ensures",
+              "predicate": "result == 42"
+            }
+          ]
+        },
+        {
+          "canonical_body": [
+            [
+              "return",
+              [
+                "i64",
+                42
+              ]
+            ]
+          ],
+          "id": "add",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "contract"
+          },
+          "signature": "() -> I64"
+        },
+        {
+          "canonical_body": [
+            [
+              "return",
+              {
+                "arguments": [],
+                "callee_impl_hash": {
+                  "local": "add"
+                },
+                "required_contract_hash": {
+                  "local": "contract"
+                }
+              }
+            ]
+          ],
+          "id": "main",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "contract"
+          },
+          "signature": "() -> I64"
+        },
+        {
+          "id": "public",
+          "name": "main",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "contract"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "main"
+          },
+          "interface": {
+            "local": "public"
+          },
+          "op": "bind"
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "main"
+          },
+          "op": "set_entry_point"
+        }
+      ],
+      "workspace_id": "workspace-c34881262276b96e053356af1df917c8-1"
+    },
+    "result": {
+      "affected_functions": [],
+      "base_snapshot": "f109b900f0b55a4ed864c2ae920445f66c5c85bfb60bae11c020787c77092f0c",
+      "entry_point": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+      "exports": [
+        {
+          "arch": "",
+          "impl_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "interface_hash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+          "name": "main",
+          "os": ""
+        }
+      ],
+      "identities": {
+        "add": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+        "contract": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+        "main": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+        "public": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812"
+      },
+      "manifest": {
+        "dependencies": {},
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "0.1.0.0.0"
+      },
+      "package": "issuer_fixture",
+      "resource_uri": "llmlang://workspace/workspace-c34881262276b96e053356af1df917c8-1",
+      "revision": 1,
+      "snapshot_id": null,
+      "state": "open",
+      "version": "1.0.0",
+      "workspace_id": "workspace-c34881262276b96e053356af1df917c8-1"
+    },
+    "tool": "apply_change_set"
+  },
+  "conflict": {
+    "args": {
+      "path": "/tmp/tmp7f5yjg5n/alternate/packages/issuer_fixture/1.0.0"
+    },
+    "result": {
+      "code": "Conflict",
+      "message": "binding version already identifies another snapshot for this package"
+    },
+    "tool": "import_package"
+  },
+  "create": {
+    "args": {
+      "language_version": "0.1.0.0.0",
+      "name": "issuer_fixture"
+    },
+    "result": {
+      "base_snapshot": "f109b900f0b55a4ed864c2ae920445f66c5c85bfb60bae11c020787c77092f0c",
+      "entry_point": null,
+      "exports": [],
+      "manifest": {
+        "dependencies": {},
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "0.1.0.0.0"
+      },
+      "package": "issuer_fixture",
+      "resource_uri": "llmlang://workspace/workspace-c34881262276b96e053356af1df917c8-1",
+      "revision": 0,
+      "snapshot_id": null,
+      "state": "open",
+      "version": null,
+      "workspace_id": "workspace-c34881262276b96e053356af1df917c8-1"
+    },
+    "tool": "create_package"
+  },
+  "current": {
+    "args": {
+      "snapshot_id": "9beb6874020207730d882fca435720ccf345bab56a8bb18dff81a464d9efc371"
+    },
+    "result": {
+      "call_graph": {
+        "edges": [
+          {
+            "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "name": "main",
+            "package": "issuer_fixture",
+            "package_level": 0
+          },
+          {
+            "id": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "name": "ae623eaa5fc3",
+            "package": "issuer_fixture",
+            "package_level": 0
+          }
+        ]
+      },
+      "manifest": {
+        "dependencies": {},
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "0.1.0.0.0"
+      },
+      "name": "issuer_fixture",
+      "tables": {
+        "bindings": {
+          "8ec56a985fb44fa8ebae56c5c7eb2b601f2e1ef29f98f8faaba144f85ff9df9b:ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812::": {
+            "arch": "",
+            "implHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "interfaceHash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+            "os": "",
+            "versionHash": "8ec56a985fb44fa8ebae56c5c7eb2b601f2e1ef29f98f8faaba144f85ff9df9b"
+          }
+        },
+        "constants": {},
+        "contract_rules": {
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef:90a86780dc098740154854bfb370f3b32e554e6f75080bf95bae466f22fefa3b": {
+            "contractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == 42"
+            },
+            "ruleHash": "90a86780dc098740154854bfb370f3b32e554e6f75080bf95bae466f22fefa3b"
+          }
+        },
+        "contracts": {
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef": {
+            "contractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "contractKind": "function"
+          }
+        },
+        "exports": {},
+        "function_signatures": {
+          "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255": {
+            "functionSignatureContent": "() -> I64",
+            "functionSignatureHash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255"
+          }
+        },
+        "functions": {
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+            "arch": "",
+            "canonicalBody": "{ return call(\"ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5\", \"dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef\"); }",
+            "functionSignatureHash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+            "implHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "os": "",
+            "providedContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          },
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5": {
+            "arch": "",
+            "canonicalBody": "{ return 42; }",
+            "functionSignatureHash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+            "implHash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "os": "",
+            "providedContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        },
+        "interfaces": {
+          "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812": {
+            "interfaceHash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+            "name": "main",
+            "publicContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        },
+        "structure_bindings": {},
+        "structure_layouts": {},
+        "structure_types": {},
+        "structures": {},
+        "verification_obligations": {
+          "22d84126d0023340de98ffbcee02e57162391380297b395ded933ef5ea30e849": {
+            "callerImplHash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "kind": "body_conformance",
+            "obligationHash": "22d84126d0023340de98ffbcee02e57162391380297b395ded933ef5ea30e849",
+            "verificationContextHash": "879b1a0f1bd82325e217dc61b4555a28ee414d522936e31927bc57c25f6189ee"
+          },
+          "baf01fdebf0ec0eb88ea7d846a2918f7b18b5d82c3e720a5a9985e4252b35023": {
+            "callerImplHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "kind": "public_refinement",
+            "obligationHash": "baf01fdebf0ec0eb88ea7d846a2918f7b18b5d82c3e720a5a9985e4252b35023",
+            "publicContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "verificationContextHash": "c4b94d26c95e7a4b3b21dd84e813277aa30e64bdff606b086754f67e9390a716"
+          },
+          "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd": {
+            "calleeImplHash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "callerImplHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "callerRequiredContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "kind": "call_compatibility",
+            "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+            "verificationContextHash": "92a13a1a5d128bf79c76a56b4bf612ba76d7acf7fdede5058a1429c57203823f"
+          },
+          "e4ba08d59d4d3ca895f67cf4b5ba5dca24d833a680078e9de71134a2f40a5255": {
+            "callerImplHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "kind": "body_conformance",
+            "obligationHash": "e4ba08d59d4d3ca895f67cf4b5ba5dca24d833a680078e9de71134a2f40a5255",
+            "verificationContextHash": "879b1a0f1bd82325e217dc61b4555a28ee414d522936e31927bc57c25f6189ee"
+          }
+        },
+        "verification_runs": {
+          "2970f4197827ab94c27231aa783abb765d813fde113e70261fdeabaec13d25df": {
+            "checkedAt": "1798208373200642131",
+            "obligationHash": "baf01fdebf0ec0eb88ea7d846a2918f7b18b5d82c3e720a5a9985e4252b35023",
+            "runId": "2970f4197827ab94c27231aa783abb765d813fde113e70261fdeabaec13d25df",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "3ec1c6ff6f400e469edd800219d762064a8f599a6d35fc0979b923058afe88c5": {
+            "checkedAt": "1798208372703889230",
+            "obligationHash": "baf01fdebf0ec0eb88ea7d846a2918f7b18b5d82c3e720a5a9985e4252b35023",
+            "runId": "3ec1c6ff6f400e469edd800219d762064a8f599a6d35fc0979b923058afe88c5",
+            "status": "ERROR",
+            "toolchainDigest": "eef6f8105f8d4ecfc510b54aa8f314693ae4833f988734e878b0a06f48f0a88f"
+          },
+          "4923e1d1bba0d4026f1c0125e0a562053ee0fbd11eba3470b4f81f58a9454fc5": {
+            "checkedAt": "1798208372703889230",
+            "obligationHash": "e4ba08d59d4d3ca895f67cf4b5ba5dca24d833a680078e9de71134a2f40a5255",
+            "runId": "4923e1d1bba0d4026f1c0125e0a562053ee0fbd11eba3470b4f81f58a9454fc5",
+            "status": "ERROR",
+            "toolchainDigest": "eef6f8105f8d4ecfc510b54aa8f314693ae4833f988734e878b0a06f48f0a88f"
+          },
+          "76e740f7726e4f3e16727a127a1963d1ba057604be4808801e932969e0b8bdf7": {
+            "checkedAt": "1798208372703889230",
+            "obligationHash": "22d84126d0023340de98ffbcee02e57162391380297b395ded933ef5ea30e849",
+            "runId": "76e740f7726e4f3e16727a127a1963d1ba057604be4808801e932969e0b8bdf7",
+            "status": "ERROR",
+            "toolchainDigest": "eef6f8105f8d4ecfc510b54aa8f314693ae4833f988734e878b0a06f48f0a88f"
+          },
+          "97a818a2848dfe6b18452c946cf9d56eeb0116246adae2c10455647a445f75b4": {
+            "checkedAt": "1798208373200642131",
+            "obligationHash": "e4ba08d59d4d3ca895f67cf4b5ba5dca24d833a680078e9de71134a2f40a5255",
+            "runId": "97a818a2848dfe6b18452c946cf9d56eeb0116246adae2c10455647a445f75b4",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "9ae5e24ae41f0825fd2c3fdeeec64372c331e471b09ce7654e592d7fbd5c03f9": {
+            "checkedAt": "1798208373200642131",
+            "obligationHash": "22d84126d0023340de98ffbcee02e57162391380297b395ded933ef5ea30e849",
+            "runId": "9ae5e24ae41f0825fd2c3fdeeec64372c331e471b09ce7654e592d7fbd5c03f9",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "bd89417eb4034d7d3563caf25e4545a26a7c1c9c6676cea9d7ed44467f03eaf1": {
+            "checkedAt": "1798208373200642131",
+            "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+            "runId": "bd89417eb4034d7d3563caf25e4545a26a7c1c9c6676cea9d7ed44467f03eaf1",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "c609aace4e266f63dfa7470ca03c24d6f6c4cef184ca3f175c3f0e3f8ada37bc": {
+            "checkedAt": "1798208372703889230",
+            "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+            "runId": "c609aace4e266f63dfa7470ca03c24d6f6c4cef184ca3f175c3f0e3f8ada37bc",
+            "status": "ERROR",
+            "toolchainDigest": "eef6f8105f8d4ecfc510b54aa8f314693ae4833f988734e878b0a06f48f0a88f"
+          }
+        },
+        "versions": {
+          "8ec56a985fb44fa8ebae56c5c7eb2b601f2e1ef29f98f8faaba144f85ff9df9b": {
+            "bindingHash": "1790186842717ea7f3d35aad64ac30633923ae0e2c4b1820700e7693f921f3a2",
+            "version": "1.0.1",
+            "versionHash": "8ec56a985fb44fa8ebae56c5c7eb2b601f2e1ef29f98f8faaba144f85ff9df9b"
+          }
+        }
+      },
+      "version": "1.0.1"
+    },
+    "tool": "inspect_spg"
+  },
+  "edit": {
+    "args": {
+      "expected_revision": 0,
+      "idempotency_key": "version-only",
+      "operations": [
+        {
+          "expected_version": "1.0.0",
+          "op": "set_version",
+          "version": "1.0.1"
+        }
+      ],
+      "workspace_id": "workspace-c34881262276b96e053356af1df917c8-2"
+    },
+    "result": {
+      "affected_functions": [],
+      "base_snapshot": "d1def435fb0fdd49cb6d5a12c3332a97fa49518bad8c997c29f1711eb4e09f42",
+      "entry_point": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+      "exports": [
+        {
+          "arch": "",
+          "impl_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "interface_hash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+          "name": "main",
+          "os": ""
+        }
+      ],
+      "identities": {},
+      "manifest": {
+        "dependencies": {},
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "0.1.0.0.0"
+      },
+      "package": "issuer_fixture",
+      "resource_uri": "llmlang://workspace/workspace-c34881262276b96e053356af1df917c8-2",
+      "revision": 1,
+      "snapshot_id": null,
+      "state": "open",
+      "version": "1.0.1",
+      "workspace_id": "workspace-c34881262276b96e053356af1df917c8-2"
+    },
+    "tool": "apply_change_set"
+  },
+  "history": {
+    "args": {
+      "snapshot_id": "d1def435fb0fdd49cb6d5a12c3332a97fa49518bad8c997c29f1711eb4e09f42"
+    },
+    "result": {
+      "call_graph": {
+        "edges": [
+          {
+            "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "name": "main",
+            "package": "issuer_fixture",
+            "package_level": 0
+          },
+          {
+            "id": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "name": "ae623eaa5fc3",
+            "package": "issuer_fixture",
+            "package_level": 0
+          }
+        ]
+      },
+      "manifest": {
+        "dependencies": {},
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "0.1.0.0.0"
+      },
+      "name": "issuer_fixture",
+      "tables": {
+        "bindings": {
+          "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f:ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812::": {
+            "arch": "",
+            "implHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "interfaceHash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+            "os": "",
+            "versionHash": "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f"
+          }
+        },
+        "constants": {},
+        "contract_rules": {
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef:90a86780dc098740154854bfb370f3b32e554e6f75080bf95bae466f22fefa3b": {
+            "contractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == 42"
+            },
+            "ruleHash": "90a86780dc098740154854bfb370f3b32e554e6f75080bf95bae466f22fefa3b"
+          }
+        },
+        "contracts": {
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef": {
+            "contractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "contractKind": "function"
+          }
+        },
+        "exports": {},
+        "function_signatures": {
+          "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255": {
+            "functionSignatureContent": "() -> I64",
+            "functionSignatureHash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255"
+          }
+        },
+        "functions": {
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+            "arch": "",
+            "canonicalBody": "{ return call(\"ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5\", \"dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef\"); }",
+            "functionSignatureHash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+            "implHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "os": "",
+            "providedContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          },
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5": {
+            "arch": "",
+            "canonicalBody": "{ return 42; }",
+            "functionSignatureHash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+            "implHash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "os": "",
+            "providedContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        },
+        "interfaces": {
+          "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812": {
+            "interfaceHash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+            "name": "main",
+            "publicContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        },
+        "structure_bindings": {},
+        "structure_layouts": {},
+        "structure_types": {},
+        "structures": {},
+        "verification_obligations": {
+          "139ef6c172134ef598e6a6cefb2456f5a2cb1fafcf42fb14fbadb68a3d02713d": {
+            "callerImplHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "kind": "body_conformance",
+            "obligationHash": "139ef6c172134ef598e6a6cefb2456f5a2cb1fafcf42fb14fbadb68a3d02713d",
+            "verificationContextHash": "2e1deec7955e9244a71375eeea39974090c4f697bf4c956a5aa73b0183b8b86f"
+          },
+          "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd": {
+            "calleeImplHash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "callerImplHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "callerRequiredContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "kind": "call_compatibility",
+            "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+            "verificationContextHash": "92a13a1a5d128bf79c76a56b4bf612ba76d7acf7fdede5058a1429c57203823f"
+          },
+          "e21b696e4ed0eb9c6d60f6d9610666cbdbe30a680a80da7dba5675eaea7c2d6c": {
+            "callerImplHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "kind": "public_refinement",
+            "obligationHash": "e21b696e4ed0eb9c6d60f6d9610666cbdbe30a680a80da7dba5675eaea7c2d6c",
+            "publicContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "verificationContextHash": "a345e20cdf385b43439fca610918db400d116a34f33228afb16d6b28bd4de262"
+          },
+          "f540bd7cb5e79af35e04d2a18e78744b85ff985b10fb93585c35ee4a7dd4409f": {
+            "callerImplHash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "kind": "body_conformance",
+            "obligationHash": "f540bd7cb5e79af35e04d2a18e78744b85ff985b10fb93585c35ee4a7dd4409f",
+            "verificationContextHash": "2e1deec7955e9244a71375eeea39974090c4f697bf4c956a5aa73b0183b8b86f"
+          }
+        },
+        "verification_runs": {
+          "09c0b18be00e26dd5937e101bae817481e716c2e4ef68501fd61e374559f212c": {
+            "checkedAt": "1798208372656452265",
+            "obligationHash": "139ef6c172134ef598e6a6cefb2456f5a2cb1fafcf42fb14fbadb68a3d02713d",
+            "runId": "09c0b18be00e26dd5937e101bae817481e716c2e4ef68501fd61e374559f212c",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "5ebd61f85c53af4499b353f0abdc11c18428e277cf2da11364693cad24ba22ae": {
+            "checkedAt": "1798208372226051126",
+            "obligationHash": "f540bd7cb5e79af35e04d2a18e78744b85ff985b10fb93585c35ee4a7dd4409f",
+            "runId": "5ebd61f85c53af4499b353f0abdc11c18428e277cf2da11364693cad24ba22ae",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "6521cbf88037518bae4c12eaecfaf326da7b93765370919f9020f81b77dd3fd4": {
+            "checkedAt": "1798208372226051126",
+            "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+            "runId": "6521cbf88037518bae4c12eaecfaf326da7b93765370919f9020f81b77dd3fd4",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "8fe0add832aaae8b3175734f11f77625e906abdecdc46f0b44dff278b3ea4a16": {
+            "checkedAt": "1798208372226051126",
+            "obligationHash": "139ef6c172134ef598e6a6cefb2456f5a2cb1fafcf42fb14fbadb68a3d02713d",
+            "runId": "8fe0add832aaae8b3175734f11f77625e906abdecdc46f0b44dff278b3ea4a16",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "a5ef334048740ad6c43277e64124c7230bb640651529a38b70ec959a99036393": {
+            "checkedAt": "1798208372656452265",
+            "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+            "runId": "a5ef334048740ad6c43277e64124c7230bb640651529a38b70ec959a99036393",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "c9ae50b82944c5010fcefee674322085035cac84d3a854f692cad359a4c6a997": {
+            "checkedAt": "1798208372226051126",
+            "obligationHash": "e21b696e4ed0eb9c6d60f6d9610666cbdbe30a680a80da7dba5675eaea7c2d6c",
+            "runId": "c9ae50b82944c5010fcefee674322085035cac84d3a854f692cad359a4c6a997",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "c9ca2b1e5ad8c15eb8af3e01f18922e7991e90f581c584c323190be147e65f94": {
+            "checkedAt": "1798208372656452265",
+            "obligationHash": "e21b696e4ed0eb9c6d60f6d9610666cbdbe30a680a80da7dba5675eaea7c2d6c",
+            "runId": "c9ca2b1e5ad8c15eb8af3e01f18922e7991e90f581c584c323190be147e65f94",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "ffad17898fedc107684e0e338966b42b89612cdde98c89ce63d3ff7297f2e4d4": {
+            "checkedAt": "1798208372656452265",
+            "obligationHash": "f540bd7cb5e79af35e04d2a18e78744b85ff985b10fb93585c35ee4a7dd4409f",
+            "runId": "ffad17898fedc107684e0e338966b42b89612cdde98c89ce63d3ff7297f2e4d4",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          }
+        },
+        "versions": {
+          "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f": {
+            "bindingHash": "34db9fb7bb72a5e146723017dbc55ab4c7ed161bfe917b7ab9aa1f24ec0e13a0",
+            "version": "1.0.0",
+            "versionHash": "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f"
+          }
+        }
+      },
+      "version": "1.0.0"
+    },
+    "tool": "inspect_spg"
+  },
+  "missing": {
+    "args": {
+      "expected_revision": 1,
+      "workspace_id": "workspace-c34881262276b96e053356af1df917c8-2"
+    },
+    "result": {
+      "code": "VerificationFailed",
+      "message": "scalar verification returned ERROR",
+      "verification": {
+        "cache_stats": {
+          "certificates": {
+            "generated": 0,
+            "replayed": 0
+          },
+          "direct_z3_checks_started": 0,
+          "generation": {
+            "hits": 6,
+            "misses": 1
+          },
+          "verdicts": {
+            "hits": 0,
+            "misses": 0
+          },
+          "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 0,
+              "misses": 0
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 0
+          }
+        },
+        "failures": [],
+        "report": {
+          "code": "VerificationFailed",
+          "message": "scalar verification returned ERROR",
+          "ok": false,
+          "report": {
+            "boogie_source_sha256": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c",
+            "calls": [
+              {
+                "callee_impl_hash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+                "caller_impl_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+                "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+              }
+            ],
+            "checks": [
+              {
+                "body_procedure": "body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+                "domains": {
+                  "provided": {
+                    "arguments": {},
+                    "status": "inhabited"
+                  },
+                  "public": {
+                    "arguments": {},
+                    "status": "inhabited"
+                  }
+                },
+                "function": "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+                "impl_hash": "sha256:e896c1d6eeb21fbd80bf19f3978eff11c5d6bf4ac99ba065054834a7d89e466d",
+                "provided_contract_hash": "sha256:1c3745e64e0fb97cc77427c67f2e1514ccaf4a59a066f0ae5b577d3d4871dcb4",
+                "public_contract_hash": "sha256:1c3745e64e0fb97cc77427c67f2e1514ccaf4a59a066f0ae5b577d3d4871dcb4",
+                "refinement_procedure": "refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36"
+              },
+              {
+                "body_procedure": "body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+                "domains": {
+                  "provided": {
+                    "arguments": {},
+                    "status": "inhabited"
+                  },
+                  "public": {
+                    "arguments": {},
+                    "status": "inhabited"
+                  }
+                },
+                "function": "function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+                "impl_hash": "sha256:a4f69151432470020a87a65eb0955dbaa11ea3aa0204728aa259f90255d2480c",
+                "provided_contract_hash": "sha256:1c3745e64e0fb97cc77427c67f2e1514ccaf4a59a066f0ae5b577d3d4871dcb4",
+                "public_contract_hash": "sha256:1c3745e64e0fb97cc77427c67f2e1514ccaf4a59a066f0ae5b577d3d4871dcb4",
+                "refinement_procedure": "refinement_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571"
+              }
+            ],
+            "contract_ir": {
+              "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+                "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef": {
+                  "ensures": [
+                    {
+                      "args": [
+                        {
+                          "name": "result",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "42"
+                        }
+                      ],
+                      "op": "==",
+                      "type": "Bool"
+                    }
+                  ],
+                  "errors": {},
+                  "parameters": [],
+                  "requires": [],
+                  "returns": "I64",
+                  "schema": "llmlang-contract-ir/scalar-v1"
+                }
+              },
+              "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5": {
+                "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef": {
+                  "ensures": [
+                    {
+                      "args": [
+                        {
+                          "name": "result",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "42"
+                        }
+                      ],
+                      "op": "==",
+                      "type": "Bool"
+                    }
+                  ],
+                  "errors": {},
+                  "parameters": [],
+                  "requires": [],
+                  "returns": "I64",
+                  "schema": "llmlang-contract-ir/scalar-v1"
+                }
+              }
+            },
+            "diagnostic": "Z3 was not found through the Z3 environment variable or as z3 on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+            "identities": {
+              "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36": {
+                "implementation_hash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+                "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+                "required_or_public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+              },
+              "function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571": {
+                "implementation_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+                "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+                "required_or_public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+              }
+            },
+            "no_behavioral_obligations": [],
+            "primitive_boundaries": [],
+            "scalar_status": "ERROR",
+            "status": "ERROR",
+            "timeout_seconds": 30
+          }
+        },
+        "revision": 1,
+        "run_ids": [
+          "76e740f7726e4f3e16727a127a1963d1ba057604be4808801e932969e0b8bdf7",
+          "3ec1c6ff6f400e469edd800219d762064a8f599a6d35fc0979b923058afe88c5",
+          "c609aace4e266f63dfa7470ca03c24d6f6c4cef184ca3f175c3f0e3f8ada37bc",
+          "4923e1d1bba0d4026f1c0125e0a562053ee0fbd11eba3470b4f81f58a9454fc5"
+        ],
+        "workspace_id": "workspace-c34881262276b96e053356af1df917c8-2"
+      }
+    },
+    "tool": "commit_workspace"
+  },
+  "open": {
+    "args": {
+      "snapshot_id": "d1def435fb0fdd49cb6d5a12c3332a97fa49518bad8c997c29f1711eb4e09f42"
+    },
+    "result": {
+      "base_snapshot": "d1def435fb0fdd49cb6d5a12c3332a97fa49518bad8c997c29f1711eb4e09f42",
+      "entry_point": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+      "exports": [
+        {
+          "arch": "",
+          "impl_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "interface_hash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+          "name": "main",
+          "os": ""
+        }
+      ],
+      "manifest": {
+        "dependencies": {},
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "0.1.0.0.0"
+      },
+      "package": "issuer_fixture",
+      "resource_uri": "llmlang://workspace/workspace-c34881262276b96e053356af1df917c8-2",
+      "revision": 0,
+      "snapshot_id": null,
+      "state": "open",
+      "version": "1.0.0",
+      "workspace_id": "workspace-c34881262276b96e053356af1df917c8-2"
+    },
+    "tool": "open_workspace"
+  },
+  "original": {
+    "args": {
+      "snapshot_id": "d1def435fb0fdd49cb6d5a12c3332a97fa49518bad8c997c29f1711eb4e09f42"
+    },
+    "result": {
+      "call_graph": {
+        "edges": [
+          {
+            "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "name": "main",
+            "package": "issuer_fixture",
+            "package_level": 0
+          },
+          {
+            "id": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "name": "ae623eaa5fc3",
+            "package": "issuer_fixture",
+            "package_level": 0
+          }
+        ]
+      },
+      "manifest": {
+        "dependencies": {},
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "0.1.0.0.0"
+      },
+      "name": "issuer_fixture",
+      "tables": {
+        "bindings": {
+          "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f:ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812::": {
+            "arch": "",
+            "implHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "interfaceHash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+            "os": "",
+            "versionHash": "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f"
+          }
+        },
+        "constants": {},
+        "contract_rules": {
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef:90a86780dc098740154854bfb370f3b32e554e6f75080bf95bae466f22fefa3b": {
+            "contractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == 42"
+            },
+            "ruleHash": "90a86780dc098740154854bfb370f3b32e554e6f75080bf95bae466f22fefa3b"
+          }
+        },
+        "contracts": {
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef": {
+            "contractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "contractKind": "function"
+          }
+        },
+        "exports": {},
+        "function_signatures": {
+          "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255": {
+            "functionSignatureContent": "() -> I64",
+            "functionSignatureHash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255"
+          }
+        },
+        "functions": {
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+            "arch": "",
+            "canonicalBody": "{ return call(\"ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5\", \"dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef\"); }",
+            "functionSignatureHash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+            "implHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "os": "",
+            "providedContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          },
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5": {
+            "arch": "",
+            "canonicalBody": "{ return 42; }",
+            "functionSignatureHash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+            "implHash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "os": "",
+            "providedContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        },
+        "interfaces": {
+          "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812": {
+            "interfaceHash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+            "name": "main",
+            "publicContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        },
+        "structure_bindings": {},
+        "structure_layouts": {},
+        "structure_types": {},
+        "structures": {},
+        "verification_obligations": {
+          "139ef6c172134ef598e6a6cefb2456f5a2cb1fafcf42fb14fbadb68a3d02713d": {
+            "callerImplHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "kind": "body_conformance",
+            "obligationHash": "139ef6c172134ef598e6a6cefb2456f5a2cb1fafcf42fb14fbadb68a3d02713d",
+            "verificationContextHash": "2e1deec7955e9244a71375eeea39974090c4f697bf4c956a5aa73b0183b8b86f"
+          },
+          "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd": {
+            "calleeImplHash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "callerImplHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "callerRequiredContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "kind": "call_compatibility",
+            "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+            "verificationContextHash": "92a13a1a5d128bf79c76a56b4bf612ba76d7acf7fdede5058a1429c57203823f"
+          },
+          "e21b696e4ed0eb9c6d60f6d9610666cbdbe30a680a80da7dba5675eaea7c2d6c": {
+            "callerImplHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "kind": "public_refinement",
+            "obligationHash": "e21b696e4ed0eb9c6d60f6d9610666cbdbe30a680a80da7dba5675eaea7c2d6c",
+            "publicContractHash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+            "verificationContextHash": "a345e20cdf385b43439fca610918db400d116a34f33228afb16d6b28bd4de262"
+          },
+          "f540bd7cb5e79af35e04d2a18e78744b85ff985b10fb93585c35ee4a7dd4409f": {
+            "callerImplHash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "kind": "body_conformance",
+            "obligationHash": "f540bd7cb5e79af35e04d2a18e78744b85ff985b10fb93585c35ee4a7dd4409f",
+            "verificationContextHash": "2e1deec7955e9244a71375eeea39974090c4f697bf4c956a5aa73b0183b8b86f"
+          }
+        },
+        "verification_runs": {
+          "09c0b18be00e26dd5937e101bae817481e716c2e4ef68501fd61e374559f212c": {
+            "checkedAt": "1798208372656452265",
+            "obligationHash": "139ef6c172134ef598e6a6cefb2456f5a2cb1fafcf42fb14fbadb68a3d02713d",
+            "runId": "09c0b18be00e26dd5937e101bae817481e716c2e4ef68501fd61e374559f212c",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "5ebd61f85c53af4499b353f0abdc11c18428e277cf2da11364693cad24ba22ae": {
+            "checkedAt": "1798208372226051126",
+            "obligationHash": "f540bd7cb5e79af35e04d2a18e78744b85ff985b10fb93585c35ee4a7dd4409f",
+            "runId": "5ebd61f85c53af4499b353f0abdc11c18428e277cf2da11364693cad24ba22ae",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "6521cbf88037518bae4c12eaecfaf326da7b93765370919f9020f81b77dd3fd4": {
+            "checkedAt": "1798208372226051126",
+            "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+            "runId": "6521cbf88037518bae4c12eaecfaf326da7b93765370919f9020f81b77dd3fd4",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "8fe0add832aaae8b3175734f11f77625e906abdecdc46f0b44dff278b3ea4a16": {
+            "checkedAt": "1798208372226051126",
+            "obligationHash": "139ef6c172134ef598e6a6cefb2456f5a2cb1fafcf42fb14fbadb68a3d02713d",
+            "runId": "8fe0add832aaae8b3175734f11f77625e906abdecdc46f0b44dff278b3ea4a16",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "a5ef334048740ad6c43277e64124c7230bb640651529a38b70ec959a99036393": {
+            "checkedAt": "1798208372656452265",
+            "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+            "runId": "a5ef334048740ad6c43277e64124c7230bb640651529a38b70ec959a99036393",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "c9ae50b82944c5010fcefee674322085035cac84d3a854f692cad359a4c6a997": {
+            "checkedAt": "1798208372226051126",
+            "obligationHash": "e21b696e4ed0eb9c6d60f6d9610666cbdbe30a680a80da7dba5675eaea7c2d6c",
+            "runId": "c9ae50b82944c5010fcefee674322085035cac84d3a854f692cad359a4c6a997",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "c9ca2b1e5ad8c15eb8af3e01f18922e7991e90f581c584c323190be147e65f94": {
+            "checkedAt": "1798208372656452265",
+            "obligationHash": "e21b696e4ed0eb9c6d60f6d9610666cbdbe30a680a80da7dba5675eaea7c2d6c",
+            "runId": "c9ca2b1e5ad8c15eb8af3e01f18922e7991e90f581c584c323190be147e65f94",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          },
+          "ffad17898fedc107684e0e338966b42b89612cdde98c89ce63d3ff7297f2e4d4": {
+            "checkedAt": "1798208372656452265",
+            "obligationHash": "f540bd7cb5e79af35e04d2a18e78744b85ff985b10fb93585c35ee4a7dd4409f",
+            "runId": "ffad17898fedc107684e0e338966b42b89612cdde98c89ce63d3ff7297f2e4d4",
+            "status": "VERIFIED",
+            "toolchainDigest": "7b0a93ad9c830762895a6c61b5bb5b8e8c12287a662235b4a8cbe6ce8ec0ea6f"
+          }
+        },
+        "versions": {
+          "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f": {
+            "bindingHash": "34db9fb7bb72a5e146723017dbc55ab4c7ed161bfe917b7ab9aa1f24ec0e13a0",
+            "version": "1.0.0",
+            "versionHash": "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f"
+          }
+        }
+      },
+      "version": "1.0.0"
+    },
+    "tool": "inspect_spg"
+  },
+  "preview": {
+    "args": {
+      "expected_revision": 1,
+      "workspace_id": "workspace-c34881262276b96e053356af1df917c8-1"
+    },
+    "result": {
+      "cache_stats": {
+        "certificates": {
+          "generated": 0,
+          "replayed": 0
+        },
+        "direct_z3_checks_started": 0,
+        "generation": {
+          "hits": 4,
+          "misses": 3
+        },
+        "verdicts": {
+          "hits": 0,
+          "misses": 0
+        },
+        "verification_runs": {
+          "certificates_rechecked": 0,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 0,
+            "misses": 0
+          },
+          "package_rows": 0,
+          "package_solver_checks_avoided": 0,
+          "solver_checks_avoided": 0
+        }
+      },
+      "failures": [],
+      "report": {
+        "ok": true,
+        "report": {
+          "boogie_source_sha256": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c",
+          "boogie_summary": {
+            "errors": 0,
+            "expected_input_domain_probe_errors": 0,
+            "verified": 4
+          },
+          "calls": [
+            {
+              "callee_impl_hash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "caller_impl_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+              "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            }
+          ],
+          "checks": [
+            {
+              "body": "verified",
+              "body_procedure": "body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+              "domains": {
+                "provided": {
+                  "arguments": {},
+                  "status": "inhabited"
+                },
+                "public": {
+                  "arguments": {},
+                  "status": "inhabited"
+                }
+              },
+              "function": "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36",
+              "impl_hash": "sha256:e896c1d6eeb21fbd80bf19f3978eff11c5d6bf4ac99ba065054834a7d89e466d",
+              "provided_contract_hash": "sha256:1c3745e64e0fb97cc77427c67f2e1514ccaf4a59a066f0ae5b577d3d4871dcb4",
+              "public_contract_hash": "sha256:1c3745e64e0fb97cc77427c67f2e1514ccaf4a59a066f0ae5b577d3d4871dcb4",
+              "refinement": "verified",
+              "refinement_procedure": "refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36"
+            },
+            {
+              "body": "verified",
+              "body_procedure": "body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+              "domains": {
+                "provided": {
+                  "arguments": {},
+                  "status": "inhabited"
+                },
+                "public": {
+                  "arguments": {},
+                  "status": "inhabited"
+                }
+              },
+              "function": "function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571",
+              "impl_hash": "sha256:a4f69151432470020a87a65eb0955dbaa11ea3aa0204728aa259f90255d2480c",
+              "provided_contract_hash": "sha256:1c3745e64e0fb97cc77427c67f2e1514ccaf4a59a066f0ae5b577d3d4871dcb4",
+              "public_contract_hash": "sha256:1c3745e64e0fb97cc77427c67f2e1514ccaf4a59a066f0ae5b577d3d4871dcb4",
+              "refinement": "verified",
+              "refinement_procedure": "refinement_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571"
+            }
+          ],
+          "contract_ir": {
+            "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+              "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "name": "result",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "42"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [],
+                "requires": [],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              }
+            },
+            "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5": {
+              "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "name": "result",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "42"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [],
+                "requires": [],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              }
+            }
+          },
+          "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36 ...\n\nVerifying refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36 ...\n\nVerifying body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571 ...\n\nVerifying refinement_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571 ...\n\nBoogie program verifier finished with 4 verified, 0 errors",
+          "identities": {
+            "function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36": {
+              "implementation_hash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+              "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+              "required_or_public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            },
+            "function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571": {
+              "implementation_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+              "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+              "required_or_public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+            }
+          },
+          "no_behavioral_obligations": [],
+          "primitive_boundaries": [],
+          "scalar_status": "VERIFIED",
+          "status": "VERIFIED",
+          "timeout_seconds": 30,
+          "tools": {
+            "Boogie": {
+              "executable_sha256": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e",
+              "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+            },
+            "Z3": {
+              "executable_sha256": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+              "version": "Z3 version 4.13.3 - 64 bit"
+            }
+          }
+        }
+      },
+      "revision": 1,
+      "run_ids": [
+        "8fe0add832aaae8b3175734f11f77625e906abdecdc46f0b44dff278b3ea4a16",
+        "6521cbf88037518bae4c12eaecfaf326da7b93765370919f9020f81b77dd3fd4",
+        "c9ae50b82944c5010fcefee674322085035cac84d3a854f692cad359a4c6a997",
+        "5ebd61f85c53af4499b353f0abdc11c18428e277cf2da11364693cad24ba22ae"
+      ],
+      "workspace_id": "workspace-c34881262276b96e053356af1df917c8-1"
+    },
+    "tool": "verify_workspace"
+  },
+  "publish": {
+    "args": {
+      "expected_revision": 1,
+      "workspace_id": "workspace-c34881262276b96e053356af1df917c8-1"
+    },
+    "result": {
+      "cache_stats": {
+        "certificates": {
+          "generated": 0,
+          "replayed": 0
+        },
+        "direct_z3_checks_started": 0,
+        "generation": {
+          "hits": 5,
+          "misses": 0
+        },
+        "verdicts": {
+          "hits": 0,
+          "misses": 0
+        },
+        "verification_runs": {
+          "certificates_rechecked": 0,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 0,
+            "misses": 0
+          },
+          "package_rows": 0,
+          "package_solver_checks_avoided": 0,
+          "solver_checks_avoided": 0
+        }
+      },
+      "package_path": "/tmp/tmp7f5yjg5n/primary/packages/issuer_fixture/1.0.0",
+      "revision": 1,
+      "snapshot_id": "d1def435fb0fdd49cb6d5a12c3332a97fa49518bad8c997c29f1711eb4e09f42",
+      "version": "1.0.0"
+    },
+    "tool": "commit_workspace"
+  },
+  "queries": {
+    "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c": "function {:inline} magnitude(x: int): int { (if x < 0 then -x else x) }\nfunction {:inline} quotient(a: int, b: int): int {\n  (if b == 0 then 0 else\n    (if (a < 0) != (b < 0) then -(magnitude(a) div magnitude(b))\n     else magnitude(a) div magnitude(b)))\n}\n\n\nprocedure body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  result_value := 0;\n  result_error := 0;\n  result_value := 42;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n\nprocedure refinement_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 42))));\n}\n\nprocedure body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n{\n  var tmp_0: int;\n  var tmp_1: int;\n  result_value := 0;\n  result_error := 0;\n  assert {:msg \"callee public precondition: function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36\"} true;\n  call tmp_0, tmp_1 := required_body_function_1e6f572a180d419a358c922a191605a31886c0de1e7e50785f7c649bad890a36();\n  if (tmp_1 != 0) { result_error := tmp_1; return; }\n  result_value := tmp_0;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 42))));\n\nprocedure refinement_function_544507940417c88f831fcba0358304984c02b219e607d5dfc4a963c8ec5cc571()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 42))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 42))));\n}\n",
+    "9d7e5928e4dbeaacf601d1f0c1d88f3050187817cb424dcefcc37f1e227712c1": "function {:inline} magnitude(x: int): int { (if x < 0 then -x else x) }\nfunction {:inline} quotient(a: int, b: int): int {\n  (if b == 0 then 0 else\n    (if (a < 0) != (b < 0) then -(magnitude(a) div magnitude(b))\n     else magnitude(a) div magnitude(b)))\n}\n\n\nprocedure body_function_196636a8d361142a9f29e84780182621936185f1a759a872993e1acf08c84867() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 43))));\n{\n  result_value := 0;\n  result_error := 0;\n  result_value := 43;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_196636a8d361142a9f29e84780182621936185f1a759a872993e1acf08c84867() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 43))));\n\nprocedure refinement_function_196636a8d361142a9f29e84780182621936185f1a759a872993e1acf08c84867()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 43))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 43))));\n}\n\nprocedure body_function_be118ebf4d6867b4d8296a5214f079097d570a3f9b6a75099a50917ca3b36be4() returns (result_value: int, result_error: int)\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 43))));\n{\n  var tmp_0: int;\n  var tmp_1: int;\n  result_value := 0;\n  result_error := 0;\n  assert {:msg \"callee public precondition: function_196636a8d361142a9f29e84780182621936185f1a759a872993e1acf08c84867\"} true;\n  call tmp_0, tmp_1 := required_body_function_196636a8d361142a9f29e84780182621936185f1a759a872993e1acf08c84867();\n  if (tmp_1 != 0) { result_error := tmp_1; return; }\n  result_value := tmp_0;\n  return;\n  assert false;\n}\n\nprocedure required_body_function_be118ebf4d6867b4d8296a5214f079097d570a3f9b6a75099a50917ca3b36be4() returns (result_value: int, result_error: int);\n  requires true;\n  requires true;\n  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  ensures ((result_error == 0 && ((result_value == 43))));\n\nprocedure refinement_function_be118ebf4d6867b4d8296a5214f079097d570a3f9b6a75099a50917ca3b36be4()\n  requires true;\n  requires true;\n{\n  var result_value: int;\n  var result_error: int;\n  assert {:msg \"provider strengthens public preconditions\"} true;\n  havoc result_value, result_error;\n  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);\n  assume ((result_error == 0 && ((result_value == 43))));\n  assume {:captureState \"refinement_outcome\"} true;\n  assert {:msg \"provider weakens public guarantees\"} ((result_error == 0 && ((result_value == 43))));\n}\n"
+  },
+  "restore": {
+    "args": {
+      "expected_revision": 1,
+      "workspace_id": "workspace-c34881262276b96e053356af1df917c8-2"
+    },
+    "result": {
+      "cache_stats": {
+        "certificates": {
+          "generated": 0,
+          "replayed": 0
+        },
+        "direct_z3_checks_started": 0,
+        "generation": {
+          "hits": 5,
+          "misses": 0
+        },
+        "verdicts": {
+          "hits": 0,
+          "misses": 0
+        },
+        "verification_runs": {
+          "certificates_rechecked": 0,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 0,
+            "misses": 0
+          },
+          "package_rows": 0,
+          "package_solver_checks_avoided": 0,
+          "solver_checks_avoided": 0
+        }
+      },
+      "package_path": "/tmp/tmp7f5yjg5n/primary/packages/issuer_fixture/1.0.1",
+      "revision": 1,
+      "snapshot_id": "9beb6874020207730d882fca435720ccf345bab56a8bb18dff81a464d9efc371",
+      "version": "1.0.1"
+    },
+    "tool": "commit_workspace"
+  },
+  "stale": {
+    "args": {
+      "expected_revision": 0,
+      "workspace_id": "workspace-c34881262276b96e053356af1df917c8-2"
+    },
+    "result": {
+      "code": "StaleRevision",
+      "message": "current revision is 1"
+    },
+    "tool": "commit_workspace"
+  },
+  "surface": {
+    "tools": [
+      {
+        "description": "Open an empty in-memory scalar workspace.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "language_version": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "name": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "language_version"
+          ],
+          "type": "object"
+        },
+        "name": "create_package",
+        "outputSchema": {
+          "additionalProperties": true,
+          "properties": {
+            "base_snapshot": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "revision": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "workspace_id": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "workspace_id",
+            "base_snapshot",
+            "revision"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "Read and validate a committed package and its selected binding version.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "type": "object"
+        },
+        "name": "import_package",
+        "outputSchema": {
+          "additionalProperties": true,
+          "properties": {
+            "snapshot_id": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "version": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "versions": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "snapshot_id",
+            "version",
+            "versions"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "Open an isolated workspace on an immutable snapshot.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "snapshot_id": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "snapshot_id"
+          ],
+          "type": "object"
+        },
+        "name": "open_workspace",
+        "outputSchema": {
+          "additionalProperties": true,
+          "properties": {
+            "base_snapshot": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "revision": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "workspace_id": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "workspace_id",
+            "base_snapshot",
+            "revision"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "Inspect a workspace revision, package selection, and graph views.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "workspace_id": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "workspace_id"
+          ],
+          "type": "object"
+        },
+        "name": "inspect_workspace",
+        "outputSchema": {
+          "additionalProperties": true,
+          "properties": {
+            "base_snapshot": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "entry_point": {},
+            "exports": {},
+            "manifest": {
+              "type": "object"
+            },
+            "revision": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "state": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "workspace_id": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "workspace_id",
+            "base_snapshot",
+            "revision",
+            "state",
+            "manifest",
+            "exports",
+            "entry_point"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "List published package snapshots or inspect the SPG tables and call graph of a snapshot or workspace. Inline mode resolves function signatures, contracts, and verification records. For a full raw selection, include_record_graph adds typed references between records and their pinned dependency targets.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "dependentRequired": {
+            "key": [
+              "table"
+            ]
+          },
+          "oneOf": [
+            {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "snapshot_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "workspace_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "table"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "workspace_id"
+                ]
+              },
+              "required": [
+                "snapshot_id"
+              ]
+            },
+            {
+              "not": {
+                "required": [
+                  "snapshot_id"
+                ]
+              },
+              "required": [
+                "workspace_id"
+              ]
+            }
+          ],
+          "properties": {
+            "include_record_graph": {
+              "default": false,
+              "type": "boolean"
+            },
+            "key": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "mode": {
+              "default": "raw",
+              "enum": [
+                "raw",
+                "inline"
+              ]
+            },
+            "snapshot_id": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "table": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "workspace_id": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [],
+          "type": "object"
+        },
+        "name": "inspect_spg",
+        "outputSchema": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "packages": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "snapshot_id": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "version": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "version",
+                      "snapshot_id"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "packages"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": true,
+              "properties": {
+                "call_graph": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "edges": {
+                      "items": {
+                        "additionalProperties": true,
+                        "properties": {
+                          "callee": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "caller": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "required_contract_hash": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "caller",
+                          "callee",
+                          "required_contract_hash"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "nodes": {
+                      "items": {
+                        "additionalProperties": true,
+                        "properties": {
+                          "id": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "name": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "package": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "package_level": {
+                            "minimum": 0,
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "package",
+                          "package_level"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "nodes",
+                    "edges"
+                  ],
+                  "type": "object"
+                },
+                "manifest": {
+                  "type": "object"
+                },
+                "name": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "record_graph": {
+                  "type": "object"
+                },
+                "record_graph_error": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "revision": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "tables": {
+                  "additionalProperties": {
+                    "additionalProperties": {
+                      "type": "object"
+                    },
+                    "type": "object"
+                  },
+                  "type": "object"
+                },
+                "version": {
+                  "anyOf": [
+                    {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "version",
+                "manifest",
+                "tables",
+                "call_graph"
+              ],
+              "type": "object"
+            }
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "annotations": {
+          "readOnlyHint": true
+        },
+        "description": "Find visible concrete functions in a pinned snapshot or workspace revision by their whole parameter type multiset. Results retain the original signature order and exact function and contract identities. Omit target to search portable selections.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "cursor": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "limit": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "parameters": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "passing": {
+                    "default": "any",
+                    "enum": [
+                      "any",
+                      "value",
+                      "shared",
+                      "exclusive"
+                    ]
+                  },
+                  "type": {
+                    "oneOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "descriptor": {
+                            "type": [
+                              "string",
+                              "object",
+                              "array"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "descriptor"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name"
+                        ],
+                        "type": "object"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "scope": {
+              "oneOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "snapshot_id": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "snapshot_id"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "expected_revision": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "workspace_id": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "workspace_id",
+                    "expected_revision"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "target": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "scope",
+            "parameters"
+          ],
+          "type": "object"
+        },
+        "name": "find_functions_by_parameter_types",
+        "outputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "matches": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "binding_version": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "contract_hash": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "function_signature_content": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "function_signature_hash": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "impl_hash": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "interface_name": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "package_name": {
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "package_name",
+                  "impl_hash",
+                  "function_signature_hash",
+                  "function_signature_content",
+                  "contract_hash"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "next_cursor": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "matches"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "Validate and apply a batch to an exact workspace revision.",
+        "inputSchema": {
+          "$defs": {
+            "expression": {
+              "oneOf": [
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "const": "i64"
+                    },
+                    {
+                      "maximum": 9223372036854775807,
+                      "minimum": -9223372036854775808,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "const": "i8"
+                    },
+                    {
+                      "maximum": 127,
+                      "minimum": -128,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "const": "i16"
+                    },
+                    {
+                      "maximum": 32767,
+                      "minimum": -32768,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "const": "i32"
+                    },
+                    {
+                      "maximum": 2147483647,
+                      "minimum": -2147483648,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "const": "u8"
+                    },
+                    {
+                      "maximum": 255,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "const": "u16"
+                    },
+                    {
+                      "maximum": 65535,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "const": "u32"
+                    },
+                    {
+                      "maximum": 4294967295,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "const": "u64"
+                    },
+                    {
+                      "maximum": 18446744073709551615,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "const": "bool"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "const": "var"
+                    },
+                    {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {
+                      "const": "bin"
+                    },
+                    {
+                      "enum": [
+                        "+",
+                        "-",
+                        "*",
+                        "/",
+                        "==",
+                        "!=",
+                        "<",
+                        "<=",
+                        ">",
+                        ">="
+                      ]
+                    },
+                    {
+                      "$ref": "#/$defs/expression"
+                    },
+                    {
+                      "$ref": "#/$defs/expression"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "arguments": {
+                      "items": {
+                        "$ref": "#/$defs/expression"
+                      },
+                      "type": "array"
+                    },
+                    "callee_impl_hash": {
+                      "oneOf": [
+                        {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "local": {
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "local"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    },
+                    "required_contract_hash": {
+                      "oneOf": [
+                        {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "local": {
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "local"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "callee_impl_hash",
+                    "required_contract_hash",
+                    "arguments"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "state_predicate": {
+              "oneOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "op": {
+                      "const": "bool"
+                    },
+                    "value": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "op": {
+                      "const": "int"
+                    },
+                    "value": {
+                      "maximum": 9223372036854775807,
+                      "minimum": -9223372036854775808,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "op": {
+                      "const": "field"
+                    },
+                    "path": {
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "role": {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "state": {
+                      "enum": [
+                        "current",
+                        "before",
+                        "after"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "role",
+                    "path",
+                    "state"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "op": {
+                      "const": "not"
+                    },
+                    "operand": {
+                      "$ref": "#/$defs/state_predicate"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "operand"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "left": {
+                      "$ref": "#/$defs/state_predicate"
+                    },
+                    "op": {
+                      "const": "binary"
+                    },
+                    "operator": {
+                      "enum": [
+                        "and",
+                        "or",
+                        "eq",
+                        "ne",
+                        "lt",
+                        "le",
+                        "gt",
+                        "ge",
+                        "add",
+                        "sub"
+                      ]
+                    },
+                    "right": {
+                      "$ref": "#/$defs/state_predicate"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "operator",
+                    "left",
+                    "right"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "statement": {
+              "oneOf": [
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "const": "let"
+                    },
+                    {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "$ref": "#/$defs/expression"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "const": "return"
+                    },
+                    {
+                      "$ref": "#/$defs/expression"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "const": "fail"
+                    },
+                    {
+                      "enum": [
+                        "ArithmeticOverflow",
+                        "DivisionByZero",
+                        "InvalidInput"
+                      ]
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "prefixItems": [
+                    {
+                      "const": "if"
+                    },
+                    {
+                      "$ref": "#/$defs/expression"
+                    },
+                    {
+                      "items": {
+                        "$ref": "#/$defs/statement"
+                      },
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    {
+                      "items": {
+                        "$ref": "#/$defs/statement"
+                      },
+                      "type": "array"
+                    }
+                  ],
+                  "type": "array"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "expected_revision": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "idempotency_key": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "operations": {
+              "items": {
+                "oneOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "expected_version": {
+                        "anyOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "op": {
+                        "const": "set_version"
+                      },
+                      "version": {
+                        "description": "Label for the package's binding set.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "version",
+                      "expected_version"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "expected_version": {
+                        "anyOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "pin_dependency"
+                      },
+                      "version": {
+                        "description": "Exact binding version of the named dependency.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "name",
+                      "version",
+                      "expected_version"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "expected_version": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "unpin_dependency"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "name",
+                      "expected_version"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "expected_hash": {
+                        "anyOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "id": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "put_contract"
+                      },
+                      "previous": {
+                        "anyOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "rules": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "error_label": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "kind": {
+                              "enum": [
+                                "requires",
+                                "ensures",
+                                "error_declaration",
+                                "error_guard",
+                                "process_case",
+                                "conversion_check",
+                                "syscall_boundary",
+                                "foreign_effect",
+                                "foreign_abi"
+                              ]
+                            },
+                            "predicate": {
+                              "oneOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "syscall_boundary": {
+                                      "type": "object"
+                                    }
+                                  },
+                                  "required": [
+                                    "syscall_boundary"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "pointer_only": {
+                                      "items": {
+                                        "minimum": 0,
+                                        "type": "integer"
+                                      },
+                                      "type": "array",
+                                      "uniqueItems": true
+                                    },
+                                    "variadic_after": {
+                                      "minimum": 1,
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [],
+                                  "type": "object"
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "binding": {
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "level": {
+                                      "enum": [
+                                        "runtime",
+                                        "disable"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "binding",
+                                    "level"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "args": {
+                                      "items": {
+                                        "pattern": "^([0-9a-f]{2})*$",
+                                        "type": "string"
+                                      },
+                                      "type": "array"
+                                    },
+                                    "exit": {
+                                      "oneOf": [
+                                        {
+                                          "maximum": 255,
+                                          "minimum": 0,
+                                          "type": "integer"
+                                        },
+                                        {
+                                          "const": "nonzero"
+                                        }
+                                      ]
+                                    },
+                                    "id": {
+                                      "minLength": 1,
+                                      "type": "string"
+                                    },
+                                    "requirements": {
+                                      "items": {
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      "minItems": 1,
+                                      "type": "array",
+                                      "uniqueItems": true
+                                    },
+                                    "stderr": {
+                                      "pattern": "^([0-9a-f]{2})*$",
+                                      "type": "string"
+                                    },
+                                    "stdin": {
+                                      "pattern": "^([0-9a-f]{2})*$",
+                                      "type": "string"
+                                    },
+                                    "stdout": {
+                                      "pattern": "^([0-9a-f]{2})*$",
+                                      "type": "string"
+                                    },
+                                    "stdout_sink": {
+                                      "enum": [
+                                        "capture",
+                                        "full",
+                                        "broken_pipe"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "requirements",
+                                    "args",
+                                    "stdin",
+                                    "stdout_sink",
+                                    "exit"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "user_request_texts": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id",
+                      "rules"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "kind": {
+                        "enum": [
+                          "structure",
+                          "domain"
+                        ]
+                      },
+                      "op": {
+                        "const": "put_state_contract"
+                      },
+                      "rules": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "check_boundary": {
+                              "enum": [
+                                "write",
+                                "operation_exit",
+                                "transaction_commit"
+                              ]
+                            },
+                            "kind": {
+                              "enum": [
+                                "invariant",
+                                "transition"
+                              ]
+                            },
+                            "predicate": {
+                              "$ref": "#/$defs/state_predicate"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "check_boundary",
+                            "predicate"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "state_signature": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "compatibility": {
+                            "enum": [
+                              "static",
+                              "runtime",
+                              "disabled"
+                            ]
+                          },
+                          "roles": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "name": {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "shape": {
+                                  "oneOf": [
+                                    {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "struct_impl_hash": {
+                                          "oneOf": [
+                                            {
+                                              "minLength": 1,
+                                              "type": "string"
+                                            },
+                                            {
+                                              "additionalProperties": false,
+                                              "properties": {
+                                                "local": {
+                                                  "minLength": 1,
+                                                  "type": "string"
+                                                }
+                                              },
+                                              "required": [
+                                                "local"
+                                              ],
+                                              "type": "object"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "struct_impl_hash"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "fields": {
+                                          "items": {
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "path": {
+                                                "items": {
+                                                  "minLength": 1,
+                                                  "type": "string"
+                                                },
+                                                "minItems": 1,
+                                                "type": "array"
+                                              },
+                                              "type": {
+                                                "oneOf": [
+                                                  {
+                                                    "minLength": 1,
+                                                    "type": "string"
+                                                  },
+                                                  {
+                                                    "additionalProperties": false,
+                                                    "properties": {
+                                                      "struct_impl_hash": {
+                                                        "oneOf": [
+                                                          {
+                                                            "minLength": 1,
+                                                            "type": "string"
+                                                          },
+                                                          {
+                                                            "additionalProperties": false,
+                                                            "properties": {
+                                                              "local": {
+                                                                "minLength": 1,
+                                                                "type": "string"
+                                                              }
+                                                            },
+                                                            "required": [
+                                                              "local"
+                                                            ],
+                                                            "type": "object"
+                                                          }
+                                                        ]
+                                                      }
+                                                    },
+                                                    "required": [
+                                                      "struct_impl_hash"
+                                                    ],
+                                                    "type": "object"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "required": [
+                                              "path",
+                                              "type"
+                                            ],
+                                            "type": "object"
+                                          },
+                                          "type": "array"
+                                        }
+                                      },
+                                      "required": [
+                                        "fields"
+                                      ],
+                                      "type": "object"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "shape"
+                              ],
+                              "type": "object"
+                            },
+                            "minItems": 1,
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "roles"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id",
+                      "kind",
+                      "state_signature",
+                      "rules"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "oneOf": [
+                      {
+                        "required": [
+                          "canonical_body"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "c_import"
+                        ]
+                      }
+                    ],
+                    "properties": {
+                      "arch": {
+                        "default": "",
+                        "pattern": "^[A-Za-z0-9_-]*$",
+                        "type": "string"
+                      },
+                      "c_import": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "abi": {
+                            "enum": [
+                              "linux-x86_64-sysv",
+                              "macos-aarch64-c"
+                            ]
+                          },
+                          "effect": {
+                            "enum": [
+                              "acquire_descriptor",
+                              "close_descriptor",
+                              "read_prefix"
+                            ]
+                          },
+                          "library": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "linkage": {
+                            "enum": [
+                              "static_archive",
+                              "system_library"
+                            ]
+                          },
+                          "signature": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "parameters": {
+                                "items": {
+                                  "oneOf": [
+                                    {
+                                      "anyOf": [
+                                        {
+                                          "enum": [
+                                            "int",
+                                            "size_t",
+                                            "ssize_t",
+                                            "off_t",
+                                            "mode_t",
+                                            "int_ptr",
+                                            "void_ptr",
+                                            "const_void_ptr",
+                                            "const_char_ptr"
+                                          ]
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "alias": {
+                                          "enum": [
+                                            "int",
+                                            "size_t",
+                                            "ssize_t",
+                                            "off_t",
+                                            "mode_t",
+                                            "int_ptr",
+                                            "void_ptr",
+                                            "const_void_ptr",
+                                            "const_char_ptr"
+                                          ]
+                                        },
+                                        "name": {
+                                          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "name"
+                                      ],
+                                      "type": "object"
+                                    }
+                                  ]
+                                },
+                                "type": "array"
+                              },
+                              "result": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "int",
+                                      "size_t",
+                                      "ssize_t",
+                                      "off_t",
+                                      "mode_t",
+                                      "int_ptr",
+                                      "void_ptr",
+                                      "const_void_ptr",
+                                      "const_char_ptr"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "parameters",
+                              "result"
+                            ],
+                            "type": "object"
+                          },
+                          "symbol": {
+                            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "abi",
+                          "symbol",
+                          "linkage",
+                          "library"
+                        ],
+                        "type": "object"
+                      },
+                      "canonical_body": {
+                        "oneOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "items": {
+                              "$ref": "#/$defs/statement"
+                            },
+                            "minItems": 1,
+                            "type": "array"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "foreign": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "import": {
+                                    "oneOf": [
+                                      {
+                                        "minLength": 1,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "local": {
+                                            "minLength": 1,
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "local"
+                                        ],
+                                        "type": "object"
+                                      }
+                                    ]
+                                  },
+                                  "symbol": {
+                                    "minLength": 1,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "import",
+                                  "symbol"
+                                ],
+                                "type": "object"
+                              }
+                            },
+                            "required": [
+                              "foreign"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "expected_hash": {
+                        "anyOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "id": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "put_function"
+                      },
+                      "os": {
+                        "default": "",
+                        "pattern": "^[A-Za-z0-9_-]*$",
+                        "type": "string"
+                      },
+                      "previous": {
+                        "anyOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "provided_contract": {
+                        "oneOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "local": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "local"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "signature": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id",
+                      "signature",
+                      "provided_contract"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "put_import"
+                      },
+                      "provider": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "abi": {
+                            "enum": [
+                              "linux-x86_64-sysv",
+                              "macos-aarch64-c"
+                            ]
+                          },
+                          "library": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "linkage": {
+                            "enum": [
+                              "static_archive",
+                              "system_library"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "abi",
+                          "linkage",
+                          "library"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id",
+                      "provider"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "expected_hash": {
+                        "anyOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "id": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "put_interface"
+                      },
+                      "previous": {
+                        "anyOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "public_contract": {
+                        "oneOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "local": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "local"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id",
+                      "name",
+                      "public_contract"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "declaration": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "abi": {
+                            "const": "linux-x86_64-sysv"
+                          },
+                          "signature": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "parameters": {
+                                "items": {
+                                  "oneOf": [
+                                    {
+                                      "anyOf": [
+                                        {
+                                          "enum": [
+                                            "int",
+                                            "size_t",
+                                            "ssize_t",
+                                            "off_t",
+                                            "mode_t",
+                                            "int_ptr",
+                                            "void_ptr",
+                                            "const_void_ptr",
+                                            "const_char_ptr"
+                                          ]
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "alias": {
+                                          "enum": [
+                                            "int",
+                                            "size_t",
+                                            "ssize_t",
+                                            "off_t",
+                                            "mode_t",
+                                            "int_ptr",
+                                            "void_ptr",
+                                            "const_void_ptr",
+                                            "const_char_ptr"
+                                          ]
+                                        },
+                                        "name": {
+                                          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "name"
+                                      ],
+                                      "type": "object"
+                                    }
+                                  ]
+                                },
+                                "type": "array"
+                              },
+                              "result": {
+                                "anyOf": [
+                                  {
+                                    "enum": [
+                                      "int",
+                                      "size_t",
+                                      "ssize_t",
+                                      "off_t",
+                                      "mode_t",
+                                      "int_ptr",
+                                      "void_ptr",
+                                      "const_void_ptr",
+                                      "const_char_ptr"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "parameters",
+                              "result"
+                            ],
+                            "type": "object"
+                          },
+                          "symbol": {
+                            "pattern": "^llmlang_c_[A-Za-z0-9_]+$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "abi",
+                          "symbol"
+                        ],
+                        "type": "object"
+                      },
+                      "interface": {
+                        "oneOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "local": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "local"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "op": {
+                        "const": "put_export"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "interface",
+                      "declaration"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "interface": {
+                        "oneOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "local": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "local"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "op": {
+                        "const": "remove_export"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "interface"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "put_constant"
+                      },
+                      "type": {
+                        "enum": [
+                          "Bool",
+                          "I8",
+                          "I16",
+                          "I32",
+                          "I64",
+                          "U8",
+                          "U16",
+                          "U32",
+                          "U64"
+                        ]
+                      },
+                      "value": {
+                        "oneOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "pattern": "^(0|-?[1-9][0-9]*)$",
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id",
+                      "name",
+                      "type",
+                      "value"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "copy_policy": {
+                        "enum": [
+                          "copyable",
+                          "forbidden"
+                        ]
+                      },
+                      "id": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "put_enum"
+                      },
+                      "variants": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "payload": {
+                              "items": {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "type": "array"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "payload"
+                          ],
+                          "type": "object"
+                        },
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id",
+                      "name",
+                      "copy_policy",
+                      "variants"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "cleanup": {
+                        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                        "type": "string"
+                      },
+                      "contract_hash": {
+                        "oneOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "local": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "local"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "copy_policy": {
+                        "enum": [
+                          "copyable",
+                          "forbidden"
+                        ]
+                      },
+                      "fields": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "type": {
+                              "oneOf": [
+                                {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "struct_impl_hash": {
+                                      "oneOf": [
+                                        {
+                                          "minLength": 1,
+                                          "type": "string"
+                                        },
+                                        {
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "local": {
+                                              "minLength": 1,
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "local"
+                                          ],
+                                          "type": "object"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "struct_impl_hash"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "constant_hash": {
+                                      "oneOf": [
+                                        {
+                                          "minLength": 1,
+                                          "type": "string"
+                                        },
+                                        {
+                                          "additionalProperties": false,
+                                          "properties": {
+                                            "local": {
+                                              "minLength": 1,
+                                              "type": "string"
+                                            }
+                                          },
+                                          "required": [
+                                            "local"
+                                          ],
+                                          "type": "object"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "constant_hash"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "type"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "id": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "put_structure"
+                      },
+                      "parents": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "struct_impl_hash": {
+                              "oneOf": [
+                                {
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "local": {
+                                      "minLength": 1,
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "local"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "struct_impl_hash"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "resource": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "field": {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "profile": {
+                            "enum": [
+                              "linux_file_descriptor",
+                              "darwin_file_descriptor"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "profile"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id",
+                      "name",
+                      "fields",
+                      "parents",
+                      "copy_policy"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "arch": {
+                        "default": "",
+                        "pattern": "^[A-Za-z0-9_-]*$",
+                        "type": "string"
+                      },
+                      "expected_structure": {
+                        "anyOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "bind_structure"
+                      },
+                      "os": {
+                        "default": "",
+                        "pattern": "^[A-Za-z0-9_-]*$",
+                        "type": "string"
+                      },
+                      "structure": {
+                        "oneOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "local": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "local"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "name",
+                      "structure",
+                      "expected_structure"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "arch": {
+                        "default": "",
+                        "pattern": "^[A-Za-z0-9_-]*$",
+                        "type": "string"
+                      },
+                      "expected_structure": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "unbind_structure"
+                      },
+                      "os": {
+                        "default": "",
+                        "pattern": "^[A-Za-z0-9_-]*$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "name",
+                      "expected_structure"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "arch": {
+                        "default": "",
+                        "pattern": "^[A-Za-z0-9_-]*$",
+                        "type": "string"
+                      },
+                      "expected_implementation": {
+                        "anyOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "implementation": {
+                        "oneOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "local": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "local"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "interface": {
+                        "oneOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "local": {
+                                "minLength": 1,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "local"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "op": {
+                        "const": "bind"
+                      },
+                      "os": {
+                        "default": "",
+                        "pattern": "^[A-Za-z0-9_-]*$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "interface",
+                      "implementation",
+                      "expected_implementation"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "arch": {
+                        "default": "",
+                        "pattern": "^[A-Za-z0-9_-]*$",
+                        "type": "string"
+                      },
+                      "expected_implementation": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "name": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "unbind"
+                      },
+                      "os": {
+                        "default": "",
+                        "pattern": "^[A-Za-z0-9_-]*$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "name",
+                      "expected_implementation"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "expected_implementation": {
+                        "anyOf": [
+                          {
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "implementation": {
+                        "anyOf": [
+                          {
+                            "oneOf": [
+                              {
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "local": {
+                                    "minLength": 1,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "local"
+                                ],
+                                "type": "object"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "op": {
+                        "const": "set_entry_point"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "implementation",
+                      "expected_implementation"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "expected_hash": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "identity": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "op": {
+                        "const": "remove_object"
+                      },
+                      "table": {
+                        "enum": [
+                          "contracts",
+                          "functions",
+                          "imports",
+                          "interfaces"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "table",
+                      "identity",
+                      "expected_hash"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "workspace_id": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "workspace_id",
+            "expected_revision",
+            "idempotency_key",
+            "operations"
+          ],
+          "type": "object"
+        },
+        "name": "apply_change_set",
+        "outputSchema": {
+          "additionalProperties": true,
+          "properties": {
+            "affected_functions": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "identities": {
+              "type": "object"
+            },
+            "revision": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "workspace_id": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "workspace_id",
+            "revision",
+            "identities",
+            "affected_functions"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "Verify an exact workspace revision and record the results.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "expected_revision": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "run_process_cases": {
+              "default": false,
+              "type": "boolean"
+            },
+            "workspace_id": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "workspace_id",
+            "expected_revision"
+          ],
+          "type": "object"
+        },
+        "name": "verify_workspace",
+        "outputSchema": {
+          "additionalProperties": true,
+          "properties": {
+            "cache_stats": {
+              "additionalProperties": false,
+              "properties": {
+                "certificates": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "generated": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "replayed": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "generated",
+                    "replayed"
+                  ],
+                  "type": "object"
+                },
+                "direct_z3_checks_started": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "generation": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "hits": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "misses": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "hits",
+                    "misses"
+                  ],
+                  "type": "object"
+                },
+                "native_cleanup_proofs": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "hits": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "misses": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "hits",
+                    "misses"
+                  ],
+                  "type": "object"
+                },
+                "verdicts": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "hits": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "misses": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "hits",
+                    "misses"
+                  ],
+                  "type": "object"
+                },
+                "verification_runs": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "certificates_rechecked": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "local_rows": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "lookups": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "hits": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "misses": {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "hits",
+                        "misses"
+                      ],
+                      "type": "object"
+                    },
+                    "package_rows": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "package_solver_checks_avoided": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "solver_checks_avoided": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "package_rows",
+                    "local_rows",
+                    "certificates_rechecked",
+                    "solver_checks_avoided",
+                    "package_solver_checks_avoided",
+                    "lookups"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "direct_z3_checks_started",
+                "generation",
+                "verdicts",
+                "certificates",
+                "verification_runs"
+              ],
+              "type": "object"
+            },
+            "failures": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "callee": {
+                    "type": "object"
+                  },
+                  "comparison_contract": {
+                    "type": "object"
+                  },
+                  "contract": {
+                    "type": "object"
+                  },
+                  "contract_role": {
+                    "enum": [
+                      "provided",
+                      "public_or_required",
+                      "required"
+                    ]
+                  },
+                  "evidence": {
+                    "type": "object"
+                  },
+                  "function": {
+                    "type": "object"
+                  },
+                  "kind": {
+                    "enum": [
+                      "body-postcondition",
+                      "provider-precondition",
+                      "provider-guarantee",
+                      "callee-precondition",
+                      "empty-domain",
+                      "process-case",
+                      "narrowing-range"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "contract_role",
+                  "function",
+                  "contract",
+                  "evidence"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "report": {
+              "type": "object"
+            },
+            "revision": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "run_ids": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "workspace_id": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "workspace_id",
+            "revision",
+            "report",
+            "cache_stats",
+            "failures"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "Verify and publish a workspace under its package name and binding version.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "expected_revision": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "run_process_cases": {
+              "default": false,
+              "type": "boolean"
+            },
+            "workspace_id": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "workspace_id",
+            "expected_revision"
+          ],
+          "type": "object"
+        },
+        "name": "commit_workspace",
+        "outputSchema": {
+          "additionalProperties": true,
+          "properties": {
+            "cache_stats": {
+              "additionalProperties": false,
+              "properties": {
+                "certificates": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "generated": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "replayed": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "generated",
+                    "replayed"
+                  ],
+                  "type": "object"
+                },
+                "direct_z3_checks_started": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "generation": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "hits": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "misses": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "hits",
+                    "misses"
+                  ],
+                  "type": "object"
+                },
+                "native_cleanup_proofs": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "hits": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "misses": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "hits",
+                    "misses"
+                  ],
+                  "type": "object"
+                },
+                "verdicts": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "hits": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "misses": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "hits",
+                    "misses"
+                  ],
+                  "type": "object"
+                },
+                "verification_runs": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "certificates_rechecked": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "local_rows": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "lookups": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "hits": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "misses": {
+                          "minimum": 0,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "hits",
+                        "misses"
+                      ],
+                      "type": "object"
+                    },
+                    "package_rows": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "package_solver_checks_avoided": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "solver_checks_avoided": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "package_rows",
+                    "local_rows",
+                    "certificates_rechecked",
+                    "solver_checks_avoided",
+                    "package_solver_checks_avoided",
+                    "lookups"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "direct_z3_checks_started",
+                "generation",
+                "verdicts",
+                "certificates",
+                "verification_runs"
+              ],
+              "type": "object"
+            },
+            "package_path": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "revision": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "snapshot_id": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "version": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "snapshot_id",
+            "version",
+            "package_path",
+            "revision",
+            "cache_stats"
+          ],
+          "type": "object"
+        }
+      },
+      {
+        "description": "Build a selected snapshot for a supported target.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "artifact_kind": {
+              "enum": [
+                "native",
+                "c_shared"
+              ]
+            },
+            "optimize": {
+              "type": "boolean"
+            },
+            "pinned_heavy_loop": {
+              "description": "Opt in to the experimental pinned countdown for this fully qualified export.",
+              "type": "string"
+            },
+            "pinned_heavy_policy": {
+              "description": "Explicit one-worker policy for an opted-in pinned countdown.",
+              "enum": [
+                "fifo",
+                "uniform",
+                "fair-share"
+              ]
+            },
+            "pinned_heavy_quantum_ns": {
+              "description": "CPU nanoseconds for a rotating pinned countdown, default 200000.",
+              "enum": [
+                100000,
+                200000
+              ],
+              "type": "integer"
+            },
+            "runtime_profile": {
+              "enum": [
+                "auto",
+                "independent"
+              ]
+            },
+            "snapshot_id": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "target": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "snapshot_id",
+            "target"
+          ],
+          "type": "object"
+        },
+        "name": "build_package",
+        "outputSchema": {
+          "additionalProperties": true,
+          "properties": {
+            "artifact": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "debug_artifact": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "header": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "runtime_provider": {
+              "additionalProperties": false,
+              "properties": {
+                "artifact": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "soname": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "soname",
+                "artifact"
+              ],
+              "type": "object"
+            },
+            "snapshot_id": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "target": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "artifact",
+            "snapshot_id",
+            "target"
+          ],
+          "type": "object"
+        }
+      }
+    ]
+  },
+  "tools": {
+    "boogie": "f12bb65978acce5285020d3bfa1d187a3818a84cdfc76b104d658cbb866ceea9",
+    "llmlang-server": "d2a15e8164c0c3f8211ac1997b12ee9c2ae3787e5952f7f6eb7b71c737401d2b",
+    "z3": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c"
+  }
+}

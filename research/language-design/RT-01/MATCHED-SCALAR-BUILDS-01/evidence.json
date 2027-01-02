@@ -1,0 +1,825 @@
+{
+  "baseline": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "target": "linux-x86_64",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "versions": {
+    "go": "go version go1.27.5 linux/amd64",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "cc": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0",
+    "cxx": "x86_64-linux-gnu-g++-14 (Debian 14.2.0-19) 14.2.0"
+  },
+  "python": "3.12.14",
+  "kernel": "6.18.64",
+  "cpus": [
+    4
+  ],
+  "repetitions_per_rate_and_profile": 7,
+  "source_sha256": {
+    "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/run.py": "5ddb0fd8cac04d748023d5091514f333e47a2abcd5023c307f057dc96f89002a",
+    "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/audit.c": "cb6e7d6d98f4d8ed092a77e6716eb491814a6a4e6e394b1a13df4496c5229f70",
+    "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/quote.cc": "e2f62a29e0dc7651d556b9e92d0862f65c37f8131e92b62932c7b476cb0eceb3",
+    "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/quote.rs.in": "7f9dfecb3e469a6b740eb7341cb533807915a4e1a41c351a50b72d68c0f36ef0",
+    "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/quote.go.in": "4aef0360b91509316c7e0f39dfc74b6201bc9018e46b3c71948af2e8752c915a",
+    "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/run.py": "ce13af169608ea7d1952b5c65badb4ad0db23b600bb04b1878f3c2bd5347d6bb"
+  },
+  "go_first_build_ns": 11757704681,
+  "checksums": {
+    "100": 2524819269,
+    "105": 2524848822
+  },
+  "calls_per_sample": 480126,
+  "samples": [
+    {
+      "trial": 0,
+      "ordinary_rebate": 100,
+      "profile": "llmlang",
+      "author_ns": 43477386,
+      "verify_and_commit_ns": 1403370642,
+      "build_ns": 255348887,
+      "snapshot": "91269058173761e840c4e41ad3d3912daca35274350abd2fc995f558a5bf8121",
+      "artifact_sha256": "7fb545a2d14c18b3cff75a2ea96c0d1e7590d4b912eb9bc32eebe808bdd713ec",
+      "artifact_bytes": 3550496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 2366364
+      }
+    },
+    {
+      "trial": 0,
+      "ordinary_rebate": 100,
+      "profile": "c++",
+      "build_ns": 134899564,
+      "artifact_sha256": "f4b2190f60580378b5bc4c2c3c8f2898be428c27825d2d8a76e9e90c3971150f",
+      "artifact_bytes": 15152,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1698124
+      }
+    },
+    {
+      "trial": 0,
+      "ordinary_rebate": 100,
+      "profile": "rust",
+      "build_ns": 107376222,
+      "artifact_sha256": "f96841c13e69f4d483de4afd5f9f64ab4b621bf49f330fe7edb7207fceffe472",
+      "artifact_bytes": 3554336,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1230201
+      }
+    },
+    {
+      "trial": 0,
+      "ordinary_rebate": 100,
+      "profile": "go",
+      "build_ns": 1067687078,
+      "artifact_sha256": "4ce57688037943c6c9d1a14463f183a88dce8040e6fccfd6100fe49b739e92e2",
+      "artifact_bytes": 2030496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 69111240
+      }
+    },
+    {
+      "trial": 0,
+      "ordinary_rebate": 105,
+      "profile": "c++",
+      "build_ns": 156065770,
+      "artifact_sha256": "99859a2a3ff1c51947f51cf894047eb45dd9780635c0973d637e14917f919276",
+      "artifact_bytes": 15152,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1651207
+      }
+    },
+    {
+      "trial": 0,
+      "ordinary_rebate": 105,
+      "profile": "rust",
+      "build_ns": 235253281,
+      "artifact_sha256": "80e14892968d4c71254165d7ac16e6e7a6988e20e5490a440063ef4f0232c14e",
+      "artifact_bytes": 3554336,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1168038
+      }
+    },
+    {
+      "trial": 0,
+      "ordinary_rebate": 105,
+      "profile": "go",
+      "build_ns": 1354686121,
+      "artifact_sha256": "a0c70204358819d6f8925b1f5bfe3ef55ae2f056719eb3cd62502ddcc201638e",
+      "artifact_bytes": 2030488,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 30462182
+      }
+    },
+    {
+      "trial": 0,
+      "ordinary_rebate": 105,
+      "profile": "llmlang",
+      "author_ns": 42377423,
+      "verify_and_commit_ns": 983068163,
+      "build_ns": 269277029,
+      "snapshot": "dbbbf902283007a3befbf4bb63ced1a4638702386a23babe33829c781683ee8c",
+      "artifact_sha256": "9dda73a20c1f91002524d5ea6bafad458e326039b3bdf4fe58f7e0be0606e0ea",
+      "artifact_bytes": 3550496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1441563
+      }
+    },
+    {
+      "trial": 1,
+      "ordinary_rebate": 105,
+      "profile": "c++",
+      "build_ns": 223445435,
+      "artifact_sha256": "99859a2a3ff1c51947f51cf894047eb45dd9780635c0973d637e14917f919276",
+      "artifact_bytes": 15152,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 3502474
+      }
+    },
+    {
+      "trial": 1,
+      "ordinary_rebate": 105,
+      "profile": "rust",
+      "build_ns": 129890862,
+      "artifact_sha256": "80e14892968d4c71254165d7ac16e6e7a6988e20e5490a440063ef4f0232c14e",
+      "artifact_bytes": 3554336,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1184286
+      }
+    },
+    {
+      "trial": 1,
+      "ordinary_rebate": 105,
+      "profile": "go",
+      "build_ns": 1192466543,
+      "artifact_sha256": "a0c70204358819d6f8925b1f5bfe3ef55ae2f056719eb3cd62502ddcc201638e",
+      "artifact_bytes": 2030488,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 30079970
+      }
+    },
+    {
+      "trial": 1,
+      "ordinary_rebate": 105,
+      "profile": "llmlang",
+      "author_ns": 56585397,
+      "verify_and_commit_ns": 553468435,
+      "build_ns": 553397245,
+      "snapshot": "a1daa8706cae2827bfae75a903128d8e153ca23348774a18b11487beeb3bbbe4",
+      "artifact_sha256": "9dda73a20c1f91002524d5ea6bafad458e326039b3bdf4fe58f7e0be0606e0ea",
+      "artifact_bytes": 3550496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1403262
+      }
+    },
+    {
+      "trial": 1,
+      "ordinary_rebate": 100,
+      "profile": "rust",
+      "build_ns": 120426584,
+      "artifact_sha256": "f96841c13e69f4d483de4afd5f9f64ab4b621bf49f330fe7edb7207fceffe472",
+      "artifact_bytes": 3554336,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1951877
+      }
+    },
+    {
+      "trial": 1,
+      "ordinary_rebate": 100,
+      "profile": "go",
+      "build_ns": 957159699,
+      "artifact_sha256": "4ce57688037943c6c9d1a14463f183a88dce8040e6fccfd6100fe49b739e92e2",
+      "artifact_bytes": 2030496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 30623814
+      }
+    },
+    {
+      "trial": 1,
+      "ordinary_rebate": 100,
+      "profile": "llmlang",
+      "author_ns": 41118781,
+      "verify_and_commit_ns": 273168054,
+      "build_ns": 308239694,
+      "snapshot": "bcea6605190633483a7c440f5ac23090899bcfe7fa75cefb7497f05dc8e71587",
+      "artifact_sha256": "7fb545a2d14c18b3cff75a2ea96c0d1e7590d4b912eb9bc32eebe808bdd713ec",
+      "artifact_bytes": 3550496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1569337
+      }
+    },
+    {
+      "trial": 1,
+      "ordinary_rebate": 100,
+      "profile": "c++",
+      "build_ns": 158098282,
+      "artifact_sha256": "f4b2190f60580378b5bc4c2c3c8f2898be428c27825d2d8a76e9e90c3971150f",
+      "artifact_bytes": 15152,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1692361
+      }
+    },
+    {
+      "trial": 2,
+      "ordinary_rebate": 100,
+      "profile": "rust",
+      "build_ns": 121702559,
+      "artifact_sha256": "f96841c13e69f4d483de4afd5f9f64ab4b621bf49f330fe7edb7207fceffe472",
+      "artifact_bytes": 3554336,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1174151
+      }
+    },
+    {
+      "trial": 2,
+      "ordinary_rebate": 100,
+      "profile": "go",
+      "build_ns": 875034683,
+      "artifact_sha256": "4ce57688037943c6c9d1a14463f183a88dce8040e6fccfd6100fe49b739e92e2",
+      "artifact_bytes": 2030496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 52175066
+      }
+    },
+    {
+      "trial": 2,
+      "ordinary_rebate": 100,
+      "profile": "llmlang",
+      "author_ns": 35810275,
+      "verify_and_commit_ns": 560868664,
+      "build_ns": 829388809,
+      "snapshot": "bb44c1d404b987a0aaebb51f3bcda637ac040e50643719d672d9283e299c2c18",
+      "artifact_sha256": "7fb545a2d14c18b3cff75a2ea96c0d1e7590d4b912eb9bc32eebe808bdd713ec",
+      "artifact_bytes": 3550496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1303466
+      }
+    },
+    {
+      "trial": 2,
+      "ordinary_rebate": 100,
+      "profile": "c++",
+      "build_ns": 114276406,
+      "artifact_sha256": "f4b2190f60580378b5bc4c2c3c8f2898be428c27825d2d8a76e9e90c3971150f",
+      "artifact_bytes": 15152,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1667985
+      }
+    },
+    {
+      "trial": 2,
+      "ordinary_rebate": 105,
+      "profile": "go",
+      "build_ns": 1038182655,
+      "artifact_sha256": "a0c70204358819d6f8925b1f5bfe3ef55ae2f056719eb3cd62502ddcc201638e",
+      "artifact_bytes": 2030488,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 42510328
+      }
+    },
+    {
+      "trial": 2,
+      "ordinary_rebate": 105,
+      "profile": "llmlang",
+      "author_ns": 173365910,
+      "verify_and_commit_ns": 563901967,
+      "build_ns": 325874310,
+      "snapshot": "8dab6456369efe7d59674b020e4129739203b66dc1e84577a92315fa7c7b6d20",
+      "artifact_sha256": "9dda73a20c1f91002524d5ea6bafad458e326039b3bdf4fe58f7e0be0606e0ea",
+      "artifact_bytes": 3550496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1444264
+      }
+    },
+    {
+      "trial": 2,
+      "ordinary_rebate": 105,
+      "profile": "c++",
+      "build_ns": 135692769,
+      "artifact_sha256": "99859a2a3ff1c51947f51cf894047eb45dd9780635c0973d637e14917f919276",
+      "artifact_bytes": 15152,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 2097576
+      }
+    },
+    {
+      "trial": 2,
+      "ordinary_rebate": 105,
+      "profile": "rust",
+      "build_ns": 201828564,
+      "artifact_sha256": "80e14892968d4c71254165d7ac16e6e7a6988e20e5490a440063ef4f0232c14e",
+      "artifact_bytes": 3554336,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1393997
+      }
+    },
+    {
+      "trial": 3,
+      "ordinary_rebate": 105,
+      "profile": "go",
+      "build_ns": 2004926150,
+      "artifact_sha256": "a0c70204358819d6f8925b1f5bfe3ef55ae2f056719eb3cd62502ddcc201638e",
+      "artifact_bytes": 2030488,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 28247408
+      }
+    },
+    {
+      "trial": 3,
+      "ordinary_rebate": 105,
+      "profile": "llmlang",
+      "author_ns": 58234726,
+      "verify_and_commit_ns": 396012792,
+      "build_ns": 286386662,
+      "snapshot": "ed4b33f66ea147aa19aa1cac21c9933621af0f13885c750a56a52c507ddb36c6",
+      "artifact_sha256": "9dda73a20c1f91002524d5ea6bafad458e326039b3bdf4fe58f7e0be0606e0ea",
+      "artifact_bytes": 3550496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1349217
+      }
+    },
+    {
+      "trial": 3,
+      "ordinary_rebate": 105,
+      "profile": "c++",
+      "build_ns": 135111356,
+      "artifact_sha256": "99859a2a3ff1c51947f51cf894047eb45dd9780635c0973d637e14917f919276",
+      "artifact_bytes": 15152,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1759798
+      }
+    },
+    {
+      "trial": 3,
+      "ordinary_rebate": 105,
+      "profile": "rust",
+      "build_ns": 175031298,
+      "artifact_sha256": "80e14892968d4c71254165d7ac16e6e7a6988e20e5490a440063ef4f0232c14e",
+      "artifact_bytes": 3554336,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1209783
+      }
+    },
+    {
+      "trial": 3,
+      "ordinary_rebate": 100,
+      "profile": "llmlang",
+      "author_ns": 75824451,
+      "verify_and_commit_ns": 469309438,
+      "build_ns": 303582450,
+      "snapshot": "eb1a21a300f9de84f142f6dd2297259ceb429499948a7ca63de730beedfde2f6",
+      "artifact_sha256": "7fb545a2d14c18b3cff75a2ea96c0d1e7590d4b912eb9bc32eebe808bdd713ec",
+      "artifact_bytes": 3550496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1305236
+      }
+    },
+    {
+      "trial": 3,
+      "ordinary_rebate": 100,
+      "profile": "c++",
+      "build_ns": 137982785,
+      "artifact_sha256": "f4b2190f60580378b5bc4c2c3c8f2898be428c27825d2d8a76e9e90c3971150f",
+      "artifact_bytes": 15152,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1684495
+      }
+    },
+    {
+      "trial": 3,
+      "ordinary_rebate": 100,
+      "profile": "rust",
+      "build_ns": 270795634,
+      "artifact_sha256": "f96841c13e69f4d483de4afd5f9f64ab4b621bf49f330fe7edb7207fceffe472",
+      "artifact_bytes": 3554336,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1171368
+      }
+    },
+    {
+      "trial": 3,
+      "ordinary_rebate": 100,
+      "profile": "go",
+      "build_ns": 936239063,
+      "artifact_sha256": "4ce57688037943c6c9d1a14463f183a88dce8040e6fccfd6100fe49b739e92e2",
+      "artifact_bytes": 2030496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 29374518
+      }
+    },
+    {
+      "trial": 4,
+      "ordinary_rebate": 100,
+      "profile": "llmlang",
+      "author_ns": 48818033,
+      "verify_and_commit_ns": 362950184,
+      "build_ns": 234062293,
+      "snapshot": "7aa4a617dafc1f5059c7ecd6508e04036a13589d2d3326c3afc56a733a7a2e71",
+      "artifact_sha256": "7fb545a2d14c18b3cff75a2ea96c0d1e7590d4b912eb9bc32eebe808bdd713ec",
+      "artifact_bytes": 3550496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1349667
+      }
+    },
+    {
+      "trial": 4,
+      "ordinary_rebate": 100,
+      "profile": "c++",
+      "build_ns": 107875320,
+      "artifact_sha256": "f4b2190f60580378b5bc4c2c3c8f2898be428c27825d2d8a76e9e90c3971150f",
+      "artifact_bytes": 15152,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1679607
+      }
+    },
+    {
+      "trial": 4,
+      "ordinary_rebate": 100,
+      "profile": "rust",
+      "build_ns": 107849865,
+      "artifact_sha256": "f96841c13e69f4d483de4afd5f9f64ab4b621bf49f330fe7edb7207fceffe472",
+      "artifact_bytes": 3554336,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1190574
+      }
+    },
+    {
+      "trial": 4,
+      "ordinary_rebate": 100,
+      "profile": "go",
+      "build_ns": 1062441437,
+      "artifact_sha256": "4ce57688037943c6c9d1a14463f183a88dce8040e6fccfd6100fe49b739e92e2",
+      "artifact_bytes": 2030496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 32493927
+      }
+    },
+    {
+      "trial": 4,
+      "ordinary_rebate": 105,
+      "profile": "c++",
+      "build_ns": 115017356,
+      "artifact_sha256": "99859a2a3ff1c51947f51cf894047eb45dd9780635c0973d637e14917f919276",
+      "artifact_bytes": 15152,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 2358156
+      }
+    },
+    {
+      "trial": 4,
+      "ordinary_rebate": 105,
+      "profile": "rust",
+      "build_ns": 171320195,
+      "artifact_sha256": "80e14892968d4c71254165d7ac16e6e7a6988e20e5490a440063ef4f0232c14e",
+      "artifact_bytes": 3554336,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1199952
+      }
+    },
+    {
+      "trial": 4,
+      "ordinary_rebate": 105,
+      "profile": "go",
+      "build_ns": 978803008,
+      "artifact_sha256": "a0c70204358819d6f8925b1f5bfe3ef55ae2f056719eb3cd62502ddcc201638e",
+      "artifact_bytes": 2030488,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 30034188
+      }
+    },
+    {
+      "trial": 4,
+      "ordinary_rebate": 105,
+      "profile": "llmlang",
+      "author_ns": 42411518,
+      "verify_and_commit_ns": 252163015,
+      "build_ns": 315426693,
+      "snapshot": "32af35f19c7ac257888bb8bfacb3ed33fd9102affd524975ab3183574f93d075",
+      "artifact_sha256": "9dda73a20c1f91002524d5ea6bafad458e326039b3bdf4fe58f7e0be0606e0ea",
+      "artifact_bytes": 3550496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1446027
+      }
+    },
+    {
+      "trial": 5,
+      "ordinary_rebate": 105,
+      "profile": "c++",
+      "build_ns": 106658234,
+      "artifact_sha256": "99859a2a3ff1c51947f51cf894047eb45dd9780635c0973d637e14917f919276",
+      "artifact_bytes": 15152,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1667636
+      }
+    },
+    {
+      "trial": 5,
+      "ordinary_rebate": 105,
+      "profile": "rust",
+      "build_ns": 117658519,
+      "artifact_sha256": "80e14892968d4c71254165d7ac16e6e7a6988e20e5490a440063ef4f0232c14e",
+      "artifact_bytes": 3554336,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1179109
+      }
+    },
+    {
+      "trial": 5,
+      "ordinary_rebate": 105,
+      "profile": "go",
+      "build_ns": 828426349,
+      "artifact_sha256": "a0c70204358819d6f8925b1f5bfe3ef55ae2f056719eb3cd62502ddcc201638e",
+      "artifact_bytes": 2030488,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 33311185
+      }
+    },
+    {
+      "trial": 5,
+      "ordinary_rebate": 105,
+      "profile": "llmlang",
+      "author_ns": 42601336,
+      "verify_and_commit_ns": 253546631,
+      "build_ns": 216092005,
+      "snapshot": "24d951a3a9cf3775d710236a1d12dd2fa46476df267a2a33e9cc9a2be1e42b45",
+      "artifact_sha256": "9dda73a20c1f91002524d5ea6bafad458e326039b3bdf4fe58f7e0be0606e0ea",
+      "artifact_bytes": 3550496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1395686
+      }
+    },
+    {
+      "trial": 5,
+      "ordinary_rebate": 100,
+      "profile": "rust",
+      "build_ns": 101762788,
+      "artifact_sha256": "f96841c13e69f4d483de4afd5f9f64ab4b621bf49f330fe7edb7207fceffe472",
+      "artifact_bytes": 3554336,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1165690
+      }
+    },
+    {
+      "trial": 5,
+      "ordinary_rebate": 100,
+      "profile": "go",
+      "build_ns": 833283393,
+      "artifact_sha256": "4ce57688037943c6c9d1a14463f183a88dce8040e6fccfd6100fe49b739e92e2",
+      "artifact_bytes": 2030496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 29146702
+      }
+    },
+    {
+      "trial": 5,
+      "ordinary_rebate": 100,
+      "profile": "llmlang",
+      "author_ns": 48274779,
+      "verify_and_commit_ns": 254902107,
+      "build_ns": 226269832,
+      "snapshot": "9f945130381108fbb4c54cb7f47b39bb54497023cb54ea9d389e628930935829",
+      "artifact_sha256": "7fb545a2d14c18b3cff75a2ea96c0d1e7590d4b912eb9bc32eebe808bdd713ec",
+      "artifact_bytes": 3550496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1431373
+      }
+    },
+    {
+      "trial": 5,
+      "ordinary_rebate": 100,
+      "profile": "c++",
+      "build_ns": 144590745,
+      "artifact_sha256": "f4b2190f60580378b5bc4c2c3c8f2898be428c27825d2d8a76e9e90c3971150f",
+      "artifact_bytes": 15152,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1874006
+      }
+    },
+    {
+      "trial": 6,
+      "ordinary_rebate": 100,
+      "profile": "rust",
+      "build_ns": 125524330,
+      "artifact_sha256": "f96841c13e69f4d483de4afd5f9f64ab4b621bf49f330fe7edb7207fceffe472",
+      "artifact_bytes": 3554336,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1198581
+      }
+    },
+    {
+      "trial": 6,
+      "ordinary_rebate": 100,
+      "profile": "go",
+      "build_ns": 864554680,
+      "artifact_sha256": "4ce57688037943c6c9d1a14463f183a88dce8040e6fccfd6100fe49b739e92e2",
+      "artifact_bytes": 2030496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 29896308
+      }
+    },
+    {
+      "trial": 6,
+      "ordinary_rebate": 100,
+      "profile": "llmlang",
+      "author_ns": 41318625,
+      "verify_and_commit_ns": 268749316,
+      "build_ns": 248799491,
+      "snapshot": "c352f45594ef18fc369e5c864f0007b12219e82042d0974c91ceda0a1d599628",
+      "artifact_sha256": "7fb545a2d14c18b3cff75a2ea96c0d1e7590d4b912eb9bc32eebe808bdd713ec",
+      "artifact_bytes": 3550496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1340308
+      }
+    },
+    {
+      "trial": 6,
+      "ordinary_rebate": 100,
+      "profile": "c++",
+      "build_ns": 105062956,
+      "artifact_sha256": "f4b2190f60580378b5bc4c2c3c8f2898be428c27825d2d8a76e9e90c3971150f",
+      "artifact_bytes": 15152,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524819269,
+        "elapsed_ns": 1823088
+      }
+    },
+    {
+      "trial": 6,
+      "ordinary_rebate": 105,
+      "profile": "go",
+      "build_ns": 783335407,
+      "artifact_sha256": "a0c70204358819d6f8925b1f5bfe3ef55ae2f056719eb3cd62502ddcc201638e",
+      "artifact_bytes": 2030488,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 29688199
+      }
+    },
+    {
+      "trial": 6,
+      "ordinary_rebate": 105,
+      "profile": "llmlang",
+      "author_ns": 40068837,
+      "verify_and_commit_ns": 290742102,
+      "build_ns": 226581621,
+      "snapshot": "50ac5c225788d49beedacde16d7af87b4df731e91b0f0fafa173fc6de3b12e57",
+      "artifact_sha256": "9dda73a20c1f91002524d5ea6bafad458e326039b3bdf4fe58f7e0be0606e0ea",
+      "artifact_bytes": 3550496,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1388890
+      }
+    },
+    {
+      "trial": 6,
+      "ordinary_rebate": 105,
+      "profile": "c++",
+      "build_ns": 109642601,
+      "artifact_sha256": "99859a2a3ff1c51947f51cf894047eb45dd9780635c0973d637e14917f919276",
+      "artifact_bytes": 15152,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1768383
+      }
+    },
+    {
+      "trial": 6,
+      "ordinary_rebate": 105,
+      "profile": "rust",
+      "build_ns": 97319602,
+      "artifact_sha256": "80e14892968d4c71254165d7ac16e6e7a6988e20e5490a440063ef4f0232c14e",
+      "artifact_bytes": 3554336,
+      "native": {
+        "checked": 480126,
+        "checksum": 2524848822,
+        "elapsed_ns": 1255239
+      }
+    }
+  ],
+  "summary": {
+    "llmlang": {
+      "median_build_ms": 277.8318455,
+      "median_ns_per_checked_call": 2.9148056968379135,
+      "median_shared_object_bytes": 3550496.0
+    },
+    "c++": {
+      "median_build_ms": 135.00546,
+      "median_ns_per_checked_call": 3.601056805921779,
+      "median_shared_object_bytes": 15152.0
+    },
+    "rust": {
+      "median_build_ms": 123.6134445,
+      "median_ns_per_checked_call": 2.488050011871884,
+      "median_shared_object_bytes": 3554336.0
+    },
+    "go": {
+      "median_build_ms": 967.9813535,
+      "median_ns_per_checked_call": 63.048191516393615,
+      "median_shared_object_bytes": 2030492.0
+    }
+  }
+}

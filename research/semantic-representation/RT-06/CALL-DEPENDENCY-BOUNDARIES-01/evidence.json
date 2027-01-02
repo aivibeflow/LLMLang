@@ -1,0 +1,1129 @@
+{
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources_sha256": {
+    "research/semantic-representation/RT-06/CALL-DEPENDENCY-BOUNDARIES-01/run.py": "683014ddd24ff27f5537b67ff5ac14ad2655dfef019b24a10918a5e5ae8806b6",
+    "draft/build/server/tests/c_callback_target.py": "259c6559b88b27eaa02eb75e31e571cac027d1440f716b513dce20e262012b9c",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_ordered_lowering.py": "ac7f15946bda9740a7b45695f0f364bdc18165493aab75e2b6fdd54abbbddf7e",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_spg_representation.py": "385a6fe2ffd5267a45760a1f9b460ec4a97bb1434faeff27a7cbe60283c58ea1"
+  },
+  "native": {
+    "identities": {
+      "find_transform": "228502c2136ae33329e7f778a51861104e7112542075eb7be6f9bb65dd1ea01a",
+      "run_transform": "5cc5f91f265dbc202702e8eef70e1c8d6f5a2e4a630d62d0b7bb7edfc4813ce4",
+      "pick": "3f2d5df38355346dbc420d911a8fd15e41e638a4864c453fb60c0e8570e3b97b",
+      "relay": "9f3530cce7416199ce4398b8b3fc2ab43035d88009a59e0a948834ef6128ae74",
+      "ordered": "7ea5d0de72f473acecc594212976c9bb53370daf1612917871f7018e89d669db",
+      "feedback": "fd44394a88637d0264306e55c7548d5bd73a69d770028bde113dcb792ab4da12",
+      "feedback_impl": "7d4b04198593f912c02b68cc6d5f48ad9b0b46e179f4d851132d43024feab1e5"
+    },
+    "rows": {
+      "find_transform": {
+        "row": {
+          "arch": "x86_64",
+          "canonical_body": {
+            "foreign": {
+              "import_hash": "37ce816e9f461a780a92802ed0b35f622037ccca28e0f8bb59f9f58417b136a5",
+              "symbol": "find_transform"
+            }
+          },
+          "function_signature_hash": "62f6ca8f63b519f6d684dea29d3c6846c4aca5aacae0024d4da5a5170f4ffbf8",
+          "impl_hash": "228502c2136ae33329e7f778a51861104e7112542075eb7be6f9bb65dd1ea01a",
+          "os": "linux",
+          "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "content_hash": "321bd821e436086870a81bbaa536cdc880fe6fa7ff86b07a88b7660a630bc92b",
+        "semantic_edges": [
+          [
+            "Import",
+            "imports/37ce816e9f461a780a92802ed0b35f622037ccca28e0f8bb59f9f58417b136a5"
+          ]
+        ],
+        "import": {
+          "import_hash": "37ce816e9f461a780a92802ed0b35f622037ccca28e0f8bb59f9f58417b136a5",
+          "provider": {
+            "abi": "linux-x86_64-sysv",
+            "library": "independent_callbacks",
+            "linkage": "static_archive"
+          }
+        }
+      },
+      "run_transform": {
+        "row": {
+          "arch": "x86_64",
+          "canonical_body": {
+            "foreign": {
+              "import_hash": "37ce816e9f461a780a92802ed0b35f622037ccca28e0f8bb59f9f58417b136a5",
+              "symbol": "run_transform"
+            }
+          },
+          "function_signature_hash": "b10fc1dd72cc5f4837f3af755974b8e0666ed4bc1083b2b4d66a4acc81dc8385",
+          "impl_hash": "5cc5f91f265dbc202702e8eef70e1c8d6f5a2e4a630d62d0b7bb7edfc4813ce4",
+          "os": "linux",
+          "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "content_hash": "b3fc1a37096b39ed9e80a818555b77bb626ace70106c06b0033fa3a4e9b409e7",
+        "semantic_edges": [
+          [
+            "Import",
+            "imports/37ce816e9f461a780a92802ed0b35f622037ccca28e0f8bb59f9f58417b136a5"
+          ]
+        ],
+        "import": {
+          "import_hash": "37ce816e9f461a780a92802ed0b35f622037ccca28e0f8bb59f9f58417b136a5",
+          "provider": {
+            "abi": "linux-x86_64-sysv",
+            "library": "independent_callbacks",
+            "linkage": "static_archive"
+          }
+        }
+      },
+      "pick": {
+        "row": {
+          "arch": "",
+          "canonical_body": "{ unsafe { callback_abi::find_transform(enabled) } }",
+          "function_signature_hash": "62f6ca8f63b519f6d684dea29d3c6846c4aca5aacae0024d4da5a5170f4ffbf8",
+          "impl_hash": "3f2d5df38355346dbc420d911a8fd15e41e638a4864c453fb60c0e8570e3b97b",
+          "os": "",
+          "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "content_hash": "5f5e60ead06f63ca9c0d46a1d59489248dce50511d04ba30e414d748e6d166ae",
+        "semantic_edges": [
+          [
+            "Callee",
+            "functions/228502c2136ae33329e7f778a51861104e7112542075eb7be6f9bb65dd1ea01a"
+          ],
+          [
+            "RequiredContract",
+            "contracts/64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          ]
+        ]
+      },
+      "relay": {
+        "row": {
+          "arch": "",
+          "canonical_body": "{ unsafe { callback_abi::run_transform(callback, left, right) } }",
+          "function_signature_hash": "b10fc1dd72cc5f4837f3af755974b8e0666ed4bc1083b2b4d66a4acc81dc8385",
+          "impl_hash": "9f3530cce7416199ce4398b8b3fc2ab43035d88009a59e0a948834ef6128ae74",
+          "os": "",
+          "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "content_hash": "7cc57adbe329f17bfcb8acb5064c0754533ea71dc9c19ad52d0b642686ca3c1d",
+        "semantic_edges": [
+          [
+            "Callee",
+            "functions/5cc5f91f265dbc202702e8eef70e1c8d6f5a2e4a630d62d0b7bb7edfc4813ce4"
+          ],
+          [
+            "RequiredContract",
+            "contracts/64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          ]
+        ]
+      },
+      "ordered": {
+        "row": {
+          "arch": "",
+          "canonical_body": "{\n                unsafe {\n                    match c_invoke(callback,\n                        { *state = *state * 10i32 + 1i32; *state },\n                        { *state = *state * 10i32 + 2i32; *state }) {\n                        Some(result) => result,\n                        None => -77i32,\n                    }\n                }\n            }",
+          "function_signature_hash": "3a11e8215fcc8663a8fa8d31ce6057351af4fde9507808c62fdf835253d3f2a3",
+          "impl_hash": "7ea5d0de72f473acecc594212976c9bb53370daf1612917871f7018e89d669db",
+          "os": "",
+          "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "content_hash": "a292e89c0752fe6da87db8a82ce6784ca451723e9e8bc4cc40451ee1022570d3",
+        "semantic_edges": [],
+        "closure": "opaque_indirect_target"
+      },
+      "feedback": {
+        "row": {
+          "arch": "",
+          "canonical_body": "{ return callback_abi::feedback_impl(left, right); }",
+          "function_signature_hash": "f18c805427a47d74cb9699375fdd9d917fd54ca8fe00b03163df7fdbbdd13e19",
+          "impl_hash": "fd44394a88637d0264306e55c7548d5bd73a69d770028bde113dcb792ab4da12",
+          "os": "",
+          "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "content_hash": "0eff40bcd2c26ac79cc6129ae33420b68b57a35ae445cdb1bbaf019403acdb47",
+        "semantic_edges": [
+          [
+            "Callee",
+            "functions/7d4b04198593f912c02b68cc6d5f48ad9b0b46e179f4d851132d43024feab1e5"
+          ],
+          [
+            "RequiredContract",
+            "contracts/64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          ]
+        ]
+      },
+      "feedback_impl": {
+        "row": {
+          "arch": "",
+          "canonical_body": "{\n            let probe: CConstPtr<U8> = c_null();\n            if c_is_null(probe) { return left * 2i32 + right; }\n            0i32\n        }",
+          "function_signature_hash": "f18c805427a47d74cb9699375fdd9d917fd54ca8fe00b03163df7fdbbdd13e19",
+          "impl_hash": "7d4b04198593f912c02b68cc6d5f48ad9b0b46e179f4d851132d43024feab1e5",
+          "os": "",
+          "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "content_hash": "6c2a6e31936c2532d48decb5b85582125e6ffa1258b4604ac2ff283217704848",
+        "semantic_edges": []
+      }
+    },
+    "proof": {
+      "find_transform": {
+        "declaration": {
+          "abi": "linux-x86_64-sysv",
+          "library": "independent_callbacks",
+          "linkage": "static_archive",
+          "symbol": "find_transform"
+        },
+        "verification_call": {
+          "callee_impl_hash": "228502c2136ae33329e7f778a51861104e7112542075eb7be6f9bb65dd1ea01a",
+          "caller_impl_hash": "3f2d5df38355346dbc420d911a8fd15e41e638a4864c453fb60c0e8570e3b97b",
+          "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "kind": "call_compatibility",
+          "obligation_hash": "5b683e52876ca40b9d4faae1f77e5b2fd7b27030680f14ae0296f621f03fd064",
+          "verification_context_hash": "1d86d10274fae0a118cdc13584c3a339782dde67334e36b3d2f7f5f6a14ac162"
+        },
+        "assumption": "sha256:8676778235366092bac6ae4cc4a6576a2033ed4b8132736a09bc021750ceb630"
+      },
+      "run_transform": {
+        "declaration": {
+          "abi": "linux-x86_64-sysv",
+          "library": "independent_callbacks",
+          "linkage": "static_archive",
+          "symbol": "run_transform"
+        },
+        "verification_call": {
+          "callee_impl_hash": "5cc5f91f265dbc202702e8eef70e1c8d6f5a2e4a630d62d0b7bb7edfc4813ce4",
+          "caller_impl_hash": "9f3530cce7416199ce4398b8b3fc2ab43035d88009a59e0a948834ef6128ae74",
+          "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "kind": "call_compatibility",
+          "obligation_hash": "a3e734b1d9d3b56cfeeae4b81623561f7525a171caeee35fac7d68948ff6f06f",
+          "verification_context_hash": "11e9b2999a8722a9f247a7e521d1b7348f65dd4ff743129ecc8aaff35c74dc41"
+        },
+        "assumption": "sha256:3f48f98d568f5a2392f712064fec86409a623c40953d80597c630f1ba85267a5"
+      },
+      "ordered": {
+        "assumption": "sha256:9043523ad899cc883cf1b94c8c0c93877a39114f0a925390e37d8d292b658f28",
+        "scope": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+      }
+    },
+    "fresh_sqlite_graph_and_assumptions_agree": true,
+    "compiled_c_callback_oracle": {
+      "author_and_consumer": true,
+      "optimizations": [
+        0,
+        3
+      ]
+    },
+    "archive_sha256": "6ea23d583f346f91b2b6ecb1835b602646b261cc59b03e8575601d409afcd088"
+  },
+  "recursive_prototype": {
+    "before_late": {
+      "entry": "d0b7ca789f4d1fc24874501292527dd1e2f0eadcda5fb13d6b5b4749df9efad6",
+      "artifact": "ea5921a940d812200ef4d2772b1e5b01ad5851fa68eb3e0af9402f45a022bdc0",
+      "edges": [
+        [
+          "6cfb5f10a3dbfc296e43734f50b878f8d79ace016f827f05f642ad80b766c5c5",
+          "6cfb5f10a3dbfc296e43734f50b878f8d79ace016f827f05f642ad80b766c5c5"
+        ],
+        [
+          "d0b7ca789f4d1fc24874501292527dd1e2f0eadcda5fb13d6b5b4749df9efad6",
+          "6cfb5f10a3dbfc296e43734f50b878f8d79ace016f827f05f642ad80b766c5c5"
+        ]
+      ],
+      "behavior": [
+        {
+          "input": 0,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 0,
+          "fuel": 2,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 3,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 4,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 5,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 6,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 1,
+          "fuel": 2,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 1,
+          "fuel": 3,
+          "observed": [
+            0,
+            [
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 4,
+          "observed": [
+            0,
+            [
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 5,
+          "observed": [
+            0,
+            [
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 6,
+          "observed": [
+            0,
+            [
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 2,
+          "fuel": 2,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 2,
+          "fuel": 3,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 2,
+          "fuel": 4,
+          "observed": [
+            0,
+            [
+              "step",
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 5,
+          "observed": [
+            0,
+            [
+              "step",
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 6,
+          "observed": [
+            0,
+            [
+              "step",
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 3,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 3,
+          "fuel": 2,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 3,
+          "fuel": 3,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 3,
+          "fuel": 4,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 3,
+          "fuel": 5,
+          "observed": [
+            0,
+            [
+              "step",
+              "step",
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 3,
+          "fuel": 6,
+          "observed": [
+            0,
+            [
+              "step",
+              "step",
+              "step"
+            ]
+          ]
+        }
+      ]
+    },
+    "before_direct": {
+      "entry": "dbe5494853607e9c57beeddd9dd71dff4377869d7268c877387b6d872b1ed61a",
+      "artifact": "89d0e28678bc81bd116834f6a19fc1d72a9f133d12072593fec15de273dc868b",
+      "edges": [
+        [
+          "6cfb5f10a3dbfc296e43734f50b878f8d79ace016f827f05f642ad80b766c5c5",
+          "6cfb5f10a3dbfc296e43734f50b878f8d79ace016f827f05f642ad80b766c5c5"
+        ],
+        [
+          "dbe5494853607e9c57beeddd9dd71dff4377869d7268c877387b6d872b1ed61a",
+          "6cfb5f10a3dbfc296e43734f50b878f8d79ace016f827f05f642ad80b766c5c5"
+        ]
+      ],
+      "behavior": [
+        {
+          "input": 0,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 0,
+          "fuel": 2,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 3,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 4,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 5,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 6,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 1,
+          "fuel": 2,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 1,
+          "fuel": 3,
+          "observed": [
+            0,
+            [
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 4,
+          "observed": [
+            0,
+            [
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 5,
+          "observed": [
+            0,
+            [
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 6,
+          "observed": [
+            0,
+            [
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 2,
+          "fuel": 2,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 2,
+          "fuel": 3,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 2,
+          "fuel": 4,
+          "observed": [
+            0,
+            [
+              "step",
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 5,
+          "observed": [
+            0,
+            [
+              "step",
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 6,
+          "observed": [
+            0,
+            [
+              "step",
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 3,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 3,
+          "fuel": 2,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 3,
+          "fuel": 3,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 3,
+          "fuel": 4,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 3,
+          "fuel": 5,
+          "observed": [
+            0,
+            [
+              "step",
+              "step",
+              "step"
+            ]
+          ]
+        },
+        {
+          "input": 3,
+          "fuel": 6,
+          "observed": [
+            0,
+            [
+              "step",
+              "step",
+              "step"
+            ]
+          ]
+        }
+      ]
+    },
+    "after_late": {
+      "entry": "d0b7ca789f4d1fc24874501292527dd1e2f0eadcda5fb13d6b5b4749df9efad6",
+      "artifact": "b50c19ac04e308eabd92b96263a0dd39ee3794726cf85012777df232c845cc6c",
+      "edges": [
+        [
+          "d0b7ca789f4d1fc24874501292527dd1e2f0eadcda5fb13d6b5b4749df9efad6",
+          "34bd7a3fcbb5650464ee0c97e2c7a855d5e0b6b3e4fc9cf4aea89c696aad2399"
+        ]
+      ],
+      "behavior": [
+        {
+          "input": 0,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 0,
+          "fuel": 2,
+          "observed": [
+            2,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 3,
+          "observed": [
+            2,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 4,
+          "observed": [
+            2,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 5,
+          "observed": [
+            2,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 6,
+          "observed": [
+            2,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 1,
+          "fuel": 2,
+          "observed": [
+            3,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 3,
+          "observed": [
+            3,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 4,
+          "observed": [
+            3,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 5,
+          "observed": [
+            3,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 6,
+          "observed": [
+            3,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 2,
+          "fuel": 2,
+          "observed": [
+            4,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 3,
+          "observed": [
+            4,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 4,
+          "observed": [
+            4,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 5,
+          "observed": [
+            4,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 6,
+          "observed": [
+            4,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 3,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 3,
+          "fuel": 2,
+          "observed": [
+            5,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 3,
+          "fuel": 3,
+          "observed": [
+            5,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 3,
+          "fuel": 4,
+          "observed": [
+            5,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 3,
+          "fuel": 5,
+          "observed": [
+            5,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 3,
+          "fuel": 6,
+          "observed": [
+            5,
+            [
+              "first",
+              "last"
+            ]
+          ]
+        }
+      ]
+    },
+    "after_direct": {
+      "entry": "dbe5494853607e9c57beeddd9dd71dff4377869d7268c877387b6d872b1ed61a",
+      "artifact": "f1cf2402f60c86bbda01d966c6ef1fe045b58584d7557ec6f43feb9037cc7222",
+      "edges": [
+        [
+          "6cfb5f10a3dbfc296e43734f50b878f8d79ace016f827f05f642ad80b766c5c5",
+          "34bd7a3fcbb5650464ee0c97e2c7a855d5e0b6b3e4fc9cf4aea89c696aad2399"
+        ],
+        [
+          "dbe5494853607e9c57beeddd9dd71dff4377869d7268c877387b6d872b1ed61a",
+          "6cfb5f10a3dbfc296e43734f50b878f8d79ace016f827f05f642ad80b766c5c5"
+        ]
+      ],
+      "behavior": [
+        {
+          "input": 0,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 0,
+          "fuel": 2,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 3,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 4,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 5,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 0,
+          "fuel": 6,
+          "observed": [
+            0,
+            []
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 1,
+          "fuel": 2,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 1,
+          "fuel": 3,
+          "observed": [
+            2,
+            [
+              "step",
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 4,
+          "observed": [
+            2,
+            [
+              "step",
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 5,
+          "observed": [
+            2,
+            [
+              "step",
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 1,
+          "fuel": 6,
+          "observed": [
+            2,
+            [
+              "step",
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 2,
+          "fuel": 2,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 2,
+          "fuel": 3,
+          "observed": [
+            3,
+            [
+              "step",
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 4,
+          "observed": [
+            3,
+            [
+              "step",
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 5,
+          "observed": [
+            3,
+            [
+              "step",
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 2,
+          "fuel": 6,
+          "observed": [
+            3,
+            [
+              "step",
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 3,
+          "fuel": 1,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 3,
+          "fuel": 2,
+          "observed": "FuelExhausted"
+        },
+        {
+          "input": 3,
+          "fuel": 3,
+          "observed": [
+            4,
+            [
+              "step",
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 3,
+          "fuel": 4,
+          "observed": [
+            4,
+            [
+              "step",
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 3,
+          "fuel": 5,
+          "observed": [
+            4,
+            [
+              "step",
+              "first",
+              "last"
+            ]
+          ]
+        },
+        {
+          "input": 3,
+          "fuel": 6,
+          "observed": [
+            4,
+            [
+              "step",
+              "first",
+              "last"
+            ]
+          ]
+        }
+      ]
+    },
+    "exact_recursive_lowering": "unsupported",
+    "omitted_edge_control": [
+      [
+        "6cfb5f10a3dbfc296e43734f50b878f8d79ace016f827f05f642ad80b766c5c5",
+        "34bd7a3fcbb5650464ee0c97e2c7a855d5e0b6b3e4fc9cf4aea89c696aad2399"
+      ]
+    ],
+    "stale_edge_control": [
+      [
+        "6cfb5f10a3dbfc296e43734f50b878f8d79ace016f827f05f642ad80b766c5c5",
+        "6cfb5f10a3dbfc296e43734f50b878f8d79ace016f827f05f642ad80b766c5c5"
+      ]
+    ]
+  }
+}

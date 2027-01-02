@@ -1,0 +1,20 @@
+{
+  "profile": "boolean-contract-projection-v1",
+  "sources": {
+    "grant_requires_audit": {
+      "input_sorts": {"auditWritten": "Bool", "requestGranted": "Bool"},
+      "antecedent": "requestGranted",
+      "consequent": "auditWritten"
+    },
+    "audit_requires_grant": {
+      "input_sorts": {"auditWritten": "Bool", "requestGranted": "Bool"},
+      "antecedent": "auditWritten",
+      "consequent": "requestGranted"
+    }
+  },
+  "jobs": [
+    {"id": "grant", "source": "grant_requires_audit", "projection": {"p": "requestGranted", "q": "auditWritten"}},
+    {"id": "audit", "source": "audit_requires_grant", "projection": {"p": "auditWritten", "q": "requestGranted"}},
+    {"id": "grant-recheck", "source": "grant_requires_audit", "projection": {"p": "requestGranted", "q": "auditWritten"}}
+  ]
+}

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="274" viewBox="0 0 620 274" role="img" aria-labelledby="title desc">
+<title id="title">AOT artifact identities changed by a two-line source edit</title>
+<desc id="desc">LLVM Debug and GCC Debug two, LLVM Release three, Rust Release zero.</desc>
+<rect width="620" height="274" fill="#fff"/>
+<g font-family="sans-serif" font-size="14" fill="#192732">
+<text x="20" y="26" font-size="18" font-weight="bold">Changed AOT artifact identities</text>
+<text x="20" y="48">Object, executable and detached debug file · exact content hashes</text>
+<line x1="180" y1="63" x2="180" y2="229" stroke="#ced7de"/>
+<text x="180" y="250" text-anchor="middle">0</text>
+<line x1="295" y1="63" x2="295" y2="229" stroke="#ced7de"/>
+<text x="295" y="250" text-anchor="middle">1</text>
+<line x1="410" y1="63" x2="410" y2="229" stroke="#ced7de"/>
+<text x="410" y="250" text-anchor="middle">2</text>
+<line x1="525" y1="63" x2="525" y2="229" stroke="#ced7de"/>
+<text x="525" y="250" text-anchor="middle">3</text>
+<text x="20" y="87">LLVM Debug AOT</text>
+<rect x="180" y="72" width="230" height="20" fill="#286988"/>
+<text x="419" y="87">2</text>
+<text x="20" y="127">GCC C++ Debug</text>
+<rect x="180" y="112" width="230" height="20" fill="#286988"/>
+<text x="419" y="127">2</text>
+<text x="20" y="167">LLVM Release AOT</text>
+<rect x="180" y="152" width="345" height="20" fill="#286988"/>
+<text x="534" y="167">3</text>
+<text x="20" y="207">Rust Release</text>
+<rect x="180" y="192" width="0" height="20" fill="#286988"/>
+<text x="189" y="207">0</text>
+</g>
+</svg>

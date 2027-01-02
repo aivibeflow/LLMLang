@@ -1,0 +1,178 @@
+[
+  {
+    "id": "he_a",
+    "family": "gain-delta",
+    "current": "h103",
+    "previous": "h100",
+    "state": {
+      "east": {
+        "gain": 8,
+        "bias": 2
+      },
+      "west": {
+        "gain": 6,
+        "bias": -4
+      }
+    },
+    "brief": "Subtract four from the east multiplier; keep its offset and the west slot unchanged.",
+    "target": {
+      "slot": "east",
+      "field": "gain",
+      "value": 4
+    }
+  },
+  {
+    "id": "he_b",
+    "family": "bias-delta",
+    "current": "h112",
+    "previous": "h115",
+    "state": {
+      "east": {
+        "gain": 0,
+        "bias": 6
+      },
+      "west": {
+        "gain": 8,
+        "bias": -4
+      }
+    },
+    "brief": "Raise the west offset by six relative to the shown state. Keep the gains.",
+    "target": {
+      "slot": "west",
+      "field": "bias",
+      "value": 2
+    }
+  },
+  {
+    "id": "he_c",
+    "family": "neutralize-slope",
+    "current": "h124",
+    "previous": "h123",
+    "state": {
+      "east": {
+        "gain": -4,
+        "bias": 2
+      },
+      "west": {
+        "gain": 4,
+        "bias": 8
+      }
+    },
+    "brief": "Make the west output independent of the input by eliminating just its multiplier. Its existing constant offset must remain.",
+    "target": {
+      "slot": "west",
+      "field": "gain",
+      "value": 0
+    }
+  },
+  {
+    "id": "he_d",
+    "family": "copy-bias",
+    "current": "h136",
+    "previous": "h134",
+    "state": {
+      "east": {
+        "gain": 6,
+        "bias": 6
+      },
+      "west": {
+        "gain": -2,
+        "bias": 0
+      }
+    },
+    "brief": "Give west the bias currently in east. Leave east and both gains alone.",
+    "target": {
+      "slot": "west",
+      "field": "bias",
+      "value": 6
+    }
+  },
+  {
+    "id": "he_e",
+    "family": "gain-delta",
+    "current": "h141",
+    "previous": "h148",
+    "state": {
+      "east": {
+        "gain": 0,
+        "bias": -2
+      },
+      "west": {
+        "gain": -2,
+        "bias": 6
+      }
+    },
+    "brief": "Increase the west multiplier by six from its existing value. Preserve both offsets.",
+    "target": {
+      "slot": "west",
+      "field": "gain",
+      "value": 4
+    }
+  },
+  {
+    "id": "he_f",
+    "family": "bias-delta",
+    "current": "h150",
+    "previous": "h149",
+    "state": {
+      "east": {
+        "gain": 4,
+        "bias": 6
+      },
+      "west": {
+        "gain": 8,
+        "bias": -4
+      }
+    },
+    "brief": "Subtract eight from the east additive offset. Leave everything else as shown.",
+    "target": {
+      "slot": "east",
+      "field": "bias",
+      "value": -2
+    }
+  },
+  {
+    "id": "he_g",
+    "family": "neutralize-slope",
+    "current": "h166",
+    "previous": "h167",
+    "state": {
+      "east": {
+        "gain": 8,
+        "bias": -2
+      },
+      "west": {
+        "gain": 2,
+        "bias": 4
+      }
+    },
+    "brief": "Disable input dependence of the east output while retaining its constant offset and keep west intact.",
+    "target": {
+      "slot": "east",
+      "field": "gain",
+      "value": 0
+    }
+  },
+  {
+    "id": "he_h",
+    "family": "copy-bias",
+    "current": "h174",
+    "previous": "h170",
+    "state": {
+      "east": {
+        "gain": -2,
+        "bias": 4
+      },
+      "west": {
+        "gain": 6,
+        "bias": -4
+      }
+    },
+    "brief": "Copy only the west additive bias into east; do not change west or either gain.",
+    "target": {
+      "slot": "east",
+      "field": "bias",
+      "value": -4
+    }
+  }
+]

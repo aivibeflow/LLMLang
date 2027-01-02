@@ -1,0 +1,14 @@
+{
+  "id": "POB-005-TREE-ROTATION-01",
+  "phase": "finite concrete projection",
+  "parent": "protocol.json",
+  "trigger": "The ordinary symbolic variants all return UNSUPPORTED with no state construction rows. The selected source admits only zero-argument exact literal snapshots in this composed-construction extractor.",
+  "scope": "Keep the exact nested typed result and four original invariant rules. Substitute only the three I64 arguments with exact literals from the 10 benchmark tuples and use the zero-argument constructor signature. Publish each case in its own workspace under required ordinary verification.",
+  "expectation": [
+    "Each reference emits four typed construction rows and their ordinary Z3 negated goals are unsatisfiable. Each case publishes.",
+    "The omitted-leaf case fails only the left-leaf presence goal. The wrong-root case fails only the promoted-root equality. Both have exact concrete counterexamples and fail publication across the complete benchmark domain.",
+    "Independently decode the actual stored nested constructor and compare its tree preorder root plus inorder sequence to the original tree. Match every construction row with the actual selected rule and Z3 assertion bytes."
+  ],
+  "falsifier": "Accepted incomplete row, wrong target rule or invariant polarity, source observation inconsistent with the independent tree, missed tuples or misclassified fallback.",
+  "limits": "Finite concrete typed state projection only. Solver is a trusted backend. Maintained symbolic typed rotation and heap algorithm remain outside the established lane."
+}

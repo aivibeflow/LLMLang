@@ -1,0 +1,476 @@
+{
+  "authoring": [
+    {
+      "error": null,
+      "function_operations_sha256": "ba43c48af74c939542498de696eca3644c38cbd185da9772e358c77ade273314",
+      "functions": 170,
+      "label": "1.251"
+    },
+    {
+      "error": null,
+      "function_operations_sha256": "5979b50ab3bd0e6610a9c0064e5897d68aecc02da6460fe413f0a8eb2266443b",
+      "functions": 3,
+      "label": "2.5.8.1.1-scoped-errno.f27a178845c47a54"
+    },
+    {
+      "error": null,
+      "function_operations_sha256": "9b68d579950b188f6feaf32f5fe4fdc7b0d73a64e83173288b6c7113e03c64f1",
+      "functions": 33,
+      "label": "fiber"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "a6439493f34940dbaa9275035fc0cd8ba881432a6cee681a284b0d0a8c6af138",
+      "functions": 1,
+      "label": "ordinary"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "e2d762ae531099dcfe35e359dd5b5968222e11e1822efa0574e40c045e69de0b",
+      "functions": 1,
+      "label": "wrong-entry"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "4a2171417c34bf1b9c44702cb6c96b2044cacfc135b8ef387713f74c0fd59517",
+      "functions": 1,
+      "label": "async-driver"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "f7d4064ac5ef4b323aea89537910e98909cf44374fabba9c8dfe525da30e0e12",
+      "functions": 1,
+      "label": "bad-closure"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "0e084dedef2dc9687d9180ff57e86393f6242c200106b40f2502079aa5132a8f",
+      "functions": 1,
+      "label": "wrong-scoped-completion-entry"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "3fc817ee8f8ee4fc6a14f9343a3dbb0b1909b0bcff97dbb7bdabea2a05c78e6a",
+      "functions": 1,
+      "label": "movable-captured-completion-entry"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "a20ba0d54caa01741060048b6e7c28c7f195e3f43f19d9058e565df190e4aeef",
+      "functions": 1,
+      "label": "ordinary-completion-wait"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "b5beb8ecce8b7062ed1431cccddf293d6ad34ac716ab342cbb53f72c78c1a582",
+      "functions": 1,
+      "label": "cancel-outside-effect"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "bf0eed68aa5265583f631a2e2ea46a55eac856a2c9bfd61bcee52abb415ee140",
+      "functions": 1,
+      "label": "sleep-outside-effect"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "0332275e2124f4804a3aad5c0fbd7ffb7375ff53c756d71d785b0c8a9737e243",
+      "functions": 1,
+      "label": "ordinary-pinned-entry"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "f8a202eb962ec7ac612e6c46b2abafb2e08ae36a0ae0e075ab26f73b7eae19b5",
+      "functions": 1,
+      "label": "mixed-pinned-entry"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "f7eb6b32bcc811de5042a585836cb4521d91f1d0c142cae9a546dd117367321c",
+      "functions": 1,
+      "label": "cancellable-pinned-entry"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "cc57c0ddf9bc631fb7d5b2f6d35dd30bf92a393d9207baf8cf43806d45de5be9",
+      "functions": 1,
+      "label": "bad-movable-requester"
+    },
+    {
+      "error": "InvalidArguments",
+      "function_operations_sha256": "71e37af0102b95afc8d0cba0a0b8c0390d54b7d13b93c5063bdced6871a83535",
+      "functions": 1,
+      "label": "escape-requester-borrow"
+    },
+    {
+      "error": "InvalidArguments",
+      "function_operations_sha256": "95f6be4f587a43e52a9f49a65db6b8e3c7bb90145d2b7ff6dfb4d10e6b2c18f4",
+      "functions": 1,
+      "label": "escape-wrapped-requester-borrow"
+    },
+    {
+      "error": "InvalidArguments",
+      "function_operations_sha256": "b1115d27f8efcfe87de0f636b3be489fe74a1e66ccd35452b0379c4ecc948436",
+      "functions": 1,
+      "label": "async-requester-borrow"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "c11a867ff1789c8f8dadcf4f1b6cefd317eaff0af656a96e26797cb3d90afb5a",
+      "functions": 1,
+      "label": "movable-calls-pinned"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "7e26819a4b1edff4161da99a309568032b2b39ecc56869512b415d10671aed2f",
+      "functions": 1,
+      "label": "movable-calls-unproven-ordinary-helper"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "f04bac28f18f7d8466817b99f0bedcee096a55a404a2e33c4ff6bb9aa8ec8799",
+      "functions": 1,
+      "label": "ordinary-helper-as-movable-entry"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "8309de01ffd9459e36893e59fd2e28a1c1e09a45b83685e4180319a0fb66f573",
+      "functions": 1,
+      "label": "movable-calls-errno-pointer"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "eb8073fd1e78706095c975033d3e8eb3997778c88c7b70d8afccbe7d70f2dc67",
+      "functions": 1,
+      "label": "indirect-movable-call"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "28dd4a6fc5bbfc0e34bf3b11787c8f47624618dcce119a35a4bbfb2f2f38d648",
+      "functions": 1,
+      "label": "borrow-across-movable-yields"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "4d6531d105dc737bfe3da97d0b02fd3239c159407126dc21b98aa877b7519196",
+      "functions": 1,
+      "label": "borrow-across-handoff"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "796098ec265d9216d08a71a3729ff5fc02b72aea6759807dce51b1e97e8c4916",
+      "functions": 1,
+      "label": "identity-before-timer-with-live-borrow"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "c580e4608ac34834c20164bc870a390d86f60178a92f13629d615d22054e8b4e",
+      "functions": 1,
+      "label": "identity-argument-park-with-live-borrow"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "7812c61fbc4e6fc248595aec9450f717fdb4a7aef5601bffed0243dc51ff8c63",
+      "functions": 1,
+      "label": "different-provider-with-live-borrow"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "c281c6f5e801f2e2e7e2ca9d821234860ccc5d7f2e9471972d06e222b127f833",
+      "functions": 1,
+      "label": "borrow-block-escape"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "324960ac0de4b6808b4b2583f2b179b7abd7e1393bcd5280305e51c8397cfc9a",
+      "functions": 1,
+      "label": "borrow-block-live-call"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "205dc0bed9f9c370c5c3bbf9e055773260a6620a50338332139e829000e89091",
+      "functions": 1,
+      "label": "borrow-live-after-branch-join"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "18696117982ccc5bb920707ffd1b51a7375e319500e4ac5617e2d2cc9a32b1d6",
+      "functions": 1,
+      "label": "borrow-argument"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "d9f219d4664c56d2b4aecb5069ae709faea3f91867277db539431dbb094de4ab",
+      "functions": 1,
+      "label": "mutable-borrow-block-call"
+    },
+    {
+      "error": "ValidationFailed",
+      "function_operations_sha256": "92f3bf0be3360a2d0bd89d5a238b21d69859a0c634091f3bd179596d2d7c5036",
+      "functions": 1,
+      "label": "mutable-borrow-block-live-after-handoff"
+    }
+  ],
+  "build_calls": [
+    {
+      "artifact": true,
+      "error": null,
+      "optimize": false,
+      "verification_status": "unchecked"
+    },
+    {
+      "artifact": true,
+      "error": null,
+      "optimize": true,
+      "verification_status": "unchecked"
+    }
+  ],
+  "native_runs": [
+    {
+      "build_call": 0,
+      "exit": 0,
+      "fixture": null
+    },
+    {
+      "build_call": 1,
+      "exit": 0,
+      "fixture": null
+    },
+    {
+      "build_call": null,
+      "exit": 0,
+      "fixture": "pinned-fiber-abi-0"
+    }
+  ],
+  "proof_calls": [
+    {
+      "direct_z3_checks": 0,
+      "error": null,
+      "failure_kinds": [],
+      "method": "commit_workspace",
+      "primitive_boundaries": [],
+      "published": true,
+      "status": null
+    },
+    {
+      "direct_z3_checks": 0,
+      "error": null,
+      "failure_kinds": [],
+      "method": "commit_workspace",
+      "primitive_boundaries": [],
+      "published": true,
+      "status": null
+    },
+    {
+      "direct_z3_checks": 0,
+      "error": null,
+      "failure_kinds": [],
+      "method": "verify_workspace",
+      "primitive_boundaries": [
+        [
+          "builtin__libc_task_errno_slot",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__libc_thread_errno_slot",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_cancel",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_cancel_movable_child_i64",
+          "ASSUMED",
+          2
+        ],
+        [
+          "builtin__task_cancel_movable_scope",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_cancel_new",
+          "ASSUMED",
+          2
+        ],
+        [
+          "builtin__task_completion",
+          "ASSUMED",
+          3
+        ],
+        [
+          "builtin__task_completion_is_ready",
+          "ASSUMED",
+          4
+        ],
+        [
+          "builtin__task_completion_wait",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_fiber_cancel_current",
+          "ASSUMED",
+          5
+        ],
+        [
+          "builtin__task_fiber_return_worker",
+          "ASSUMED",
+          2
+        ],
+        [
+          "builtin__task_fiber_sleep_for",
+          "ASSUMED",
+          2
+        ],
+        [
+          "builtin__task_fiber_switch_worker",
+          "ASSUMED",
+          5
+        ],
+        [
+          "builtin__task_fiber_wait_cancel",
+          "ASSUMED",
+          5
+        ],
+        [
+          "builtin__task_fiber_wait_cancel_forced",
+          "ASSUMED",
+          2
+        ],
+        [
+          "builtin__task_fiber_wait_completion_for",
+          "ASSUMED",
+          2
+        ],
+        [
+          "builtin__task_fiber_yield",
+          "ASSUMED",
+          2
+        ],
+        [
+          "builtin__task_movable_child_completion",
+          "ASSUMED",
+          2
+        ],
+        [
+          "builtin__task_request_movable_fiber_cancel",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_request_movable_fiber_cancel_after_return",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_run_cancellable_fiber_pair_i64",
+          "ASSUMED",
+          2
+        ],
+        [
+          "builtin__task_run_cancellable_movable_fiber_pair_i64",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_run_cancellable_pair_i64",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_run_fiber_pair_i64",
+          "ASSUMED",
+          2
+        ],
+        [
+          "builtin__task_run_movable_fiber_i64",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_run_movable_fiber_with_peer_i64",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_run_movable_scope_i64",
+          "ASSUMED",
+          2
+        ],
+        [
+          "builtin__task_sleep_for",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_submit_movable_child_i64",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_submit_movable_i64",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_switch_worker",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_take_movable_result_i64",
+          "ASSUMED",
+          1
+        ],
+        [
+          "builtin__task_yield",
+          "ASSUMED",
+          3
+        ],
+        [
+          "builtin__thread_run_scoped_i64",
+          "ASSUMED",
+          1
+        ],
+        [
+          "unsafe_source",
+          "ASSUMED",
+          2
+        ],
+        [
+          "unsafe_source",
+          "ASSUMED",
+          6
+        ],
+        [
+          "unsafe_source",
+          "ASSUMED",
+          6
+        ]
+      ],
+      "published": false,
+      "status": "PARTIALLY_VERIFIED"
+    },
+    {
+      "direct_z3_checks": 0,
+      "error": null,
+      "failure_kinds": [],
+      "method": "commit_workspace",
+      "primitive_boundaries": [],
+      "published": true,
+      "status": null
+    }
+  ],
+  "scenario": {
+    "error": "TimeoutExpired",
+    "state": "failed",
+    "terminal_frame": "subprocess.py:2045",
+    "timed_out_tool": "rustc",
+    "timeout_s": 29.999981961998856
+  }
+}

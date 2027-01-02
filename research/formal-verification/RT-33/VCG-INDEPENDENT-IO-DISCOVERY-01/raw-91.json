@@ -1,0 +1,298 @@
+{
+  "baseline": "392073a00dc38b816ed86e3ba59c2dc0d38447de",
+  "managed_archive_sha256": "94c351deeaa837dfeb58aaed459cad5687576bb1835ef9f803482aaca4ce930a",
+  "observations": {
+    "managed": {
+      "authored_impl": "afebe233aa7ba1093a0e3930850dc629b617d0b3982882cb058a0baad16cc42d",
+      "phases": [
+        "dependencies_loaded",
+        "leaf_published"
+      ],
+      "profiles": {
+        "O0": {
+          "cases": [
+            {
+              "exit": 0,
+              "input_bytes": 3,
+              "input_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+              "stderr_hex": "",
+              "stdout_hex": "616263"
+            },
+            {
+              "exit": 38,
+              "input_bytes": 3,
+              "input_sha256": "b2bdab4230154046ad0b7dfa830a9260caa5bd6ae230e582a2244ab4bf0b4ca5",
+              "stderr_hex": "",
+              "stdout_hex": ""
+            },
+            {
+              "exit": 0,
+              "input_bytes": 4096,
+              "input_sha256": "73fbfd76aa2143de160edd509ff93771f44db16924bd51235f311f32aaf5fc42",
+              "stderr_hex": "",
+              "stdout_hex": "616263"
+            },
+            {
+              "exit": 38,
+              "input_bytes": 4096,
+              "input_sha256": "ee6fad42f7119a10bfd8b72ed4be3b5381205de15758e07d23a40699051ef8b5",
+              "stderr_hex": "",
+              "stdout_hex": ""
+            }
+          ],
+          "elf": {
+            "artifact_bytes": 21728,
+            "elf_sha256": "187ec68581b82c9667019e3a4c18f5536e71487addca959135761abd81c40296",
+            "machine": 62,
+            "program_header_types": [
+              1,
+              1,
+              1,
+              1,
+              4,
+              1685382480,
+              1685382481,
+              1685382482
+            ],
+            "text_sha256": "262f2cd5a33c95371b6c0e8f2d47054c1fe0e713cd23f0d8ae6e4613dc04458e"
+          }
+        },
+        "O3": {
+          "cases": [
+            {
+              "exit": 0,
+              "input_bytes": 3,
+              "input_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+              "stderr_hex": "",
+              "stdout_hex": "616263"
+            },
+            {
+              "exit": 38,
+              "input_bytes": 3,
+              "input_sha256": "b2bdab4230154046ad0b7dfa830a9260caa5bd6ae230e582a2244ab4bf0b4ca5",
+              "stderr_hex": "",
+              "stdout_hex": ""
+            },
+            {
+              "exit": 0,
+              "input_bytes": 4096,
+              "input_sha256": "73fbfd76aa2143de160edd509ff93771f44db16924bd51235f311f32aaf5fc42",
+              "stderr_hex": "",
+              "stdout_hex": "616263"
+            },
+            {
+              "exit": 38,
+              "input_bytes": 4096,
+              "input_sha256": "ee6fad42f7119a10bfd8b72ed4be3b5381205de15758e07d23a40699051ef8b5",
+              "stderr_hex": "",
+              "stdout_hex": ""
+            }
+          ],
+          "elf": {
+            "artifact_bytes": 13376,
+            "elf_sha256": "0252ad63d9e59fe16fd4b86303ee42b4ba327b27d64fcdd4c47761ed5774eeef",
+            "machine": 62,
+            "program_header_types": [
+              1,
+              1,
+              1,
+              1,
+              4,
+              1685382480,
+              1685382481,
+              1685382482
+            ],
+            "text_sha256": "b9a96922df64bcecbf28d7d7db522f4d2248c53ebb3abcac8f442194cf0fe60e"
+          }
+        }
+      },
+      "reimport_status": "unchecked",
+      "snapshot": "0f0da18248d541f3e8552dfede3a0bb2d87fc5b334ccc6e1fb1ce73a94d554da",
+      "verification": [
+        {
+          "primitives": {
+            "builtin__libc_task_errno_slot": "ASSUMED",
+            "builtin__libc_thread_errno_slot": "ASSUMED",
+            "builtin__syscall": "ASSUMED",
+            "unsafe_source": "ASSUMED"
+          },
+          "stage": "leaf",
+          "status": "PARTIALLY_VERIFIED",
+          "syscalls": {
+            "close": "ASSUMED",
+            "dup": "ASSUMED",
+            "dup3": "ASSUMED",
+            "fchmod": "ASSUMED",
+            "fsync": "ASSUMED",
+            "ftruncate": "ASSUMED",
+            "lseek": "ASSUMED",
+            "openat": "ASSUMED",
+            "pipe2": "ASSUMED",
+            "pread64": "ASSUMED",
+            "pwrite64": "ASSUMED",
+            "read": "ASSUMED",
+            "truncate": "ASSUMED",
+            "write": "ASSUMED"
+          }
+        }
+      ]
+    },
+    "restricted": {
+      "authored_impl": "afebe233aa7ba1093a0e3930850dc629b617d0b3982882cb058a0baad16cc42d",
+      "phases": [
+        "dependencies_loaded",
+        "leaf_published"
+      ],
+      "profiles": {
+        "O0": {
+          "cases": [
+            {
+              "exit": 0,
+              "input_bytes": 3,
+              "input_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+              "stderr_hex": "",
+              "stdout_hex": "616263"
+            },
+            {
+              "exit": 38,
+              "input_bytes": 3,
+              "input_sha256": "b2bdab4230154046ad0b7dfa830a9260caa5bd6ae230e582a2244ab4bf0b4ca5",
+              "stderr_hex": "",
+              "stdout_hex": ""
+            },
+            {
+              "exit": 0,
+              "input_bytes": 4096,
+              "input_sha256": "73fbfd76aa2143de160edd509ff93771f44db16924bd51235f311f32aaf5fc42",
+              "stderr_hex": "",
+              "stdout_hex": "616263"
+            },
+            {
+              "exit": 38,
+              "input_bytes": 4096,
+              "input_sha256": "ee6fad42f7119a10bfd8b72ed4be3b5381205de15758e07d23a40699051ef8b5",
+              "stderr_hex": "",
+              "stdout_hex": ""
+            }
+          ],
+          "elf": {
+            "artifact_bytes": 21728,
+            "elf_sha256": "b267ddb7920cfe45800e2bd4e66070ac6d10839234ac126b8c03c5d88062bd71",
+            "machine": 62,
+            "program_header_types": [
+              1,
+              1,
+              1,
+              1,
+              4,
+              1685382480,
+              1685382481,
+              1685382482
+            ],
+            "text_sha256": "a6314d01487794538d175998579d2547dbf69b4d28bc245ec8f411352c7dc6aa"
+          }
+        },
+        "O3": {
+          "cases": [
+            {
+              "exit": 0,
+              "input_bytes": 3,
+              "input_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+              "stderr_hex": "",
+              "stdout_hex": "616263"
+            },
+            {
+              "exit": 38,
+              "input_bytes": 3,
+              "input_sha256": "b2bdab4230154046ad0b7dfa830a9260caa5bd6ae230e582a2244ab4bf0b4ca5",
+              "stderr_hex": "",
+              "stdout_hex": ""
+            },
+            {
+              "exit": 0,
+              "input_bytes": 4096,
+              "input_sha256": "73fbfd76aa2143de160edd509ff93771f44db16924bd51235f311f32aaf5fc42",
+              "stderr_hex": "",
+              "stdout_hex": "616263"
+            },
+            {
+              "exit": 38,
+              "input_bytes": 4096,
+              "input_sha256": "ee6fad42f7119a10bfd8b72ed4be3b5381205de15758e07d23a40699051ef8b5",
+              "stderr_hex": "",
+              "stdout_hex": ""
+            }
+          ],
+          "elf": {
+            "artifact_bytes": 13376,
+            "elf_sha256": "b85ba869fc49dfbad41a2ae2089c5adde522adffd3c586da95f16f2d1674784a",
+            "machine": 62,
+            "program_header_types": [
+              1,
+              1,
+              1,
+              1,
+              4,
+              1685382480,
+              1685382481,
+              1685382482
+            ],
+            "text_sha256": "b9a96922df64bcecbf28d7d7db522f4d2248c53ebb3abcac8f442194cf0fe60e"
+          }
+        }
+      },
+      "reimport_status": "unchecked",
+      "snapshot": "3ae49ca680a84e9981107387407c49ea6a12c5ceebdcdb62752bbbb328f34ddf",
+      "verification": [
+        {
+          "primitives": {
+            "builtin__libc_task_errno_slot": "ASSUMED",
+            "builtin__libc_thread_errno_slot": "ASSUMED",
+            "builtin__syscall": "ASSUMED",
+            "unsafe_source": "ASSUMED"
+          },
+          "stage": "leaf",
+          "status": "PARTIALLY_VERIFIED",
+          "syscalls": {
+            "close": "ASSUMED",
+            "dup": "ASSUMED",
+            "dup3": "ASSUMED",
+            "fchmod": "ASSUMED",
+            "fsync": "ASSUMED",
+            "ftruncate": "ASSUMED",
+            "lseek": "ASSUMED",
+            "openat": "ASSUMED",
+            "pipe2": "ASSUMED",
+            "pread64": "ASSUMED",
+            "pwrite64": "ASSUMED",
+            "read": "ASSUMED",
+            "truncate": "ASSUMED",
+            "write": "ASSUMED"
+          }
+        }
+      ]
+    }
+  },
+  "path_tools_sha256": {
+    "ar": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb",
+    "as": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+    "bash": "223fe8564b60636bc738b6178d3ba9a50ef7d791266b0efae6363bb716e4c47f",
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "gcc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "git": "64873200c15dcbcdfa54d9831b8b336bb57da7e661141b7f9ea04b6fe7f14515",
+    "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+    "nm": "ddb55c0685721bf494aa2d090056b8b32a40614ad4464b305896f527d882c3c1",
+    "objcopy": "403f90bbd5d26c8ab9a2ad51f56255b812e8858a83aa8740ee71791071ddb580",
+    "ranlib": "4610e832470b987c8c9d82d78c1c16e5e2bc9b8c64db455fad0cf63d420ec86e",
+    "readelf": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de",
+    "sh": "a6f559e00b69a4aa4d8cb607be18d9386c5aee55c509e2c075549dcf00e00fc7",
+    "strip": "a97ae77cd5d88799edc0edb31caa2fc81d32eecaa9619d329bed890f6fd06e3a"
+  },
+  "tools_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "dotnet": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

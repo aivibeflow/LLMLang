@@ -1,0 +1,8 @@
+{
+ "study":"runtime-budget-settlement/c3",
+ "experiment":"MANAGED-QUOTA-CPU-BRACKETS-01",
+ "scope":"Existing managed movable-delivery, pinned-cancel and movable-scope rejection cases, ordinary stdlib publication, O0 and O3, Linux CLOCK_THREAD_CPUTIME_ID.",
+ "question":"Can a stable binding and an exact sequential invocation handoff connect disjoint worker CPU brackets to delegated file read outcomes without counting parking or overlap?",
+ "tests":["Measure per-thread CPU only in the provider callback after the blocking gate and around source result validation inside each successful logical delivery, and scope refusals separately.","All nonempty brackets must order monotonically within their own thread without overlap. Preserve all previous held/read counts and thread identities. Independently separate provider read work from receipt validation and local refusals.","No task identity is active inside provider, so attribute it via the typed adapter and frozen one-invocation gate. Label unmeasured scheduling, allocation resident/virtual memory, and transport and device activity."],
+ "falsifier":"Existing logical observations or order change, CPU time goes backwards or brackets overlap on one thread, or synthetic wrong worker/overlap is accepted."
+}

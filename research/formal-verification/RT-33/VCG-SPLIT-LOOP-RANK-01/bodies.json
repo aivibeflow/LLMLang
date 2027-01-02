@@ -1,0 +1,17 @@
+{
+  "reference": {
+    "canonicalBody": "{\n    let length = slice::len(value);\n    let mut start: Usize = 0;\n    let mut done = false;\n    iterator::from_fn(move || {\n        if done { return None; }\n        let mut end: Usize = start;\n        while end < length {\n            if predicate(&value[end]) {\n                let segment = &value[start..end];\n                start = end + 1;\n                return Some(segment);\n            }\n            end = end + 1;\n        }\n        done = true;\n        Some(&value[start..length])\n    })\n}"
+  },
+  "stutter": {
+    "canonicalBody": "{\n    let length = slice::len(value);\n    let mut start: Usize = 0;\n    let mut done = false;\n    iterator::from_fn(move || {\n        if done { return None; }\n        let mut end: Usize = start;\n        while end < length {\n            if predicate(&value[end]) {\n                let segment = &value[start..end];\n                start = end + 1;\n                return Some(segment);\n            }\n            end = end + 0;\n        }\n        done = true;\n        Some(&value[start..length])\n    })\n}"
+  },
+  "skip": {
+    "canonicalBody": "{\n    let length = slice::len(value);\n    let mut start: Usize = 0;\n    let mut done = false;\n    iterator::from_fn(move || {\n        if done { return None; }\n        let mut end: Usize = start;\n        while end < length {\n            if predicate(&value[end]) {\n                let segment = &value[start..end];\n                start = end + 1;\n                return Some(segment);\n            }\n            end = end + 2;\n        }\n        done = true;\n        Some(&value[start..length])\n    })\n}"
+  },
+  "repeat_tail": {
+    "canonicalBody": "{\n    let length = slice::len(value);\n    let mut start: Usize = 0;\n    let mut done = false;\n    iterator::from_fn(move || {\n        if done { return None; }\n        let mut end: Usize = start;\n        while end < length {\n            if predicate(&value[end]) {\n                let segment = &value[start..end];\n                start = end + 1;\n                return Some(segment);\n            }\n            end = end + 1;\n        }\n        done = false;\n        Some(&value[start..length])\n    })\n}"
+  },
+  "unsupported": {
+    "canonicalBody": "{\n    let length = slice::len(value);\n    let mut start: Usize = 0;\n    let mut done = false;\n    iterator::from_fn(move || {\n        if done { return None; }\n        let mut end: Usize = start;\n        while end < length {\n            if predicate(&value[end]) {\n                let segment = &value[start..end];\n                start = end + 1;\n                return Some(segment);\n            }\n            end = (end - 0) + 1;\n        }\n        done = true;\n        Some(&value[start..length])\n    })\n}"
+  }
+}

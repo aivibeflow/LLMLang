@@ -1,0 +1,312 @@
+{
+  "host_tool_checklist_sha256": "7e7f6728ae10b0ac994c6c833a111b5edc69e31664958854853fc6a02d0ace83",
+  "inputs": {
+    "C_input_normalized_bytes": 800158,
+    "C_input_normalized_sha256": "8eb449515db88dd56fa7cb8b8023c988df227267535777a7173c57040e4562ac",
+    "C_input_raw_bytes": 826461,
+    "C_input_raw_sha256": "c409fbe0afe7f867349b94216f309d01ff3cd023927b1bc84a71e8348b1bea59",
+    "UMM_bytes": 12180,
+    "UMM_sha256": "b6478292c7c3ed6795262c71b2095815925bdd9a50c4170b204276c713ba5250",
+    "config": {
+      "ARCH_X86_64": true,
+      "FASTPATH": true,
+      "NUM_DOMAINS": "16",
+      "PLAT_PC99": true,
+      "VTX": false
+    },
+    "matches_prior_normalization": true,
+    "prior_normalized_sha256": "8eb449515db88dd56fa7cb8b8023c988df227267535777a7173c57040e4562ac"
+  },
+  "inventory_entries": 40719,
+  "inventory_sha256": "530c8d18d2424913497c80167718688b8c262fc35dad2313ac9f082bee1e166e",
+  "limits": {
+    "cpu_max": "400000 100000",
+    "elapsed_seconds": 21600,
+    "memory_max_bytes": 17179869184
+  },
+  "path_string_sha256": {
+    "generated_c_dir": "baa419349d87a52ea50a4426437af292aa1f7562fb2387e2f5233e0d91f5451a",
+    "isabelle": "26f45ee0609c59fb64d8b9d0b406e6779f9ffc4a00545b5f277efd4983a4d427",
+    "l4v": "fa269850a9f06bf58d4876afb8b1c64d28d3d78d07d615ac1ed118359ba78cbc",
+    "new_user_home": "609d2573320504aaed512ca6c93b2cf5037e7c5c771da2a4bcabe935685edea6",
+    "prefix_user_home": "2de0d45106fb349381efaf7f69123f57876649ab212ce78dfbaa5e2aec605537",
+    "root": "3a77b836c4e7314538d3874b84b3649385593521dfba7734dc45544121651006",
+    "seL4": "3f54423fd504be7d7e01158a0c2497b20b21300508df180bf86cb0a3b47dcf9c"
+  },
+  "pins": {
+    "Isabelle": {
+      "commit": "e64f55a6b7d0e803f73f13e346e7630f3f021dc8",
+      "image_manifest": "sha256:9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc",
+      "version": "Isabelle2025-2"
+    },
+    "l4v": {
+      "commit": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+      "tree": "c45e96ec979320e2f7d4cfed72d06ce54f23c2c8"
+    },
+    "seL4": {
+      "commit": "62e345c240a15671484530b4e6e069ce266c28d7",
+      "tree": "310d2be4b0a46ce5d6ba2fa4cc130ba8643f2241"
+    }
+  },
+  "prefix_files": [
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/etc/preferences",
+      "sha256": "c2d91d89b375cf69e2be7b17660816cd61f0ab313a0e87a0b312a982baebb962",
+      "size": 120,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/etc/settings",
+      "sha256": "0044955aa25ad22d15852cf1b0949286c8139702121b337e806fece50d1bc531",
+      "size": 272,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/AInvs",
+      "sha256": "021ea5ca1e09f6c639bbb46d4bbcbb0a3945f34a2c57b6d0d18e46c7921eb14a",
+      "size": 124977072,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/ASpec",
+      "sha256": "ae54bbfca5f78efc36ae2842f313140a47fb4bc6b06bb2e272c14e7bbd7a4530",
+      "size": 162261667,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/BaseRefine",
+      "sha256": "b44e0abd49a8aecbba3094865a4e4d2f4a37826fc3c34d1b32145a5341ecc674",
+      "size": 130678764,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/CParser",
+      "sha256": "14ac3b886abc7c8b927b6a250d40d3b45fd48f38713df1a34ff255b58ec52236",
+      "size": 46866380,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/ExecSpec",
+      "sha256": "61c4e7c26f6bc5a56eb29a46b8930106c2f1b9de348a80eaf48df7550e405f6f",
+      "size": 183756987,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/Refine",
+      "sha256": "543611b478e1a91f4d32c6ec8b8af068f2be609fb00d2d98363b5d9a3d367ec1",
+      "size": 117104557,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/Simpl-VCG",
+      "sha256": "0afb55c90fecd1908d4325412db8710d1d4868aa3ccf81f93bf69b52f5e8d701",
+      "size": 22891995,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/UmmTypes",
+      "sha256": "c1ee0e1febb19c52d4738b96d8f0790c229a3fb9a32b7abe68dae0a8e5f425b7",
+      "size": 2507006,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/Word_Lib",
+      "sha256": "18386e54d36880bfa4868826c92a9ae202658107ad075e81d8881a1e691efc47",
+      "size": 45443569,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/AInvs.db",
+      "sha256": "61ab1cedd51ad387bd68b2b5f914b0e60980b5e7bdcb89b66afb2730db8097d6",
+      "size": 19664896,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/AInvs.gz",
+      "sha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83",
+      "size": 20,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/ASpec.db",
+      "sha256": "87e0fcf62ff770074399d297552fc39182bf9814617dc78ef1e7d7b0488c292d",
+      "size": 5918720,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/ASpec.gz",
+      "sha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83",
+      "size": 20,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/BaseRefine.db",
+      "sha256": "d0138f3a75d0f7a4e3a7c580216f2c6d211d344c54bc112aeb8dbb3338492961",
+      "size": 3338240,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/BaseRefine.gz",
+      "sha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83",
+      "size": 20,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/CParser.db",
+      "sha256": "aa04e7252b2907d4251967610b3b9bb8456fcf7a2650685c2def59288a555502",
+      "size": 5771264,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/CParser.gz",
+      "sha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83",
+      "size": 20,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/ExecSpec.db",
+      "sha256": "d4eaab78ff8556592db4628c4a28f1310e57a2910a66f7530ff67c05d603c6ca",
+      "size": 6631424,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/ExecSpec.gz",
+      "sha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83",
+      "size": 20,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/Lib.db",
+      "sha256": "6a1c3315e9271c0302dcb8b76f575bbd1eb59d133e55cfe6dd18178f0e46ec03",
+      "size": 9752576,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/Lib.gz",
+      "sha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83",
+      "size": 20,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/Refine.db",
+      "sha256": "5b609c1782e7dc3e9e25acbc2d06b81afa013558464ac6b1c20ecefdc7696c5e",
+      "size": 20811776,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/Refine.gz",
+      "sha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83",
+      "size": 20,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/Simpl-VCG.db",
+      "sha256": "b14877e03e4080c636fc18453ebc567e3d4c889f697d7f691fbf326d6a320166",
+      "size": 5541888,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/Simpl-VCG.gz",
+      "sha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83",
+      "size": 20,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/UmmTypes.db",
+      "sha256": "3edccdbfc038b9cb2d9f0a547b7bf9a323edb87593739556f561ae5adddaa620",
+      "size": 421888,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/UmmTypes.gz",
+      "sha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83",
+      "size": 20,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/Word_Lib.db",
+      "sha256": "a2589ac34dce964e1dc332dc8fc7e1c916ebb7162351251dc244e8ed8861255b",
+      "size": 6074368,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "replay-home/.isabelle/heaps/polyml-5.9.2_x86_64_32-linux/log/Word_Lib.gz",
+      "sha256": "ac73670af3abed54ac6fb4695131f4099be9fbe39d6076c5d0264a6bbdae9d83",
+      "size": 20,
+      "type": "file"
+    }
+  ],
+  "release_manifest_sha256": "18d3c99282878462b2c863c79f1dad9bb5bb86666329d411f468deb3d7302f3a",
+  "strict_options": {
+    "document_variants": "",
+    "parallel_proofs": "0",
+    "quick_and_dirty": "false",
+    "skip_proofs": "false",
+    "system_heaps": "false",
+    "threads": "1"
+  },
+  "symbolic_settings_sha256": "3b37a439744dc760d5859e15353529bef1285265cbd1f33955c6486f927ac46f",
+  "system_heaps": [
+    {
+      "mode": 384,
+      "path": "Isabelle/heaps/polyml-5.9.2_x86_64_32-linux/HOL",
+      "sha256": "524af1126a748583b8fe5d7365103d62546b8150f8c317e5a129223715c7874e",
+      "size": 208879272,
+      "type": "file"
+    },
+    {
+      "mode": 384,
+      "path": "Isabelle/heaps/polyml-5.9.2_x86_64_32-linux/Pure",
+      "sha256": "73dc4a27653c1ead6f4f9b42b073f32129a59131644b637f8a594d16f00f0ea1",
+      "size": 25083837,
+      "type": "file"
+    }
+  ],
+  "workbench_files": {
+    "Isabelle/bin/isabelle": "9fee030dddf4a6cb14e4e701d4885e6d12f67381e486ff6ce5d16af171ddedbc",
+    "Isabelle/contrib/jdk-21.0.9/x86_64-linux/bin/java": "fad3070efe759aca4fb81f2fb5950c88a056f3499737f62a05562ddd947b8a80",
+    "Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux/poly": "aa2aca14bbb902159b590b988cb08cbd774e5c5e06e6788efa16729e4648e673",
+    "Isabelle/src/FOL/ROOT": "bd7013bda8feb8937dfac0422f1f480adafe03bf363435437cd4358041b82a8e",
+    "Isabelle/src/HOL/ROOT": "fa4c5baa34acb243818de2c39f4b55b51df13e759a0634ebc025ef0a1e591d1e",
+    "Isabelle/src/Pure/ROOT": "7233803812fac0a8e9d4a38c6ab552503699d4ddcf03cba9458b7d2f78519748",
+    "Isabelle/src/Tools/ROOT": "e5a00e410cdd844970b13275f9e371874d017ab5859c08beb2f239ab4fea3147",
+    "image-config.json": "56809f7a384ef4164595061efd2899665ec5a57ada526dd8b0813b25eda70d77",
+    "image-manifest.json": "9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc"
+  },
+  "workbench_layer": {
+    "digest": "sha256:f7469e3dcdb67ea5c6876b5bd3e216c65aa130d917ca5c9ff52b8922026744eb",
+    "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+    "size": 1234983766
+  }
+}

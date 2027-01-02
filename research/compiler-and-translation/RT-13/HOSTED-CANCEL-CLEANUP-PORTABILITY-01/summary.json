@@ -1,0 +1,34 @@
+{
+  "native-O0": {
+    "control_differences": 12,
+    "observations": 80,
+    "preserving_cancelled": 20,
+    "preserving_success": 8,
+    "preserving_write_failure": 12,
+    "same_primary_and_cleanup": 6
+  },
+  "native-O2": {
+    "control_differences": 12,
+    "observations": 80,
+    "preserving_cancelled": 20,
+    "preserving_success": 8,
+    "preserving_write_failure": 12,
+    "same_primary_and_cleanup": 6
+  },
+  "wasm-O0": {
+    "control_differences": 12,
+    "observations": 80,
+    "preserving_cancelled": 20,
+    "preserving_success": 8,
+    "preserving_write_failure": 12,
+    "same_primary_and_cleanup": 6
+  },
+  "wasm-O2": {
+    "control_differences": 12,
+    "observations": 80,
+    "preserving_cancelled": 20,
+    "preserving_success": 8,
+    "preserving_write_failure": 12,
+    "same_primary_and_cleanup": 6
+  }
+}

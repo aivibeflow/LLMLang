@@ -1,0 +1,23 @@
+{
+  "id": "CF-008-NATIVE-PREFIX-01",
+  "registry": "fragment-composition/c2",
+  "baseline": "e30753e6d1423cb9598368103632b0d37a4ac687",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "Does an ordinary MCP-authored LLMLang native transfer loop preserve the independently expected forward calls, exact accepted bytes, progress and pending suffix on the archived CF-008 binary-payload prefix input domain?",
+  "scope": "Linux x86-64 hosted native lowering; synthetic staged foreign read/write, bounded binary byte payloads through five bytes and exact archived prefix boundaries. Use one scalar packed representation for initialized owned bytes and a staged start for nonempty pending prefixes. A separate empty start exercises complete read/write composition. No actual Linux pipe or proof of reachability for the staged schedules.",
+  "criteria": {
+    "inputs": {
+      "test": "Pin the archived CF-008 requirements and prior executable input generator. Recompute its 1,023 prefix states, 454 reads, 1,538 writes, and 702 nonempty no-effect states.",
+      "falsifier": "Missing archive identity, a different payload/count domain, or success with a mismatched source, native provider or approval boundary."
+    },
+    "trace": {
+      "test": "Run the actual native wrapper over each boundary and legal transition, plus finite read/write retry, explicit no-progress and broken-pipe controls. Compare the requested and accepted bytes, exact count and returned suffix, complete forward order and retained result with a distinct prefix oracle.",
+      "falsifier": "Any success before all expected progress, extra call after a terminal outcome, advancing on EINTR, out-of-order bytes, wrong remaining suffix or a missing trace field."
+    },
+    "mutations": {
+      "test": "Build a separate ordinary LLMLang variant that reports full progress after the first positive write, and check that the archived short-write cases refute it. Check that wrong-byte and changed-error witness records fail the same independent equality.",
+      "falsifier": "A short-write mutant escaping the checked cohort or modified ordinary observations accepted as exact."
+    }
+  },
+  "boundary": "The staged archive provides the declared no-effect outcomes and exact accepted prefix. The study checks observed ABI, contract metadata, adapter composition and fixture trace only. Infinite retry, physical runtime, real syscall adapter memory ownership, production concurrent I/O and universal preservation remain outside scope."
+}

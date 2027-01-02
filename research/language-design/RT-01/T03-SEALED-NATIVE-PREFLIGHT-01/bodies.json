@@ -1,0 +1,9 @@
+{
+  "gross": {"canonicalBody": "{ return u * q; }"},
+  "helper": {"canonicalBody": "{ if gross < @threshold@ { return 0; } @branches@return @amount@; }"},
+  "band": {"canonicalBody": "if gross > @upper@ { return 0; } "},
+  "tier": {"canonicalBody": "if gross >= @upper@ { return @bonus@; } "},
+  "quantity": {"canonicalBody": "if q >= @quantity@ { return @bonus@; } "},
+  "quote": {"canonicalBody": "{ let gross = u * q; return gross - call(\"@implementation@\", \"@contract@\", @args@); }"},
+  "probe": {"canonicalBody": "{ return call(\"@implementation@\", \"@contract@\", @args@); }"}
+}

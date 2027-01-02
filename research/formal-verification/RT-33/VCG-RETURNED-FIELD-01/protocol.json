@@ -1,0 +1,13 @@
+{
+  "experiment": "VCG-RETURNED-FIELD-01",
+  "registry_study": "vcg-04-modular-generation",
+  "criteria": ["c3", "c4"],
+  "baseline": "43719a62c5b5cff242d2fcdf4b929611cf0b4f87",
+  "question": "Distinguish result update conformance, preservation of a different returned field, exact-public refinement, and missing-field refusal in the maintained typed record_result route.",
+  "profile": "One ordinary Callable Effects 2.5.8.1.1 closed record literal; two raw U8 independent arguments, a U16 advanced result equal to value+1, and a U8 preserved result equal to the other original argument.",
+  "cases": "Positive equal provided/public result Contract, changed preserved literal while keeping the advanced result, unchanged body under reordered but logically equal public result Contract, omitted preserved field in the ordinary provided/public predicate. Only one positive ordinary C shared-library artifact is built if the profile supports aggregate C export.",
+  "expectations": "The ordinary exact claims produce separate body and refinement roles and each direct captured query maps to a record result field and arithmetic check. The mutated preserved field fails under the unchanged claim while its advanced result stays correct. Missing predicate field and distinct-public rule do not admit an unchecked claim; record actual diagnostic and gate outcome. The positive native call returns (value+1, stamp) for every pair if admitted.",
+  "falsifiers": "Wrong field/source role, missing source or proof identity, positive admission failure, accepted incorrect or underspecified claim, mismatched caller/refinement scope, mismatched finite oracle, or undocumented unsupported route. Distinct equivalent public syntax can legitimately produce unsupported, which is classified separately.",
+  "bounds": "Exhaust 256×256 input pairs for full native and independent finite observations; replay a distinguished sixteen-pair boundary grid on each actual captured query; no mutable pointer or heap frame, arbitrary effects, or recursion proof.",
+  "resources": "Already cached ordinary Toolchain and solvers, one C shared ELF under 5 MiB and tiny observation executable, deterministic source and tool pins, no new mandatory dependency."
+}

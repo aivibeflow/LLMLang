@@ -1,0 +1,160 @@
+{
+  "esp-attr.h": {
+    "url": "https://raw.githubusercontent.com/espressif/esp-idf/2c211b236707889e8400c4dc5644dd5c4ee071e0/components/esp_common/include/esp_attr.h",
+    "sha256": "9c9d500087e12b5a0e94e7fe31494fbcbe1bb2796051f04d4c017c9f1d91a9b4",
+    "markers": [
+      "DMA_ATTR WORD_ALIGNED_ATTR DRAM_ATTR"
+    ]
+  },
+  "esp-spi-common.h": {
+    "url": "https://raw.githubusercontent.com/espressif/esp-idf/2c211b236707889e8400c4dc5644dd5c4ee071e0/components/esp_driver_spi/include/driver/spi_common.h",
+    "sha256": "8a75c99e6c054707fed0b6e263a30f698049ccd9fd0ca7dde3dc3dc647907b52",
+    "markers": [
+      "SPI_DMA_CH1      = 1"
+    ]
+  },
+  "esp-spi-doc.rst": {
+    "url": "https://raw.githubusercontent.com/espressif/esp-idf/2c211b236707889e8400c4dc5644dd5c4ee071e0/docs/en/api-reference/peripherals/spi_master.rst",
+    "sha256": "ed7c8aebbc9c822fcd742fb7b035ea8f31cedbfd6bba73d303690986c96c6194",
+    "markers": [
+      "Allocated in DMA-capable internal memory (MALLOC_CAP_DMA)",
+      "32-bit aligned"
+    ]
+  },
+  "esp-spi.c": {
+    "url": "https://raw.githubusercontent.com/espressif/esp-idf/2c211b236707889e8400c4dc5644dd5c4ee071e0/components/esp_driver_spi/src/gpspi/spi_master.c",
+    "sha256": "09a3bca4913f65cdc40fc2f1feee97ae80852a50be326c0b2399efde8cef8dbc",
+    "markers": [
+      "Set flag SPI_TRANS_DMA_BUFFER_ALIGN_MANUAL",
+      "spi_device_get_trans_result"
+    ]
+  },
+  "esp-spi.h": {
+    "url": "https://raw.githubusercontent.com/espressif/esp-idf/2c211b236707889e8400c4dc5644dd5c4ee071e0/components/esp_driver_spi/include/driver/spi_master.h",
+    "sha256": "d16510774ba61cbf1c8c0fddc2fa06db27f34fbfd7194593973dba6a13aee99e",
+    "markers": [
+      "SPI_TRANS_DMA_BUFFER_ALIGN_MANUAL",
+      "spi_device_get_trans_result"
+    ]
+  },
+  "f1-dma.c": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/stm32f1xx-hal-driver/77fbb30b7a1d02533980400083e48c559aae5a4f/Src/stm32f1xx_hal_dma.c",
+    "sha256": "9ec6e91366c9b27c64b93c4d31fb4636dbc830b055ec501dc728c34eff6900da",
+    "markers": [
+      "hdma->Instance->CPAR = SrcAddress;",
+      "hdma->Instance->CMAR = DstAddress;"
+    ]
+  },
+  "f1/cmsis_compiler.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/STM32CubeF1/42472d601caa457b02d849c7de5f9792629ee324/Drivers/CMSIS/Include/cmsis_compiler.h",
+    "sha256": "03ab80c426a8360eaaad833ac816462a9f38cb2e4dbdc490914880ad071181fe",
+    "markers": []
+  },
+  "f1/cmsis_gcc.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/STM32CubeF1/42472d601caa457b02d849c7de5f9792629ee324/Drivers/CMSIS/Include/cmsis_gcc.h",
+    "sha256": "341982e6d6c91119214c47d7a04b31f1f8ce0970c45e2c9fe0870c80d0876e28",
+    "markers": []
+  },
+  "f1/cmsis_version.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/STM32CubeF1/42472d601caa457b02d849c7de5f9792629ee324/Drivers/CMSIS/Include/cmsis_version.h",
+    "sha256": "c2570d56ee85d4f2ec0fb62f31d080d3cddf3a015500a4ed5a006a571637b43c",
+    "markers": []
+  },
+  "f1/core_cm3.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/STM32CubeF1/42472d601caa457b02d849c7de5f9792629ee324/Drivers/CMSIS/Include/core_cm3.h",
+    "sha256": "655bb08e9474438dec8b1874ea6c63749dc2787b85f06a0987c4870bcb580f21",
+    "markers": []
+  },
+  "f1/mpu_armv7.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/STM32CubeF1/42472d601caa457b02d849c7de5f9792629ee324/Drivers/CMSIS/Include/mpu_armv7.h",
+    "sha256": "e4968e627df085e4ebf46be5140be657e035d978ae1938c1c2e3ee49fbde5030",
+    "markers": []
+  },
+  "f1/stm32f103xb.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/cmsis-device-f1/8a76309ed1250d817e9c888c4417171d2ba3ba63/Include/stm32f103xb.h",
+    "sha256": "d9c7c613d9fea74220892b4fbc3e80617493acad82a04bafadab2b4a7198399c",
+    "markers": [
+      "DMA1_Channel1 ",
+      "DMA_CCR_MEM2MEM ",
+      "DMA_CCR_PSIZE_1 "
+    ]
+  },
+  "f1/stm32f1xx.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/cmsis-device-f1/8a76309ed1250d817e9c888c4417171d2ba3ba63/Include/stm32f1xx.h",
+    "sha256": "05e93fa3ddefb2e83d762b9ca4de36e3bba9cd8e9690400fe9f2c11fc0a3cef5",
+    "markers": []
+  },
+  "f1/system_stm32f1xx.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/cmsis-device-f1/8a76309ed1250d817e9c888c4417171d2ba3ba63/Include/system_stm32f1xx.h",
+    "sha256": "a54dfbb3480c672f532d472a6e84bcf34df6551771d2e9966c5a3503c676b6ab",
+    "markers": []
+  },
+  "f4-dma.c": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/stm32f4xx-hal-driver/b6f0ed3829f3829eb358a2e7417d80bba1a42db7/Src/stm32f4xx_hal_dma.c",
+    "sha256": "a345a1b1fe0221c827d5ad21d5a0f5387296bc2c075e06e5b8539c23da5678e4",
+    "markers": [
+      "hdma->Instance->PAR = SrcAddress;",
+      "hdma->Instance->M0AR = DstAddress;"
+    ]
+  },
+  "f4-example.c": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/STM32CubeF4/94cae6e83f00e276a11957e7833c01ac3d0bd7af/Projects/STM32F4-Discovery/Examples/DMA/DMA_FLASHToRAM/Src/main.c",
+    "sha256": "db09cabf20c545cd1ec9036756dc7649c3c69b3cd5c5c64c6123385f6c1370fa",
+    "markers": [
+      "DMA2_Stream0",
+      "DMA_MEMORY_TO_MEMORY",
+      "DMA_FIFO_THRESHOLD_1QUARTERFULL"
+    ]
+  },
+  "f4/cmsis_compiler.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/STM32CubeF4/94cae6e83f00e276a11957e7833c01ac3d0bd7af/Drivers/CMSIS/Include/cmsis_compiler.h",
+    "sha256": "b51963d271c1571ca3463654c76aa7ea50c4eac5d0a2710df10414ac64d9e0f8",
+    "markers": []
+  },
+  "f4/cmsis_gcc.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/STM32CubeF4/94cae6e83f00e276a11957e7833c01ac3d0bd7af/Drivers/CMSIS/Include/cmsis_gcc.h",
+    "sha256": "43bfd1fe69fbbc2ca70aaf7d43cc3e20f16e0c7f66e1bdef9b51af6dc14b2617",
+    "markers": []
+  },
+  "f4/cmsis_version.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/STM32CubeF4/94cae6e83f00e276a11957e7833c01ac3d0bd7af/Drivers/CMSIS/Include/cmsis_version.h",
+    "sha256": "184c19fd3ee73632edf35a0b4d49cd48be75fbf49e6ccb19d9db05fa83bea4b3",
+    "markers": []
+  },
+  "f4/core_cm4.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/STM32CubeF4/94cae6e83f00e276a11957e7833c01ac3d0bd7af/Drivers/CMSIS/Include/core_cm4.h",
+    "sha256": "f5b63d52dd1557b15ca414cb59c264f595a7b5669db2a5878dffe22f4caedc8c",
+    "markers": []
+  },
+  "f4/mpu_armv7.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/STM32CubeF4/94cae6e83f00e276a11957e7833c01ac3d0bd7af/Drivers/CMSIS/Include/mpu_armv7.h",
+    "sha256": "29206b52ee02290ed6f5a5415ebd4187de802cf176d9b3cb844390d8e5571372",
+    "markers": []
+  },
+  "f4/stm32f407xx.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/cmsis-device-f4/3c77349ce04c8af401454cc51f85ea9a50e34fc1/Include/stm32f407xx.h",
+    "sha256": "ae1ab57d8ab750f64f04fd73476bc2760c761e18e45bde648e0bc350c9a1d9ac",
+    "markers": [
+      "DMA2_Stream0 ",
+      "DMA_SxCR_DIR_1 ",
+      "DMA_SxFCR_DMDIS "
+    ]
+  },
+  "f4/stm32f4xx.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/cmsis-device-f4/3c77349ce04c8af401454cc51f85ea9a50e34fc1/Include/stm32f4xx.h",
+    "sha256": "a19edea6b2f4df2ab3c567782c4d313a52319c4303bd56ad7dd1d0e077014657",
+    "markers": []
+  },
+  "f4/system_stm32f4xx.h": {
+    "url": "https://raw.githubusercontent.com/STMicroelectronics/cmsis-device-f4/3c77349ce04c8af401454cc51f85ea9a50e34fc1/Include/system_stm32f4xx.h",
+    "sha256": "02c067d5a135f540c03215dc834b1e60a97bbd4e55bfd3994b0c82a15ea3012a",
+    "markers": []
+  },
+  "spi_common.c": {
+    "url": "https://raw.githubusercontent.com/espressif/esp-idf/2c211b236707889e8400c4dc5644dd5c4ee071e0/components/esp_driver_spi/src/gpspi/spi_common.c",
+    "sha256": "9f8a905b6ab9db850dbb8d8544bc8762075072fa7987d9e75ffe8aeba9d2ccec",
+    "markers": [
+      "dma_chan >= SPI_DMA_DISABLED && dma_chan <= SPI_DMA_CH_AUTO"
+    ]
+  }
+}

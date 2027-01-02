@@ -1,0 +1,6 @@
+{
+  "low": {"canonicalBody":"{ if n == 1 { return 1; } else { if n == 3 { return 1; } else { return 0; } } }"},
+  "high": {"canonicalBody":"{ if n >= 2 { return 1; } else { return 0; } }"},
+  "biased": {"canonicalBody":"{ if n == 3 { return 1; } else { return 0; } }"},
+  "tally": {"canonicalBody":"{ let a = call(\"@MAPPER@\", \"@REQUIRED@\", 0); let b = call(\"@MAPPER@\", \"@REQUIRED@\", 1); let c = call(\"@MAPPER@\", \"@REQUIRED@\", 2); let d = call(\"@MAPPER@\", \"@REQUIRED@\", 3); return a + b + c + d; }"}
+}

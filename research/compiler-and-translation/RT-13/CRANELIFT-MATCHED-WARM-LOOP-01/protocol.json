@@ -1,0 +1,17 @@
+{
+  "id": "RT13-CRANELIFT-MATCHED-WARM-LOOP-01",
+  "study": "backend-mode-alternatives",
+  "criterion": "c3",
+  "baseline": "3db116db5686e213c15240465a4b10269ee97a28",
+  "question": "Can the existing Cranelift checked-add JIT use the exact same compiled native call loop as LLVM Debug/O0, Release/O3 and ORC/O3, and how do those prepared-call and preparation boundaries compare?",
+  "aarch64_precondition": "Use only the available pinned Rust 1.85.1 sysroot and guest environment. Run an exact AArch64 metadata build probe and a positive x86-64 control. A libc sysroot, generic cross code generation or cached host rlibs do not establish a runnable AArch64 Rust JIT driver. If the Rust target is absent, preserve the result and perform the distinct locally executable same-driver x86-64 comparison.",
+  "scope": "Reuse the historical checked-add source, all 4596 archived oracle rows, reversed callback order control and exact MODE-WARM-LOOP-01 C driver object. Build a Rust launcher with the byte-identical archived make_entry function and the cached Cranelift 0.116.1 release rlibs. LLVM uses its previous pinned preparation routes. The Cranelift target is generic x86-64 and profile speed. Both JIT routes materialize code before invoking the driver.",
+  "measurement": {"cpu": 4, "order_seeds": [37, 91], "batches_per_seed": 7, "warm_repetitions": 500, "timed_repetitions": 1000, "modes": ["aot_O0", "aot_O3", "orc_O3", "cranelift_speed"]},
+  "checks": [
+    "Exact output slot, status, callback sequence and count pass every one of the 4596 oracle cases before any sample. Each reversed-order artifact fails exactly 3661 reference rows and produces no timed sample.",
+    "Keep the same object, vector order, checksums, call count, clock and pinned CPU across all modes. Record build preparation, JIT materialization, warm-loop and fresh process separately. Recompute min, median, max and a native phase-specific chart from preserved samples.",
+    "Preserve byte identities across independent build roots, check exact existing Cranelift CLIF and machine bytes and loaded library dependencies, and record what adapter and native prerequisites the added alternative needs."
+  ],
+  "falsifiers": ["Wrong oracle digest, artifact boundary, ordered result, callback fault count, call denominator, checksum or coherent cached crate identity.", "Claiming a hosted AArch64 launch from the Rust metadata probe or treating a local timing comparison as a general backend ranking."],
+  "limits": "Native x86-64 only for the same-driver comparison. Warm-loop calls on a bounded deterministic workload, two build roots and 14 timed samples per mode. AArch64 JIT execution, source debugger workflow and multi-workload adoption remain open."
+}

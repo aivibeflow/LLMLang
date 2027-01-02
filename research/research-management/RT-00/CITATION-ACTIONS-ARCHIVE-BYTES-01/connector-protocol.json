@@ -1,0 +1,9 @@
+{
+  "experiment": "RT-00-CITATION-ACTIONS-ARCHIVE-BYTES-01",
+  "follow_up": "Standard GitHub connector file handoff",
+  "reason": "The original GitHub CLI route produced 31 nonzero process exits after following the archive route. One bounded diagnostic observed Forbidden with no ZIP bytes. A separate single pilot connector request and supported file handoff returned a 6,902-byte file for the first exact ID. The full connector comparison was not measured before this protocol.",
+  "cohort": "The identical 31 GitHub Actions artifact IDs and exact required earlier archive digests from the original protocol. Preserve the full CLI receipt as a distinct route.",
+  "new_test": "Invoke the GitHub connector's ordinary artifact download method with each exact repository and artifact ID, then use the configured file handoff to materialize the bytes transiently. Independently verify size, SHA-256 and ZIP directory per the original checks.",
+  "falsifier": "Wrong or omitted artifact ID, a handoff without a local file, rejected download, changed archive size, digest mismatch or invalid ZIP. Record both routes independently without treating the provider's own metadata as a byte check.",
+  "measurements": "The full cohort repeats the pilot ID. Preserve route status and detail only, without transport credentials, signed URL, connector file reference, local file path or archive member names in committed evidence."
+}

@@ -1,0 +1,1160 @@
+{
+  "admitted_wire": {
+    "committed_log": {
+      "admitted": 9,
+      "mismatches": [],
+      "ordinary_roles": {
+        "body": "verified",
+        "refinement": "verified"
+      },
+      "outside": 9
+    },
+    "prepared_only": {
+      "admitted": 9,
+      "mismatches": [],
+      "ordinary_roles": {
+        "body": "verified",
+        "refinement": "verified"
+      },
+      "outside": 9
+    },
+    "reference": {
+      "admitted": 9,
+      "mismatches": [],
+      "ordinary_roles": {
+        "body": "verified",
+        "refinement": "verified"
+      },
+      "outside": 9
+    }
+  },
+  "historical_finite": [
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        0,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        0,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        false,
+        0,
+        2
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        1,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        1,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        false,
+        1,
+        2
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        2,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        2,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        false,
+        2,
+        2
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        0,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        0,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        0,
+        2
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        1,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        1,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        1,
+        2
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        2,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        2,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        2,
+        2
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        0,
+        0
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        0,
+        1
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        false,
+        0,
+        2
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        1,
+        0
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        1,
+        1
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        false,
+        1,
+        2
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        2,
+        0
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        2,
+        1
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        false,
+        2,
+        2
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        0,
+        0
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        0,
+        1
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        0,
+        2
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        1,
+        0
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        1,
+        1
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        1,
+        2
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        2,
+        0
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        2,
+        1
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        2,
+        2
+      ],
+      "variant": "committed_log"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        0,
+        0
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        false,
+        0,
+        1
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": false,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        0,
+        2
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        1,
+        0
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        false,
+        1,
+        1
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": false,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        1,
+        2
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        2,
+        0
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        false,
+        2,
+        1
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": false,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        false,
+        2,
+        2
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        0,
+        0
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        true,
+        0,
+        1
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        0,
+        2
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        1,
+        0
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        true,
+        1,
+        1
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        1,
+        2
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        2,
+        0
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": true,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        true,
+        2,
+        1
+      ],
+      "variant": "prepared_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        true,
+        2,
+        2
+      ],
+      "variant": "prepared_only"
+    }
+  ],
+  "native": {
+    "committed_log": [
+      {
+        "input": [
+          0,
+          0,
+          0
+        ],
+        "marker": 0,
+        "value": 0
+      },
+      {
+        "input": [
+          0,
+          0,
+          1
+        ],
+        "marker": 0,
+        "value": 0
+      },
+      {
+        "input": [
+          0,
+          0,
+          2
+        ],
+        "marker": 0,
+        "value": 0
+      },
+      {
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          0,
+          1,
+          1
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          0,
+          1,
+          2
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          0,
+          2,
+          0
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          0,
+          2,
+          1
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          0,
+          2,
+          2
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          1,
+          0,
+          0
+        ],
+        "marker": 0,
+        "value": 0
+      },
+      {
+        "input": [
+          1,
+          0,
+          1
+        ],
+        "marker": 0,
+        "value": 0
+      },
+      {
+        "input": [
+          1,
+          0,
+          2
+        ],
+        "marker": 1,
+        "value": 1
+      },
+      {
+        "input": [
+          1,
+          1,
+          0
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          1,
+          1,
+          1
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          1,
+          1,
+          2
+        ],
+        "marker": 1,
+        "value": 2
+      },
+      {
+        "input": [
+          1,
+          2,
+          0
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          1,
+          2,
+          1
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          1,
+          2,
+          2
+        ],
+        "marker": 1,
+        "value": 3
+      }
+    ],
+    "prepared_only": [
+      {
+        "input": [
+          0,
+          0,
+          0
+        ],
+        "marker": 0,
+        "value": 0
+      },
+      {
+        "input": [
+          0,
+          0,
+          1
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          0,
+          0,
+          2
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          0,
+          1,
+          1
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          0,
+          1,
+          2
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          0,
+          2,
+          0
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          0,
+          2,
+          1
+        ],
+        "marker": 0,
+        "value": 3
+      },
+      {
+        "input": [
+          0,
+          2,
+          2
+        ],
+        "marker": 0,
+        "value": 3
+      },
+      {
+        "input": [
+          1,
+          0,
+          0
+        ],
+        "marker": 0,
+        "value": 0
+      },
+      {
+        "input": [
+          1,
+          0,
+          1
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          1,
+          0,
+          2
+        ],
+        "marker": 1,
+        "value": 1
+      },
+      {
+        "input": [
+          1,
+          1,
+          0
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          1,
+          1,
+          1
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          1,
+          1,
+          2
+        ],
+        "marker": 1,
+        "value": 2
+      },
+      {
+        "input": [
+          1,
+          2,
+          0
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          1,
+          2,
+          1
+        ],
+        "marker": 0,
+        "value": 3
+      },
+      {
+        "input": [
+          1,
+          2,
+          2
+        ],
+        "marker": 1,
+        "value": 3
+      }
+    ],
+    "reference": [
+      {
+        "input": [
+          0,
+          0,
+          0
+        ],
+        "marker": 0,
+        "value": 0
+      },
+      {
+        "input": [
+          0,
+          0,
+          1
+        ],
+        "marker": 0,
+        "value": 0
+      },
+      {
+        "input": [
+          0,
+          0,
+          2
+        ],
+        "marker": 0,
+        "value": 0
+      },
+      {
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          0,
+          1,
+          1
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          0,
+          1,
+          2
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          0,
+          2,
+          0
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          0,
+          2,
+          1
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          0,
+          2,
+          2
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          1,
+          0,
+          0
+        ],
+        "marker": 0,
+        "value": 0
+      },
+      {
+        "input": [
+          1,
+          0,
+          1
+        ],
+        "marker": 0,
+        "value": 0
+      },
+      {
+        "input": [
+          1,
+          0,
+          2
+        ],
+        "marker": 1,
+        "value": 1
+      },
+      {
+        "input": [
+          1,
+          1,
+          0
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          1,
+          1,
+          1
+        ],
+        "marker": 0,
+        "value": 1
+      },
+      {
+        "input": [
+          1,
+          1,
+          2
+        ],
+        "marker": 1,
+        "value": 2
+      },
+      {
+        "input": [
+          1,
+          2,
+          0
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          1,
+          2,
+          1
+        ],
+        "marker": 0,
+        "value": 2
+      },
+      {
+        "input": [
+          1,
+          2,
+          2
+        ],
+        "marker": 1,
+        "value": 3
+      }
+    ]
+  },
+  "refused_wire": {
+    "prepared_only": {
+      "admitted": 9,
+      "mismatches": [
+        {
+          "expected": 0,
+          "input": [
+            1,
+            0,
+            1
+          ],
+          "observed": 1
+        },
+        {
+          "expected": 1,
+          "input": [
+            1,
+            1,
+            1
+          ],
+          "observed": 2
+        },
+        {
+          "expected": 2,
+          "input": [
+            1,
+            2,
+            1
+          ],
+          "observed": 3
+        }
+      ],
+      "ordinary_roles": {
+        "body": "error",
+        "refinement": "verified"
+      },
+      "outside": 9
+    }
+  }
+}

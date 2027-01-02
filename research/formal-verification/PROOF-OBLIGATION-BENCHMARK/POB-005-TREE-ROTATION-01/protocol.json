@@ -1,0 +1,20 @@
+{
+  "id": "POB-005-TREE-ROTATION-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "8f7706cee61229491b278cf917d22e83fbd6c400",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "Does the ordinary Toolchain generate and enforce exact POB-005 order, membership and promoted-root obligations on the fixed three-node rotation's typed projected state?",
+  "scope": "All 10 strictly increasing triples from integers -2 through 2. The input shape is a root with two leaves. The input carrier (a,b,c) denotes old left leaf, old root and old right leaf. The result is a nested typed record for a tree rooted at c with left child b and left-left grandchild a, empty right edges by construction, and explicit presence for the optional original left leaf. Read-only copies of the input keys in the result provide the comparison endpoints, and the source projection must independently check that these bindings actually use the original parameters. This fixture has no recursive algorithm, nonempty middle subtree, heap representation or AVL balancing.",
+  "method": [
+    "Freeze one ordinary state invariant per selected position and one for presence, with exact I64 views. Author the reference and the known original-left-drop mutant. Add a wrong-promoted-root control that preserves the leaf presence. Each candidate uses the same invariant declarations and original-argument projections.",
+    "Read actual stored source and invariant tables, independently decode nested constructor fields, and record each ordinary obligation, backend verdict and required-gate outcome. Capture exact external query bytes when the backend receives a job. Match each queried polarity and argument binding to the source independently. Save all unsupported and nonpublishing rows.",
+    "Compare each exact stored source on the ten ordered triples to an independent tree traversal model. Verify root and order separately. Check whether every ordinary positive and negative outcome matches the oracle within the finite domain. A failing proof mutant should refuse required publication.",
+    "If the symbolic typed constructor cannot reach the checker, preserve the result and register an exact finite concrete projection follow-up before measuring it. A constructor proof of a projected fixed shape covers that projection only."
+  ],
+  "falsifiers": [
+    "The ordinary reference publishes despite missing required obligations, or the benchmark mutation or wrong-root control publishes under the same required invariants.",
+    "Source endpoint, type, query polarity, role, outcome or selected model disagrees with the independently reconstructed relation.",
+    "A projected, finite or trusted solver result is presented as a heap rotation proof, machine-level conformance or independently certified evidence."
+  ]
+}

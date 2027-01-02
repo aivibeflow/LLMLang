@@ -1,0 +1,115 @@
+[
+  {
+    "n": 100,
+    "planned_pairs": 3,
+    "checked_pairs": 3,
+    "coverage": {
+      "boogie": {
+        "server_open": 0,
+        "authoring_create": 0,
+        "authoring_apply": 0,
+        "verification": 0,
+        "authoring_commit": 0,
+        "migration": 0,
+        "migrated_load": 0
+      },
+      "z3": {
+        "server_open": 0,
+        "authoring_create": 0,
+        "authoring_apply": 0,
+        "verification": 0,
+        "authoring_commit": 0,
+        "migration": 0,
+        "migrated_load": 0
+      }
+    },
+    "helper_processes": [],
+    "sweeps": 99,
+    "candidates": 0,
+    "limited": {},
+    "omissions": {
+      "unreadable_stat": 1
+    },
+    "missed_deadlines": {
+      "test": 116
+    }
+  },
+  {
+    "n": 2000,
+    "planned_pairs": 3,
+    "checked_pairs": 3,
+    "coverage": {
+      "boogie": {
+        "server_open": 0,
+        "authoring_create": 0,
+        "authoring_apply": 0,
+        "verification": 0,
+        "authoring_commit": 0,
+        "migration": 0,
+        "migrated_load": 0
+      },
+      "z3": {
+        "server_open": 0,
+        "authoring_create": 0,
+        "authoring_apply": 0,
+        "verification": 0,
+        "authoring_commit": 0,
+        "migration": 0,
+        "migrated_load": 0
+      }
+    },
+    "helper_processes": [],
+    "sweeps": 2309,
+    "candidates": 0,
+    "limited": {
+      "candidate_time": 7,
+      "enumeration_time": 13
+    },
+    "omissions": {
+      "unreadable_stat": 20
+    },
+    "missed_deadlines": {
+      "helpers": 58,
+      "test": 3859
+    }
+  },
+  {
+    "n": 5000,
+    "planned_pairs": 3,
+    "checked_pairs": 3,
+    "coverage": {
+      "boogie": {
+        "server_open": 0,
+        "authoring_create": 0,
+        "authoring_apply": 0,
+        "verification": 0,
+        "authoring_commit": 0,
+        "migration": 0,
+        "migrated_load": 0
+      },
+      "z3": {
+        "server_open": 0,
+        "authoring_create": 0,
+        "authoring_apply": 0,
+        "verification": 0,
+        "authoring_commit": 0,
+        "migration": 0,
+        "migrated_load": 0
+      }
+    },
+    "helper_processes": [],
+    "sweeps": 5990,
+    "candidates": 0,
+    "limited": {
+      "candidate_time": 4,
+      "enumeration_time": 19
+    },
+    "omissions": {
+      "unreadable_stat": 40
+    },
+    "missed_deadlines": {
+      "helpers": 57,
+      "test": 8264
+    }
+  }
+]

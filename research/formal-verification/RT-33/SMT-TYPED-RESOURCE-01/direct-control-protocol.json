@@ -1,0 +1,7 @@
+{
+  "experiment": "SMT-TYPED-RESOURCE-01",
+  "purpose": "Independently check that the resource launcher does not cause the final unrestricted decision, and distinguish retained historical UNKNOWN from reusable proved evidence.",
+  "method": "Use a separate fresh catalog with unwrapped genuine Z3 for each subject, identical pinned body and contract, no numeric limit injected. Compare exact role rows, direct check counts and successful obligation IDs. For recovered publication, classify each persisted attempt by its honest status and whether the row contains an independently checked certificate. Keep the original resource controls.",
+  "prediction": "The unwrapped and wrapped unrestricted paths agree on both subjects. The recovered successful package can retain historical UNKNOWN attempts, each separate from VERIFIED attempts on the same obligation. No such attempt is itself a proof or a certificate.",
+  "falsifiers": ["Unrestricted wrapper result differs from direct fresh decision or exact role rows", "An UNKNOWN attempt carries proved status or is reported as reusable", "A failed unrecovered commit silently creates a published package"]
+}

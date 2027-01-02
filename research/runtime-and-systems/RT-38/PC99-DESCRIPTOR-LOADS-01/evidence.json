@@ -1,0 +1,120 @@
+{
+  "fastpath-disabled": {
+    "effects": {
+      "gdt": {
+        "after": [
+          18446744071570557232,
+          71
+        ],
+        "before": [
+          1049680,
+          23
+        ],
+        "rdi_at_issue": "0xffffffff80a1f000",
+        "successor": "0xffffffff80801dc7"
+      },
+      "idt": {
+        "after": [
+          18446744071570557304,
+          4095
+        ],
+        "before": [
+          0,
+          0
+        ],
+        "rdi_at_issue": "0xffffffff80a1f000",
+        "successor": "0xffffffff80801ddd"
+      },
+      "ldt": {
+        "after": [
+          0,
+          0
+        ],
+        "before": [
+          0,
+          1
+        ],
+        "rdi_at_issue": "0x0",
+        "successor": "0xffffffff80801de1"
+      }
+    },
+    "gate_count": 256,
+    "gate_dpl_counts": {
+      "0": 157,
+      "3": 99
+    },
+    "idt_bytes": 4096,
+    "idt_sha256": "77cac2d44db616dc7a8e55804dd2f66c4559939c6d7cd37771d3e708a03e7ce6",
+    "refusals": [
+      "wrong-operand",
+      "wrong-register",
+      "non-null-ldt",
+      "wrong-handler",
+      "wrong-ist",
+      "wrong-present",
+      "wrong-dpl",
+      "wrong-type",
+      "wrong-reserved"
+    ],
+    "user_marker": "0x4c4c4d4c50433939"
+  },
+  "upstream-default": {
+    "effects": {
+      "gdt": {
+        "after": [
+          18446744071570557232,
+          71
+        ],
+        "before": [
+          1049680,
+          23
+        ],
+        "rdi_at_issue": "0xffffffff80a1f000",
+        "successor": "0xffffffff80801dc7"
+      },
+      "idt": {
+        "after": [
+          18446744071570557304,
+          4095
+        ],
+        "before": [
+          0,
+          0
+        ],
+        "rdi_at_issue": "0xffffffff80a1f000",
+        "successor": "0xffffffff80801ddd"
+      },
+      "ldt": {
+        "after": [
+          0,
+          0
+        ],
+        "before": [
+          0,
+          1
+        ],
+        "rdi_at_issue": "0x0",
+        "successor": "0xffffffff80801de1"
+      }
+    },
+    "gate_count": 256,
+    "gate_dpl_counts": {
+      "0": 157,
+      "3": 99
+    },
+    "idt_bytes": 4096,
+    "idt_sha256": "77cac2d44db616dc7a8e55804dd2f66c4559939c6d7cd37771d3e708a03e7ce6",
+    "refusals": [
+      "wrong-operand",
+      "wrong-register",
+      "non-null-ldt",
+      "wrong-handler",
+      "wrong-ist",
+      "wrong-present",
+      "wrong-dpl",
+      "wrong-type",
+      "wrong-reserved"
+    ],
+    "user_marker": "0x4c4c4d4c50433939"
+  }
+}

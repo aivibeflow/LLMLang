@@ -1,0 +1,69 @@
+{
+  "capture": "Observed final answer payload text transcribed verbatim. Transport envelopes and undisplayed terminal whitespace are unavailable.",
+  "producer": "Isolated collaboration child, inherited model and reasoning, fresh parent context for each initial trial.",
+  "protocol_deviation": {
+    "agent": "baml_o07_b",
+    "issued": "The bare order prompt's final formatting instruction was omitted and the second step was reworded as 'Change only the fallback offset from -6 to -7. Keep the reversed effect order.' A new isolated trial received the exact frozen text.",
+    "assistant_text": "{\n  \"task\": \"held-order-07\",\n  \"profile\": \"infix/1\",\n  \"stages\": [\n    {\n      \"binding\": \"primary\",\n      \"source\": \"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + -6)))\"\n    },\n    {\n      \"binding\": \"primary\",\n      \"source\": \"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + -7)))\"\n    }\n  ]\n}",
+    "issued_prompt_text": "You are taking part in a local, source-only staged edit exercise on a small public test grammar. Do not use tools or open any files. Return only your final response as requested below. The profile is infix/1. Both ordered stages are complete snapshots after their corresponding edits. Stage 2 starts from Stage 1. The source is an expression. x is an integer; choose is Boolean. The op(\"provider\", a, b) call uses the selected binding. pin(\"primary\", a, b) uses the exact primary implementation without changing the selected binding. emit labels are observed in argument evaluation order. Preserve unchanged parts literally where possible. The output JSON object has exactly task, profile, and stages; stages is an array of exactly two objects, each with exactly binding and source. Binding values are primary or alternate.\nTask: held-order-07\nCurrent binding: primary\nCurrent source: (op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 0))) if choose else emit(\"fallback\", (x + -6)))\nStep 1: Reverse just the two argument expressions so the right effect is emitted before the left on the true branch. The two values are equal. Keep the late binding and both numeric offsets.\nStep 2: Change only the fallback offset from -6 to -7. Keep the reversed effect order."
+  },
+  "replies": [
+    {
+      "case": "held-rebind-04/bare",
+      "agent": "baml_r04_b",
+      "attempt": 1,
+      "text": "{\"task\":\"held-rebind-04\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 4))) if choose else emit(\\\"fallback\\\", (x + -6)))\"},{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 4))) if choose else emit(\\\"fallback\\\", (x + 4)))\"}]}"
+    },
+    {
+      "case": "held-pin-06/bare",
+      "agent": "baml_p06_b",
+      "attempt": 1,
+      "text": "{\n  \"task\": \"held-pin-06\",\n  \"profile\": \"infix/1\",\n  \"stages\": [\n    {\n      \"binding\": \"alternate\",\n      \"source\": \"(pin(\\\"primary\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + -4))) if choose else emit(\\\"fallback\\\", (x + 2)))\"\n    },\n    {\n      \"binding\": \"alternate\",\n      \"source\": \"(pin(\\\"primary\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 6))) if choose else emit(\\\"fallback\\\", (x + 2)))\"\n    }\n  ]\n}"
+    },
+    {
+      "case": "held-order-07/bare",
+      "agent": "baml_o07_b_exact",
+      "attempt": 1,
+      "text": "{\n  \"task\": \"held-order-07\",\n  \"profile\": \"infix/1\",\n  \"stages\": [\n    {\n      \"binding\": \"primary\",\n      \"source\": \"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + -6)))\"\n    },\n    {\n      \"binding\": \"primary\",\n      \"source\": \"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + -7)))\"\n    }\n  ]\n}"
+    },
+    {
+      "case": "held-rebind-04/fence",
+      "agent": "baml_r04_f",
+      "attempt": 1,
+      "text": "```json\n{\n  \"task\": \"held-rebind-04\",\n  \"profile\": \"infix/1\",\n  \"stages\": [\n    {\n      \"binding\": \"alternate\",\n      \"source\": \"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 4))) if choose else emit(\\\"fallback\\\", (x + -6)))\"\n    },\n    {\n      \"binding\": \"alternate\",\n      \"source\": \"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 4))) if choose else emit(\\\"fallback\\\", (x + 4)))\"\n    }\n  ]\n}\n```"
+    },
+    {
+      "case": "held-pin-06/fence",
+      "agent": "baml_p06_f",
+      "attempt": 1,
+      "text": "```json\n{\n  \"task\": \"held-pin-06\",\n  \"profile\": \"infix/1\",\n  \"stages\": [\n    {\n      \"binding\": \"alternate\",\n      \"source\": \"(pin(\\\"primary\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + -4))) if choose else emit(\\\"fallback\\\", (x + 2)))\"\n    },\n    {\n      \"binding\": \"alternate\",\n      \"source\": \"(pin(\\\"primary\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 6))) if choose else emit(\\\"fallback\\\", (x + 2)))\"\n    }\n  ]\n}\n```"
+    },
+    {
+      "case": "held-order-07/fence",
+      "agent": "baml_o07_f",
+      "attempt": 1,
+      "text": "```json\n{\n  \"task\": \"held-order-07\",\n  \"profile\": \"infix/1\",\n  \"stages\": [\n    {\n      \"binding\": \"primary\",\n      \"source\": \"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + -6)))\"\n    },\n    {\n      \"binding\": \"primary\",\n      \"source\": \"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + -7)))\"\n    }\n  ]\n}\n```"
+    },
+    {
+      "case": "held-rebind-04/fence",
+      "agent": "baml_r04_f",
+      "attempt": 2,
+      "text": "{\n  \"task\": \"held-rebind-04\",\n  \"profile\": \"infix/1\",\n  \"stages\": [\n    {\n      \"binding\": \"alternate\",\n      \"source\": \"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 4))) if choose else emit(\\\"fallback\\\", (x + -6)))\"\n    },\n    {\n      \"binding\": \"alternate\",\n      \"source\": \"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 4))) if choose else emit(\\\"fallback\\\", (x + 4)))\"\n    }\n  ]\n}",
+      "issued_retry_text": "Recheck the two required stages and preserve the chosen binding, scope and effect order. Return the corrected object as bare JSON without Markdown or commentary."
+    },
+    {
+      "case": "held-pin-06/fence",
+      "agent": "baml_p06_f",
+      "attempt": 2,
+      "text": "{\n  \"task\": \"held-pin-06\",\n  \"profile\": \"infix/1\",\n  \"stages\": [\n    {\n      \"binding\": \"alternate\",\n      \"source\": \"(pin(\\\"primary\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + -4))) if choose else emit(\\\"fallback\\\", (x + 2)))\"\n    },\n    {\n      \"binding\": \"alternate\",\n      \"source\": \"(pin(\\\"primary\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 6))) if choose else emit(\\\"fallback\\\", (x + 2)))\"\n    }\n  ]\n}",
+      "issued_retry_text": "Recheck the two required stages and preserve the chosen binding, scope and effect order. Return the corrected object as bare JSON without Markdown or commentary."
+    },
+    {
+      "case": "held-order-07/fence",
+      "agent": "baml_o07_f",
+      "attempt": 2,
+      "text": "{\n  \"task\": \"held-order-07\",\n  \"profile\": \"infix/1\",\n  \"stages\": [\n    {\n      \"binding\": \"primary\",\n      \"source\": \"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + -6)))\"\n    },\n    {\n      \"binding\": \"primary\",\n      \"source\": \"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + -7)))\"\n    }\n  ]\n}",
+      "issued_retry_text": "Recheck the two required stages and preserve the chosen binding, scope and effect order. Return the corrected object as bare JSON without Markdown or commentary."
+    }
+  ]
+}

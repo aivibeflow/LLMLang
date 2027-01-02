@@ -1,0 +1,37 @@
+8bb2bb9998dc4fca33b0143faebf12d687cc64c5
+8bb2bb9998dc4fca33b0143faebf12d687cc64c5 3e4deadb6b35e2ab15ae54315bd6bbe6900a81c6
+Linux x86_64
+Python 3.12.16
+cargo 1.85.1 (d73d2caf9 2024-12-31)
+rustc 1.85.1 (4eb161250 2025-03-15)
+binary: rustc
+commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181
+commit-date: 2025-03-15
+host: x86_64-unknown-linux-gnu
+release: 1.85.1
+LLVM version: 19.1.7
+Microsoft.NETCore.App 8.0.22 [/workspace/scratch/42dda6eb8825/vcg-deps/runtime/shared/Microsoft.NETCore.App]
+Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft.
+Z3 version 4.13.3 - 64 bit
+a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f  /usr/bin/cc
+f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb  /usr/bin/ar
+d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b  /usr/bin/ld
+403f90bbd5d26c8ab9a2ad51f56255b812e8858a83aa8740ee71791071ddb580  /usr/bin/objcopy
+4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de  /usr/bin/readelf
+89f8c1d1ba3c76138f3771e1a91e2796ade6180b1c1e4258c04698ff32787c97  /usr/bin/sha256sum
+ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3
+87e9ff02f95ea17d877e7c4eeb0f365f50fe3827f5afec132131ff3b8031a57e  /workspace/scratch/42dda6eb8825/vcg-deps/bin/cargo
+f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed  /workspace/scratch/42dda6eb8825/vcg-deps/bin/rustc
+3e8074db82af68818d4c0a3b41bbeac4575ca7c723513b5ae0c053fe656e4915  /workspace/scratch/42dda6eb8825/vcg-deps/runtime/dotnet
+5b031cbfdc43d2338acaa99b95511d0d2ef33aa68ec4dd6be8dc67339c227780  /workspace/scratch/42dda6eb8825/vcg-deps/bin/boogie
+1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c  /workspace/scratch/42dda6eb8825/vcg-deps/z3/bin/z3
+6ca1891dfc0b05d7680770c2884c0391b92467c7bb6500a5c84677e6481739f1  /usr/bin/timeout
+fb1318c6266bee0eabed811324d797f573f4a7c1433003be43199d3c360d3438  research/toolchain-and-collaboration/RT-11/FIXED-TOOLCHAIN-REUSE-01/audit.py
+630d4ea3e50ad19548d103db5e13868db46cecd3c8b3ee3a4b9921bac0af3dea  research/toolchain-and-collaboration/RT-11/FIXED-TOOLCHAIN-REUSE-01/observe.py
+637bce45ac5c7c9a9f4b62c0415a51958aab97d55a8fc89dfeac0a63426786c8  research/toolchain-and-collaboration/RT-11/FIXED-TOOLCHAIN-REUSE-01/protocol.md
+6bf31d247b6c031c4698188dbeee8245934c0a91ef151d81a471bc2cdb971f54  research/toolchain-and-collaboration/RT-11/FIXED-TOOLCHAIN-REUSE-01/run.py
+a2e4d320a2f8fc5feaa3090d121306a8a4fd44ec443788d9998040b27a04ea98  research/toolchain-and-collaboration/RT-11/FIXED-TOOLCHAIN-REUSE-01/schedule.json
+1387415991fee120ad9013595412755b3896702762a1b5fcd6cd4bb2fd4367a0  research/toolchain-and-collaboration/RT-11/FIXED-TOOLCHAIN-REUSE-01/smoke.py
+ea9db76288df58b696d713508d2745c8d8a7d12e8b1469bfe78a54035547f6aa  draft/build/server/Cargo.lock
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vdb         20G   16G  3.3G  83% /workspace

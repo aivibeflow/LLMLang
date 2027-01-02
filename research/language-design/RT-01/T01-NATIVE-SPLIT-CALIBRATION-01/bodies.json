@@ -1,0 +1,7 @@
+{
+  "ordinary": {"canonicalBody": "{ return u * q; }"},
+  "legacy": {"canonicalBody": "{ return u * q + 1; }"},
+  "pack": {"canonicalBody": "{ return u * q * @pack@; }"},
+  "maximum": {"canonicalBody": "{ let gross = u * q; if gross > @cap@ { return @cap@; } return gross; }"},
+  "wrong_return_sign": {"canonicalBody": "{ if q < 0 { return 0 - u * q; } return u * q; }"}
+}

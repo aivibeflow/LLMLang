@@ -1,0 +1,27 @@
+{
+  "study_id": "RT33-SMT12-EXTERNAL-CACHE-01",
+  "question": "Does the installed Toolchain recheck an external proof offered solely through its local state certificate cache and preserve the distinction between checked proof, trusted-solver acceptance and a replayed source counterexample?",
+  "criteria": [
+    {
+      "id": "C1",
+      "test": "Recreate and identify the signed and unsigned nonnegative construction source, contract, typed state query and tool dependencies on the normal authoring route before comparing evidence.",
+      "falsifier": "Unbound source or query identity, absent exact bytes, or partial setup presented as a completed observation."
+    },
+    {
+      "id": "C2",
+      "test": "Offer an actually generated and independently checked unsigned Alethe payload at the exact local cache key in a cold daemon with no producer or package history, then commit first and record exact proof, checker verdict and history disposition.",
+      "falsifier": "Proof admitted without a successful actual checker call on the exact current query, or archived history explains the observed success instead of the local artifact."
+    },
+    {
+      "id": "C3",
+      "test": "Compare the exact positive with no local proof, a truncated cached proof for the same query, and a complete unsigned proof at the signed query key. Preserve checker outcome, fresh solver disposition, source counterexample if any, and actual commit outcome separately.",
+      "falsifier": "An incorrect or missing proof becomes checked evidence, or a signed countermodel or fallback verdict is silently relabeled a checked proof."
+    },
+    {
+      "id": "C4",
+      "test": "Identify the supported external proof and model call sites and distinguish the current observed Toolchain policy, conditional evidence, and any missing strict policy or LLMLang-owned external checker integration.",
+      "falsifier": "Current trusted solver or conditional result is treated as strict evidence, or an unimplemented route is reported as available."
+    }
+  ],
+  "scope": "Synthetic mathematical state construction with one numeric field. Ordinary workspace API, cold local research daemons and isolated temporary cache; no production, package-history or gate changes."
+}

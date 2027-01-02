@@ -1,0 +1,29 @@
+{
+  "experiment": "RT-00-CURRENT-CITATION-BACKLOG-01",
+  "study": "corpus-reconciliation",
+  "criterion": "c5",
+  "historical_revision": "e80332e5c07acb492cf51fe142cb7d6bda26ba95",
+  "applicability_revision": "483a4ab718fda7327cca3f417e373c83caf65a1a",
+  "question": "Which distinct external Markdown request targets added since the verification citation checkpoint have unresolved acquisition or source applicability, and exactly where do they support the current research text?",
+  "scope": "All rendered HTTP and HTTPS Markdown and MDX citation occurrences under research at both commits, covering new and removed request identities. Only newly added publicly eligible requests are probed, once without redirects. Existing baseline requests, redirected destinations, cited fragments, raw HTML and semantic adjudication of claim correctness retain their own scope.",
+  "checks": [
+    {
+      "test": "Retain all new and removed request targets with exact fragments, path, blob, source block and occurrence counts, retaining all duplicate occurrences.",
+      "falsifier": "An exact Git path or blob differs, a rendered source coordinate is omitted, or the two differences do not reconstruct both URL sets."
+    },
+    {
+      "test": "Give every new URL a fresh route observation or an explicit exclusion. Preserve every non-2xx disposition together with the source revision and affected text.",
+      "falsifier": "A ledger omission, duplicate, changed catalog, unsupported status class, or excluded request admitted as a fresh observation."
+    },
+    {
+      "test": "Independently check source locations against Git objects and verify that a deliberately omitted result and changed containing blob fail closed.",
+      "falsifier": "Either altered evidence is accepted, or source blocks cannot be recovered from the recorded blobs."
+    }
+  ],
+  "tools": {
+    "parser": "markdown-it-py 4.0.0 with linkify-it-py 2.0.3, historical gfm-like token walker",
+    "shell": "Git 2.56.1, Python 3.12.14 and curl 8.14.1",
+    "reproduction_seeds": [37, 91]
+  },
+  "interpretation": "A HEAD response measures the observed initial route. Success does not establish body identity, format, fragment validity or claim correctness. A failed route remains distinct from evidence that no alternative public source exists. The full criterion remains open for semantic dispositions, outstanding older sources, translations and branch or upstream coverage outside this cohort."
+}

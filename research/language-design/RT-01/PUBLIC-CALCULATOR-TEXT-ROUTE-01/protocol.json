@@ -1,0 +1,17 @@
+{
+  "study":"agent-workflow-pilot",
+  "criteria":["c2","c3"],
+  "experiment":"PUBLIC-CALCULATOR-TEXT-ROUTE-01",
+  "baseline":"104e76523b98b909732251fc27c2b018699ea9fe",
+  "previous_distinct_evidence":"fbd4f09e73ca8dc04d18932b29c1ddc4dfc75127",
+  "question":"Can an existing public checked-in project complete the supported lossless text import/edit route prerequisite for a matched semantic-MCP versus text agent trial, without changing language, authority, fixture, outcome oracle or leaving the maintained Toolchain?",
+  "scope":"Exact public examples/0003-calculator.md and its independently preflighted entire native project, draft/examples/0003-calculator, LanguageVersion 2.5.8.1.1, wire v15, build linux-x86_64/O0. Use original checked-in builtin, syscalls, darwin_io, stdlib in README import order. No hidden benchmark controls or newly written candidate. No model stage unless both routes pass qualification and an immutable versioned prospective edit trial is separately registered.",
+  "lanes":[
+    {"id":"as-checked-in","rule":"Copy exact unchanged complete package to a fresh disposable catalog; assert snapshot identity and binding version match source package.json, open workspace, independently run all thirteen published process scenarios against O0 and inspect exact observed statuses and artifacts. No changes to repository or fixtures."},
+    {"id":"authoritative-no-debug","rule":"Copy same original package byte-faithfully but omit only tables' debug .json sidecars (metadata and .index.json retained, .dump retained; README, attributes, etc unchanged). Fresh catalog and same import/identity, workspace, process-evaluator requirements."},
+    {"id":"whole-text-projection","rule":"Copy same unmodified original package with all textual sidecars, manifests, indexes and non-dump files but omit the binary .dump carriers. Fresh catalog, same exact snapshot and observable behavior required on successful import. On ordinary refusal retain exact domain diagnostic, unchanged catalog guard, enum of real tool and resources, and never call that a semantic vs text trial."}
+  ],
+  "gate":"If the text projection cannot import while checked-in complete and no-debug controls do and the maintained parser does not expose a separate real lossless authoring + import route, do not run a model or use a converter, JSON patch, canonical_body transport proxy, fixture-written binary dumps, simulated actions, organizer-only code or another fee snippet as a substitute. Withhold all agent quality, cost comparisons and recommendations, keep c2/c3 open.",
+  "independent_check":"External separate evaluator uses literal stdin/stdout/stderr/exit-class examples from the original public task, no adaptation from implementation or its verification report. Audit independently joins each import request, response, snapshot, workspace, build, artifact identifier and native bytes. Confirm sole package projection difference, exact state after any refusal, and tooling inventory. Abort on unqualified original or mismatched semantic result; preserve unexpected results.",
+  "attempts":"One fresh local loopback process per lane in fixed declared order. All public fixtures read-only; no paid services, arm changes, hidden cases, special authoring helpers, production changes, target patching or merge. Maximum outer wall guard 600s. No inference."
+}

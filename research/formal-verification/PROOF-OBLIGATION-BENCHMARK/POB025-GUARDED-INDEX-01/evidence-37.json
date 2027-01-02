@@ -1,0 +1,1519 @@
+{
+  "baseline": "4e70cf996ef4598521c62f59b98af55f22967a6c",
+  "bodies": "5e3c2e8113c49d6798f18f906843524c6d7dcc8f41c9b0d98b98255e1807ecab",
+  "claims": {
+    "scalar_alternative": {
+      "admission": "VerificationFailed",
+      "floating_checks_at_refusal": [
+        {
+          "contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "diagnostic": "expected a floating-point operand",
+          "implementation_hash": "68d3c492a117a7981fceb58dd93a0a2925099fe5ae5e1c96e536a368d0344f01",
+          "kind": "body_conformance",
+          "provided_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "status": "UNSUPPORTED"
+        },
+        {
+          "contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "implementation_hash": "68d3c492a117a7981fceb58dd93a0a2925099fe5ae5e1c96e536a368d0344f01",
+          "interface_hash": "93ccbacb3cc5ec5ae25befba36a0647c939e54b8a994d69dd709e54bb9bfb911",
+          "kind": "public_refinement",
+          "provided_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "reused": true,
+          "status": "VERIFIED"
+        }
+      ],
+      "identity": {
+        "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = n - (n - i);\n    index\n}",
+        "contract": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+        "implementation": "68d3c492a117a7981fceb58dd93a0a2925099fe5ae5e1c96e536a368d0344f01",
+        "interface": "93ccbacb3cc5ec5ae25befba36a0647c939e54b8a994d69dd709e54bb9bfb911"
+      },
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "68d3c492a117a7981fceb58dd93a0a2925099fe5ae5e1c96e536a368d0344f01",
+              "kind": "public_refinement",
+              "obligation_hash": "3fbf18177dcf4704a87acb5601eed0503e1e449093485d193885d2164d1e29b3",
+              "public_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+              "verification_context_hash": "01acddf9c32027229005ba165424665e96a84044b6d67079c4a473ce4bd2500c"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "68d3c492a117a7981fceb58dd93a0a2925099fe5ae5e1c96e536a368d0344f01",
+              "kind": "body_conformance",
+              "obligation_hash": "ca11b3b4e2f07440e18e2fb6fe06422278033d5828c5f6b507a366d3c7a18475",
+              "verification_context_hash": "acd98a0248798e51d56dd2dc19b07827ff868397b0317dd950625d9743452b17"
+            },
+            "status": "UNSUPPORTED"
+          }
+        ],
+        "checks": [],
+        "ok": false,
+        "run_ids_field_returned": true,
+        "status": "UNSUPPORTED",
+        "unsupported": [],
+        "wire_sha256": null
+      }
+    },
+    "scalar_reference": {
+      "admission": "published",
+      "floating_checks_at_refusal": [],
+      "identity": {
+        "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = i;\n    index\n}",
+        "contract": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+        "implementation": "b5cfadbf3eedac12fbff0c4ea3457e7eaa367f6e7d7a56ed522efa60f5cf4bc1",
+        "interface": "04e1f7feb6329befa8f52ab8c1f9408d6f5120e444fb7d1fe6bc05fded04873a"
+      },
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "b5cfadbf3eedac12fbff0c4ea3457e7eaa367f6e7d7a56ed522efa60f5cf4bc1",
+              "kind": "body_conformance",
+              "obligation_hash": "2bca1a58cc58bb65e2790b39bd481f8e459261c8a6fea68e3de8720d28a7a049",
+              "verification_context_hash": "53d71fcda58efadbccaad335054756074710aa4058c694a5844e395eefa83d18"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "b5cfadbf3eedac12fbff0c4ea3457e7eaa367f6e7d7a56ed522efa60f5cf4bc1",
+              "kind": "public_refinement",
+              "obligation_hash": "ebfbb4cfee4fef7781acc390824f3e11114200167c6a0188a353b99687efb855",
+              "public_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+              "verification_context_hash": "65d933536d79099e6c39c78087c69c1225a25167c21b2f922d5bf843a57b9805"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "checks": [],
+        "ok": true,
+        "run_ids_field_returned": true,
+        "status": "VERIFIED",
+        "unsupported": [],
+        "wire_sha256": null
+      }
+    },
+    "scalar_shifted": {
+      "admission": "VerificationFailed",
+      "floating_checks_at_refusal": [
+        {
+          "contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "diagnostic": "expected a floating-point operand",
+          "implementation_hash": "1ae304be39d7d8ed819c7516c2664fdea34b0d78206b8b263b1cfae8f9b6743c",
+          "kind": "body_conformance",
+          "provided_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "status": "UNSUPPORTED"
+        },
+        {
+          "contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "implementation_hash": "1ae304be39d7d8ed819c7516c2664fdea34b0d78206b8b263b1cfae8f9b6743c",
+          "interface_hash": "401229b2bfae5bfc5120efc9cd4742741eb041520ae15b0b4e2bcc61ccf4853c",
+          "kind": "public_refinement",
+          "provided_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "reused": true,
+          "status": "VERIFIED"
+        }
+      ],
+      "identity": {
+        "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = i + 1;\n    index\n}",
+        "contract": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+        "implementation": "1ae304be39d7d8ed819c7516c2664fdea34b0d78206b8b263b1cfae8f9b6743c",
+        "interface": "401229b2bfae5bfc5120efc9cd4742741eb041520ae15b0b4e2bcc61ccf4853c"
+      },
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "1ae304be39d7d8ed819c7516c2664fdea34b0d78206b8b263b1cfae8f9b6743c",
+              "kind": "public_refinement",
+              "obligation_hash": "6e6ec9ed40c1b450f9dc0683401082b7083cc4d399b83ba00dedbd5325c20f2d",
+              "public_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+              "verification_context_hash": "632c88e4c7d02c2741dccbc86f1c7926338d88126dd7930b2e7d4e594dfce97e"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "1ae304be39d7d8ed819c7516c2664fdea34b0d78206b8b263b1cfae8f9b6743c",
+              "kind": "body_conformance",
+              "obligation_hash": "d3b30f9d030a090766e105d29d5f981ff21da458863724717c4bf2dc9722cbf0",
+              "verification_context_hash": "e031e02a37e0313b1078588bebf72e67349f2c95b70eee7fbb8f6ca61e4573d6"
+            },
+            "status": "UNSUPPORTED"
+          }
+        ],
+        "checks": [],
+        "ok": false,
+        "run_ids_field_returned": true,
+        "status": "UNSUPPORTED",
+        "unsupported": [],
+        "wire_sha256": null
+      }
+    },
+    "slice_alternative": {
+      "admission": "VerificationFailed",
+      "floating_checks_at_refusal": [
+        {
+          "contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "diagnostic": "the source is outside the floating-point proof fragment",
+          "implementation_hash": "0b311b08d2ff14f13ed52aaa87431b6cd536f7bd197ac8e15c461dff59182dfd",
+          "kind": "body_conformance",
+          "provided_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "status": "UNSUPPORTED"
+        },
+        {
+          "contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "implementation_hash": "0b311b08d2ff14f13ed52aaa87431b6cd536f7bd197ac8e15c461dff59182dfd",
+          "interface_hash": "091ac4d0580c96e2c1dd2251e2d738b2cf6d56c8e4ed4736c67ef49e5e804ea9",
+          "kind": "public_refinement",
+          "provided_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "reused": true,
+          "status": "VERIFIED"
+        }
+      ],
+      "identity": {
+        "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = n - (n - i);\n    if index < 0 || index >= n { return -2; }\n    let data = [0u8, 1u8, 2u8];\n    let logical = &data[..(n as Usize)];\n    logical[index as Usize] as I64\n}",
+        "contract": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+        "implementation": "0b311b08d2ff14f13ed52aaa87431b6cd536f7bd197ac8e15c461dff59182dfd",
+        "interface": "091ac4d0580c96e2c1dd2251e2d738b2cf6d56c8e4ed4736c67ef49e5e804ea9"
+      },
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "0b311b08d2ff14f13ed52aaa87431b6cd536f7bd197ac8e15c461dff59182dfd",
+              "kind": "body_conformance",
+              "obligation_hash": "1716a9d73e5b7636555f6d2c9466acca3e54d1812ee8dbe1755bf5cda3b760b6",
+              "verification_context_hash": "3180f171c313bab09bc4b4c8c0a9ee6e03645525ab4f98bca0f47ff7fefc391c"
+            },
+            "status": "UNSUPPORTED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "0b311b08d2ff14f13ed52aaa87431b6cd536f7bd197ac8e15c461dff59182dfd",
+              "kind": "public_refinement",
+              "obligation_hash": "c1f9cdeefec699c9a3d7487381836ab10e3bb2ea7752f359af6eb3dc6355e444",
+              "public_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+              "verification_context_hash": "8ce096f26beba76d1feb6913cd99a5e9b4cbe9b5a958d6b3568aa5353a22b2dc"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "checks": [],
+        "ok": false,
+        "run_ids_field_returned": true,
+        "status": "UNSUPPORTED",
+        "unsupported": [],
+        "wire_sha256": null
+      }
+    },
+    "slice_reference": {
+      "admission": "VerificationFailed",
+      "floating_checks_at_refusal": [
+        {
+          "contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "diagnostic": "the source is outside the floating-point proof fragment",
+          "implementation_hash": "f07095a3ed172cb493fcbb0c15065de059f0c5f8cd287ddb26dc4de9034fc762",
+          "kind": "body_conformance",
+          "provided_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "status": "UNSUPPORTED"
+        },
+        {
+          "contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "implementation_hash": "f07095a3ed172cb493fcbb0c15065de059f0c5f8cd287ddb26dc4de9034fc762",
+          "interface_hash": "a3e7cf00f6d9c3d3fe43b4437537bf6403ef31e830bc4b76348a1b5d53a76848",
+          "kind": "public_refinement",
+          "provided_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "reused": true,
+          "status": "VERIFIED"
+        }
+      ],
+      "identity": {
+        "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = i;\n    if index < 0 || index >= n { return -2; }\n    let data = [0u8, 1u8, 2u8];\n    let logical = &data[..(n as Usize)];\n    logical[index as Usize] as I64\n}",
+        "contract": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+        "implementation": "f07095a3ed172cb493fcbb0c15065de059f0c5f8cd287ddb26dc4de9034fc762",
+        "interface": "a3e7cf00f6d9c3d3fe43b4437537bf6403ef31e830bc4b76348a1b5d53a76848"
+      },
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "f07095a3ed172cb493fcbb0c15065de059f0c5f8cd287ddb26dc4de9034fc762",
+              "kind": "body_conformance",
+              "obligation_hash": "24c875afb4776a1fdcb2e4c2a25207777eb0f597eefac3c28340832757d4e9d6",
+              "verification_context_hash": "a26db7d2d17d49e22be90b9dba305b6dc54a54851bfbdb4ff543ebab07e05d18"
+            },
+            "status": "UNSUPPORTED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "f07095a3ed172cb493fcbb0c15065de059f0c5f8cd287ddb26dc4de9034fc762",
+              "kind": "public_refinement",
+              "obligation_hash": "2d1f505c78f09f4889cd159d9f244a6d3aa56024fd0ed4af79040c4da576edbc",
+              "public_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+              "verification_context_hash": "f1b356f672f89835c1cfb128e8eb2b716bad9b2777c0d2fe2e357f4f3d7bf617"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "checks": [],
+        "ok": false,
+        "run_ids_field_returned": true,
+        "status": "UNSUPPORTED",
+        "unsupported": [],
+        "wire_sha256": null
+      }
+    },
+    "slice_shifted": {
+      "admission": "VerificationFailed",
+      "floating_checks_at_refusal": [
+        {
+          "contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "diagnostic": "the source is outside the floating-point proof fragment",
+          "implementation_hash": "ed4609c5c480cb85992708fabb450471c488f78d121921e1f88295ba15e24fa0",
+          "kind": "body_conformance",
+          "provided_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "status": "UNSUPPORTED"
+        },
+        {
+          "contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "implementation_hash": "ed4609c5c480cb85992708fabb450471c488f78d121921e1f88295ba15e24fa0",
+          "interface_hash": "8faf724cd6a1df1e563c34400183be64210a040002a50798f2de9ac94a59199d",
+          "kind": "public_refinement",
+          "provided_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+          "reused": true,
+          "status": "VERIFIED"
+        }
+      ],
+      "identity": {
+        "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = i + 1;\n    if index < 0 || index >= n { return -2; }\n    let data = [0u8, 1u8, 2u8];\n    let logical = &data[..(n as Usize)];\n    logical[index as Usize] as I64\n}",
+        "contract": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+        "implementation": "ed4609c5c480cb85992708fabb450471c488f78d121921e1f88295ba15e24fa0",
+        "interface": "8faf724cd6a1df1e563c34400183be64210a040002a50798f2de9ac94a59199d"
+      },
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "ed4609c5c480cb85992708fabb450471c488f78d121921e1f88295ba15e24fa0",
+              "kind": "body_conformance",
+              "obligation_hash": "8d2dbd77e2a3bfaec087d08b534f85ec3a0bd2806e28a4cefe7862bbcad2e8d5",
+              "verification_context_hash": "66d4c55b51b7fc0ebea9f82aa787bd1e706feebc3d4935eda63108c8dea4a09b"
+            },
+            "status": "UNSUPPORTED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "ed4609c5c480cb85992708fabb450471c488f78d121921e1f88295ba15e24fa0",
+              "kind": "public_refinement",
+              "obligation_hash": "dd33c1413e58651d94c969f52afb896f3b6d1d9bdb7be5b9327042a1f8115c1d",
+              "public_contract_hash": "b3f91d8cfc462b16a479e5b028567585c2d12c1709836406f685cffc42828d4a",
+              "verification_context_hash": "1cd7b268db50b4c221b274ffde2cc3b8562fe5f510c3f06b26186cf40a5db16e"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "checks": [],
+        "ok": false,
+        "run_ids_field_returned": true,
+        "status": "UNSUPPORTED",
+        "unsupported": [],
+        "wire_sha256": null
+      }
+    }
+  },
+  "native": {
+    "identities": {
+      "slice_alternative": {
+        "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = n - (n - i);\n    if index < 0 || index >= n { return -2; }\n    let data = [0u8, 1u8, 2u8];\n    let logical = &data[..(n as Usize)];\n    logical[index as Usize] as I64\n}",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "e6a30954222aba8a64c0d5df4d63965865b7180b7ecec2cb90dc7d6fa1e414f4",
+        "interface": "ac843380f17394fe890ec232e7c65ecc004b9bd88d448b0dcbac5c2028aff9f2"
+      },
+      "slice_reference": {
+        "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = i;\n    if index < 0 || index >= n { return -2; }\n    let data = [0u8, 1u8, 2u8];\n    let logical = &data[..(n as Usize)];\n    logical[index as Usize] as I64\n}",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "9e63554bcc19a28e75e34826b7a30e6e5d74cdf23b6e4d732a4350382f134601",
+        "interface": "cddeb41993bcc9f7174f72297c2b9693851dee08d2e8a5bdb341cf557a3b9d0b"
+      },
+      "slice_shifted": {
+        "canonicalBody": "{\n    if n < 0 || n > 3 || i < 0 || i >= n { return -1; }\n    let index = i + 1;\n    if index < 0 || index >= n { return -2; }\n    let data = [0u8, 1u8, 2u8];\n    let logical = &data[..(n as Usize)];\n    logical[index as Usize] as I64\n}",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "7e955e8afca3787dba821420a7c3d0d25fbc7a670047c6478022df85fcf4aedf",
+        "interface": "18e090976d7ff5f830d7a5611e98943bcd97ea2d8dd0c912b31b07658b8816b0"
+      }
+    },
+    "report": {
+      "attempts": [],
+      "checks": [],
+      "ok": true,
+      "run_ids_field_returned": false,
+      "status": "NO_OBLIGATIONS",
+      "unsupported": [],
+      "wire_sha256": null
+    },
+    "runs": {
+      "O0": {
+        "artifact_bytes": 3939304,
+        "artifact_sha256": "e04fa60fa8f1eed1c5d3a8a0992fe61fd1c3695f365a25b037bfbda99458042b",
+        "observations": {
+          "slice_alternative": [
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 0,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 1,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 1
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 0,
+              "admitted": true,
+              "expected": 0,
+              "i": 0,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 1,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 2
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 0,
+              "admitted": true,
+              "expected": 0,
+              "i": 0,
+              "n": 2
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 1,
+              "admitted": true,
+              "expected": 1,
+              "i": 1,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 0,
+              "admitted": true,
+              "expected": 0,
+              "i": 0,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 1,
+              "admitted": true,
+              "expected": 1,
+              "i": 1,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 2,
+              "admitted": true,
+              "expected": 2,
+              "i": 2,
+              "n": 3
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 3
+            }
+          ],
+          "slice_reference": [
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 0,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 1,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 1
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 0,
+              "admitted": true,
+              "expected": 0,
+              "i": 0,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 1,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 2
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 0,
+              "admitted": true,
+              "expected": 0,
+              "i": 0,
+              "n": 2
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 1,
+              "admitted": true,
+              "expected": 1,
+              "i": 1,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 0,
+              "admitted": true,
+              "expected": 0,
+              "i": 0,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 1,
+              "admitted": true,
+              "expected": 1,
+              "i": 1,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 2,
+              "admitted": true,
+              "expected": 2,
+              "i": 2,
+              "n": 3
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 3
+            }
+          ],
+          "slice_shifted": [
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 0,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 1,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 1
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "actual": -2,
+              "admitted": true,
+              "expected": -2,
+              "i": 0,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 1,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 2
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "actual": 1,
+              "admitted": true,
+              "expected": 1,
+              "i": 0,
+              "n": 2
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "actual": -2,
+              "admitted": true,
+              "expected": -2,
+              "i": 1,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "actual": 1,
+              "admitted": true,
+              "expected": 1,
+              "i": 0,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "actual": 2,
+              "admitted": true,
+              "expected": 2,
+              "i": 1,
+              "n": 3
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "actual": -2,
+              "admitted": true,
+              "expected": -2,
+              "i": 2,
+              "n": 3
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 3
+            }
+          ]
+        },
+        "verification_status": "unchecked"
+      },
+      "O3": {
+        "artifact_bytes": 3550392,
+        "artifact_sha256": "9a82882cb0b61b457eed914c2d1f733f75b0d0472b3783e27b6f7004c77e2523",
+        "observations": {
+          "slice_alternative": [
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 0,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 1,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 1
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 0,
+              "admitted": true,
+              "expected": 0,
+              "i": 0,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 1,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 2
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 0,
+              "admitted": true,
+              "expected": 0,
+              "i": 0,
+              "n": 2
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 1,
+              "admitted": true,
+              "expected": 1,
+              "i": 1,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 0,
+              "admitted": true,
+              "expected": 0,
+              "i": 0,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 1,
+              "admitted": true,
+              "expected": 1,
+              "i": 1,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 2,
+              "admitted": true,
+              "expected": 2,
+              "i": 2,
+              "n": 3
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 3
+            }
+          ],
+          "slice_reference": [
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 0,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 1,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 1
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 0,
+              "admitted": true,
+              "expected": 0,
+              "i": 0,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 1,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 2
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 0,
+              "admitted": true,
+              "expected": 0,
+              "i": 0,
+              "n": 2
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 1,
+              "admitted": true,
+              "expected": 1,
+              "i": 1,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 0,
+              "admitted": true,
+              "expected": 0,
+              "i": 0,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 1,
+              "admitted": true,
+              "expected": 1,
+              "i": 1,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "actual": 2,
+              "admitted": true,
+              "expected": 2,
+              "i": 2,
+              "n": 3
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 3
+            }
+          ],
+          "slice_shifted": [
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 0,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 1,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 0
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 1
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "actual": -2,
+              "admitted": true,
+              "expected": -2,
+              "i": 0,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 1,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 1
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 2
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "actual": 1,
+              "admitted": true,
+              "expected": 1,
+              "i": 0,
+              "n": 2
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "actual": -2,
+              "admitted": true,
+              "expected": -2,
+              "i": 1,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 2,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 2
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": -1,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "actual": 1,
+              "admitted": true,
+              "expected": 1,
+              "i": 0,
+              "n": 3
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "actual": 2,
+              "admitted": true,
+              "expected": 2,
+              "i": 1,
+              "n": 3
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "actual": -2,
+              "admitted": true,
+              "expected": -2,
+              "i": 2,
+              "n": 3
+            },
+            {
+              "O1": null,
+              "O2": null,
+              "actual": -1,
+              "admitted": false,
+              "expected": -1,
+              "i": 3,
+              "n": 3
+            }
+          ]
+        },
+        "verification_status": "unchecked"
+      }
+    }
+  },
+  "python": "3.12.14",
+  "runner": "5810b4f8f45431214fbb083cb997de7c240483b4390760264373e6b09b99d618",
+  "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "solver_capture": "63b74f0b3fa6af4f2ce2cb5ee92f6e99156800b884c76c46c257c3990fa763ab",
+  "solver_streams": {
+    "50ee5cc93cabe88e6aaa50bf8b9b6f79fb2e2080e28f787f49196790ad10fade": {
+      "answers": [
+        "sat",
+        "unsat",
+        "unsat",
+        "sat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "sat",
+        "unsat",
+        "unsat",
+        "unsat"
+      ],
+      "sha256": "8053b88414e0ed82db36f9c0c013372a19d70b663e285fcfa9a2f6ff329fb308"
+    }
+  },
+  "source_hashes": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB014-OPTION-ROUTING-01/check.py": "8b48b56224b84c6b86a2cbb5ceb7372079cfaa60edfe4bf0fd79f17ec6605ca1",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-025.json": "339895081fc4a44c8f47bb481c4b83b9287abbe18cc14daf25e4f2ed26c6d5ea",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "verifiers": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

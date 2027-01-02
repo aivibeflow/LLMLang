@@ -1,0 +1,71 @@
+{
+  "study_id": "vcg-04-modular-generation",
+  "criteria": [
+    "c3",
+    "c4"
+  ],
+  "experiment_id": "VCG-TWO-CALL-SITES-01",
+  "baseline": "3970ac7ac8e7a0e2df70bf5278aca3b5629460a8",
+  "profile": "One scalar I64 sequential caller at ordinary Toolchain edition 2.5.8.1.1. Exactly two direct pinned calls, each with a separate required-contract input interval. The first result becomes the second input. No loops, writes, recursion, errors on the admitted inputs or general production generation.",
+  "cases": {
+    "reference": {
+      "first_bumps": [
+        1
+      ],
+      "second_upper": 3,
+      "second_body": 1,
+      "public_bump": 2
+    },
+    "tight_second": {
+      "first_bumps": [
+        1
+      ],
+      "second_upper": 2,
+      "second_body": 1,
+      "public_bump": 2
+    },
+    "wide_first": {
+      "first_bumps": [
+        1,
+        2
+      ],
+      "second_upper": 3,
+      "second_body": 1,
+      "public_bump": 2
+    },
+    "changed_provider": {
+      "first_bumps": [
+        1
+      ],
+      "second_upper": 3,
+      "second_body": 2,
+      "public_bump": 2
+    },
+    "changed_public": {
+      "first_bumps": [
+        1
+      ],
+      "second_upper": 3,
+      "second_body": 1,
+      "public_bump": 3
+    }
+  },
+  "assertions": {
+    "A": "For each accepted source declaration, bind the two source offsets, ordered value flow, required hashes, provider identities, public binding and provided hashes to typed IR. Compare both emitted call relations and the composed roles against separately specified finite expectations.",
+    "B": "A narrowed second pin can fail only at second call argument 3. A widened first required relation can permit argument 4 at the second call, which the actual first provider never returns; classify abstract and concrete reachability separately. An independently decoded transfer of a different value or false verified composition falsifies this scope.",
+    "C": "The new provider body is invalid even when its unchanged provided promise refines the required relation and caller. An independently changed public promise fails public refinement while the body and call chain remain valid. Actual commit must refuse each incomplete claim.",
+    "D": "A missing call-occurrence obligation cannot pass the detached evidence assembly. Old checked artifacts cannot apply to a fresh provider, source path, required pin or public contract. Compare full exact role roster and authority, even for recomputed bundle digests."
+  },
+  "expected_mcp": {
+    "reference": "VERIFIED",
+    "tight_second": "REJECTED",
+    "wide_first": "UNKNOWN or REJECTED with explicit abstract-only status",
+    "changed_provider": "REJECTED",
+    "changed_public": "REJECTED"
+  },
+  "native_observation_amendment": {
+    "recorded_after": "First successful exact resolver, legacy verifier and detached proof replay across all five profiles.",
+    "before": "First ordinary C shared native build of the reference.",
+    "prediction": "The exact published reference exposed as a C ABI symbol returns 2, 3 and 4 on caller inputs 0, 1 and 2. Rejected profiles remain unpublished. This finite native check neither changes role classifications nor becomes compiler correspondence proof."
+  }
+}

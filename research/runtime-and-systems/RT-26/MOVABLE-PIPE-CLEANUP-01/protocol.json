@@ -1,0 +1,43 @@
+{
+  "id": "RT26-MOVABLE-PIPE-CLEANUP-01",
+  "study": "runtime-budget-settlement",
+  "criteria": [
+    "c2",
+    "c3"
+  ],
+  "baseline": "bca03c57a5e3ea9eee960cc7916637c314990f41",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Do ordinary scoped movable tasks preserve one-shot terminal results and live provider ownership across timely cancellation, a wall-clock timeout during cleanup, and late cancellation after cleanup begins, while another task settles?",
+  "route": "Ordinary hosted task_run_movable_scope_i64, two independently submitted movable children, native task_switch_worker, real task_completion_block_for and task_take_movable_result_i64. The first child's noncopyable owner is an actual private Linux pipe writer; an instrumented cleanup blocks before closing it. The second child performs a scalar marker and completes while cleanup is paused.",
+  "matrix": {
+    "cases": [
+      "ordinary return with a first cancellation request during lexical cleanup",
+      "early accepted cancellation"
+    ],
+    "optimize": [
+      "O0",
+      "O3"
+    ],
+    "seeds": [
+      37,
+      91
+    ],
+    "timed_wait_ms": 8
+  },
+  "expected": [
+    "Observe pending original result and no transport before the initial timed wait. At pending cleanup, a real timed wait of 8 ms returns false and does not consume the result. The pipe writer stays open with no HUP. Positive branch has two buffered bytes; early cancellation has zero buffered bytes.",
+    "Observe the second independently admitted child complete and transfer its own scalar result once while the first writer and result are still pending. Origin and destination worker TIDs differ; cleanup runs on the destination of that exact worker. Thread identity and fixture case labels are observations, not a public executor-generation identity.",
+    "Early cancellation request returns true before cleanup, late or repeated cancellation returns false once cleanup begins. After release, writer closes exactly once. Reader consumes exactly OK in the positive branch and then EOF, and sees EOF directly in the early cancellation branch. Result slot transfers Some(2) or cancelled once and repeats refuse.",
+    "Record monotonic and thread CPU endpoints for the host observer wait separately. Preserve the exact clock relationship and observed scope without turning CPU, transport or wall time into one quota."
+  ],
+  "falsifiers": [
+    "Any readiness or one-shot result while gated cleanup still owns the writer, a missing or duplicate close, transport or result mismatch, timer waking before the requested barrier, or a dependency on released cleanup to complete the independent sibling."
+  ],
+  "limits": "One private kernel pipe, two tasks, three observation roles and ordinary hosted Linux x86-64. This study does not implement the five-byte quota, grant authority, resident or virtual accounting, or runtime-generation identity, and does not close c2/c3.",
+  "followup": {
+    "initial_disposition": "A direct asynchronous foreign caller was refused at authoring and was replaced with the ordinary synchronous forwarding function. After that correction, the initial ordinary no-early-cancel process did not complete under its preregistered assertion that a first cancellation during gated cleanup must refuse. It reached the provider watchdog and exited 89. The initial receipt does not isolate the blocked step.",
+    "source_review": "The selected request path rejects a previously requested or terminal slot, regardless of whether its execution is Cleaning. Normal destruction of the lexical owner can run inside Future::poll, before the dispatch sees Poll::Ready. A cancellation request during that cleanup may be acknowledged without replacing the already computed return.",
+    "new_observations": "Record late acknowledgement instead of trapping on it. Test duplicate acknowledgement before release and terminal acknowledgement after result consumption. Acknowledge early with no value or acknowledge first late with an existing normal return. Preserve the original preregistered late-refusal expectation as a falsified hypothesis if that trace is observed."
+  }
+}

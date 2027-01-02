@@ -1,0 +1,4 @@
+{
+  "diagnostic": "Initial seed 37 reached native v1 and ordinary v2 verification on compact layout. Its runner incorrectly asserted that world-scope v2 verification lists only active static probe. Ordinary output contains three exact rows for each of retained v1 and new v2 implementation. Preserve the diagnostic receipt separately. No failure of actual ordinary admission observed at that point.",
+  "correction": "Verify subject partitions explicitly: exactly the old and new static implementation IDs in v2, three rows each; count active rows separately. Require unchanged runtime absence and no behavioral proof inference. Repeat both fresh seeds and both layouts under original fixture, caps and safety gates."
+}

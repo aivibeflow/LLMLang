@@ -1,0 +1,79 @@
+{
+  "revision": "129eb1e810244126a747f33eb811eaa15c80a6ac",
+  "output": "/workspace/scratch/42dda6eb8825/rt38-elf-129eb1e8-out",
+  "uid": 1000,
+  "kernel": "6.18.64",
+  "arch": "x86_64",
+  "python": "3.13.5",
+  "runs": [
+    {
+      "command": [
+        "timeout",
+        "-k",
+        "2s",
+        "30s",
+        "/usr/bin/python3",
+        "-B",
+        "run.py",
+        "129eb1e810244126a747f33eb811eaa15c80a6ac",
+        "first",
+        "/workspace/scratch/42dda6eb8825/os07-qualified-wheel/unicorn-2.1.4-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+      ],
+      "cwd": "/workspace/scratch/42dda6eb8825/rt38-wake-reg/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01",
+      "exit": 0,
+      "elapsed_ns": 910834457,
+      "stdout": "first.jsonl",
+      "stderr": "first.stderr",
+      "sha256": {
+        "first.jsonl": "e65d308e6d29a19c8a3d72045446b321367563f0ec06c45af3c690952e1abf76",
+        "first.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "command": [
+        "timeout",
+        "-k",
+        "2s",
+        "30s",
+        "/usr/bin/python3",
+        "-B",
+        "run.py",
+        "129eb1e810244126a747f33eb811eaa15c80a6ac",
+        "clean",
+        "/workspace/scratch/42dda6eb8825/os07-qualified-wheel/unicorn-2.1.4-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+      ],
+      "cwd": "/workspace/scratch/42dda6eb8825/rt38-cost-clean/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01",
+      "exit": 0,
+      "elapsed_ns": 821722864,
+      "stdout": "clean.jsonl",
+      "stderr": "clean.stderr",
+      "sha256": {
+        "clean.jsonl": "5e4846e146d2262d893b3ae89b256cc7a997e60255653e3882ed766916164757",
+        "clean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "command": [
+        "timeout",
+        "-k",
+        "2s",
+        "15s",
+        "/usr/bin/python3",
+        "-B",
+        "audit.py",
+        "129eb1e810244126a747f33eb811eaa15c80a6ac",
+        "/workspace/scratch/42dda6eb8825/rt38-elf-129eb1e8-out/first.jsonl",
+        "/workspace/scratch/42dda6eb8825/rt38-elf-129eb1e8-out/clean.jsonl"
+      ],
+      "cwd": "/workspace/scratch/42dda6eb8825/rt38-cost-clean/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01",
+      "exit": 0,
+      "elapsed_ns": 169222740,
+      "stdout": "checks.jsonl",
+      "stderr": "check.stderr",
+      "sha256": {
+        "checks.jsonl": "48107e3e9b7bcebc1dcdad20d6bf1f579097841d70b2d2183c787867f10df148",
+        "check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

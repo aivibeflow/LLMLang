@@ -1,0 +1,972 @@
+{
+  "baseline": "89ae7c729cf8b80e9fab6dbc852445520f975879",
+  "claims": [
+    {
+      "affected_decisions": [
+        "LL-005",
+        "LL-020"
+      ],
+      "anchor": "This RT-05 study compares three SPG projections for named record construction. A record has field identity and an evaluation sequence. Both ",
+      "claim": "The fixed schema holds field role apart from evaluation order over all six permutations and 27 initializer assignments per language. The restricted adapters check field coverage and per-field role.",
+      "class": "fixture-method",
+      "evidence": [
+        {
+          "blob": "3160c4cf0310b719c0fffa8304bf9235da7714df",
+          "path": "research/semantic-representation/RT-05/NAMED-RECORD-01/evidence.json"
+        },
+        {
+          "blob": "b97ef8999991c1c43b5d789c49c70a228fd6db3f",
+          "path": "research/semantic-representation/RT-05/NAMED-RECORD-01/run.py"
+        },
+        {
+          "blob": "a611c5c0ef8f5d435524387e328c928550f5cd9b",
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py"
+        },
+        {
+          "blob": "0e86564830d3668ee888ee7f7f5994be953a2598",
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+        }
+      ],
+      "falsifier": "An omitted or duplicate order/assignment, adapter acceptance of an invalid role, or mismatched native result.",
+      "id": "NR-01",
+      "limits": "Bounded grammar and synthetic effects. No general frontend or diagnostic equivalence.",
+      "lines": [
+        3,
+        9
+      ],
+      "report": {
+        "blob": "a3ef6d53d2426f54e962d49d9a4f32aa2f77e8e4",
+        "path": "research/semantic-representation/RT-05/RT-05-NAMED-RECORD-EVALUATION-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:named_records",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-005",
+        "LL-020"
+      ],
+      "anchor": "The full surface order stores every field in written order. Ordered observable operands store the field map and a sequence of only traced an",
+      "claim": "Full order, filtered observable order, and field-name order differ in sequencing only. The independent mask oracle matches 1,296 semantic vectors; the reproduced runner reports 3,888 Rust and Python observations.",
+      "class": "finite-and-native",
+      "evidence": [
+        {
+          "blob": "3160c4cf0310b719c0fffa8304bf9235da7714df",
+          "path": "research/semantic-representation/RT-05/NAMED-RECORD-01/evidence.json"
+        },
+        {
+          "blob": "b97ef8999991c1c43b5d789c49c70a228fd6db3f",
+          "path": "research/semantic-representation/RT-05/NAMED-RECORD-01/run.py"
+        },
+        {
+          "blob": "a611c5c0ef8f5d435524387e328c928550f5cd9b",
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py"
+        },
+        {
+          "blob": "0e86564830d3668ee888ee7f7f5994be953a2598",
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+        }
+      ],
+      "falsifier": "A positive native vector differs under a fixed source, order and mask or sorted evaluation publishes a partial record.",
+      "id": "NR-02",
+      "limits": "The archived per-language comparison is collapsed into one matched vector per input. Constructors supply no other effects.",
+      "lines": [
+        28,
+        32
+      ],
+      "report": {
+        "blob": "a3ef6d53d2426f54e962d49d9a4f32aa2f77e8e4",
+        "path": "research/semantic-representation/RT-05/RT-05-NAMED-RECORD-EVALUATION-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:named_records",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-004",
+        "LL-005",
+        "LL-020"
+      ],
+      "anchor": "| Projection | Exact classes | Equivalent pairs sharing a hash | Distinct pairs sharing a hash | Observation mismatches |",
+      "claim": "The full, filtered and field-only projections produce 162, 79 and 27 semantic-structure classes. Filtered order preserves all 177 equivalent pairs and distinguishes pairs with different observed behavior. Field-only collapses 228 distinct pairs and changes 592 vectors.",
+      "class": "finite-and-native",
+      "evidence": [
+        {
+          "blob": "3160c4cf0310b719c0fffa8304bf9235da7714df",
+          "path": "research/semantic-representation/RT-05/NAMED-RECORD-01/evidence.json"
+        },
+        {
+          "blob": "b97ef8999991c1c43b5d789c49c70a228fd6db3f",
+          "path": "research/semantic-representation/RT-05/NAMED-RECORD-01/run.py"
+        },
+        {
+          "blob": "a611c5c0ef8f5d435524387e328c928550f5cd9b",
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py"
+        },
+        {
+          "blob": "0e86564830d3668ee888ee7f7f5994be953a2598",
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+        }
+      ],
+      "falsifier": "An equal filtered class has a different entire eight-mask trace, or the independently reconstructed field-only count differs.",
+      "id": "NR-03",
+      "limits": "Finite effects and failure masks. Labels are treated as opaque equivalence-class identifiers, and no claim concerns their digest properties.",
+      "lines": [
+        34,
+        40
+      ],
+      "report": {
+        "blob": "a3ef6d53d2426f54e962d49d9a4f32aa2f77e8e4",
+        "path": "research/semantic-representation/RT-05/RT-05-NAMED-RECORD-EVALUATION-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:named_records",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-005",
+        "LL-020"
+      ],
+      "anchor": "Cases 4 and 58 exchange an infallible literal and a traced `beta` initializer. Both keep the `beta` then `gamma` effect order and share the ",
+      "claim": "Cases 4/58 share a filtered representation. Cases 8/35 share the field map and fail differently under mask 7. The reproduced runner refuses all five malformed input forms.",
+      "class": "native-controls",
+      "evidence": [
+        {
+          "blob": "3160c4cf0310b719c0fffa8304bf9235da7714df",
+          "path": "research/semantic-representation/RT-05/NAMED-RECORD-01/evidence.json"
+        },
+        {
+          "blob": "b97ef8999991c1c43b5d789c49c70a228fd6db3f",
+          "path": "research/semantic-representation/RT-05/NAMED-RECORD-01/run.py"
+        },
+        {
+          "blob": "a611c5c0ef8f5d435524387e328c928550f5cd9b",
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py"
+        },
+        {
+          "blob": "0e86564830d3668ee888ee7f7f5994be953a2598",
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+        }
+      ],
+      "falsifier": "An omitted/repeated/unknown field, wrong role, or missing Rust propagation is admitted, or the named trace witness is equal.",
+      "id": "NR-04",
+      "limits": "Negative controls exercise only generated named constructors and closed adapters.",
+      "lines": [
+        42,
+        42
+      ],
+      "report": {
+        "blob": "a3ef6d53d2426f54e962d49d9a4f32aa2f77e8e4",
+        "path": "research/semantic-representation/RT-05/RT-05-NAMED-RECORD-EVALUATION-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:named_records",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-020"
+      ],
+      "anchor": "The result supports separating canonical field roles from sequencing of observable operands. The permission to omit evaluations from the seq",
+      "claim": "A closed total literal can move relative to trace-producing operands in this fixture. Rust and CPython reproduce the common result and ordered trace; the original route records generated source and runtime identities.",
+      "class": "scope-and-replay",
+      "evidence": [
+        {
+          "blob": "3160c4cf0310b719c0fffa8304bf9235da7714df",
+          "path": "research/semantic-representation/RT-05/NAMED-RECORD-01/evidence.json"
+        },
+        {
+          "blob": "b97ef8999991c1c43b5d789c49c70a228fd6db3f",
+          "path": "research/semantic-representation/RT-05/NAMED-RECORD-01/run.py"
+        },
+        {
+          "blob": "a611c5c0ef8f5d435524387e328c928550f5cd9b",
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py"
+        },
+        {
+          "blob": "0e86564830d3668ee888ee7f7f5994be953a2598",
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+        }
+      ],
+      "falsifier": "A removed literal has a reached observable effect or the declared replay fails on the pinned environment.",
+      "id": "NR-05",
+      "limits": "Open for defaults, spreads, updates, partial ownership or cleanup, general effects and maintained source profiles.",
+      "lines": [
+        46,
+        57
+      ],
+      "report": {
+        "blob": "a3ef6d53d2426f54e962d49d9a4f32aa2f77e8e4",
+        "path": "research/semantic-representation/RT-05/RT-05-NAMED-RECORD-EVALUATION-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:named_records",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-005",
+        "LL-006",
+        "LL-020"
+      ],
+      "anchor": "When two source occurrences share a generated instruction, what must an SPG preserve for execution and for source provenance? The [source-oc",
+      "claim": "Separate checked observation axes: two guarded occurrences can share one generated use target while preserving two exact source links.",
+      "class": "fixture-method",
+      "evidence": [
+        {
+          "blob": "c8716216386e120ebf8ecb697bc0e1c6e994b3ac",
+          "path": "research/semantic-representation/RT-05/SHARED-INSTRUCTION-PROVENANCE-01/evidence.json"
+        },
+        {
+          "blob": "5882c650237d7de954da8a0e7789bf6bdcece1fb",
+          "path": "research/semantic-representation/RT-05/SHARED-INSTRUCTION-PROVENANCE-01/run.py"
+        }
+      ],
+      "falsifier": "A source occurrence link is omitted or points to the wrong slot despite equal spelling.",
+      "id": "SI-01",
+      "limits": "Closed synthetic grammar, one operation, two independent guards. No backend extraction or native code.",
+      "lines": [
+        5,
+        18
+      ],
+      "report": {
+        "blob": "ca6d4c4545f9bb8e6cfbf81bdd1b8005621f5027",
+        "path": "research/semantic-representation/RT-05/RT-05-SHARED-INSTRUCTION-PROVENANCE-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:instruction_sharing",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-005",
+        "LL-020"
+      ],
+      "anchor": "Each strategy was compared with the baseline on all 20 combinations of five integer values and both Boolean guards.",
+      "claim": "Independent guarded evaluation reproduces all 160 source/target comparisons, 32 mismatches, and the first mismatch for each nonzero arm.",
+      "class": "finite",
+      "evidence": [
+        {
+          "blob": "c8716216386e120ebf8ecb697bc0e1c6e994b3ac",
+          "path": "research/semantic-representation/RT-05/SHARED-INSTRUCTION-PROVENANCE-01/evidence.json"
+        },
+        {
+          "blob": "5882c650237d7de954da8a0e7789bf6bdcece1fb",
+          "path": "research/semantic-representation/RT-05/SHARED-INSTRUCTION-PROVENANCE-01/run.py"
+        }
+      ],
+      "falsifier": "Any first mismatch or count differs, including an extra eager emit or a stale reused mutable read.",
+      "id": "SI-02",
+      "limits": "Only five integers, two guards, four operations and two sharing strategies.",
+      "lines": [
+        22,
+        31
+      ],
+      "report": {
+        "blob": "ca6d4c4545f9bb8e6cfbf81bdd1b8005621f5027",
+        "path": "research/semantic-representation/RT-05/RT-05-SHARED-INSTRUCTION-PROVENANCE-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:instruction_sharing",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-005",
+        "LL-006"
+      ],
+      "anchor": "Three formatting variants parse to the same typed graph and use the same generated instruction identifier. Their source identities and spans",
+      "claim": "The three textual variants preserve one graph and target relation; six exact source links have independently located spans. The reproduced runner rejects missing, swapped, wrong-target and stale-source cases.",
+      "class": "finite-map-controls",
+      "evidence": [
+        {
+          "blob": "c8716216386e120ebf8ecb697bc0e1c6e994b3ac",
+          "path": "research/semantic-representation/RT-05/SHARED-INSTRUCTION-PROVENANCE-01/evidence.json"
+        },
+        {
+          "blob": "5882c650237d7de954da8a0e7789bf6bdcece1fb",
+          "path": "research/semantic-representation/RT-05/SHARED-INSTRUCTION-PROVENANCE-01/run.py"
+        }
+      ],
+      "falsifier": "A changed source revision or swapped identical-text spans can pass on the same registered artifact.",
+      "id": "SI-03",
+      "limits": "No live source-map format or interactive debugger evidence.",
+      "lines": [
+        33,
+        33
+      ],
+      "report": {
+        "blob": "ca6d4c4545f9bb8e6cfbf81bdd1b8005621f5027",
+        "path": "research/semantic-representation/RT-05/RT-05-SHARED-INSTRUCTION-PROVENANCE-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:instruction_sharing",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-008",
+        "LL-020"
+      ],
+      "anchor": "Three formatting variants parse to the same typed graph and use the same generated instruction identifier. Their source identities and spans",
+      "claim": "The exact map on the changed operation also validates. This map gives correspondence of named locations, while the behavior check evaluates context, ordered effects and refusal separately.",
+      "class": "finite-boundary-control",
+      "evidence": [
+        {
+          "blob": "c8716216386e120ebf8ecb697bc0e1c6e994b3ac",
+          "path": "research/semantic-representation/RT-05/SHARED-INSTRUCTION-PROVENANCE-01/evidence.json"
+        },
+        {
+          "blob": "5882c650237d7de954da8a0e7789bf6bdcece1fb",
+          "path": "research/semantic-representation/RT-05/SHARED-INSTRUCTION-PROVENANCE-01/run.py"
+        }
+      ],
+      "falsifier": "An admissible map necessarily establishes behavior in a separately specified model, or the changed operation map is rejected by the pinned location rule.",
+      "id": "SI-04",
+      "limits": "Changed operation is a deliberate model control. No actual machine lowering, cost, general extraction or concurrency.",
+      "lines": [
+        33,
+        39
+      ],
+      "report": {
+        "blob": "ca6d4c4545f9bb8e6cfbf81bdd1b8005621f5027",
+        "path": "research/semantic-representation/RT-05/RT-05-SHARED-INSTRUCTION-PROVENANCE-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:instruction_sharing",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-004",
+        "LL-005",
+        "ADR-052"
+      ],
+      "anchor": "An LLMLang snapshot can contain several references to the same mutable location or several locations with equal contents. A value-based repr",
+      "claim": "The three projections test original labels, detached root copies and one shared table. A cross-root reference can reach the same cell even when replay allocates new locations.",
+      "class": "fixture-method",
+      "evidence": [
+        {
+          "blob": "86b663ecf2cb97c5504e1fbd2e608fd39a094e6f",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/evidence.json"
+        },
+        {
+          "blob": "494b0adfe643b0f38d841fb8203e3b7a8377076a",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/observe.js"
+        },
+        {
+          "blob": "a75c48a542f95c2649dde8b1b11b742b7eff02fc",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/run.py"
+        }
+      ],
+      "falsifier": "Reconstructing independent roots preserves the same cross-root alias relation on the documented one-cell witness.",
+      "id": "MR-01",
+      "limits": "Three ordered roots, up to three live cells, one next edge, initial value 10. No arbitrary unordered canonicalization claim.",
+      "lines": [
+        3,
+        23
+      ],
+      "report": {
+        "blob": "3d6c6d08afa8a3039a41c9823bc519caab1e4399",
+        "path": "research/semantic-representation/RT-05/RT-05-MUTABLE-REFERENCE-TOPOLOGY-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:mutable_references",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-004",
+        "LL-005",
+        "ADR-052"
+      ],
+      "anchor": "An independent finite isomorphism oracle groups graphs by enumerating all renamings. It produces 184 classes from 336 enumerated inputs. Acr",
+      "claim": "The independent bounded path relation covers 336 admitted source inputs and 184 classes, all 1,948 exact transport coordinates and 46,752 recipe vectors per runtime as replayed.",
+      "class": "finite-and-native",
+      "evidence": [
+        {
+          "blob": "86b663ecf2cb97c5504e1fbd2e608fd39a094e6f",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/evidence.json"
+        },
+        {
+          "blob": "494b0adfe643b0f38d841fb8203e3b7a8377076a",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/observe.js"
+        },
+        {
+          "blob": "a75c48a542f95c2649dde8b1b11b742b7eff02fc",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/run.py"
+        }
+      ],
+      "falsifier": "Graph class omitted, duplicated, changed by permitted reorder, or the two runtimes report different complete observations.",
+      "id": "MR-02",
+      "limits": "Six closed recipes. Runtime agreement and idempotence are checked by the original runners; no general alias discovery.",
+      "lines": [
+        27,
+        29
+      ],
+      "report": {
+        "blob": "3d6c6d08afa8a3039a41c9823bc519caab1e4399",
+        "path": "research/semantic-representation/RT-05/RT-05-MUTABLE-REFERENCE-TOPOLOGY-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:mutable_references",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-004",
+        "LL-005",
+        "ADR-052"
+      ],
+      "anchor": "| Graph representation | Changed recipe traces | Changed keys under relabeling | Distinct graph pairs sharing a key | Colliding pairs with d",
+      "claim": "One shared table preserves every trace under tested labels and order. Separate-root restoration changes 4,758 traces and groups 161 distinct graph pairs (156 different traces); physical labels change every renamed representation while preserving traces.",
+      "class": "finite-and-native",
+      "evidence": [
+        {
+          "blob": "86b663ecf2cb97c5504e1fbd2e608fd39a094e6f",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/evidence.json"
+        },
+        {
+          "blob": "494b0adfe643b0f38d841fb8203e3b7a8377076a",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/observe.js"
+        },
+        {
+          "blob": "a75c48a542f95c2649dde8b1b11b742b7eff02fc",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/run.py"
+        }
+      ],
+      "falsifier": "A different graph merges under the shared relation, or a separate-root comparison does not lose the sibling write in the explicit witness.",
+      "id": "MR-03",
+      "limits": "Projected traces are retained as differences from the concrete reference. Path-equivalence checks apply only to this bounded ordered graph.",
+      "lines": [
+        31,
+        37
+      ],
+      "report": {
+        "blob": "3d6c6d08afa8a3039a41c9823bc519caab1e4399",
+        "path": "research/semantic-representation/RT-05/RT-05-MUTABLE-REFERENCE-TOPOLOGY-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:mutable_references",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-004",
+        "LL-005"
+      ],
+      "anchor": "An independent finite isomorphism oracle groups graphs by enumerating all renamings. It produces 184 classes from 336 enumerated inputs. Acr",
+      "claim": "Duplicate cells, missing roots, missing targets and unreachable cells cause all three fixture projections to refuse.",
+      "class": "native-controls",
+      "evidence": [
+        {
+          "blob": "86b663ecf2cb97c5504e1fbd2e608fd39a094e6f",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/evidence.json"
+        },
+        {
+          "blob": "494b0adfe643b0f38d841fb8203e3b7a8377076a",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/observe.js"
+        },
+        {
+          "blob": "a75c48a542f95c2649dde8b1b11b742b7eff02fc",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/run.py"
+        }
+      ],
+      "falsifier": "A malformed control produces an accepted projected graph.",
+      "id": "MR-04",
+      "limits": "Four specific malformed shapes; no general decoder validation.",
+      "lines": [
+        27,
+        27
+      ],
+      "report": {
+        "blob": "3d6c6d08afa8a3039a41c9823bc519caab1e4399",
+        "path": "research/semantic-representation/RT-05/RT-05-MUTABLE-REFERENCE-TOPOLOGY-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:mutable_references",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-002",
+        "LL-004",
+        "ADR-052"
+      ],
+      "anchor": "A graph encoding for mutable snapshots needs to retain location identity within the snapshot even when the transport can renumber locations.",
+      "claim": "Fresh Python and exact Node/V8 replay matches the retained graph, relabeling and recipe ledger. A portable snapshot can rename locations while preserving the concrete links.",
+      "class": "scope-and-replay",
+      "evidence": [
+        {
+          "blob": "86b663ecf2cb97c5504e1fbd2e608fd39a094e6f",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/evidence.json"
+        },
+        {
+          "blob": "494b0adfe643b0f38d841fb8203e3b7a8377076a",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/observe.js"
+        },
+        {
+          "blob": "a75c48a542f95c2649dde8b1b11b742b7eff02fc",
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/run.py"
+        }
+      ],
+      "falsifier": "A same-topology label rewrite changes a recipe outcome under the shared table, or local rerun disagrees with the pinned receipt.",
+      "id": "MR-05",
+      "limits": "No persistent object lifetime across edits, ownership/authority, concurrency, weak refs, collection or production storage claim.",
+      "lines": [
+        41,
+        52
+      ],
+      "report": {
+        "blob": "3d6c6d08afa8a3039a41c9823bc519caab1e4399",
+        "path": "research/semantic-representation/RT-05/RT-05-MUTABLE-REFERENCE-TOPOLOGY-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:mutable_references",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-001",
+        "LL-005",
+        "ADR-020"
+      ],
+      "anchor": "A generic method can select the same implementation while the bound receiver changes what a call returns or mutates. This experiment compare",
+      "claim": "One code/type selection can bind distinct receiver biases and cells. Native pointer/type observations are runtime-local; reconstructed shared references and portable descriptor fields determine the toy snapshot.",
+      "class": "fixture-method",
+      "evidence": [
+        {
+          "blob": "d3404f52136c97abd11cfc9fbd48945ec821d973",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/evidence.json"
+        },
+        {
+          "blob": "578fe323aaf9f196ebea9ef8876495c5fba89490",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/observe.c"
+        },
+        {
+          "blob": "0fe093d7d2a149b68548bc88d3f168754d9a6f60",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/observe.rs"
+        },
+        {
+          "blob": "82c4f5d7eafd1b30fa9bc50583f50029d625b2c6",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/run.py"
+        }
+      ],
+      "falsifier": "A bound receiver changes the tested reusable method/type witness, or the portable projection requires native addresses.",
+      "id": "BM-01",
+      "limits": "Two receiver roles, one bounded sequential method. Native equality witnesses are not a portable identity representation.",
+      "lines": [
+        3,
+        23
+      ],
+      "report": {
+        "blob": "cc0daf19e69156eb71e955615746b5cd249a85bc",
+        "path": "research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:bound_methods",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-005",
+        "LL-020",
+        "ADR-052"
+      ],
+      "anchor": "The corpus enumerates 108 contexts with three choices per bias or cell value, including 27 shared contexts. Five recipes use both receivers ",
+      "claim": "The independent state machine checks the complete 108 contexts (27 shared), all five recipes and every archived trace delta; exact fresh C and Rust runs match the 8,640-vector receipt.",
+      "class": "finite-and-native",
+      "evidence": [
+        {
+          "blob": "d3404f52136c97abd11cfc9fbd48945ec821d973",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/evidence.json"
+        },
+        {
+          "blob": "578fe323aaf9f196ebea9ef8876495c5fba89490",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/observe.c"
+        },
+        {
+          "blob": "0fe093d7d2a149b68548bc88d3f168754d9a6f60",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/observe.rs"
+        },
+        {
+          "blob": "82c4f5d7eafd1b30fa9bc50583f50029d625b2c6",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/run.py"
+        }
+      ],
+      "falsifier": "A missing context or a changed ordered before/after value under a declared backend.",
+      "id": "BM-02",
+      "limits": "The archived raw row stores one matched profile's traces and the original runner checks all four profiles.",
+      "lines": [
+        27,
+        27
+      ],
+      "report": {
+        "blob": "cc0daf19e69156eb71e955615746b5cd249a85bc",
+        "path": "research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:bound_methods",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-004",
+        "LL-005",
+        "ADR-052"
+      ],
+      "anchor": "| Descriptor | Recipe vectors changed | Distinct contexts sharing a key | Colliding pairs with different traces |",
+      "claim": "Code-only merges all 5,778 context pairs, with 527 changed vectors. Values-only merges 27 behaviorally distinct pairs and changes 135 vectors. Shared-cell reconstruction preserves all observed vectors and context distinctions.",
+      "class": "finite-and-native",
+      "evidence": [
+        {
+          "blob": "d3404f52136c97abd11cfc9fbd48945ec821d973",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/evidence.json"
+        },
+        {
+          "blob": "578fe323aaf9f196ebea9ef8876495c5fba89490",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/observe.c"
+        },
+        {
+          "blob": "0fe093d7d2a149b68548bc88d3f168754d9a6f60",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/observe.rs"
+        },
+        {
+          "blob": "82c4f5d7eafd1b30fa9bc50583f50029d625b2c6",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/run.py"
+        }
+      ],
+      "falsifier": "A values-only reconstruction preserves the sibling read on the equal-valued shared-versus-separate witness, or an exact reconstruction loses it.",
+      "id": "BM-03",
+      "limits": "Rows cover one code body and fixed small scalar domains. Context equivalence is scoped to those fields and the tested recipe set.",
+      "lines": [
+        29,
+        35
+      ],
+      "report": {
+        "blob": "cc0daf19e69156eb71e955615746b5cd249a85bc",
+        "path": "research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:bound_methods",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-004",
+        "LL-005"
+      ],
+      "anchor": "The code-only descriptor contains the type and method and restores a default receiver environment when used as a complete snapshot. The valu",
+      "claim": "The persisted descriptor round trip restores the recorded references. Wrong method, missing cell and unused cell refuse in the reproduced fixture.",
+      "class": "native-controls",
+      "evidence": [
+        {
+          "blob": "d3404f52136c97abd11cfc9fbd48945ec821d973",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/evidence.json"
+        },
+        {
+          "blob": "578fe323aaf9f196ebea9ef8876495c5fba89490",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/observe.c"
+        },
+        {
+          "blob": "0fe093d7d2a149b68548bc88d3f168754d9a6f60",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/observe.rs"
+        },
+        {
+          "blob": "82c4f5d7eafd1b30fa9bc50583f50029d625b2c6",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/run.py"
+        }
+      ],
+      "falsifier": "A descriptor with one of the three planted malformed shapes reconstructs a usable receiver.",
+      "id": "BM-04",
+      "limits": "Closed schema, no actual production receiver serialization or lifetime validation.",
+      "lines": [
+        23,
+        23
+      ],
+      "report": {
+        "blob": "cc0daf19e69156eb71e955615746b5cd249a85bc",
+        "path": "research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:bound_methods",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    },
+    {
+      "affected_decisions": [
+        "LL-001",
+        "LL-005",
+        "ADR-020",
+        "ADR-052"
+      ],
+      "anchor": "## Implications and scope",
+      "claim": "Method code can name the reusable part while an executable receiver snapshot needs applicable capture, alias and state premises. The recorded native toolchain replay matches.",
+      "class": "scope-and-replay",
+      "evidence": [
+        {
+          "blob": "d3404f52136c97abd11cfc9fbd48945ec821d973",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/evidence.json"
+        },
+        {
+          "blob": "578fe323aaf9f196ebea9ef8876495c5fba89490",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/observe.c"
+        },
+        {
+          "blob": "0fe093d7d2a149b68548bc88d3f168754d9a6f60",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/observe.rs"
+        },
+        {
+          "blob": "82c4f5d7eafd1b30fa9bc50583f50029d625b2c6",
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/run.py"
+        }
+      ],
+      "falsifier": "At fixed captures and shared cell reference, the same snapshot cannot reproduce the named trace, or an out-of-scope state change is accepted without validation.",
+      "id": "BM-05",
+      "limits": "Source-to-runtime capture/lifetime, later mutation validity, concurrent behavior, ABI and general closure serialization remain open. No compiler cache test is run.",
+      "lines": [
+        37,
+        52
+      ],
+      "report": {
+        "blob": "cc0daf19e69156eb71e955615746b5cd249a85bc",
+        "path": "research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md"
+      },
+      "reproduction": {
+        "independent_check": "audit.py:bound_methods",
+        "matches": "byte-identical to pinned fixture evidence",
+        "result": "passed",
+        "seed_replays": [
+          37,
+          91
+        ]
+      }
+    }
+  ],
+  "controls": {
+    "duplicate-record": "record coordinate",
+    "missing-shared-occurrence": "source occurrence label or span",
+    "omitted-record": "record count",
+    "wrong-order-same-terminal": "record result or ordered prefix",
+    "wrong-source-object": "wrong source object: research/research-management/registry/stage-0.json"
+  },
+  "coordinated_comparison": {
+    "exact_path_and_blob": {
+      "research/semantic-representation/RT-05/RT-05-MUTABLE-REFERENCE-TOPOLOGY-2026-11-25.md": "in_scope_uncovered",
+      "research/semantic-representation/RT-05/RT-05-NAMED-RECORD-EVALUATION-2026-11-25.md": "in_scope_uncovered",
+      "research/semantic-representation/RT-05/RT-05-SHARED-INSTRUCTION-PROVENANCE-2026-11-25.md": "in_scope_uncovered",
+      "research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md": "in_scope_uncovered"
+    },
+    "overlapping_claim_spans": 0,
+    "sources_checked": 12
+  },
+  "independent_recomputation": {
+    "bound-method": {
+      "contexts": 108,
+      "metrics": {
+        "code_only": {
+          "changed_recipe_vectors": 527,
+          "colliding_context_pairs": 5778,
+          "colliding_pairs_with_different_traces": 5778
+        },
+        "exact": {
+          "changed_recipe_vectors": 0,
+          "colliding_context_pairs": 0,
+          "colliding_pairs_with_different_traces": 0
+        },
+        "values_only": {
+          "changed_recipe_vectors": 135,
+          "colliding_context_pairs": 27,
+          "colliding_pairs_with_different_traces": 27
+        }
+      },
+      "profiles": [
+        "c_O0",
+        "c_O2",
+        "rust_O0",
+        "rust_O3"
+      ]
+    },
+    "mutable-reference": {
+      "admitted_inputs": 336,
+      "classes": 184,
+      "metrics": {
+        "physical_ids": {
+          "changed_key": 1948,
+          "false_identity_observation_pairs": 0,
+          "false_identity_pairs": 0,
+          "trace_drift": 0
+        },
+        "root_local": {
+          "changed_key": 0,
+          "false_identity_observation_pairs": 156,
+          "false_identity_pairs": 161,
+          "trace_drift": 4758
+        },
+        "shared_graph": {
+          "changed_key": 0,
+          "false_identity_observation_pairs": 0,
+          "false_identity_pairs": 0,
+          "trace_drift": 0
+        }
+      },
+      "variants": 1948
+    },
+    "named-record": {
+      "cases": 162,
+      "policies": {
+        "field_map": {
+          "classes": 27,
+          "distinct_behavior_pairs": 228,
+          "observation_mismatches": 592,
+          "same_behavior_pairs": 177
+        },
+        "ordered_effects": {
+          "classes": 79,
+          "distinct_behavior_pairs": 0,
+          "observation_mismatches": 0,
+          "same_behavior_pairs": 177
+        },
+        "surface_order": {
+          "classes": 162,
+          "distinct_behavior_pairs": 0,
+          "observation_mismatches": 0,
+          "same_behavior_pairs": 0
+        }
+      },
+      "semantic_vectors": 1296
+    },
+    "shared-instruction": {
+      "comparisons": 160,
+      "mismatches": {
+        "observable_emit": {
+          "eager": 10,
+          "lazy": 5
+        },
+        "pure_partial": {
+          "eager": 2,
+          "lazy": 0
+        },
+        "pure_total": {
+          "eager": 0,
+          "lazy": 0
+        },
+        "read_across_write": {
+          "eager": 10,
+          "lazy": 5
+        }
+      },
+      "source_occurrence_links": 6
+    }
+  }
+}

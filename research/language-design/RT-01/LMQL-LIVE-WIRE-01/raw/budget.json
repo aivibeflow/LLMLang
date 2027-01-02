@@ -1,0 +1,132 @@
+[
+  {
+    "held-body-73-broad": {
+      "choice": [
+        "replace_body",
+        "r1"
+      ],
+      "positions_with_termination": 48
+    },
+    "held-body-73-cut": {
+      "choice": [
+        "replace_body",
+        "r1"
+      ],
+      "positions_with_termination": 48
+    },
+    "held-body-73-exact": {
+      "choice": [
+        "replace_body",
+        "r1"
+      ],
+      "positions_with_termination": 48
+    },
+    "held-both-58-broad": {
+      "choice": [
+        "replace_body",
+        "r1"
+      ],
+      "positions_with_termination": 45
+    },
+    "held-both-58-cut": {
+      "choice": [
+        "replace_body",
+        "r1"
+      ],
+      "positions_with_termination": 45
+    },
+    "held-both-58-exact": {
+      "choice": [
+        "replace_body",
+        "r1"
+      ],
+      "positions_with_termination": 45
+    },
+    "held-pin-26-broad": {
+      "choice": [
+        "pin_provider",
+        "r1"
+      ],
+      "positions_with_termination": 51
+    },
+    "held-pin-26-cut": {
+      "choice": [
+        "pin_provider",
+        "r1"
+      ],
+      "positions_with_termination": 51
+    },
+    "held-pin-26-exact": {
+      "choice": [
+        "pin_provider",
+        "r1"
+      ],
+      "positions_with_termination": 51
+    }
+  },
+  {
+    "held-body-73-broad": {
+      "choice": [
+        "replace_body",
+        "r1"
+      ],
+      "positions_with_termination": 48
+    },
+    "held-body-73-cut": {
+      "choice": [
+        "replace_body",
+        "r1"
+      ],
+      "positions_with_termination": 48
+    },
+    "held-body-73-exact": {
+      "choice": [
+        "replace_body",
+        "r1"
+      ],
+      "positions_with_termination": 48
+    },
+    "held-both-58-broad": {
+      "choice": [
+        "replace_body",
+        "r1"
+      ],
+      "positions_with_termination": 45
+    },
+    "held-both-58-cut": {
+      "choice": [
+        "replace_body",
+        "r1"
+      ],
+      "positions_with_termination": 45
+    },
+    "held-both-58-exact": {
+      "choice": [
+        "replace_body",
+        "r1"
+      ],
+      "positions_with_termination": 45
+    },
+    "held-pin-26-broad": {
+      "choice": [
+        "pin_provider",
+        "r1"
+      ],
+      "positions_with_termination": 51
+    },
+    "held-pin-26-cut": {
+      "choice": [
+        "pin_provider",
+        "r1"
+      ],
+      "positions_with_termination": 51
+    },
+    "held-pin-26-exact": {
+      "choice": [
+        "pin_provider",
+        "r1"
+      ],
+      "positions_with_termination": 51
+    }
+  }
+]

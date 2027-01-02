@@ -1,0 +1,104 @@
+Started at Fri Dec 25 13:05:24 GMT 2026 (polyml-5.9.2_x86_64_32-linux on a5b0c3dacc4b)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/exp/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session HOL/HOL-Statespace
+Session Lib/ML_Utils (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session C-Parser/Simpl-VCG
+Session C-Parser/CParser
+Cleaned CParser
+Building CParser ...
+CParser: theory CParser.MapExtra
+CParser: theory CParser.MapExtraTrans
+CParser: theory CParser.Padding
+CParser: theory CParser.StaticFun
+CParser: theory CParser.Arrays
+CParser: theory CParser.Padding 100% (0.257s cumulated time)
+CParser: theory CParser.MapExtra 100% (2.170s cumulated time)
+CParser: theory CParser.MapExtraTrans 100% (0.146s cumulated time)
+CParser: theory CParser.StaticFun 100% (1.399s cumulated time)
+CParser: theory CParser.PrettyProgs
+CParser: theory CParser.Arrays 100% (2.007s cumulated time)
+CParser: theory CParser.IndirectCalls
+CParser: theory ML_Utils.ML_Utils
+CParser: theory Basics.CLib
+CParser: theory CParser.Addr_Type
+CParser: theory CParser.CTypesBase
+CParser: theory CParser.Addr_Type 100% (0.142s cumulated time)
+CParser: theory CParser.PrettyProgs 100% (0.143s cumulated time)
+CParser: theory CParser.IndirectCalls 100% (0.325s cumulated time)
+CParser: theory Basics.CLib 100% (0.153s cumulated time)
+CParser: theory CParser.CTypesDefs
+CParser: theory CParser.CTypesBase 100% (3.363s cumulated time)
+CParser: theory CParser.CTypes
+CParser: theory CParser.CTypesDefs 100% (8.470s cumulated time)
+CParser: theory CParser.HeapRawState
+CParser: theory CParser.Vanilla32_Preliminaries
+CParser: theory CParser.CTypes 100% (45.400s cumulated time)
+CParser: theory CParser.HeapRawState 100% (1.307s cumulated time)
+CParser: theory CParser.Word_Mem_Encoding
+CParser: theory CParser.Vanilla32
+CParser: theory CParser.CompoundCTypes
+CParser: theory CParser.Vanilla32_Preliminaries 100% (0.469s cumulated time)
+CParser: theory CParser.Word_Mem_Encoding 100% (0.071s cumulated time)
+CParser: theory CParser.Vanilla32 100% (1.339s cumulated time)
+CParser: theory CParser.ArraysMemInstance
+CParser: theory CParser.CompoundCTypes 100% (18.340s cumulated time)
+CParser: theory CParser.ArchArraysMemInstance
+CParser: theory CParser.ArraysMemInstance 100% (1.249s cumulated time)
+CParser: theory CParser.TypHeap
+CParser: theory CParser.ArchArraysMemInstance 100% (2.232s cumulated time)
+CParser: theory CParser.Separation
+CParser: theory CParser.TypHeap 100% (26.008s cumulated time)
+CParser: theory CParser.SepCode
+CParser: theory CParser.Separation 100% (11.152s cumulated time)
+CParser: theory CParser.SepInv
+CParser: theory CParser.SepCode 100% (32.893s cumulated time)
+CParser: theory CParser.SepTactic
+CParser: theory CParser.SepFrame
+CParser: theory CParser.SepInv 100% (2.340s cumulated time)
+CParser: theory CParser.SepTactic 100% (0.454s cumulated time)
+CParser: theory CParser.StructSupport
+CParser: theory CParser.SepFrame 100% (12.708s cumulated time)
+CParser: theory CParser.ArrayAssertion
+CParser: theory CParser.StructSupport 100% (3.957s cumulated time)
+CParser: theory CParser.CProof
+CParser: theory CParser.ArrayAssertion 100% (0.813s cumulated time)
+CParser: theory CParser.CLanguage
+CParser: theory CParser.ModifiesProofs
+CParser: theory CParser.CProof 100% (4.987s cumulated time)
+CParser: theory CParser.CLanguage 100% (0.147s cumulated time)
+CParser: theory CParser.PackedTypes
+CParser: theory CParser.ModifiesProofs 100% (0.592s cumulated time)
+CParser: theory CParser.CTranslation
+CParser: theory CParser.PackedTypes 100% (4.415s cumulated time)
+CParser: theory CParser.TypHeapLib
+CParser: theory CParser.CTranslation 100% (18.744s cumulated time)
+CParser: theory CParser.LemmaBucket_C
+CParser: theory CParser.TypHeapLib 100% (1.765s cumulated time)
+CParser: theory CParser.LemmaBucket_C 100% (11.472s cumulated time)
+Timing CParser (1 threads, 224.428s elapsed time, 225.569s cpu time, 19.653s GC time, factor 1.01)
+Finished CParser (0:03:58 elapsed time, 0:03:58 cpu time, factor 1.00)
+
+Finished at Fri Dec 25 13:09:44 GMT 2026
+0:04:19 elapsed time, 0:03:58 cpu time, factor 0.92

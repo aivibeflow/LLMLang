@@ -1,0 +1,14 @@
+{
+  "hosted_execspec_runs": 0,
+  "request_controls": [
+    "absent",
+    "new request",
+    "wrong head",
+    "unchanged request",
+    "zero counter",
+    "extra line",
+    "symlink",
+    "removed request"
+  ],
+  "workflow_and_cli_shape": "checked"
+}

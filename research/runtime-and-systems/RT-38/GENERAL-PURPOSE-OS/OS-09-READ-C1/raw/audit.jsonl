@@ -1,0 +1,35 @@
+{"accepted": 21}
+{"rejected": "missing", "reason": "count"}
+{"rejected": "duplicate", "reason": "count"}
+{"rejected": "swap", "reason": "identity"}
+{"rejected": "revision", "reason": "identity"}
+{"rejected": "sha256", "reason": "identity"}
+{"rejected": "elf", "reason": "identity"}
+{"rejected": "mode", "reason": "identity"}
+{"rejected": "case", "reason": "identity"}
+{"rejected": "clock", "reason": "clock"}
+{"rejected": "object", "reason": "open"}
+{"rejected": "version", "reason": "open"}
+{"rejected": "write right", "reason": "open"}
+{"rejected": "offset", "reason": "submit"}
+{"rejected": "request", "reason": "server"}
+{"rejected": "byte", "reason": "publish"}
+{"rejected": "position", "reason": "settle"}
+{"rejected": "loss", "reason": "error"}
+{"rejected": "revocation", "reason": "route"}
+{"rejected": "restore", "reason": "restore"}
+{"rejected": "errno", "reason": "settle"}
+{"rejected": "stale", "reason": "drop"}
+{"rejected": "cancel", "reason": "drop"}
+{"rejected": "queue", "reason": "refusal"}
+{"rejected": "order", "reason": "accept"}
+{"rejected": "limit", "reason": "limit"}
+{"rejected": "settlement", "reason": "done"}
+{"rejected": "frame", "reason": "release"}
+{"rejected": "exit", "reason": "exit"}
+{"rejected": "descriptor", "reason": "close"}
+{"rejected": "balance", "reason": "balance"}
+{"rejected": "cleanup", "reason": "cleanup"}
+{"rejected": "binary", "reason": "stdout"}
+{"rejected": "subject", "reason": "store"}
+{"rejected": "double settlement", "reason": "settle"}

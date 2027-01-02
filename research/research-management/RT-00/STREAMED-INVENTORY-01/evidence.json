@@ -1,0 +1,1334 @@
+{
+  "added_counts_by_direction": {
+    "formal-verification": 53,
+    "research-management": 37,
+    "runtime-and-systems": 23
+  },
+  "changed_duplicate_groups": {},
+  "checkpoint": "e74323c3d7ea385937b599436bc3249ab0d704d5",
+  "checkpoint_historical_manifest": {
+    "blob": "3ae7448e1c2f4d8eb86c6007894e410a2d3024d3",
+    "records": 953,
+    "records_for_paths_absent_from_tree": 0,
+    "source_label": "b347719bfcb27813b181e52af52e5474debcf65b",
+    "stale_shared_records": 89,
+    "unlisted_paths": 4816
+  },
+  "checkpoint_navigation": {
+    "artifacts_unreachable_with_directory_links": [],
+    "documents_unreachable_by_document_links": [],
+    "documents_unreachable_without_declared_references_or_readme_redirects": [],
+    "documents_unreachable_without_readme_redirects": [],
+    "documents_without_incoming_document_link": [],
+    "summary": {
+      "artifacts": 5770,
+      "artifacts_reachable_by_document_links": 4383,
+      "artifacts_reachable_with_directory_links": 5770,
+      "documents_reachable_by_document_links": 1536,
+      "documents_reachable_with_directory_links": 1536,
+      "documents_without_a_direct_index_link": 288,
+      "documents_without_an_incoming_document_link": 0,
+      "markdown_mdx_documents": 1536
+    },
+    "unresolved_local_path_occurrences": [
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "BugList.md"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/alive2.png"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/google.svg"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/matterlabs.svg"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/nlnet.svg"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/woven.svg"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "annotations.md#rules"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "considerations.md#canonicalization"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "considerations.md#ebnf"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "image-index.md#image-index-property-descriptions"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "media-types.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "media-types.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "annotations.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "config.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "layer.md#applying-changesets"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "media-types.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "./layer.md#non-distributable-layers"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "./layer.md#non-distributable-layers"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "annotations.md#pre-defined-annotation-keys"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "annotations.md#rules"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "config.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "config.md#imageid"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "conversion.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#applying-changesets"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#file-attributes"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#gzip-media-types"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#gzip-media-types"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#non-distributable-layers"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#zstd-media-types"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "media-types.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "media-types.md#compatibility-matrix"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "media-types.md#compatibility-matrix"
+      }
+    ]
+  },
+  "control": {
+    "directory_enhanced_reachability_after_control": true,
+    "lost_reachable_nodes": [
+      "research/research-management/RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md",
+      "research/research-management/RT-00/VERIFICATION-ARCHIVE-ROUTES-01/check.py",
+      "research/research-management/RT-00/VERIFICATION-ARCHIVE-ROUTES-01/evidence.json"
+    ],
+    "path": "research/research-management/RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md",
+    "removed_incoming_sources_from_rooted_graph": [
+      "PLAN.md",
+      "research/README.md",
+      "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md"
+    ]
+  },
+  "current_duplicate_group_count": 15,
+  "git": "git version 2.56.1",
+  "inventory_delta": {
+    "added": {
+      "research/formal-verification/RT-33/LINEAR-CERTIFICATE-BINDING-01/LinearCertificate.lean": {
+        "blob": "4065c0599382cc6dfaa7d270fa17812be65753dd",
+        "bytes": 4815,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/LINEAR-CERTIFICATE-BINDING-01/check.py": {
+        "blob": "b99adac64fb756b1209823154d2bc8d5cb202a41",
+        "bytes": 14063,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/LINEAR-CERTIFICATE-BINDING-01/evidence.json": {
+        "blob": "60e7addb3a71f00dc9b0e758e1dd6042853691ff",
+        "bytes": 31125,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/LLMLANG-LRAT-DIMACS-01/Dimacs.lean": {
+        "blob": "2bc10eac1d39e0d4a2aca47935e1e4985ad67e2f",
+        "bytes": 4210,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/LLMLANG-LRAT-DIMACS-01/check.py": {
+        "blob": "e261386f53d10563998504bd6650e55e2f468743",
+        "bytes": 11198,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/LLMLANG-LRAT-DIMACS-01/evidence.json": {
+        "blob": "134a36dde3004f768d829dbe8fbcbd73417f0b4c",
+        "bytes": 49453,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/NATIVE-VCG-ROUTE-INVENTORY-01/check.py": {
+        "blob": "768958d737b73ecc9770b6d6921364df436a39d9",
+        "bytes": 8415,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/NATIVE-VCG-ROUTE-INVENTORY-01/evidence.json": {
+        "blob": "d51b5af751a0a1c5360cda6a0ef20532a01d815a",
+        "bytes": 173585,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md": {
+        "blob": "230796971d837a27332311a98de08c06fe5f7c76",
+        "bytes": 7633,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md": {
+        "blob": "01b31460a4553bed6d2505c63c4020f9717fb640",
+        "bytes": 4893,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/RT-33-NATIVE-VCG-ROUTE-INVENTORY.md": {
+        "blob": "7f41719842a2049efb3df123b8ddd4d7d1954b01",
+        "bytes": 6109,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/RT-33-SMT-EXACT-COHORT.md": {
+        "blob": "8187c3400f24d2250b2466da1a6b560e5abb5e4b",
+        "bytes": 6996,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md": {
+        "blob": "be479cce44d44ea77e08bd6cc43a47e1a93b4a93",
+        "bytes": 7153,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/RT-33-VCG-CHECKER-PDG.md": {
+        "blob": "e7bcafa62760af4b3b34f12909a26e9b111a36a0",
+        "bytes": 4883,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md": {
+        "blob": "5c55744ed78c9fb73ead7a9d2fe218a145137bf4",
+        "bytes": 4976,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/RT-33-VCG-MIGRATION-GATE.md": {
+        "blob": "fd64d32d8db07b625a012cb8bfb304e6a9d70cf9",
+        "bytes": 9908,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/RT-33-VCG-PROJECTED-CALL.md": {
+        "blob": "306f64f7323803aa93ce77c5a1875d1d1f2ae8cf",
+        "bytes": 5619,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/RT-33-VCG-REGENERATION-CACHE.md": {
+        "blob": "7c2cc2e3d5f3737d9fc2a4ccc895db251f36e3e7",
+        "bytes": 4712,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/RT-33-VCG-SMT-WIRE-AUDIT.md": {
+        "blob": "4670001737300978e4c3812ad9bf2bd242b23875",
+        "bytes": 4964,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/RT-33-VCG-SOURCE-ATTRIBUTION.md": {
+        "blob": "9e1865d8a35a93e999a6c7dcc2f54372060588c9",
+        "bytes": 4422,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/RT-33-VCG-WHY3-DIFFERENTIAL.md": {
+        "blob": "97089da70e86b64752f764a0241629662975bcfe",
+        "bytes": 6446,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/RT-33-VIR-SUBJECT-BINDING.md": {
+        "blob": "d7dfb7d9da699ee8cbf9b2c382fa01f568f1038d",
+        "bytes": 5902,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/SMT-EXACT-COHORT-01/evidence.json": {
+        "blob": "c7274b07fdf36a4ba51ae20d305f9132132796fb",
+        "bytes": 149595,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/SMT-EXACT-COHORT-01/freeze.py": {
+        "blob": "62fb7eda45729f706ad04da92578b4a91421fe50",
+        "bytes": 14681,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/TINY-BV-CHECKED-BOUNDARY-01/CheckedBoundary.lean": {
+        "blob": "42c10951fa3344bd6172f9efd1bda9467410471b",
+        "bytes": 3244,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/TINY-BV-CHECKED-BOUNDARY-01/check.py": {
+        "blob": "957c7c60eb3be5aa6269ae88a762feee8cdd8ec0",
+        "bytes": 11489,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/TINY-BV-CHECKED-BOUNDARY-01/evidence.json": {
+        "blob": "3c181647addb73cdad971d2f67000b69c2f0b72d",
+        "bytes": 154797,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-CHECKER-PDG-01/check.py": {
+        "blob": "d640974c44aad1b0db1a5fa1b520327be0f2e3c9",
+        "bytes": 9745,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-CHECKER-PDG-01/evidence.json": {
+        "blob": "05cc9ade1aa865f7c00802caaeab56dffebde517",
+        "bytes": 112023,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-COMPLETE-ARTIFACT-01/Closure.lean": {
+        "blob": "caa8707693a9693cb28d143191cac57d8ffd6518",
+        "bytes": 2026,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-COMPLETE-ARTIFACT-01/check.py": {
+        "blob": "fdd44a32cc4eb899bd88482dab2d81a48f8d1085",
+        "bytes": 8967,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-COMPLETE-ARTIFACT-01/evidence.json": {
+        "blob": "34063f93337955c78899ed378f4da72aeb17622c",
+        "bytes": 12785,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-MIGRATION-GATE-01/check.py": {
+        "blob": "7625d3deaab2bc0ce6bb46d4166ef073deb14bf4",
+        "bytes": 19647,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-MIGRATION-GATE-01/evidence.json": {
+        "blob": "80c2994df67b7e9cae2ae97c93a89e3c5d4195b7",
+        "bytes": 46980,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-PROJECTED-CALL-01/Projection.lean": {
+        "blob": "ce60ccb27ce177450eb8a11888d1d4352e9d7972",
+        "bytes": 6034,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-PROJECTED-CALL-01/check.py": {
+        "blob": "8e475628f9c244abbfb28719cfdc361bdf06b5e4",
+        "bytes": 12030,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-PROJECTED-CALL-01/evidence.json": {
+        "blob": "5c3db62b4c4dce32452612e74d7ee93bade88052",
+        "bytes": 364476,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-REGENERATION-CACHE-01/check.py": {
+        "blob": "01d06e3035b648fc4d4e0fa05daaa439d668ba40",
+        "bytes": 11690,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-REGENERATION-CACHE-01/evidence.json": {
+        "blob": "eb63842cf6cfd619b031fc5a56343fcc48417f58",
+        "bytes": 71215,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-SMT-WIRE-AUDIT-01/check.py": {
+        "blob": "2d4f0499988a5020fbea21288513aca480b8f592",
+        "bytes": 11321,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-SMT-WIRE-AUDIT-01/evidence.json": {
+        "blob": "4a378ee8ff5e0892643dde27926cab9839e0625e",
+        "bytes": 14645,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-SOURCE-ATTRIBUTION-01/check.py": {
+        "blob": "afe6ff7be5c0394688417ea67e34430a8738e9d7",
+        "bytes": 6287,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-SOURCE-ATTRIBUTION-01/evidence.json": {
+        "blob": "5a77f54958e6719b39ced241e62309dd09411fd5",
+        "bytes": 13225,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-WHY3-DIFFERENTIAL-01/chart.py": {
+        "blob": "8108abb8d88097d7184482353405d1f127b49b96",
+        "bytes": 2806,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-WHY3-DIFFERENTIAL-01/check.py": {
+        "blob": "bfacd96b7948f52545516433f8d8dfdc59e7e604",
+        "bytes": 11033,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-WHY3-DIFFERENTIAL-01/elapsed.svg": {
+        "blob": "074e372b919b89a9befefc8614ee237b037ababf",
+        "bytes": 2464,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-WHY3-DIFFERENTIAL-01/evidence.json": {
+        "blob": "da66e23995e8a891827991311736c90e43efcd24",
+        "bytes": 20751,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VCG-WHY3-DIFFERENTIAL-01/timings.json": {
+        "blob": "435a08303d19c25329dcf3f295099a0d97b6ffa4",
+        "bytes": 9292,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VIR-SUBJECT-BINDING-01/check.py": {
+        "blob": "19cf8228fc7a10aad61005a6d4ee7d6e11ddbf83",
+        "bytes": 8719,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-33/VIR-SUBJECT-BINDING-01/evidence.json": {
+        "blob": "0bfb711175880f40ef0619f48c7bf5c792dca2e1",
+        "bytes": 6125,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-36/RT-36-TOOLCHAIN-DEADLINE-PUBLICATION.md": {
+        "blob": "3bac2f60035b351f57af0c7462e6e66b6e8c3ee0",
+        "bytes": 8123,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-36/TOOLCHAIN-DEADLINE-PUBLICATION-01/evidence.json": {
+        "blob": "a27eeef32e548be2b6a04d95bcf273250b5b3dd1",
+        "bytes": 23310,
+        "mode": "100644"
+      },
+      "research/formal-verification/RT-36/TOOLCHAIN-DEADLINE-PUBLICATION-01/run.py": {
+        "blob": "da5f9aa21b352e7ea140af2669934151b1e11595",
+        "bytes": 15080,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/BRANCH-INVENTORY-01/continuation-e80332e5-delta.tsv": {
+        "blob": "da2921a9127c5082527b279cd26e6ba73cad7c81",
+        "bytes": 202315,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/BRANCH-INVENTORY-01/continuation-e80332e5.json": {
+        "blob": "b6258c8608aa3c0fd37c7b02ccf54f52f21bb19a",
+        "bytes": 15467,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/CHANGED-ROLE-QUEUE-REPLAY-01/check.py": {
+        "blob": "dec2b2299cd385fb705ea6b4ed66ec98990994d9",
+        "bytes": 15845,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/CHANGED-ROLE-QUEUE-REPLAY-01/evidence.json": {
+        "blob": "1b6a6421df7d577401abbef11653c55015863c18",
+        "bytes": 67804,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/CITATION-VERIFICATION-DELTA-01/catalog.json": {
+        "blob": "5aeec88dc0eaaa15f242f494f3c60dabfacba3a0",
+        "bytes": 7003,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/CITATION-VERIFICATION-DELTA-01/check.py": {
+        "blob": "fec6b6720e9bcfc6cfcffd8c055ae1bc82315e3e",
+        "bytes": 5594,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/CITATION-VERIFICATION-DELTA-01/evidence.json": {
+        "blob": "d91145c78a755a58ab2a7c7928045c787462d8ae",
+        "bytes": 1259,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/CITATION-VERIFICATION-DELTA-01/heads.ndjson": {
+        "blob": "86e4e98bed8d2daa1ad6f9148dea68273cc9bf89",
+        "bytes": 3526,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/CITATION-VERIFICATION-DELTA-01/sources.json": {
+        "blob": "a5effb32dce3197ec1203e3a88982e14840cf506",
+        "bytes": 2094,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/COMPANION-ARCHITECTURE-01/check.py": {
+        "blob": "601f77cd348c966b227c9e2121402a7b0518edc2",
+        "bytes": 4521,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/COMPANION-ARCHITECTURE-01/evidence.json": {
+        "blob": "e2225a5944050e3b3f2faad33d8efa3cbc2ede91",
+        "bytes": 5161,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/LATE-VERIFICATION-CLAIMS-01/check.py": {
+        "blob": "22437ed737105ef060b3897fc9dd128f414b990c",
+        "bytes": 26886,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/LATE-VERIFICATION-CLAIMS-01/evidence.json": {
+        "blob": "b6a724cc5903e2aa7b8fa151734b232959c60dd2",
+        "bytes": 15624,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/LATEST-LINK-ANCHORS-01/continuation-e80332e5.json": {
+        "blob": "4acacb7c9f77767f00a4ee60e9eb0747cb91fbb0",
+        "bytes": 25039,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md": {
+        "blob": "3156e62b9de023e6e969a9211b11fc91dfaff059",
+        "bytes": 10738,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/RT-00-COMPANION-ARCHITECTURE.md": {
+        "blob": "9c93ab4bab6fd25b3a3d66d7401786be21a545c1",
+        "bytes": 3986,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md": {
+        "blob": "f77a088de0a08aa05a9a2d3ce24b3498d9f6428d",
+        "bytes": 7762,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md": {
+        "blob": "1b1ea1e59521ad912f27f32cad238f6e4f7415dc",
+        "bytes": 8636,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/RT-00-VERIFICATION-CITATION-DELTA.md": {
+        "blob": "20c0b45a12d23791fb154bf8ed77c52714960321",
+        "bytes": 4849,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/VERIFICATION-ARCHIVE-ROUTES-01/check.py": {
+        "blob": "f774b81011e816ca7b4659ef977b6dffcfb6f50f",
+        "bytes": 11379,
+        "mode": "100644"
+      },
+      "research/research-management/RT-00/VERIFICATION-ARCHIVE-ROUTES-01/evidence.json": {
+        "blob": "9abdb1403845d828956ad1c92b377bdd5f306ecf",
+        "bytes": 30430,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-0a025ddf.json": {
+        "blob": "32e72fe47300949afca7479e93dcedbb102b54c4",
+        "bytes": 98205,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-3c466b87.json": {
+        "blob": "12fd6482e8f76cd730702e7e246d2d55fc0dea9b",
+        "bytes": 97376,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-3d92834d.json": {
+        "blob": "534a74ad318e8644fd2777520c3f282f9f2b1b90",
+        "bytes": 97713,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-7aeec83f.json": {
+        "blob": "14bba373279d4be400fae9d3a29b96736d5e24ac",
+        "bytes": 96692,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-8e56c4b1.json": {
+        "blob": "8e1b5f76eeda755aa1c08803d66f652cd4d950c0",
+        "bytes": 98443,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-9681fe44.json": {
+        "blob": "dff611a691956758337ea175ec76669a0db1c0b9",
+        "bytes": 99501,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-9c52e00c.json": {
+        "blob": "764f51983ff9c8ad9049dc74f098e795665b3ea3",
+        "bytes": 96516,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-9deb9f2d.json": {
+        "blob": "c02a9553940364392679407e02346d9150554602",
+        "bytes": 97967,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-beaa70a7.json": {
+        "blob": "ee43cdd666bf2d0292879f40bc59349927ef1ceb",
+        "bytes": 96346,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-d2b334e1.json": {
+        "blob": "2e36c828167ae5d06fad768659cd146934749bb5",
+        "bytes": 100585,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-dad3d6c9.json": {
+        "blob": "61b875430626ed62afaefb2e021363ce6b3d5a22",
+        "bytes": 97202,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-dbf955c5.json": {
+        "blob": "eadd7f664fd37fadde9c2e8ecff96e87af547a15",
+        "bytes": 97028,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-dcdb6673.json": {
+        "blob": "06b43e74283aedb385e25ac5e9faf9cdfcc668b6",
+        "bytes": 96860,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-e80332e5.json": {
+        "blob": "edcc7d66784638e880acd1140502db67c08c40f1",
+        "bytes": 95664,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-f073ba9a.json": {
+        "blob": "b10abe961cc496e9ec8eeaee4d47a39f659c3ae9",
+        "bytes": 98683,
+        "mode": "100644"
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/continuation-f6dabf68.json": {
+        "blob": "05b5388b74f683dd5689fcc898d6d9440c8d9e62",
+        "bytes": 97537,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md": {
+        "blob": "d1302888a8394126b09a3319c57c6787a218b527",
+        "bytes": 5018,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-YIELD.md": {
+        "blob": "e4a802f5d413e7fda9b51747cf65f6fb78eff1bd",
+        "bytes": 5312,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOOT-QUALIFICATION.md": {
+        "blob": "b5665c99fec12c931d4979d6fc17a441da3a327b",
+        "bytes": 6151,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-PAGE-WALK.md": {
+        "blob": "5c27d51a11cdcefd9500437c91a970875cd78a6f",
+        "bytes": 5574,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/check.py": {
+        "blob": "be03922dbf83542a84dc7d329b9d9fb809179125",
+        "bytes": 8933,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/evidence.json": {
+        "blob": "ea0e83c61d0b576d477c68dc7fd8e70e4bd200ad",
+        "bytes": 10210,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/packages.json": {
+        "blob": "6c5a70d55c701e3973830134131a5ce5869d8390",
+        "bytes": 727,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/raw-observation.json": {
+        "blob": "6b6ee81005e7eb95f281d5d0f97443ce6ebd2a19",
+        "bytes": 14003,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-YIELD-01/check.py": {
+        "blob": "ccf80310999399ceb136534f0c981dfe401f2788",
+        "bytes": 12278,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-YIELD-01/evidence.json": {
+        "blob": "9ba1d321e30e082ea7ac2e59cef0f60f6752edc5",
+        "bytes": 11789,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-YIELD-01/probe.S": {
+        "blob": "ed046f35a1f36306fa937c90e9bbd1f0ec95ae0f",
+        "bytes": 347,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-YIELD-01/raw-observation.json": {
+        "blob": "c8d6fc8af82fa10aa6a3bb1376c86c6b98f160c7",
+        "bytes": 66143,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/check.py": {
+        "blob": "771658c85d595e45168737f950a4be46d2d1a35d",
+        "bytes": 16739,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": {
+        "blob": "83200eb63928398faa4c11d369b844a204067da6",
+        "bytes": 229,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/evidence.json": {
+        "blob": "985e12bb0c9075aaa7fdde7db73f433f76b0c096",
+        "bytes": 11708,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/packages.json": {
+        "blob": "5ee62b8eb9170249ecbb72c8c0d1cb8159e5085e",
+        "bytes": 3233,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.S": {
+        "blob": "d9fd9d65f209db95b5a5b6a1dfd9a4f1cb34068e",
+        "bytes": 114,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": {
+        "blob": "6fc51700f412f8beb0c9ae9c24f439b0dd3c9fc7",
+        "bytes": 109,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/raw-observation.json": {
+        "blob": "ef31050865686844ac025e323fabbde5d043099b",
+        "bytes": 22589,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-PC99-PAGE-WALK-01/Walk.lean": {
+        "blob": "b8fba64c7f268a255cc84fa8fc39c2a6468329a3",
+        "bytes": 2493,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-PC99-PAGE-WALK-01/check.py": {
+        "blob": "5ab205b350213945a71a7c903b7f8290dae4a12d",
+        "bytes": 13430,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-PC99-PAGE-WALK-01/evidence.json": {
+        "blob": "7390caa28e95b5b27f1a2a6029d62e7f5c666f67",
+        "bytes": 13109,
+        "mode": "100644"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-PC99-PAGE-WALK-01/raw-observation.json": {
+        "blob": "117ff3aa907ed5979f76181c5d0c7626bcd69936",
+        "bytes": 13951,
+        "mode": "100644"
+      }
+    },
+    "changed": {
+      "research/README.md": {
+        "after": {
+          "blob": "5ba350d76d5de78e4d3403ce2c3797d3bbe062e5",
+          "bytes": 66873,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "d7668ee891b01fb0b5ef955a9cbbf006230b5023",
+          "bytes": 65313,
+          "mode": "100644"
+        }
+      },
+      "research/formal-verification/README.md": {
+        "after": {
+          "blob": "b4a1042a66970012efa3ec82a4e39eecf1fba85d",
+          "bytes": 15913,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "4d48023e6be5af4c7a7c14e2601243edd1b9a559",
+          "bytes": 15182,
+          "mode": "100644"
+        }
+      },
+      "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md": {
+        "after": {
+          "blob": "8c1cba9c15dea029bc01cd9ebce8ae4830c55929",
+          "bytes": 26098,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "ee1454698bb6c0beb24ac8fc89a518e0b42d25c7",
+          "bytes": 25872,
+          "mode": "100644"
+        }
+      },
+      "research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md": {
+        "after": {
+          "blob": "f6965cd7a205fb7a1362fd9258078721558a5c70",
+          "bytes": 9570,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "c0126f3848b7c9c67845f7e57a02f2e83d08d2ae",
+          "bytes": 9353,
+          "mode": "100644"
+        }
+      },
+      "research/formal-verification/RT-33/RT-33-NATIVE-VCG-BASELINE.md": {
+        "after": {
+          "blob": "5dd5df684afa1b667a3663b58038e47093493a9d",
+          "bytes": 6557,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "ae6efe62e13bac214b02875141121645d29c534a",
+          "bytes": 6367,
+          "mode": "100644"
+        }
+      },
+      "research/formal-verification/RT-33/RT-33-NATIVE-VCG-SYMBOLIC-PATHS.md": {
+        "after": {
+          "blob": "9f8b58e966a3b636c2bb361421e492116d7fc4de",
+          "bytes": 5833,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "2ccd1ec7b0c0f6f6f1b8ceafe3b028f908b30517",
+          "bytes": 5635,
+          "mode": "100644"
+        }
+      },
+      "research/formal-verification/RT-33/RT-33-NATIVE-VIR-SPG.md": {
+        "after": {
+          "blob": "587eb5cbf5c3475fa4bd05765b32d0a65edf1e05",
+          "bytes": 6700,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "a43f9309b2ace8288ad918a08568299d660302e7",
+          "bytes": 6477,
+          "mode": "100644"
+        }
+      },
+      "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md": {
+        "after": {
+          "blob": "02bd7e48121ed2d35e64fb28dc8280d58c6b31b2",
+          "bytes": 11542,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "ff4c4fad63822ef9140e905b043d1cf96a192bdc",
+          "bytes": 10869,
+          "mode": "100644"
+        }
+      },
+      "research/formal-verification/VERIFICATION-COVERAGE.md": {
+        "after": {
+          "blob": "1452d0bdc60cca3421daa9fb37468c37461d2885",
+          "bytes": 19138,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "8900d9120735f9c59ba236268134168eb3c20aa6",
+          "bytes": 18552,
+          "mode": "100644"
+        }
+      },
+      "research/formal-verification/VERIFICATION-COVERAGE.ru.md": {
+        "after": {
+          "blob": "fa4f79790ae75bdc836a7e6f3e3384a288031322",
+          "bytes": 32251,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "a8f5fc22cee425650d3f34bc54b082d7f39f5f84",
+          "bytes": 32220,
+          "mode": "100644"
+        }
+      },
+      "research/language-design/RT-01/LLMLang-CONCEPT.ru.md": {
+        "after": {
+          "blob": "058cd53c23adf68e517ddb247c6d9197b0c74d0c",
+          "bytes": 69649,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "cc183a3fcc6fa887cb44c1e4ce885ebe17072a50",
+          "bytes": 69423,
+          "mode": "100644"
+        }
+      },
+      "research/research-management/README.md": {
+        "after": {
+          "blob": "37de169a1866264f7311b3b65b106f45d8e84dee",
+          "bytes": 13907,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "71bc7e0180dc0460523780c02efdf28c2766c1a8",
+          "bytes": 13510,
+          "mode": "100644"
+        }
+      },
+      "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md": {
+        "after": {
+          "blob": "bb3b6d41e074a28d25289e5d47a3f1f66bc6f738",
+          "bytes": 17212,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "e70250e693c97695565fb2d926fcdb9a6de651dd",
+          "bytes": 16458,
+          "mode": "100644"
+        }
+      },
+      "research/research-management/RT-00/RT-00-LATEST-LINK-ANCHOR-REPLAY.md": {
+        "after": {
+          "blob": "07941473481b4e19ac17b6ef9804e182ca6d9997",
+          "bytes": 8803,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "413c9489b770252d9f26264883d7dccff01be680",
+          "bytes": 8260,
+          "mode": "100644"
+        }
+      },
+      "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md": {
+        "after": {
+          "blob": "315f825910b0a55b1a755dc6854690c5f4a9bc05",
+          "bytes": 4137,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "8b0340f6d639fe4fe8466967376e6fb7258c6b2d",
+          "bytes": 3808,
+          "mode": "100644"
+        }
+      },
+      "research/research-management/RT-00/VERIFICATION-COVERAGE-COMPANION-01/check.py": {
+        "after": {
+          "blob": "a876d8e5a90ec6edc4d6a4c07da196ccc8e59f09",
+          "bytes": 3391,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "58a1ab2efc820d43f5058660557f124efcd3377c",
+          "bytes": 3250,
+          "mode": "100644"
+        }
+      },
+      "research/research-management/planning-and-synthesis/PLAN-CONTINUATION-01/check.py": {
+        "after": {
+          "blob": "6fc942ff3b898cbf0954d817a51a8068aaa14b7e",
+          "bytes": 4958,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "9df1d7c1c5557c0a53239cdad6ae45e75049cd46",
+          "bytes": 3494,
+          "mode": "100644"
+        }
+      },
+      "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md": {
+        "after": {
+          "blob": "86fca569e349153969e00549bcd5971919c01d66",
+          "bytes": 29935,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "c32c2940a9c404a16bbde5fa99162f71d2398988",
+          "bytes": 24000,
+          "mode": "100644"
+        }
+      },
+      "research/runtime-and-systems/README.md": {
+        "after": {
+          "blob": "4a8fce8aa9d9e4ee93821606fb80ff05e14c75d7",
+          "bytes": 10929,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "3520a543b663afef2313b0fdbb0c9f2ad5ece1e8",
+          "bytes": 10363,
+          "mode": "100644"
+        }
+      },
+      "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md": {
+        "after": {
+          "blob": "da909e505283a967850acf2f30deb9eb4208a348",
+          "bytes": 19264,
+          "mode": "100644"
+        },
+        "before": {
+          "blob": "40e5a52cb8dd2954f96ad8755870947432a505b6",
+          "bytes": 19207,
+          "mode": "100644"
+        }
+      }
+    },
+    "removed": {}
+  },
+  "new_duplicate_groups": {},
+  "previous_duplicate_group_count": 15,
+  "prior": "e80332e5c07acb492cf51fe142cb7d6bda26ba95",
+  "prior_archive_receipt_blob": "b6258c8608aa3c0fd37c7b02ccf54f52f21bb19a",
+  "prior_historical_manifest": {
+    "blob": "3ae7448e1c2f4d8eb86c6007894e410a2d3024d3",
+    "records": 953,
+    "records_for_paths_absent_from_tree": 0,
+    "source_label": "b347719bfcb27813b181e52af52e5474debcf65b",
+    "stale_shared_records": 89,
+    "unlisted_paths": 4703
+  },
+  "prior_navigation": {
+    "artifacts_unreachable_with_directory_links": [],
+    "documents_unreachable_by_document_links": [],
+    "documents_unreachable_without_declared_references_or_readme_redirects": [],
+    "documents_unreachable_without_readme_redirects": [],
+    "documents_without_incoming_document_link": [],
+    "summary": {
+      "artifacts": 5657,
+      "artifacts_reachable_by_document_links": 4273,
+      "artifacts_reachable_with_directory_links": 5657,
+      "documents_reachable_by_document_links": 1512,
+      "documents_reachable_with_directory_links": 1512,
+      "documents_without_a_direct_index_link": 288,
+      "documents_without_an_incoming_document_link": 0,
+      "markdown_mdx_documents": 1512
+    },
+    "unresolved_local_path_occurrences": [
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "BugList.md"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/alive2.png"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/google.svg"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/matterlabs.svg"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/nlnet.svg"
+      },
+      {
+        "source": "research/references/snapshots/Alive2/README.md",
+        "target": "imgs/woven.svg"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "annotations.md#rules"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "considerations.md#canonicalization"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "considerations.md#ebnf"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "image-index.md#image-index-property-descriptions"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "media-types.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/descriptor.md",
+        "target": "media-types.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "annotations.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "config.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "layer.md#applying-changesets"
+      },
+      {
+        "source": "research/references/snapshots/OCI/image-layout.md",
+        "target": "media-types.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "./layer.md#non-distributable-layers"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "./layer.md#non-distributable-layers"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "annotations.md#pre-defined-annotation-keys"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "annotations.md#rules"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "config.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "config.md#imageid"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "conversion.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "image-index.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#applying-changesets"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#file-attributes"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#gzip-media-types"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#gzip-media-types"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#non-distributable-layers"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "layer.md#zstd-media-types"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "media-types.md"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "media-types.md#compatibility-matrix"
+      },
+      {
+        "source": "research/references/snapshots/OCI/manifest.md",
+        "target": "media-types.md#compatibility-matrix"
+      }
+    ]
+  },
+  "python": "3.12.14",
+  "removed_duplicate_groups": {},
+  "schema": "llmlang.rt00.streamed-inventory.v1",
+  "snapshot_entries": [
+    {
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "local": "research/references/snapshots/MCP/LICENSE.md",
+      "local_matches_manifest": true,
+      "repository": "modelcontextprotocol/modelcontextprotocol",
+      "source": "LICENSE",
+      "upstream_blob_sha": "4a93985763241755401a10678395303de4e720ba"
+    },
+    {
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "local": "research/references/snapshots/MCP/basic-index.mdx",
+      "local_matches_manifest": true,
+      "repository": "modelcontextprotocol/modelcontextprotocol",
+      "source": "docs/specification/2026-07-28/basic/index.mdx",
+      "upstream_blob_sha": "dfe11ecc1443b7dec051b1b1b9a93982b735c647"
+    },
+    {
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "local": "research/references/snapshots/MCP/authorization.mdx",
+      "local_matches_manifest": true,
+      "repository": "modelcontextprotocol/modelcontextprotocol",
+      "source": "docs/specification/2026-07-28/basic/authorization/index.mdx",
+      "upstream_blob_sha": "b41b14e23eeecef953025d90d565d4ed18137dbc"
+    },
+    {
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "local": "research/references/snapshots/MCP/transports.mdx",
+      "local_matches_manifest": true,
+      "repository": "modelcontextprotocol/modelcontextprotocol",
+      "source": "docs/specification/2026-07-28/basic/transports/index.mdx",
+      "upstream_blob_sha": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c"
+    },
+    {
+      "commit": "5f5440bb26a62e2cf3440b92da5a667efa03b267",
+      "local": "research/references/snapshots/MCP/schema.json",
+      "local_matches_manifest": true,
+      "repository": "modelcontextprotocol/modelcontextprotocol",
+      "source": "schema/2026-07-28/schema.json",
+      "upstream_blob_sha": "213c58f6d9a1c2ce6ad055afe90bbdb095a29ee8"
+    },
+    {
+      "commit": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "local": "research/references/snapshots/OCI/LICENSE-APACHE-2.0.txt",
+      "local_matches_manifest": true,
+      "repository": "opencontainers/image-spec",
+      "source": "LICENSE",
+      "upstream_blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    {
+      "commit": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "local": "research/references/snapshots/OCI/descriptor.md",
+      "local_matches_manifest": true,
+      "repository": "opencontainers/image-spec",
+      "source": "descriptor.md",
+      "upstream_blob_sha": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494"
+    },
+    {
+      "commit": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "local": "research/references/snapshots/OCI/manifest.md",
+      "local_matches_manifest": true,
+      "repository": "opencontainers/image-spec",
+      "source": "manifest.md",
+      "upstream_blob_sha": "7a0ef73406543b15c1253d7f0c961b89158dea79"
+    },
+    {
+      "commit": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+      "local": "research/references/snapshots/OCI/image-layout.md",
+      "local_matches_manifest": true,
+      "repository": "opencontainers/image-spec",
+      "source": "image-layout.md",
+      "upstream_blob_sha": "026e71ecd03f780f635da0da9b2ed41da13d4fc5"
+    },
+    {
+      "commit": "3bdd4f5e1cefa47057e93110e707acd11cfe08e4",
+      "local": "research/references/snapshots/Alive2/LICENSE-MIT.txt",
+      "local_matches_manifest": true,
+      "repository": "AliveToolkit/alive2",
+      "source": "LICENSE",
+      "upstream_blob_sha": "82e50dda93fcfb77e6ba072106019c323d015681"
+    },
+    {
+      "commit": "3bdd4f5e1cefa47057e93110e707acd11cfe08e4",
+      "local": "research/references/snapshots/Alive2/README.md",
+      "local_matches_manifest": true,
+      "repository": "AliveToolkit/alive2",
+      "source": "README.md",
+      "upstream_blob_sha": "372a07fc19b0967be02217c01302a59820a7b7d6"
+    },
+    {
+      "commit": "e0c0554bfc8a37abf336c3e78070684367738e1d",
+      "local": "research/references/snapshots/REAPI/LICENSE-APACHE-2.0.txt",
+      "local_matches_manifest": true,
+      "repository": "bazelbuild/remote-apis",
+      "source": "LICENSE",
+      "upstream_blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    {
+      "commit": "e0c0554bfc8a37abf336c3e78070684367738e1d",
+      "local": "research/references/snapshots/REAPI/remote_execution.proto",
+      "local_matches_manifest": true,
+      "repository": "bazelbuild/remote-apis",
+      "source": "build/bazel/remote/execution/v2/remote_execution.proto",
+      "upstream_blob_sha": "67615206f8386fd412bae02e5b2abe75a87160cc"
+    }
+  ],
+  "snapshot_entries_changed_since_prior": false,
+  "snapshot_manifest_blob": "78a884754ae0ca626e89ea86b01b5307444e5c4f",
+  "stream": {
+    "object_format": "sha1",
+    "parser_blob": "f6dfeee77374050660399d8ceed37f1f716397eb",
+    "unique_object_body_bytes": 101957151,
+    "unique_objects_including_plan": 5771
+  },
+  "translation_candidates": [
+    {
+      "english_same_stem": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md",
+      "russian": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md"
+    },
+    {
+      "english_same_stem": "research/formal-verification/VERIFICATION-COVERAGE.md",
+      "russian": "research/formal-verification/VERIFICATION-COVERAGE.ru.md"
+    },
+    {
+      "english_same_stem": "research/language-design/RT-01/LLMLang-CONCEPT.md",
+      "russian": "research/language-design/RT-01/LLMLang-CONCEPT.ru.md"
+    },
+    {
+      "english_same_stem": "research/research-management/LLMLANG-FEASIBILITY-SUMMARY.md",
+      "russian": "research/research-management/LLMLANG-FEASIBILITY-SUMMARY.ru.md"
+    }
+  ]
+}

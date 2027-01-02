@@ -1,0 +1,194 @@
+{
+  "axioms": [
+    "'ArrayFrame.read_after_write' depends on axioms: [propext]",
+    "'ArrayFrame.frame' depends on axioms: [propext]",
+    "'ArrayFrame.same_value' depends on axioms: [propext, Quot.sound]",
+    "'ArrayFrame.commute' depends on axioms: [propext, Quot.sound]",
+    "'ArrayFrame.restored' depends on axioms: [propext, Quot.sound]",
+    "'ArrayFrame.alias_frame_witness' does not depend on any axioms",
+    "'ArrayFrame.alias_order_witness' does not depend on any axioms",
+    "'ArrayFrame.restored_trace_witness' depends on axioms: [propext, Quot.sound]"
+  ],
+  "base_revision": "f3bd0d08a700075c93dd0c383cb1ebeed2d7e5d9",
+  "logic": "QF_AX",
+  "python": "3.12.14",
+  "solver_results": {
+    "alias_frame_witness": {
+      "engines": {
+        "cvc5": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "sat\n"
+        },
+        "z3": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "sat\n"
+        }
+      },
+      "sha256": "0ad7c5cbd229518c264c7c9a10d2adfcc29a386c8ba53499dfba1124398f8d8e",
+      "wire": "(set-logic QF_AX)\n(declare-sort Addr 0)\n(declare-sort Value 0)\n(declare-const m (Array Addr Value))\n(declare-const i Addr)\n(declare-const j Addr)\n(declare-const v Value)\n(declare-const w Value)\n(assert (= i j))\n(assert (not (= (select m i) v)))\n(assert (not (= (select (store m i v) j) (select m j))))\n(check-sat)\n(exit)\n"
+    },
+    "alias_order_witness": {
+      "engines": {
+        "cvc5": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "sat\n"
+        },
+        "z3": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "sat\n"
+        }
+      },
+      "sha256": "d0efee31c6c1978b66e8b4b284c4e380b46f73a8743f2e65ba18375a5f1ab404",
+      "wire": "(set-logic QF_AX)\n(declare-sort Addr 0)\n(declare-sort Value 0)\n(declare-const m (Array Addr Value))\n(declare-const i Addr)\n(declare-const j Addr)\n(declare-const v Value)\n(declare-const w Value)\n(assert (= i j))\n(assert (not (= v w)))\n(assert (not (= (store (store m i v) j w) (store (store m j w) i v))))\n(check-sat)\n(exit)\n"
+    },
+    "commute": {
+      "engines": {
+        "cvc5": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        },
+        "z3": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        }
+      },
+      "sha256": "2ed19858125989994d8e8ad4f7c7aaa86d05753d37aa20193d4a635ddaedef2f",
+      "wire": "(set-logic QF_AX)\n(declare-sort Addr 0)\n(declare-sort Value 0)\n(declare-const m (Array Addr Value))\n(declare-const i Addr)\n(declare-const j Addr)\n(declare-const v Value)\n(declare-const w Value)\n(assert (not (= i j)))\n(assert (not (= (store (store m i v) j w) (store (store m j w) i v))))\n(check-sat)\n(exit)\n"
+    },
+    "frame": {
+      "engines": {
+        "cvc5": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        },
+        "z3": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        }
+      },
+      "sha256": "6a69119cfa7ac920e4520603cf2123d7e0265ff9352042c12c4464c420ca03aa",
+      "wire": "(set-logic QF_AX)\n(declare-sort Addr 0)\n(declare-sort Value 0)\n(declare-const m (Array Addr Value))\n(declare-const i Addr)\n(declare-const j Addr)\n(declare-const v Value)\n(declare-const w Value)\n(assert (not (= i j)))\n(assert (not (= (select (store m i v) j) (select m j))))\n(check-sat)\n(exit)\n"
+    },
+    "read_after_write": {
+      "engines": {
+        "cvc5": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        },
+        "z3": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        }
+      },
+      "sha256": "086e39c0397a751d1fe415295ce611d21bfe141e1ee507f08077e7adc89b3d04",
+      "wire": "(set-logic QF_AX)\n(declare-sort Addr 0)\n(declare-sort Value 0)\n(declare-const m (Array Addr Value))\n(declare-const i Addr)\n(declare-const j Addr)\n(declare-const v Value)\n(declare-const w Value)\n(assert (not (= (select (store m i v) i) v)))\n(check-sat)\n(exit)\n"
+    },
+    "restored": {
+      "engines": {
+        "cvc5": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        },
+        "z3": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        }
+      },
+      "sha256": "a00abe20c53ed55bfcf78527001e9d9169abb1e0ccc61025879ccb3cf983f523",
+      "wire": "(set-logic QF_AX)\n(declare-sort Addr 0)\n(declare-sort Value 0)\n(declare-const m (Array Addr Value))\n(declare-const i Addr)\n(declare-const j Addr)\n(declare-const v Value)\n(declare-const w Value)\n(assert (not (= (store (store m i v) i (select m i)) m)))\n(check-sat)\n(exit)\n"
+    },
+    "restored_trace_witness": {
+      "engines": {
+        "cvc5": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "sat\n"
+        },
+        "z3": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "sat\n"
+        }
+      },
+      "sha256": "30a3eb8925dbc9a62a9c1ea2ccf94f95a4634a1955c2c4c50a259fdf27e412f5",
+      "wire": "(set-logic QF_AX)\n(declare-sort Addr 0)\n(declare-sort Value 0)\n(declare-const m (Array Addr Value))\n(declare-const i Addr)\n(declare-const j Addr)\n(declare-const v Value)\n(declare-const w Value)\n(assert (= (store (store m i v) i (select m i)) m))\n(assert (not (= (select (store m i v) i) (select m i))))\n(check-sat)\n(exit)\n"
+    },
+    "same_value": {
+      "engines": {
+        "cvc5": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        },
+        "z3": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "unsat\n"
+        }
+      },
+      "sha256": "d43335f8d3750c5e66630ed4f125116440fea587b303a755e667a955abfa01a7",
+      "wire": "(set-logic QF_AX)\n(declare-sort Addr 0)\n(declare-sort Value 0)\n(declare-const m (Array Addr Value))\n(declare-const i Addr)\n(declare-const j Addr)\n(declare-const v Value)\n(declare-const w Value)\n(assert (not (= (store m i (select m i)) m)))\n(check-sat)\n(exit)\n"
+    }
+  },
+  "sort_controls": {
+    "index_sort": {
+      "engines": {
+        "cvc5": {
+          "exit": 1,
+          "stderr": "",
+          "stdout": "(error \"Parse Error: <stdin>:9.23: array select not indexed with correct type for array\")\n"
+        },
+        "z3": {
+          "exit": 1,
+          "stderr": "",
+          "stdout": "(error \"line 9 column 22: domain sort Value and parameter Addr do not match\")\nsat\n"
+        }
+      },
+      "sha256": "88040839b26ed51bc2b055e3ce36bf8c610a39b466e6c381d65a3e04ac4b0662",
+      "wire": "(set-logic QF_AX)\n(declare-sort Addr 0)\n(declare-sort Value 0)\n(declare-const m (Array Addr Value))\n(declare-const i Addr)\n(declare-const j Addr)\n(declare-const v Value)\n(declare-const w Value)\n(assert (= (select m v) w))\n(check-sat)\n(exit)\n"
+    },
+    "value_sort": {
+      "engines": {
+        "cvc5": {
+          "exit": 1,
+          "stderr": "",
+          "stdout": "(error \"Parse Error: <stdin>:9.24: array store not assigned with correct type for array\")\n"
+        },
+        "z3": {
+          "exit": 1,
+          "stderr": "",
+          "stdout": "(error \"line 9 column 23: domain sort Addr and parameter sort Value do not match\")\nsat\n"
+        }
+      },
+      "sha256": "a116dde59edf128d572b9ec08cb6faff75e8c08be400d0c360abe9b142d7a01f",
+      "wire": "(set-logic QF_AX)\n(declare-sort Addr 0)\n(declare-sort Value 0)\n(declare-const m (Array Addr Value))\n(declare-const i Addr)\n(declare-const j Addr)\n(declare-const v Value)\n(declare-const w Value)\n(assert (= (store m i j) m))\n(check-sat)\n(exit)\n"
+    }
+  },
+  "theory_sha256": "f442e7c3dddfc16dccaefd3b4887b610c66dea15f2d05aa81646a992ae80af3d",
+  "tools": {
+    "cvc5": {
+      "sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+      "version": "cvc5 1.4.2 [git 282d5e0 on branch HEAD]"
+    },
+    "lean": {
+      "sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+    },
+    "z3": {
+      "sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+      "version": "Z3 version 4.13.3 - 64 bit"
+    }
+  }
+}

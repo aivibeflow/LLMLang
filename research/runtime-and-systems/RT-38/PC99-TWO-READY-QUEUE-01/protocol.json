@@ -1,0 +1,48 @@
+{
+  "baseline": "483a4ab718fda7327cca3f417e373c83caf65a1a",
+  "criteria": [
+    "c2",
+    "c3"
+  ],
+  "id": "RT38-PC99-TWO-READY-QUEUE-01",
+  "inputs": {
+    "PC99-SINGLETON-QUEUE-STATE-01/evidence.json": "c6794b184fb1910a67336f5a9119e81a27816bac67a98567f52f73d45a541727",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+    "SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b",
+    "SEL4-X64-YIELD-DISPATCH-01/check.py": "664ac8a0c179b7d2374199a9ed23898913f8b43f6eb3c3c6be4b114c51a98bec",
+    "SEL4-X64-YIELD-DISPATCH-01/evidence.json": "0ec7a3b6f5cc9ed8db63d70b86502eabf241f301d464177a9ffe1cab515bf885"
+  },
+  "limits": "One root and one worker with the same address-space and priority under the exact pinned upstream images. No debugger writes, induced faults, attack, hardware, general thread-safety, full LLMLang provider or completed M2. Report any unsupported setup precisely.",
+  "observable_tests": {
+    "controls": "A same-width no-op at the tested root boundary lets the root continue without the child appearing at the selected checkpoint; distinguish it from setup branches. Reconstruct and refuse mutated evidence with swapped head/tail, changed current, or inconsistent bitmap.",
+    "ready_bank": "At exact Yield call sites after setup and before scheduling, observe distinct TCB identities and the queue's ordered head and tail at the same priority. Retain complete queue/bitmap readout for the selected domain and independent list oracle.",
+    "selection": "Observe that the actual switch receives the pre-Yield head; after switch that head runs in ring 3 and the former root remains the only saved ready member. The child's ordinary Yield returns to the root.",
+    "setup": "Use only released libsel4 calls and one boot-granted RAM untyped. Record individual setup-call success and distinct root/child user markers. No privileged setup writes outside normal authoring and kernel APIs."
+  },
+  "profiles": [
+    "fastpath-disabled",
+    "upstream-default"
+  ],
+  "question": "With two distinct ordinary configured root/child TCBs at the same priority and in the same domain, does unchanged PC99 Yield follow FIFO head selection and leave the prior root as the sole queued TCB?",
+  "source_blobs": {
+    "libsel4/CMakeLists.txt": "3ff854a733ab0f50ef0f2f70fd8a1719bd238bf8",
+    "libsel4/include/api/syscall.xml": "8174659d3645743d68860d192e1aae098c7dfe7e",
+    "libsel4/include/interfaces/object-api.xml": "cb4c00001a3d374e73178c0d2bb6214c9885d15d",
+    "libsel4/include/sel4/bootinfo_types.h": "66c97aa51082c6fe15f5fbed73525835c8f159c5",
+    "libsel4/sel4_arch_include/x86_64/sel4/sel4_arch/syscalls.h": "07968d418ee2a253f12eeef5b872c46ee4a79491",
+    "libsel4/sel4_arch_include/x86_64/sel4/sel4_arch/types.h": "92f863aaf84f41a990f3e631c6107d24d4a35442",
+    "src/api/syscall.c": "ec88807603fe1f5b04f9a3b88aef43a4be0e1838",
+    "src/kernel/thread.c": "581327f645df5530f67c176c045bfe45453d3172",
+    "src/object/tcb.c": "6bfcdd7fa1d08ed1d67ca2ede3265fa281f88170"
+  },
+  "study": "x64-m2-source-refinement",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7",
+  "variants": [
+    "yield",
+    "same-width-noop"
+  ]
+}

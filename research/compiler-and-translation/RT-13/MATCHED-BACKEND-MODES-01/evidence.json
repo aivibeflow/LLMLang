@@ -1,0 +1,757 @@
+{
+  "id": "RT13-MATCHED-BACKEND-MODES-01",
+  "baseline": "a2bdd53425e67d6108182174f5cc1df7461d1a8b",
+  "source_sha256": "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+  "oracle_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+  "inputs_sha256": "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+  "inputs": {
+    "MATCHED-BACKEND-MODES-01/run.py": {
+      "sha256": "311a450157b1ec49ec9e0a4418ad524b0b556e0da0386b8e52604c2b58646b70",
+      "bytes": 18479
+    },
+    "MATCHED-BACKEND-MODES-01/criteria.json": {
+      "sha256": "a37d7cc2c37ca97f433da1a65190617c66c9c47a6bfbed3d4f977fe67e267fc4",
+      "bytes": 1487
+    },
+    "MATCHED-BACKEND-MODES-01/driver.c": {
+      "sha256": "bb511be436ac63c593e3ab3f8f7c9f33cb4ff748678e1252704f1737d6bb3300",
+      "bytes": 1087
+    },
+    "GENERATED-CPP-INTEGERS-01/lower_cpp.py": {
+      "sha256": "378ae7badddb5a79991abc3589cb4b6b67ec61bb46f09fba65a0d8be522534e2",
+      "bytes": 2950
+    },
+    "DWARF-ORIGINS-01/run.py": {
+      "sha256": "ab39375a7add1a915083c3084bdca6d21dc9d18d2d8adb2f0e103e25ed90c65a",
+      "bytes": 9244
+    },
+    "JIT-SHARED-CONFORMANCE-01/run.py": {
+      "sha256": "4450ac4c1f1d0881f469016fce4efc88adecb35a217b4b51ff6160dc31aa7d74",
+      "bytes": 5124
+    },
+    "JIT-SHARED-CONFORMANCE-01/evidence.json": {
+      "sha256": "f65e6443e7cf811f8b0f4fb67e0fbb1460e159a4c2e4fc2028db167a2040f9b0",
+      "bytes": 7020
+    },
+    "cranelift-checked-add/run.py": {
+      "sha256": "1842048aaa533448861792b826fc380721fedd5910989dae15e15c24fb0aa730",
+      "bytes": 7217
+    },
+    "GENERATED-RUST-INTEGERS-01/lower_rust.py": {
+      "sha256": "37bf696956ea2899bebf8cdd66ab488ac95d7bc16db4465d2e1766f3acdd2074",
+      "bytes": 2012
+    }
+  },
+  "oracle_sources": {
+    "checked_add_replay.py": "4eca7b3da7c0eeaa3e673a136d9ea5f3b5010701b1ac10974276e62dd2da92d6",
+    "integer_fixture.py": "6bed6b7656e9da90f82c14d8fa8d14cf0e560ec3f5d315cc231b979fcfdd020e",
+    "llvm_integer_probe.py": "7f73edf6053bab7e39312af51b06e02611bb9ddcef6734befb749296ed30901a"
+  },
+  "tools": {
+    "cc": {
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+      "bytes": 1162264,
+      "version": "gcc (Debian 14.2.0-19) 14.2.0"
+    },
+    "cxx": {
+      "sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+      "bytes": 1166360,
+      "version": "g++ (Debian 14.2.0-19) 14.2.0"
+    },
+    "rustc": {
+      "sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+      "bytes": 643384,
+      "version": "rustc 1.85.1 (4eb161250 2025-03-15)"
+    },
+    "opt": {
+      "sha256": "6d32545b2590f82c9b2d5021b8c13236225b1241728ffb123f77956940f9f87a",
+      "bytes": 255496,
+      "version": "Debian LLVM version 19.1.7"
+    },
+    "llc": {
+      "sha256": "757877e6d5dd8bd9607a1515284e8ff39c8acb784b5f0ed789187531129cd790",
+      "bytes": 164632,
+      "version": "Debian LLVM version 19.1.7"
+    },
+    "objcopy": {
+      "sha256": "403f90bbd5d26c8ab9a2ad51f56255b812e8858a83aa8740ee71791071ddb580",
+      "bytes": 159568,
+      "version": "GNU objcopy (GNU Binutils for Debian) 2.44"
+    },
+    "objdump": {
+      "sha256": "c904a20cf0caeb812b542b69488e5c79738951a92ca99098fbb8941505eb789d",
+      "bytes": 960928,
+      "version": "Debian LLVM version 19.1.7"
+    },
+    "dwarfdump": {
+      "sha256": "9024e3f44128b70751e2e7a73271701336da28eb94d2aa2775d999a90dd3948c",
+      "bytes": 192560,
+      "version": "Debian LLVM version 19.1.7"
+    },
+    "addr2line": {
+      "sha256": "3e6e368a778787eda7cefc0ad6a08573fdc2ee5fd14823de05c34d36bcdb1ae8",
+      "bytes": 109896,
+      "version": "llvm-addr2line"
+    },
+    "readelf": {
+      "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de",
+      "bytes": 777864,
+      "version": "GNU readelf (GNU Binutils for Debian) 2.44"
+    },
+    "orc": {
+      "sha256": "1ced92c5fcdbf29dfb88851a9b59903a5fe0b05addf06b312a14bc6192248f6b",
+      "bytes": 56560,
+      "needed": [
+        "libLLVM.so.19.1",
+        "libstdc++.so.6",
+        "libc.so.6"
+      ]
+    },
+    "cranelift": {
+      "sha256": "0a7c60bbec7d3ca49ecd194b30b18dc48008fd1ce33edca7003a757be48a0abc",
+      "bytes": 3306872,
+      "needed": [
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ]
+    }
+  },
+  "profiles": {
+    "shared-llvm-debug-O0": {
+      "elf": {
+        "sha256": "2afa15593f05c926c9dab0bfa4535a732a3d0c132809f83711dc79080684582a",
+        "bytes": 17144
+      },
+      "needed": [
+        "libc.so.6"
+      ],
+      "text": {
+        "sha256": "b96dcf19560e8b54bd7c51169c3ea2b4feaf5bb06420f87f75d2e36eb93001fa",
+        "bytes": 732
+      },
+      "build_ns": 70881148,
+      "split_ns": null,
+      "debug_link": null,
+      "callback_locations": [
+        {
+          "pc": "131a",
+          "recorded_path": "/llmlang/source/checked_add.fixture",
+          "line": 2,
+          "discriminator": null,
+          "origin": 2
+        },
+        {
+          "pc": "134f",
+          "recorded_path": "/llmlang/source/checked_add.fixture",
+          "line": 7,
+          "discriminator": null,
+          "origin": 7
+        }
+      ],
+      "generated_input_sha256": "673734f40cd53c263b59a554f1a8fef6546ba618e9cf5fe1502e3024a54736bc",
+      "sidecar_source_map": null
+    },
+    "shared-llvm-release-O3": {
+      "elf": {
+        "sha256": "3eab6a41c748031cac29254dd3eddbcb2b512d9a5db0a56e53ba16cac2b3dcb4",
+        "bytes": 16296
+      },
+      "needed": [
+        "libc.so.6"
+      ],
+      "text": {
+        "sha256": "618f27f6501cc50dc3e59a335742c01c34c632afa811383d01c2829121f02f88",
+        "bytes": 681
+      },
+      "build_ns": 71461756,
+      "split_ns": 5695542,
+      "debug_link": {
+        "filename": "candidate.debug",
+        "crc32": "74e7c53e",
+        "sidecar": {
+          "sha256": "1c8d5cec0531d2cc818910fc19b5c78df4eeb76150ded4993cf9471bfa9091a5",
+          "bytes": 9352
+        }
+      },
+      "callback_locations": [
+        {
+          "pc": "1316",
+          "recorded_path": "/llmlang/source/checked_add.fixture",
+          "line": 2,
+          "discriminator": null,
+          "origin": 2
+        },
+        {
+          "pc": "1329",
+          "recorded_path": "/llmlang/source/checked_add.fixture",
+          "line": 7,
+          "discriminator": null,
+          "origin": 7
+        }
+      ],
+      "generated_input_sha256": "673734f40cd53c263b59a554f1a8fef6546ba618e9cf5fe1502e3024a54736bc",
+      "sidecar_source_map": null
+    },
+    "gcc-cpp-debug-Og": {
+      "elf": {
+        "sha256": "b7e46f5aa72d53ff29c9ef4ef6f104dbda79351edc1da193c0c4d13ecde4e012",
+        "bytes": 20112
+      },
+      "needed": [
+        "libc.so.6"
+      ],
+      "text": {
+        "sha256": "03673a5f06c05e9d12edf16fd01f6d74182fac54d97edba3bdc7044969fa8097",
+        "bytes": 734
+      },
+      "build_ns": 60135520,
+      "split_ns": null,
+      "debug_link": null,
+      "callback_locations": [
+        {
+          "pc": "1306",
+          "recorded_path": "/llmlang/source/checked_add.fixture",
+          "line": 2,
+          "discriminator": null,
+          "origin": 2
+        },
+        {
+          "pc": "1330",
+          "recorded_path": "/llmlang/source/checked_add.fixture",
+          "line": 7,
+          "discriminator": 1,
+          "origin": 7
+        }
+      ],
+      "generated_input_sha256": "25fbd75d1b1c69a9cf2fa24e4d13f10c5ef914fd8d41b91768418c20154de9a6",
+      "sidecar_source_map": null
+    },
+    "rust-release-O3": {
+      "elf": {
+        "sha256": "9a955599adb6f8161cd6e4a676f69ce19c4cd01adea47541b06e6f8554125de3",
+        "bytes": 16336
+      },
+      "needed": [
+        "libc.so.6"
+      ],
+      "text": {
+        "sha256": "94e3d630b02c0374bf74794178f9d95e86d937e015f0cb1570be46688de5e8f0",
+        "bytes": 683
+      },
+      "build_ns": 46651667,
+      "split_ns": 7001071,
+      "debug_link": {
+        "filename": "candidate.debug",
+        "crc32": "e847947b",
+        "sidecar": {
+          "sha256": "fa0be5fa2e1b5649fc3a7cd320b24ded1b2fb6dcd325e16257075c02e2a6570f",
+          "bytes": 11816
+        }
+      },
+      "callback_locations": [
+        {
+          "pc": "1316",
+          "recorded_path": "/llmlang/generated/probe.rs",
+          "line": 9,
+          "discriminator": null,
+          "origin": 2
+        },
+        {
+          "pc": "1324",
+          "recorded_path": "/llmlang/generated/probe.rs",
+          "line": 13,
+          "discriminator": null,
+          "origin": 7
+        }
+      ],
+      "generated_input_sha256": "1b59f053ab1ff98eaf6cd053e7640901822a29924e5cf623799640e1503ab0fd",
+      "sidecar_source_map": {
+        "9": 2,
+        "13": 7
+      }
+    },
+    "cranelift-speed": {
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+      "finalized": {
+        ".clif": {
+          "sha256": "4a88f95e1af72bae372310a8d60f11b5d7c84de8298c5309c8db23cd46f34257",
+          "bytes": 452
+        },
+        ".bin": {
+          "sha256": "73329377537a30815974cb3329ee1e44c9d50637d78d7685f5b58601f18c8d3c",
+          "bytes": 174
+        }
+      }
+    },
+    "llvm-orc-O3": {
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+      "input_sha256": "dc36aa363d263d610c16f655278279e236ec4c935027e63cedd17d50a42182ec"
+    }
+  },
+  "diagnostics": {
+    "cross-release-sidecar": "debuglink filename or CRC mismatch",
+    "wrong-gcc-origin": {
+      "code": "CallbackOriginMismatch",
+      "expected": [
+        2,
+        7
+      ],
+      "observed": [
+        {
+          "pc": "1306",
+          "recorded_path": "/llmlang/source/checked_add.fixture",
+          "line": 7,
+          "discriminator": null,
+          "origin": 7
+        },
+        {
+          "pc": "1330",
+          "recorded_path": "/llmlang/source/checked_add.fixture",
+          "line": 7,
+          "discriminator": null,
+          "origin": 7
+        }
+      ],
+      "artifact": {
+        "sha256": "18194cb138a01d678d991b45d52ee4d71c273e37e3bac55715138ac5279a0122",
+        "bytes": 20112
+      }
+    },
+    "gcc-source-error": "/llmlang/source/checked_add.fixture: In function 'u32 probe_0(u32, u32, u32, Emit, u32*)':\n/llmlang/source/checked_add.fixture:7:5: error: 'unknown_callback' was not declared in this scope",
+    "unsupported-source-shape": "unsupported integer operation or operand",
+    "shared-llvm-debug-O0": {
+      "mismatches": 3661,
+      "diagnostic": {
+        "code": "OrderedEffectsMismatch",
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "expected": {
+          "status": 0,
+          "out_slot": 1,
+          "effects": [
+            0,
+            1
+          ]
+        },
+        "actual": {
+          "status": 0,
+          "out_slot": 1,
+          "effects": [
+            1,
+            0
+          ]
+        }
+      },
+      "artifact": {
+        "sha256": "3373062cdc2d5ac7310ed476a09cbbd4695438c044513640ae0aff3faff1d81f",
+        "bytes": 16368
+      }
+    },
+    "shared-llvm-release-O3": {
+      "mismatches": 3661,
+      "diagnostic": {
+        "code": "OrderedEffectsMismatch",
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "expected": {
+          "status": 0,
+          "out_slot": 1,
+          "effects": [
+            0,
+            1
+          ]
+        },
+        "actual": {
+          "status": 0,
+          "out_slot": 1,
+          "effects": [
+            1,
+            0
+          ]
+        }
+      },
+      "artifact": {
+        "sha256": "89ab9e2fd8b0ee86fc655190da74693712e01cb72dd9dc8a6607f07bb3202d3c",
+        "bytes": 16368
+      }
+    },
+    "gcc-cpp-debug-Og": {
+      "mismatches": 3661,
+      "diagnostic": {
+        "code": "OrderedEffectsMismatch",
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "expected": {
+          "status": 0,
+          "out_slot": 1,
+          "effects": [
+            0,
+            1
+          ]
+        },
+        "actual": {
+          "status": 0,
+          "out_slot": 1,
+          "effects": [
+            1,
+            0
+          ]
+        }
+      },
+      "artifact": {
+        "sha256": "64f5cee48a212c0247caa051eaf3e3c50e26f5d4d1fc4801344c4d9ebf54a3aa",
+        "bytes": 20096
+      }
+    },
+    "rust-release-O3": {
+      "mismatches": 3661,
+      "diagnostic": {
+        "code": "OrderedEffectsMismatch",
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "expected": {
+          "status": 0,
+          "out_slot": 1,
+          "effects": [
+            0,
+            1
+          ]
+        },
+        "actual": {
+          "status": 0,
+          "out_slot": 1,
+          "effects": [
+            1,
+            0
+          ]
+        }
+      },
+      "artifact": {
+        "sha256": "1b66f6713a5a8bccdd24b22c9b826a52d5a8d475c721a418a1161fddd8760102",
+        "bytes": 19528
+      }
+    },
+    "llvm-orc-O3": {
+      "mismatches": 3661,
+      "diagnostic": {
+        "code": "OrderedEffectsMismatch",
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "expected": {
+          "status": 0,
+          "out_slot": 1,
+          "effects": [
+            0,
+            1
+          ]
+        },
+        "actual": {
+          "status": 0,
+          "out_slot": 1,
+          "effects": [
+            1,
+            0
+          ]
+        }
+      }
+    },
+    "cranelift-speed": {
+      "mismatches": 3661,
+      "diagnostic": {
+        "code": "OrderedEffectsMismatch",
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "expected": {
+          "status": 0,
+          "out_slot": 1,
+          "effects": [
+            0,
+            1
+          ]
+        },
+        "actual": {
+          "status": 0,
+          "out_slot": 1,
+          "effects": [
+            1,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "samples": [
+    {
+      "trial": 1,
+      "profile": "cranelift-speed",
+      "cases": 4596,
+      "process_ns": 8991744,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 1,
+      "profile": "shared-llvm-debug-O0",
+      "cases": 4596,
+      "process_ns": 4868644,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 1,
+      "profile": "llvm-orc-O3",
+      "cases": 4596,
+      "process_ns": 28483555,
+      "jit_ns": 7220045,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 1,
+      "profile": "rust-release-O3",
+      "cases": 4596,
+      "process_ns": 4024507,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 1,
+      "profile": "shared-llvm-release-O3",
+      "cases": 4596,
+      "process_ns": 6065403,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 1,
+      "profile": "gcc-cpp-debug-Og",
+      "cases": 4596,
+      "process_ns": 4385650,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 2,
+      "profile": "gcc-cpp-debug-Og",
+      "cases": 4596,
+      "process_ns": 5246931,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 2,
+      "profile": "shared-llvm-release-O3",
+      "cases": 4596,
+      "process_ns": 4952655,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 2,
+      "profile": "rust-release-O3",
+      "cases": 4596,
+      "process_ns": 5730860,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 2,
+      "profile": "shared-llvm-debug-O0",
+      "cases": 4596,
+      "process_ns": 6386734,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 2,
+      "profile": "llvm-orc-O3",
+      "cases": 4596,
+      "process_ns": 29697040,
+      "jit_ns": 6803589,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 2,
+      "profile": "cranelift-speed",
+      "cases": 4596,
+      "process_ns": 9175596,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 3,
+      "profile": "cranelift-speed",
+      "cases": 4596,
+      "process_ns": 14166713,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 3,
+      "profile": "shared-llvm-debug-O0",
+      "cases": 4596,
+      "process_ns": 6076508,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 3,
+      "profile": "llvm-orc-O3",
+      "cases": 4596,
+      "process_ns": 29609054,
+      "jit_ns": 7408278,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 3,
+      "profile": "rust-release-O3",
+      "cases": 4596,
+      "process_ns": 5177185,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 3,
+      "profile": "gcc-cpp-debug-Og",
+      "cases": 4596,
+      "process_ns": 5075921,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 3,
+      "profile": "shared-llvm-release-O3",
+      "cases": 4596,
+      "process_ns": 4174058,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 4,
+      "profile": "cranelift-speed",
+      "cases": 4596,
+      "process_ns": 8693976,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 4,
+      "profile": "llvm-orc-O3",
+      "cases": 4596,
+      "process_ns": 112286678,
+      "jit_ns": 40674376,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 4,
+      "profile": "gcc-cpp-debug-Og",
+      "cases": 4596,
+      "process_ns": 14152203,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 4,
+      "profile": "shared-llvm-release-O3",
+      "cases": 4596,
+      "process_ns": 6020804,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 4,
+      "profile": "rust-release-O3",
+      "cases": 4596,
+      "process_ns": 7188837,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 4,
+      "profile": "shared-llvm-debug-O0",
+      "cases": 4596,
+      "process_ns": 5355245,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 5,
+      "profile": "gcc-cpp-debug-Og",
+      "cases": 4596,
+      "process_ns": 5520288,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 5,
+      "profile": "shared-llvm-release-O3",
+      "cases": 4596,
+      "process_ns": 5347781,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 5,
+      "profile": "llvm-orc-O3",
+      "cases": 4596,
+      "process_ns": 41233326,
+      "jit_ns": 8788746,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 5,
+      "profile": "cranelift-speed",
+      "cases": 4596,
+      "process_ns": 13032019,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 5,
+      "profile": "rust-release-O3",
+      "cases": 4596,
+      "process_ns": 6117387,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    },
+    {
+      "trial": 5,
+      "profile": "shared-llvm-debug-O0",
+      "cases": 4596,
+      "process_ns": 4489703,
+      "jit_ns": null,
+      "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f"
+    }
+  ],
+  "host": {
+    "arch": "x86_64",
+    "kernel": "6.18.64",
+    "python": "3.12.14",
+    "affinity": [
+      4
+    ],
+    "live_debuggers": {
+      "gdb": false,
+      "lldb": false
+    }
+  }
+}

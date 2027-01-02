@@ -1,0 +1,32 @@
+{
+  "either_bit": {
+    "canonicalBody": "{\n    if n >= 2 { return 1; }\n    if n == 1 { return 1; }\n    return 0;\n}"
+  },
+  "first_bit": {
+    "canonicalBody": "{\n    if n >= 2 { return 1; }\n    return 0;\n}"
+  },
+  "first_only": {
+    "canonicalBody": "{\n    if a == b { return -1; }\n    if a == c { return -1; }\n    if a == d { return -1; }\n    if b == c { return -1; }\n    if b == d { return -1; }\n    if c == d { return -1; }\n    let wa = call(\"{first_bit_implementation}\", \"{first_bit_contract}\", a);\n    let wb = call(\"{first_bit_implementation}\", \"{first_bit_contract}\", b);\n    let wc = call(\"{first_bit_implementation}\", \"{first_bit_contract}\", c);\n    let wd = call(\"{first_bit_implementation}\", \"{first_bit_contract}\", d);\n    return wa + wb + wc + wd;\n}"
+  },
+  "histogram": {
+    "canonicalBody": "{\n    let wa = call(\"{weight_implementation}\", \"{weight_contract}\", a);\n    let wb = call(\"{weight_implementation}\", \"{weight_contract}\", b);\n    let wc = call(\"{weight_implementation}\", \"{weight_contract}\", c);\n    let wd = call(\"{weight_implementation}\", \"{weight_contract}\", d);\n    return wa + wb + wc + wd;\n}"
+  },
+  "joint_nonzero": {
+    "canonicalBody": "{\n    if a == b { return -1; }\n    if a == c { return -1; }\n    if a == d { return -1; }\n    if b == c { return -1; }\n    if b == d { return -1; }\n    if c == d { return -1; }\n    let wa = call(\"{nonzero_implementation}\", \"{nonzero_contract}\", a);\n    let wb = call(\"{nonzero_implementation}\", \"{nonzero_contract}\", b);\n    let wc = call(\"{nonzero_implementation}\", \"{nonzero_contract}\", c);\n    let wd = call(\"{nonzero_implementation}\", \"{nonzero_contract}\", d);\n    return wa + wb + wc + wd;\n}"
+  },
+  "joint_or": {
+    "canonicalBody": "{\n    if a == b { return -1; }\n    if a == c { return -1; }\n    if a == d { return -1; }\n    if b == c { return -1; }\n    if b == d { return -1; }\n    if c == d { return -1; }\n    let wa = call(\"{either_bit_implementation}\", \"{either_bit_contract}\", a);\n    let wb = call(\"{either_bit_implementation}\", \"{either_bit_contract}\", b);\n    let wc = call(\"{either_bit_implementation}\", \"{either_bit_contract}\", c);\n    let wd = call(\"{either_bit_implementation}\", \"{either_bit_contract}\", d);\n    return wa + wb + wc + wd;\n}"
+  },
+  "marginals_only": {
+    "canonicalBody": "{\n    let fa = call(\"{first_bit_implementation}\", \"{first_bit_contract}\", a);\n    let fb = call(\"{first_bit_implementation}\", \"{first_bit_contract}\", b);\n    let fc = call(\"{first_bit_implementation}\", \"{first_bit_contract}\", c);\n    let fd = call(\"{first_bit_implementation}\", \"{first_bit_contract}\", d);\n    let sa = call(\"{second_bit_implementation}\", \"{second_bit_contract}\", a);\n    let sb = call(\"{second_bit_implementation}\", \"{second_bit_contract}\", b);\n    let sc = call(\"{second_bit_implementation}\", \"{second_bit_contract}\", c);\n    let sd = call(\"{second_bit_implementation}\", \"{second_bit_contract}\", d);\n    if fa + fb + fc + fd != 2 { return -1; }\n    if sa + sb + sc + sd != 2 { return -1; }\n    let wa = call(\"{nonzero_implementation}\", \"{nonzero_contract}\", a);\n    let wb = call(\"{nonzero_implementation}\", \"{nonzero_contract}\", b);\n    let wc = call(\"{nonzero_implementation}\", \"{nonzero_contract}\", c);\n    let wd = call(\"{nonzero_implementation}\", \"{nonzero_contract}\", d);\n    return wa + wb + wc + wd;\n}"
+  },
+  "nonzero": {
+    "canonicalBody": "{\n    if n == 0 { return 0; }\n    return 1;\n}"
+  },
+  "second_bit": {
+    "canonicalBody": "{\n    if n == 1 { return 1; }\n    if n == 3 { return 1; }\n    return 0;\n}"
+  },
+  "weight": {
+    "canonicalBody": "{\n    if n == 0 { return 1; }\n    if n == 1 { return 8; }\n    if n == 2 { return 64; }\n    return 512;\n}"
+  }
+}

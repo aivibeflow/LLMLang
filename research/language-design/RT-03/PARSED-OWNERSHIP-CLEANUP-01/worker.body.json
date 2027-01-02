@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    let mut owner = owned_paths::outer(record::owned_paths::Owner { tag: 2i32 }, 1i32);\n    owned_paths::event(owner.tag + 1000i32);\n    owned_paths::event(2i32);\n    while owned_paths::event(0i32) != 2i32 {}\n    if builtin::task_current_cancel_requested() != Some(true) { return -2i64; }\n    owned_paths::event(71i32);\n    builtin::task_cancel_checkpoint().await;\n    owner.tag = 7i32;\n    -3i64\n}"
+}

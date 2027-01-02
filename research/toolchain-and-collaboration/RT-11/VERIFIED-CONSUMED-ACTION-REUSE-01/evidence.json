@@ -1,0 +1,173 @@
+{
+  "exact_complete_deliverable_identities": [
+    [
+      "artifact",
+      "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4",
+      3550272
+    ],
+    [
+      "header",
+      "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd",
+      162
+    ]
+  ],
+  "independent_replay_functional_counts_match": true,
+  "native_compiler_actions_by_case": {
+    "baseline_prime": 3,
+    "baseline_repeat": 0,
+    "changed_premise": 3,
+    "cold": 3,
+    "edited_repeat": 0,
+    "incomplete_header": 3
+  },
+  "normal_verified_requests": 18,
+  "ordinary_compile_invocations": 12,
+  "paired_median_ns_delta_against_cold": {
+    "changed_premise": -205907203,
+    "edited_repeat": -1317368908
+  },
+  "paired_ns_delta_against_cold": {
+    "changed_premise": [
+      -124523138,
+      -205907203,
+      -502106058
+    ],
+    "edited_repeat": [
+      -1269571243,
+      -1317368908,
+      -1484421086
+    ]
+  },
+  "skipped_native_compiler_actions": 6,
+  "timing_summary": {
+    "baseline_prime": {
+      "lookup_or_build": {
+        "max": 333111916,
+        "median": 319124127,
+        "min": 268274961
+      },
+      "total": {
+        "max": 1676367039,
+        "median": 1539901247,
+        "min": 1404844383
+      },
+      "verification": {
+        "max": 1357242912,
+        "median": 1206789331,
+        "min": 1136569422
+      }
+    },
+    "baseline_repeat": {
+      "lookup_or_build": {
+        "max": 4014191,
+        "median": 4010692,
+        "min": 3152440
+      },
+      "total": {
+        "max": 280974907,
+        "median": 209545190,
+        "min": 205118354
+      },
+      "verification": {
+        "max": 276964215,
+        "median": 206392750,
+        "min": 201104163
+      }
+    },
+    "changed_premise": {
+      "lookup_or_build": {
+        "max": 422809799,
+        "median": 343041720,
+        "min": 299559467
+      },
+      "total": {
+        "max": 1360938807,
+        "median": 1315718565,
+        "min": 1184612582
+      },
+      "verification": {
+        "max": 972676845,
+        "median": 938129008,
+        "min": 885053115
+      }
+    },
+    "cold": {
+      "lookup_or_build": {
+        "max": 301742645,
+        "median": 293323640,
+        "min": 278032521
+      },
+      "total": {
+        "max": 1686718640,
+        "median": 1521625768,
+        "min": 1485461945
+      },
+      "verification": {
+        "max": 1393395000,
+        "median": 1219883123,
+        "min": 1207429424
+      }
+    },
+    "edited_repeat": {
+      "lookup_or_build": {
+        "max": 3609591,
+        "median": 3111257,
+        "min": 2886610
+      },
+      "total": {
+        "max": 215890702,
+        "median": 204256860,
+        "min": 202297554
+      },
+      "verification": {
+        "max": 212779445,
+        "median": 201370250,
+        "min": 198687963
+      }
+    },
+    "incomplete_header": {
+      "lookup_or_build": {
+        "max": 274836011,
+        "median": 264814746,
+        "min": 261326609
+      },
+      "total": {
+        "max": 611367730,
+        "median": 481747921,
+        "min": 478513254
+      },
+      "verification": {
+        "max": 336531719,
+        "median": 220421312,
+        "min": 213698508
+      }
+    }
+  },
+  "timing_unit": "ns",
+  "verifier_verdict_hits_and_misses_per_request": {
+    "baseline_prime": [
+      0,
+      3
+    ],
+    "baseline_repeat": [
+      3,
+      0
+    ],
+    "changed_premise": [
+      1,
+      2
+    ],
+    "cold": [
+      0,
+      3
+    ],
+    "edited_repeat": [
+      3,
+      0
+    ],
+    "incomplete_header": [
+      3,
+      0
+    ]
+  }
+}

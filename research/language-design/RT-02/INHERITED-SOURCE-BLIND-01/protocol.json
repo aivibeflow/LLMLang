@@ -1,0 +1,53 @@
+{
+  "id": "INHERITED-SOURCE-BLIND-01",
+  "criterion": "source-blind-reconstruction/c2",
+  "baseline": "ad8b3581c1f4bf499921d878af320ab6bb0d26ca",
+  "inputs": {
+    "order_fixture": {
+      "path": "research/language-design/RT-02/RECONSTRUCTION-ROUNDTRIP-01/corpus.json",
+      "blob": "03cbfc14b76cf65055bd3bbc0eb5284be5d6a751"
+    },
+    "order_renderer": {
+      "path": "research/language-design/RT-02/RECONSTRUCTION-ROUNDTRIP-01/render.py",
+      "blob": "a57e1b947ed859fb731baa57e0ee55c2225cd24b"
+    },
+    "order_oracle": {
+      "path": "research/language-design/RT-02/RECONSTRUCTION-ROUNDTRIP-01/run.py",
+      "blob": "745a063c83dc0df5a4db8d7d2a1fac646955d9fe"
+    },
+    "order_direction": {
+      "path": "research/language-design/RT-02/SEMANTIC-DIRECTION-01/run.py",
+      "blob": "e57d00201bacc1446a5d25731aa4ef0e70f6cae9"
+    },
+    "withdrawal_oracle": {
+      "path": "research/language-design/RT-02/WITHDRAWAL-ROUNDTRIP-01/check.py",
+      "blob": "14335f5e72708938ae666428368152f0ca5e818a"
+    },
+    "withdrawal_renderer": {
+      "path": "research/language-design/RT-02/WITHDRAWAL-ROUNDTRIP-01/render.py",
+      "blob": "138bf4781a22e1fc88a39032e2e9006c732cf5ae"
+    },
+    "withdrawal_receipt": {
+      "path": "research/language-design/RT-02/WITHDRAWAL-ROUNDTRIP-01/evidence.json",
+      "blob": "519eeed0156e0dd293bcfe3a63cd17a658eae602"
+    },
+    "withdrawal_source": {
+      "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-006-bank-withdrawal.md",
+      "blob": "67c65600266ca07e16fde36d91a865ea0e0f2c7b"
+    }
+  },
+  "scope": "One actual fresh isolated inherited assistant call per synthetic corpus; three typed items per call. No inherited conversation, model override, external endpoint or tools. Two calls total, no retries. No inspectable model revision, sampler, generation cap or billed token record.",
+  "question": "Does the inherited assistant reproduce exact typed meaning for both corpora, and does checked fallback distinguish draft defects from a faithful formal-versus-source mismatch?",
+  "independent_checks": [
+    "Use exact published independent order decode/source semantics and withdrawal decode/reference relation with 484 and 3,402 observations per item. Recompute candidate-only and source-only outcomes for decoded candidate and independent typed input; retain parse and model-fidelity categories.",
+    "Run deterministic renderer over the same typed-only items. Use only it as fallback for unreadable or unfaithful draft and recheck. Test injected malformed and typed-mutation draft controls separately from live observations.",
+    "Reconstruct producer bytes from a closed typed schema, verify no source fragments, answers, provenance, evaluator-only marker or names of source assets enter the prompts. Reject a synthetic contaminated producer packet before a call. Re-evaluate an identical order packet with unresolved provenance to show the same visible information cannot distinguish authority."
+  ],
+  "falsifiers": [
+    "Unpublished evaluator-only canary or source metadata is present in a real message.",
+    "Exact typed adherence is reported as source agreement on a known typed mutant.",
+    "A fallback hides unresolved provenance or a source mismatch."
+  ],
+  "evaluator_only_canary": "EVAL_ONLY_RT02_60d3bc56",
+  "limits": "Observable packet boundary, not a guarantee about model training or platform isolation. Pinned model/settings still required by the original criterion."
+}

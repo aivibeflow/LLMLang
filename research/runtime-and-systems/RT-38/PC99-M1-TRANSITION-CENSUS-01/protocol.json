@@ -1,0 +1,135 @@
+{
+  "archives": [
+    "SEL4-X64-BOCHS-BOOT-01",
+    "SEL4-X64-BOCHS-YIELD-01",
+    "SEL4-X64-PC99-PAGE-WALK-01",
+    "SEL4-X64-PC99-INVPCID-01",
+    "SEL4-X64-XSAVE-BOOT-01",
+    "SEL4-X64-PC99-TIMER-IRQ-01",
+    "PC99-SYSCALL-RETURN-FLAGS-01",
+    "PC99-TSS-IST-01",
+    "PC99-LONG-MODE-01",
+    "PC99-IRQ-FS-CONTEXT-01",
+    "SEL4-X64-YIELD-DISPATCH-01"
+  ],
+  "baseline": "ee8451e2919dfa917ed6f3fb5e605456544cc9e3",
+  "criterion": "c3",
+  "families": {
+    "context-base": [
+      "rdfsbase",
+      "rdgsbase",
+      "wrfsbase",
+      "wrgsbase"
+    ],
+    "control-register": [
+      "mov-cr-read",
+      "mov-cr-write",
+      "clts"
+    ],
+    "descriptor": [
+      "lgdt",
+      "lidt",
+      "lldt",
+      "ltr",
+      "sgdt",
+      "sidt",
+      "sldt",
+      "str"
+    ],
+    "entry-return": [
+      "syscall",
+      "sysret",
+      "iret",
+      "sysenter",
+      "sysexit",
+      "swapgs"
+    ],
+    "feature-control": [
+      "cpuid",
+      "rdmsr",
+      "wrmsr",
+      "xgetbv",
+      "xsetbv",
+      "rdtsc",
+      "rdtscp"
+    ],
+    "floating-context": [
+      "xsave",
+      "xsaveopt",
+      "xsavec",
+      "xsaves",
+      "xrstor",
+      "xrstors",
+      "fxsave",
+      "fxrstor",
+      "fninit",
+      "ldmxcsr",
+      "stmxcsr"
+    ],
+    "interrupt-flags": [
+      "cli",
+      "sti",
+      "pushf",
+      "popf",
+      "hlt",
+      "int",
+      "int3",
+      "ud2"
+    ],
+    "out-of-profile": [
+      "vmxon",
+      "vmxoff",
+      "vmlaunch",
+      "vmresume",
+      "invept",
+      "invvpid",
+      "vmrun",
+      "vmmcall"
+    ],
+    "translation": [
+      "invlpg",
+      "invpcid"
+    ]
+  },
+  "id": "RT38-PC99-M1-TRANSITION-CENSUS-01",
+  "inputs": {
+    "PC99-IRQ-FS-CONTEXT-01/evidence.json": "97f36158cd53022b877f97af69f90a3bc4a0a1e5fb36742aa0d774a8f6e2a4a3",
+    "PC99-IRQ-FS-CONTEXT-01/raw-observation.json": "c16a365de685dd2ce1378d99f9c2af6ef5a5b85b1f5acda988f8b1b596a3c681",
+    "PC99-LONG-MODE-01/evidence.json": "81b95041f2a22704fb04b9e61507747208f162d9a86c349c8951a60c5bede035",
+    "PC99-LONG-MODE-01/raw-observation.json": "d05b9b2bd6a22484db0ef27226d5f2bc3235707850e413546a4795fad03f345f",
+    "PC99-SYSCALL-RETURN-FLAGS-01/raw-observation.json": "10cd4f61c4f48a47f7f752092f07a22cb314a0131160b84098fdbb1bacdc6fc5",
+    "PC99-TSS-IST-01/evidence.json": "a6fb355fed901cad97caf5dfe2f46e72fea3d502e4b237346befd20951da5aa4",
+    "PC99-TSS-IST-01/raw-observation.json": "6d06c65c71e9ace487ae5847618c93ef90d67bfb3bca6662dbbfd60536b1e6eb",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "SEL4-X64-BOCHS-BOOT-01/raw-observation.json": "e91d7d5e1f50944c596e6825411abd81483e892e5af3dea6f9d595d869ae69d2",
+    "SEL4-X64-BOCHS-YIELD-01/raw-observation.json": "7b176b04611667859e3eb4ec49a34a17b41fdd444655daf1f8e6fc888df47a39",
+    "SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b",
+    "SEL4-X64-PC99-INVPCID-01/evidence.json": "332bf7e3afc55ecffff10c274312338402e1ebff060d83baa40a31f4387d04dd",
+    "SEL4-X64-PC99-INVPCID-01/raw-observation.json": "c35f9464ffe76f15c12682f50a0b0adf95ea204e05d716fa860169364251939f",
+    "SEL4-X64-PC99-PAGE-WALK-01/raw-observation.json": "658cd28337fe07ec49397ac18fd6624260e1ef2c0a8f4dd2d138a3e34107692e",
+    "SEL4-X64-PC99-TIMER-IRQ-01/raw-observation.json": "57576b85ec9ea6faa5f09414c25348a41953e1c5dcaab55f25724c4e911a501e",
+    "SEL4-X64-XSAVE-BOOT-01/check.py": "53bc871a6c7f3109007929cf0fae9f8eb64cdc4b611d97e4f35baef6f132b63a",
+    "SEL4-X64-XSAVE-BOOT-01/default-configuration.json": "de38b811b933afb97d86d2ae48521a41126e59e99bec9c1b606c44f59645e6ce",
+    "SEL4-X64-XSAVE-BOOT-01/evidence.json": "6015d3d558ebcb78604ddb96b5275d4ff5dce00aa0495593793fbe02eb2f4428",
+    "SEL4-X64-XSAVE-BOOT-01/raw-observation.json": "79f66a980140a37197a36131c732cab3bff408c272212f7f1d50f4a11b30a2b9",
+    "SEL4-X64-YIELD-DISPATCH-01/raw-observation.json": "cbf66db1f976deee530ff8dd8a34d20cbad2bc51e52781c69fac0bdf8caf5aed"
+  },
+  "limits": "Ordinary single-core emulated startup and history; measured PCs are sparse. No exhaustive decoder or control-flow reachability, qualified system model, production allowlist, unsafe fault manipulation, exploit, physical test or language adoption.",
+  "profiles": [
+    "upstream-default",
+    "fastpath-disabled"
+  ],
+  "question": "Which exact static privileged/state instruction sites are visible at linked PCs in the archived stock profiles, which strata have independently checked transitions, and can the existing pinned boot additionally observe same-area XSAVE/XRSTOR retirement?",
+  "scope": {
+    "archive": "Use all 11 preregistered pin-checked raw trace inputs, deduplicate replays by profile and address, and bind each candidate breakpoint or next-PC record by correct virtual-to-physical ELF mapping, opcode and independent objdump. Preserve boot alias/entry, user fixture, and other unmapped or unsupported rows outside the selected kernel denominator.",
+    "claims": "Keep static presence, observed PCs, state-transition checks, qualified model and formal reachability distinct. Enumerate touched and open fault, privilege, MMU/TLB, FP, context and feature strata with report references and exact configuration feature restrictions.",
+    "control": "On each unchanged boot ELF and existing inert media, stop at linked XSAVE and XRSTOR in init_sys_state, use R14 alignment and EDX:EAX mask, read complete 576-byte slot before and after save and before restore. Read CR/FPU and follow exact successor PCs under stock execution. No register or memory writes and no fault injection.",
+    "falsifiers": "Reject wrong ELF, false physical map, altered/misaligned or mask-mismatched saved context and falsely counting an unobserved static site as a checkpoint.",
+    "static": "GNU objdump .boot and .text sections in 64-bit mode, exact static address plus instruction bytes checked against PT_LOAD. Report selected site denominators and presence of diagnostic control forms. Do not count .phys mixed-mode linear disassembly or claim total reachability."
+  },
+  "study": "x64-m1-machine-model",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

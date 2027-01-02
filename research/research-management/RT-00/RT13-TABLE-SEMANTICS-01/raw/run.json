@@ -1,0 +1,63 @@
+{
+  "ref": "f4553436563820b2cc6cac5e64671a258b2ce10a\trefs/pull/1102/head",
+  "head": "f4553436563820b2cc6cac5e64671a258b2ce10a",
+  "tree": "575eb5966bb5622950c261432b1a829fcc62cdda",
+  "status": "",
+  "host": "Linux 6.18.64 x86_64",
+  "sqlite": "3.55.0",
+  "tools": {
+    "git": "git version 2.56.1",
+    "python3": "Python 3.12.16",
+    "cc": "cc (Debian 14.2.0-19) 14.2.0",
+    "timeout": "timeout (GNU coreutils) 9.7"
+  },
+  "runs": [
+    {
+      "argv": [
+        "timeout",
+        "120",
+        "python3",
+        "-B",
+        "research/research-management/RT-00/RT13-TABLE-SEMANTICS-01/run.py",
+        "registered"
+      ],
+      "start_ns": 1798306368816525062,
+      "exit": 0,
+      "elapsed_ns": 2220236906,
+      "tables.json": "29a2e38d7db94b208ab7a07841c52b08be7a53272ccd69d608b5942791168b86",
+      "run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "timeout",
+        "120",
+        "python3",
+        "-B",
+        "research/research-management/RT-00/RT13-TABLE-SEMANTICS-01/check.py",
+        "registered",
+        "../rt00-rt13-raw/tables.json"
+      ],
+      "start_ns": 1798306371040826765,
+      "exit": 0,
+      "elapsed_ns": 2133789552,
+      "checks.txt": "ed2f7c4656f5b3dbc2ddd3e4cbbade537baa6abace56b319ae842572a5b3eab1",
+      "check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "timeout",
+        "120",
+        "python3",
+        "-B",
+        "research/research-management/RT-00/RT13-TABLE-SEMANTICS-01/review.py",
+        "registered",
+        "../rt00-rt13-raw/tables.json"
+      ],
+      "start_ns": 1798306373194688292,
+      "exit": 0,
+      "elapsed_ns": 829442061,
+      "printed.json": "6f90fe14b0ada67b12defdc97a56124a94a4758cc81c1ff0d5297796e3fe3ab8",
+      "review.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

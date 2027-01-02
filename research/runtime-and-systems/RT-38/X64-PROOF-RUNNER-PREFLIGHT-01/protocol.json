@@ -1,0 +1,110 @@
+{
+  "baseline": "43719a62c5b5cff242d2fcdf4b929611cf0b4f87",
+  "cases": [
+    {
+      "architecture": "ARM",
+      "environment": {},
+      "id": "host-default"
+    },
+    {
+      "architecture": "X64",
+      "environment": {
+        "L4V_ARCH": "X64"
+      },
+      "id": "explicit-x64-clean"
+    },
+    {
+      "architecture": "X64",
+      "environment": {
+        "L4V_ARCH": "X64",
+        "QUICK_AND_DIRTY": ""
+      },
+      "id": "x64-empty-quick"
+    },
+    {
+      "architecture": "X64",
+      "environment": {
+        "L4V_ARCH": "X64",
+        "QUICK_AND_DIRTY": "0"
+      },
+      "id": "x64-zero-quick"
+    },
+    {
+      "architecture": "X64",
+      "environment": {
+        "L4V_ARCH": "X64",
+        "SKIP_REFINE_PROOFS": "",
+        "SORRY_BITFIELD_PROOFS": ""
+      },
+      "id": "x64-empty-direct"
+    },
+    {
+      "architecture": "X64",
+      "environment": {
+        "L4V_ARCH": "X64",
+        "SKIP_REFINE_PROOFS": "0",
+        "SORRY_BITFIELD_PROOFS": "0"
+      },
+      "id": "x64-zero-direct"
+    }
+  ],
+  "criterion": "c3",
+  "falsifiers": {
+    "boundary": "Any build invokes a proof engine or can be read as a theorem verdict. Run only selection, environment and dry Make expansion, and record zero checked sessions.",
+    "build-option-link": "The pinned Make selectors fail to identify the X64 verified config, or a selected bitfield switch is not forwarded as exact literal CMake argument in the compared dry expansion.",
+    "environment": "The actual regression child differs from independently derived flag propagation, or zero-valued and empty-valued controls do not distinguish the exact launcher presence and Isabelle non-empty checks.",
+    "target": "Without a selected target the scoped Linux x86-64 host chooses X64, or explicit X64 fails to select the exact X64 verified CMake config and l4v theory selector."
+  },
+  "id": "RT38-X64-PROOF-RUNNER-PREFLIGHT-01",
+  "isabelle": {
+    "blobs": {
+      "etc/options": "ab00e1616bec890d41dbf84e5eca683aa03c540c",
+      "src/Pure/Build/build.ML": "395a666114a380e98a9cae402a2c141f2daf5957",
+      "src/Pure/Build/sessions.scala": "da1d15876c8a94e7eb1ab02e772c33e2db97bd97",
+      "src/Pure/library.ML": "b998fbb6493f4affbfea363fd105df3ececcf321"
+    },
+    "revision": "e64f55a6b7d0e803f73f13e346e7630f3f021dc8"
+  },
+  "l4v": {
+    "blobs": {
+      "camkes/tests.xml": "fa5af6f85fb99e8a07cd832134a11c2ad61b24af",
+      "docs/tests.xml": "1260591a5751df51a0a4751185197e9c422bee72",
+      "lib/Eisbach_Tools/tests.xml": "87450bd8772244575a4585aad8ef889ee6a9e9d6",
+      "lib/ML_Utils/tests.xml": "dc8ed539b5e27c503f96f44c54b08499d98cda48",
+      "lib/Monads/tests.xml": "1061af36280a8a5e70b72ff5c63a635ef76c77dc",
+      "lib/ROOT": "64d9f33d6f3aee74c5f6d05eb53c9f1bd7fe194b",
+      "lib/sep_algebra/tests.xml": "7b168636c2220ee20b2c625f0ea8c8f1bc7412ab",
+      "lib/tests.xml": "4e2715818cb9097f4ee555e517c303370e3dd48c",
+      "misc/isa-common.mk": "faea0cdc875adb4e7e25cf0e8d2a5be52cec72f2",
+      "misc/regression/cpuusage.py": "2cc85aeeb60296155443b788d29bcf8f8750d109",
+      "misc/regression/memusage.py": "28f3adfb62c9791e5324c25bb48c0c8d399bfb55",
+      "misc/regression/regression.dtd": "050bcd6c1ec2964d76ff7f700c884b36eda550af",
+      "misc/regression/run_tests.py": "85728d346a42f13b08aca62c9743d6b0dc7ccfc8",
+      "misc/regression/tests.xml": "34b9ef84118308d4ad969316aa60fb1ade46d3d7",
+      "misc/regression/testspec.py": "4c040d5b3d95f49a065b716d50dac6a5ade5583a",
+      "proof/Makefile": "94aec11f1128716353851e636274b6844ccda407",
+      "proof/ROOT": "f70b5815808cbe1cb66d9efb8787893ef615990c",
+      "proof/tests.xml": "20c9ec102f3e9f5341b9598b366fd635fb7dc744",
+      "run_tests": "ff17b94a495cb55a2a9d6b8944a8f9ed13b0da40",
+      "spec/Makefile": "da368bb7d135ec57e0518b9cc3a57d98a5f22b5f",
+      "spec/ROOT": "3e802241cbe347100330995c4cb77e0e9010211a",
+      "spec/cspec/c/Makefile": "ceaf73a3b87f4f0aa8175c871c80d68a7cf7b855",
+      "spec/cspec/c/kernel.mk": "a2bd6b43ee7aed4c8f444c46cb4af9ad03bc8b77",
+      "spec/tests.xml": "cae07e359004bfba9820bdd0b433dfecb6613e25",
+      "sys-init/tests.xml": "58dbd403de230220ee9162806e5aa0104e68432c",
+      "tools/tests.xml": "b51e94328d5c6734e1a536a61948379cadefed82"
+    },
+    "revision": "12c300e75bb0ca0c82f76496fafacd7e614c0aba"
+  },
+  "mechanism": "Run the unchanged l4v launcher only in non-executing list mode in a minimal public environment, trace execve of its regression child, and pass selected environment to exact GNU Make input selectors. Cross-check conditional groups against pinned Isabelle Scala and ML source. No proof engine, no heap and no checked theorem.",
+  "question": "Can the exact public l4v regression launcher and its proof-build path bind explicit PC99/X64 selection and detect environment-derived permissive theory groups before a large Isabelle replay?",
+  "remaining": "Future real Isabelle proof sessions with explicit strict options and no permissive inherited environment; exact generated inputs and checked theorem dependency coverage remain open.",
+  "seL4": {
+    "blobs": {
+      "configs/ARM_verified.cmake": "555ec6568392ace156c9abc739e1cf091d48eaa7",
+      "configs/X64_verified.cmake": "33435fa89ffa69ddb1dce53ff9201f01bb60f3ac"
+    },
+    "revision": "62e345c240a15671484530b4e6e069ce266c28d7"
+  },
+  "study": "x64-m0-upstream-refinement"
+}

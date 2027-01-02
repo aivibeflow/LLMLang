@@ -1,0 +1,29 @@
+{
+  "initialize": {
+    "canonicalBody": "{ record::@PACKAGE@::Stock { available: units, held: 0i64, sold: 0i64, total: units, pending: 0i64, policy: 0i64, limit: 0i64 } }"
+  },
+  "enable": {
+    "canonicalBody": "{ self.policy = policy; self.limit = limit; 0i64 }"
+  },
+  "hold": {
+    "canonicalBody": "{ if self.available < q { @SHORT_HOLD@ return 1i64; } @POLICY_HOLD@ self.available = self.available - q; self.held = self.held + q; 0i64 }"
+  },
+  "hold_backorder": {
+    "canonicalBody": "if self.policy == 3i64 { let missing = q - self.available; if self.pending + missing <= self.limit { self.pending = self.pending + missing; return 2i64; } }"
+  },
+  "hold_policy": {
+    "canonicalBody": "if self.policy == 1i64 { if self.available - q < self.limit { return 3i64; } } if self.policy == 2i64 { if q % self.limit != 0i64 { return 3i64; } }"
+  },
+  "release": {
+    "canonicalBody": "{ if self.held < q { return 1i64; } @POLICY_RELEASE@ self.held = self.held - q; self.available = self.available + q; 0i64 }"
+  },
+  "release_policy": {
+    "canonicalBody": "if self.policy == 4i64 { if q > self.limit { return 3i64; } }"
+  },
+  "sell": {
+    "canonicalBody": "{ if self.held < q { return 1i64; } @POLICY_SELL@ self.held = self.held - q; self.sold = self.sold + q; 0i64 }"
+  },
+  "sale_policy": {
+    "canonicalBody": "if self.policy == 5i64 { if self.sold + q > self.limit { return 3i64; } }"
+  }
+}

@@ -1,0 +1,796 @@
+{
+  "123874148090": {
+    "decoded": {
+      "bytes": 40116,
+      "sha256": "3e651b8b2f3197cdb76fad90643f6a79051665f0fe8495fb47e7aee0e2dabd23"
+    },
+    "line_count": 453,
+    "manifest_summary": {
+      "line": 55,
+      "projects": [
+        {
+          "name": "HOL",
+          "revision": "ab03cec5200c8b23f9ba60c5cea958cfcd0cd158"
+        },
+        {
+          "name": "isabelle",
+          "revision": "f08e9cceda0a8f8e7ecedb81385c86a21404b003"
+        },
+        {
+          "name": "l4v",
+          "revision": "12c300e75bb0ca0c82f76496fafacd7e614c0aba"
+        },
+        {
+          "name": "polyml",
+          "revision": "bf2020d077bfbb1c5911dcef20bd275c95da7162"
+        },
+        {
+          "name": "seL4",
+          "revision": "29f941764d2a3da28cef6c4b2ef3e534df2ec63e"
+        }
+      ]
+    },
+    "setup": [
+      {
+        "line": 49,
+        "text": "2026-10-30T03:28:23.3561860Z Download action repository 'seL4/ci-actions@master' (SHA:1d96d20092526f3d1403561a16ce9d7c1aeee397)"
+      },
+      {
+        "line": 51,
+        "text": "2026-10-30T03:28:24.2096855Z Complete job name: Proof (X64)"
+      },
+      {
+        "line": 54,
+        "text": "2026-10-30T03:28:24.3206394Z   L4V_ARCH: X64"
+      },
+      {
+        "line": 94,
+        "text": "2026-10-30T03:29:12.4055144Z Using supplied manifest XML"
+      },
+      {
+        "line": 104,
+        "text": "2026-10-30T03:29:20.0040619Z                   HOL: ab03cec5 Make all string overloads \"inferior\""
+      },
+      {
+        "line": 105,
+        "text": "2026-10-30T03:29:20.0041895Z                polyml: bf2020d0 Only check for libffi if we are building the.."
+      },
+      {
+        "line": 107,
+        "text": "2026-10-30T03:29:20.0043346Z              isabelle: f08e9cce Add Isabelle2025-2 docs"
+      },
+      {
+        "line": 108,
+        "text": "2026-10-30T03:29:20.0044014Z                   l4v: 12c300e7 arm-hyp spec+crefine: remove TPIDRURO register"
+      },
+      {
+        "line": 109,
+        "text": "2026-10-30T03:29:20.0044714Z                  seL4: 29f94176 CHANGES: add security list and impact"
+      },
+      {
+        "line": 112,
+        "text": "2026-10-30T03:29:28.5328006Z Getting image cache seL4/l4v-default-devel-X64"
+      },
+      {
+        "line": 116,
+        "text": "2026-10-30T03:29:34.7270304Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CBaseRefine"
+      },
+      {
+        "line": 123,
+        "text": "2026-10-30T03:29:42.6740162Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Refine"
+      },
+      {
+        "line": 127,
+        "text": "2026-10-30T03:29:44.3294664Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/ASpec"
+      },
+      {
+        "line": 130,
+        "text": "2026-10-30T03:29:49.5612923Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/ExecSpec"
+      },
+      {
+        "line": 207,
+        "text": "2026-10-30T03:29:57.6005885Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CSpec"
+      },
+      {
+        "line": 208,
+        "text": "2026-10-30T03:29:58.6090089Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CRefine"
+      },
+      {
+        "line": 214,
+        "text": "2026-10-30T03:30:01.1419600Z Testing for L4V_ARCH='X64', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS=''"
+      },
+      {
+        "line": 215,
+        "text": "2026-10-30T03:30:55.0762309Z Running 38 test(s)..."
+      },
+      {
+        "line": 256,
+        "text": "2026-10-30T03:41:12.8576691Z 38/38 tests succeeded."
+      },
+      {
+        "line": 262,
+        "text": "2026-10-30T03:41:12.8772937Z SLOC measure for l4v/spec/cspec/c/build/X64/kernel_all.c_pp: 16298"
+      },
+      {
+        "line": 270,
+        "text": "2026-10-30T03:41:12.9379314Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CBaseRefine"
+      },
+      {
+        "line": 277,
+        "text": "2026-10-30T03:41:20.7131924Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Refine"
+      },
+      {
+        "line": 281,
+        "text": "2026-10-30T03:41:22.2801097Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/ASpec"
+      },
+      {
+        "line": 284,
+        "text": "2026-10-30T03:41:27.7871775Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/ExecSpec"
+      },
+      {
+        "line": 361,
+        "text": "2026-10-30T03:41:38.5447271Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CSpec"
+      },
+      {
+        "line": 362,
+        "text": "2026-10-30T03:41:39.6572566Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CRefine"
+      }
+    ],
+    "test_rows": [
+      {
+        "line": 216,
+        "text": "2026-10-30T03:30:55.0763460Z   Finished isabelle                  passed    (0:00:14 real, 0:00:11 cpu,  1.80GB)"
+      },
+      {
+        "line": 217,
+        "text": "2026-10-30T03:31:01.7141490Z   Finished Docs                      passed    (0:00:06 real, 0:00:11 cpu,  2.43GB)"
+      },
+      {
+        "line": 218,
+        "text": "2026-10-30T03:31:07.3529723Z   Finished Eisbach_Tools             passed    (0:00:05 real, 0:00:11 cpu,  2.46GB)"
+      },
+      {
+        "line": 219,
+        "text": "2026-10-30T03:31:10.4902096Z   Finished ML_Utils                  passed    (0:00:03 real, 0:00:06 cpu,  1.07GB)"
+      },
+      {
+        "line": 220,
+        "text": "2026-10-30T03:31:16.6279141Z   Finished Monads                    passed    (0:00:06 real, 0:00:11 cpu,  2.22GB)"
+      },
+      {
+        "line": 221,
+        "text": "2026-10-30T03:31:23.7656484Z   Finished Lib                       passed    (0:00:07 real, 0:00:12 cpu,  2.92GB)"
+      },
+      {
+        "line": 222,
+        "text": "2026-10-30T03:31:26.9036087Z   Finished CamkesGlueSpec            passed    (0:00:03 real, 0:00:06 cpu,  1.09GB)"
+      },
+      {
+        "line": 223,
+        "text": "2026-10-30T03:31:34.5413956Z   Finished Sep_Algebra               passed    (0:00:07 real, 0:00:13 cpu,  3.28GB)"
+      },
+      {
+        "line": 224,
+        "text": "2026-10-30T03:31:41.1789377Z   Finished Concurrency               passed    (0:00:06 real, 0:00:11 cpu,  2.31GB)"
+      },
+      {
+        "line": 225,
+        "text": "2026-10-30T03:31:47.8165286Z   Finished EVTutorial                passed    (0:00:06 real, 0:00:12 cpu,  2.44GB)"
+      },
+      {
+        "line": 226,
+        "text": "2026-10-30T03:31:48.4536390Z   Finished tests-xml-correct         passed    (0:00:00 real, 0:00:00 cpu,  0.01GB)"
+      },
+      {
+        "line": 227,
+        "text": "2026-10-30T03:31:52.5907137Z   Finished kernel-config             passed    (0:00:04 real, 0:00:00 cpu,  0.04GB)"
+      },
+      {
+        "line": 228,
+        "text": "2026-10-30T03:32:02.7287081Z   Finished haskell-translator        passed    (0:00:10 real, 0:00:03 cpu,  0.04GB)"
+      },
+      {
+        "line": 229,
+        "text": "2026-10-30T03:32:09.3678099Z   Finished SepTactics                passed    (0:00:06 real, 0:00:11 cpu,  2.23GB)"
+      },
+      {
+        "line": 230,
+        "text": "2026-10-30T03:32:15.5062598Z   Finished TakeGrant                 passed    (0:00:06 real, 0:00:11 cpu,  2.40GB)"
+      },
+      {
+        "line": 231,
+        "text": "2026-10-30T03:32:16.1431755Z   Finished ASpec-files               passed    (0:00:00 real, 0:00:00 cpu,  0.04GB)"
+      },
+      {
+        "line": 232,
+        "text": "2026-10-30T03:32:24.2808771Z   Finished ASpec                     passed    (0:00:08 real, 0:00:13 cpu,  2.53GB)"
+      },
+      {
+        "line": 233,
+        "text": "2026-10-30T03:32:31.9186581Z   Finished AInvs                     passed    (0:00:07 real, 0:00:12 cpu,  2.44GB)"
+      },
+      {
+        "line": 234,
+        "text": "2026-10-30T03:32:40.0565686Z   Finished BaseRefine                passed    (0:00:08 real, 0:00:12 cpu,  2.95GB)"
+      },
+      {
+        "line": 235,
+        "text": "2026-10-30T03:32:49.6945574Z   Finished Refine                    passed    (0:00:09 real, 0:00:14 cpu,  2.66GB)"
+      },
+      {
+        "line": 236,
+        "text": "2026-10-30T03:32:58.8324506Z   Finished RefineOrphanage           passed    (0:00:09 real, 0:00:14 cpu,  3.32GB)"
+      },
+      {
+        "line": 237,
+        "text": "2026-10-30T03:33:06.4711046Z   Finished Bisim                     passed    (0:00:07 real, 0:00:13 cpu,  2.66GB)"
+      },
+      {
+        "line": 238,
+        "text": "2026-10-30T03:33:14.1086751Z   Finished ExecSpec                  passed    (0:00:07 real, 0:00:12 cpu,  2.48GB)"
+      },
+      {
+        "line": 239,
+        "text": "2026-10-30T03:33:21.2492413Z   Finished ASepSpec                  passed    (0:00:07 real, 0:00:12 cpu,  3.07GB)"
+      },
+      {
+        "line": 240,
+        "text": "2026-10-30T03:37:04.9113363Z   Finished HaskellKernel             passed    (0:03:43 real, 0:00:27 cpu,  0.77GB)"
+      },
+      {
+        "line": 241,
+        "text": "2026-10-30T03:37:23.0505106Z   Finished CParser                   passed    (0:00:18 real, 0:00:20 cpu,  2.30GB)"
+      },
+      {
+        "line": 242,
+        "text": "2026-10-30T03:37:30.6911610Z   Finished CLib                      passed    (0:00:07 real, 0:00:12 cpu,  2.61GB)"
+      },
+      {
+        "line": 243,
+        "text": "2026-10-30T03:37:39.8289857Z   Finished LibTest                   passed    (0:00:09 real, 0:00:14 cpu,  3.23GB)"
+      },
+      {
+        "line": 244,
+        "text": "2026-10-30T03:37:59.9684419Z   Finished c-kernel                  passed    (0:00:20 real, 0:00:18 cpu,  3.53GB)"
+      },
+      {
+        "line": 245,
+        "text": "2026-10-30T03:38:08.6059793Z   Finished CKernel                   passed    (0:00:08 real, 0:00:13 cpu,  2.63GB)"
+      },
+      {
+        "line": 246,
+        "text": "2026-10-30T03:38:17.2438702Z   Finished CSpec                     passed    (0:00:08 real, 0:00:13 cpu,  2.75GB)"
+      },
+      {
+        "line": 247,
+        "text": "2026-10-30T03:38:28.3818090Z   Finished CBaseRefine               passed    (0:00:11 real, 0:00:15 cpu,  3.54GB)"
+      },
+      {
+        "line": 248,
+        "text": "2026-10-30T03:38:39.5199259Z   Finished CRefine                   passed    (0:00:11 real, 0:00:16 cpu,  3.41GB)"
+      },
+      {
+        "line": 249,
+        "text": "2026-10-30T03:38:47.1575656Z   Finished CParserTest               passed    (0:00:07 real, 0:00:12 cpu,  2.71GB)"
+      },
+      {
+        "line": 250,
+        "text": "2026-10-30T03:40:47.3088449Z   Finished CParserTools              passed    (0:02:00 real, 0:01:45 cpu,  1.64GB)"
+      },
+      {
+        "line": 251,
+        "text": "2026-10-30T03:40:54.4461541Z   Finished AutoCorres                passed    (0:00:07 real, 0:00:11 cpu,  2.45GB)"
+      },
+      {
+        "line": 252,
+        "text": "2026-10-30T03:41:02.5860651Z   Finished AutoCorresDoc             passed    (0:00:08 real, 0:00:12 cpu,  3.12GB)"
+      },
+      {
+        "line": 253,
+        "text": "2026-10-30T03:41:12.7240216Z   Finished AutoCorresTest            passed    (0:00:10 real, 0:00:13 cpu,  2.71GB)"
+      }
+    ],
+    "restored_heap_entries": [
+      {
+        "line": 116,
+        "text": "2026-10-30T03:29:34.7270304Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CBaseRefine"
+      },
+      {
+        "line": 117,
+        "text": "2026-10-30T03:29:38.6883997Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Simpl-VCG"
+      },
+      {
+        "line": 118,
+        "text": "2026-10-30T03:29:38.8779917Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CParser"
+      },
+      {
+        "line": 119,
+        "text": "2026-10-30T03:29:39.2825653Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/BaseRefine"
+      },
+      {
+        "line": 120,
+        "text": "2026-10-30T03:29:40.4171542Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/HOL"
+      },
+      {
+        "line": 121,
+        "text": "2026-10-30T03:29:42.1698619Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/ASepSpec"
+      },
+      {
+        "line": 122,
+        "text": "2026-10-30T03:29:42.1893989Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Lib"
+      },
+      {
+        "line": 123,
+        "text": "2026-10-30T03:29:42.6740162Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Refine"
+      },
+      {
+        "line": 124,
+        "text": "2026-10-30T03:29:43.6856362Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/RefineOrphanage"
+      },
+      {
+        "line": 125,
+        "text": "2026-10-30T03:29:43.7321433Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CamkesGlueSpec"
+      },
+      {
+        "line": 126,
+        "text": "2026-10-30T03:29:43.9584742Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Word_Lib"
+      },
+      {
+        "line": 127,
+        "text": "2026-10-30T03:29:44.3294664Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/ASpec"
+      },
+      {
+        "line": 128,
+        "text": "2026-10-30T03:29:45.6475949Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CKernel"
+      },
+      {
+        "line": 129,
+        "text": "2026-10-30T03:29:49.5043931Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Bisim"
+      },
+      {
+        "line": 130,
+        "text": "2026-10-30T03:29:49.5612923Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/ExecSpec"
+      },
+      {
+        "line": 131,
+        "text": "2026-10-30T03:29:51.1210218Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/AInvs"
+      },
+      {
+        "line": 132,
+        "text": "2026-10-30T03:29:52.1899513Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/SepTactics"
+      },
+      {
+        "line": 133,
+        "text": "2026-10-30T03:29:52.2025825Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Docs"
+      },
+      {
+        "line": 134,
+        "text": "2026-10-30T03:29:52.2247051Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Sep_Algebra"
+      },
+      {
+        "line": 135,
+        "text": "2026-10-30T03:29:52.6272062Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/TakeGrant"
+      },
+      {
+        "line": 207,
+        "text": "2026-10-30T03:29:57.6005885Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CSpec"
+      },
+      {
+        "line": 208,
+        "text": "2026-10-30T03:29:58.6090089Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CRefine"
+      },
+      {
+        "line": 209,
+        "text": "2026-10-30T03:30:00.6438015Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Pure"
+      },
+      {
+        "line": 210,
+        "text": "2026-10-30T03:30:00.8129720Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/UmmTypes"
+      },
+      {
+        "line": 211,
+        "text": "2026-10-30T03:30:00.8228366Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/AutoCorres"
+      }
+    ],
+    "observed_proof_option_lines": []
+  },
+  "123874148167": {
+    "decoded": {
+      "bytes": 40176,
+      "sha256": "a6a829b5c338e1d8e001c2c38b8341e20192f2c6f1b3f64969ab18890cf65a66"
+    },
+    "line_count": 454,
+    "manifest_summary": {
+      "line": 55,
+      "projects": [
+        {
+          "name": "HOL",
+          "revision": "ab03cec5200c8b23f9ba60c5cea958cfcd0cd158"
+        },
+        {
+          "name": "isabelle",
+          "revision": "f08e9cceda0a8f8e7ecedb81385c86a21404b003"
+        },
+        {
+          "name": "l4v",
+          "revision": "12c300e75bb0ca0c82f76496fafacd7e614c0aba"
+        },
+        {
+          "name": "polyml",
+          "revision": "bf2020d077bfbb1c5911dcef20bd275c95da7162"
+        },
+        {
+          "name": "seL4",
+          "revision": "29f941764d2a3da28cef6c4b2ef3e534df2ec63e"
+        }
+      ]
+    },
+    "setup": [
+      {
+        "line": 49,
+        "text": "2026-10-30T03:28:23.1611860Z Download action repository 'seL4/ci-actions@master' (SHA:1d96d20092526f3d1403561a16ce9d7c1aeee397)"
+      },
+      {
+        "line": 51,
+        "text": "2026-10-30T03:28:23.6585170Z Complete job name: Proof (X64, 1)"
+      },
+      {
+        "line": 54,
+        "text": "2026-10-30T03:28:23.7781479Z   L4V_ARCH: X64"
+      },
+      {
+        "line": 56,
+        "text": "2026-10-30T03:28:23.7792319Z   NUM_DOMAINS: 1"
+      },
+      {
+        "line": 95,
+        "text": "2026-10-30T03:29:12.0050425Z Using supplied manifest XML"
+      },
+      {
+        "line": 105,
+        "text": "2026-10-30T03:29:19.9965694Z                   HOL: ab03cec5 Make all string overloads \"inferior\""
+      },
+      {
+        "line": 106,
+        "text": "2026-10-30T03:29:19.9967427Z                polyml: bf2020d0 Only check for libffi if we are building the.."
+      },
+      {
+        "line": 108,
+        "text": "2026-10-30T03:29:19.9970772Z              isabelle: f08e9cce Add Isabelle2025-2 docs"
+      },
+      {
+        "line": 109,
+        "text": "2026-10-30T03:29:19.9972177Z                   l4v: 12c300e7 arm-hyp spec+crefine: remove TPIDRURO register"
+      },
+      {
+        "line": 110,
+        "text": "2026-10-30T03:29:19.9973546Z                  seL4: 29f94176 CHANGES: add security list and impact"
+      },
+      {
+        "line": 113,
+        "text": "2026-10-30T03:29:28.5192342Z Getting image cache seL4/l4v-default-devel-X64-1"
+      },
+      {
+        "line": 117,
+        "text": "2026-10-30T03:29:35.0800396Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CBaseRefine"
+      },
+      {
+        "line": 124,
+        "text": "2026-10-30T03:29:43.0883699Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Refine"
+      },
+      {
+        "line": 128,
+        "text": "2026-10-30T03:29:44.7600112Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/ASpec"
+      },
+      {
+        "line": 131,
+        "text": "2026-10-30T03:29:50.0376426Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/ExecSpec"
+      },
+      {
+        "line": 208,
+        "text": "2026-10-30T03:29:58.1110976Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CSpec"
+      },
+      {
+        "line": 209,
+        "text": "2026-10-30T03:29:59.1289404Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CRefine"
+      },
+      {
+        "line": 215,
+        "text": "2026-10-30T03:30:01.7047795Z Testing for L4V_ARCH='X64', L4V_FEATURES='', L4V_PLAT='', INPUT_NUM_DOMAINS='1'"
+      },
+      {
+        "line": 216,
+        "text": "2026-10-30T03:30:57.0789037Z Running 38 test(s)..."
+      },
+      {
+        "line": 257,
+        "text": "2026-10-30T03:41:17.3600483Z 38/38 tests succeeded."
+      },
+      {
+        "line": 263,
+        "text": "2026-10-30T03:41:17.4761887Z SLOC measure for l4v/spec/cspec/c/build/X64/kernel_all.c_pp: 16298"
+      },
+      {
+        "line": 271,
+        "text": "2026-10-30T03:41:17.5390274Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CBaseRefine"
+      },
+      {
+        "line": 278,
+        "text": "2026-10-30T03:41:25.9988123Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Refine"
+      },
+      {
+        "line": 282,
+        "text": "2026-10-30T03:41:27.6903521Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/ASpec"
+      },
+      {
+        "line": 285,
+        "text": "2026-10-30T03:41:33.5488527Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/ExecSpec"
+      },
+      {
+        "line": 362,
+        "text": "2026-10-30T03:41:44.8076027Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CSpec"
+      },
+      {
+        "line": 363,
+        "text": "2026-10-30T03:41:46.2204991Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CRefine"
+      }
+    ],
+    "test_rows": [
+      {
+        "line": 217,
+        "text": "2026-10-30T03:30:57.0789976Z   Finished isabelle                  passed    (0:00:14 real, 0:00:11 cpu,  2.14GB)"
+      },
+      {
+        "line": 218,
+        "text": "2026-10-30T03:31:04.7168089Z   Finished Docs                      passed    (0:00:07 real, 0:00:12 cpu,  2.92GB)"
+      },
+      {
+        "line": 219,
+        "text": "2026-10-30T03:31:10.8542806Z   Finished Eisbach_Tools             passed    (0:00:06 real, 0:00:11 cpu,  2.02GB)"
+      },
+      {
+        "line": 220,
+        "text": "2026-10-30T03:31:13.9914951Z   Finished ML_Utils                  passed    (0:00:03 real, 0:00:06 cpu,  1.06GB)"
+      },
+      {
+        "line": 221,
+        "text": "2026-10-30T03:31:20.1289366Z   Finished Monads                    passed    (0:00:06 real, 0:00:11 cpu,  2.58GB)"
+      },
+      {
+        "line": 222,
+        "text": "2026-10-30T03:31:26.7666509Z   Finished Lib                       passed    (0:00:06 real, 0:00:12 cpu,  2.36GB)"
+      },
+      {
+        "line": 223,
+        "text": "2026-10-30T03:31:29.9039250Z   Finished CamkesGlueSpec            passed    (0:00:03 real, 0:00:06 cpu,  1.06GB)"
+      },
+      {
+        "line": 224,
+        "text": "2026-10-30T03:31:36.5415474Z   Finished Sep_Algebra               passed    (0:00:06 real, 0:00:11 cpu,  2.37GB)"
+      },
+      {
+        "line": 225,
+        "text": "2026-10-30T03:31:43.1793709Z   Finished Concurrency               passed    (0:00:06 real, 0:00:12 cpu,  2.79GB)"
+      },
+      {
+        "line": 226,
+        "text": "2026-10-30T03:31:50.8177598Z   Finished EVTutorial                passed    (0:00:07 real, 0:00:12 cpu,  3.08GB)"
+      },
+      {
+        "line": 227,
+        "text": "2026-10-30T03:31:51.4544622Z   Finished tests-xml-correct         passed    (0:00:00 real, 0:00:00 cpu,  0.01GB)"
+      },
+      {
+        "line": 228,
+        "text": "2026-10-30T03:31:54.5915259Z   Finished kernel-config             passed    (0:00:03 real, 0:00:00 cpu,  0.04GB)"
+      },
+      {
+        "line": 229,
+        "text": "2026-10-30T03:32:04.7296808Z   Finished haskell-translator        passed    (0:00:10 real, 0:00:03 cpu,  0.04GB)"
+      },
+      {
+        "line": 230,
+        "text": "2026-10-30T03:32:12.3672995Z   Finished SepTactics                passed    (0:00:07 real, 0:00:13 cpu,  3.32GB)"
+      },
+      {
+        "line": 231,
+        "text": "2026-10-30T03:32:18.5047047Z   Finished TakeGrant                 passed    (0:00:06 real, 0:00:10 cpu,  2.13GB)"
+      },
+      {
+        "line": 232,
+        "text": "2026-10-30T03:32:19.1415770Z   Finished ASpec-files               passed    (0:00:00 real, 0:00:00 cpu,  0.04GB)"
+      },
+      {
+        "line": 233,
+        "text": "2026-10-30T03:32:26.7791752Z   Finished ASpec                     passed    (0:00:07 real, 0:00:12 cpu,  2.74GB)"
+      },
+      {
+        "line": 234,
+        "text": "2026-10-30T03:32:34.4169728Z   Finished AInvs                     passed    (0:00:07 real, 0:00:12 cpu,  2.80GB)"
+      },
+      {
+        "line": 235,
+        "text": "2026-10-30T03:32:43.0547883Z   Finished BaseRefine                passed    (0:00:08 real, 0:00:13 cpu,  2.81GB)"
+      },
+      {
+        "line": 236,
+        "text": "2026-10-30T03:32:52.6936581Z   Finished Refine                    passed    (0:00:09 real, 0:00:14 cpu,  3.71GB)"
+      },
+      {
+        "line": 237,
+        "text": "2026-10-30T03:33:02.3333260Z   Finished RefineOrphanage           passed    (0:00:09 real, 0:00:14 cpu,  3.11GB)"
+      },
+      {
+        "line": 238,
+        "text": "2026-10-30T03:33:10.4730284Z   Finished Bisim                     passed    (0:00:08 real, 0:00:13 cpu,  3.24GB)"
+      },
+      {
+        "line": 239,
+        "text": "2026-10-30T03:33:18.1110565Z   Finished ExecSpec                  passed    (0:00:07 real, 0:00:13 cpu,  2.40GB)"
+      },
+      {
+        "line": 240,
+        "text": "2026-10-30T03:33:25.2489874Z   Finished ASepSpec                  passed    (0:00:07 real, 0:00:12 cpu,  2.65GB)"
+      },
+      {
+        "line": 241,
+        "text": "2026-10-30T03:37:06.4121512Z   Finished HaskellKernel             passed    (0:03:41 real, 0:00:28 cpu,  0.84GB)"
+      },
+      {
+        "line": 242,
+        "text": "2026-10-30T03:37:25.0510151Z   Finished CParser                   passed    (0:00:18 real, 0:00:20 cpu,  2.53GB)"
+      },
+      {
+        "line": 243,
+        "text": "2026-10-30T03:37:32.1884471Z   Finished CLib                      passed    (0:00:07 real, 0:00:12 cpu,  3.09GB)"
+      },
+      {
+        "line": 244,
+        "text": "2026-10-30T03:37:41.8270655Z   Finished LibTest                   passed    (0:00:09 real, 0:00:14 cpu,  3.06GB)"
+      },
+      {
+        "line": 245,
+        "text": "2026-10-30T03:37:58.4672669Z   Finished c-kernel                  passed    (0:00:16 real, 0:00:18 cpu,  4.24GB)"
+      },
+      {
+        "line": 246,
+        "text": "2026-10-30T03:38:07.1050213Z   Finished CKernel                   passed    (0:00:08 real, 0:00:13 cpu,  2.53GB)"
+      },
+      {
+        "line": 247,
+        "text": "2026-10-30T03:38:16.7430748Z   Finished CSpec                     passed    (0:00:09 real, 0:00:14 cpu,  2.75GB)"
+      },
+      {
+        "line": 248,
+        "text": "2026-10-30T03:38:27.8831597Z   Finished CBaseRefine               passed    (0:00:11 real, 0:00:16 cpu,  3.62GB)"
+      },
+      {
+        "line": 249,
+        "text": "2026-10-30T03:38:39.5212990Z   Finished CRefine                   passed    (0:00:11 real, 0:00:17 cpu,  3.23GB)"
+      },
+      {
+        "line": 250,
+        "text": "2026-10-30T03:38:47.1589313Z   Finished CParserTest               passed    (0:00:07 real, 0:00:12 cpu,  2.30GB)"
+      },
+      {
+        "line": 251,
+        "text": "2026-10-30T03:40:52.8103922Z   Finished CParserTools              passed    (0:02:05 real, 0:01:49 cpu,  1.71GB)"
+      },
+      {
+        "line": 252,
+        "text": "2026-10-30T03:40:59.9486126Z   Finished AutoCorres                passed    (0:00:07 real, 0:00:12 cpu,  2.31GB)"
+      },
+      {
+        "line": 253,
+        "text": "2026-10-30T03:41:07.5870996Z   Finished AutoCorresDoc             passed    (0:00:07 real, 0:00:12 cpu,  2.69GB)"
+      },
+      {
+        "line": 254,
+        "text": "2026-10-30T03:41:17.2262533Z   Finished AutoCorresTest            passed    (0:00:09 real, 0:00:13 cpu,  2.80GB)"
+      }
+    ],
+    "restored_heap_entries": [
+      {
+        "line": 117,
+        "text": "2026-10-30T03:29:35.0800396Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CBaseRefine"
+      },
+      {
+        "line": 118,
+        "text": "2026-10-30T03:29:39.0758674Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Simpl-VCG"
+      },
+      {
+        "line": 119,
+        "text": "2026-10-30T03:29:39.2662523Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CParser"
+      },
+      {
+        "line": 120,
+        "text": "2026-10-30T03:29:39.6697941Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/BaseRefine"
+      },
+      {
+        "line": 121,
+        "text": "2026-10-30T03:29:40.8114605Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/HOL"
+      },
+      {
+        "line": 122,
+        "text": "2026-10-30T03:29:42.5791024Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/ASepSpec"
+      },
+      {
+        "line": 123,
+        "text": "2026-10-30T03:29:42.5988007Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Lib"
+      },
+      {
+        "line": 124,
+        "text": "2026-10-30T03:29:43.0883699Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Refine"
+      },
+      {
+        "line": 125,
+        "text": "2026-10-30T03:29:44.1102244Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/RefineOrphanage"
+      },
+      {
+        "line": 126,
+        "text": "2026-10-30T03:29:44.1566064Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CamkesGlueSpec"
+      },
+      {
+        "line": 127,
+        "text": "2026-10-30T03:29:44.3858240Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Word_Lib"
+      },
+      {
+        "line": 128,
+        "text": "2026-10-30T03:29:44.7600112Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/ASpec"
+      },
+      {
+        "line": 129,
+        "text": "2026-10-30T03:29:46.0867509Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CKernel"
+      },
+      {
+        "line": 130,
+        "text": "2026-10-30T03:29:49.9834694Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Bisim"
+      },
+      {
+        "line": 131,
+        "text": "2026-10-30T03:29:50.0376426Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/ExecSpec"
+      },
+      {
+        "line": 132,
+        "text": "2026-10-30T03:29:51.6095808Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/AInvs"
+      },
+      {
+        "line": 133,
+        "text": "2026-10-30T03:29:52.6922288Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/SepTactics"
+      },
+      {
+        "line": 134,
+        "text": "2026-10-30T03:29:52.7048832Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Docs"
+      },
+      {
+        "line": 135,
+        "text": "2026-10-30T03:29:52.7270337Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Sep_Algebra"
+      },
+      {
+        "line": 136,
+        "text": "2026-10-30T03:29:53.1328440Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/TakeGrant"
+      },
+      {
+        "line": 208,
+        "text": "2026-10-30T03:29:58.1110976Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CSpec"
+      },
+      {
+        "line": 209,
+        "text": "2026-10-30T03:29:59.1289404Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/CRefine"
+      },
+      {
+        "line": 210,
+        "text": "2026-10-30T03:30:01.1845137Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/Pure"
+      },
+      {
+        "line": 211,
+        "text": "2026-10-30T03:30:01.3557963Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/UmmTypes"
+      },
+      {
+        "line": 212,
+        "text": "2026-10-30T03:30:01.3655688Z heaps/X64-home-test-runner-ver-isabelle/polyml-5.9.2_arm64_32-linux/AutoCorres"
+      }
+    ],
+    "observed_proof_option_lines": []
+  }
+}

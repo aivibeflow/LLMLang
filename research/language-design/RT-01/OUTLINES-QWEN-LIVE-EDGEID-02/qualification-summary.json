@@ -1,0 +1,178 @@
+{
+  "altered_ledger_controls_refused": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "case_count": 4,
+  "compile_ns": {
+    "handwritten": 1036677897,
+    "typed": 1055370362
+  },
+  "costs": {
+    "handwritten": {
+      "accepted": 4,
+      "constraint_ns": 2438271708,
+      "cpu_ns": 84671695898,
+      "decode_ns": 8022659225,
+      "grammar_complete": 4,
+      "input_positions": 760,
+      "judge_ns": 334770,
+      "masked_selections": 4,
+      "output_positions_including_stop": 144,
+      "prefill_ns": 12822387255,
+      "raw_bytes": 565,
+      "reader_parsed": 4,
+      "requests": 4,
+      "wall_ns": 23331869004
+    },
+    "typed": {
+      "accepted": 4,
+      "constraint_ns": 2084297725,
+      "cpu_ns": 77041325118,
+      "decode_ns": 6189974423,
+      "grammar_complete": 4,
+      "input_positions": 760,
+      "judge_ns": 469660,
+      "masked_selections": 4,
+      "output_positions_including_stop": 144,
+      "prefill_ns": 12836322953,
+      "raw_bytes": 565,
+      "reader_parsed": 4,
+      "requests": 4,
+      "wall_ns": 21159944793
+    }
+  },
+  "inference_wall_ns_per_accept": {
+    "handwritten": 5832967251.0,
+    "typed": 5289986198.25
+  },
+  "joint_accepts": 4,
+  "max_known_positions_with_stop": 37,
+  "pairs": [
+    {
+      "delta": 0,
+      "family": "bridge",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": true,
+        "changed": [
+          "gate"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "cal_maple",
+      "raw_equal": true,
+      "typed": {
+        "accepted": true,
+        "changed": [
+          "gate"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      }
+    },
+    {
+      "delta": 0,
+      "family": "relay",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": true,
+        "changed": [
+          "signal"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "cal_sulfur",
+      "raw_equal": true,
+      "typed": {
+        "accepted": true,
+        "changed": [
+          "signal"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      }
+    },
+    {
+      "delta": 0,
+      "family": "index",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": true,
+        "changed": [
+          "reserve"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "cal_pearl",
+      "raw_equal": true,
+      "typed": {
+        "accepted": true,
+        "changed": [
+          "reserve"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      }
+    },
+    {
+      "delta": 0,
+      "family": "route",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": true,
+        "changed": [
+          "entry"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "cal_brass",
+      "raw_equal": true,
+      "typed": {
+        "accepted": true,
+        "changed": [
+          "entry"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      }
+    }
+  ],
+  "qualified": true,
+  "raw_equal_pairs": 4,
+  "receipt_sha256": "17d15c0cc1924c2157e49f2519da39b210a474224a9599e83be0d48628b498c5",
+  "regex_equal": true,
+  "setup_ns": 2930278614
+}

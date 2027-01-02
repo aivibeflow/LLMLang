@@ -1,0 +1,236 @@
+{
+  "comparison": [
+    {
+      "build_and_optional_launcher_ns": {
+        "direct": [
+          1392702076,
+          null
+        ],
+        "shared": [
+          1501635388,
+          66268251
+        ]
+      },
+      "correctness_cells": 6,
+      "delivery_bytes": {
+        "direct": 17560,
+        "shared": 3962488
+      },
+      "delivery_ratio": 225.65421412300682,
+      "exact_score_crossover_latency_weight": null,
+      "optimization": "O0",
+      "paired_batches": 12,
+      "paired_wall_ratio": {
+        "max": 1.9717939356150798,
+        "median": 1.686739660794529,
+        "min": 1.2790789817546346
+      },
+      "scores": {
+        "0": {
+          "preferred": "direct",
+          "shared_relative_score": -5.419003801582813
+        },
+        "0.25": {
+          "preferred": "direct",
+          "shared_relative_score": -4.194952218898545
+        },
+        "0.5": {
+          "preferred": "direct",
+          "shared_relative_score": -2.970900636214277
+        },
+        "0.75": {
+          "preferred": "direct",
+          "shared_relative_score": -1.7468490535300099
+        },
+        "1": {
+          "preferred": "direct",
+          "shared_relative_score": -0.5227974708457421
+        }
+      },
+      "seed": 37,
+      "shared_time_ratio_needed_for_parity_at_equal_weights": 0.004431559161819544,
+      "timed_launches": 192,
+      "unpaired_process_duration_ns": {
+        "direct": 1405232.3125,
+        "shared": 2333079.375
+      }
+    },
+    {
+      "build_and_optional_launcher_ns": {
+        "direct": [
+          1606971730,
+          null
+        ],
+        "shared": [
+          1637329976,
+          64275201
+        ]
+      },
+      "correctness_cells": 6,
+      "delivery_bytes": {
+        "direct": 13232,
+        "shared": 3954368
+      },
+      "delivery_ratio": 298.84885126964934,
+      "exact_score_crossover_latency_weight": null,
+      "optimization": "O3",
+      "paired_batches": 12,
+      "paired_wall_ratio": {
+        "max": 1.8969682002446382,
+        "median": 1.7179091667636444,
+        "min": 1.607526690983552
+      },
+      "scores": {
+        "0": {
+          "preferred": "direct",
+          "shared_relative_score": -5.6999379314270024
+        },
+        "0.25": {
+          "preferred": "direct",
+          "shared_relative_score": -4.410230436236425
+        },
+        "0.5": {
+          "preferred": "direct",
+          "shared_relative_score": -3.120522941045847
+        },
+        "0.75": {
+          "preferred": "direct",
+          "shared_relative_score": -1.8308154458552695
+        },
+        "1": {
+          "preferred": "direct",
+          "shared_relative_score": -0.5411079506646916
+        }
+      },
+      "seed": 37,
+      "shared_time_ratio_needed_for_parity_at_equal_weights": 0.0033461731432178287,
+      "timed_launches": 192,
+      "unpaired_process_duration_ns": {
+        "direct": 1395161.125,
+        "shared": 2385980.4375
+      }
+    },
+    {
+      "build_and_optional_launcher_ns": {
+        "direct": [
+          1433119958,
+          null
+        ],
+        "shared": [
+          1612423960,
+          64957754
+        ]
+      },
+      "correctness_cells": 6,
+      "delivery_bytes": {
+        "direct": 17560,
+        "shared": 3962488
+      },
+      "delivery_ratio": 225.65421412300682,
+      "exact_score_crossover_latency_weight": null,
+      "optimization": "O0",
+      "paired_batches": 12,
+      "paired_wall_ratio": {
+        "max": 2.1297722193999116,
+        "median": 1.7290793211176392,
+        "min": 1.4272425996021711
+      },
+      "scores": {
+        "0": {
+          "preferred": "direct",
+          "shared_relative_score": -5.419003801582813
+        },
+        "0.25": {
+          "preferred": "direct",
+          "shared_relative_score": -4.201150121818181
+        },
+        "0.5": {
+          "preferred": "direct",
+          "shared_relative_score": -2.983296442053548
+        },
+        "0.75": {
+          "preferred": "direct",
+          "shared_relative_score": -1.765442762288916
+        },
+        "1": {
+          "preferred": "direct",
+          "shared_relative_score": -0.5475890825242837
+        }
+      },
+      "seed": 91,
+      "shared_time_ratio_needed_for_parity_at_equal_weights": 0.004431559161819544,
+      "timed_launches": 192,
+      "unpaired_process_duration_ns": {
+        "direct": 1381620.8125,
+        "shared": 2412474.5
+      }
+    },
+    {
+      "build_and_optional_launcher_ns": {
+        "direct": [
+          1515944739,
+          null
+        ],
+        "shared": [
+          1676859471,
+          66450254
+        ]
+      },
+      "correctness_cells": 6,
+      "delivery_bytes": {
+        "direct": 13232,
+        "shared": 3954368
+      },
+      "delivery_ratio": 298.84885126964934,
+      "exact_score_crossover_latency_weight": null,
+      "optimization": "O3",
+      "paired_batches": 12,
+      "paired_wall_ratio": {
+        "max": 1.8856688298566886,
+        "median": 1.6008620773023767,
+        "min": 1.4028496891729287
+      },
+      "scores": {
+        "0": {
+          "preferred": "direct",
+          "shared_relative_score": -5.6999379314270024
+        },
+        "0.25": {
+          "preferred": "direct",
+          "shared_relative_score": -4.392589019185259
+        },
+        "0.5": {
+          "preferred": "direct",
+          "shared_relative_score": -3.0852401069435147
+        },
+        "0.75": {
+          "preferred": "direct",
+          "shared_relative_score": -1.7778911947017706
+        },
+        "1": {
+          "preferred": "direct",
+          "shared_relative_score": -0.4705422824600267
+        }
+      },
+      "seed": 91,
+      "shared_time_ratio_needed_for_parity_at_equal_weights": 0.0033461731432178287,
+      "timed_launches": 192,
+      "unpaired_process_duration_ns": {
+        "direct": 1525964.0625,
+        "shared": 2407773.0
+      }
+    }
+  ],
+  "operational_eligibility": {
+    "direct_ready": [
+      "direct"
+    ],
+    "host_c_callable": [
+      "shared"
+    ]
+  },
+  "paired_batches": 48,
+  "timed_launches": 768,
+  "untimed_correctness_cells": 24,
+  "whole_candidate_rank": null
+}

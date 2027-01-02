@@ -1,0 +1,121 @@
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::ffi::{c_char, c_int, c_void, CStr};
+use std::ptr;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
+
+const SIZES: [usize; 2] = [15187, 17021];
+
+struct Event {
+    operation: AtomicUsize,
+    size: AtomicUsize,
+    tid: AtomicUsize,
+    address: AtomicUsize,
+}
+
+impl Event {
+    const fn empty() -> Self {
+        Self {
+            operation: AtomicUsize::new(0),
+            size: AtomicUsize::new(0),
+            tid: AtomicUsize::new(0),
+            address: AtomicUsize::new(0),
+        }
+    }
+}
+
+static EVENTS: [Event; 16] = [const { Event::empty() }; 16];
+static NEXT: AtomicUsize = AtomicUsize::new(0);
+static ACTIVE: AtomicBool = AtomicBool::new(false);
+static REFUSE: AtomicBool = AtomicBool::new(false);
+
+#[repr(C)]
+struct DlInfo {
+    name: *const c_char,
+    base: *mut c_void,
+    symbol: *const c_char,
+    address: *mut c_void,
+}
+
+#[link(name = "dl")]
+extern "C" {
+    fn dlsym(handle: *mut c_void, symbol: *const c_char) -> *mut c_void;
+    fn dladdr(address: *const c_void, info: *mut DlInfo) -> c_int;
+    fn gettid() -> c_int;
+}
+
+fn record(operation: usize, size: usize, address: *mut u8) {
+    let index = NEXT.fetch_add(1, SeqCst);
+    if let Some(event) = EVENTS.get(index) {
+        event.operation.store(operation, SeqCst);
+        event.size.store(size, SeqCst);
+        event.tid.store(unsafe { gettid() } as usize, SeqCst);
+        event.address.store(address as usize, SeqCst);
+    }
+}
+
+struct ObserveSystem;
+
+unsafe impl GlobalAlloc for ObserveSystem {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        let observed = ACTIVE.load(SeqCst) && SIZES.contains(&layout.size());
+        if observed && layout.size() == SIZES[1] && REFUSE.load(SeqCst) {
+            record(3, layout.size(), ptr::null_mut());
+            return ptr::null_mut();
+        }
+        let address = System.alloc(layout);
+        if observed {
+            record(1, layout.size(), address);
+        }
+        address
+    }
+
+    unsafe fn dealloc(&self, address: *mut u8, layout: Layout) {
+        let observed = ACTIVE.load(SeqCst) && SIZES.contains(&layout.size());
+        System.dealloc(address, layout);
+        if observed {
+            record(2, layout.size(), address);
+        }
+    }
+}
+
+#[global_allocator]
+static ALLOCATOR: ObserveSystem = ObserveSystem;
+
+fn print_provider() {
+    for name in [c"malloc", c"calloc", c"realloc", c"free", c"posix_memalign"] {
+        let mut info = DlInfo {
+            name: ptr::null(),
+            base: ptr::null_mut(),
+            symbol: ptr::null(),
+            address: ptr::null_mut(),
+        };
+        let address = unsafe { dlsym(ptr::null_mut(), name.as_ptr()) };
+        assert!(!address.is_null());
+        assert_ne!(unsafe { dladdr(address, &mut info) }, 0);
+        let library = unsafe { CStr::from_ptr(info.name) }.to_str().unwrap();
+        println!("provider {} {}", name.to_str().unwrap(), library);
+    }
+}
+
+fn main() {
+    let mode = std::env::args().nth(1).expect("mode");
+    assert!(matches!(mode.as_str(), "parallel" | "serial" | "refusal"));
+    print_provider();
+    REFUSE.store(mode == "refusal", SeqCst);
+    let caller = unsafe { gettid() };
+    ACTIVE.store(true, SeqCst);
+    let result = llmlang_native::@RUN_SYMBOL@(mode == "serial");
+    ACTIVE.store(false, SeqCst);
+    println!("result {caller} {result}");
+    let count = NEXT.load(SeqCst);
+    assert!(count <= EVENTS.len());
+    for event in &EVENTS[..count] {
+        println!(
+            "event {} {} {} {}",
+            event.operation.load(SeqCst),
+            event.size.load(SeqCst),
+            event.tid.load(SeqCst),
+            event.address.load(SeqCst),
+        );
+    }
+}

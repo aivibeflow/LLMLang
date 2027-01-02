@@ -1,0 +1,67 @@
+{
+  "baseline": "8f7fe56767b91dffef5e8f0bce14077658cb0ad2",
+  "baseline_scope": "One exact ordinary authoring, verification and semantic publication of an LLMLang package with stdlib stdout writing. Build a standalone native executable and a System V C shared library plus its independent minimal POSIX launcher, with O0 and O3 at the same Linux x86-64 target. Re-import from immutable artifacts before each build. The two routes elaborate the same writer implementation. Scope is runtime delivery, not complete integrated language candidates.",
+  "bindings": {
+    "host_abi": "linux-x86_64-sysv",
+    "runtime_signal_policy": "ignore SIGPIPE in both supervised subprocesses",
+    "system_boundary": "installed OS ELF loader, libc and system link libraries are ambient prerequisites and not billed as delivered project ELF files"
+  },
+  "cases": {
+    "closed_pipe": {
+      "exit": 5,
+      "stderr_hex": "",
+      "stdout_hex": ""
+    },
+    "dev_full": {
+      "exit": 4,
+      "stderr_hex": "",
+      "stdout_hex": ""
+    },
+    "pipe": {
+      "exit": 0,
+      "stderr_hex": "",
+      "stdout_hex": "004c4c4dff6c616e670a"
+    }
+  },
+  "criterion": "synthesis-candidate-comparison/c2",
+  "hard_eligibility": "Every declared case must match exact independent bytes and exit disposition before a route is scored. A hosted System V C callable export admits only the shared route in this comparison. A direct-ready standalone command admits only the native executable route as delivered, with no separate application launcher. Report refusals and missing unsupported observations without filling them in.",
+  "id": "ORDINARY-STDOUT-DELIVERY-01",
+  "measurement": {
+    "affinity": "minimum allowed logical CPU",
+    "delivery_bytes": "sum distinct shipped ELF files of the route (executable or launcher and shared library, plus any documented emitted runtime provider); exclude header, source and ambient system libraries as named prerequisites",
+    "first_route": "alternate by round and reverse first order at the second seed",
+    "host": "one exact Linux x86-64 host",
+    "latency": "full wall clock around eight sequential successful process launches, including startup, readers and wait; independent oracle checked after batch",
+    "paired_rounds_per_level_per_seed": 12,
+    "replay_seeds": [
+      37,
+      91
+    ],
+    "successful_launches_per_batch": 8
+  },
+  "pinned_inputs": {
+    "draft/build/server/mcp_client.py": "20ad926eba8c954516a2fbbe627df5b22d938dd0",
+    "draft/build/server/tests/libc_fixtures.py": "7bf1bbe75644efc7b63c296e377761b3b8e70899",
+    "draft/build/server/tests/mcp_e2e.py": "343ed76975d4a9851973dba00b0bc786d6c36e03",
+    "draft/build/server/tests/mcp_test_daemon.py": "4b68c2161753df86654d1ebef69f3af75edb7511",
+    "draft/packages/builtin": "90e8bac063793549390f11992d52f824e9c7506d",
+    "draft/packages/darwin_io": "0d222227795befa9fc7e64bd18a8dccd07f210c1",
+    "draft/packages/stdlib": "5eac422bb31ec17edcc3b74e21a038f3ab44184b",
+    "draft/packages/syscalls": "110aebe14271d6d690def41c1a92500fc2342d5d"
+  },
+  "score": {
+    "formula": "shared relative to direct = -w*ln(median paired wall shared/direct)-(1-w)*ln(delivered ELF bytes shared/direct)",
+    "practical_tie_factor": 1.05,
+    "rest_weight": "delivery bytes",
+    "unmeasured": "General CPU and runtime-memory costs, concurrent performance, embedding value beyond this call, physical target coverage, whole-language scoring. Positive optional weight on missing terms leaves the broader rank unresolved.",
+    "weights_on_latency": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ]
+  },
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1"
+}

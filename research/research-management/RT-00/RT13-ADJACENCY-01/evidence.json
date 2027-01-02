@@ -1,0 +1,1660 @@
+{
+  "baseline": "4d0f9605659a1007f75e8860123c98142083918d",
+  "independent_checks": {
+    "f64": {
+      "archive_sources": [
+        {
+          "blob": "f7fdd9bcfbe5309f44153c3613f637f4bec11054",
+          "path": "research/compiler-and-translation/RT-13/BINARY64-CONTRACTION-01/evidence.json",
+          "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+          "sha256": "fa492120e723bb852df41f5391f6c1c4187bc6fec8810e7a639a5fc2a20245fb"
+        },
+        {
+          "blob": "409933799dfe5aac08f880fac3624fd1c7239e97",
+          "path": "research/compiler-and-translation/RT-13/LLMLANG-F64-ROUNDING-01/evidence.json",
+          "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+          "sha256": "4f185479c28ab5c980f1f7dc8dd58f7fcf3cc9898b676186c681143aa505fb5c"
+        }
+      ],
+      "fma_differences": 77,
+      "fused_nan_rows": 2943,
+      "input_triples": 6859,
+      "normalized_hashes": {
+        "fused": "3cf30978f6edfe3c28000c680b94d288abda4701123ad3a6be36a5206ebd4835",
+        "reassociated": "f866d51c64cb584dabbd208ffa0c4e00ad136b8774ab088cb7fd4d0c7fb03e3c",
+        "split": "f05c85ba153c7376f5ec9cd4361e2b2a674cc18f71a4d36f1537e5e4ed4df84d"
+      },
+      "rational_witness": "-1/18014398509481984",
+      "reassociated_differences": 2120
+    },
+    "ffi_closure": {
+      "artifact_provider_separation": 8,
+      "compiler_defaults": {
+        "compile/1": 1,
+        "link/0": 6,
+        "link/1": 1
+      },
+      "link_refusal_controls": 16,
+      "matrix_cells": 16,
+      "native_observations": 96,
+      "sources": [
+        {
+          "blob": "14c23e745bddc8e3ea27a3e301c613f396e0a9c3",
+          "path": "research/compiler-and-translation/RT-13/FFI-HOSTED-PROFILE-MATRIX-01/evidence.json",
+          "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+          "sha256": "9d3be6f96fa9499cefafd52ac1dc2a976d7b647097cc0405af3b0f965e330144"
+        },
+        {
+          "blob": "8bc22ac74f04cbc88c91a28ed9bf5aca361330f2",
+          "path": "research/compiler-and-translation/RT-13/FFI-BIDIRECTIONAL-HOSTED-01/evidence.json",
+          "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+          "sha256": "bff849409c31f8ca4bd78f6832cdfb6818e8e50a2c304f43887a8dc3cd0113ef"
+        },
+        {
+          "blob": "76feb3fbd699e57a7138df4f33d6b40d3f879ab5",
+          "path": "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/evidence.json",
+          "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+          "sha256": "f8fa9d6f1f4eca1217714668b85d89a247fd5754471af76a7006404f61993e11"
+        }
+      ]
+    },
+    "go_capture": {
+      "case_count": 40,
+      "scope_leaves_live_descriptors": {
+        "go1.21": 6,
+        "go1.22": 3
+      },
+      "source": {
+        "blob": "cf62dfcc4f2686a91851541b5482c3b855bcb91b",
+        "path": "research/compiler-and-translation/RT-13/GO-DEFERRED-RESOURCE-CAPTURE-01/evidence.json",
+        "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+        "sha256": "9e3b9d36dc4d43c2d2e54f3873f0cdd7f3120312bce0f58fe66e328e87686dee"
+      }
+    },
+    "proof_attribution": {
+      "exact_archives": [
+        {
+          "blob": "8a813c7ebc8cc144ab1f2347b8b567ff4c4d0f04",
+          "path": "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/checked-add-results.json",
+          "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+          "sha256": "a271d3f01a810b5c1251f864d3ee02c42f4ccdf98ecd56af0a777f32169aa393"
+        },
+        {
+          "blob": "5be86af1b626c00e0b7ff2ae410763c86ff74e34",
+          "path": "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/checked-add-certificate-results.json",
+          "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+          "sha256": "286f8032f4b46cd8fbedb7ed7f14c14830fa62f962fe3f15e1874f58c09bf111"
+        },
+        {
+          "blob": "091b3cceec82fa00b575933591b0ed48ee3da9df",
+          "path": "research/compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01/evidence.json",
+          "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+          "sha256": "d7df42154b25ed2f99ad389f5f3b5c2e202831950263fb7426d46e660bf8244a"
+        }
+      ],
+      "matched_preserving_subjects": {
+        "O0": {
+          "cpc_steps": 1286,
+          "mismatch_formula_sha256": "3798f9f863649b398ada425aec37633163f170d2fe54dc487fcee268f4ec7f52",
+          "native_ir_sha256": "71a223e1fdb83b8fb00020e0c32818be995ac6dd756e446c17a1b7175240a106"
+        },
+        "O3": {
+          "cpc_steps": 1269,
+          "mismatch_formula_sha256": "090d0918f1418b16ed132c56bddf4d2758fe882c05fcda946a54af16d0042a86",
+          "native_ir_sha256": "dabb0d620cd70a839589b4ecdb752f4fc4d0bca3685550082df0dae778e73394"
+        }
+      },
+      "theorem_class_counts": {
+        "bv_check": 12,
+        "bv_normalize": 8
+      }
+    },
+    "time_receipts": {
+      "fresh": {
+        "cranelift-none": {
+          "child_peak_kib": {
+            "median": 3308.0,
+            "n": 60,
+            "p10": 3240.0,
+            "p90": 3420.0
+          },
+          "jit_ns": {
+            "median": 339879.0,
+            "n": 60,
+            "p10": 228763.7,
+            "p90": 417502.0
+          },
+          "process_ns": {
+            "median": 1420447.5,
+            "n": 60,
+            "p10": 1169451.1,
+            "p90": 1802725.3
+          }
+        },
+        "cranelift-speed": {
+          "child_peak_kib": {
+            "median": 3428.0,
+            "n": 60,
+            "p10": 3355.2,
+            "p90": 3484.0
+          },
+          "jit_ns": {
+            "median": 365481.0,
+            "n": 60,
+            "p10": 252853.8,
+            "p90": 463153.2
+          },
+          "process_ns": {
+            "median": 1422550.5,
+            "n": 60,
+            "p10": 1228925.6,
+            "p90": 1702755.7
+          }
+        },
+        "llvm-O0": {
+          "child_peak_kib": {
+            "median": 31604.0,
+            "n": 60,
+            "p10": 31600.0,
+            "p90": 31636.8
+          },
+          "jit_ns": {
+            "median": 2693907.5,
+            "n": 60,
+            "p10": 2457778.9,
+            "p90": 3195858.9
+          },
+          "process_ns": {
+            "median": 18208673.5,
+            "n": 60,
+            "p10": 16610423.9,
+            "p90": 20962881.1
+          }
+        },
+        "llvm-O3": {
+          "child_peak_kib": {
+            "median": 36952.0,
+            "n": 60,
+            "p10": 36948.0,
+            "p90": 36956.0
+          },
+          "jit_ns": {
+            "median": 6048290.5,
+            "n": 60,
+            "p10": 5630194.2,
+            "p90": 7069104.2
+          },
+          "process_ns": {
+            "median": 21915355.0,
+            "n": 60,
+            "p10": 20064787.5,
+            "p90": 24244080.6
+          }
+        }
+      },
+      "fresh_configs": {
+        "37": {
+          "cpu": "AMD EPYC 9V74 80-Core Processor",
+          "data": {
+            "blob": "28bfde66223d49ccdd085666168a846d24caae52",
+            "path": "research/compiler-and-translation/RT-13/JIT-FRESH-PROCESS-01/evidence/run-37/samples.csv",
+            "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+            "sha256": "7952a3b8371680dafcd0ae5f1c8c42bf03814a5451f6095f5dc3f9c14c0c684f"
+          },
+          "identity": {
+            "blob": "3272c902bb7a2486c491ab7d2683eb63c530dbcc",
+            "path": "research/compiler-and-translation/RT-13/JIT-FRESH-PROCESS-01/evidence/run-37/config.json",
+            "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+            "sha256": "74fb4be83ff1d255fd37e8f4208e8d0e526c302b57199ce7640ba4969dd9b039"
+          },
+          "lowered_ir_sha256": "dc36aa363d263d610c16f655278279e236ec4c935027e63cedd17d50a42182ec",
+          "probe_executables": {
+            "cranelift": {
+              "bytes": 3648328,
+              "dt_needed": [
+                "libgcc_s.so.1",
+                "libm.so.6",
+                "libc.so.6",
+                "ld-linux-x86-64.so.2"
+              ],
+              "sha256": "2c01e022deab75e4718c22a37ce750deed5d53e06a13a7f9f4421b93656d02e7"
+            },
+            "llvm-orc": {
+              "bytes": 56560,
+              "dt_needed": [
+                "libLLVM.so.19.1",
+                "libstdc++.so.6",
+                "libc.so.6"
+              ],
+              "sha256": "0ee7b9151ef046ff3ee97c399f6a56f8adda9012d6abd05a871b158a01501e2f"
+            },
+            "wrapper": {
+              "bytes": 16464,
+              "dt_needed": [
+                "libc.so.6"
+              ],
+              "sha256": "d0e4f515f7a2a8851a985e35f707c73812022104a19c52061abe0e0b9ed311ba"
+            }
+          }
+        },
+        "75": {
+          "cpu": "AMD EPYC 9V74 80-Core Processor",
+          "data": {
+            "blob": "5f887014a580a2923b2f6eaea665708149de877b",
+            "path": "research/compiler-and-translation/RT-13/JIT-FRESH-PROCESS-01/evidence/run-75/samples.csv",
+            "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+            "sha256": "96df6be0fca279a04cbff16b8a98024257a933f554951f1595de3faf0bf5ae38"
+          },
+          "identity": {
+            "blob": "90685783d4e910b54ad6071b1a600ef81d74bb21",
+            "path": "research/compiler-and-translation/RT-13/JIT-FRESH-PROCESS-01/evidence/run-75/config.json",
+            "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+            "sha256": "4484f618634eff4467b6e1a6cf839a415d464ebaae38127b5553d02ae416b0e3"
+          },
+          "lowered_ir_sha256": "dc36aa363d263d610c16f655278279e236ec4c935027e63cedd17d50a42182ec",
+          "probe_executables": {
+            "cranelift": {
+              "bytes": 3648328,
+              "dt_needed": [
+                "libgcc_s.so.1",
+                "libm.so.6",
+                "libc.so.6",
+                "ld-linux-x86-64.so.2"
+              ],
+              "sha256": "2c01e022deab75e4718c22a37ce750deed5d53e06a13a7f9f4421b93656d02e7"
+            },
+            "llvm-orc": {
+              "bytes": 56560,
+              "dt_needed": [
+                "libLLVM.so.19.1",
+                "libstdc++.so.6",
+                "libc.so.6"
+              ],
+              "sha256": "0ee7b9151ef046ff3ee97c399f6a56f8adda9012d6abd05a871b158a01501e2f"
+            },
+            "wrapper": {
+              "bytes": 16464,
+              "dt_needed": [
+                "libc.so.6"
+              ],
+              "sha256": "d0e4f515f7a2a8851a985e35f707c73812022104a19c52061abe0e0b9ed311ba"
+            }
+          }
+        }
+      },
+      "fresh_units": "nanoseconds and KiB",
+      "materialization": {
+        "builds-paused": {
+          "microseconds": {
+            "cranelift-none": {
+              "first": {
+                "n": 48,
+                "p10_us": 264.2,
+                "p50_us": 277.0,
+                "p90_us": 347.5
+              },
+              "subsequent": {
+                "n": 1440,
+                "p10_us": 94.7,
+                "p50_us": 101.5,
+                "p90_us": 143.4
+              }
+            },
+            "cranelift-speed": {
+              "first": {
+                "n": 48,
+                "p10_us": 286.4,
+                "p50_us": 306.6,
+                "p90_us": 482.7
+              },
+              "subsequent": {
+                "n": 1440,
+                "p10_us": 105.7,
+                "p50_us": 113.4,
+                "p90_us": 163.0
+              }
+            },
+            "llvm-O0": {
+              "first": {
+                "n": 48,
+                "p10_us": 2290.3,
+                "p50_us": 2405.3,
+                "p90_us": 2649.5
+              },
+              "subsequent": {
+                "n": 1440,
+                "p10_us": 786.3,
+                "p50_us": 840.5,
+                "p90_us": 992.9
+              }
+            },
+            "llvm-O3": {
+              "first": {
+                "n": 48,
+                "p10_us": 5127.5,
+                "p50_us": 5297.8,
+                "p90_us": 5543.0
+              },
+              "subsequent": {
+                "n": 1440,
+                "p10_us": 2211.9,
+                "p50_us": 2327.6,
+                "p90_us": 2619.5
+              }
+            }
+          },
+          "runs": [
+            {
+              "config": {
+                "blob": "edf9bc57d7639b6079de4043ed7404cb07ca5776",
+                "path": "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/evidence/builds-paused/run-20261125/config.json",
+                "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+                "sha256": "280b11a81248011868fee20548db634a2437d5a60623a7dabbd622c70a8a9592"
+              },
+              "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+              "data": {
+                "blob": "573d14630858da94177b59086037a6000a6e10ab",
+                "path": "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/evidence/builds-paused/run-20261125/samples.csv",
+                "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+                "sha256": "acd6b5ec444d67288c1e2faf2a36d3b57847d4f50cea3320e4dbd3415c199d1c"
+              },
+              "probe_sha256": {
+                "cranelift": "a499e36d6f185867a4fa2d736830e82fc8ca70655767d7f3a7972b30bcada6a5",
+                "orc": "ecf3350c9a639195100a9918427379f993187c87804c70759c68925dcedc390f"
+              },
+              "throttled_periods": 0
+            },
+            {
+              "config": {
+                "blob": "49bfa6e1ee44bc898b7368943bea7cb03ed78206",
+                "path": "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/evidence/builds-paused/run-31261125/config.json",
+                "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+                "sha256": "029aceaaeb56b39444aa722e2b5800c18a5078a0ba8c076410c08fa7e3abfa4a"
+              },
+              "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+              "data": {
+                "blob": "d9d2cf4dd64d5aeb71ebb38995fcb452add5ffee",
+                "path": "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/evidence/builds-paused/run-31261125/samples.csv",
+                "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+                "sha256": "f5ce10f91afeca8dd3f59bf120c82f43ff9aec866fa9186c05f0ca3619bc285a"
+              },
+              "probe_sha256": {
+                "cranelift": "a499e36d6f185867a4fa2d736830e82fc8ca70655767d7f3a7972b30bcada6a5",
+                "orc": "ecf3350c9a639195100a9918427379f993187c87804c70759c68925dcedc390f"
+              },
+              "throttled_periods": 0
+            }
+          ]
+        },
+        "concurrent": {
+          "microseconds": {
+            "cranelift-none": {
+              "first": {
+                "n": 48,
+                "p10_us": 265.7,
+                "p50_us": 305.4,
+                "p90_us": 361.9
+              },
+              "subsequent": {
+                "n": 1440,
+                "p10_us": 72.4,
+                "p50_us": 93.6,
+                "p90_us": 134.1
+              }
+            },
+            "cranelift-speed": {
+              "first": {
+                "n": 48,
+                "p10_us": 289.3,
+                "p50_us": 335.3,
+                "p90_us": 490.8
+              },
+              "subsequent": {
+                "n": 1440,
+                "p10_us": 82.5,
+                "p50_us": 107.0,
+                "p90_us": 174.8
+              }
+            },
+            "llvm-O0": {
+              "first": {
+                "n": 48,
+                "p10_us": 2299.5,
+                "p50_us": 2411.2,
+                "p90_us": 3951.9
+              },
+              "subsequent": {
+                "n": 1440,
+                "p10_us": 788.6,
+                "p50_us": 845.9,
+                "p90_us": 1038.7
+              }
+            },
+            "llvm-O3": {
+              "first": {
+                "n": 48,
+                "p10_us": 5146.8,
+                "p50_us": 5456.6,
+                "p90_us": 6486.1
+              },
+              "subsequent": {
+                "n": 1440,
+                "p10_us": 2208.5,
+                "p50_us": 2326.6,
+                "p90_us": 2720.3
+              }
+            }
+          },
+          "runs": [
+            {
+              "config": {
+                "blob": "da840e8a47f73b8d3c37e96411e75778d3387a5c",
+                "path": "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/evidence/concurrent/run-20261124/config.json",
+                "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+                "sha256": "9783eb33641682b7e87997e83710c1336eba5c03e5f0283b476348eb6d59c766"
+              },
+              "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+              "data": {
+                "blob": "04255a6170a075770c9e5a33a9ef789666a738a3",
+                "path": "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/evidence/concurrent/run-20261124/samples.csv",
+                "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+                "sha256": "5fb7925b2428110e29eed721739fd7fa4f8672474f0ec8d0406ce2c65d76eccd"
+              },
+              "probe_sha256": {
+                "cranelift": "a499e36d6f185867a4fa2d736830e82fc8ca70655767d7f3a7972b30bcada6a5",
+                "orc": "ecf3350c9a639195100a9918427379f993187c87804c70759c68925dcedc390f"
+              },
+              "throttled_periods": 49
+            },
+            {
+              "config": {
+                "blob": "5643e7a15fd16f1eea4979ff93d38c8cd7b1d193",
+                "path": "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/evidence/concurrent/run-31261124/config.json",
+                "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+                "sha256": "a35a1141ab50f7adbee7eb2b626959af0e7c8b1a7a7ebaaa7b234221015b6041"
+              },
+              "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+              "data": {
+                "blob": "79203bcb2a0bf22ef99a7cf017c24c1615a43415",
+                "path": "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/evidence/concurrent/run-31261124/samples.csv",
+                "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+                "sha256": "b9e641af64a73df0819878cd88a6b5d5279ba36e88c0d14c4258ad634de8127c"
+              },
+              "probe_sha256": {
+                "cranelift": "a499e36d6f185867a4fa2d736830e82fc8ca70655767d7f3a7972b30bcada6a5",
+                "orc": "ecf3350c9a639195100a9918427379f993187c87804c70759c68925dcedc390f"
+              },
+              "throttled_periods": 50
+            }
+          ]
+        }
+      }
+    }
+  },
+  "negative_controls": {
+    "fresh_process_cannot_substitute_for_old_materialization_population": true,
+    "reassociation_cannot_substitute_for_fused_operation": true
+  },
+  "queue": {
+    "currently_resolved": [
+      {
+        "affected_claim": "The benchmark protocol separates phase, workload, cache state and artifact identity. The JIT follow-up supplies warmed-loader fresh-process timing including exit and inner callable readiness on one checked-add profile.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "976d661a8217d8ae91d6481c505975aee0ff3494",
+              "lines": [
+                28,
+                40
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-BACKEND-BENCHMARK-PROTOCOL-2026-11-25.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "0fc691eaa02f4fa7de05ba192e87c3a219b8e092d18d5deb98dc5bc1d096e0ce",
+              "text": "| Clean build latency and throughput | Launch a build with an empty build and backend cache. Stop when the final callable artifact and required metadata are available. Also time frontend, lowering, backend and link phases individually where observable. | Input size, wall and CPU time, job count, units built per second and observed filesystem cache condition |\n| Incremental rebuild | Start from an identical successful build. Apply the pinned edit, start the timer on invocation and stop at the next checked artifact. Use separate local, interface, dependency and no-op edits. | Exact edit, invalidated units, accepted reuse, recomputation and wall time |\n| Host JIT | Record process-to-first-call-ready and in-process module-enabled-to-call-ready separately. Keep first materialization, repeated new modules and cache hit distinct. | Startup, materialization, number of modules, allocation and registration included in the boundary |\n| Debug and Release runtime | Prepare a checked artifact before timing. Time a fixed input batch through the selected observable effects. Record startup separately and warm-up by predeclared policy. | Nanoseconds per operation, operations per second, batch size and optimization intent |\n| Artifact size and compiler memory | Inspect like-kind artifacts. Measure compiler peak process-tree memory from launch through the end of the selected phase. Run sequential and parallel builds as separate cells. | Bytes for text/debug/full object or executable, peak bytes, process-tree accounting and tool |\n| Debug and diagnostic quality | Use pinned success and error scenarios for stack traversal, source origins, stepping, and unsupported operations. | Expected and observed dispositions, exact source ranges and settings, debugger version and false attribution |\n| Target coverage and integration | Perform each matrix stage using the same demanded ABI, runtime and support policy. | Code emission, link, native versus emulated execution, conformance, required components, setup commands and supported profile |\n\nA clean build empties build caches. Treat the operating system page cache as a separate observed or controlled variable. A fresh process can reuse shared-library pages. A source edit can change semantics, dependencies or both. Record before/after input digests, expected semantics and the precise edit category. Peak RSS for one process and peak aggregate memory of a process tree are different measures, so identify the exact metric.\n\nRun each comparison pair on one pinned target, CPU affinity, runner, resource limit, and workload profile. Record CPU/ISA, kernel, OS, filesystem, cache policy, toolchain versions and flags, linker, runtime, container quotas, codegen worker count and background load or throttling counters. Randomize backend order using a recorded seed within at least 30 paired independent process-level batches for the initial timing run. A predeclared diagnostic can justify more batches, while a smaller pilot retains its limited scope. Hold failed observations in the ledger. Report median, p10, p90, sample size and raw samples per workload and build profile. When including paired uncertainty, bootstrap the independent batches rather than individual measurements from the same process. Separate trials with observed contention, and compare size and portability directly alongside timing. Retain environment metadata, reference receipts, raw samples and a reproducible chart per measured quantity. [Example materialization study](RT-13-JIT-MATERIALIZATION-LATENCY-2026-11-24.md)\n\nReceipts bind workload, inputs, oracle, target, environment, optimization intent, boundary, cache state, edit identity, measured unit and exact checked and timed artifacts. Record per-backend toolchain, options and output identity so that LLVM O0 and Cranelift `none` can share a comparison intent without asserting identical optimization passes. Candidate ranking requires passing the common reference oracle and detecting its adversarial outcomes. The matching prototype checks recorded field equality and applicability on supplied receipt data. A production collector also needs to bind the observation to the measured process and artifact at collection time.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-BACKEND-BENCHMARK-PROTOCOL-2026-11-25.md#L28-L40"
+            },
+            "original": {
+              "blob": "976d661a8217d8ae91d6481c505975aee0ff3494",
+              "path": "research/compiler-and-translation/RT-13/RT-13-BACKEND-BENCHMARK-PROTOCOL-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "0fc691eaa02f4fa7de05ba192e87c3a219b8e092d18d5deb98dc5bc1d096e0ce"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "abed4df7778a9f2454bf173c9e48cc19f946f76d",
+              "lines": [
+                17,
+                32
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-JIT-FRESH-PROCESS-2026-11-25.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "6e62adb10c88d97f14496f8fb0426c8419540367906f79f8f6cc3dbdd3c7c76f",
+              "text": "## Results\n\nTwo runs used 30 paired batches each, with randomized profile order within each batch. Every sample starts a fresh process after priming the executables and libraries. The runner was CPU 4 of an AMD EPYC 9V74 on Linux 6.18.57. The two recorded cgroup intervals show zero throttled periods. The host's uncontrolled scheduling and storage cache behavior remain potential variation sources.\n\nEach row reports 60 processes. Values show the median and p10–p90.\n\n| Profile | Process through exit, ms | Inner JIT, ms | Child peak RSS, MiB |\n| --- | ---: | ---: | ---: |\n| LLVM ORC O0 | 18.21 (16.61–20.96) | 2.69 (2.46–3.20) | 30.86 (30.86–30.90) |\n| LLVM ORC O3 | 21.92 (20.06–24.24) | 6.05 (5.63–7.07) | 36.09 (36.08–36.09) |\n| Cranelift `none` | 1.42 (1.17–1.80) | 0.34 (0.23–0.42) | 3.23 (3.16–3.34) |\n| Cranelift `speed` | 1.42 (1.23–1.70) | 0.37 (0.25–0.46) | 3.35 (3.28–3.40) |\n\n![Median and p10–p90 of full process time, inner JIT time and child peak RSS across the four profiles](JIT-FRESH-PROCESS-01/evidence/distributions.png)\n\nAll 240 processes passed the four independent callback checks. The ordering of the reported process-duration and RSS ranges applies to these full probe builds. The ORC executable is 56,560 bytes and dynamically links `libLLVM.so.19.1`. The 3,648,328-byte Cranelift executable embeds the compiler crates and has different dynamic dependencies. Those file sizes describe the probe executables. Installation footprint, generated code size and private memory each need a separate measurement. The duration outside the inner timer includes multiple stages and cannot isolate the effect of a particular library. Incremental rebuilds, representative runtime throughput, background effects and other toolchain packaging remain open. [Summary](JIT-FRESH-PROCESS-01/evidence/summary.json) · [Run 37](JIT-FRESH-PROCESS-01/evidence/run-37/) · [Run 75](JIT-FRESH-PROCESS-01/evidence/run-75/)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-JIT-FRESH-PROCESS-2026-11-25.md#L17-L32"
+            },
+            "original": {
+              "blob": "abed4df7778a9f2454bf173c9e48cc19f946f76d",
+              "path": "research/compiler-and-translation/RT-13/RT-13-JIT-FRESH-PROCESS-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "6e62adb10c88d97f14496f8fb0426c8419540367906f79f8f6cc3dbdd3c7c76f"
+            }
+          }
+        },
+        "falsifier": "An archived sample starts after process launch, ends before exit, or has a different recorded callback prerequisite.",
+        "frozen_cues": [
+          {
+            "blob": "abed4df7778a9f2454bf173c9e48cc19f946f76d",
+            "id": 36,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/compiler-and-translation/RT-13/RT-13-JIT-FRESH-PROCESS-2026-11-25.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "6e62adb10c88d97f14496f8fb0426c8419540367906f79f8f6cc3dbdd3c7c76f",
+            "text": "A host tool can pay for dynamic loading, process initialization and JIT materialization on its first invocation. Earlier checked-add measurements start inside the probe, after process launch. This experiment measures fresh processes through result output and exit for the same checked-add lowering, and records the child's peak resident memory. It uses one pinned Linux x86-64 runner and compares two LLVM ORC profiles with two Cranelift profiles. [Earlier study](RT-13-JIT-MATERIALIZATION-LATENCY-2026-11-24.md) · [Benchmark protocol](RT-13-BACKEND-BENCHMARK-PROTOCOL-2026-11-25.md)",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/compiler-and-translation/RT-13/RT-13-JIT-FRESH-PROCESS-2026-11-25.md#L3-L3"
+          }
+        ],
+        "ordinal": 178,
+        "outstanding": "Fresh launch does not mean cold operating-system cache or first-call-only timing. Incremental builds and representative runtime throughput have separate gates.",
+        "relation": "refinement"
+      },
+      {
+        "affected_claim": "The exact 19 input words transfer. Contraction rounds one product-plus-add once. The typed LLMLang alternate instead evaluates add-before-multiply, so its 2,120 disagreements are a different control from the 77 fused cases.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "dd2a88dc30c3b6572f45bb3a7b91a709b4035dae",
+              "lines": [
+                23,
+                44
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-BINARY64-CONTRACTION-2026-11-25.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "9414269a75263bc967bb0f74eba66df9796a6060c0a64a10673152d713d4cfef",
+              "text": "## Results\n\n| Profile | Triples | Expression differences from separate rounding | Explicit FMA differences from fused rounding |\n| --- | ---: | ---: | ---: |\n| C-O0-split | 6,859 | 0 | 0 |\n| C-O3-contract | 6,859 | 77 | 0 |\n| C-O3-split | 6,859 | 0 | 0 |\n| Java-VM | 6,859 | 0 | 0 |\n| Java-interpreted | 6,859 | 0 | 0 |\n| Rust-O3 | 6,859 | 0 | 0 |\n\nThe counts compare exact non-NaN bits and a common NaN category. The separate C profiles emit `vmulsd` and `vaddsd`. The contraction profile emits `vfmadd132sd` and matches the fused reference in every plain-expression row. For `(1 + 2⁻²⁷) * (1 - 2⁻²⁷) - 1`, two roundings produce positive zero and the fused instruction produces `-2⁻⁵⁴`. The largest finite value times two minus itself overflows under separate rounding and returns the largest finite value when fused. The corpus also checks a subnormal tie and exact negative zero. The ledger includes the exact input and observed output bits for these cases.\n\nThe explicit fused operation produces a NaN category in 2,943 rows. At least two profiles report different raw bits in 114 of those rows. This comparison keeps the sign and payload within the raw representation and distinguishes them from the common classification. It leaves exception flags and signaling side effects unmeasured.\n\n## Implications for implementation choice\n\nA language profile that promises separate rounding must carry that requirement into lowering and optimization. An explicit fused operation gives a different reproducible value contract on the tested inputs. A raw NaN-bit guarantee needs a specified payload rule and validation that every permitted backend meets it, or explicit canonicalization at the defined observation boundary. Canonicalizing NaNs in the reference comparison leaves signed zero and all finite bits observable.\n\nThe experiment covers one binary64 expression, one rounding mode and the recorded target environment. It leaves LLVM IR flag equivalence, other architectures, other rounding modes, exception state, conversions, transcendental libraries and full source-to-target correspondence open.\n\nThe [typed LLMLang arithmetic follow-up](RT-13-LLMLANG-F64-ROUNDING.md) reuses these operand words and adds production verification and native observations of the original expression and a regrouped control.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-BINARY64-CONTRACTION-2026-11-25.md#L23-L44"
+            },
+            "original": {
+              "blob": "dd2a88dc30c3b6572f45bb3a7b91a709b4035dae",
+              "path": "research/compiler-and-translation/RT-13/RT-13-BINARY64-CONTRACTION-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "9414269a75263bc967bb0f74eba66df9796a6060c0a64a10673152d713d4cfef"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "ad24db3b5b0072c185720ac4e9c94ba5be93ba25",
+              "lines": [
+                20,
+                33
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-LLMLANG-F64-ROUNDING.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "0b26f7305df138a75a40ac383d660fd8a53271b98d7a70018dc34da62b9f8c92",
+              "text": "## Toolchain verification\n\nThe five exact input triples distinguish one-rounding from separately rounded reference values, overflow before cancellation, underflow before addition, the sign of zero, and a NaN category. Each fixed contract uses the independent split result as its required output. The production direct-Z3 path verifies all five split subjects. It rejects four of the five regrouped bodies, with witnessed exact inputs and outputs. Both source expressions agree on the selected signed-zero input, so both verify there. Under the NaN contract the split expression classifies infinity multiplied by zero as NaN, while the regrouped expression reaches infinity. Refuted subjects fail publication.\n\nThe unchecked unrestricted argument experiment exposes two more boundaries. A predicate that reads the bits of a computed F64 expression is rejected with an explicit NaN payload diagnostic even under the added NaN guard. A separately expressed unrestricted classification and exact-value obligation passes authoring and yields `UNKNOWN` for body conformance because the solver reaches the verification time limit. Public refinement under identical contracts verifies, and publication still fails. A larger solver budget, another renderer or an independently checked proof would need separate evidence.\n\n## Native comparison\n\n| Source expression | Inputs per optimization | Nonmatching results against its own oracle | Disagreements from the split reference | NaN results |\n| --- | ---: | ---: | ---: | ---: |\n| Split multiply then add | 6,859 | 0 | 0 | 2,955 |\n| Add first, then multiply | 6,859 | 0 | 2,120 | 2,935 |\n\nThe broad fixtures are published as executable subjects with no behavioral proof claim. Both optimization profiles match the exact non-NaN words and shared NaN class in all 27,436 calls. For each expression the raw result digest differs between O0 and O3 while the normalized digest is equal. Since normalization changes only NaN representations, these differences arise within that category. The negative source control matters even when the same three input values and numeric types remain present. The experiment observes the values being matched and leaves exception flags, alternate rounding modes, assembly performance, unrestricted source proof and whole-target correspondence open.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-LLMLANG-F64-ROUNDING.md#L20-L33"
+            },
+            "original": {
+              "blob": "ad24db3b5b0072c185720ac4e9c94ba5be93ba25",
+              "path": "research/compiler-and-translation/RT-13/RT-13-LLMLANG-F64-ROUNDING.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "0b26f7305df138a75a40ac383d660fd8a53271b98d7a70018dc34da62b9f8c92"
+            }
+          }
+        },
+        "falsifier": "A mismatch in ordered input words, normalized digest, or independently derived outcomes for reassociation and FMA.",
+        "frozen_cues": [
+          {
+            "blob": "dd2a88dc30c3b6572f45bb3a7b91a709b4035dae",
+            "id": 27,
+            "lines": [
+              44,
+              44
+            ],
+            "path": "research/compiler-and-translation/RT-13/RT-13-BINARY64-CONTRACTION-2026-11-25.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "9414269a75263bc967bb0f74eba66df9796a6060c0a64a10673152d713d4cfef",
+            "text": "The [typed LLMLang arithmetic follow-up](RT-13-LLMLANG-F64-ROUNDING.md) reuses these operand words and adds production verification and native observations of the original expression and a regrouped control.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/compiler-and-translation/RT-13/RT-13-BINARY64-CONTRACTION-2026-11-25.md#L44-L44"
+          }
+        ],
+        "ordinal": 179,
+        "outstanding": "The bounded direct-Z3 witnesses, full native value grids and unverified unrestricted F64 claim stay separate. Raw NaN payloads and flags cannot transfer.",
+        "relation": "refinement"
+      },
+      {
+        "affected_claim": "The common-subset receipts instantiate backend parity for four generated emitters and the direct LLVM route. Their counts use one finite scalar input subject and complete observation shape.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "43fe8079a078fe16e795cc8bcce78d8cc31ad522",
+              "lines": [
+                3,
+                16
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-COMMON-SUBSET-BACKEND-RECEIPTS-2026-11-25.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "9daf3a460e67b1a388fe7d26131999d162a38d004043810a9c83b7a85101bae2",
+              "text": "The implementation gate asks for two backends that realize the same subset. Four existing emitter studies and the direct LLVM route cover this gate for the checked integer fixture. The audit pins their common source and native observation harness and verifies the archived evidence across all selected profiles. The branch baseline is `9390dabb68b38eea319e4f84ee544009ad8b308f`. [Backend selection issue](https://github.com/aivibeflow/LLMLang/issues/329)\n\nThe common fixture includes 64 typed programs, with 16 operations in four operand layouts and 3,085 vectors per program. It compares status, the final output slot and ordered callback values against a shared reference evaluator. The audit reads the four ledgers and verifies the hashes of the production fixture inputs and each emitter against the current branch. It also checks exact profile inventories, observation counts and status histograms. [Common typed fixture](../PROTOTYPES/LLVM-PRESERVATION-01/integer_fixture.py) · [Native comparison harness](../PROTOTYPES/LLVM-PRESERVATION-01/llvm_integer_probe.py)\n\n| Backend group | Archived profiles | Matched observations per profile |\n|---|---:|---:|\n| C++ | 4 | 197,440 |\n| Go | 2 | 197,440 |\n| Java | 2 | 197,440 |\n| Rust and direct LLVM | 4 | 197,440 |\n\nThe same source and comparison harness hashes appear in all four ledgers. The twelve profiles account for 2,369,280 archived observations. Those studies compare exact rows. This audit verifies the common input and recorded coverage without recompiling the profiles. [Audit receipt and exact source hashes](COMMON-BACKEND-RECEIPTS-01/evidence.json) · [C++ results](RT-13-GENERATED-CPP-INTEGER-LOWERING-2026-11-24.md) · [Go results](RT-13-GENERATED-GO-INTEGER-LOWERING-2026-11-24.md) · [Java results](RT-13-GENERATED-JAVA-INTEGER-LOWERING-2026-11-24.md) · [Rust and LLVM results](RT-13-GENERATED-RUST-INTEGER-LOWERING-2026-11-24.md)\n\nThe gate is met for this shared scalar subset. The record keeps each compiler, artifact and packaging scope in its original report. General executable semantics, complete effects and resource coverage, representative performance and normative backend selection remain open. [Translation and target backends](TRANSLATION-AND-TARGET-BACKENDS.md)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-COMMON-SUBSET-BACKEND-RECEIPTS-2026-11-25.md#L3-L16"
+            },
+            "original": {
+              "blob": "43fe8079a078fe16e795cc8bcce78d8cc31ad522",
+              "path": "research/compiler-and-translation/RT-13/RT-13-COMMON-SUBSET-BACKEND-RECEIPTS-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "9daf3a460e67b1a388fe7d26131999d162a38d004043810a9c83b7a85101bae2"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "49dc449fbb77e30614e61235626b3664a13c2dc3",
+              "lines": [
+                124,
+                153
+              ],
+              "path": "research/compiler-and-translation/RT-13/TRANSLATION-AND-TARGET-BACKENDS.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "3a2beb697e0ddba067cc3c5bb60b08c2a1003dc36687bda90dd20d85050601ef",
+              "text": "### 3.5 Build and verify\n\nCompilation success is necessary but not sufficient. The generated implementation must be checked against the source semantic value and its applicable requirements.\n\nThe translator must report verification status precisely; it must not equate successful code generation or compilation with semantic equivalence.\n\n## 4. Intermediate representation and backend architecture\n\nA possible direction is to use the SPG as the semantic source of truth and define one normalized, target-independent semantic IR for the constructs that require lowering.\n\nThis is a proposal, not a settled design. It should be evaluated against the alternative of translating directly from typed SPG nodes into target-specific forms.\n\nIf a normalized IR is introduced, it should:\n- preserve links to originating SPG semantic values and requirements;\n- make evaluation order and observable effects explicit;\n- represent control flow, data flow, types, errors, ownership, and concurrency constraints;\n- avoid embedding target-language syntax in the semantic layer;\n- allow target-specific extensions without making the common semantic core ambiguous;\n- have a canonical, versioned representation suitable for hashing and caching.\n\nA backend should be a replaceable target-specific component. It consumes the relevant semantic graph/IR and emits a target implementation plus machine-readable diagnostics and metadata.\n\nPotential backend layers:\n\n1. **Common semantic analysis:** checks language-level validity and computes normalized semantics.\n2. **Target capability model:** declares supported constructs, limitations, and runtime requirements.\n3. **Target lowering:** maps semantic constructs to target-level operations.\n4. **Code generator:** emits target-language source.\n5. **Runtime/support package:** implements semantics that the target language does not provide directly.\n6. **Target verifier adapters:** invoke compilers, analyzers, test runners, and other verification tools.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/TRANSLATION-AND-TARGET-BACKENDS.md#L124-L153"
+            },
+            "original": {
+              "blob": "49dc449fbb77e30614e61235626b3664a13c2dc3",
+              "path": "research/compiler-and-translation/RT-13/TRANSLATION-AND-TARGET-BACKENDS.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "3a2beb697e0ddba067cc3c5bb60b08c2a1003dc36687bda90dd20d85050601ef"
+            }
+          }
+        },
+        "falsifier": "A differing fixture or observation layout is counted as matched, or complete lifecycle coverage is attributed to the scalar fixtures.",
+        "frozen_cues": [
+          {
+            "blob": "43fe8079a078fe16e795cc8bcce78d8cc31ad522",
+            "id": 28,
+            "lines": [
+              16,
+              16
+            ],
+            "path": "research/compiler-and-translation/RT-13/RT-13-COMMON-SUBSET-BACKEND-RECEIPTS-2026-11-25.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "9daf3a460e67b1a388fe7d26131999d162a38d004043810a9c83b7a85101bae2",
+            "text": "The gate is met for this shared scalar subset. The record keeps each compiler, artifact and packaging scope in its original report. General executable semantics, complete effects and resource coverage, representative performance and normative backend selection remain open. [Translation and target backends](TRANSLATION-AND-TARGET-BACKENDS.md)",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/compiler-and-translation/RT-13/RT-13-COMMON-SUBSET-BACKEND-RECEIPTS-2026-11-25.md#L16-L16"
+          }
+        ],
+        "ordinal": 181,
+        "outstanding": "Checked native execution in a bounded subset does not establish general backend completeness or normative backend selection.",
+        "relation": "refinement"
+      },
+      {
+        "affected_claim": "The common known checked-add ABI supplies a baseline for executable replay. The provider-edit experiment uses a different affine runtime workload and distinguishes exact live module bindings across two generations.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "78c1ca5f9803084c62cfbe1fc34851c656abd093",
+              "lines": [
+                5,
+                20
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-CHECKED-ADD-2026-11-24.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "dba04059e0acdcd686b5ead0304bc81a60896fa0ad262e462fdfd7875513bd19",
+              "text": "## Shared workload and ABI\n\nThe study reuses the independent evaluator and LLVM lowering for [Scenario 96A checked addition](RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md). The function takes two 32-bit arguments, a 32-bit enable value, a returning callback and an aligned writable output slot. It records the first argument with the callback. When disabled, it returns the second argument after emitting it and storing it. When enabled, a valid signed sum is emitted and stored. Overflow returns status 1 after the first callback and preserves the output slot.\n\nThe Cranelift implementation uses an explicit control-flow graph and `sadd_overflow`. Calls are indirect through the same callback ABI as the LLVM fixture. The runner uses generic x86-64 features for both paths. It retains the CLIF and native hashes, verifies that the readable finalized JIT bytes equal the compilation buffer, and invokes the actual function address. The LLVM side compiles and links the exact IR with no unresolved object symbols and measures the emitted function extent. Input coverage comprises 500 combinations of boundary operands and five ABI enable bit patterns, plus 4,096 deterministic generated triples.\n\n| Pipeline | Observations checked | Function bytes |\n| --- | ---: | ---: |\n| LLVM 19.1.7 O0, shared object | 4,596 | 108 |\n| LLVM 19.1.7 O3, shared object | 4,596 | 57 |\n| Cranelift 0.116.1 `none`, in-process JIT | 4,596 | 174 |\n| Cranelift 0.116.1 `speed`, in-process JIT | 4,596 | 174 |\n\nAll four pipelines matched the independent evaluator. For each Cranelift mode, the dropped overflow branch changed status, callbacks and output. A second control reversed the callbacks while preserving status and output. A third wrote zero on overflow while preserving status and callback. The scoped ABI checker distinguished all six negative runs.\n\n## Scope for backend selection",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-CRANELIFT-CHECKED-ADD-2026-11-24.md#L5-L20"
+            },
+            "original": {
+              "blob": "78c1ca5f9803084c62cfbe1fc34851c656abd093",
+              "path": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-CHECKED-ADD-2026-11-24.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "dba04059e0acdcd686b5ead0304bc81a60896fa0ad262e462fdfd7875513bd19"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "3bf466de02ca5966d9d3c751ba2a55131993b93c",
+              "lines": [
+                7,
+                25
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-INCREMENTAL-PROVIDER-2026-11-25.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "589dc0ce2f8173ab08c1c7c44d7fc4c04cd497dce14fdf79f042566d344aae48",
+              "text": "## Executed observations\n\nCranelift 0.116.1 on x86-64 Linux generates two complete code generations at optimization levels `none` and `speed`. A duplicate definition of a finalized direct provider returns `DuplicateDefinition`. The direct route compiles two functions in a fresh module on the edit. The indirect route retains the entry and compiles one new provider. A Rust wrapper checks the measured ABI before each call and borrows the owning modules throughout execution.\n\nAn independent Python oracle checks 260 inputs across both generations, both call routes and both optimization modes. All 2,080 native comparisons agree with their exact binding. Reusing an old binding for the new request changes all 1,040 affected observations. After the old modules are freed, the two new entry paths continue to produce the expected result in each mode. The harness holds no callable reference to freed code.\n\n| Artifact | Pre-relocation bytes in both modes | Recompiled on the edit |\n| --- | ---: | --- |\n| Direct-call entry plus provider | 17 + 12 | Both functions |\n| Indirect entry | 14 | Entry retained |\n| Indirect provider | 12 | Provider only |\n\nThe direct caller's pre-relocation bytes are identical across the edit, but its module owns a different resolved provider. The indirect caller's bytes are also unchanged. Its runtime dispatch uses the explicitly supplied provider pointer. These byte counts exclude page allocations, relocations, debug data and host support.\n\n## Admission and integration\n\nEight controls per mode qualify each receipt by call route, generation, caller and provider code digests, optimization profile and live ownership. Stale receipts, released generations and a current generation with the wrong provider or optimization profile are refused. The controls model admission using fixture data. Native execution independently checks the selected code. The isolated result makes provider indirection a candidate for scoped Debug or JIT edits with explicit lifetime and binding responsibilities.\n\nAn earlier study compares LLVM ORC and Cranelift unwind registration and source attribution. Together the fixtures cover two native ABI integration choices and an incremental edit case. Production decisions still depend on target coverage, debugger stepping, concurrent code retirement, exact relocation manifests, workload latency and recurring maintenance. [JIT unwind and callback origins](RT-13-JIT-UNWIND-AND-CALLBACK-ORIGINS-2026-11-25.md) · [Cranelift and LLVM checked add](RT-13-CRANELIFT-CHECKED-ADD-2026-11-24.md)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-CRANELIFT-INCREMENTAL-PROVIDER-2026-11-25.md#L7-L25"
+            },
+            "original": {
+              "blob": "3bf466de02ca5966d9d3c751ba2a55131993b93c",
+              "path": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-INCREMENTAL-PROVIDER-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "589dc0ce2f8173ab08c1c7c44d7fc4c04cd497dce14fdf79f042566d344aae48"
+            }
+          }
+        },
+        "falsifier": "An exact source/version or ABI test shows both reports actually execute the same function and evidence on the same input grid.",
+        "frozen_cues": [
+          {
+            "blob": "3bf466de02ca5966d9d3c751ba2a55131993b93c",
+            "id": 29,
+            "lines": [
+              25,
+              25
+            ],
+            "path": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-INCREMENTAL-PROVIDER-2026-11-25.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "589dc0ce2f8173ab08c1c7c44d7fc4c04cd497dce14fdf79f042566d344aae48",
+            "text": "An earlier study compares LLVM ORC and Cranelift unwind registration and source attribution. Together the fixtures cover two native ABI integration choices and an incremental edit case. Production decisions still depend on target coverage, debugger stepping, concurrent code retirement, exact relocation manifests, workload latency and recurring maintenance. [JIT unwind and callback origins](RT-13-JIT-UNWIND-AND-CALLBACK-ORIGINS-2026-11-25.md) · [Cranelift and LLVM checked add](RT-13-CRANELIFT-CHECKED-ADD-2026-11-24.md)",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/compiler-and-translation/RT-13/RT-13-CRANELIFT-INCREMENTAL-PROVIDER-2026-11-25.md#L25-L25"
+          }
+        ],
+        "ordinal": 182,
+        "outstanding": "The fixed checked-add comparison cannot carry its 4,596-case denominator or symbolic LLVM proof into the affine edit workload.",
+        "relation": "complement"
+      },
+      {
+        "affected_claim": "Incremental provider edit identity and JIT unwind registration are separate integration observations. Emitted unwind operations alone do not establish active registration or source attribution.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "3bf466de02ca5966d9d3c751ba2a55131993b93c",
+              "lines": [
+                7,
+                25
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-INCREMENTAL-PROVIDER-2026-11-25.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "589dc0ce2f8173ab08c1c7c44d7fc4c04cd497dce14fdf79f042566d344aae48",
+              "text": "## Executed observations\n\nCranelift 0.116.1 on x86-64 Linux generates two complete code generations at optimization levels `none` and `speed`. A duplicate definition of a finalized direct provider returns `DuplicateDefinition`. The direct route compiles two functions in a fresh module on the edit. The indirect route retains the entry and compiles one new provider. A Rust wrapper checks the measured ABI before each call and borrows the owning modules throughout execution.\n\nAn independent Python oracle checks 260 inputs across both generations, both call routes and both optimization modes. All 2,080 native comparisons agree with their exact binding. Reusing an old binding for the new request changes all 1,040 affected observations. After the old modules are freed, the two new entry paths continue to produce the expected result in each mode. The harness holds no callable reference to freed code.\n\n| Artifact | Pre-relocation bytes in both modes | Recompiled on the edit |\n| --- | ---: | --- |\n| Direct-call entry plus provider | 17 + 12 | Both functions |\n| Indirect entry | 14 | Entry retained |\n| Indirect provider | 12 | Provider only |\n\nThe direct caller's pre-relocation bytes are identical across the edit, but its module owns a different resolved provider. The indirect caller's bytes are also unchanged. Its runtime dispatch uses the explicitly supplied provider pointer. These byte counts exclude page allocations, relocations, debug data and host support.\n\n## Admission and integration\n\nEight controls per mode qualify each receipt by call route, generation, caller and provider code digests, optimization profile and live ownership. Stale receipts, released generations and a current generation with the wrong provider or optimization profile are refused. The controls model admission using fixture data. Native execution independently checks the selected code. The isolated result makes provider indirection a candidate for scoped Debug or JIT edits with explicit lifetime and binding responsibilities.\n\nAn earlier study compares LLVM ORC and Cranelift unwind registration and source attribution. Together the fixtures cover two native ABI integration choices and an incremental edit case. Production decisions still depend on target coverage, debugger stepping, concurrent code retirement, exact relocation manifests, workload latency and recurring maintenance. [JIT unwind and callback origins](RT-13-JIT-UNWIND-AND-CALLBACK-ORIGINS-2026-11-25.md) · [Cranelift and LLVM checked add](RT-13-CRANELIFT-CHECKED-ADD-2026-11-24.md)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-CRANELIFT-INCREMENTAL-PROVIDER-2026-11-25.md#L7-L25"
+            },
+            "original": {
+              "blob": "3bf466de02ca5966d9d3c751ba2a55131993b93c",
+              "path": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-INCREMENTAL-PROVIDER-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "589dc0ce2f8173ab08c1c7c44d7fc4c04cd497dce14fdf79f042566d344aae48"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "ee96c74d352f7dd5b1808db363b8b646bfd9eb2b",
+              "lines": [
+                21,
+                36
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-JIT-UNWIND-AND-CALLBACK-ORIGINS-2026-11-25.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "735a9c884f4a2485b3ae9366459cd794f2a7b762555b670a5c160a3e937ca480",
+              "text": "## Observed results\n\n| Profile | Native caller reached | FDE found during call | Source origin at call site |\n| --- | --- | --- | --- |\n| LLVM ORC with `uwtable` | Yes | Yes | Line 4 from saved object DWARF |\n| LLVM ORC without `uwtable` | No | No | Line 4 from saved object DWARF |\n| LLVM ORC with incorrect source location | Yes | Yes | Line 5 from saved object DWARF, rejected against the source |\n| Cranelift `none` / `speed`, unwind operations disabled | No in both profiles | No | Line 4 from internal code spans |\n| Cranelift `none` / `speed`, unwind operations enabled | No in both profiles | No | Line 4 from internal code spans |\n| Cranelift `none` / `speed`, unwind operations enabled and explicitly registered | Yes in both profiles | Yes | Line 4 from internal code spans |\n\nAll nine profiles recorded the expected return value, callback count and generated frame address. The three ORC objects had identical text bytes. Removing `uwtable` from the `nounwind` fixture removed the emitted `.eh_frame`; the origin-only change kept both frame traversal and the DWARF structurally valid. The ORC origin check adds the generated call-site offset to the symbol address in the exact pre-link object. Cranelift instead matches the same kind of offset against the compiler's internal machine-code spans. None of the nine generated call sites identified the generated function through `dladdr`. The two source lookup routes use their explicit artifacts. [Source](JIT-UNWIND-01/source.c) · [Observer](JIT-UNWIND-01/observer.c) · [Machine-readable evidence](JIT-UNWIND-01/evidence.json)\n\nThe Cranelift API returned a System V unwind info value with either flag setting. The disabled build carried zero unwind operations and the enabled build carried two per profile. The additional adapter serializes the code generator's System V description with Gimli, registers it with libgcc and deregisters it before freeing the allocation. At the exact callback call site the FDE lookup returned absent after deregistration. Emission, registration lifetime and source-origin recovery require separate evidence. [Cranelift harness](JIT-UNWIND-01/src/main.rs) · [LLVM ORC harness](JIT-UNWIND-01/orc.cpp)\n\nA candidate LLMLang host JIT that promises native stack traces can require exact callable-range registration and verify it across publication and retirement. A source map still needs a separate origin check. For Cranelift the demonstrated adapter adds platform-specific integration work. For ORC the measured default layer already supplies frame registration for this object. The experiment covers one frame shape and one callback while its generated allocation is live. It leaves exceptions, asynchronous unwinding, concurrent retirement, debugger registration and stepping, other ABIs, and representative Debug workloads open.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-JIT-UNWIND-AND-CALLBACK-ORIGINS-2026-11-25.md#L21-L36"
+            },
+            "original": {
+              "blob": "ee96c74d352f7dd5b1808db363b8b646bfd9eb2b",
+              "path": "research/compiler-and-translation/RT-13/RT-13-JIT-UNWIND-AND-CALLBACK-ORIGINS-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "735a9c884f4a2485b3ae9366459cd794f2a7b762555b670a5c160a3e937ca480"
+            }
+          }
+        },
+        "falsifier": "A single archived executed edit contains paired live unwind/step/retirement evidence with the same provider generations.",
+        "frozen_cues": [
+          {
+            "blob": "3bf466de02ca5966d9d3c751ba2a55131993b93c",
+            "id": 29,
+            "lines": [
+              25,
+              25
+            ],
+            "path": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-INCREMENTAL-PROVIDER-2026-11-25.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "589dc0ce2f8173ab08c1c7c44d7fc4c04cd497dce14fdf79f042566d344aae48",
+            "text": "An earlier study compares LLVM ORC and Cranelift unwind registration and source attribution. Together the fixtures cover two native ABI integration choices and an incremental edit case. Production decisions still depend on target coverage, debugger stepping, concurrent code retirement, exact relocation manifests, workload latency and recurring maintenance. [JIT unwind and callback origins](RT-13-JIT-UNWIND-AND-CALLBACK-ORIGINS-2026-11-25.md) · [Cranelift and LLVM checked add](RT-13-CRANELIFT-CHECKED-ADD-2026-11-24.md)",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/compiler-and-translation/RT-13/RT-13-CRANELIFT-INCREMENTAL-PROVIDER-2026-11-25.md#L25-L25"
+          }
+        ],
+        "ordinal": 183,
+        "outstanding": "Unwind during concurrent code retirement, real debugger stepping, and edited global code registration remain unmeasured.",
+        "relation": "complement"
+      },
+      {
+        "affected_claim": "The two-direction setup crosses C and LLVM callers. The hosted closure recheck uses a C callback and by-value record, with specific static/shared SDK-free link controls on eight cells.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "5af156b9c32750636ad2c21993b4c8c774156922",
+              "lines": [
+                14,
+                25
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "d252771199fcf5e8a70880a598d7658baa710aef9f88d78f0cb38b5fb5e241d4",
+              "text": "The operation accepts a 32-bit input and delta through an explicit pointer ABI. On success it updates the slot and records the old and new values in two trace fields. On overflow it leaves the slot and fields untouched and returns a typed error code. The four matched Linux x86-64 consumer artifacts run in separate CPython processes and match 96 exact observations from an independent oracle. Each shared route resolves a provider from its own package directory. The traces cover field contents and publication effects without a concurrent observer.\n\n| Evidence level | Checked scope |\n|---|---|\n| Native execution | Linux x86-64, both directions and both link modes in this fixture. The archived ELF namespace study separately covers explicit runtime loading and unloading. |\n| User-mode emulation | Earlier Linux AArch64 and RV64 provider fixtures check exact glibc and loader identities with independent runtime observations. |\n| Cross-link | Both directions and both link modes across all 16 OS/CPU cells. The system-library-free route checks artifact format and exact provider dependency. |\n| Native OS SDK and deployment | The relevant platform's approved SDK, loader and execution environment must supply separate evidence before a hosted platform claim. |\n\nThe earlier native studies retain wrong call convention, symbol version, stale provider and ownership/cancellation controls. Their evidence levels remain tied to their original targets. [Hosted profile matrix](RT-13-FFI-HOSTED-PROFILE-MATRIX-2026-11-25.md) · [Linux triple execution](RT-13-FFI-LINUX-TRIPLE-REPLAY-2026-11-25.md) · [ELF runtime loader](RT-13-FFI-LOADER-SCOPE-2026-11-25.md) · [Tagged calls](RT-13-FFI-TAGGED-SUM-AND-CALL-ABI-2026-11-25.md) · [Allocator pairing](RT-13-FFI-ALLOCATOR-LEASES-2026-11-25.md) · [Callback boundaries](RT-13-FFI-CALLBACK-LIFETIME-2026-11-25.md)\n\nThe C and LLVM modules are experimental counterparts for a bounded interoperability contract. A production LLMLang emitter, hosted SDK execution outside the admitted scopes, signed platform rollout and per-platform failure and lifetime suites remain separate. The compatibility audit should preserve exact artifact direction, profile, link mode, SDK, evidence level and unresolved runtime assumptions.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md#L14-L25"
+            },
+            "original": {
+              "blob": "5af156b9c32750636ad2c21993b4c8c774156922",
+              "path": "research/compiler-and-translation/RT-13/RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "d252771199fcf5e8a70880a598d7658baa710aef9f88d78f0cb38b5fb5e241d4"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "0045b318265c490cf0f563a6ae9831109adc083d",
+              "lines": [
+                7,
+                26
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "59d26502234fa54a636dfb20778839a0607354d4c1216be4e88a0acdcfd41c0a",
+              "text": "The new fixture compiles an independent C consumer with a callback and a provider with a by-value return. Their interface and provider logic are the same as the [executed Linux triple fixture](RT-13-FFI-LINUX-TRIPLE-REPLAY-2026-11-25.md). The query uses a distinct input and keeps both callback events observable in the compiled consumer. The BSD and Android routes use Clang/LLD 19.1.7 in freestanding mode with no platform SDK or startup objects. Each CPU/profile cell links an archive route and a shared-provider route, inspects exact ELF machine, symbols and dependencies, and then attempts both a missing-provider link and one with an object built for the other CPU. Linking a position-independent shared consumer tests symbol resolution and dynamic dependency recording. It performs no hosted SDK boot or native loader call for these eight pairs.\n\n```mermaid\nflowchart LR\n  C[\"Exact target triple and compile options\"] --> P[\"Compile provider and callback consumer\"]\n  P --> A[\"Static archive provider closure\"]\n  P --> D[\"Shared provider with named dependency\"]\n  D --> W[\"Replace with same-name provider\"]\n  A --> K[\"Inspect ELF and exact symbols\"]\n  W --> K\n  K --> E[\"Require SDK and execution evidence for deployment\"]\n```\n\nAll eight scoped archive routes close the provider without a dynamic dependency. All eight shared routes keep `transition` unresolved in the consumer and record `libtransition.so` as the dynamic dependency. All 16 missing- or wrong-provider controls refuse at link. Building a provider with the callback omitted changes the provider digest in every profile. The eight shared consumers linked against these changed providers are byte-identical to their respective originals, and report the same dependency name and imported symbol. Comparing consumers or a library name alone cannot distinguish the provider change. The callback omission's runtime effect remains established on the pinned Linux fixture, outside these unexecuted SDK profiles.\n\nThe SDK-free comparison explicitly omits compiler-generated stack-protector code. The separate compiler-default control links in six profiles. OpenBSD x86-64 instead requires `__stack_smash_handler`, and the OpenBSD AArch64 compilation fails in the frontend before producing the consumer object. Both yield the bounded closure results under the explicit fixture options. This records a tool and dependency limitation. A production OpenBSD check needs its actual compiler and runtime support, including its selected hardening profile. FreeBSD and OpenBSD retain their ELF OS/ABI tags in the linked probe. NetBSD and Android both emit the generic System V tag at this boundary. That tag alone provides insufficient platform or API-level evidence. [Probe sources and exact outcomes](FFI-BSD-ANDROID-LINK-01/evidence.json)\n\n## How to interpret the full matrix\n\n| Candidate cells | Strongest execution or link evidence retained | Missing mode and smallest applicable follow-up |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md#L7-L26"
+            },
+            "original": {
+              "blob": "0045b318265c490cf0f563a6ae9831109adc083d",
+              "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "59d26502234fa54a636dfb20778839a0607354d4c1216be4e88a0acdcfd41c0a"
+            }
+          }
+        },
+        "falsifier": "An actual archived native SDK execution for one of the asserted link-only cells or a changed observed consumed provider.",
+        "frozen_cues": [
+          {
+            "blob": "0045b318265c490cf0f563a6ae9831109adc083d",
+            "id": 33,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "59d26502234fa54a636dfb20778839a0607354d4c1216be4e88a0acdcfd41c0a",
+            "text": "[PLAN §6.6](../../../PLAN.md#66-cross-platform-native-interoperability-and-bidirectional-ffi-cross-cutting) separates cross-target artifacts, system SDK closure and execution. The [hosted matrix](RT-13-FFI-HOSTED-PROFILE-MATRIX-2026-11-25.md) identifies all 16 OS/CPU pairs. The [bidirectional study](RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md) links separate C and LLVM IR consumers for both directions and both linkage modes. This recheck extends the evidence for the eight BSD and Android profiles with a by-value record and callback, compiler defaults, and a same-name provider replacement. A selected artifact with unknown compile defaults, an unresolved dependency or a different exact provider cannot establish the intended ABI and runtime claim.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md#L3-L3"
+          }
+        ],
+        "ordinal": 184,
+        "outstanding": "Strong Linux execution, named provider identity and held SDK-free link outputs do not establish target SDK or native callback execution on those eight cells.",
+        "relation": "complement"
+      },
+      {
+        "affected_claim": "The profile matrix establishes sixteen target object scopes. The closure recheck refines eight BSD/Android cells from layout compile to explicit archive/shared link outcomes and records two distinct default OpenBSD barriers.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "0045b318265c490cf0f563a6ae9831109adc083d",
+              "lines": [
+                32,
+                43
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "59d26502234fa54a636dfb20778839a0607354d4c1216be4e88a0acdcfd41c0a",
+              "text": "| FreeBSD AArch64 and x86-64 | BSD ELF static and shared provider closure, exact layout and negative link controls | Build against FreeBSD 14.4 sysroots and execute both linked routes plus an explicit `dlopen` route on the pinned OS/CPU. |\n| Android AArch64 and x86-64 | API 29 target cross-links with no Bionic or Android startup objects | Rebuild against NDK API 29 with the Bionic sysroot, load each ABI-specific library in an app or native test harness and verify callbacks and errors in the device or emulator. |\n| iOS AArch64 | Mach-O compile, static/archive and dynamic link inspection, minimum OS metadata | Package the static and framework routes with the selected SDK and signing identity and run in an approved app test target. Evaluate loader restrictions before adding runtime lookup requirements. |\n| OpenBSD AArch64 and x86-64 | SDK-free ELF links under explicit compile options and two distinct default-toolchain barriers | Rebuild with an OpenBSD 7.7 sysroot and enabled default protections. Record compiler success, runtime support references and exact loader/execution results before admitting either profile. |\n| NetBSD AArch64 and x86-64 | SDK-free ELF archive and shared dependency closure, including missing- and foreign-provider controls | Use matched NetBSD 10.1 toolchain and target runtime, then check static, shared and explicit lookup traces and exact provider closure. |\n\nThe freestanding Cortex-M3/M4, RV32/RV64 and ESP32 Xtensa profiles remain separate from these hosted cells. Their baseline [archive study](RT-13-FFI-FREESTANDING-ARCHIVE-2026-11-25.md) checks typed call records, startup and explicit support objects. The [vendor MCU replay](../../runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md#hosted-replay-of-the-generic-and-stm32-pilots) validates static firmware on named emulators separately from ISA-only checks. Dynamic-loader and desktop SDK criteria do not apply to these standalone images.\n\nAvailability in this Linux environment supports prioritizing independent Linux exact-provider execution and keeping the BSD, Android, Apple and Windows fixtures as artifact evidence until the named runtime checks become available. Any observed call lowering, loader or provider mismatch invalidates transfer of a receipt to that platform. [ADR-019](../../../draft/adr/019-bidirectional-native-library-abi.md) defines the compatibility boundary for supported LLMLang imports and exports. These experiments use shared C and LLVM fixtures where production C ABI lowering or approved target SDKs remain unavailable. No platform support is authorized by the comparison.\n\n## Reproduce\n",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md#L32-L43"
+            },
+            "original": {
+              "blob": "0045b318265c490cf0f563a6ae9831109adc083d",
+              "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "59d26502234fa54a636dfb20778839a0607354d4c1216be4e88a0acdcfd41c0a"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "776d9899d1f3c4e82f72758fa474d17907ca0e57",
+              "lines": [
+                5,
+                16
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-PROFILE-MATRIX-2026-11-25.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "864e6374e70a392ef4a59816f9bf3df883efe055c413d5ec80fa295fe90b50be",
+              "text": "| OS and target version in this study | CPU cells | Format, data model and libc profile | Strongest retained interoperability evidence |\n|---|---|---|---|\n| Linux, Debian glibc 2.41 profiles | x86-64, AArch64, RV64 | ELF, LP64, glibc. A separate x86-64 study checks musl 1.2.5. | Native x86-64. QEMU Linux-user AArch64 and RV64. |\n| macOS deployment 13.0 | x86-64, AArch64 | Mach-O, LP64, Apple libSystem candidate | Linked static and dylib artifacts. Deployment metadata captured. |\n| Windows, SDK version unselected | x86-64, AArch64 | PE/COFF, LLP64, UCRT/MSVC candidate | Linked static, DLL, import library and consumers. OS SDK and execution unverified. |\n| FreeBSD 14.4 target spelling | x86-64, AArch64 | ELF, LP64, FreeBSD libc candidate | Target objects and layout only. |\n| Android API 29 target spelling | x86-64, AArch64 | ELF, LP64, Bionic candidate | Target objects and layout only. |\n| iOS deployment 16.0 | AArch64 | Mach-O, LP64, Apple libSystem candidate | Linked static and dylib artifacts. SDK, signing, packaging and execution unverified. |\n| OpenBSD 7.7 target spelling | x86-64, AArch64 | ELF, LP64, OpenBSD libc candidate | Target objects and layout only. |\n| NetBSD 10.1 target spelling | x86-64, AArch64 | ELF, LP64, NetBSD libc candidate | Target objects and layout only. |\n\nThe BSD and Android version strings are inputs to the compiler probe. The SDK and library identities for those cells remain unresolved. Selection of supported versions and native runners remains a human gate. [FreeBSD releases](https://www.freebsd.org/releases/) · [Android NDK ABIs](https://developer.android.com/ndk/guides/abis) · [OpenBSD 7.7](https://www.openbsd.org/77.html) · [NetBSD 10.1](https://www.netbsd.org/releases/formal-10/)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-PROFILE-MATRIX-2026-11-25.md#L5-L16"
+            },
+            "original": {
+              "blob": "776d9899d1f3c4e82f72758fa474d17907ca0e57",
+              "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-PROFILE-MATRIX-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "864e6374e70a392ef4a59816f9bf3df883efe055c413d5ec80fa295fe90b50be"
+            }
+          }
+        },
+        "falsifier": "The exact current closure receipt contains a native loader run or the matrix cohort and new cells do not join by target.",
+        "frozen_cues": [
+          {
+            "blob": "0045b318265c490cf0f563a6ae9831109adc083d",
+            "id": 33,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "59d26502234fa54a636dfb20778839a0607354d4c1216be4e88a0acdcfd41c0a",
+            "text": "[PLAN §6.6](../../../PLAN.md#66-cross-platform-native-interoperability-and-bidirectional-ffi-cross-cutting) separates cross-target artifacts, system SDK closure and execution. The [hosted matrix](RT-13-FFI-HOSTED-PROFILE-MATRIX-2026-11-25.md) identifies all 16 OS/CPU pairs. The [bidirectional study](RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md) links separate C and LLVM IR consumers for both directions and both linkage modes. This recheck extends the evidence for the eight BSD and Android profiles with a by-value record and callback, compiler defaults, and a same-name provider replacement. A selected artifact with unknown compile defaults, an unresolved dependency or a different exact provider cannot establish the intended ABI and runtime claim.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md#L3-L3"
+          }
+        ],
+        "ordinal": 186,
+        "outstanding": "BSD/Android loader and SDK identity still need target evidence. Layout, generic System V tag and compiler target spelling cannot serve as sysroot provenance.",
+        "relation": "refinement"
+      },
+      {
+        "affected_claim": "Generated Go scalar evidence crosses two build/link routes. A distinct language-mode control establishes repeated or unique deferred closes on real small handles.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "ecaac06951a6eb5e970c92717d4244cac9620149",
+              "lines": [
+                22,
+                39
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-GENERATED-GO-INTEGER-LOWERING-2026-11-24.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "8ad29b456d5f1ed53d29b88212df019e66508e38a755b10a7d2f4742d5397c54",
+              "text": "The corpus covers 16 arithmetic, division, remainder and shift operations in all four ordered operand arrangements. A program receives 3,085 inputs comprising the boundary operands, seeded pairs, and five ABI enable patterns. The observation includes status, final contents of the output slot, and ordered callback values. C callers provide a valid writable aligned slot and a returning callback. The adapter uses them only during the call. The standalone harness uses a local slot and records the observations through a fixed binary record.\n\nThe Go emitter performs wrapping operations at the declared width and widens checked operations before testing the range. Explicit guards distinguish zero divisors, signed division overflow, and invalid shift counts from successful Go operations. This matters because native Go signed division of the minimum integer by minus one gives the minimum value, and native Go shifts can accept counts outside the fixture's admitted range.\n\n## Results\n\n| Go 1.27.4 profile | Source observations matched | Stripped artifact, bytes | ELF needed libraries |\n| --- | ---: | ---: | --- |\n| Standalone, `CGO_ENABLED=0` | 197,440 | 1,568,892 | None recorded |\n| `c-shared`, `CGO_ENABLED=1` | 197,440 | 1,452,096 | `libc.so.6` |\n\nBoth profiles report 146,048 successes, 25,120 overflow errors, 25,056 shift-count errors, and 1,216 zero-divisor errors. The shared library exposes all 64 expected names in the generated header and dynamic symbol table. The runner exercises every entry through the host's C function pointer ABI. These are total artifact sizes for different adapters, each with its runtime and linked code. They do not measure the sum of kernel function sizes or the incremental cost of an export. An empty ELF needed-library list does not establish operation without an operating system.\n\nThree changed emitters produce the expected counterexamples. Removing the signed-overflow guard turns minimum signed integer divided by −1 into a success with the same minimum bits. Removing the shift bound turns a left shift by 32 into a success returning zero. Reversing callbacks preserves the value and changes the trace. The baseline rejects both arithmetic changes at the intended status and leaves the observed slot untouched. [Evidence](GENERATED-GO-INTEGERS-01/evidence.json)\n\n## Implementation consequence\n\nThe fixture establishes a non-LLVM compiled route for one effect-observing scalar subset. The standalone path avoids dynamically linked libraries in this build. The C ABI path introduces a cgo bridge, `libc` and the Go runtime lifecycle. Native Go arithmetic conventions require deliberate mapping of error and bit-width semantics. These results apply to the stated hosted platform. Broader source semantics, ownership, ABI lifetime cases beyond a returning callback, unsupported platforms, runtime latency and production target selection remain open.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-GENERATED-GO-INTEGER-LOWERING-2026-11-24.md#L22-L39"
+            },
+            "original": {
+              "blob": "ecaac06951a6eb5e970c92717d4244cac9620149",
+              "path": "research/compiler-and-translation/RT-13/RT-13-GENERATED-GO-INTEGER-LOWERING-2026-11-24.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "8ad29b456d5f1ed53d29b88212df019e66508e38a755b10a7d2f4742d5397c54"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "fd2e2b7e3d2821e078c9e25b9352a336bbd60c52",
+              "lines": [
+                3,
+                16
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-GO-DEFERRED-RESOURCE-CAPTURE-2026-11-25.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "56cc6814d2da0f78e1361a97e3df0cf43194de380f2da7b6b3c7cdd3d3f0666d",
+              "text": "Can the same generated Go source close a different set of resources when the declared language version changes? This fixture compares four ways of capturing handles for deferred cleanup. The branch baseline is `437a6bd61ef0785ce962365d7036723e3be7677e`. [Names and loop binding](../../language-design/RT-03/RESEARCH-SCENARIO-50-NAMES-IDENTIFIERS-AND-SCOPE.md) · [Go 1.22 language changes](https://go.dev/doc/go1.22#language)\n\nEach fixture allocates zero through four real pipe readers, with stable logical IDs. The scheduling function registers one deferred close per handle and returns. The runner checks the order and result of every `Close` call and probes each reader's availability with `Stat` before cleaning up any remaining handles. The same Go 1.24.13 compiler builds the source with explicit Go 1.21 and 1.22 language modes, which the runner checks in the binary metadata. [Go defer rules](https://go.dev/ref/spec#Defer_statements) · [Fixture source](GO-DEFERRED-RESOURCE-CAPTURE-01/main.go)\n\n| Capture strategy for four readers | Go 1.21 language mode | Go 1.22 language mode |\n|---|---|---|\n| Closure over a variable declared in the range clause | Attempts ID 4 four times, leaves 1–3 live | Closes 4, 3, 2, 1 |\n| Closure over an existing variable assigned by the range clause | Attempts ID 4 four times, leaves 1–3 live | Same |\n| Snapshot the selected handle into a fresh local | Closes 4, 3, 2, 1 | Same |\n| Evaluate the handle as an argument to the deferred call | Closes 4, 3, 2, 1 | Same |\n\nAll 40 observations agree with the oracle. The reused-binding controls return `os.ErrClosed` after the first successful close of ID 4. Availability checks confirm the other readers are still live after the scheduling function returns. The declared-variable capture behavior changes across the language modes even though the compiler executable is the same. The direct-argument and snapshot forms preserve LIFO cleanup and exact identity in both modes. [Byte identities and all native observations](GO-DEFERRED-RESOURCE-CAPTURE-01/evidence.json)\n\nThis extends the [Go scalar backend evaluation](RT-13-GENERATED-GO-INTEGER-LOWERING-2026-11-24.md) with a scoped handle-lifetime case. A Go backend must bind the language mode and preserve the selected owner's identity when deferring cleanup. Panics, asynchronous tasks, partial acquisition, foreign library ownership, representative performance and overall target selection remain open. [Backend selection issue](https://github.com/aivibeflow/LLMLang/issues/329)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-GO-DEFERRED-RESOURCE-CAPTURE-2026-11-25.md#L3-L16"
+            },
+            "original": {
+              "blob": "fd2e2b7e3d2821e078c9e25b9352a336bbd60c52",
+              "path": "research/compiler-and-translation/RT-13/RT-13-GO-DEFERRED-RESOURCE-CAPTURE-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "56cc6814d2da0f78e1361a97e3df0cf43194de380f2da7b6b3c7cdd3d3f0666d"
+            }
+          }
+        },
+        "falsifier": "A preserved compiler-mode change reverses the declared owner capture or original scalar artifacts already exercise that same resource trace.",
+        "frozen_cues": [
+          {
+            "blob": "fd2e2b7e3d2821e078c9e25b9352a336bbd60c52",
+            "id": 35,
+            "lines": [
+              16,
+              16
+            ],
+            "path": "research/compiler-and-translation/RT-13/RT-13-GO-DEFERRED-RESOURCE-CAPTURE-2026-11-25.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "56cc6814d2da0f78e1361a97e3df0cf43194de380f2da7b6b3c7cdd3d3f0666d",
+            "text": "This extends the [Go scalar backend evaluation](RT-13-GENERATED-GO-INTEGER-LOWERING-2026-11-24.md) with a scoped handle-lifetime case. A Go backend must bind the language mode and preserve the selected owner's identity when deferring cleanup. Panics, asynchronous tasks, partial acquisition, foreign library ownership, representative performance and overall target selection remain open. [Backend selection issue](https://github.com/aivibeflow/LLMLang/issues/329)",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/compiler-and-translation/RT-13/RT-13-GO-DEFERRED-RESOURCE-CAPTURE-2026-11-25.md#L16-L16"
+          }
+        ],
+        "ordinal": 187,
+        "outstanding": "Language mode affects capture identity. The 40 resource observations do not extend the 197,440 scalar denominator or cover Go panics and async cleanup.",
+        "relation": "complement"
+      },
+      {
+        "affected_claim": "The paired studies use the same checked-add workload and related harness source but different process timing boundaries, CPU and probe artifacts. The inner timers cannot be subtracted from a differently pinned cohort.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "abed4df7778a9f2454bf173c9e48cc19f946f76d",
+              "lines": [
+                15,
+                32
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-JIT-FRESH-PROCESS-2026-11-25.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "6e62adb10c88d97f14496f8fb0426c8419540367906f79f8f6cc3dbdd3c7c76f",
+              "text": "Process duration includes launch, dynamic loader and program initialization, parsing the input IR in the ORC probe, compilation, four calls, text output and cleanup. The inner JIT timer begins at the existing harness boundary and stops at the callable address. The Cranelift harness builds the IR inside its process. The ORC harness reads its LLVM IR file before starting that inner timer. The parent timer ends just after `wait4` returns, and an independent Python evaluator checks the reported statuses, stored bits and ordered callback effects outside the timed interval. The wrapper's own process launch is outside its timer. It records Linux `ru_maxrss` for the one probe process, in KiB. [Process wrapper](JIT-FRESH-PROCESS-01/process.c) · [Collector](JIT-FRESH-PROCESS-01/measure.py)\n\n## Results\n\nTwo runs used 30 paired batches each, with randomized profile order within each batch. Every sample starts a fresh process after priming the executables and libraries. The runner was CPU 4 of an AMD EPYC 9V74 on Linux 6.18.57. The two recorded cgroup intervals show zero throttled periods. The host's uncontrolled scheduling and storage cache behavior remain potential variation sources.\n\nEach row reports 60 processes. Values show the median and p10–p90.\n\n| Profile | Process through exit, ms | Inner JIT, ms | Child peak RSS, MiB |\n| --- | ---: | ---: | ---: |\n| LLVM ORC O0 | 18.21 (16.61–20.96) | 2.69 (2.46–3.20) | 30.86 (30.86–30.90) |\n| LLVM ORC O3 | 21.92 (20.06–24.24) | 6.05 (5.63–7.07) | 36.09 (36.08–36.09) |\n| Cranelift `none` | 1.42 (1.17–1.80) | 0.34 (0.23–0.42) | 3.23 (3.16–3.34) |\n| Cranelift `speed` | 1.42 (1.23–1.70) | 0.37 (0.25–0.46) | 3.35 (3.28–3.40) |\n\n![Median and p10–p90 of full process time, inner JIT time and child peak RSS across the four profiles](JIT-FRESH-PROCESS-01/evidence/distributions.png)\n\nAll 240 processes passed the four independent callback checks. The ordering of the reported process-duration and RSS ranges applies to these full probe builds. The ORC executable is 56,560 bytes and dynamically links `libLLVM.so.19.1`. The 3,648,328-byte Cranelift executable embeds the compiler crates and has different dynamic dependencies. Those file sizes describe the probe executables. Installation footprint, generated code size and private memory each need a separate measurement. The duration outside the inner timer includes multiple stages and cannot isolate the effect of a particular library. Incremental rebuilds, representative runtime throughput, background effects and other toolchain packaging remain open. [Summary](JIT-FRESH-PROCESS-01/evidence/summary.json) · [Run 37](JIT-FRESH-PROCESS-01/evidence/run-37/) · [Run 75](JIT-FRESH-PROCESS-01/evidence/run-75/)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-JIT-FRESH-PROCESS-2026-11-25.md#L15-L32"
+            },
+            "original": {
+              "blob": "abed4df7778a9f2454bf173c9e48cc19f946f76d",
+              "path": "research/compiler-and-translation/RT-13/RT-13-JIT-FRESH-PROCESS-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "6e62adb10c88d97f14496f8fb0426c8419540367906f79f8f6cc3dbdd3c7c76f"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "9d6da864908a33214f10f41e12646f44a17e46ae",
+              "lines": [
+                20,
+                43
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-JIT-MATERIALIZATION-LATENCY-2026-11-24.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "846b58d50a16eb71e4ade3a199d9427dc3ef023632382d80e871026ad2762153",
+              "text": "    J --> R\n    R --> T[Untimed independent output and effect checks]\n```\n\nExecutable start, LLVM's process-level target registration, file I/O, probe calls and release of JIT memory are outside the timer. The first sample is the first module in a new process. Every subsequent sample also uses a new module and no reused compiled code. These samples measure repeated compilation within one process. Incremental recompilation, cache hits, runtime throughput and full startup remain separate.\n\n## Measurements\n\nEach of two primary runs used 24 batches. It shuffled the four profiles with a recorded seed and started a fresh process for each profile in each batch. Each process compiled 31 times, which gives 48 first samples and 1,440 subsequent samples per profile across the two runs. The probes ran serially on logical CPU 4 of an Intel Xeon Platinum 8573C Linux x86-64 cloud runner. Other task-owned builds were paused for these two runs and resumed afterwards. The cgroup recorded zero throttled CPU periods in both primary runs. The host scheduler and clock frequency were outside experimental control.\n\nValues are median elapsed time, with 10th–90th percentiles in parentheses, in microseconds.\n\n| Profile | First module in each process, µs | Subsequent modules, µs |\n| --- | ---: | ---: |\n| LLVM ORC O0 | 2,405.3 (2,290.3–2,649.5) | 840.5 (786.3–992.9) |\n| LLVM ORC O3 | 5,297.8 (5,127.5–5,543.0) | 2,327.6 (2,211.9–2,619.5) |\n| Cranelift `none` | 277.0 (264.2–347.5) | 101.5 (94.7–143.4) |\n| Cranelift `speed` | 306.6 (286.4–482.7) | 113.4 (105.7–163.0) |\n\n![Ready-to-call time by profile, with medians and 10th–90th percentiles on a logarithmic scale](JIT-MATERIALIZATION-01/evidence/latency.png)\n\nBoth Cranelift profiles finish earlier than both ORC profiles at the reported percentiles. Two additional runs while other builds were active preserve the ordering of the medians. Their cgroup was throttled during every measured period. Their raw samples and distributions are reported separately. The purpose of those runs is to show the observed comparison under a second condition. No statistical claim about the cause of the difference between those conditions is made. [Primary distributions](JIT-MATERIALIZATION-01/evidence/builds-paused/summary.json) · [Concurrent-build distributions](JIT-MATERIALIZATION-01/evidence/concurrent/summary.json)\n\nEach timed sample is followed by four concrete checks for normal signed addition, overflow, bypass and a non-unit enable value. The independent source evaluator checks status, contents of the output slot and ordered effects. The runner also verifies 4,596 concrete observations per ORC profile outside the timing loop. The existing Cranelift lowering was reused byte for byte. [Sampling and checks](JIT-MATERIALIZATION-01/run.py)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-JIT-MATERIALIZATION-LATENCY-2026-11-24.md#L20-L43"
+            },
+            "original": {
+              "blob": "9d6da864908a33214f10f41e12646f44a17e46ae",
+              "path": "research/compiler-and-translation/RT-13/RT-13-JIT-MATERIALIZATION-LATENCY-2026-11-24.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "846b58d50a16eb71e4ade3a199d9427dc3ef023632382d80e871026ad2762153"
+            }
+          }
+        },
+        "falsifier": "Raw batch/range/measurement context agrees exactly and a matched, same-process timing inference becomes available.",
+        "frozen_cues": [
+          {
+            "blob": "abed4df7778a9f2454bf173c9e48cc19f946f76d",
+            "id": 36,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/compiler-and-translation/RT-13/RT-13-JIT-FRESH-PROCESS-2026-11-25.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "6e62adb10c88d97f14496f8fb0426c8419540367906f79f8f6cc3dbdd3c7c76f",
+            "text": "A host tool can pay for dynamic loading, process initialization and JIT materialization on its first invocation. Earlier checked-add measurements start inside the probe, after process launch. This experiment measures fresh processes through result output and exit for the same checked-add lowering, and records the child's peak resident memory. It uses one pinned Linux x86-64 runner and compares two LLVM ORC profiles with two Cranelift profiles. [Earlier study](RT-13-JIT-MATERIALIZATION-LATENCY-2026-11-24.md) · [Benchmark protocol](RT-13-BACKEND-BENCHMARK-PROTOCOL-2026-11-25.md)",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/compiler-and-translation/RT-13/RT-13-JIT-FRESH-PROCESS-2026-11-25.md#L3-L3"
+          }
+        ],
+        "ordinal": 188,
+        "outstanding": "Record separate latency/RSS populations. No repeated materialization or incremental-cache finding follows from a fresh process.",
+        "relation": "complement"
+      },
+      {
+        "affected_claim": "CPC and Lean/LRAT share the complete mismatch formulas for the O0 and O3 preserving IR. Each checks a different proof format and has a separately recorded trusted computation boundary.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "18d8b183c4cb3528044a09ae4e087c0d97191528",
+              "lines": [
+                10,
+                26
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-CPC-BINDING-2026-11-24.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "2f28e1066897bf9342cccaa6a0107770a9aeba2d2598d21e88cc7a94133b6f3f",
+              "text": "## Material checked by the parser and verdict\n\nThe [prior study](RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md) checks the status, output stores and ordered callbacks of the exact Scenario 96A signed-add IR. This replay regenerates those O0 and O3 artifacts and matches the earlier IR and full mismatch-query hashes before asking cvc5 for CPC output. It removes the `unsat` line and the outer response parentheses. The CPC commands are otherwise preserved byte for byte.\n\nThe [Lean checker](../PROTOTYPES/LLVM-PRESERVATION-01/CheckedAddCertificate.lean) reads the exact SMT-LIB query. It checks one assertion and three 32-bit declarations and renders the supported operators and literals into Eunoia syntax. The Logos parser assigns constant IDs by declaration order. The source declares `a`, `b`, `enabled`, while both emitted certificates declare `enabled`, `a`, `b`. The checker first requires an exact permutation of the three names and sorts at the start of the proof, with no additional declarations in the admitted command profile. It then parses the source assertion under the checked order. Equality compares the resulting ordered assumption list to the ordinary parser's actual assumptions for the proof. The verdict runs on the exact commands from that same proof parse.\n\n| Input | Standalone Logos verdict | Bound checker result |\n| --- | --- | --- |\n| O0 certificate and O0 query, 1,286 proof steps | `correct` | `correct` |\n| O3 certificate and O3 query, 1,269 proof steps | `correct` | `correct` |\n| Exchange O0 and O3 certificates | `correct` for either certificate's own assumptions | `assumptions-mismatch` in both directions |\n| Rename the external input `a` throughout the O0 proof | `correct` | `declarations-mismatch` |\n| Replace the final stated O0 conclusion `false` with `true` | `incorrect` | `incorrect` |\n\n## Reproduce and scope\n\nUse LLVM 19.1.7, cvc5 1.4.2 (`282d5e0c84baf49c780704c532f87ba66d8b513d`), Logos `cf18742973861b3718d04c5f25775448098ff474` and Lean 4.34.0 (`293d5d0c0c3f3dded4688b3ccd6a33939ac5102b`). The [ledger](../PROTOTYPES/LLVM-PRESERVATION-01/checked-add-certificate-results.json) records the original solver output and flat proof hashes, along with the exact formula and IR identities and checker outcomes.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-CPC-BINDING-2026-11-24.md#L10-L26"
+            },
+            "original": {
+              "blob": "18d8b183c4cb3528044a09ae4e087c0d97191528",
+              "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-CPC-BINDING-2026-11-24.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "2f28e1066897bf9342cccaa6a0107770a9aeba2d2598d21e88cc7a94133b6f3f"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "84f7f71896d292db475178c6d31bf4c197c1b6d7",
+              "lines": [
+                7,
+                38
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "bdc6a4c4c92dcbb0e3caaee9a68ed78809971a7cd09c79ea201082b075765e78",
+              "text": "The [whole-domain LLVM study](RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md) reads the real pinned LLVM output, symbolically evaluates its acyclic control flow and compares it with a signed checked-add observation. The [CPC follow-up](RT-13-LLVM-CHECKED-ADD-CPC-BINDING-2026-11-24.md) binds actual cvc5 certificates to those mismatch formulas. This experiment compares a separate Lean bit-vector checking route over exactly the same formula inputs. It retains the previous LLVM and SMT hashes and rechecks the unsupported `add nsw` control.\n\nA complete observation contains an exact status, the ordered callback payloads and the ordered writes to the output slot. Inputs are all bit patterns of the two 32-bit signed operands and the 32-bit ABI enable flag. The source overflow check uses a 33-bit sign-extended sum. The LLVM intrinsic model checks the sign change of the 32-bit sum. The proof applies to the existing defined-input, output-slot and callback assumptions.\n\n## Method\n\nRecreate the IR at both optimization levels and extract the previous symbolic path predicates. For each formula, require the SHA-256 of the exact SMT-LIB query to match the prior ledger. The generator then renders the restricted symbolic expressions as typed Lean Boolean and bit-vector operations. For the valid lowering it proves path partition and absence of a full-observation mismatch. For the existing mutants it proves the same partition property, checks the six concrete full mismatches and proves two intentionally weaker projections at each optimizer level.\n\n```mermaid\nflowchart LR\n    S[\"Exact source and LLVM O0/O3 IR\"] --> Q[\"Pinned status, stores and ordered-effects predicates\"]\n    Q --> P[\"Restricted fixed-width Lean translation\"]\n    P --> F[\"Verified normalization and bit-blasting\"]\n    F --> L[\"Archived LRAT or direct normalization\"]\n    L --> K[\"Offline checking and transitive axiom audit\"]\n    Q --> X[\"Optional previous cvc5, Z3 and native cross-check\"]\n```\n\nThe producer uses Lean's `bv_decide?` to obtain either a normalization proof or an LRAT certificate. Replay uses `bv_check` for the 12 saved certificates and configures the SAT executable to an unavailable path. The certificate bytes are checked against the exact goals. Reusing the O0 preservation certificate for the changed overflow rule is refused by the LRAT checker.\n\n## Results and trust boundary\n\n| Replay mode | Theorems | Native axioms per theorem |\n| --- | ---: | ---: |\n| `bv_check` | 12 | 1 |\n| `bv_normalize` | 8 | 0 |\n\nBoth preserving artifacts pass the whole-domain status, store and effect comparison. The reversed-callback mutant passes a status-plus-stores comparison, and the store-on-error mutant passes a status-plus-effects comparison. The pinned witnesses distinguish all three mutants under complete observation at both optimizer levels. Both ordinary proof-only runs and the full prior native and SMT cross-check produce the same ledger.\n\nLean's LRAT route checks a certificate against the bit-blasted goal. The pinned implementation uses compiled evaluation for the reflection check and introduces its Boolean result as a native axiom. The audit records one such axiom for each `bv_check` statement. The standard Lean axioms are `propext`, `Classical.choice` and `Quot.sound`. The independent proof-generation solver remains replaceable because checking consumes the certificate. The native reflection computation remains in the trusted base. [Lean 4.36 tactic implementation](https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/Lean/Elab/Tactic/BVDecide.lean)\n\n## Implications and limits",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md#L7-L38"
+            },
+            "original": {
+              "blob": "84f7f71896d292db475178c6d31bf4c197c1b6d7",
+              "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "bdc6a4c4c92dcbb0e3caaee9a68ed78809971a7cd09c79ea201082b075765e78"
+            }
+          }
+        },
+        "falsifier": "A swapped IR/query identity admits a purported match, or the axiom receipt shows a different underlying check condition.",
+        "frozen_cues": [
+          {
+            "blob": "84f7f71896d292db475178c6d31bf4c197c1b6d7",
+            "id": 37,
+            "lines": [
+              7,
+              7
+            ],
+            "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "bdc6a4c4c92dcbb0e3caaee9a68ed78809971a7cd09c79ea201082b075765e78",
+            "text": "The [whole-domain LLVM study](RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md) reads the real pinned LLVM output, symbolically evaluates its acyclic control flow and compares it with a signed checked-add observation. The [CPC follow-up](RT-13-LLVM-CHECKED-ADD-CPC-BINDING-2026-11-24.md) binds actual cvc5 certificates to those mismatch formulas. This experiment compares a separate Lean bit-vector checking route over exactly the same formula inputs. It retains the previous LLVM and SMT hashes and rechecks the unsupported `add nsw` control.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md#L7-L7"
+          }
+        ],
+        "ordinal": 189,
+        "outstanding": "No combined independent proof of IR interpretation or compiler source correspondence follows from two proof replays over the same generated formulas.",
+        "relation": "complement"
+      },
+      {
+        "affected_claim": "The displayed CPC verdicts add formula-bound checking to the archived whole-observation verification for the preserving exact LLVM artifacts.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "18d8b183c4cb3528044a09ae4e087c0d97191528",
+              "lines": [
+                10,
+                26
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-CPC-BINDING-2026-11-24.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "2f28e1066897bf9342cccaa6a0107770a9aeba2d2598d21e88cc7a94133b6f3f",
+              "text": "## Material checked by the parser and verdict\n\nThe [prior study](RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md) checks the status, output stores and ordered callbacks of the exact Scenario 96A signed-add IR. This replay regenerates those O0 and O3 artifacts and matches the earlier IR and full mismatch-query hashes before asking cvc5 for CPC output. It removes the `unsat` line and the outer response parentheses. The CPC commands are otherwise preserved byte for byte.\n\nThe [Lean checker](../PROTOTYPES/LLVM-PRESERVATION-01/CheckedAddCertificate.lean) reads the exact SMT-LIB query. It checks one assertion and three 32-bit declarations and renders the supported operators and literals into Eunoia syntax. The Logos parser assigns constant IDs by declaration order. The source declares `a`, `b`, `enabled`, while both emitted certificates declare `enabled`, `a`, `b`. The checker first requires an exact permutation of the three names and sorts at the start of the proof, with no additional declarations in the admitted command profile. It then parses the source assertion under the checked order. Equality compares the resulting ordered assumption list to the ordinary parser's actual assumptions for the proof. The verdict runs on the exact commands from that same proof parse.\n\n| Input | Standalone Logos verdict | Bound checker result |\n| --- | --- | --- |\n| O0 certificate and O0 query, 1,286 proof steps | `correct` | `correct` |\n| O3 certificate and O3 query, 1,269 proof steps | `correct` | `correct` |\n| Exchange O0 and O3 certificates | `correct` for either certificate's own assumptions | `assumptions-mismatch` in both directions |\n| Rename the external input `a` throughout the O0 proof | `correct` | `declarations-mismatch` |\n| Replace the final stated O0 conclusion `false` with `true` | `incorrect` | `incorrect` |\n\n## Reproduce and scope\n\nUse LLVM 19.1.7, cvc5 1.4.2 (`282d5e0c84baf49c780704c532f87ba66d8b513d`), Logos `cf18742973861b3718d04c5f25775448098ff474` and Lean 4.34.0 (`293d5d0c0c3f3dded4688b3ccd6a33939ac5102b`). The [ledger](../PROTOTYPES/LLVM-PRESERVATION-01/checked-add-certificate-results.json) records the original solver output and flat proof hashes, along with the exact formula and IR identities and checker outcomes.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-CPC-BINDING-2026-11-24.md#L10-L26"
+            },
+            "original": {
+              "blob": "18d8b183c4cb3528044a09ae4e087c0d97191528",
+              "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-CPC-BINDING-2026-11-24.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "2f28e1066897bf9342cccaa6a0107770a9aeba2d2598d21e88cc7a94133b6f3f"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "fc32f25de9ba7e3c734d58f9ced23783a0ca1e47",
+              "lines": [
+                10,
+                23
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "e50bc0b77cf668d01cacf9022c48fbddd9958a5d0d6f19454bb3a01fd0d606f2",
+              "text": "## Exact artifact and source models\n\nThe replay reads the real textual IR after `verify,default<O0>,verify` or `verify,default<O3>,verify`. The reader follows both arms of each branch, selects `phi` inputs by predecessor and records the status, ordered callback payloads and stores through `%out` on each exit. It admits the observed signed-overflow intrinsic, selected-operand and plain addition instructions, and the required control-flow subset. Unexpected syntax or arithmetic flags leave the artifact unsupported. Both solvers check that the modeled exit guards partition the input space.\n\nThe source formula sign-extends both signed operands to 33 bits so their mathematical sum fits exactly. It tests that sum against the signed 32-bit endpoints. The LLVM intrinsic model instead takes the 32-bit sum and tests whether the input signs agree while the result sign differs. On source overflow the expected outcome has status `overflow`, one callback and zero stores. The successful and skipped branches emit two callbacks and store the returned bits. The ABI treats zero as disabled and every other enable bit pattern as enabled.\n\n| LLVM artifact | Full mismatch query at O0 and O3 | Distinguishing native observation |\n| --- | --- | --- |\n| Preserving lowering | `unsat` | Existing native corpus covers both optimization levels. |\n| Discard overflow branch | `sat` | For `2147483647 + 1`, status becomes `ok`, bits `0x80000000` reach the slot and a second event is emitted. |\n| Reverse success effects | `sat` | With operands `(2, 3)` and the operation disabled, the events are `[3, 2]` instead of `[2, 3]`. The status-and-stores query is `unsat`. |\n| Store zero on overflow | `sat` | The overflow status and callback match, while the output sentinel changes to zero. The status-and-effects query is `unsat`. |\n\nA fourth control adds an unmodeled `add nsw` to valid O0 IR. The reader reports `unsupported`. This checks the boundary for LLVM promises whose poison semantics are outside this model.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md#L10-L23"
+            },
+            "original": {
+              "blob": "fc32f25de9ba7e3c734d58f9ced23783a0ca1e47",
+              "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "e50bc0b77cf668d01cacf9022c48fbddd9958a5d0d6f19454bb3a01fd0d606f2"
+            }
+          }
+        },
+        "falsifier": "The exact O0/O3 mismatch query or artifact hash differs before proof binding.",
+        "frozen_cues": [
+          {
+            "blob": "fc32f25de9ba7e3c734d58f9ced23783a0ca1e47",
+            "id": 38,
+            "lines": [
+              38,
+              38
+            ],
+            "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "e50bc0b77cf668d01cacf9022c48fbddd9958a5d0d6f19454bb3a01fd0d606f2",
+            "text": "The [certificate follow-up](RT-13-LLVM-CHECKED-ADD-CPC-BINDING-2026-11-24.md) generates and checks CPC refutations bound to the complete O0 and O3 mismatch formulas in the Logos runtime.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md#L38-L38"
+          }
+        ],
+        "ordinal": 190,
+        "outstanding": "The solver outcome and the trusted source-to-query construction remain separate. Proof steps and assumptions are not universal compiler evidence.",
+        "relation": "refinement"
+      },
+      {
+        "affected_claim": "The reported Lean goals reuse exact existing LLVM predicates and add offline checks, weaker projection witnesses and stated proof assumptions.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "84f7f71896d292db475178c6d31bf4c197c1b6d7",
+              "lines": [
+                7,
+                38
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "bdc6a4c4c92dcbb0e3caaee9a68ed78809971a7cd09c79ea201082b075765e78",
+              "text": "The [whole-domain LLVM study](RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md) reads the real pinned LLVM output, symbolically evaluates its acyclic control flow and compares it with a signed checked-add observation. The [CPC follow-up](RT-13-LLVM-CHECKED-ADD-CPC-BINDING-2026-11-24.md) binds actual cvc5 certificates to those mismatch formulas. This experiment compares a separate Lean bit-vector checking route over exactly the same formula inputs. It retains the previous LLVM and SMT hashes and rechecks the unsupported `add nsw` control.\n\nA complete observation contains an exact status, the ordered callback payloads and the ordered writes to the output slot. Inputs are all bit patterns of the two 32-bit signed operands and the 32-bit ABI enable flag. The source overflow check uses a 33-bit sign-extended sum. The LLVM intrinsic model checks the sign change of the 32-bit sum. The proof applies to the existing defined-input, output-slot and callback assumptions.\n\n## Method\n\nRecreate the IR at both optimization levels and extract the previous symbolic path predicates. For each formula, require the SHA-256 of the exact SMT-LIB query to match the prior ledger. The generator then renders the restricted symbolic expressions as typed Lean Boolean and bit-vector operations. For the valid lowering it proves path partition and absence of a full-observation mismatch. For the existing mutants it proves the same partition property, checks the six concrete full mismatches and proves two intentionally weaker projections at each optimizer level.\n\n```mermaid\nflowchart LR\n    S[\"Exact source and LLVM O0/O3 IR\"] --> Q[\"Pinned status, stores and ordered-effects predicates\"]\n    Q --> P[\"Restricted fixed-width Lean translation\"]\n    P --> F[\"Verified normalization and bit-blasting\"]\n    F --> L[\"Archived LRAT or direct normalization\"]\n    L --> K[\"Offline checking and transitive axiom audit\"]\n    Q --> X[\"Optional previous cvc5, Z3 and native cross-check\"]\n```\n\nThe producer uses Lean's `bv_decide?` to obtain either a normalization proof or an LRAT certificate. Replay uses `bv_check` for the 12 saved certificates and configures the SAT executable to an unavailable path. The certificate bytes are checked against the exact goals. Reusing the O0 preservation certificate for the changed overflow rule is refused by the LRAT checker.\n\n## Results and trust boundary\n\n| Replay mode | Theorems | Native axioms per theorem |\n| --- | ---: | ---: |\n| `bv_check` | 12 | 1 |\n| `bv_normalize` | 8 | 0 |\n\nBoth preserving artifacts pass the whole-domain status, store and effect comparison. The reversed-callback mutant passes a status-plus-stores comparison, and the store-on-error mutant passes a status-plus-effects comparison. The pinned witnesses distinguish all three mutants under complete observation at both optimizer levels. Both ordinary proof-only runs and the full prior native and SMT cross-check produce the same ledger.\n\nLean's LRAT route checks a certificate against the bit-blasted goal. The pinned implementation uses compiled evaluation for the reflection check and introduces its Boolean result as a native axiom. The audit records one such axiom for each `bv_check` statement. The standard Lean axioms are `propext`, `Classical.choice` and `Quot.sound`. The independent proof-generation solver remains replaceable because checking consumes the certificate. The native reflection computation remains in the trusted base. [Lean 4.36 tactic implementation](https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/Lean/Elab/Tactic/BVDecide.lean)\n\n## Implications and limits",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md#L7-L38"
+            },
+            "original": {
+              "blob": "84f7f71896d292db475178c6d31bf4c197c1b6d7",
+              "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "bdc6a4c4c92dcbb0e3caaee9a68ed78809971a7cd09c79ea201082b075765e78"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "fc32f25de9ba7e3c734d58f9ced23783a0ca1e47",
+              "lines": [
+                10,
+                23
+              ],
+              "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md",
+              "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+              "sha256": "e50bc0b77cf668d01cacf9022c48fbddd9958a5d0d6f19454bb3a01fd0d606f2",
+              "text": "## Exact artifact and source models\n\nThe replay reads the real textual IR after `verify,default<O0>,verify` or `verify,default<O3>,verify`. The reader follows both arms of each branch, selects `phi` inputs by predecessor and records the status, ordered callback payloads and stores through `%out` on each exit. It admits the observed signed-overflow intrinsic, selected-operand and plain addition instructions, and the required control-flow subset. Unexpected syntax or arithmetic flags leave the artifact unsupported. Both solvers check that the modeled exit guards partition the input space.\n\nThe source formula sign-extends both signed operands to 33 bits so their mathematical sum fits exactly. It tests that sum against the signed 32-bit endpoints. The LLVM intrinsic model instead takes the 32-bit sum and tests whether the input signs agree while the result sign differs. On source overflow the expected outcome has status `overflow`, one callback and zero stores. The successful and skipped branches emit two callbacks and store the returned bits. The ABI treats zero as disabled and every other enable bit pattern as enabled.\n\n| LLVM artifact | Full mismatch query at O0 and O3 | Distinguishing native observation |\n| --- | --- | --- |\n| Preserving lowering | `unsat` | Existing native corpus covers both optimization levels. |\n| Discard overflow branch | `sat` | For `2147483647 + 1`, status becomes `ok`, bits `0x80000000` reach the slot and a second event is emitted. |\n| Reverse success effects | `sat` | With operands `(2, 3)` and the operation disabled, the events are `[3, 2]` instead of `[2, 3]`. The status-and-stores query is `unsat`. |\n| Store zero on overflow | `sat` | The overflow status and callback match, while the output sentinel changes to zero. The status-and-effects query is `unsat`. |\n\nA fourth control adds an unmodeled `add nsw` to valid O0 IR. The reader reports `unsupported`. This checks the boundary for LLVM promises whose poison semantics are outside this model.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/4d0f9605659a1007f75e8860123c98142083918d/research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md#L10-L23"
+            },
+            "original": {
+              "blob": "fc32f25de9ba7e3c734d58f9ced23783a0ca1e47",
+              "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "e50bc0b77cf668d01cacf9022c48fbddd9958a5d0d6f19454bb3a01fd0d606f2"
+            }
+          }
+        },
+        "falsifier": "Any archived theorem/certificate joins to a different compiled subject or admits unsupported nsw as a proven case.",
+        "frozen_cues": [
+          {
+            "blob": "84f7f71896d292db475178c6d31bf4c197c1b6d7",
+            "id": 37,
+            "lines": [
+              7,
+              7
+            ],
+            "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "bdc6a4c4c92dcbb0e3caaee9a68ed78809971a7cd09c79ea201082b075765e78",
+            "text": "The [whole-domain LLVM study](RT-13-LLVM-CHECKED-ADD-OBSERVATIONS-2026-11-24.md) reads the real pinned LLVM output, symbolically evaluates its acyclic control flow and compares it with a signed checked-add observation. The [CPC follow-up](RT-13-LLVM-CHECKED-ADD-CPC-BINDING-2026-11-24.md) binds actual cvc5 certificates to those mismatch formulas. This experiment compares a separate Lean bit-vector checking route over exactly the same formula inputs. It retains the previous LLVM and SMT hashes and rechecks the unsupported `add nsw` control.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md#L7-L7"
+          }
+        ],
+        "ordinal": 191,
+        "outstanding": "Generated Lean goals retain the restricted IR and source observation mapper in the trust boundary. No native machine-code theorem follows.",
+        "relation": "refinement"
+      }
+    ],
+    "frozen_queue": "c85c8a892d035670601ee456259013083dc5a555",
+    "prior_adjacency": {
+      "blob": "9887ddb3ab84a4703fcce3667de93848d674308e",
+      "path": "research/research-management/RT-00/LANGUAGE-ADJACENCY-01/evidence.json",
+      "revision": "4d0f9605659a1007f75e8860123c98142083918d",
+      "sha256": "c84a02813348366317eb6d2174faef726242fb463578819f0500c9b85b3a2a4a"
+    },
+    "remaining_no_reading": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      31,
+      33,
+      34,
+      35,
+      36,
+      37,
+      39,
+      40,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      51,
+      54,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      73,
+      74,
+      75,
+      76,
+      77,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      100,
+      102,
+      103,
+      104,
+      105,
+      109,
+      111,
+      112,
+      114,
+      115,
+      117,
+      118,
+      123,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      140,
+      143,
+      144,
+      145,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      180,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      199,
+      200,
+      209,
+      210,
+      211,
+      212,
+      213,
+      250,
+      251,
+      252,
+      253,
+      254,
+      259,
+      260,
+      261,
+      262,
+      263,
+      264,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271,
+      272,
+      273,
+      277,
+      278,
+      279,
+      280,
+      283,
+      284,
+      285,
+      286,
+      287,
+      290,
+      291,
+      292,
+      293,
+      294,
+      295,
+      296,
+      297,
+      298,
+      300,
+      301,
+      304,
+      305,
+      306,
+      307,
+      308,
+      309,
+      310,
+      311,
+      312,
+      313,
+      314,
+      315,
+      316,
+      317,
+      318,
+      319,
+      320,
+      321,
+      322,
+      323,
+      324,
+      325,
+      326,
+      327,
+      328,
+      329,
+      330,
+      331,
+      332,
+      333,
+      334,
+      335,
+      336,
+      337,
+      338,
+      339,
+      340,
+      341,
+      342,
+      343,
+      344,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354,
+      356,
+      361,
+      362,
+      363,
+      364,
+      375,
+      376,
+      378,
+      390,
+      391,
+      398,
+      414,
+      416,
+      417,
+      442,
+      443,
+      444,
+      445,
+      451,
+      459,
+      460,
+      461,
+      462,
+      463,
+      464,
+      466,
+      467,
+      472,
+      473,
+      474,
+      477,
+      486,
+      488,
+      489,
+      491,
+      492,
+      493,
+      498,
+      499,
+      500,
+      502,
+      503,
+      504,
+      505,
+      515,
+      523,
+      524,
+      525,
+      526,
+      527,
+      528,
+      529,
+      530,
+      537,
+      540,
+      541,
+      544,
+      545,
+      546,
+      547,
+      548,
+      549,
+      550,
+      551,
+      552,
+      553,
+      554,
+      555,
+      556,
+      563,
+      564,
+      565,
+      566,
+      568,
+      569,
+      570,
+      571,
+      572,
+      573,
+      574,
+      575,
+      576,
+      577,
+      578,
+      579,
+      584,
+      585,
+      586,
+      587,
+      588,
+      589,
+      590,
+      591,
+      592,
+      594,
+      596,
+      597,
+      598,
+      599,
+      600,
+      601,
+      602,
+      603,
+      604,
+      606,
+      607,
+      608,
+      609,
+      610,
+      611,
+      612,
+      613,
+      614,
+      615,
+      616,
+      617,
+      620,
+      621,
+      622,
+      623,
+      624,
+      625,
+      626,
+      627,
+      628,
+      629,
+      630,
+      631,
+      632,
+      633,
+      634,
+      635,
+      636,
+      639,
+      641,
+      646,
+      647,
+      648,
+      649
+    ]
+  }
+}

@@ -1,0 +1,3952 @@
+{
+  "body_sha256": "4d2484572bbd88306f5326d1ee696c6b39681948e92d7d7317c521e00917decf",
+  "protocol_sha256": "d846b9900d68671be01cef545db6b0782a3696863cb4b8556bd3641c6cb7ac29",
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "variants": {
+    "conflict": {
+      "backend": [
+        {
+          "child": 0,
+          "event": "spawn"
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Int)",
+            "(assert (>= field_0 (- 9223372036854775808)))",
+            "(assert (<= field_0 9223372036854775807))",
+            "(assert (! (>= field_0 1) :named rule_0))",
+            "(declare-const field_1 Bool)",
+            "(assert (! (= field_1 false) :named rule_1))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Int)",
+            "(assert (>= field_0 (- 9223372036854775808)))",
+            "(assert (<= field_0 9223372036854775807))",
+            "(assert (! (>= field_0 1) :named rule_0))",
+            "(declare-const field_1 Bool)",
+            "(assert (! (= field_1 false) :named rule_1))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_1 field_0))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_1 field_0))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_1 false)",
+            " (field_0 1))"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_0))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_1))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_0))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_1))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_0 false)",
+            " (field_1 0))"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Int)",
+            "(assert (>= field_0 (- 9223372036854775808)))",
+            "(assert (<= field_0 9223372036854775807))",
+            "(assert (! (>= field_0 1) :named rule_0))",
+            "(declare-const field_1 Bool)",
+            "(assert (! (= field_1 false) :named rule_1))",
+            "(assert (! (= field_1 (>= field_0 1)) :named rule_2))",
+            "(assert (! (and (>= field_0 0) (<= field_0 2)) :named rule_3))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Int)",
+            "(assert (>= field_0 (- 9223372036854775808)))",
+            "(assert (<= field_0 9223372036854775807))",
+            "(assert (! (>= field_0 1) :named rule_0))",
+            "(declare-const field_1 Bool)",
+            "(assert (! (= field_1 false) :named rule_1))",
+            "(assert (! (= field_1 (>= field_0 1)) :named rule_2))",
+            "(assert (! (and (>= field_0 0) (<= field_0 2)) :named rule_3))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "unsat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-unsat-core)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-unsat-core)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "(rule_0 rule_1 rule_2)"
+          ],
+          "rlimit": null
+        }
+      ],
+      "compatibility": [
+        {
+          "contract_hash": "67e3a25cffa3c7a5837294aa578038b882b9ad352c7aaddd9163e8e57dcc9505",
+          "kind": "state_compatibility",
+          "mode": "static",
+          "rule_hashes": [
+            "7b9973ba5b4edacb2e627ce03795b3dc28c238626fd76983955faff00bab3443",
+            "862fe95c4f75de4e1347a5951ca9b534608fb46121f4f57c7be5cca67f2435d1"
+          ],
+          "status": "VERIFIED",
+          "witness": [
+            {
+              "path": [
+                "part",
+                "active"
+              ],
+              "role": "self",
+              "value": "False"
+            },
+            {
+              "path": [
+                "part",
+                "amount"
+              ],
+              "role": "self",
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+          "kind": "state_compatibility",
+          "mode": "static",
+          "rule_hashes": [
+            "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+            "8c691b589863f5579477277e90a32202a75cb0467985106d0422979e5ca5d370"
+          ],
+          "status": "VERIFIED",
+          "witness": [
+            {
+              "path": [
+                "active"
+              ],
+              "role": "self",
+              "value": "False"
+            },
+            {
+              "path": [
+                "amount"
+              ],
+              "role": "self",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "construction": [],
+      "failures": [
+        "incompatible-structure-invariants"
+      ],
+      "identities": {
+        "leaf": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff",
+        "leaf_rule": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+        "marker": "af00f3e785cbca6b1abcd79f27b8b80673fe7f65e604116aefb2be8f307a9e2f",
+        "marker_api": "3cd926a0e668b5f6e1792858c0c9bc857d95fd831070bcd4d9fadff4129e8f01",
+        "outer": "327bf2f38290db13e89879318382ccdec9ff315d4c445c27843d24e4d9d3c962",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "root_rule": "67e3a25cffa3c7a5837294aa578038b882b9ad352c7aaddd9163e8e57dcc9505"
+      },
+      "joint": [
+        {
+          "conflicts": [
+            {
+              "component_path": [],
+              "contract_hash": "67e3a25cffa3c7a5837294aa578038b882b9ad352c7aaddd9163e8e57dcc9505",
+              "rule_hash": "7b9973ba5b4edacb2e627ce03795b3dc28c238626fd76983955faff00bab3443",
+              "struct_impl_hash": "327bf2f38290db13e89879318382ccdec9ff315d4c445c27843d24e4d9d3c962"
+            },
+            {
+              "component_path": [],
+              "contract_hash": "67e3a25cffa3c7a5837294aa578038b882b9ad352c7aaddd9163e8e57dcc9505",
+              "rule_hash": "862fe95c4f75de4e1347a5951ca9b534608fb46121f4f57c7be5cca67f2435d1",
+              "struct_impl_hash": "327bf2f38290db13e89879318382ccdec9ff315d4c445c27843d24e4d9d3c962"
+            },
+            {
+              "component_path": [
+                "part"
+              ],
+              "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+              "rule_hash": "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+              "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff"
+            }
+          ],
+          "rules": [
+            {
+              "component_path": [],
+              "contract_hash": "67e3a25cffa3c7a5837294aa578038b882b9ad352c7aaddd9163e8e57dcc9505",
+              "rule_hash": "7b9973ba5b4edacb2e627ce03795b3dc28c238626fd76983955faff00bab3443",
+              "struct_impl_hash": "327bf2f38290db13e89879318382ccdec9ff315d4c445c27843d24e4d9d3c962"
+            },
+            {
+              "component_path": [],
+              "contract_hash": "67e3a25cffa3c7a5837294aa578038b882b9ad352c7aaddd9163e8e57dcc9505",
+              "rule_hash": "862fe95c4f75de4e1347a5951ca9b534608fb46121f4f57c7be5cca67f2435d1",
+              "struct_impl_hash": "327bf2f38290db13e89879318382ccdec9ff315d4c445c27843d24e4d9d3c962"
+            },
+            {
+              "component_path": [
+                "part"
+              ],
+              "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+              "rule_hash": "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+              "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff"
+            },
+            {
+              "component_path": [
+                "part"
+              ],
+              "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+              "rule_hash": "8c691b589863f5579477277e90a32202a75cb0467985106d0422979e5ca5d370",
+              "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff"
+            }
+          ],
+          "status": "REJECTED",
+          "struct_impl_hash": "327bf2f38290db13e89879318382ccdec9ff315d4c445c27843d24e4d9d3c962"
+        }
+      ],
+      "operations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "id": "leaf_rule",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 0
+                  }
+                },
+                "op": "binary",
+                "operator": "and",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "int",
+                    "value": 2
+                  }
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "active"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "amount"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "active"
+                      ],
+                      "type": "Bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "root_rule",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 1
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "active"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "op": "bool",
+                  "value": false
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "part",
+                        "amount"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "part",
+                        "active"
+                      ],
+                      "type": "Bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "leaf_rule"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "amount",
+              "type": "I64"
+            },
+            {
+              "name": "active",
+              "type": "Bool"
+            }
+          ],
+          "id": "leaf",
+          "name": "shared_state_fixture.Leaf",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "contract_hash": {
+            "local": "root_rule"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "part",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "leaf"
+                }
+              }
+            }
+          ],
+          "id": "outer",
+          "name": "shared_state_fixture.Outer",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "shared_state_fixture.Leaf",
+          "op": "bind_structure",
+          "structure": {
+            "local": "leaf"
+          }
+        },
+        {
+          "expected_structure": null,
+          "name": "shared_state_fixture.Outer",
+          "op": "bind_structure",
+          "structure": {
+            "local": "outer"
+          }
+        },
+        {
+          "canonical_body": "{ return 0; }",
+          "id": "marker",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "() -> I64"
+        },
+        {
+          "id": "marker_api",
+          "name": "marker",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "marker"
+          },
+          "interface": {
+            "local": "marker_api"
+          },
+          "op": "bind"
+        }
+      ],
+      "ordinary_commit": {
+        "code": "VerificationFailed",
+        "formal_status": "REJECTED",
+        "published": false
+      },
+      "report_ok": false,
+      "status": "REJECTED",
+      "stored": {
+        "marker": "{ return 0; }"
+      },
+      "unsupported": []
+    },
+    "constructor": {
+      "backend": [
+        {
+          "child": 0,
+          "event": "spawn"
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_0))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_1))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_0))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_1))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_0 false)",
+            " (field_1 0))"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(assert (! (= field_0 false) :named rule_0))",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (>= field_1 0) :named rule_1))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(assert (! (= field_0 false) :named rule_0))",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (>= field_1 0) :named rule_1))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_0 false)",
+            " (field_1 0))"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(assert (! (= field_0 false) :named rule_0))",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (>= field_1 0) :named rule_1))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_2))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_3))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(assert (! (= field_0 false) :named rule_0))",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (>= field_1 0) :named rule_1))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_2))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_3))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_0 false)",
+            " (field_1 0))"
+          ],
+          "rlimit": null
+        }
+      ],
+      "compatibility": [
+        {
+          "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+          "kind": "state_compatibility",
+          "mode": "static",
+          "rule_hashes": [
+            "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+            "8c691b589863f5579477277e90a32202a75cb0467985106d0422979e5ca5d370"
+          ],
+          "status": "VERIFIED",
+          "witness": [
+            {
+              "path": [
+                "active"
+              ],
+              "role": "self",
+              "value": "False"
+            },
+            {
+              "path": [
+                "amount"
+              ],
+              "role": "self",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "contract_hash": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac",
+          "kind": "state_compatibility",
+          "mode": "static",
+          "rule_hashes": [
+            "862fe95c4f75de4e1347a5951ca9b534608fb46121f4f57c7be5cca67f2435d1",
+            "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25"
+          ],
+          "status": "VERIFIED",
+          "witness": [
+            {
+              "path": [
+                "part",
+                "active"
+              ],
+              "role": "self",
+              "value": "False"
+            },
+            {
+              "path": [
+                "part",
+                "amount"
+              ],
+              "role": "self",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "construction": [],
+      "failures": [
+        "unsupported-state-contract",
+        "unsupported-state-contract",
+        "unsupported-state-contract",
+        "unsupported-state-contract"
+      ],
+      "identities": {
+        "leaf": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff",
+        "leaf_rule": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+        "make": "29ca2cd6059480726580ac9bfa26c0b01cb084fac1daedbb3d9cab8bebdbea08",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "marker": "af00f3e785cbca6b1abcd79f27b8b80673fe7f65e604116aefb2be8f307a9e2f",
+        "marker_api": "3cd926a0e668b5f6e1792858c0c9bc857d95fd831070bcd4d9fadff4129e8f01",
+        "outer": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "root_rule": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac"
+      },
+      "joint": [
+        {
+          "rules": [
+            {
+              "component_path": [],
+              "contract_hash": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac",
+              "rule_hash": "862fe95c4f75de4e1347a5951ca9b534608fb46121f4f57c7be5cca67f2435d1",
+              "struct_impl_hash": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04"
+            },
+            {
+              "component_path": [],
+              "contract_hash": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac",
+              "rule_hash": "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25",
+              "struct_impl_hash": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04"
+            },
+            {
+              "component_path": [
+                "part"
+              ],
+              "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+              "rule_hash": "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+              "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff"
+            },
+            {
+              "component_path": [
+                "part"
+              ],
+              "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+              "rule_hash": "8c691b589863f5579477277e90a32202a75cb0467985106d0422979e5ca5d370",
+              "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff"
+            }
+          ],
+          "status": "VERIFIED",
+          "struct_impl_hash": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04",
+          "witness": {
+            "part": {
+              "active": false,
+              "amount": 0
+            }
+          }
+        }
+      ],
+      "operations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "id": "leaf_rule",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 0
+                  }
+                },
+                "op": "binary",
+                "operator": "and",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "int",
+                    "value": 2
+                  }
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "active"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "amount"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "active"
+                      ],
+                      "type": "Bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "root_rule",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "active"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "op": "bool",
+                  "value": false
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "part",
+                        "amount"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "part",
+                        "active"
+                      ],
+                      "type": "Bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "leaf_rule"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "amount",
+              "type": "I64"
+            },
+            {
+              "name": "active",
+              "type": "Bool"
+            }
+          ],
+          "id": "leaf",
+          "name": "shared_state_fixture.Leaf",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "contract_hash": {
+            "local": "root_rule"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "part",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "leaf"
+                }
+              }
+            }
+          ],
+          "id": "outer",
+          "name": "shared_state_fixture.Outer",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "shared_state_fixture.Leaf",
+          "op": "bind_structure",
+          "structure": {
+            "local": "leaf"
+          }
+        },
+        {
+          "expected_structure": null,
+          "name": "shared_state_fixture.Outer",
+          "op": "bind_structure",
+          "structure": {
+            "local": "outer"
+          }
+        },
+        {
+          "canonical_body": "{ return 0; }",
+          "id": "marker",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "() -> I64"
+        },
+        {
+          "id": "marker_api",
+          "name": "marker",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "marker"
+          },
+          "interface": {
+            "local": "marker_api"
+          },
+          "op": "bind"
+        },
+        {
+          "canonical_body": "{ record::shared_state_fixture::Outer { part: record::shared_state_fixture::Leaf { amount: 0i64, active: false } } }",
+          "id": "make",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "() -> Structure<shared_state_fixture.Outer>"
+        },
+        {
+          "id": "make_api",
+          "name": "make",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "make"
+          },
+          "interface": {
+            "local": "make_api"
+          },
+          "op": "bind"
+        }
+      ],
+      "ordinary_commit": {
+        "code": "VerificationFailed",
+        "formal_status": "UNSUPPORTED",
+        "published": false
+      },
+      "report_ok": false,
+      "status": "UNSUPPORTED",
+      "stored": {
+        "make": "{ Record_02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04 { part : Record_953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff { amount : 0i64 , active : false } } }",
+        "marker": "{ return 0; }"
+      },
+      "unsupported": [
+        {
+          "check_boundary": "operation_exit",
+          "contract_hash": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac",
+          "implementation_hash": "29ca2cd6059480726580ac9bfa26c0b01cb084fac1daedbb3d9cab8bebdbea08",
+          "kind": "state_contract",
+          "reason": "the verifier has no model for the required structure state checks",
+          "rule_hash": "862fe95c4f75de4e1347a5951ca9b534608fb46121f4f57c7be5cca67f2435d1",
+          "rule_kind": "invariant",
+          "struct_impl_hash": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04",
+          "structure_name": "shared_state_fixture.Outer"
+        },
+        {
+          "check_boundary": "operation_exit",
+          "contract_hash": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac",
+          "implementation_hash": "29ca2cd6059480726580ac9bfa26c0b01cb084fac1daedbb3d9cab8bebdbea08",
+          "kind": "state_contract",
+          "reason": "the verifier has no model for the required structure state checks",
+          "rule_hash": "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25",
+          "rule_kind": "invariant",
+          "struct_impl_hash": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04",
+          "structure_name": "shared_state_fixture.Outer"
+        },
+        {
+          "check_boundary": "operation_exit",
+          "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+          "implementation_hash": "29ca2cd6059480726580ac9bfa26c0b01cb084fac1daedbb3d9cab8bebdbea08",
+          "kind": "state_contract",
+          "reason": "the verifier has no model for the required structure state checks",
+          "rule_hash": "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+          "rule_kind": "invariant",
+          "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff",
+          "structure_name": "shared_state_fixture.Leaf"
+        },
+        {
+          "check_boundary": "operation_exit",
+          "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+          "implementation_hash": "29ca2cd6059480726580ac9bfa26c0b01cb084fac1daedbb3d9cab8bebdbea08",
+          "kind": "state_contract",
+          "reason": "the verifier has no model for the required structure state checks",
+          "rule_hash": "8c691b589863f5579477277e90a32202a75cb0467985106d0422979e5ca5d370",
+          "rule_kind": "invariant",
+          "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff",
+          "structure_name": "shared_state_fixture.Leaf"
+        }
+      ]
+    },
+    "joint_budget": {
+      "backend": [
+        {
+          "child": 0,
+          "event": "spawn"
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Int)",
+            "(assert (>= field_0 (- 9223372036854775808)))",
+            "(assert (<= field_0 9223372036854775807))",
+            "(assert (! (>= field_0 1) :named rule_0))",
+            "(declare-const field_1 Bool)",
+            "(assert (! (= field_1 false) :named rule_1))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Int)",
+            "(assert (>= field_0 (- 9223372036854775808)))",
+            "(assert (<= field_0 9223372036854775807))",
+            "(assert (! (>= field_0 1) :named rule_0))",
+            "(declare-const field_1 Bool)",
+            "(assert (! (= field_1 false) :named rule_1))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_1 field_0))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_1 field_0))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_1 false)",
+            " (field_0 1))"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_0))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_1))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_0))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_1))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_0 false)",
+            " (field_1 0))"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Int)",
+            "(assert (>= field_0 (- 9223372036854775808)))",
+            "(assert (<= field_0 9223372036854775807))",
+            "(assert (! (>= field_0 1) :named rule_0))",
+            "(declare-const field_1 Bool)",
+            "(assert (! (= field_1 false) :named rule_1))",
+            "(assert (! (= field_1 (>= field_0 1)) :named rule_2))",
+            "(assert (! (and (>= field_0 0) (<= field_0 2)) :named rule_3))",
+            "",
+            "(set-option :rlimit 1)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Int)",
+            "(assert (>= field_0 (- 9223372036854775808)))",
+            "(assert (<= field_0 9223372036854775807))",
+            "(assert (! (>= field_0 1) :named rule_0))",
+            "(declare-const field_1 Bool)",
+            "(assert (! (= field_1 false) :named rule_1))",
+            "(assert (! (= field_1 (>= field_0 1)) :named rule_2))",
+            "(assert (! (and (>= field_0 0) (<= field_0 2)) :named rule_3))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "unknown"
+          ],
+          "rlimit": 1
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-info :reason-unknown)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-info :reason-unknown)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "(:reason-unknown \"canceled\")"
+          ],
+          "rlimit": null
+        }
+      ],
+      "compatibility": [
+        {
+          "contract_hash": "67e3a25cffa3c7a5837294aa578038b882b9ad352c7aaddd9163e8e57dcc9505",
+          "kind": "state_compatibility",
+          "mode": "static",
+          "rule_hashes": [
+            "7b9973ba5b4edacb2e627ce03795b3dc28c238626fd76983955faff00bab3443",
+            "862fe95c4f75de4e1347a5951ca9b534608fb46121f4f57c7be5cca67f2435d1"
+          ],
+          "status": "VERIFIED",
+          "witness": [
+            {
+              "path": [
+                "part",
+                "active"
+              ],
+              "role": "self",
+              "value": "False"
+            },
+            {
+              "path": [
+                "part",
+                "amount"
+              ],
+              "role": "self",
+              "value": "1"
+            }
+          ]
+        },
+        {
+          "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+          "kind": "state_compatibility",
+          "mode": "static",
+          "rule_hashes": [
+            "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+            "8c691b589863f5579477277e90a32202a75cb0467985106d0422979e5ca5d370"
+          ],
+          "status": "VERIFIED",
+          "witness": [
+            {
+              "path": [
+                "active"
+              ],
+              "role": "self",
+              "value": "False"
+            },
+            {
+              "path": [
+                "amount"
+              ],
+              "role": "self",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "construction": [],
+      "failures": [
+        "unknown-structure-invariant-compatibility"
+      ],
+      "identities": {
+        "leaf": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff",
+        "leaf_rule": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+        "marker": "af00f3e785cbca6b1abcd79f27b8b80673fe7f65e604116aefb2be8f307a9e2f",
+        "marker_api": "3cd926a0e668b5f6e1792858c0c9bc857d95fd831070bcd4d9fadff4129e8f01",
+        "outer": "327bf2f38290db13e89879318382ccdec9ff315d4c445c27843d24e4d9d3c962",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "root_rule": "67e3a25cffa3c7a5837294aa578038b882b9ad352c7aaddd9163e8e57dcc9505"
+      },
+      "joint": [
+        {
+          "reason": "canceled",
+          "rules": [
+            {
+              "component_path": [],
+              "contract_hash": "67e3a25cffa3c7a5837294aa578038b882b9ad352c7aaddd9163e8e57dcc9505",
+              "rule_hash": "7b9973ba5b4edacb2e627ce03795b3dc28c238626fd76983955faff00bab3443",
+              "struct_impl_hash": "327bf2f38290db13e89879318382ccdec9ff315d4c445c27843d24e4d9d3c962"
+            },
+            {
+              "component_path": [],
+              "contract_hash": "67e3a25cffa3c7a5837294aa578038b882b9ad352c7aaddd9163e8e57dcc9505",
+              "rule_hash": "862fe95c4f75de4e1347a5951ca9b534608fb46121f4f57c7be5cca67f2435d1",
+              "struct_impl_hash": "327bf2f38290db13e89879318382ccdec9ff315d4c445c27843d24e4d9d3c962"
+            },
+            {
+              "component_path": [
+                "part"
+              ],
+              "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+              "rule_hash": "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+              "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff"
+            },
+            {
+              "component_path": [
+                "part"
+              ],
+              "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+              "rule_hash": "8c691b589863f5579477277e90a32202a75cb0467985106d0422979e5ca5d370",
+              "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff"
+            }
+          ],
+          "status": "UNKNOWN",
+          "struct_impl_hash": "327bf2f38290db13e89879318382ccdec9ff315d4c445c27843d24e4d9d3c962"
+        }
+      ],
+      "operations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "id": "leaf_rule",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 0
+                  }
+                },
+                "op": "binary",
+                "operator": "and",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "int",
+                    "value": 2
+                  }
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "active"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "amount"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "active"
+                      ],
+                      "type": "Bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "root_rule",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 1
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "active"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "op": "bool",
+                  "value": false
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "part",
+                        "amount"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "part",
+                        "active"
+                      ],
+                      "type": "Bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "leaf_rule"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "amount",
+              "type": "I64"
+            },
+            {
+              "name": "active",
+              "type": "Bool"
+            }
+          ],
+          "id": "leaf",
+          "name": "shared_state_fixture.Leaf",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "contract_hash": {
+            "local": "root_rule"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "part",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "leaf"
+                }
+              }
+            }
+          ],
+          "id": "outer",
+          "name": "shared_state_fixture.Outer",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "shared_state_fixture.Leaf",
+          "op": "bind_structure",
+          "structure": {
+            "local": "leaf"
+          }
+        },
+        {
+          "expected_structure": null,
+          "name": "shared_state_fixture.Outer",
+          "op": "bind_structure",
+          "structure": {
+            "local": "outer"
+          }
+        },
+        {
+          "canonical_body": "{ return 0; }",
+          "id": "marker",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "() -> I64"
+        },
+        {
+          "id": "marker_api",
+          "name": "marker",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "marker"
+          },
+          "interface": {
+            "local": "marker_api"
+          },
+          "op": "bind"
+        }
+      ],
+      "ordinary_commit": {
+        "code": "VerificationFailed",
+        "formal_status": "UNKNOWN",
+        "published": false
+      },
+      "report_ok": false,
+      "status": "UNKNOWN",
+      "stored": {
+        "marker": "{ return 0; }"
+      },
+      "unsupported": []
+    },
+    "omit_boolean": {
+      "backend": [
+        {
+          "child": 0,
+          "event": "spawn"
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_0))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_1))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_0))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_1))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_0 false)",
+            " (field_1 0))"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Int)",
+            "(assert (>= field_0 (- 9223372036854775808)))",
+            "(assert (<= field_0 9223372036854775807))",
+            "(assert (! (>= field_0 1) :named rule_0))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Int)",
+            "(assert (>= field_0 (- 9223372036854775808)))",
+            "(assert (<= field_0 9223372036854775807))",
+            "(assert (! (>= field_0 1) :named rule_0))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_0))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_0))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_0 1))"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Int)",
+            "(assert (>= field_0 (- 9223372036854775808)))",
+            "(assert (<= field_0 9223372036854775807))",
+            "(assert (! (>= field_0 1) :named rule_0))",
+            "(declare-const field_1 Bool)",
+            "(assert (! (= field_1 (>= field_0 1)) :named rule_1))",
+            "(assert (! (and (>= field_0 0) (<= field_0 2)) :named rule_2))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Int)",
+            "(assert (>= field_0 (- 9223372036854775808)))",
+            "(assert (<= field_0 9223372036854775807))",
+            "(assert (! (>= field_0 1) :named rule_0))",
+            "(declare-const field_1 Bool)",
+            "(assert (! (= field_1 (>= field_0 1)) :named rule_1))",
+            "(assert (! (and (>= field_0 0) (<= field_0 2)) :named rule_2))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_1 field_0))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_1 field_0))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_1 true)",
+            " (field_0 1))"
+          ],
+          "rlimit": null
+        }
+      ],
+      "compatibility": [
+        {
+          "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+          "kind": "state_compatibility",
+          "mode": "static",
+          "rule_hashes": [
+            "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+            "8c691b589863f5579477277e90a32202a75cb0467985106d0422979e5ca5d370"
+          ],
+          "status": "VERIFIED",
+          "witness": [
+            {
+              "path": [
+                "active"
+              ],
+              "role": "self",
+              "value": "False"
+            },
+            {
+              "path": [
+                "amount"
+              ],
+              "role": "self",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "contract_hash": "efd3914b7f05d8e88524957e373c0287ac6c23c3049dcabf1149eae9045a8a3b",
+          "kind": "state_compatibility",
+          "mode": "static",
+          "rule_hashes": [
+            "7b9973ba5b4edacb2e627ce03795b3dc28c238626fd76983955faff00bab3443"
+          ],
+          "status": "VERIFIED",
+          "witness": [
+            {
+              "path": [
+                "part",
+                "amount"
+              ],
+              "role": "self",
+              "value": "1"
+            }
+          ]
+        }
+      ],
+      "construction": [],
+      "failures": [],
+      "identities": {
+        "leaf": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff",
+        "leaf_rule": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+        "marker": "af00f3e785cbca6b1abcd79f27b8b80673fe7f65e604116aefb2be8f307a9e2f",
+        "marker_api": "3cd926a0e668b5f6e1792858c0c9bc857d95fd831070bcd4d9fadff4129e8f01",
+        "outer": "dfe31129c2454c38242cbba365f207837060d388302677b17a93e4498e3db848",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "root_rule": "efd3914b7f05d8e88524957e373c0287ac6c23c3049dcabf1149eae9045a8a3b"
+      },
+      "joint": [
+        {
+          "rules": [
+            {
+              "component_path": [],
+              "contract_hash": "efd3914b7f05d8e88524957e373c0287ac6c23c3049dcabf1149eae9045a8a3b",
+              "rule_hash": "7b9973ba5b4edacb2e627ce03795b3dc28c238626fd76983955faff00bab3443",
+              "struct_impl_hash": "dfe31129c2454c38242cbba365f207837060d388302677b17a93e4498e3db848"
+            },
+            {
+              "component_path": [
+                "part"
+              ],
+              "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+              "rule_hash": "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+              "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff"
+            },
+            {
+              "component_path": [
+                "part"
+              ],
+              "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+              "rule_hash": "8c691b589863f5579477277e90a32202a75cb0467985106d0422979e5ca5d370",
+              "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff"
+            }
+          ],
+          "status": "VERIFIED",
+          "struct_impl_hash": "dfe31129c2454c38242cbba365f207837060d388302677b17a93e4498e3db848",
+          "witness": {
+            "part": {
+              "active": true,
+              "amount": 1
+            }
+          }
+        }
+      ],
+      "operations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "id": "leaf_rule",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 0
+                  }
+                },
+                "op": "binary",
+                "operator": "and",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "int",
+                    "value": 2
+                  }
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "active"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "amount"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "active"
+                      ],
+                      "type": "Bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "root_rule",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 1
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "part",
+                        "amount"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "part",
+                        "active"
+                      ],
+                      "type": "Bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "leaf_rule"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "amount",
+              "type": "I64"
+            },
+            {
+              "name": "active",
+              "type": "Bool"
+            }
+          ],
+          "id": "leaf",
+          "name": "shared_state_fixture.Leaf",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "contract_hash": {
+            "local": "root_rule"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "part",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "leaf"
+                }
+              }
+            }
+          ],
+          "id": "outer",
+          "name": "shared_state_fixture.Outer",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "shared_state_fixture.Leaf",
+          "op": "bind_structure",
+          "structure": {
+            "local": "leaf"
+          }
+        },
+        {
+          "expected_structure": null,
+          "name": "shared_state_fixture.Outer",
+          "op": "bind_structure",
+          "structure": {
+            "local": "outer"
+          }
+        },
+        {
+          "canonical_body": "{ return 0; }",
+          "id": "marker",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "() -> I64"
+        },
+        {
+          "id": "marker_api",
+          "name": "marker",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "marker"
+          },
+          "interface": {
+            "local": "marker_api"
+          },
+          "op": "bind"
+        }
+      ],
+      "ordinary_commit": {
+        "matched_runs": [],
+        "published": true
+      },
+      "report_ok": true,
+      "status": "VERIFIED",
+      "stored": {
+        "marker": "{ return 0; }"
+      },
+      "unsupported": []
+    },
+    "relax_numeric": {
+      "backend": [
+        {
+          "child": 0,
+          "event": "spawn"
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_0))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_1))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_0))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_1))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_0 false)",
+            " (field_1 0))"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(assert (! (= field_0 false) :named rule_0))",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (>= field_1 0) :named rule_1))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(assert (! (= field_0 false) :named rule_0))",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (>= field_1 0) :named rule_1))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_0 false)",
+            " (field_1 0))"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(assert (! (= field_0 false) :named rule_0))",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (>= field_1 0) :named rule_1))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_2))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_3))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(assert (! (= field_0 false) :named rule_0))",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (>= field_1 0) :named rule_1))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_2))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_3))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_0 false)",
+            " (field_1 0))"
+          ],
+          "rlimit": null
+        }
+      ],
+      "compatibility": [
+        {
+          "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+          "kind": "state_compatibility",
+          "mode": "static",
+          "rule_hashes": [
+            "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+            "8c691b589863f5579477277e90a32202a75cb0467985106d0422979e5ca5d370"
+          ],
+          "status": "VERIFIED",
+          "witness": [
+            {
+              "path": [
+                "active"
+              ],
+              "role": "self",
+              "value": "False"
+            },
+            {
+              "path": [
+                "amount"
+              ],
+              "role": "self",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "contract_hash": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac",
+          "kind": "state_compatibility",
+          "mode": "static",
+          "rule_hashes": [
+            "862fe95c4f75de4e1347a5951ca9b534608fb46121f4f57c7be5cca67f2435d1",
+            "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25"
+          ],
+          "status": "VERIFIED",
+          "witness": [
+            {
+              "path": [
+                "part",
+                "active"
+              ],
+              "role": "self",
+              "value": "False"
+            },
+            {
+              "path": [
+                "part",
+                "amount"
+              ],
+              "role": "self",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "construction": [],
+      "failures": [],
+      "identities": {
+        "leaf": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff",
+        "leaf_rule": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+        "marker": "af00f3e785cbca6b1abcd79f27b8b80673fe7f65e604116aefb2be8f307a9e2f",
+        "marker_api": "3cd926a0e668b5f6e1792858c0c9bc857d95fd831070bcd4d9fadff4129e8f01",
+        "outer": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "root_rule": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac"
+      },
+      "joint": [
+        {
+          "rules": [
+            {
+              "component_path": [],
+              "contract_hash": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac",
+              "rule_hash": "862fe95c4f75de4e1347a5951ca9b534608fb46121f4f57c7be5cca67f2435d1",
+              "struct_impl_hash": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04"
+            },
+            {
+              "component_path": [],
+              "contract_hash": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac",
+              "rule_hash": "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25",
+              "struct_impl_hash": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04"
+            },
+            {
+              "component_path": [
+                "part"
+              ],
+              "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+              "rule_hash": "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+              "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff"
+            },
+            {
+              "component_path": [
+                "part"
+              ],
+              "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+              "rule_hash": "8c691b589863f5579477277e90a32202a75cb0467985106d0422979e5ca5d370",
+              "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff"
+            }
+          ],
+          "status": "VERIFIED",
+          "struct_impl_hash": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04",
+          "witness": {
+            "part": {
+              "active": false,
+              "amount": 0
+            }
+          }
+        }
+      ],
+      "operations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "id": "leaf_rule",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 0
+                  }
+                },
+                "op": "binary",
+                "operator": "and",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "int",
+                    "value": 2
+                  }
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "active"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "amount"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "active"
+                      ],
+                      "type": "Bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "root_rule",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "active"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "op": "bool",
+                  "value": false
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "part",
+                        "amount"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "part",
+                        "active"
+                      ],
+                      "type": "Bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "leaf_rule"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "amount",
+              "type": "I64"
+            },
+            {
+              "name": "active",
+              "type": "Bool"
+            }
+          ],
+          "id": "leaf",
+          "name": "shared_state_fixture.Leaf",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "contract_hash": {
+            "local": "root_rule"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "part",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "leaf"
+                }
+              }
+            }
+          ],
+          "id": "outer",
+          "name": "shared_state_fixture.Outer",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "shared_state_fixture.Leaf",
+          "op": "bind_structure",
+          "structure": {
+            "local": "leaf"
+          }
+        },
+        {
+          "expected_structure": null,
+          "name": "shared_state_fixture.Outer",
+          "op": "bind_structure",
+          "structure": {
+            "local": "outer"
+          }
+        },
+        {
+          "canonical_body": "{ return 0; }",
+          "id": "marker",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "() -> I64"
+        },
+        {
+          "id": "marker_api",
+          "name": "marker",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "marker"
+          },
+          "interface": {
+            "local": "marker_api"
+          },
+          "op": "bind"
+        }
+      ],
+      "ordinary_commit": {
+        "matched_runs": [],
+        "published": true
+      },
+      "report_ok": true,
+      "status": "VERIFIED",
+      "stored": {
+        "marker": "{ return 0; }"
+      },
+      "unsupported": []
+    },
+    "wrong_constructor": {
+      "backend": [
+        {
+          "child": 0,
+          "event": "spawn"
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-info :version)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "(:version \"4.13.3\")"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_0))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_1))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_0))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_1))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_0 false)",
+            " (field_1 0))"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(assert (! (= field_0 false) :named rule_0))",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (>= field_1 0) :named rule_1))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(assert (! (= field_0 false) :named rule_0))",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (>= field_1 0) :named rule_1))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_0 false)",
+            " (field_1 0))"
+          ],
+          "rlimit": null
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(assert (! (= field_0 false) :named rule_0))",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (>= field_1 0) :named rule_1))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_2))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_3))",
+            "",
+            "(set-option :rlimit 0)",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(reset)",
+            "(set-option :produce-models true)",
+            "(set-option :produce-unsat-cores true)",
+            "(set-option :timeout 5000)",
+            "(declare-const field_0 Bool)",
+            "(assert (! (= field_0 false) :named rule_0))",
+            "(declare-const field_1 Int)",
+            "(assert (>= field_1 (- 9223372036854775808)))",
+            "(assert (<= field_1 9223372036854775807))",
+            "(assert (! (>= field_1 0) :named rule_1))",
+            "(assert (! (= field_0 (>= field_1 1)) :named rule_2))",
+            "(assert (! (and (>= field_1 0) (<= field_1 2)) :named rule_3))",
+            "",
+            "(check-sat)",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "sat"
+          ],
+          "rlimit": 0
+        },
+        {
+          "child": 0,
+          "event": "transaction",
+          "forwarded": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "request": [
+            "(get-value (field_0 field_1))",
+            "(echo \"llmlang-response-end\")"
+          ],
+          "response": [
+            "((field_0 false)",
+            " (field_1 0))"
+          ],
+          "rlimit": null
+        }
+      ],
+      "compatibility": [
+        {
+          "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+          "kind": "state_compatibility",
+          "mode": "static",
+          "rule_hashes": [
+            "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+            "8c691b589863f5579477277e90a32202a75cb0467985106d0422979e5ca5d370"
+          ],
+          "status": "VERIFIED",
+          "witness": [
+            {
+              "path": [
+                "active"
+              ],
+              "role": "self",
+              "value": "False"
+            },
+            {
+              "path": [
+                "amount"
+              ],
+              "role": "self",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "contract_hash": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac",
+          "kind": "state_compatibility",
+          "mode": "static",
+          "rule_hashes": [
+            "862fe95c4f75de4e1347a5951ca9b534608fb46121f4f57c7be5cca67f2435d1",
+            "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25"
+          ],
+          "status": "VERIFIED",
+          "witness": [
+            {
+              "path": [
+                "part",
+                "active"
+              ],
+              "role": "self",
+              "value": "False"
+            },
+            {
+              "path": [
+                "part",
+                "amount"
+              ],
+              "role": "self",
+              "value": "0"
+            }
+          ]
+        }
+      ],
+      "construction": [],
+      "failures": [
+        "unsupported-state-contract",
+        "unsupported-state-contract",
+        "unsupported-state-contract",
+        "unsupported-state-contract"
+      ],
+      "identities": {
+        "leaf": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff",
+        "leaf_rule": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+        "make": "e7c8348b14d722affb348fcec1e4b21ef079dfa164dea85b359973232c8abfda",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "marker": "af00f3e785cbca6b1abcd79f27b8b80673fe7f65e604116aefb2be8f307a9e2f",
+        "marker_api": "3cd926a0e668b5f6e1792858c0c9bc857d95fd831070bcd4d9fadff4129e8f01",
+        "outer": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "root_rule": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac"
+      },
+      "joint": [
+        {
+          "rules": [
+            {
+              "component_path": [],
+              "contract_hash": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac",
+              "rule_hash": "862fe95c4f75de4e1347a5951ca9b534608fb46121f4f57c7be5cca67f2435d1",
+              "struct_impl_hash": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04"
+            },
+            {
+              "component_path": [],
+              "contract_hash": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac",
+              "rule_hash": "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25",
+              "struct_impl_hash": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04"
+            },
+            {
+              "component_path": [
+                "part"
+              ],
+              "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+              "rule_hash": "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+              "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff"
+            },
+            {
+              "component_path": [
+                "part"
+              ],
+              "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+              "rule_hash": "8c691b589863f5579477277e90a32202a75cb0467985106d0422979e5ca5d370",
+              "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff"
+            }
+          ],
+          "status": "VERIFIED",
+          "struct_impl_hash": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04",
+          "witness": {
+            "part": {
+              "active": false,
+              "amount": 0
+            }
+          }
+        }
+      ],
+      "operations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "id": "leaf_rule",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 0
+                  }
+                },
+                "op": "binary",
+                "operator": "and",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "int",
+                    "value": 2
+                  }
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "active"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "amount"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "active"
+                      ],
+                      "type": "Bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "root_rule",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "active"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "op": "bool",
+                  "value": false
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "part",
+                        "amount"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "part",
+                        "active"
+                      ],
+                      "type": "Bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "leaf_rule"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "amount",
+              "type": "I64"
+            },
+            {
+              "name": "active",
+              "type": "Bool"
+            }
+          ],
+          "id": "leaf",
+          "name": "shared_state_fixture.Leaf",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "contract_hash": {
+            "local": "root_rule"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "part",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "leaf"
+                }
+              }
+            }
+          ],
+          "id": "outer",
+          "name": "shared_state_fixture.Outer",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "shared_state_fixture.Leaf",
+          "op": "bind_structure",
+          "structure": {
+            "local": "leaf"
+          }
+        },
+        {
+          "expected_structure": null,
+          "name": "shared_state_fixture.Outer",
+          "op": "bind_structure",
+          "structure": {
+            "local": "outer"
+          }
+        },
+        {
+          "canonical_body": "{ return 0; }",
+          "id": "marker",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "() -> I64"
+        },
+        {
+          "id": "marker_api",
+          "name": "marker",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "marker"
+          },
+          "interface": {
+            "local": "marker_api"
+          },
+          "op": "bind"
+        },
+        {
+          "canonical_body": "{ record::shared_state_fixture::Outer { part: record::shared_state_fixture::Leaf { amount: 0i64, active: true } } }",
+          "id": "make",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "() -> Structure<shared_state_fixture.Outer>"
+        },
+        {
+          "id": "make_api",
+          "name": "make",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "make"
+          },
+          "interface": {
+            "local": "make_api"
+          },
+          "op": "bind"
+        }
+      ],
+      "ordinary_commit": {
+        "code": "VerificationFailed",
+        "formal_status": "UNSUPPORTED",
+        "published": false
+      },
+      "report_ok": false,
+      "status": "UNSUPPORTED",
+      "stored": {
+        "make": "{ Record_02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04 { part : Record_953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff { amount : 0i64 , active : true } } }",
+        "marker": "{ return 0; }"
+      },
+      "unsupported": [
+        {
+          "check_boundary": "operation_exit",
+          "contract_hash": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac",
+          "implementation_hash": "e7c8348b14d722affb348fcec1e4b21ef079dfa164dea85b359973232c8abfda",
+          "kind": "state_contract",
+          "reason": "the verifier has no model for the required structure state checks",
+          "rule_hash": "862fe95c4f75de4e1347a5951ca9b534608fb46121f4f57c7be5cca67f2435d1",
+          "rule_kind": "invariant",
+          "struct_impl_hash": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04",
+          "structure_name": "shared_state_fixture.Outer"
+        },
+        {
+          "check_boundary": "operation_exit",
+          "contract_hash": "d8a3f03638e2fbde0402e8d14263ec0f599ab771de8495435fa3e2f8e6e6fdac",
+          "implementation_hash": "e7c8348b14d722affb348fcec1e4b21ef079dfa164dea85b359973232c8abfda",
+          "kind": "state_contract",
+          "reason": "the verifier has no model for the required structure state checks",
+          "rule_hash": "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25",
+          "rule_kind": "invariant",
+          "struct_impl_hash": "02d862f48b813ba16feadbed8b4f467092e5394f9c9927a52f4c69ab0524dd04",
+          "structure_name": "shared_state_fixture.Outer"
+        },
+        {
+          "check_boundary": "operation_exit",
+          "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+          "implementation_hash": "e7c8348b14d722affb348fcec1e4b21ef079dfa164dea85b359973232c8abfda",
+          "kind": "state_contract",
+          "reason": "the verifier has no model for the required structure state checks",
+          "rule_hash": "495d3c9a487c5fd7fc02b865d785934ffda27f3bc6e01cbd6f882349abfe8a6c",
+          "rule_kind": "invariant",
+          "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff",
+          "structure_name": "shared_state_fixture.Leaf"
+        },
+        {
+          "check_boundary": "operation_exit",
+          "contract_hash": "c863cc717eef802674857de6aee4795186da27e7a7067aa1b60f94deefd54730",
+          "implementation_hash": "e7c8348b14d722affb348fcec1e4b21ef079dfa164dea85b359973232c8abfda",
+          "kind": "state_contract",
+          "reason": "the verifier has no model for the required structure state checks",
+          "rule_hash": "8c691b589863f5579477277e90a32202a75cb0467985106d0422979e5ca5d370",
+          "rule_kind": "invariant",
+          "struct_impl_hash": "953023729d08efcc69ec04fed6352435dc443e3fd0626b8c0139640debf510ff",
+          "structure_name": "shared_state_fixture.Leaf"
+        }
+      ]
+    },
+    "wrong_sort": {
+      "authoring_refusal": {
+        "code": "ValidationFailed",
+        "message": "state predicate operator has incompatible operands"
+      },
+      "backend": [],
+      "operations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "id": "leaf_rule",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 0
+                  }
+                },
+                "op": "binary",
+                "operator": "and",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "int",
+                    "value": 2
+                  }
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "active"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "amount"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "ge",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "amount"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "active"
+                      ],
+                      "type": "Bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "root_rule",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 1
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "active"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "part",
+                        "amount"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "part",
+                        "active"
+                      ],
+                      "type": "Bool"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "leaf_rule"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "amount",
+              "type": "I64"
+            },
+            {
+              "name": "active",
+              "type": "Bool"
+            }
+          ],
+          "id": "leaf",
+          "name": "shared_state_fixture.Leaf",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "contract_hash": {
+            "local": "root_rule"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "part",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "leaf"
+                }
+              }
+            }
+          ],
+          "id": "outer",
+          "name": "shared_state_fixture.Outer",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "shared_state_fixture.Leaf",
+          "op": "bind_structure",
+          "structure": {
+            "local": "leaf"
+          }
+        },
+        {
+          "expected_structure": null,
+          "name": "shared_state_fixture.Outer",
+          "op": "bind_structure",
+          "structure": {
+            "local": "outer"
+          }
+        },
+        {
+          "canonical_body": "{ return 0; }",
+          "id": "marker",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "() -> I64"
+        },
+        {
+          "id": "marker_api",
+          "name": "marker",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "marker"
+          },
+          "interface": {
+            "local": "marker_api"
+          },
+          "op": "bind"
+        }
+      ]
+    }
+  },
+  "z3_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+  "z3_version": "Z3 version 4.13.3 - 64 bit"
+}

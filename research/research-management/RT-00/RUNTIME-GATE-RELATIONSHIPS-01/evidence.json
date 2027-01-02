@@ -1,0 +1,876 @@
+{
+  "drat_lrat_comparison": {
+    "controls": {
+      "four_after_empty": {
+        "reference": null,
+        "transport": "ending-refused"
+      },
+      "four_without_final": {
+        "reference": "VERIFIED",
+        "transport": "ending-refused"
+      },
+      "literal_outside_dimension": {
+        "reference": null,
+        "transport": "literal-refused"
+      },
+      "malformed_line": {
+        "reference": null,
+        "transport": "line-refused"
+      },
+      "sat_wrong_query": {
+        "reference": "NOT VERIFIED",
+        "transport": "eligible"
+      },
+      "unit_without_bytes": {
+        "reference": "VERIFIED",
+        "transport": "text-refused"
+      }
+    },
+    "paired_formula_checks": {
+      "four": {
+        "prefix_changes_bytes": false,
+        "raw_profile": "eligible"
+      },
+      "implication": {
+        "prefix_changes_bytes": true,
+        "raw_profile": "ending-refused"
+      },
+      "unit": {
+        "prefix_changes_bytes": true,
+        "raw_profile": "ending-refused"
+      }
+    }
+  },
+  "exact_git_inputs": {
+    "015a8299cb32b09c77e8bd35443bef203d196f5d:research/PROTOTYPES/RT-04-01/rt04_model.py": {
+      "blob": "7d471685a77cda18d280ecdc5e2fe75629a296f5",
+      "bytes": 25295,
+      "sha256": "fe3f945b3aef1cd80c9c22664862c6c6b2bb0425ee61aa686521bc56710fae84"
+    },
+    "015a8299cb32b09c77e8bd35443bef203d196f5d:research/PROTOTYPES/RT-04-01/test_rt04_model.py": {
+      "blob": "469ca2358eb1781c7fe5de5082a5fe58947ae13b",
+      "bytes": 21575,
+      "sha256": "0b34ab8320377dce0330723716f7357ce3e2831584c1e45e33da451cfa145105"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/PROTOTYPES/RT-04-01/README.md": {
+      "blob": "7ffa3912193b5e3baf176151a668ec2481bb3783",
+      "bytes": 61928,
+      "sha256": "6fb695097caf7ee7d090772732e250e6547d53e2d673d433c3748ef0fde37109"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md": {
+      "blob": "64b16a17f8a8ad205bba94772570c31b78e92aad",
+      "bytes": 5825,
+      "sha256": "f9b79af7a89bf5a020d254f53fccdf3be26fccef1f01602261b3c1301ea3d77c"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/formal-verification/RT-33/RT-33-DRAT-MATCHED-SCOPE.md": {
+      "blob": "55c917680a70450554fbb67248d36b4fc7744591",
+      "bytes": 4784,
+      "sha256": "1f2bb6abc7a234a492d66c70dc0e8a98e27b626d16ea300e02f910f485578e9d"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md": {
+      "blob": "f8cbbe9c0a14ca2085b6d569dde49704d2f79320",
+      "bytes": 9479,
+      "sha256": "de01226670dc167442759d3167bea2029e32190fba853cd7ebaa2f12a8201dda"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md": {
+      "blob": "6a62313880d7a50e3393865b201dcbffd072f773",
+      "bytes": 6122,
+      "sha256": "899d710327368c17dd5ea39b5f45a8164055d7695e8712f50d90977cca1bf8a4"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/language-design/RT-01/RT-01-T45-LIST-REVERSAL.md": {
+      "blob": "ac720ca7fae7bd3a82d66376e96d6e3a73bad9a1",
+      "bytes": 5320,
+      "sha256": "fde4b5fa4dccdf157a460fd0f52235652a3e5e8c58dbbc8afc0ae72dcd2fc279"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/language-design/RT-02/RT-02-REQUIREMENT-RECONSTRUCTION-AND-HUMAN-VALIDATION.md": {
+      "blob": "d84e6d2e9f3715bf974b13e478a92f96d2774839",
+      "bytes": 20991,
+      "sha256": "9b04bf99611ee3b3e1651c500651c327cb2ff5113e6132ced7055fb3b1121328"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md": {
+      "blob": "2d8b2145bcdf29b755109bd47cac42aef92058cd",
+      "bytes": 29207,
+      "sha256": "fc66e05359c29ec5115cca709cb0596c41649d443444ed1fa2ea8c36d33d2d6e"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/language-design/RT-04/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md": {
+      "blob": "c3801657ab03eac6050c47ac31f7bc55acb481d6",
+      "bytes": 37855,
+      "sha256": "84be64d427f59a658522b8223b04ef780810101fc2550887f9c632734acde633"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RESEARCH-DEPENDENCY-MAP.md": {
+      "blob": "78d21376a7bf7ff3a732457739b06881b672c49b",
+      "bytes": 166909,
+      "sha256": "867a72b1ddcef64d4dcd36d60fda81ec5fdf40b37e63164a89f52b5306976dd8"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/semantic-representation/RT-05/RT-05-OPERATION-LIFETIME-2026-11-25.md": {
+      "blob": "9067eff45d9722189e989a683d67d1dfc3907ccb",
+      "bytes": 4940,
+      "sha256": "6b2d412a6900e54a858e9d0eb42aa4357718e5182c4c9cfb2cd3b528870cc74f"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/formal-verification/RT-33/LRAT-CHECKER-BASELINE-01/evidence.json": {
+      "blob": "6bba84e619ea750bcf39ed71ce08420595ef77a7",
+      "bytes": 10080,
+      "sha256": "06603e0dab14c816f401df303a402cf95200c1f3b1c01f98e28871470aa23577"
+    },
+    "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c:research/language-design/RT-01/T33-COOPERATIVE-CLEANUP-01/evidence.json": {
+      "blob": "aaf0656ea8cf374838ab568f450c803a8e06c55a",
+      "bytes": 13724,
+      "sha256": "942af43700d0993ff735c469346f7cbb0bde0fe3cdb41ecb0d380744acd5c727"
+    },
+    "e1d2a20a1f50c98c82dfe53675393cc1f2e42d4f:research/PROTOTYPES/RT-04-01/rt04_model.py": {
+      "blob": "655839350d0f1a9fc4876fa79b2482d3df6e36d9",
+      "bytes": 14733,
+      "sha256": "0a9ae7687aac1e28cbe1b38d5ca3f2973393a6b1f92bc585211c0e48ba2d2173"
+    },
+    "e1d2a20a1f50c98c82dfe53675393cc1f2e42d4f:research/PROTOTYPES/RT-04-01/test_rt04_model.py": {
+      "blob": "f251a9c51fcb16a20a9c939b6e867cd75b38ff37",
+      "bytes": 10472,
+      "sha256": "78a17b5e2d680085440a0e5cb29694ccdca2f0466bb66efcd1f82efc3db74929"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:PLAN.md": {
+      "blob": "48b0ed59ff8ef6afa29740c9d599fa2e26a610db",
+      "bytes": 277568,
+      "sha256": "8319a6c46515e05c9ce539439a49a62a9dee61308a401735fe5ed79341609cd3"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:agent-test-tasks/FORMAL.md": {
+      "blob": "343a4a09d540ac23e281701d03737d8b0dab98e8",
+      "bytes": 11676,
+      "sha256": "f5fc35414e133a90ec076efb0fd26540c59242c8c576b9c9f99a7f3892471f18"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:agent-test-tasks/examples/T33-scheduler-cancellation.md": {
+      "blob": "e9923b756c3cb5ee9be66f80a8e1e54a46a2757c",
+      "bytes": 6436,
+      "sha256": "92c49ea4b23000ab161e57131edbcd10f63d7da7a9169d56e8a141a7fd4382ba"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:plan-smt.md": {
+      "blob": "cfab70734d866647b07ebc706f4b3501066c070b",
+      "bytes": 10139,
+      "sha256": "6a88abfa5091b0aa73a18d97f86b4df6d6c6026e727ff89a031923d3742f0f10"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/PROTOTYPES/RT-04-01/README.md": {
+      "blob": "7ffa3912193b5e3baf176151a668ec2481bb3783",
+      "bytes": 61928,
+      "sha256": "6fb695097caf7ee7d090772732e250e6547d53e2d673d433c3748ef0fde37109"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/formal-verification/PROOF-OBLIGATION-BENCHMARK/SYMBOLIC-CPC-CERTIFICATES.md": {
+      "blob": "5797a3128023c8e5afaa68d1075ae0cfa0fade70",
+      "bytes": 4823,
+      "sha256": "a021a449c13d892df3be8464046852512b947950a9d4449dbd37f52607549597"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md": {
+      "blob": "64b16a17f8a8ad205bba94772570c31b78e92aad",
+      "bytes": 5825,
+      "sha256": "f9b79af7a89bf5a020d254f53fccdf3be26fccef1f01602261b3c1301ea3d77c"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/formal-verification/RT-07/RT-07-RESTRICTED-AFFINE-CERTIFICATES-2026-11-25.md": {
+      "blob": "9dee340c9d519c8dcfaac2b8da96d6c98f883c81",
+      "bytes": 5598,
+      "sha256": "7c0ec1c3b6cbed8c5a02c6d1ac5a7d094769631206e7108ae9f9ac663a9294d9"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/formal-verification/RT-33/DRAT-MATCHED-SCOPE-01/evidence.json": {
+      "blob": "f38d9dd00cc7ac322969213e55752e2512ef3eae",
+      "bytes": 4604,
+      "sha256": "76e1a66bbb60fbd73b3349c575ff7575079dafb25659a2f8809936fc3d1722f2"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/formal-verification/RT-33/RT-33-DRAT-MATCHED-SCOPE.md": {
+      "blob": "55c917680a70450554fbb67248d36b4fc7744591",
+      "bytes": 4784,
+      "sha256": "1f2bb6abc7a234a492d66c70dc0e8a98e27b626d16ea300e02f910f485578e9d"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/formal-verification/RT-33/RT-33-LRAT-CHECKER-BASELINE.md": {
+      "blob": "266b7fde748b1658998113ebe5ffff9c9116c10a",
+      "bytes": 6464,
+      "sha256": "548e4deeafc4677e82f1115a9565049f7ad875187a6867edd23fe22e87e1b6ad"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md": {
+      "blob": "f8cbbe9c0a14ca2085b6d569dde49704d2f79320",
+      "bytes": 9479,
+      "sha256": "de01226670dc167442759d3167bea2029e32190fba853cd7ebaa2f12a8201dda"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md": {
+      "blob": "fad9e3621a356cf93949f857111b6656bf8b78ab",
+      "bytes": 6648,
+      "sha256": "144c466ff08cf8ff59b929e0091902fe77e9433bc21c20e52bdd50272bbef2d0"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md": {
+      "blob": "6a62313880d7a50e3393865b201dcbffd072f773",
+      "bytes": 6122,
+      "sha256": "899d710327368c17dd5ea39b5f45a8164055d7695e8712f50d90977cca1bf8a4"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-01/RT-01-T45-LIST-REVERSAL.md": {
+      "blob": "ac720ca7fae7bd3a82d66376e96d6e3a73bad9a1",
+      "bytes": 5320,
+      "sha256": "fde4b5fa4dccdf157a460fd0f52235652a3e5e8c58dbbc8afc0ae72dcd2fc279"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-01/RT-01-T45-ORGANIZER-CONTROLS.md": {
+      "blob": "9f8fc10fd8be30467eb41e045fa31462fce8c379",
+      "bytes": 3713,
+      "sha256": "9bbb7b70353abb675dcc4d025cfd6b0571d8a0b73bace9c1ed19c8cb40a53947"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-01/T33-COOPERATIVE-HANDOFF-01/evidence.json": {
+      "blob": "b896851a4cbf0f7db3b123de500f932fe5809b2c",
+      "bytes": 16414,
+      "sha256": "c3a20b091571fae0e18066245b96f86347feb2cdac89fea3880304253e745390"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-01/T45-ORGANIZER-CONTROLS-01/evidence.json": {
+      "blob": "6011fed6964d26b412edb9c53f42ac968bd859be",
+      "bytes": 17694,
+      "sha256": "4a98b1dcc11cced2a8a0a8ca77248e2beb2f0a11f6ee668cde7e63929ef624c2"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-01/T51-PUBLICATION-QUALIFICATION-01/evidence.json": {
+      "blob": "6a359f5a561a3f13b9742a294f11d34a94369f4c",
+      "bytes": 2867,
+      "sha256": "632a608086af7b47f623a3bd95b5f8b239775f284910de7e718b09acedf48e82"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md": {
+      "blob": "7fb516c0d52647fc4671257600f1d503480da3cd",
+      "bytes": 17012,
+      "sha256": "4f4d44901b042f3ae6d64b17f849e05527099fb0302e758ec4b7f0c86e33eeee"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-02/RT-02-REQUIREMENT-RECONSTRUCTION-AND-HUMAN-VALIDATION.md": {
+      "blob": "d84e6d2e9f3715bf974b13e478a92f96d2774839",
+      "bytes": 20991,
+      "sha256": "9b04bf99611ee3b3e1651c500651c327cb2ff5113e6132ced7055fb3b1121328"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md": {
+      "blob": "2d8b2145bcdf29b755109bd47cac42aef92058cd",
+      "bytes": 29207,
+      "sha256": "fc66e05359c29ec5115cca709cb0596c41649d443444ed1fa2ea8c36d33d2d6e"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-04/RESEARCH-SCENARIO-97-CLEANUP-ERROR-COMPOSITION-AND-OWNERSHIP.md": {
+      "blob": "82857c4c76298521aae37296f67907fcf8f08d04",
+      "bytes": 15932,
+      "sha256": "41b6d25d244159f7b89269eeb25fe7064a077d6af728fbf230203da00e108b6d"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-04/RT-04-PROTOTYPE-01-RESULTS.md": {
+      "blob": "47ce0c61293b6d9965a8b27a8474999f810a7696",
+      "bytes": 11393,
+      "sha256": "18633394589072be1e956bc32143ff6d2a090a02de0ff68f57239e3889e2ff12"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-04/RT-04-PROTOTYPE-01-SCENARIOS.md": {
+      "blob": "db9875e289dd6bd91150666f3e671178b88f10af",
+      "bytes": 18431,
+      "sha256": "ffc9e13a91990515ff0979eb9f34f55597b7155e3f9e17a70fdbb83a7b20efd9"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/language-design/RT-04/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md": {
+      "blob": "c3801657ab03eac6050c47ac31f7bc55acb481d6",
+      "bytes": 37855,
+      "sha256": "84be64d427f59a658522b8223b04ef780810101fc2550887f9c632734acde633"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/research-management/RESEARCH-DEPENDENCY-MAP.md": {
+      "blob": "78d21376a7bf7ff3a732457739b06881b672c49b",
+      "bytes": 166909,
+      "sha256": "867a72b1ddcef64d4dcd36d60fda81ec5fdf40b37e63164a89f52b5306976dd8"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/research-management/planning-and-synthesis/EXACT-PROVIDER-RELEASE-01/evidence.json": {
+      "blob": "0eb035d0c2fcae152f1a12739f1b659e17ec7784",
+      "bytes": 14669,
+      "sha256": "c8483ca99da3fc7f1c0f1d2b9e3f1f64087d1c0eced08d664d94d658c0afd464"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/research-management/planning-and-synthesis/EXACT-PROVIDER-RELEASE-2026-11-25.md": {
+      "blob": "a20b99f9dbb621b18c4e4119fe4d51fb7fa2b050",
+      "bytes": 6711,
+      "sha256": "a0d1df92719891473525ef08c1f8f07fd60beeb0eca78fbf31f04e1ccb03780b"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/semantic-representation/RT-05/OPERATION-LIFETIME-01/evidence.json": {
+      "blob": "220cfca8cca23d0b73d177b79cff7e39d4bab374",
+      "bytes": 103568,
+      "sha256": "74ea00e004c315fdcbadfb1a178ef3d5ec9b18e8733822f4e7056d8be0fc748b"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/semantic-representation/RT-05/RT-05-IDENTITY-LIFECYCLE-EXPERIMENT.md": {
+      "blob": "8b252a2a3c1bbbd16043040c20221f3c04a1d894",
+      "bytes": 7222,
+      "sha256": "a8d280f7835c7342cece4d457be07be0a278821401a9ee596f9d31927f0ec8db"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/semantic-representation/RT-05/RT-05-OPERATION-LIFETIME-2026-11-25.md": {
+      "blob": "9067eff45d9722189e989a683d67d1dfc3907ccb",
+      "bytes": 4940,
+      "sha256": "6b2d412a6900e54a858e9d0eb42aa4357718e5182c4c9cfb2cd3b528870cc74f"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/semantic-representation/RT-06/RESEARCH-SCENARIO-102-SOLVER-UNKNOWN-AND-SOUND-PATH-PRUNING.md": {
+      "blob": "614e9f01a63aca9975ab0e55e2a2f229c0402802",
+      "bytes": 9434,
+      "sha256": "981ca78264f253a0e24daee48bfbe11ed4fa31564ee4375605ed15d81592773f"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/semantic-representation/RT-06/RESEARCH-SCENARIO-104-MUTABLE-PREDICATE-IDENTITY.md": {
+      "blob": "de12feb1d1c9021ca331d315d958337ad335246d",
+      "bytes": 3859,
+      "sha256": "291715074ccdcbe6b2b80b05edd141be8ba27a8f899cb162da32c1e7fc596f8a"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/semantic-representation/RT-06/RESEARCH-SCENARIO-105-CALL-MUTATION-SUMMARIES.md": {
+      "blob": "b25de4eaaf52adfb446332af7f23cd77679337fd",
+      "bytes": 3603,
+      "sha256": "6007c91c446c9e19567fdaca5d7de0387516494c459ff21bba66651eccc3cd20"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/semantic-representation/RT-06/RESEARCH-SCENARIO-106-CALL-ALIAS-SETS-AND-FIELD-SENSITIVE-PATHS.md": {
+      "blob": "a8a967e316f2f8b582dae17cb46353d3d5789391",
+      "bytes": 4110,
+      "sha256": "9e730c1cdf1dcbba296be1edf547fdf4175360f18adb2887950172332bb1fc68"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/semantic-representation/RT-06/RESEARCH-SCENARIO-107-SOURCE-DERIVED-CALL-ALIASES.md": {
+      "blob": "71e6baeac2d801ce3fa86cf871679dbf82c2c849",
+      "bytes": 5081,
+      "sha256": "d8d100aa0bcfda862cbf49f4695c6a7e005e78f39be2a391e9d139857de3635c"
+    },
+    "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de:research/semantic-representation/RT-06/RESEARCH-SCENARIO-108-PATH-SENSITIVE-ALIAS-PRECISION.md": {
+      "blob": "b353e1c1a19013212f66f102e3d7bb336dd2c94a",
+      "bytes": 3820,
+      "sha256": "ccd964465ed62067b29a4a07d10a1055fccdd30562d8c445c7f332ce71e42987"
+    }
+  },
+  "historical_rt04_test_runs": {
+    "earlier_declaration_model": {
+      "commit": "e1d2a20a1f50c98c82dfe53675393cc1f2e42d4f",
+      "fresh_passes": 27,
+      "source_test_methods": 27
+    },
+    "later_declaration_model": {
+      "commit": "015a8299cb32b09c77e8bd35443bef203d196f5d",
+      "fresh_passes": 52,
+      "source_test_methods": 52
+    }
+  },
+  "python": "3.12.14",
+  "restricted_affine_control": {
+    "integer_models": 0,
+    "rational_model_for_2x_eq_1": "1/2"
+  },
+  "reviewed": {
+    "alias_and_feasibility": {
+      "decision_boundary": "These experiments do not replace one another. An exhaustive finite oracle cannot make unsupported alias extraction, mutable identity, stale snapshots or an unknown call summary safe to use for production pruning.",
+      "finding": "The COR-06 index groups scenarios that share a branching question. Scenario 102 preserves UNKNOWN paths, Scenario 104 changes predicate identity across writes, Scenario 105 broadens unknown effects, Scenario 106 broadens may-alias target sets, Scenario 107 derives aliases from a narrow AST, and Scenario 108 compares path-sensitive precision within its finite input region.",
+      "pairs": [
+        {
+          "disposition": "complementary source and path scopes",
+          "paths": [
+            "research/language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md",
+            "research/semantic-representation/RT-06/RESEARCH-SCENARIO-102-SOLVER-UNKNOWN-AND-SOUND-PATH-PRUNING.md"
+          ]
+        },
+        {
+          "disposition": "complementary source and path scopes",
+          "paths": [
+            "research/language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md",
+            "research/semantic-representation/RT-06/RESEARCH-SCENARIO-104-MUTABLE-PREDICATE-IDENTITY.md"
+          ]
+        },
+        {
+          "disposition": "complementary source and path scopes",
+          "paths": [
+            "research/language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md",
+            "research/semantic-representation/RT-06/RESEARCH-SCENARIO-105-CALL-MUTATION-SUMMARIES.md"
+          ]
+        },
+        {
+          "disposition": "complementary source and path scopes",
+          "paths": [
+            "research/language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md",
+            "research/semantic-representation/RT-06/RESEARCH-SCENARIO-106-CALL-ALIAS-SETS-AND-FIELD-SENSITIVE-PATHS.md"
+          ]
+        },
+        {
+          "disposition": "complementary source and path scopes",
+          "paths": [
+            "research/language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md",
+            "research/semantic-representation/RT-06/RESEARCH-SCENARIO-107-SOURCE-DERIVED-CALL-ALIASES.md"
+          ]
+        },
+        {
+          "disposition": "complementary source and path scopes",
+          "paths": [
+            "research/language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md",
+            "research/semantic-representation/RT-06/RESEARCH-SCENARIO-108-PATH-SENSITIVE-ALIAS-PRECISION.md"
+          ]
+        }
+      ],
+      "source_markers": {
+        "research/language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md": {
+          "excerpt": "Literal conditional branch and unknown-condition path fork",
+          "line": 36
+        },
+        "research/semantic-representation/RT-06/RESEARCH-SCENARIO-102-SOLVER-UNKNOWN-AND-SOUND-PATH-PRUNING.md": {
+          "excerpt": "Feasible and unknown routes are retained",
+          "line": 40
+        },
+        "research/semantic-representation/RT-06/RESEARCH-SCENARIO-104-MUTABLE-PREDICATE-IDENTITY.md": {
+          "excerpt": "replay against a different version cannot be silently reused.",
+          "line": 37
+        },
+        "research/semantic-representation/RT-06/RESEARCH-SCENARIO-105-CALL-MUTATION-SUMMARIES.md": {
+          "excerpt": "cannot be treated as a pure function summary",
+          "line": 29
+        },
+        "research/semantic-representation/RT-06/RESEARCH-SCENARIO-106-CALL-ALIAS-SETS-AND-FIELD-SENSITIVE-PATHS.md": {
+          "excerpt": "A may-alias set must union the possible state transitions.",
+          "line": 29
+        },
+        "research/semantic-representation/RT-06/RESEARCH-SCENARIO-107-SOURCE-DERIVED-CALL-ALIASES.md": {
+          "excerpt": "Exact match to exhaustive execution over both possible targets.",
+          "line": 35
+        },
+        "research/semantic-representation/RT-06/RESEARCH-SCENARIO-108-PATH-SENSITIVE-ALIAS-PRECISION.md": {
+          "excerpt": "enumerates all 16 combinations",
+          "line": 17
+        }
+      }
+    },
+    "certificate_transport": {
+      "decision_boundary": "Retain the exact LRAT and candidate DRAT evidence classes separately. Checker-format selection and proof-parser qualification remain open beyond these fixtures.",
+      "finding": "The earlier Lean LRAT action theorem and the DRAT reference runs address the same three fixed DIMACS inputs via different transport/checker contracts. The local DRAT format rejects a reference-VERIFIED proof without a terminal row, and reference success against an independently problematic query cannot be inferred from an eligible proof encoding.",
+      "pairs": [
+        {
+          "disposition": "compatible checker and transport scopes",
+          "paths": [
+            "plan-smt.md",
+            "research/formal-verification/RT-33/RT-33-DRAT-MATCHED-SCOPE.md"
+          ]
+        },
+        {
+          "disposition": "compatible checker and transport scopes",
+          "paths": [
+            "plan-smt.md",
+            "research/formal-verification/RT-33/RT-33-LRAT-CHECKER-BASELINE.md"
+          ]
+        },
+        {
+          "disposition": "compatible checker and transport scopes",
+          "paths": [
+            "research/formal-verification/RT-33/RT-33-DRAT-MATCHED-SCOPE.md",
+            "research/formal-verification/RT-33/RT-33-LRAT-CHECKER-BASELINE.md"
+          ]
+        }
+      ],
+      "source_markers": {
+        "plan-smt.md": {
+          "excerpt": "Implement a small LLMLang SAT certificate checker (candidate LRAT)",
+          "line": 24
+        },
+        "research/formal-verification/RT-33/RT-33-DRAT-MATCHED-SCOPE.md": {
+          "excerpt": "This profile requires exactly one empty-clause addition at the end.",
+          "line": 3
+        },
+        "research/formal-verification/RT-33/RT-33-LRAT-CHECKER-BASELINE.md": {
+          "excerpt": "checks different transport and reference-checker closure on the same three DIMACS formulas.",
+          "line": 44
+        }
+      }
+    },
+    "cleanup_composition": {
+      "decision_boundary": "The cleanup-error fixture does not select the language-wide cleanup, cancellation or ownership policy.",
+      "finding": "Scenario 97 adds an outcome/ownership product to earlier cleanup and cancellation studies. Prototype navigation retains its own candidate projections and explicit narrower limits. The replacement cue is negated in context.",
+      "pairs": [
+        {
+          "disposition": "compatible progression",
+          "paths": [
+            "research/PROTOTYPES/RT-04-01/README.md",
+            "research/language-design/RT-04/RESEARCH-SCENARIO-97-CLEANUP-ERROR-COMPOSITION-AND-OWNERSHIP.md"
+          ]
+        }
+      ],
+      "source_markers": {
+        "research/PROTOTYPES/RT-04-01/README.md": {
+          "excerpt": "Scenario 97 explicitly adds a cross-profile composition experiment rather than replacing the earlier studies.",
+          "line": 427
+        },
+        "research/language-design/RT-04/RESEARCH-SCENARIO-97-CLEANUP-ERROR-COMPOSITION-AND-OWNERSHIP.md": {
+          "excerpt": "13,230",
+          "line": 93
+        }
+      }
+    },
+    "effect_prototype_history": {
+      "decision_boundary": "Keep the 27- and 52-test pinned replays as dated evidence and the 69 combined report as an independently identified historical run. The comparison has no complete source-to-runtime, lifecycle or authorization proof and does not rank whole architecture vectors.",
+      "finding": "The alternatives report describes an earlier 27-test declaration checker in present tense even though the linked results already describe the 52-test expanded suite and a separate 69-test combined suite. Its low-confidence section also says no comparative executable corpus has run before presenting the finite comparison.",
+      "pairs": [
+        {
+          "disposition": "compatible prototype and result scopes",
+          "paths": [
+            "research/PROTOTYPES/RT-04-01/README.md",
+            "research/language-design/RT-04/RT-04-PROTOTYPE-01-RESULTS.md"
+          ]
+        },
+        {
+          "disposition": "compatible prototype and result scopes",
+          "paths": [
+            "research/PROTOTYPES/RT-04-01/README.md",
+            "research/language-design/RT-04/RT-04-PROTOTYPE-01-SCENARIOS.md"
+          ]
+        },
+        {
+          "disposition": "compatible prototype and result scopes",
+          "paths": [
+            "research/PROTOTYPES/RT-04-01/README.md",
+            "research/language-design/RT-04/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md"
+          ]
+        },
+        {
+          "disposition": "compatible prototype and result scopes",
+          "paths": [
+            "research/language-design/RT-04/RT-04-PROTOTYPE-01-RESULTS.md",
+            "research/language-design/RT-04/RT-04-PROTOTYPE-01-SCENARIOS.md"
+          ]
+        },
+        {
+          "disposition": "chronological update with stale undated summary",
+          "paths": [
+            "research/language-design/RT-04/RT-04-PROTOTYPE-01-RESULTS.md",
+            "research/language-design/RT-04/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md"
+          ]
+        },
+        {
+          "disposition": "compatible prototype and result scopes",
+          "paths": [
+            "research/language-design/RT-04/RT-04-PROTOTYPE-01-SCENARIOS.md",
+            "research/language-design/RT-04/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md"
+          ]
+        }
+      ],
+      "source_markers": {
+        "research/PROTOTYPES/RT-04-01/README.md": {
+          "excerpt": "Its finite state space converges on cycles.",
+          "line": 16
+        },
+        "research/language-design/RT-04/RT-04-PROTOTYPE-01-RESULTS.md": {
+          "excerpt": "the RT-04 step ran all 52 tests and reported `OK`",
+          "line": 31
+        },
+        "research/language-design/RT-04/RT-04-PROTOTYPE-01-SCENARIOS.md": {
+          "excerpt": "explicitly asserted call-graph completeness metadata.",
+          "line": 3
+        },
+        "research/language-design/RT-04/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md": {
+          "excerpt": "no comparative executable corpus has run.",
+          "line": 334
+        }
+      }
+    },
+    "exact_provider_release": {
+      "decision_boundary": "The fixture supports separate acceptance predicates. It does not turn the registered candidate dependencies into an accepted universal release/runtime policy or prove external/dynamic closure.",
+      "finding": "The dependency register links a local integration in which provider closure, trace, signature/authority and parent checks jointly gate catalog selection. The study uses test keys, exact declared closure and a local SQLite transactional transition.",
+      "pairs": [
+        {
+          "disposition": "bounded joint gate test",
+          "paths": [
+            "research/research-management/RESEARCH-DEPENDENCY-MAP.md",
+            "research/research-management/planning-and-synthesis/EXACT-PROVIDER-RELEASE-2026-11-25.md"
+          ]
+        }
+      ],
+      "source_markers": {
+        "research/research-management/RESEARCH-DEPENDENCY-MAP.md": {
+          "excerpt": "An inconsistency in one input preserves the selected release even if other inputs pass.",
+          "line": 17
+        },
+        "research/research-management/planning-and-synthesis/EXACT-PROVIDER-RELEASE-2026-11-25.md": {
+          "excerpt": "This is a local index transition with test keys.",
+          "line": 13
+        }
+      }
+    },
+    "human_requirement_approval": {
+      "decision_boundary": "Machine consistency/round-trip evidence cannot authorize a user interpretation. Human acceptance and formal source conformance remain separate.",
+      "finding": "Scenario 17 specifies a typed provenance-carrying representation. RT-02's reconstruction translates those typed claims into human-readable checks, exposing candidate representation defects without assuming the model captures the original intent.",
+      "pairs": [
+        {
+          "disposition": "compatible representation and approval scopes",
+          "paths": [
+            "research/language-design/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+            "research/language-design/RT-02/RT-02-REQUIREMENT-RECONSTRUCTION-AND-HUMAN-VALIDATION.md"
+          ]
+        }
+      ],
+      "source_markers": {
+        "research/language-design/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md": {
+          "excerpt": "typed, provenance-carrying requirement graph",
+          "line": 15
+        },
+        "research/language-design/RT-02/RT-02-REQUIREMENT-RECONSTRUCTION-AND-HUMAN-VALIDATION.md": {
+          "excerpt": "Human acceptance remains a separate authority decision.",
+          "line": 19
+        }
+      }
+    },
+    "list_public_controls": {
+      "decision_boundary": "That intermediate control neither invalidates the exclusive final-state result nor validates concurrent publication. Identity, reciprocal link consistency and final payload checks are independent.",
+      "finding": "The primary list reversal profile grants exclusive access. The organizer follow-up explicitly instruments an intermediate link observation and sees an inconsistent reciprocal pair before the same run finishes with correct links.",
+      "pairs": [
+        {
+          "disposition": "compatible precondition scopes",
+          "paths": [
+            "research/language-design/RT-01/RT-01-T45-LIST-REVERSAL.md",
+            "research/language-design/RT-01/RT-01-T45-ORGANIZER-CONTROLS.md"
+          ]
+        }
+      ],
+      "source_markers": {
+        "research/language-design/RT-01/RT-01-T45-LIST-REVERSAL.md": {
+          "excerpt": "checks the ten public cases, including an observed inconsistent intermediate link pair",
+          "line": 28
+        },
+        "research/language-design/RT-01/RT-01-T45-ORGANIZER-CONTROLS.md": {
+          "excerpt": "The same run finishes with correct links.",
+          "line": 25
+        }
+      }
+    },
+    "operation_lifetime": {
+      "decision_boundary": "Archival retrieval and current admission are separate. Replacing old bindings by latest alias, latest stable ID or equal bytes alters some recorded behaviors. Neither fixture selects a production identity envelope or distributed archive policy.",
+      "finding": "The earlier lifecycle comparison studies occurrence continuity across selected states, even when immutable values agree. The operation-life study adds deprecation, terminal retirement, new alias owners and an explicit archive-execution decision. Exact pair identity continues to distinguish retired and replacement lifetimes.",
+      "pairs": [
+        {
+          "disposition": "complementary continuity and admission scopes",
+          "paths": [
+            "PLAN.md",
+            "research/semantic-representation/RT-05/RT-05-IDENTITY-LIFECYCLE-EXPERIMENT.md"
+          ]
+        },
+        {
+          "disposition": "complementary continuity and admission scopes",
+          "paths": [
+            "PLAN.md",
+            "research/semantic-representation/RT-05/RT-05-OPERATION-LIFETIME-2026-11-25.md"
+          ]
+        },
+        {
+          "disposition": "complementary continuity and admission scopes",
+          "paths": [
+            "research/semantic-representation/RT-05/RT-05-IDENTITY-LIFECYCLE-EXPERIMENT.md",
+            "research/semantic-representation/RT-05/RT-05-OPERATION-LIFETIME-2026-11-25.md"
+          ]
+        }
+      ],
+      "source_markers": {
+        "PLAN.md": {
+          "excerpt": "Use the glossary spelling `ImplHash`",
+          "line": 129
+        },
+        "research/semantic-representation/RT-05/RT-05-IDENTITY-LIFECYCLE-EXPERIMENT.md": {
+          "excerpt": "A display alias is metadata in this fixture.",
+          "line": 19
+        },
+        "research/semantic-representation/RT-05/RT-05-OPERATION-LIFETIME-2026-11-25.md": {
+          "excerpt": "Both policies keep archived bytes readable.",
+          "line": 9
+        }
+      }
+    },
+    "proof_receipt_roles": {
+      "decision_boundary": "Neither byte-identical replay nor a separate restricted checker implies general proof-language admission or source coverage.",
+      "finding": "The trust replay preserves two source-bound CPC proofs and also replays the independent restricted arithmetic ledger. For the integer-only control, 2x = 1 has a rational valuation and no integer model. Returning UNKNOWN from the restricted arithmetic path is compatible with arithmetic truth and independent CPC behavior on other admitted questions.",
+      "pairs": [
+        {
+          "disposition": "compatible proof and evidence roles",
+          "paths": [
+            "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/SYMBOLIC-CPC-CERTIFICATES.md",
+            "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md"
+          ]
+        },
+        {
+          "disposition": "compatible proof and evidence roles",
+          "paths": [
+            "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/SYMBOLIC-CPC-CERTIFICATES.md",
+            "research/formal-verification/RT-07/RT-07-RESTRICTED-AFFINE-CERTIFICATES-2026-11-25.md"
+          ]
+        },
+        {
+          "disposition": "compatible proof and evidence roles",
+          "paths": [
+            "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md",
+            "research/formal-verification/RT-07/RT-07-RESTRICTED-AFFINE-CERTIFICATES-2026-11-25.md"
+          ]
+        }
+      ],
+      "source_markers": {
+        "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/SYMBOLIC-CPC-CERTIFICATES.md": {
+          "excerpt": "Standalone certificate acceptance verifies the assumptions supplied by the proof.",
+          "line": 21
+        },
+        "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md": {
+          "excerpt": "Both exact CPC proofs and all seven expected output files reproduce byte for byte",
+          "line": 20
+        },
+        "research/formal-verification/RT-07/RT-07-RESTRICTED-AFFINE-CERTIFICATES-2026-11-25.md": {
+          "excerpt": "Its checked statements use only standard Lean axioms.",
+          "line": 3
+        }
+      }
+    },
+    "worker_handoff": {
+      "decision_boundary": "A physical handoff does not itself consume the modeled cleanup wait. Wider overlap, logical wait projection and arbitrary concurrent claim/cancel schedules remain open.",
+      "finding": "The T33 assignment exposes body and cleanup waits separately. The no-transfer fixture and handoff fixture preserve the same projected fields across all 36 histories per optimization. The handoff introduces a physically distinct cleanup worker as an additional administrative boundary.",
+      "pairs": [
+        {
+          "disposition": "scoped continuation",
+          "paths": [
+            "agent-test-tasks/examples/T33-scheduler-cancellation.md",
+            "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md"
+          ]
+        },
+        {
+          "disposition": "scoped continuation",
+          "paths": [
+            "agent-test-tasks/examples/T33-scheduler-cancellation.md",
+            "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md"
+          ]
+        },
+        {
+          "disposition": "scoped continuation",
+          "paths": [
+            "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md",
+            "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md"
+          ]
+        }
+      ],
+      "source_markers": {
+        "agent-test-tasks/examples/T33-scheduler-cancellation.md": {
+          "excerpt": "A task may wait once in its body (generation 1) and once during cleanup (generation 2).",
+          "line": 11
+        },
+        "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md": {
+          "excerpt": "All targets and source checkpoints stay on the initial source worker.",
+          "line": 23
+        },
+        "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md": {
+          "excerpt": "Treating the transfer itself as the T33 cleanup park would consume the one logical cleanup wait before the explicit cleanup registration.",
+          "line": 45
+        }
+      }
+    },
+    "workspace_revision": {
+      "decision_boundary": "The rejected workspace operation supplies a production admission observation for the pinned fixture and does not execute a concurrent ledger or discharge linearizability.",
+      "finding": "The T51 seed shows local balance conservation is insufficient to preserve chronological publication. The follow-up binds a stale revision refusal in the production server to the distinct precomputed serial balance snapshots.",
+      "pairs": [
+        {
+          "disposition": "formal discriminator and production observation",
+          "paths": [
+            "agent-test-tasks/FORMAL.md",
+            "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md"
+          ]
+        }
+      ],
+      "source_markers": {
+        "agent-test-tasks/FORMAL.md": {
+          "excerpt": "Can local balance checks miss a broken publication rule?",
+          "line": 48
+        },
+        "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md": {
+          "excerpt": "This is an actual workspace publication control, with precomputed scalar snapshots from the independent ledger oracle.",
+          "line": 54
+        }
+      }
+    }
+  },
+  "reviewed_tree": "e1e58bfd09af2b7b3cc8101a6623bb0ee0e359de",
+  "rt05_lifetime": {
+    "comparison": {
+      "exact": {
+        "unexpected_denial": 0,
+        "unexpected_execution": 0,
+        "wrong_exact_target": 0
+      },
+      "latest_stable_id": {
+        "unexpected_denial": 16,
+        "unexpected_execution": 0,
+        "wrong_exact_target": 8
+      },
+      "original_alias": {
+        "unexpected_denial": 40,
+        "unexpected_execution": 8,
+        "wrong_exact_target": 12
+      },
+      "selected_equal_value": {
+        "unexpected_denial": 20,
+        "unexpected_execution": 4,
+        "wrong_exact_target": 4
+      }
+    },
+    "histories": 16,
+    "queries": 112
+  },
+  "schema": "llmlang.rt00.runtime-gate-relationships.v1",
+  "selected_observations": {
+    "T45_public_controls_per_build": 10,
+    "T51_publishable_balance_history": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "T51_stale_mutant_final_balances": [
+      1,
+      0
+    ],
+    "provider_release_receipt": {
+      "c": {
+        "refused_attempts": 11,
+        "successful_selected_revisions": 3
+      },
+      "rust": {
+        "refused_attempts": 11,
+        "successful_selected_revisions": 3
+      }
+    }
+  },
+  "selection": {
+    "base_queue_checkpoint": "c85c8a892d035670601ee456259013083dc5a555",
+    "previous_tranche_sha256": "4198f6b7a7bc4086bb9d1cbe984970acf75803900d2aa4e2a9704e3ea9c6d3f7",
+    "queue_inputs_sha256": {
+      "occurrences.jsonl": "807fe937839a948d504376fe867b32721ac8a9884ba00e39d54d9dd6968ac38f",
+      "pairs.jsonl": "8bcd5a49177d7bd32b844ac5c617f542dbf914ae833f4fc6bcfc2e6243e89415"
+    },
+    "reviewed_this_tranche": 29,
+    "selected_by_group": {
+      "alias_and_feasibility": 6,
+      "certificate_transport": 3,
+      "cleanup_composition": 1,
+      "effect_prototype_history": 6,
+      "exact_provider_release": 1,
+      "human_requirement_approval": 1,
+      "list_public_controls": 1,
+      "operation_lifetime": 3,
+      "proof_receipt_roles": 3,
+      "worker_handoff": 3,
+      "workspace_revision": 1
+    },
+    "selected_by_source_block": {
+      "10": "cleanup_composition",
+      "59": "proof_receipt_roles",
+      "107": "certificate_transport",
+      "174": "workspace_revision",
+      "189": "worker_handoff",
+      "206": "list_public_controls",
+      "243": "human_requirement_approval",
+      "254": "alias_and_feasibility",
+      "283": "effect_prototype_history",
+      "358": "exact_provider_release",
+      "644": "operation_lifetime"
+    },
+    "strong_pending_before": 112,
+    "strong_unreviewed_after": 83
+  },
+  "t33_handoff": {
+    "equal_projected_histories_per_optimization": 36,
+    "optimization_controls": [
+      "0",
+      "3"
+    ],
+    "projected_fields": [
+      "accepted",
+      "body_cancelled",
+      "finished_cleanup",
+      "old_signals",
+      "published",
+      "requesters_per_group",
+      "selected",
+      "signals_per_ready_group"
+    ]
+  }
+}

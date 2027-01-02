@@ -1,0 +1,13 @@
+lbreak 0x400000
+lbreak 0x40000c
+c
+r
+sreg
+writemem "boot.bin" rdi 0x1000
+delete 1
+c
+r
+sreg
+writemem "state.bin" 0x406000 0x40
+writemem "rows.bin" 0x406040 0x4a7680
+q

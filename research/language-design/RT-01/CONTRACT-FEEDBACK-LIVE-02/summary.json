@@ -1,0 +1,466 @@
+{
+  "T11": {
+    "arms": {
+      "A": {
+        "verdicts": [
+          [
+            "caught",
+            "caught"
+          ],
+          [
+            "caught",
+            "caught"
+          ]
+        ],
+        "wrong": [
+          81,
+          81
+        ],
+        "gained": 0,
+        "lost": 0,
+        "contract": {
+          "wrong_allowed": 0,
+          "required_excluded": 0,
+          "example": null
+        },
+        "feedback": false,
+        "total_ns": 2367349587,
+        "repair_ns": 0,
+        "selected": 3,
+        "forwards": 73
+      },
+      "B": {
+        "verdicts": [
+          [
+            "caught",
+            "caught"
+          ],
+          [
+            "caught",
+            "caught"
+          ]
+        ],
+        "wrong": [
+          81,
+          81
+        ],
+        "gained": 0,
+        "lost": 0,
+        "contract": {
+          "wrong_allowed": 0,
+          "required_excluded": 0,
+          "example": null
+        },
+        "feedback": false,
+        "total_ns": 3256446770,
+        "repair_ns": 0,
+        "selected": 3,
+        "forwards": 119
+      },
+      "C": {
+        "verdicts": [
+          [
+            "caught",
+            "caught"
+          ],
+          [
+            "caught",
+            "caught"
+          ]
+        ],
+        "wrong": [
+          81,
+          81
+        ],
+        "gained": 0,
+        "lost": 0,
+        "contract": {
+          "wrong_allowed": 0,
+          "required_excluded": 0,
+          "example": null
+        },
+        "feedback": true,
+        "total_ns": 3883337455,
+        "repair_ns": 1396767715,
+        "selected": 6,
+        "forwards": 150
+      },
+      "D": {
+        "verdicts": [
+          [
+            "escaped",
+            "caught"
+          ],
+          [
+            "escaped",
+            "caught"
+          ]
+        ],
+        "wrong": [
+          81,
+          81
+        ],
+        "gained": 0,
+        "lost": 0,
+        "contract": {
+          "wrong_allowed": 81,
+          "required_excluded": 81,
+          "example": [
+            15,
+            5,
+            1,
+            0
+          ]
+        },
+        "feedback": false,
+        "total_ns": 3295762582,
+        "repair_ns": 0,
+        "selected": 6,
+        "forwards": 121
+      },
+      "E": {
+        "verdicts": [
+          [
+            "escaped",
+            "caught"
+          ],
+          [
+            "escaped",
+            "caught"
+          ]
+        ],
+        "wrong": [
+          81,
+          81
+        ],
+        "gained": 0,
+        "lost": 0,
+        "contract": {
+          "wrong_allowed": 81,
+          "required_excluded": 81,
+          "example": [
+            15,
+            5,
+            1,
+            0
+          ]
+        },
+        "feedback": false,
+        "total_ns": 3496667124,
+        "repair_ns": 0,
+        "selected": 6,
+        "forwards": 179
+      },
+      "F0": {
+        "verdicts": [
+          [
+            "caught",
+            "caught"
+          ],
+          [
+            "caught",
+            "caught"
+          ]
+        ],
+        "wrong": [
+          69,
+          69
+        ],
+        "gained": 0,
+        "lost": 0,
+        "contract": {
+          "wrong_allowed": 0,
+          "required_excluded": 0,
+          "example": null
+        },
+        "feedback": false,
+        "total_ns": 3074444385,
+        "repair_ns": 0,
+        "selected": 3,
+        "forwards": 136
+      },
+      "F1": {
+        "verdicts": [
+          [
+            "caught",
+            "caught"
+          ],
+          [
+            "caught",
+            "caught"
+          ]
+        ],
+        "wrong": [
+          69,
+          69
+        ],
+        "gained": 0,
+        "lost": 0,
+        "contract": {
+          "wrong_allowed": 0,
+          "required_excluded": 0,
+          "example": null
+        },
+        "feedback": true,
+        "total_ns": 4071360862,
+        "repair_ns": 1475335814,
+        "selected": 6,
+        "forwards": 167
+      }
+    },
+    "mutations": {
+      "A/B/C": {
+        ">": "caught",
+        "always": "caught",
+        "never": "caught"
+      },
+      "D/E": {
+        ">": "unknown",
+        "always": "unknown",
+        "never": "escaped"
+      },
+      "F0/F1": {
+        ">": "caught",
+        "always": "caught",
+        "never": "caught"
+      }
+    },
+    "tool_ns_including_controls": 23722549626,
+    "initial": {
+      "caught": 5,
+      "escaped": 2
+    }
+  },
+  "T19": {
+    "arms": {
+      "A": {
+        "verdicts": [
+          [
+            "caught",
+            "caught"
+          ],
+          [
+            "caught",
+            "caught"
+          ]
+        ],
+        "wrong": [
+          15,
+          15
+        ],
+        "gained": 0,
+        "lost": 0,
+        "contract": {
+          "wrong_allowed": 0,
+          "required_excluded": 0,
+          "example": null
+        },
+        "feedback": false,
+        "total_ns": 1818547142,
+        "repair_ns": 0,
+        "selected": 3,
+        "forwards": 74
+      },
+      "B": {
+        "verdicts": [
+          [
+            "caught",
+            "caught"
+          ],
+          [
+            "caught",
+            "caught"
+          ]
+        ],
+        "wrong": [
+          15,
+          15
+        ],
+        "gained": 0,
+        "lost": 0,
+        "contract": {
+          "wrong_allowed": 0,
+          "required_excluded": 0,
+          "example": null
+        },
+        "feedback": false,
+        "total_ns": 2356954278,
+        "repair_ns": 0,
+        "selected": 3,
+        "forwards": 120
+      },
+      "C": {
+        "verdicts": [
+          [
+            "caught",
+            "caught"
+          ],
+          [
+            "caught",
+            "caught"
+          ]
+        ],
+        "wrong": [
+          15,
+          15
+        ],
+        "gained": 0,
+        "lost": 0,
+        "contract": {
+          "wrong_allowed": 0,
+          "required_excluded": 0,
+          "example": null
+        },
+        "feedback": true,
+        "total_ns": 3854479687,
+        "repair_ns": 1380893552,
+        "selected": 6,
+        "forwards": 152
+      },
+      "D": {
+        "verdicts": [
+          [
+            "escaped",
+            "caught"
+          ],
+          [
+            "escaped",
+            "caught"
+          ]
+        ],
+        "wrong": [
+          15,
+          15
+        ],
+        "gained": 0,
+        "lost": 0,
+        "contract": {
+          "wrong_allowed": 15,
+          "required_excluded": 15,
+          "example": [
+            15,
+            16,
+            1,
+            0
+          ]
+        },
+        "feedback": false,
+        "total_ns": 3571710500,
+        "repair_ns": 0,
+        "selected": 6,
+        "forwards": 122
+      },
+      "E": {
+        "verdicts": [
+          [
+            "escaped",
+            "caught"
+          ],
+          [
+            "escaped",
+            "caught"
+          ]
+        ],
+        "wrong": [
+          15,
+          15
+        ],
+        "gained": 0,
+        "lost": 0,
+        "contract": {
+          "wrong_allowed": 15,
+          "required_excluded": 15,
+          "example": [
+            15,
+            16,
+            1,
+            0
+          ]
+        },
+        "feedback": false,
+        "total_ns": 3597314377,
+        "repair_ns": 0,
+        "selected": 6,
+        "forwards": 181
+      },
+      "F0": {
+        "verdicts": [
+          [
+            "caught",
+            "caught"
+          ],
+          [
+            "caught",
+            "caught"
+          ]
+        ],
+        "wrong": [
+          27,
+          27
+        ],
+        "gained": 0,
+        "lost": 0,
+        "contract": {
+          "wrong_allowed": 0,
+          "required_excluded": 0,
+          "example": null
+        },
+        "feedback": false,
+        "total_ns": 2802408441,
+        "repair_ns": 0,
+        "selected": 3,
+        "forwards": 137
+      },
+      "F1": {
+        "verdicts": [
+          [
+            "caught",
+            "caught"
+          ],
+          [
+            "caught",
+            "caught"
+          ]
+        ],
+        "wrong": [
+          27,
+          27
+        ],
+        "gained": 0,
+        "lost": 0,
+        "contract": {
+          "wrong_allowed": 0,
+          "required_excluded": 0,
+          "example": null
+        },
+        "feedback": true,
+        "total_ns": 4323639487,
+        "repair_ns": 1664829963,
+        "selected": 6,
+        "forwards": 169
+      }
+    },
+    "mutations": {
+      "A/B/C": {
+        "<=": "caught",
+        "always": "caught",
+        "never": "caught"
+      },
+      "D/E": {
+        "<=": "caught",
+        "always": "caught",
+        "never": "escaped"
+      },
+      "F0/F1": {
+        "<=": "caught",
+        "always": "caught",
+        "never": "caught"
+      }
+    },
+    "tool_ns_including_controls": 22086847135,
+    "initial": {
+      "caught": 5,
+      "escaped": 2
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "observed_cases": [
+    {
+      "cleanup_attempts": 1,
+      "final_balance": [
+        8,
+        3
+      ],
+      "gate_balance": [
+        8,
+        3
+      ],
+      "gate_owned": 1,
+      "moved": 1,
+      "outstanding": 0,
+      "trace": [
+        "acquire",
+        "debit",
+        "destination",
+        "request_cancel",
+        "fail_cleanup",
+        "drop_empty",
+        "take_cancelled"
+      ]
+    },
+    {
+      "cleanup_attempts": 1,
+      "final_balance": [
+        8,
+        5
+      ],
+      "gate_balance": [
+        8,
+        3
+      ],
+      "gate_owned": 1,
+      "moved": 1,
+      "outstanding": 0,
+      "trace": [
+        "acquire",
+        "debit",
+        "destination",
+        "proceed",
+        "credit",
+        "fail_cleanup",
+        "drop_empty",
+        "take_completed"
+      ]
+    }
+  ],
+  "raw_run_variants": {
+    "37": {
+      "native_sha256": "7aa5a84eab1520b9fa24b2042a562c4f5ed475aa4e63f8fe3d6a067cce681643",
+      "observer_archive_sha256": "4105280c7f7189a1a3ea19bb573d5ea280fe53f38825844a012a2ed66b22805c",
+      "publication_and_build": "46909d3fac58ae07d322d26c6635a27544124afa91a3de06edf9782852060487",
+      "receipt_sha256": "dc41443c85ee1fb81ab0291956386740633baf3a5222da3e0b0c3924b954ae03",
+      "sampled_scratch_bytes": 10465643
+    },
+    "91": {
+      "native_sha256": "ed587f55577c46611b6999242f04820a34a82d4fc7377f25464afc2fb21df34a",
+      "observer_archive_sha256": "8023c9be7d60c508a079b99bf5baf3d5d32836a3821d6ee4e713e4ceae312be1",
+      "publication_and_build": "6c6787dcd406a7c0cea2990f57be2a1e978adee61b2da6bac9c11806a3e78e4d",
+      "receipt_sha256": "8c33248e8a48f97d180c985f939620f23a9fc887e202e2c47271f051f38cb941",
+      "sampled_scratch_bytes": 10465634
+    }
+  },
+  "refused_path": {
+    "code": "ValidationFailed",
+    "message": "migrating_cleanup::event_c requires a synchronous C import caller"
+  },
+  "stable_sha256": "b61dc7cface26891f519fc43bc1affd1f5f59541a6b7cbd4d8fc3e5907be42ed",
+  "verification_status": "ASSUMPTIONS_RECORDED"
+}

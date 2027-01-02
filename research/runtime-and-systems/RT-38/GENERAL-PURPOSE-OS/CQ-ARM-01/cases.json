@@ -1,0 +1,22 @@
+{
+  "study": "os-async-ipc",
+  "experiment": "CQ-ARM-01",
+  "operation": {"id": 101, "generation": 7, "frame": 3, "offset": 0, "length": 16},
+  "capacity": 1,
+  "arms": ["always", "armed"],
+  "schedules": [
+    ["gap", "E P S A R W D"],
+    ["pending", "E A R P S W D"],
+    ["blocked", "E A R W P S D"],
+    ["cancel-first", "E C P S A R W D"],
+    ["reply-first", "E A R W P C S D"],
+    ["split", "E P A R W D S C"]
+  ],
+  "faults": [
+    ["gap", "skip-recheck"],
+    ["blocked", "drop-signal"],
+    ["cancel-first", "release-on-request"],
+    ["reply-first", "overwrite-reply"],
+    ["split", "settle-twice"]
+  ]
+}

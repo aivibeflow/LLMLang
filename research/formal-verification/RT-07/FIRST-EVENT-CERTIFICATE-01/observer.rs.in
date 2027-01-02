@@ -1,0 +1,27 @@
+use std::cell::Cell;
+use llmlang_native::{{EXPORT}} as first;
+
+struct Item {
+    id: u8,
+    allocation: Box<u8>,
+}
+
+fn main() {
+    for events in [[None, None], [None, Some(9)], [Some(7), None], [Some(7), Some(9)]] {
+        let original = events.map(|id| id.map(|id| Item { id, allocation: Box::new(id) }));
+        let expected_address = original[0].as_ref().map(|item| &*item.allocation as *const u8);
+        let mut values = original.into_iter();
+        let pulls = Cell::new(0);
+        let mut iterator = std::iter::from_fn(|| {
+            pulls.set(pulls.get() + 1);
+            values.next().flatten()
+        });
+        let observed = first(&mut iterator);
+        let initial_pulls = pulls.get();
+        let observed_address = observed.as_ref().map(|item| &*item.allocation as *const u8);
+        let other = iterator.next();
+        println!("{} {} {} {} {}", initial_pulls, pulls.get(),
+                 observed.map_or(0, |item| item.id), other.map_or(0, |item| item.id),
+                 usize::from(expected_address == observed_address));
+    }
+}

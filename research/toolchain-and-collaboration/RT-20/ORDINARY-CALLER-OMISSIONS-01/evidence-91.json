@@ -1,0 +1,974 @@
+{
+  "base": {
+    "git_head": "a9bb5937c58b6c083498ed365b065914f5b1a8f6",
+    "ids": {
+      "add": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+      "contract": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4",
+      "main": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266"
+    },
+    "snapshot": "55f6e8cc6f0e393e40fe3bf9ec1ed3ad5f1c43f63a2d38f8bb8600cd96d3b71d",
+    "source": {
+      "caller_body": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+      "caller_content": "f5900d36eaeaa4f2a29a1ec4251e32eb824a223c6ff2bcb04288342552a0d53a",
+      "edge": {
+        "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+        "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+        "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+      },
+      "provider_body": "{ return 91; }",
+      "provider_content": "d4d389dbadbaa5cf262f722ab9c5510f781a3de0c815b8344ff01eab660eab96"
+    },
+    "verification_status": "VERIFIED"
+  },
+  "baseline": "526c21d5f04f326be34cda3009377d90fd5528e0",
+  "cases": {
+    "bind": {
+      "apply": {
+        "identities": {
+          "add_v2": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+          "contract_v2": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64",
+          "main_v2": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+          "public_v2": "6328a64911a799ed1d073e3ce3bac7092dd50ddc5e5a8b866617544f529dc7de"
+        },
+        "revision": 1
+      },
+      "base": {
+        "edges": [
+          {
+            "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          }
+        ],
+        "entry": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+        "entry_body": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+        "exports": [
+          {
+            "arch": "",
+            "impl_hash": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "interface_hash": "5a3f162e081142b8982f17916c039d8bc4d4137086d52ddd0b455c030f63719d",
+            "name": "main",
+            "os": ""
+          }
+        ],
+        "provider_body": "{ return 91; }",
+        "selected_edge": {
+          "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+          "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+          "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+        },
+        "version": "1.0.0"
+      },
+      "commit": {
+        "exported_members": 47,
+        "revision": 1,
+        "snapshot": "1e65804a4d9051dcb040aafe957e20fc2ed1d1ec1d217289087d3032d2a62dcf",
+        "status": "VERIFIED"
+      },
+      "git": {
+        "bindings": [
+          {
+            "arch": "",
+            "implHash": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "interfaceHash": "5a3f162e081142b8982f17916c039d8bc4d4137086d52ddd0b455c030f63719d",
+            "os": "",
+            "versionHash": "88a8866486e6f166ce944be2fd6ffbfd88322dd82cfed9929a38e0a4a1badf79"
+          }
+        ],
+        "entry_body": "{ return call(\"637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19\", \"7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64\"); }",
+        "exact_routes": {
+          "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266": {
+            "caller_body": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+            "edge": {
+              "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+              "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+              "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+            },
+            "provider_body": "{ return 91; }"
+          },
+          "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f": {
+            "caller_body": "{ return call(\"637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19\", \"7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64\"); }",
+            "edge": {
+              "callee": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+              "caller": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+              "required_contract_hash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+            },
+            "provider_body": "{ return 92; }"
+          }
+        },
+        "files": {
+          "ordinary_caller_revision/bindings.dump": "240b162ba2023a136f8732976ba1545aa19bf3ea3f48bf3b6db16531ce32129c",
+          "ordinary_caller_revision/bindings.index.json": "974734070203fb81c403614abb569f8002e57dc75a68acb020d9eec3f377cf67",
+          "ordinary_caller_revision/bindings.json": "2b151dc8e998ed901d53709a2d60796d4e73513f53d86e38e063a59910b31e85",
+          "ordinary_caller_revision/constants.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/constants.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/constants.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/contract_rules.dump": "809468a7206f53702625c39a13e4932f1f8d4cbe5d0d2645d606a973560c95fc",
+          "ordinary_caller_revision/contract_rules.index.json": "9993fb7a8498ced48ea22ac2aac2ffe0edd27a8031d928a2f1e3ec8bb4120648",
+          "ordinary_caller_revision/contract_rules.json": "2c8e80ec212c06c4bd9d697916f3da9875002a19f5bd2b2016cab9a472dacbb3",
+          "ordinary_caller_revision/contracts.dump": "463ba79a2fc364e602938c8afb8ed17aa73826a4fc8a300415d866c216efb1dd",
+          "ordinary_caller_revision/contracts.index.json": "1774837e2ffb9c9fa24657c4c2cf83635b0c67019fbc2f4711d14dec9eb70dd2",
+          "ordinary_caller_revision/contracts.json": "506b04704a6dd83c133a9226318e19a0ff3b0470d78b06fa57a52ad4234ea6bd",
+          "ordinary_caller_revision/exports.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/exports.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/exports.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/function_signatures.dump": "ddb898510d63c8158bc1fa328cd5d14d1fa8303418f65bd48bd861d4bc2dbb09",
+          "ordinary_caller_revision/function_signatures.index.json": "b48e90f6c2e246d14795e3db0cdaa64859deda1df594a348c92c0a31e5047482",
+          "ordinary_caller_revision/function_signatures.json": "fbee08ddf9f05c75cc084a207a99228d657d33e5e7ff01aa448a1239a4b3295e",
+          "ordinary_caller_revision/functions.dump": "a6ec8937711f5950c7c58df0c979dcb197bd69bd79f60761e93a0d4baca2f6c2",
+          "ordinary_caller_revision/functions.index.json": "22e217a170619f6abf81d836dd4bf45f684e86fb1e3cd3ea786d4dd7659e9c27",
+          "ordinary_caller_revision/functions.json": "c3da002c4d9a20ad186a15372d9fad4c2e644b99a2134b60e0d48a115798e67b",
+          "ordinary_caller_revision/interfaces.dump": "9c9237c57010f4a71196cc0e00d452c25f9223c53731f203dbedcdc648de8775",
+          "ordinary_caller_revision/interfaces.index.json": "c3985a0ec976fae83df499bf95aa327d7d496497ddad4e9ea8bc5e2032faadfc",
+          "ordinary_caller_revision/interfaces.json": "1a32a3d469196f56e706c1ce5822bdd463ad7ae34adb38618b0b46e2da091968",
+          "ordinary_caller_revision/manifest.json": "82df4ccf671f2216b2e76b067a7bdb4e6cb4a0e28f8fbe78e2c3ebf3d28ad9ac",
+          "ordinary_caller_revision/package.json": "e3036ee3c06f9d12bfec28b491cd5e37ecebfc459196f1cbdc4c291e73b4d310",
+          "ordinary_caller_revision/structure_bindings.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/structure_bindings.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/structure_bindings.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/structure_layouts.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/structure_layouts.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/structure_layouts.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/structure_types.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/structure_types.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/structure_types.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/structures.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/structures.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/structures.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/verification_obligations.dump": "22b0b64e65642e91822de74f8e008b912000300c1765d1f0887ed527ac86bd25",
+          "ordinary_caller_revision/verification_obligations.index.json": "58dcc58883310eceed0b97d9016955fcd6905d72192d4bb313d75947ce5dec45",
+          "ordinary_caller_revision/verification_obligations.json": "275f414b7fc78d6cf479930dea86f248d3bdff0c57412e47a400e18bdea1e04e",
+          "ordinary_caller_revision/verification_runs.dump": "c52cf9429993140a2b80860759455f222aa63f1734a73a93a4ed634a44ae5b59",
+          "ordinary_caller_revision/verification_runs.index.json": "ab687e17ea0ec0403319e3884d35a175428462b8b986e9a91ecaf297200af634",
+          "ordinary_caller_revision/verification_runs.json": "127ad83e16ac5ef3bcd8cde5f9fa2ab0cd628e22f2fefcb2f47e9cbdc5df124b",
+          "ordinary_caller_revision/versions.dump": "2763b8f84881dab76ac59632f7dd2183ad80f276fab1e4c98c8f4a7509242e4e",
+          "ordinary_caller_revision/versions.index.json": "4caabf481eaf65fdf6e141b6f327489305b86df69763e7b2973851dbd3bb90f8",
+          "ordinary_caller_revision/versions.json": "d0f48c58d9c459106366f203c3b13cf9c6b73f616c129ef4ed9d55e7e8fcc6c2"
+        },
+        "head": "bfe3a1f5e73196c12516cc4fb0ec6abef1231bd3",
+        "interfaces": [
+          {
+            "interfaceHash": "5a3f162e081142b8982f17916c039d8bc4d4137086d52ddd0b455c030f63719d",
+            "name": "main",
+            "publicContractHash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          },
+          {
+            "interfaceHash": "6328a64911a799ed1d073e3ce3bac7092dd50ddc5e5a8b866617544f529dc7de",
+            "name": "main",
+            "publicContractHash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+          }
+        ],
+        "provider_body": "{ return 92; }",
+        "rules": [
+          {
+            "contractHash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == 92"
+            },
+            "ruleHash": "6ebb106ec0699afda1dd8dd81d57e84f9c1fd5f7abb46fe433ef2d700e4adcdb"
+          },
+          {
+            "contractHash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == 91"
+            },
+            "ruleHash": "ac12cc80e5934f532c2c82f5e456bb27adb40919314168be3ef00a95c1b26d88"
+          }
+        ],
+        "selected_entry": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+        "snapshot": "1e65804a4d9051dcb040aafe957e20fc2ed1d1ec1d217289087d3032d2a62dcf",
+        "tree": "f8709ce9045cf08944636624c8bc38b8b35862d7"
+      },
+      "initial_catalog_sha256": "823b35aa1646c12a20366ac38f1a5ddaaa2a645c25fc06810efce71a5b487c0b",
+      "initial_exported_members": 0,
+      "operations": [
+        "set_version",
+        "put_contract",
+        "put_function_provider",
+        "put_function_caller",
+        "put_interface",
+        "set_entry_point"
+      ],
+      "selected": {
+        "edges": [
+          {
+            "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          },
+          {
+            "callee": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+            "caller": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+            "required_contract_hash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+          }
+        ],
+        "entry": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+        "entry_body": "{ return call(\"637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19\", \"7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64\"); }",
+        "exports": [
+          {
+            "arch": "",
+            "impl_hash": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "interface_hash": "5a3f162e081142b8982f17916c039d8bc4d4137086d52ddd0b455c030f63719d",
+            "name": "main",
+            "os": ""
+          }
+        ],
+        "provider_body": "{ return 92; }",
+        "selected_edge": {
+          "callee": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+          "caller": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+          "required_contract_hash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+        },
+        "version": "2.0.0"
+      },
+      "stale_code": "StaleRevision",
+      "verification": {
+        "calls": [
+          {
+            "callee_impl_hash": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller_impl_hash": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          },
+          {
+            "callee_impl_hash": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+            "caller_impl_hash": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+            "required_contract_hash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+          }
+        ],
+        "report_ok": true,
+        "status": "VERIFIED"
+      }
+    },
+    "complete": {
+      "apply": {
+        "identities": {
+          "add_v2": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+          "contract_v2": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64",
+          "main_v2": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+          "public_v2": "6328a64911a799ed1d073e3ce3bac7092dd50ddc5e5a8b866617544f529dc7de"
+        },
+        "revision": 1
+      },
+      "base": {
+        "edges": [
+          {
+            "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          }
+        ],
+        "entry": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+        "entry_body": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+        "exports": [
+          {
+            "arch": "",
+            "impl_hash": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "interface_hash": "5a3f162e081142b8982f17916c039d8bc4d4137086d52ddd0b455c030f63719d",
+            "name": "main",
+            "os": ""
+          }
+        ],
+        "provider_body": "{ return 91; }",
+        "selected_edge": {
+          "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+          "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+          "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+        },
+        "version": "1.0.0"
+      },
+      "commit": {
+        "exported_members": 47,
+        "revision": 1,
+        "snapshot": "260cf46cb17440dc64b3c66e3114977709f84e497cc940a15976cfdfa3da85fd",
+        "status": "VERIFIED"
+      },
+      "git": {
+        "bindings": [
+          {
+            "arch": "",
+            "implHash": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+            "interfaceHash": "6328a64911a799ed1d073e3ce3bac7092dd50ddc5e5a8b866617544f529dc7de",
+            "os": "",
+            "versionHash": "88a8866486e6f166ce944be2fd6ffbfd88322dd82cfed9929a38e0a4a1badf79"
+          }
+        ],
+        "entry_body": "{ return call(\"637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19\", \"7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64\"); }",
+        "exact_routes": {
+          "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266": {
+            "caller_body": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+            "edge": {
+              "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+              "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+              "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+            },
+            "provider_body": "{ return 91; }"
+          },
+          "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f": {
+            "caller_body": "{ return call(\"637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19\", \"7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64\"); }",
+            "edge": {
+              "callee": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+              "caller": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+              "required_contract_hash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+            },
+            "provider_body": "{ return 92; }"
+          }
+        },
+        "files": {
+          "ordinary_caller_revision/bindings.dump": "38d6a6a39198567f3c8303541b536628e32fff3695890936e1a25d0f98a42115",
+          "ordinary_caller_revision/bindings.index.json": "6b5437580044bd89ffa825ff90375bc06c2a48ba490bc10ce9b0bfb2121dc6b7",
+          "ordinary_caller_revision/bindings.json": "2bfed6ccf13c9c7fde8fdcecace085dc18ed60ff9b747807d4f4ae299f514ad8",
+          "ordinary_caller_revision/constants.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/constants.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/constants.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/contract_rules.dump": "809468a7206f53702625c39a13e4932f1f8d4cbe5d0d2645d606a973560c95fc",
+          "ordinary_caller_revision/contract_rules.index.json": "9993fb7a8498ced48ea22ac2aac2ffe0edd27a8031d928a2f1e3ec8bb4120648",
+          "ordinary_caller_revision/contract_rules.json": "2c8e80ec212c06c4bd9d697916f3da9875002a19f5bd2b2016cab9a472dacbb3",
+          "ordinary_caller_revision/contracts.dump": "463ba79a2fc364e602938c8afb8ed17aa73826a4fc8a300415d866c216efb1dd",
+          "ordinary_caller_revision/contracts.index.json": "1774837e2ffb9c9fa24657c4c2cf83635b0c67019fbc2f4711d14dec9eb70dd2",
+          "ordinary_caller_revision/contracts.json": "506b04704a6dd83c133a9226318e19a0ff3b0470d78b06fa57a52ad4234ea6bd",
+          "ordinary_caller_revision/exports.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/exports.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/exports.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/function_signatures.dump": "ddb898510d63c8158bc1fa328cd5d14d1fa8303418f65bd48bd861d4bc2dbb09",
+          "ordinary_caller_revision/function_signatures.index.json": "b48e90f6c2e246d14795e3db0cdaa64859deda1df594a348c92c0a31e5047482",
+          "ordinary_caller_revision/function_signatures.json": "fbee08ddf9f05c75cc084a207a99228d657d33e5e7ff01aa448a1239a4b3295e",
+          "ordinary_caller_revision/functions.dump": "a6ec8937711f5950c7c58df0c979dcb197bd69bd79f60761e93a0d4baca2f6c2",
+          "ordinary_caller_revision/functions.index.json": "22e217a170619f6abf81d836dd4bf45f684e86fb1e3cd3ea786d4dd7659e9c27",
+          "ordinary_caller_revision/functions.json": "c3da002c4d9a20ad186a15372d9fad4c2e644b99a2134b60e0d48a115798e67b",
+          "ordinary_caller_revision/interfaces.dump": "9c9237c57010f4a71196cc0e00d452c25f9223c53731f203dbedcdc648de8775",
+          "ordinary_caller_revision/interfaces.index.json": "c3985a0ec976fae83df499bf95aa327d7d496497ddad4e9ea8bc5e2032faadfc",
+          "ordinary_caller_revision/interfaces.json": "1a32a3d469196f56e706c1ce5822bdd463ad7ae34adb38618b0b46e2da091968",
+          "ordinary_caller_revision/manifest.json": "82df4ccf671f2216b2e76b067a7bdb4e6cb4a0e28f8fbe78e2c3ebf3d28ad9ac",
+          "ordinary_caller_revision/package.json": "d6571288f7eef999dc6b0c0cd7a9defaa10a9353d50c4c4a06a0ab51d4461950",
+          "ordinary_caller_revision/structure_bindings.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/structure_bindings.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/structure_bindings.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/structure_layouts.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/structure_layouts.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/structure_layouts.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/structure_types.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/structure_types.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/structure_types.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/structures.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/structures.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/structures.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/verification_obligations.dump": "476654be5460923d028c8d8e92b1f33b62aab77b53a8bfc3fc0ffaebdc6d7fe8",
+          "ordinary_caller_revision/verification_obligations.index.json": "f45736dd28ab2eef21a7278210359fb387b66342ff1b1177cebf832c52b49400",
+          "ordinary_caller_revision/verification_obligations.json": "08e45d1d145e7a6cb9f1b65300517da65e039480ed21ac7f3ac70dab46183fb7",
+          "ordinary_caller_revision/verification_runs.dump": "d47bcdc57366a9eab99f5cd6ea7538a7fc7604886961308f1304d93bb7f4015a",
+          "ordinary_caller_revision/verification_runs.index.json": "9c114a5682e5ccfde7270026873ab55463c429d45d88d7eb82e744e4ee2f79fd",
+          "ordinary_caller_revision/verification_runs.json": "f6466195983b25a0872f4d6abcfb63b0a7c74d25a3fd330bdca1cc51c3d645bf",
+          "ordinary_caller_revision/versions.dump": "7ed3647f3075699dcebac002a72a77ff6ef35e5754b56419016009a4b45b9fc9",
+          "ordinary_caller_revision/versions.index.json": "dfc2d7e34ff13bfad00d5c025d348585c725b3cc25f37e58e90c793b0e9b2962",
+          "ordinary_caller_revision/versions.json": "27d58c7d8ad8e6ccc09ef8079870075d1baa786ce0347b30be26440f56486e7f"
+        },
+        "head": "9bc69f2cbe2aefee41beaab01c2d5207ca01f14d",
+        "interfaces": [
+          {
+            "interfaceHash": "5a3f162e081142b8982f17916c039d8bc4d4137086d52ddd0b455c030f63719d",
+            "name": "main",
+            "publicContractHash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          },
+          {
+            "interfaceHash": "6328a64911a799ed1d073e3ce3bac7092dd50ddc5e5a8b866617544f529dc7de",
+            "name": "main",
+            "publicContractHash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+          }
+        ],
+        "provider_body": "{ return 92; }",
+        "rules": [
+          {
+            "contractHash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == 92"
+            },
+            "ruleHash": "6ebb106ec0699afda1dd8dd81d57e84f9c1fd5f7abb46fe433ef2d700e4adcdb"
+          },
+          {
+            "contractHash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == 91"
+            },
+            "ruleHash": "ac12cc80e5934f532c2c82f5e456bb27adb40919314168be3ef00a95c1b26d88"
+          }
+        ],
+        "selected_entry": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+        "snapshot": "260cf46cb17440dc64b3c66e3114977709f84e497cc940a15976cfdfa3da85fd",
+        "tree": "5f57674c41c53c17ad96a5f0a59ee715187d4847"
+      },
+      "initial_catalog_sha256": "823b35aa1646c12a20366ac38f1a5ddaaa2a645c25fc06810efce71a5b487c0b",
+      "initial_exported_members": 0,
+      "operations": [
+        "set_version",
+        "put_contract",
+        "put_function_provider",
+        "put_function_caller",
+        "put_interface",
+        "bind",
+        "set_entry_point"
+      ],
+      "selected": {
+        "edges": [
+          {
+            "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          },
+          {
+            "callee": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+            "caller": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+            "required_contract_hash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+          }
+        ],
+        "entry": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+        "entry_body": "{ return call(\"637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19\", \"7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64\"); }",
+        "exports": [
+          {
+            "arch": "",
+            "impl_hash": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+            "interface_hash": "6328a64911a799ed1d073e3ce3bac7092dd50ddc5e5a8b866617544f529dc7de",
+            "name": "main",
+            "os": ""
+          }
+        ],
+        "provider_body": "{ return 92; }",
+        "selected_edge": {
+          "callee": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+          "caller": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+          "required_contract_hash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+        },
+        "version": "2.0.0"
+      },
+      "stale_code": "StaleRevision",
+      "verification": {
+        "calls": [
+          {
+            "callee_impl_hash": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller_impl_hash": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          },
+          {
+            "callee_impl_hash": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+            "caller_impl_hash": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+            "required_contract_hash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+          }
+        ],
+        "report_ok": true,
+        "status": "VERIFIED"
+      }
+    },
+    "put_contract": {
+      "apply": {
+        "catalog_sha256": "823b35aa1646c12a20366ac38f1a5ddaaa2a645c25fc06810efce71a5b487c0b",
+        "code": "MissingReference",
+        "exported_members": 0,
+        "message": "local contract_v2 does not identify a contracts"
+      },
+      "base": {
+        "edges": [
+          {
+            "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          }
+        ],
+        "entry": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+        "entry_body": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+        "exports": [
+          {
+            "arch": "",
+            "impl_hash": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "interface_hash": "5a3f162e081142b8982f17916c039d8bc4d4137086d52ddd0b455c030f63719d",
+            "name": "main",
+            "os": ""
+          }
+        ],
+        "provider_body": "{ return 91; }",
+        "selected_edge": {
+          "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+          "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+          "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+        },
+        "version": "1.0.0"
+      },
+      "initial_catalog_sha256": "823b35aa1646c12a20366ac38f1a5ddaaa2a645c25fc06810efce71a5b487c0b",
+      "initial_exported_members": 0,
+      "operations": [
+        "set_version",
+        "put_function_provider",
+        "put_function_caller",
+        "put_interface",
+        "bind",
+        "set_entry_point"
+      ]
+    },
+    "put_function_caller": {
+      "apply": {
+        "catalog_sha256": "823b35aa1646c12a20366ac38f1a5ddaaa2a645c25fc06810efce71a5b487c0b",
+        "code": "MissingReference",
+        "exported_members": 0,
+        "message": "local main_v2 does not identify a functions"
+      },
+      "base": {
+        "edges": [
+          {
+            "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          }
+        ],
+        "entry": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+        "entry_body": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+        "exports": [
+          {
+            "arch": "",
+            "impl_hash": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "interface_hash": "5a3f162e081142b8982f17916c039d8bc4d4137086d52ddd0b455c030f63719d",
+            "name": "main",
+            "os": ""
+          }
+        ],
+        "provider_body": "{ return 91; }",
+        "selected_edge": {
+          "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+          "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+          "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+        },
+        "version": "1.0.0"
+      },
+      "initial_catalog_sha256": "823b35aa1646c12a20366ac38f1a5ddaaa2a645c25fc06810efce71a5b487c0b",
+      "initial_exported_members": 0,
+      "operations": [
+        "set_version",
+        "put_contract",
+        "put_function_provider",
+        "put_interface",
+        "bind",
+        "set_entry_point"
+      ]
+    },
+    "put_function_provider": {
+      "apply": {
+        "catalog_sha256": "823b35aa1646c12a20366ac38f1a5ddaaa2a645c25fc06810efce71a5b487c0b",
+        "code": "MissingReference",
+        "exported_members": 0,
+        "message": "local add_v2 does not identify a functions"
+      },
+      "base": {
+        "edges": [
+          {
+            "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          }
+        ],
+        "entry": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+        "entry_body": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+        "exports": [
+          {
+            "arch": "",
+            "impl_hash": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "interface_hash": "5a3f162e081142b8982f17916c039d8bc4d4137086d52ddd0b455c030f63719d",
+            "name": "main",
+            "os": ""
+          }
+        ],
+        "provider_body": "{ return 91; }",
+        "selected_edge": {
+          "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+          "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+          "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+        },
+        "version": "1.0.0"
+      },
+      "initial_catalog_sha256": "823b35aa1646c12a20366ac38f1a5ddaaa2a645c25fc06810efce71a5b487c0b",
+      "initial_exported_members": 0,
+      "operations": [
+        "set_version",
+        "put_contract",
+        "put_function_caller",
+        "put_interface",
+        "bind",
+        "set_entry_point"
+      ]
+    },
+    "put_interface": {
+      "apply": {
+        "catalog_sha256": "823b35aa1646c12a20366ac38f1a5ddaaa2a645c25fc06810efce71a5b487c0b",
+        "code": "MissingReference",
+        "exported_members": 0,
+        "message": "local public_v2 does not identify a interfaces"
+      },
+      "base": {
+        "edges": [
+          {
+            "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          }
+        ],
+        "entry": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+        "entry_body": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+        "exports": [
+          {
+            "arch": "",
+            "impl_hash": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "interface_hash": "5a3f162e081142b8982f17916c039d8bc4d4137086d52ddd0b455c030f63719d",
+            "name": "main",
+            "os": ""
+          }
+        ],
+        "provider_body": "{ return 91; }",
+        "selected_edge": {
+          "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+          "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+          "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+        },
+        "version": "1.0.0"
+      },
+      "initial_catalog_sha256": "823b35aa1646c12a20366ac38f1a5ddaaa2a645c25fc06810efce71a5b487c0b",
+      "initial_exported_members": 0,
+      "operations": [
+        "set_version",
+        "put_contract",
+        "put_function_provider",
+        "put_function_caller",
+        "bind",
+        "set_entry_point"
+      ]
+    },
+    "set_entry_point": {
+      "apply": {
+        "identities": {
+          "add_v2": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+          "contract_v2": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64",
+          "main_v2": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+          "public_v2": "6328a64911a799ed1d073e3ce3bac7092dd50ddc5e5a8b866617544f529dc7de"
+        },
+        "revision": 1
+      },
+      "base": {
+        "edges": [
+          {
+            "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          }
+        ],
+        "entry": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+        "entry_body": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+        "exports": [
+          {
+            "arch": "",
+            "impl_hash": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "interface_hash": "5a3f162e081142b8982f17916c039d8bc4d4137086d52ddd0b455c030f63719d",
+            "name": "main",
+            "os": ""
+          }
+        ],
+        "provider_body": "{ return 91; }",
+        "selected_edge": {
+          "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+          "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+          "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+        },
+        "version": "1.0.0"
+      },
+      "commit": {
+        "exported_members": 47,
+        "revision": 1,
+        "snapshot": "18bedd16611d4e2cc3c602a1726ebc66c20f23d1675849d04027838538a0ad63",
+        "status": "VERIFIED"
+      },
+      "git": {
+        "bindings": [
+          {
+            "arch": "",
+            "implHash": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+            "interfaceHash": "6328a64911a799ed1d073e3ce3bac7092dd50ddc5e5a8b866617544f529dc7de",
+            "os": "",
+            "versionHash": "88a8866486e6f166ce944be2fd6ffbfd88322dd82cfed9929a38e0a4a1badf79"
+          }
+        ],
+        "entry_body": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+        "exact_routes": {
+          "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266": {
+            "caller_body": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+            "edge": {
+              "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+              "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+              "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+            },
+            "provider_body": "{ return 91; }"
+          },
+          "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f": {
+            "caller_body": "{ return call(\"637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19\", \"7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64\"); }",
+            "edge": {
+              "callee": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+              "caller": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+              "required_contract_hash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+            },
+            "provider_body": "{ return 92; }"
+          }
+        },
+        "files": {
+          "ordinary_caller_revision/bindings.dump": "38d6a6a39198567f3c8303541b536628e32fff3695890936e1a25d0f98a42115",
+          "ordinary_caller_revision/bindings.index.json": "6b5437580044bd89ffa825ff90375bc06c2a48ba490bc10ce9b0bfb2121dc6b7",
+          "ordinary_caller_revision/bindings.json": "2bfed6ccf13c9c7fde8fdcecace085dc18ed60ff9b747807d4f4ae299f514ad8",
+          "ordinary_caller_revision/constants.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/constants.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/constants.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/contract_rules.dump": "809468a7206f53702625c39a13e4932f1f8d4cbe5d0d2645d606a973560c95fc",
+          "ordinary_caller_revision/contract_rules.index.json": "9993fb7a8498ced48ea22ac2aac2ffe0edd27a8031d928a2f1e3ec8bb4120648",
+          "ordinary_caller_revision/contract_rules.json": "2c8e80ec212c06c4bd9d697916f3da9875002a19f5bd2b2016cab9a472dacbb3",
+          "ordinary_caller_revision/contracts.dump": "463ba79a2fc364e602938c8afb8ed17aa73826a4fc8a300415d866c216efb1dd",
+          "ordinary_caller_revision/contracts.index.json": "1774837e2ffb9c9fa24657c4c2cf83635b0c67019fbc2f4711d14dec9eb70dd2",
+          "ordinary_caller_revision/contracts.json": "506b04704a6dd83c133a9226318e19a0ff3b0470d78b06fa57a52ad4234ea6bd",
+          "ordinary_caller_revision/exports.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/exports.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/exports.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/function_signatures.dump": "ddb898510d63c8158bc1fa328cd5d14d1fa8303418f65bd48bd861d4bc2dbb09",
+          "ordinary_caller_revision/function_signatures.index.json": "b48e90f6c2e246d14795e3db0cdaa64859deda1df594a348c92c0a31e5047482",
+          "ordinary_caller_revision/function_signatures.json": "fbee08ddf9f05c75cc084a207a99228d657d33e5e7ff01aa448a1239a4b3295e",
+          "ordinary_caller_revision/functions.dump": "a6ec8937711f5950c7c58df0c979dcb197bd69bd79f60761e93a0d4baca2f6c2",
+          "ordinary_caller_revision/functions.index.json": "22e217a170619f6abf81d836dd4bf45f684e86fb1e3cd3ea786d4dd7659e9c27",
+          "ordinary_caller_revision/functions.json": "c3da002c4d9a20ad186a15372d9fad4c2e644b99a2134b60e0d48a115798e67b",
+          "ordinary_caller_revision/interfaces.dump": "9c9237c57010f4a71196cc0e00d452c25f9223c53731f203dbedcdc648de8775",
+          "ordinary_caller_revision/interfaces.index.json": "c3985a0ec976fae83df499bf95aa327d7d496497ddad4e9ea8bc5e2032faadfc",
+          "ordinary_caller_revision/interfaces.json": "1a32a3d469196f56e706c1ce5822bdd463ad7ae34adb38618b0b46e2da091968",
+          "ordinary_caller_revision/manifest.json": "82df4ccf671f2216b2e76b067a7bdb4e6cb4a0e28f8fbe78e2c3ebf3d28ad9ac",
+          "ordinary_caller_revision/package.json": "d37f1f6ed05a16326622166cb12977a5ce420b25fc4d2a44aea4ae42576c74c7",
+          "ordinary_caller_revision/structure_bindings.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/structure_bindings.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/structure_bindings.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/structure_layouts.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/structure_layouts.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/structure_layouts.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/structure_types.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/structure_types.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/structure_types.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/structures.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "ordinary_caller_revision/structures.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "ordinary_caller_revision/structures.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "ordinary_caller_revision/verification_obligations.dump": "ae4ad188d5a75d2c03ec621334686a11cac6aca46251e5111f25ec01dbcb4688",
+          "ordinary_caller_revision/verification_obligations.index.json": "a019923c72c8828e7a67de3732a6c9dc39563583681f7ca02cf3559e700b93e4",
+          "ordinary_caller_revision/verification_obligations.json": "7bb2642bb5235a688932a37780e272c72b20fc3cf36b3d0359cc62b7fb081e09",
+          "ordinary_caller_revision/verification_runs.dump": "2817ac814f96d86d870fb9aa308268ba82fa1753af17ca49d0e8e0f9f9ab9c1c",
+          "ordinary_caller_revision/verification_runs.index.json": "bae0482847cb3d57e5f869c9d7a3a74a0d1900429bc81db5c45d8affea5d505b",
+          "ordinary_caller_revision/verification_runs.json": "b6c770a4f85d694bab741515ca525c8dcde3819f0f13076621fa12b89920c594",
+          "ordinary_caller_revision/versions.dump": "7ed3647f3075699dcebac002a72a77ff6ef35e5754b56419016009a4b45b9fc9",
+          "ordinary_caller_revision/versions.index.json": "dfc2d7e34ff13bfad00d5c025d348585c725b3cc25f37e58e90c793b0e9b2962",
+          "ordinary_caller_revision/versions.json": "27d58c7d8ad8e6ccc09ef8079870075d1baa786ce0347b30be26440f56486e7f"
+        },
+        "head": "3aebec151fc4b036b0d1f585145f7df4620e389a",
+        "interfaces": [
+          {
+            "interfaceHash": "5a3f162e081142b8982f17916c039d8bc4d4137086d52ddd0b455c030f63719d",
+            "name": "main",
+            "publicContractHash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          },
+          {
+            "interfaceHash": "6328a64911a799ed1d073e3ce3bac7092dd50ddc5e5a8b866617544f529dc7de",
+            "name": "main",
+            "publicContractHash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+          }
+        ],
+        "provider_body": "{ return 91; }",
+        "rules": [
+          {
+            "contractHash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == 92"
+            },
+            "ruleHash": "6ebb106ec0699afda1dd8dd81d57e84f9c1fd5f7abb46fe433ef2d700e4adcdb"
+          },
+          {
+            "contractHash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == 91"
+            },
+            "ruleHash": "ac12cc80e5934f532c2c82f5e456bb27adb40919314168be3ef00a95c1b26d88"
+          }
+        ],
+        "selected_entry": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+        "snapshot": "18bedd16611d4e2cc3c602a1726ebc66c20f23d1675849d04027838538a0ad63",
+        "tree": "e84c4124c93c187461d1cf2e609de7648b88f9e2"
+      },
+      "initial_catalog_sha256": "823b35aa1646c12a20366ac38f1a5ddaaa2a645c25fc06810efce71a5b487c0b",
+      "initial_exported_members": 0,
+      "operations": [
+        "set_version",
+        "put_contract",
+        "put_function_provider",
+        "put_function_caller",
+        "put_interface",
+        "bind"
+      ],
+      "selected": {
+        "edges": [
+          {
+            "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          },
+          {
+            "callee": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+            "caller": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+            "required_contract_hash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+          }
+        ],
+        "entry": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+        "entry_body": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+        "exports": [
+          {
+            "arch": "",
+            "impl_hash": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+            "interface_hash": "6328a64911a799ed1d073e3ce3bac7092dd50ddc5e5a8b866617544f529dc7de",
+            "name": "main",
+            "os": ""
+          }
+        ],
+        "provider_body": "{ return 91; }",
+        "selected_edge": {
+          "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+          "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+          "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+        },
+        "version": "2.0.0"
+      },
+      "stale_code": "StaleRevision",
+      "verification": {
+        "calls": [
+          {
+            "callee_impl_hash": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller_impl_hash": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          },
+          {
+            "callee_impl_hash": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+            "caller_impl_hash": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+            "required_contract_hash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+          }
+        ],
+        "report_ok": true,
+        "status": "VERIFIED"
+      }
+    },
+    "set_version": {
+      "apply": {
+        "identities": {
+          "add_v2": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+          "contract_v2": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64",
+          "main_v2": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+          "public_v2": "6328a64911a799ed1d073e3ce3bac7092dd50ddc5e5a8b866617544f529dc7de"
+        },
+        "revision": 1
+      },
+      "base": {
+        "edges": [
+          {
+            "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          }
+        ],
+        "entry": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+        "entry_body": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+        "exports": [
+          {
+            "arch": "",
+            "impl_hash": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "interface_hash": "5a3f162e081142b8982f17916c039d8bc4d4137086d52ddd0b455c030f63719d",
+            "name": "main",
+            "os": ""
+          }
+        ],
+        "provider_body": "{ return 91; }",
+        "selected_edge": {
+          "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+          "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+          "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+        },
+        "version": "1.0.0"
+      },
+      "commit": {
+        "catalog_after_sha256": "c526dff70dc7cd6d6e4674c7e7550df7bc8a2f62352557a5179094ff4ed513d4",
+        "catalog_before_sha256": "c526dff70dc7cd6d6e4674c7e7550df7bc8a2f62352557a5179094ff4ed513d4",
+        "code": "Conflict",
+        "exported_members": 0,
+        "message": "binding version already identifies another snapshot for this package"
+      },
+      "initial_catalog_sha256": "823b35aa1646c12a20366ac38f1a5ddaaa2a645c25fc06810efce71a5b487c0b",
+      "initial_exported_members": 0,
+      "operations": [
+        "put_contract",
+        "put_function_provider",
+        "put_function_caller",
+        "put_interface",
+        "bind",
+        "set_entry_point"
+      ],
+      "selected": {
+        "edges": [
+          {
+            "callee": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          },
+          {
+            "callee": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+            "caller": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+            "required_contract_hash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+          }
+        ],
+        "entry": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+        "entry_body": "{ return call(\"637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19\", \"7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64\"); }",
+        "exports": [
+          {
+            "arch": "",
+            "impl_hash": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+            "interface_hash": "6328a64911a799ed1d073e3ce3bac7092dd50ddc5e5a8b866617544f529dc7de",
+            "name": "main",
+            "os": ""
+          }
+        ],
+        "provider_body": "{ return 92; }",
+        "selected_edge": {
+          "callee": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+          "caller": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+          "required_contract_hash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+        },
+        "version": "1.0.0"
+      },
+      "stale_code": "StaleRevision",
+      "verification": {
+        "calls": [
+          {
+            "callee_impl_hash": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+            "caller_impl_hash": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266",
+            "required_contract_hash": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4"
+          },
+          {
+            "callee_impl_hash": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+            "caller_impl_hash": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f",
+            "required_contract_hash": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64"
+          }
+        ],
+        "report_ok": true,
+        "status": "VERIFIED"
+      }
+    }
+  },
+  "fixture": 91,
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "tools": {
+    "git": "git version 2.56.1",
+    "python": "3.12.14"
+  }
+}

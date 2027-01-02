@@ -1,0 +1,17 @@
+{
+  "left": {
+    "canonicalBody": "{ receiver.left }"
+  },
+  "right": {
+    "canonicalBody": "{ receiver.right }"
+  },
+  "call": {
+    "canonicalBody": "{ let value = record::exact_receivers::Pair { left: 0x1234u16, right: 0x4321u16 }; call(\"$IMPLEMENTATION\", \"$CONTRACT\", value) }"
+  },
+  "invalid_invariant": {
+    "canonicalBody": "{ let value = record::exact_receivers::Pair { left: 0x1234u16, right: 0u16 }; call(\"$IMPLEMENTATION\", \"$CONTRACT\", value) }"
+  },
+  "reserved_receiver": {
+    "canonicalBody": "{ self.left }"
+  }
+}

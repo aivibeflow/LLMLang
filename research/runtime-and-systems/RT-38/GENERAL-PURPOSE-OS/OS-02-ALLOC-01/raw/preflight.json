@@ -1,0 +1,23 @@
+{
+  "revision": "b837a103af410bb529dbac1d5728c94647f00d27",
+  "tree": "5d29440d428245f6710f353b3f449bc85ba3abf0",
+  "free_bytes": 2232840192,
+  "available_memory_bytes": 6769082368,
+  "limit_bytes": 3221225472,
+  "python": "3.13.5",
+  "host": [
+    "Linux",
+    "6.18.64",
+    "x86_64"
+  ],
+  "source_sha256": "8cb77d4b4966874c51083d120d6ad39c98d62fa684f709ec3ff478b9fb1d05ae",
+  "inputs": {
+    "allocator.c": "7a25cc95ce6f74f58ed6277659999cd268fb1dd0b137fa8a14216555938aa6a3",
+    "check.py": "d72f2272ea3bea0034897f66d963dc8ece20a8847ce35e8575db7cacb32d593c",
+    "fixture.json": "f63c51fa23bfd39af8e0a44619b42019e251f9a54ecbda2a026d497463e40109",
+    "prepare.py": "f765f6f84a232467a0a9872bb3b103278c9621d730da5d7c1bbf24dd8ae7198b",
+    "protocol.md": "b2a2ac5a3ed95e315a767defffc6f644dfd2e75f872db4e43a1d9140774974f8",
+    "run.py": "f9a72638c004d6bcf938905cafc2ddf54a337a7f6ae4c77accd3ef72e80cc389",
+    "start.S": "aacfd7f92d018518a7aa24e7f4d9c0d4c673b8372262068c14a05c37d35a5cca"
+  }
+}

@@ -1,0 +1,601 @@
+profile	values	request	computed	slot	byte	actual
+reference	[]	-1	-1	255	0	-
+alternative	[]	-1	-1	255	0	-
+shifted	[]	-1	0	255	0	-
+reference	[]	0	0	255	0	-
+alternative	[]	0	0	255	0	-
+shifted	[]	0	1	255	0	-
+reference	[]	1	1	255	0	-
+alternative	[]	1	1	255	0	-
+shifted	[]	1	2	255	0	-
+reference	[]	2	2	255	0	-
+alternative	[]	2	2	255	0	-
+shifted	[]	2	3	255	0	-
+reference	[]	3	3	255	0	-
+alternative	[]	3	3	255	0	-
+shifted	[]	3	4	255	0	-
+reference	[0]	-1	-1	255	0	-
+alternative	[0]	-1	-1	255	0	-
+shifted	[0]	-1	0	255	0	-
+reference	[0]	0	0	0	0	0
+alternative	[0]	0	0	0	0	0
+shifted	[0]	0	1	254	0	-
+reference	[0]	1	1	255	0	-
+alternative	[0]	1	1	255	0	-
+shifted	[0]	1	2	255	0	-
+reference	[0]	2	2	255	0	-
+alternative	[0]	2	2	255	0	-
+shifted	[0]	2	3	255	0	-
+reference	[0]	3	3	255	0	-
+alternative	[0]	3	3	255	0	-
+shifted	[0]	3	4	255	0	-
+reference	[128]	-1	-1	255	0	-
+alternative	[128]	-1	-1	255	0	-
+shifted	[128]	-1	0	255	0	-
+reference	[128]	0	0	0	128	0
+alternative	[128]	0	0	0	128	0
+shifted	[128]	0	1	254	0	-
+reference	[128]	1	1	255	0	-
+alternative	[128]	1	1	255	0	-
+shifted	[128]	1	2	255	0	-
+reference	[128]	2	2	255	0	-
+alternative	[128]	2	2	255	0	-
+shifted	[128]	2	3	255	0	-
+reference	[128]	3	3	255	0	-
+alternative	[128]	3	3	255	0	-
+shifted	[128]	3	4	255	0	-
+reference	[255]	-1	-1	255	0	-
+alternative	[255]	-1	-1	255	0	-
+shifted	[255]	-1	0	255	0	-
+reference	[255]	0	0	0	255	0
+alternative	[255]	0	0	0	255	0
+shifted	[255]	0	1	254	0	-
+reference	[255]	1	1	255	0	-
+alternative	[255]	1	1	255	0	-
+shifted	[255]	1	2	255	0	-
+reference	[255]	2	2	255	0	-
+alternative	[255]	2	2	255	0	-
+shifted	[255]	2	3	255	0	-
+reference	[255]	3	3	255	0	-
+alternative	[255]	3	3	255	0	-
+shifted	[255]	3	4	255	0	-
+reference	[0, 0]	-1	-1	255	0	-
+alternative	[0, 0]	-1	-1	255	0	-
+shifted	[0, 0]	-1	0	255	0	-
+reference	[0, 0]	0	0	0	0	0
+alternative	[0, 0]	0	0	0	0	0
+shifted	[0, 0]	0	1	1	0	1
+reference	[0, 0]	1	1	1	0	1
+alternative	[0, 0]	1	1	1	0	1
+shifted	[0, 0]	1	2	254	0	-
+reference	[0, 0]	2	2	255	0	-
+alternative	[0, 0]	2	2	255	0	-
+shifted	[0, 0]	2	3	255	0	-
+reference	[0, 0]	3	3	255	0	-
+alternative	[0, 0]	3	3	255	0	-
+shifted	[0, 0]	3	4	255	0	-
+reference	[0, 128]	-1	-1	255	0	-
+alternative	[0, 128]	-1	-1	255	0	-
+shifted	[0, 128]	-1	0	255	0	-
+reference	[0, 128]	0	0	0	0	0
+alternative	[0, 128]	0	0	0	0	0
+shifted	[0, 128]	0	1	1	128	1
+reference	[0, 128]	1	1	1	128	1
+alternative	[0, 128]	1	1	1	128	1
+shifted	[0, 128]	1	2	254	0	-
+reference	[0, 128]	2	2	255	0	-
+alternative	[0, 128]	2	2	255	0	-
+shifted	[0, 128]	2	3	255	0	-
+reference	[0, 128]	3	3	255	0	-
+alternative	[0, 128]	3	3	255	0	-
+shifted	[0, 128]	3	4	255	0	-
+reference	[0, 255]	-1	-1	255	0	-
+alternative	[0, 255]	-1	-1	255	0	-
+shifted	[0, 255]	-1	0	255	0	-
+reference	[0, 255]	0	0	0	0	0
+alternative	[0, 255]	0	0	0	0	0
+shifted	[0, 255]	0	1	1	255	1
+reference	[0, 255]	1	1	1	255	1
+alternative	[0, 255]	1	1	1	255	1
+shifted	[0, 255]	1	2	254	0	-
+reference	[0, 255]	2	2	255	0	-
+alternative	[0, 255]	2	2	255	0	-
+shifted	[0, 255]	2	3	255	0	-
+reference	[0, 255]	3	3	255	0	-
+alternative	[0, 255]	3	3	255	0	-
+shifted	[0, 255]	3	4	255	0	-
+reference	[128, 0]	-1	-1	255	0	-
+alternative	[128, 0]	-1	-1	255	0	-
+shifted	[128, 0]	-1	0	255	0	-
+reference	[128, 0]	0	0	0	128	0
+alternative	[128, 0]	0	0	0	128	0
+shifted	[128, 0]	0	1	1	0	1
+reference	[128, 0]	1	1	1	0	1
+alternative	[128, 0]	1	1	1	0	1
+shifted	[128, 0]	1	2	254	0	-
+reference	[128, 0]	2	2	255	0	-
+alternative	[128, 0]	2	2	255	0	-
+shifted	[128, 0]	2	3	255	0	-
+reference	[128, 0]	3	3	255	0	-
+alternative	[128, 0]	3	3	255	0	-
+shifted	[128, 0]	3	4	255	0	-
+reference	[128, 128]	-1	-1	255	0	-
+alternative	[128, 128]	-1	-1	255	0	-
+shifted	[128, 128]	-1	0	255	0	-
+reference	[128, 128]	0	0	0	128	0
+alternative	[128, 128]	0	0	0	128	0
+shifted	[128, 128]	0	1	1	128	1
+reference	[128, 128]	1	1	1	128	1
+alternative	[128, 128]	1	1	1	128	1
+shifted	[128, 128]	1	2	254	0	-
+reference	[128, 128]	2	2	255	0	-
+alternative	[128, 128]	2	2	255	0	-
+shifted	[128, 128]	2	3	255	0	-
+reference	[128, 128]	3	3	255	0	-
+alternative	[128, 128]	3	3	255	0	-
+shifted	[128, 128]	3	4	255	0	-
+reference	[128, 255]	-1	-1	255	0	-
+alternative	[128, 255]	-1	-1	255	0	-
+shifted	[128, 255]	-1	0	255	0	-
+reference	[128, 255]	0	0	0	128	0
+alternative	[128, 255]	0	0	0	128	0
+shifted	[128, 255]	0	1	1	255	1
+reference	[128, 255]	1	1	1	255	1
+alternative	[128, 255]	1	1	1	255	1
+shifted	[128, 255]	1	2	254	0	-
+reference	[128, 255]	2	2	255	0	-
+alternative	[128, 255]	2	2	255	0	-
+shifted	[128, 255]	2	3	255	0	-
+reference	[128, 255]	3	3	255	0	-
+alternative	[128, 255]	3	3	255	0	-
+shifted	[128, 255]	3	4	255	0	-
+reference	[255, 0]	-1	-1	255	0	-
+alternative	[255, 0]	-1	-1	255	0	-
+shifted	[255, 0]	-1	0	255	0	-
+reference	[255, 0]	0	0	0	255	0
+alternative	[255, 0]	0	0	0	255	0
+shifted	[255, 0]	0	1	1	0	1
+reference	[255, 0]	1	1	1	0	1
+alternative	[255, 0]	1	1	1	0	1
+shifted	[255, 0]	1	2	254	0	-
+reference	[255, 0]	2	2	255	0	-
+alternative	[255, 0]	2	2	255	0	-
+shifted	[255, 0]	2	3	255	0	-
+reference	[255, 0]	3	3	255	0	-
+alternative	[255, 0]	3	3	255	0	-
+shifted	[255, 0]	3	4	255	0	-
+reference	[255, 128]	-1	-1	255	0	-
+alternative	[255, 128]	-1	-1	255	0	-
+shifted	[255, 128]	-1	0	255	0	-
+reference	[255, 128]	0	0	0	255	0
+alternative	[255, 128]	0	0	0	255	0
+shifted	[255, 128]	0	1	1	128	1
+reference	[255, 128]	1	1	1	128	1
+alternative	[255, 128]	1	1	1	128	1
+shifted	[255, 128]	1	2	254	0	-
+reference	[255, 128]	2	2	255	0	-
+alternative	[255, 128]	2	2	255	0	-
+shifted	[255, 128]	2	3	255	0	-
+reference	[255, 128]	3	3	255	0	-
+alternative	[255, 128]	3	3	255	0	-
+shifted	[255, 128]	3	4	255	0	-
+reference	[255, 255]	-1	-1	255	0	-
+alternative	[255, 255]	-1	-1	255	0	-
+shifted	[255, 255]	-1	0	255	0	-
+reference	[255, 255]	0	0	0	255	0
+alternative	[255, 255]	0	0	0	255	0
+shifted	[255, 255]	0	1	1	255	1
+reference	[255, 255]	1	1	1	255	1
+alternative	[255, 255]	1	1	1	255	1
+shifted	[255, 255]	1	2	254	0	-
+reference	[255, 255]	2	2	255	0	-
+alternative	[255, 255]	2	2	255	0	-
+shifted	[255, 255]	2	3	255	0	-
+reference	[255, 255]	3	3	255	0	-
+alternative	[255, 255]	3	3	255	0	-
+shifted	[255, 255]	3	4	255	0	-
+reference	[0, 0, 0]	-1	-1	255	0	-
+alternative	[0, 0, 0]	-1	-1	255	0	-
+shifted	[0, 0, 0]	-1	0	255	0	-
+reference	[0, 0, 0]	0	0	0	0	0
+alternative	[0, 0, 0]	0	0	0	0	0
+shifted	[0, 0, 0]	0	1	1	0	1
+reference	[0, 0, 0]	1	1	1	0	1
+alternative	[0, 0, 0]	1	1	1	0	1
+shifted	[0, 0, 0]	1	2	2	0	2
+reference	[0, 0, 0]	2	2	2	0	2
+alternative	[0, 0, 0]	2	2	2	0	2
+shifted	[0, 0, 0]	2	3	254	0	-
+reference	[0, 0, 0]	3	3	255	0	-
+alternative	[0, 0, 0]	3	3	255	0	-
+shifted	[0, 0, 0]	3	4	255	0	-
+reference	[0, 0, 128]	-1	-1	255	0	-
+alternative	[0, 0, 128]	-1	-1	255	0	-
+shifted	[0, 0, 128]	-1	0	255	0	-
+reference	[0, 0, 128]	0	0	0	0	0
+alternative	[0, 0, 128]	0	0	0	0	0
+shifted	[0, 0, 128]	0	1	1	0	1
+reference	[0, 0, 128]	1	1	1	0	1
+alternative	[0, 0, 128]	1	1	1	0	1
+shifted	[0, 0, 128]	1	2	2	128	2
+reference	[0, 0, 128]	2	2	2	128	2
+alternative	[0, 0, 128]	2	2	2	128	2
+shifted	[0, 0, 128]	2	3	254	0	-
+reference	[0, 0, 128]	3	3	255	0	-
+alternative	[0, 0, 128]	3	3	255	0	-
+shifted	[0, 0, 128]	3	4	255	0	-
+reference	[0, 0, 255]	-1	-1	255	0	-
+alternative	[0, 0, 255]	-1	-1	255	0	-
+shifted	[0, 0, 255]	-1	0	255	0	-
+reference	[0, 0, 255]	0	0	0	0	0
+alternative	[0, 0, 255]	0	0	0	0	0
+shifted	[0, 0, 255]	0	1	1	0	1
+reference	[0, 0, 255]	1	1	1	0	1
+alternative	[0, 0, 255]	1	1	1	0	1
+shifted	[0, 0, 255]	1	2	2	255	2
+reference	[0, 0, 255]	2	2	2	255	2
+alternative	[0, 0, 255]	2	2	2	255	2
+shifted	[0, 0, 255]	2	3	254	0	-
+reference	[0, 0, 255]	3	3	255	0	-
+alternative	[0, 0, 255]	3	3	255	0	-
+shifted	[0, 0, 255]	3	4	255	0	-
+reference	[0, 128, 0]	-1	-1	255	0	-
+alternative	[0, 128, 0]	-1	-1	255	0	-
+shifted	[0, 128, 0]	-1	0	255	0	-
+reference	[0, 128, 0]	0	0	0	0	0
+alternative	[0, 128, 0]	0	0	0	0	0
+shifted	[0, 128, 0]	0	1	1	128	1
+reference	[0, 128, 0]	1	1	1	128	1
+alternative	[0, 128, 0]	1	1	1	128	1
+shifted	[0, 128, 0]	1	2	2	0	2
+reference	[0, 128, 0]	2	2	2	0	2
+alternative	[0, 128, 0]	2	2	2	0	2
+shifted	[0, 128, 0]	2	3	254	0	-
+reference	[0, 128, 0]	3	3	255	0	-
+alternative	[0, 128, 0]	3	3	255	0	-
+shifted	[0, 128, 0]	3	4	255	0	-
+reference	[0, 128, 128]	-1	-1	255	0	-
+alternative	[0, 128, 128]	-1	-1	255	0	-
+shifted	[0, 128, 128]	-1	0	255	0	-
+reference	[0, 128, 128]	0	0	0	0	0
+alternative	[0, 128, 128]	0	0	0	0	0
+shifted	[0, 128, 128]	0	1	1	128	1
+reference	[0, 128, 128]	1	1	1	128	1
+alternative	[0, 128, 128]	1	1	1	128	1
+shifted	[0, 128, 128]	1	2	2	128	2
+reference	[0, 128, 128]	2	2	2	128	2
+alternative	[0, 128, 128]	2	2	2	128	2
+shifted	[0, 128, 128]	2	3	254	0	-
+reference	[0, 128, 128]	3	3	255	0	-
+alternative	[0, 128, 128]	3	3	255	0	-
+shifted	[0, 128, 128]	3	4	255	0	-
+reference	[0, 128, 255]	-1	-1	255	0	-
+alternative	[0, 128, 255]	-1	-1	255	0	-
+shifted	[0, 128, 255]	-1	0	255	0	-
+reference	[0, 128, 255]	0	0	0	0	0
+alternative	[0, 128, 255]	0	0	0	0	0
+shifted	[0, 128, 255]	0	1	1	128	1
+reference	[0, 128, 255]	1	1	1	128	1
+alternative	[0, 128, 255]	1	1	1	128	1
+shifted	[0, 128, 255]	1	2	2	255	2
+reference	[0, 128, 255]	2	2	2	255	2
+alternative	[0, 128, 255]	2	2	2	255	2
+shifted	[0, 128, 255]	2	3	254	0	-
+reference	[0, 128, 255]	3	3	255	0	-
+alternative	[0, 128, 255]	3	3	255	0	-
+shifted	[0, 128, 255]	3	4	255	0	-
+reference	[0, 255, 0]	-1	-1	255	0	-
+alternative	[0, 255, 0]	-1	-1	255	0	-
+shifted	[0, 255, 0]	-1	0	255	0	-
+reference	[0, 255, 0]	0	0	0	0	0
+alternative	[0, 255, 0]	0	0	0	0	0
+shifted	[0, 255, 0]	0	1	1	255	1
+reference	[0, 255, 0]	1	1	1	255	1
+alternative	[0, 255, 0]	1	1	1	255	1
+shifted	[0, 255, 0]	1	2	2	0	2
+reference	[0, 255, 0]	2	2	2	0	2
+alternative	[0, 255, 0]	2	2	2	0	2
+shifted	[0, 255, 0]	2	3	254	0	-
+reference	[0, 255, 0]	3	3	255	0	-
+alternative	[0, 255, 0]	3	3	255	0	-
+shifted	[0, 255, 0]	3	4	255	0	-
+reference	[0, 255, 128]	-1	-1	255	0	-
+alternative	[0, 255, 128]	-1	-1	255	0	-
+shifted	[0, 255, 128]	-1	0	255	0	-
+reference	[0, 255, 128]	0	0	0	0	0
+alternative	[0, 255, 128]	0	0	0	0	0
+shifted	[0, 255, 128]	0	1	1	255	1
+reference	[0, 255, 128]	1	1	1	255	1
+alternative	[0, 255, 128]	1	1	1	255	1
+shifted	[0, 255, 128]	1	2	2	128	2
+reference	[0, 255, 128]	2	2	2	128	2
+alternative	[0, 255, 128]	2	2	2	128	2
+shifted	[0, 255, 128]	2	3	254	0	-
+reference	[0, 255, 128]	3	3	255	0	-
+alternative	[0, 255, 128]	3	3	255	0	-
+shifted	[0, 255, 128]	3	4	255	0	-
+reference	[0, 255, 255]	-1	-1	255	0	-
+alternative	[0, 255, 255]	-1	-1	255	0	-
+shifted	[0, 255, 255]	-1	0	255	0	-
+reference	[0, 255, 255]	0	0	0	0	0
+alternative	[0, 255, 255]	0	0	0	0	0
+shifted	[0, 255, 255]	0	1	1	255	1
+reference	[0, 255, 255]	1	1	1	255	1
+alternative	[0, 255, 255]	1	1	1	255	1
+shifted	[0, 255, 255]	1	2	2	255	2
+reference	[0, 255, 255]	2	2	2	255	2
+alternative	[0, 255, 255]	2	2	2	255	2
+shifted	[0, 255, 255]	2	3	254	0	-
+reference	[0, 255, 255]	3	3	255	0	-
+alternative	[0, 255, 255]	3	3	255	0	-
+shifted	[0, 255, 255]	3	4	255	0	-
+reference	[128, 0, 0]	-1	-1	255	0	-
+alternative	[128, 0, 0]	-1	-1	255	0	-
+shifted	[128, 0, 0]	-1	0	255	0	-
+reference	[128, 0, 0]	0	0	0	128	0
+alternative	[128, 0, 0]	0	0	0	128	0
+shifted	[128, 0, 0]	0	1	1	0	1
+reference	[128, 0, 0]	1	1	1	0	1
+alternative	[128, 0, 0]	1	1	1	0	1
+shifted	[128, 0, 0]	1	2	2	0	2
+reference	[128, 0, 0]	2	2	2	0	2
+alternative	[128, 0, 0]	2	2	2	0	2
+shifted	[128, 0, 0]	2	3	254	0	-
+reference	[128, 0, 0]	3	3	255	0	-
+alternative	[128, 0, 0]	3	3	255	0	-
+shifted	[128, 0, 0]	3	4	255	0	-
+reference	[128, 0, 128]	-1	-1	255	0	-
+alternative	[128, 0, 128]	-1	-1	255	0	-
+shifted	[128, 0, 128]	-1	0	255	0	-
+reference	[128, 0, 128]	0	0	0	128	0
+alternative	[128, 0, 128]	0	0	0	128	0
+shifted	[128, 0, 128]	0	1	1	0	1
+reference	[128, 0, 128]	1	1	1	0	1
+alternative	[128, 0, 128]	1	1	1	0	1
+shifted	[128, 0, 128]	1	2	2	128	2
+reference	[128, 0, 128]	2	2	2	128	2
+alternative	[128, 0, 128]	2	2	2	128	2
+shifted	[128, 0, 128]	2	3	254	0	-
+reference	[128, 0, 128]	3	3	255	0	-
+alternative	[128, 0, 128]	3	3	255	0	-
+shifted	[128, 0, 128]	3	4	255	0	-
+reference	[128, 0, 255]	-1	-1	255	0	-
+alternative	[128, 0, 255]	-1	-1	255	0	-
+shifted	[128, 0, 255]	-1	0	255	0	-
+reference	[128, 0, 255]	0	0	0	128	0
+alternative	[128, 0, 255]	0	0	0	128	0
+shifted	[128, 0, 255]	0	1	1	0	1
+reference	[128, 0, 255]	1	1	1	0	1
+alternative	[128, 0, 255]	1	1	1	0	1
+shifted	[128, 0, 255]	1	2	2	255	2
+reference	[128, 0, 255]	2	2	2	255	2
+alternative	[128, 0, 255]	2	2	2	255	2
+shifted	[128, 0, 255]	2	3	254	0	-
+reference	[128, 0, 255]	3	3	255	0	-
+alternative	[128, 0, 255]	3	3	255	0	-
+shifted	[128, 0, 255]	3	4	255	0	-
+reference	[128, 128, 0]	-1	-1	255	0	-
+alternative	[128, 128, 0]	-1	-1	255	0	-
+shifted	[128, 128, 0]	-1	0	255	0	-
+reference	[128, 128, 0]	0	0	0	128	0
+alternative	[128, 128, 0]	0	0	0	128	0
+shifted	[128, 128, 0]	0	1	1	128	1
+reference	[128, 128, 0]	1	1	1	128	1
+alternative	[128, 128, 0]	1	1	1	128	1
+shifted	[128, 128, 0]	1	2	2	0	2
+reference	[128, 128, 0]	2	2	2	0	2
+alternative	[128, 128, 0]	2	2	2	0	2
+shifted	[128, 128, 0]	2	3	254	0	-
+reference	[128, 128, 0]	3	3	255	0	-
+alternative	[128, 128, 0]	3	3	255	0	-
+shifted	[128, 128, 0]	3	4	255	0	-
+reference	[128, 128, 128]	-1	-1	255	0	-
+alternative	[128, 128, 128]	-1	-1	255	0	-
+shifted	[128, 128, 128]	-1	0	255	0	-
+reference	[128, 128, 128]	0	0	0	128	0
+alternative	[128, 128, 128]	0	0	0	128	0
+shifted	[128, 128, 128]	0	1	1	128	1
+reference	[128, 128, 128]	1	1	1	128	1
+alternative	[128, 128, 128]	1	1	1	128	1
+shifted	[128, 128, 128]	1	2	2	128	2
+reference	[128, 128, 128]	2	2	2	128	2
+alternative	[128, 128, 128]	2	2	2	128	2
+shifted	[128, 128, 128]	2	3	254	0	-
+reference	[128, 128, 128]	3	3	255	0	-
+alternative	[128, 128, 128]	3	3	255	0	-
+shifted	[128, 128, 128]	3	4	255	0	-
+reference	[128, 128, 255]	-1	-1	255	0	-
+alternative	[128, 128, 255]	-1	-1	255	0	-
+shifted	[128, 128, 255]	-1	0	255	0	-
+reference	[128, 128, 255]	0	0	0	128	0
+alternative	[128, 128, 255]	0	0	0	128	0
+shifted	[128, 128, 255]	0	1	1	128	1
+reference	[128, 128, 255]	1	1	1	128	1
+alternative	[128, 128, 255]	1	1	1	128	1
+shifted	[128, 128, 255]	1	2	2	255	2
+reference	[128, 128, 255]	2	2	2	255	2
+alternative	[128, 128, 255]	2	2	2	255	2
+shifted	[128, 128, 255]	2	3	254	0	-
+reference	[128, 128, 255]	3	3	255	0	-
+alternative	[128, 128, 255]	3	3	255	0	-
+shifted	[128, 128, 255]	3	4	255	0	-
+reference	[128, 255, 0]	-1	-1	255	0	-
+alternative	[128, 255, 0]	-1	-1	255	0	-
+shifted	[128, 255, 0]	-1	0	255	0	-
+reference	[128, 255, 0]	0	0	0	128	0
+alternative	[128, 255, 0]	0	0	0	128	0
+shifted	[128, 255, 0]	0	1	1	255	1
+reference	[128, 255, 0]	1	1	1	255	1
+alternative	[128, 255, 0]	1	1	1	255	1
+shifted	[128, 255, 0]	1	2	2	0	2
+reference	[128, 255, 0]	2	2	2	0	2
+alternative	[128, 255, 0]	2	2	2	0	2
+shifted	[128, 255, 0]	2	3	254	0	-
+reference	[128, 255, 0]	3	3	255	0	-
+alternative	[128, 255, 0]	3	3	255	0	-
+shifted	[128, 255, 0]	3	4	255	0	-
+reference	[128, 255, 128]	-1	-1	255	0	-
+alternative	[128, 255, 128]	-1	-1	255	0	-
+shifted	[128, 255, 128]	-1	0	255	0	-
+reference	[128, 255, 128]	0	0	0	128	0
+alternative	[128, 255, 128]	0	0	0	128	0
+shifted	[128, 255, 128]	0	1	1	255	1
+reference	[128, 255, 128]	1	1	1	255	1
+alternative	[128, 255, 128]	1	1	1	255	1
+shifted	[128, 255, 128]	1	2	2	128	2
+reference	[128, 255, 128]	2	2	2	128	2
+alternative	[128, 255, 128]	2	2	2	128	2
+shifted	[128, 255, 128]	2	3	254	0	-
+reference	[128, 255, 128]	3	3	255	0	-
+alternative	[128, 255, 128]	3	3	255	0	-
+shifted	[128, 255, 128]	3	4	255	0	-
+reference	[128, 255, 255]	-1	-1	255	0	-
+alternative	[128, 255, 255]	-1	-1	255	0	-
+shifted	[128, 255, 255]	-1	0	255	0	-
+reference	[128, 255, 255]	0	0	0	128	0
+alternative	[128, 255, 255]	0	0	0	128	0
+shifted	[128, 255, 255]	0	1	1	255	1
+reference	[128, 255, 255]	1	1	1	255	1
+alternative	[128, 255, 255]	1	1	1	255	1
+shifted	[128, 255, 255]	1	2	2	255	2
+reference	[128, 255, 255]	2	2	2	255	2
+alternative	[128, 255, 255]	2	2	2	255	2
+shifted	[128, 255, 255]	2	3	254	0	-
+reference	[128, 255, 255]	3	3	255	0	-
+alternative	[128, 255, 255]	3	3	255	0	-
+shifted	[128, 255, 255]	3	4	255	0	-
+reference	[255, 0, 0]	-1	-1	255	0	-
+alternative	[255, 0, 0]	-1	-1	255	0	-
+shifted	[255, 0, 0]	-1	0	255	0	-
+reference	[255, 0, 0]	0	0	0	255	0
+alternative	[255, 0, 0]	0	0	0	255	0
+shifted	[255, 0, 0]	0	1	1	0	1
+reference	[255, 0, 0]	1	1	1	0	1
+alternative	[255, 0, 0]	1	1	1	0	1
+shifted	[255, 0, 0]	1	2	2	0	2
+reference	[255, 0, 0]	2	2	2	0	2
+alternative	[255, 0, 0]	2	2	2	0	2
+shifted	[255, 0, 0]	2	3	254	0	-
+reference	[255, 0, 0]	3	3	255	0	-
+alternative	[255, 0, 0]	3	3	255	0	-
+shifted	[255, 0, 0]	3	4	255	0	-
+reference	[255, 0, 128]	-1	-1	255	0	-
+alternative	[255, 0, 128]	-1	-1	255	0	-
+shifted	[255, 0, 128]	-1	0	255	0	-
+reference	[255, 0, 128]	0	0	0	255	0
+alternative	[255, 0, 128]	0	0	0	255	0
+shifted	[255, 0, 128]	0	1	1	0	1
+reference	[255, 0, 128]	1	1	1	0	1
+alternative	[255, 0, 128]	1	1	1	0	1
+shifted	[255, 0, 128]	1	2	2	128	2
+reference	[255, 0, 128]	2	2	2	128	2
+alternative	[255, 0, 128]	2	2	2	128	2
+shifted	[255, 0, 128]	2	3	254	0	-
+reference	[255, 0, 128]	3	3	255	0	-
+alternative	[255, 0, 128]	3	3	255	0	-
+shifted	[255, 0, 128]	3	4	255	0	-
+reference	[255, 0, 255]	-1	-1	255	0	-
+alternative	[255, 0, 255]	-1	-1	255	0	-
+shifted	[255, 0, 255]	-1	0	255	0	-
+reference	[255, 0, 255]	0	0	0	255	0
+alternative	[255, 0, 255]	0	0	0	255	0
+shifted	[255, 0, 255]	0	1	1	0	1
+reference	[255, 0, 255]	1	1	1	0	1
+alternative	[255, 0, 255]	1	1	1	0	1
+shifted	[255, 0, 255]	1	2	2	255	2
+reference	[255, 0, 255]	2	2	2	255	2
+alternative	[255, 0, 255]	2	2	2	255	2
+shifted	[255, 0, 255]	2	3	254	0	-
+reference	[255, 0, 255]	3	3	255	0	-
+alternative	[255, 0, 255]	3	3	255	0	-
+shifted	[255, 0, 255]	3	4	255	0	-
+reference	[255, 128, 0]	-1	-1	255	0	-
+alternative	[255, 128, 0]	-1	-1	255	0	-
+shifted	[255, 128, 0]	-1	0	255	0	-
+reference	[255, 128, 0]	0	0	0	255	0
+alternative	[255, 128, 0]	0	0	0	255	0
+shifted	[255, 128, 0]	0	1	1	128	1
+reference	[255, 128, 0]	1	1	1	128	1
+alternative	[255, 128, 0]	1	1	1	128	1
+shifted	[255, 128, 0]	1	2	2	0	2
+reference	[255, 128, 0]	2	2	2	0	2
+alternative	[255, 128, 0]	2	2	2	0	2
+shifted	[255, 128, 0]	2	3	254	0	-
+reference	[255, 128, 0]	3	3	255	0	-
+alternative	[255, 128, 0]	3	3	255	0	-
+shifted	[255, 128, 0]	3	4	255	0	-
+reference	[255, 128, 128]	-1	-1	255	0	-
+alternative	[255, 128, 128]	-1	-1	255	0	-
+shifted	[255, 128, 128]	-1	0	255	0	-
+reference	[255, 128, 128]	0	0	0	255	0
+alternative	[255, 128, 128]	0	0	0	255	0
+shifted	[255, 128, 128]	0	1	1	128	1
+reference	[255, 128, 128]	1	1	1	128	1
+alternative	[255, 128, 128]	1	1	1	128	1
+shifted	[255, 128, 128]	1	2	2	128	2
+reference	[255, 128, 128]	2	2	2	128	2
+alternative	[255, 128, 128]	2	2	2	128	2
+shifted	[255, 128, 128]	2	3	254	0	-
+reference	[255, 128, 128]	3	3	255	0	-
+alternative	[255, 128, 128]	3	3	255	0	-
+shifted	[255, 128, 128]	3	4	255	0	-
+reference	[255, 128, 255]	-1	-1	255	0	-
+alternative	[255, 128, 255]	-1	-1	255	0	-
+shifted	[255, 128, 255]	-1	0	255	0	-
+reference	[255, 128, 255]	0	0	0	255	0
+alternative	[255, 128, 255]	0	0	0	255	0
+shifted	[255, 128, 255]	0	1	1	128	1
+reference	[255, 128, 255]	1	1	1	128	1
+alternative	[255, 128, 255]	1	1	1	128	1
+shifted	[255, 128, 255]	1	2	2	255	2
+reference	[255, 128, 255]	2	2	2	255	2
+alternative	[255, 128, 255]	2	2	2	255	2
+shifted	[255, 128, 255]	2	3	254	0	-
+reference	[255, 128, 255]	3	3	255	0	-
+alternative	[255, 128, 255]	3	3	255	0	-
+shifted	[255, 128, 255]	3	4	255	0	-
+reference	[255, 255, 0]	-1	-1	255	0	-
+alternative	[255, 255, 0]	-1	-1	255	0	-
+shifted	[255, 255, 0]	-1	0	255	0	-
+reference	[255, 255, 0]	0	0	0	255	0
+alternative	[255, 255, 0]	0	0	0	255	0
+shifted	[255, 255, 0]	0	1	1	255	1
+reference	[255, 255, 0]	1	1	1	255	1
+alternative	[255, 255, 0]	1	1	1	255	1
+shifted	[255, 255, 0]	1	2	2	0	2
+reference	[255, 255, 0]	2	2	2	0	2
+alternative	[255, 255, 0]	2	2	2	0	2
+shifted	[255, 255, 0]	2	3	254	0	-
+reference	[255, 255, 0]	3	3	255	0	-
+alternative	[255, 255, 0]	3	3	255	0	-
+shifted	[255, 255, 0]	3	4	255	0	-
+reference	[255, 255, 128]	-1	-1	255	0	-
+alternative	[255, 255, 128]	-1	-1	255	0	-
+shifted	[255, 255, 128]	-1	0	255	0	-
+reference	[255, 255, 128]	0	0	0	255	0
+alternative	[255, 255, 128]	0	0	0	255	0
+shifted	[255, 255, 128]	0	1	1	255	1
+reference	[255, 255, 128]	1	1	1	255	1
+alternative	[255, 255, 128]	1	1	1	255	1
+shifted	[255, 255, 128]	1	2	2	128	2
+reference	[255, 255, 128]	2	2	2	128	2
+alternative	[255, 255, 128]	2	2	2	128	2
+shifted	[255, 255, 128]	2	3	254	0	-
+reference	[255, 255, 128]	3	3	255	0	-
+alternative	[255, 255, 128]	3	3	255	0	-
+shifted	[255, 255, 128]	3	4	255	0	-
+reference	[255, 255, 255]	-1	-1	255	0	-
+alternative	[255, 255, 255]	-1	-1	255	0	-
+shifted	[255, 255, 255]	-1	0	255	0	-
+reference	[255, 255, 255]	0	0	0	255	0
+alternative	[255, 255, 255]	0	0	0	255	0
+shifted	[255, 255, 255]	0	1	1	255	1
+reference	[255, 255, 255]	1	1	1	255	1
+alternative	[255, 255, 255]	1	1	1	255	1
+shifted	[255, 255, 255]	1	2	2	255	2
+reference	[255, 255, 255]	2	2	2	255	2
+alternative	[255, 255, 255]	2	2	2	255	2
+shifted	[255, 255, 255]	2	3	254	0	-
+reference	[255, 255, 255]	3	3	255	0	-
+alternative	[255, 255, 255]	3	3	255	0	-
+shifted	[255, 255, 255]	3	4	255	0	-

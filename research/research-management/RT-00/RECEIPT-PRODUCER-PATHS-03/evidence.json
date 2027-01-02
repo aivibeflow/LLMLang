@@ -1,0 +1,1118 @@
+{
+  "archived_tree": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+  "fields": [
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/LLVM-DYNAMIC-ROUNDING-01/host.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "input_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "label": "host_c",
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-DYNAMIC-ROUNDING-01/evidence.json",
+      "sha256": "4d7d3ca0ff343c7652efdfb04983b78be33ab6257cbadbc2760b015057450cac",
+      "verified_producer_path": "research/compiler-and-translation/RT-13/LLVM-DYNAMIC-ROUNDING-01/host.c"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LLMLangLogosBinding.lean"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "input_revision": "0ef40055665a73b82c6ac30c2ea88f71b8947331",
+      "label": "LLMLangLogosBinding.lean",
+      "receipt": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/evidence.json",
+      "sha256": "d97967f3743afce4e6c8d427e0fa9fed537a7d310ac8699b3745a12b598eea00",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LLMLangLogosBinding.lean"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/qf_lia_ir.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "input_revision": "0ef40055665a73b82c6ac30c2ea88f71b8947331",
+      "label": "qf_lia_ir.py",
+      "receipt": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/evidence.json",
+      "sha256": "54f71963d3bcfd5bf6a9549001ad4febeb96b8e6c11a9ce5febf2ae569fb3f01",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/qf_lia_ir.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/qf_lia_profile.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "input_revision": "0ef40055665a73b82c6ac30c2ea88f71b8947331",
+      "label": "qf_lia_profile.py",
+      "receipt": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/evidence.json",
+      "sha256": "5adc1f7bc40a2f59b4439a2a3572d7e2e37043511907034f91dbe52ce948699c",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/qf_lia_profile.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/RT-04-01/rt03_reference.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "input_revision": "8cf3ec125a67e0eb0293fd632b18f09a771aea0c",
+      "label": "rt03_reference.py",
+      "receipt": "research/formal-verification/RT-07/THREE-SEMANTICS-01/evidence.json",
+      "sha256": "9aa14d41f837c3c0bae137f6732b72ff9edb0b70a31f1f966639124be98ed8d8",
+      "verified_producer_path": "research/PROTOTYPES/RT-04-01/rt03_reference.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/RT-04-01/rt03_smallstep.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "input_revision": "8cf3ec125a67e0eb0293fd632b18f09a771aea0c",
+      "label": "rt03_smallstep.py",
+      "receipt": "research/formal-verification/RT-07/THREE-SEMANTICS-01/evidence.json",
+      "sha256": "79516cb51e8ec6f505ab8833646f42415eb1e5f46171aac399b41c6652ed7459",
+      "verified_producer_path": "research/PROTOTYPES/RT-04-01/rt03_smallstep.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/baml_src/main.baml"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "input_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "label": "baml_source",
+      "receipt": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/evidence.json",
+      "sha256": "f986a7fee1f79c8db3c6f52a780b29d6ea572e8288ec1c5f147dcde258860050",
+      "verified_producer_path": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/baml_src/main.baml"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/business_intent.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "input_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "label": "business_intent.py",
+      "receipt": "research/language-design/RT-02/REQUIREMENT-APPROVAL-01/evidence.json",
+      "sha256": "2ec0d63d95a8432baa23ecd678e974ff670d26a9fbfbbcc640d92f8502845f2a",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/business_intent.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "input_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "label": "semantic_graph.py",
+      "receipt": "research/language-design/RT-02/REQUIREMENT-APPROVAL-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/content_store.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "39706dd20ace54c2873c46531eb28201589e5705",
+      "label": "content_store.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "8f6d7ed6cdae98c752f467accde214e163eb17b0566011be57c941469ff2657c",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/content_store.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_archive.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "39706dd20ace54c2873c46531eb28201589e5705",
+      "label": "package_archive.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "01febe052788c913ebb750561e0430a9609c50cb9b86558f74ecc680499bfff1",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_archive.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "39706dd20ace54c2873c46531eb28201589e5705",
+      "label": "package_identity.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "9e8d806e2ff916243df8190004610ac475b9a23dcba57b1e31c67f26e01fb458",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_index.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "39706dd20ace54c2873c46531eb28201589e5705",
+      "label": "package_index.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "e03e977aef9a7dd9764854468bf0c43875236dae700bcdc498b2286e1de6ae3c",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_index.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_provider.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "39706dd20ace54c2873c46531eb28201589e5705",
+      "label": "package_provider.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "09a3ef8a07b38e72590e35d15a468cb7d167b10e59f4f429d072da9499813440",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_provider.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-REPLAY-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "39706dd20ace54c2873c46531eb28201589e5705",
+      "label": "run.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "9ec239b3fdc1b01b15377c40266d3f59af02a1fca9b60b3ba6a74e422dcbda4d",
+      "verified_producer_path": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-REPLAY-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/test_content_store.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "39706dd20ace54c2873c46531eb28201589e5705",
+      "label": "test_content_store.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "9dad06f160b5107a7cde08b5b0cb22b2e4140b80dcfc2defd25484c87f7df4db",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/test_content_store.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/DECLARED-PACKAGE-RIGHTS-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "inputs",
+      "input_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "label": "packages-and-ecosystem/RT-12/DECLARED-PACKAGE-RIGHTS-01",
+      "receipt": "research/security/RT-16/PROVENANCE-BOUNDARY-01/evidence.json",
+      "sha256": "96cd6a2a14deed87811b3c01107bf6630947e84068ac4d3ad88d02cb499f5611",
+      "verified_producer_path": "research/packages-and-ecosystem/RT-12/DECLARED-PACKAGE-RIGHTS-01/evidence.json"
+    },
+    {
+      "candidates": [
+        "research/security/RT-16/BUILD-ATTESTATION-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "inputs",
+      "input_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "label": "security/RT-16/BUILD-ATTESTATION-01",
+      "receipt": "research/security/RT-16/PROVENANCE-BOUNDARY-01/evidence.json",
+      "sha256": "f406ebdf2215eb7390b5b70f4677ffd31ad396a8a2f74f4053c0e51b3ee79d8f",
+      "verified_producer_path": "research/security/RT-16/BUILD-ATTESTATION-01/evidence.json"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-11/SIGNED-REBUILD-ADMISSION-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "inputs",
+      "input_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "label": "toolchain-and-collaboration/RT-11/SIGNED-REBUILD-ADMISSION-01",
+      "receipt": "research/security/RT-16/PROVENANCE-BOUNDARY-01/evidence.json",
+      "sha256": "a50fbd3d3068b82867a5e8e8c13da6b6c2bf8583f120c208e13edb697d9a218c",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-11/SIGNED-REBUILD-ADMISSION-01/evidence.json"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/persistence.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "655553342a713c1f1dab611d8c8c4cecb9c4c043",
+      "label": "src/persistence.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "9a3aaeae773808d2195253e2cb0e3f2c39cc140a53c94080b7644f1854ac7da3",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/persistence.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "655553342a713c1f1dab611d8c8c4cecb9c4c043",
+      "label": "src/recursive_identity.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "9fbdf8dca6f3b15a7866ec1855cc9f8f94e52d64f78e056c11aea70440d2e556",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "655553342a713c1f1dab611d8c8c4cecb9c4c043",
+      "label": "src/semantic_graph.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "655553342a713c1f1dab611d8c8c4cecb9c4c043",
+      "label": "src/spg_admission.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "052548b2741958aebd9e5cd6faffc7ca83dae41792db8fed8ea55b54669bae0e",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "655553342a713c1f1dab611d8c8c4cecb9c4c043",
+      "label": "src/spg_representation.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "44c61db14a6b4bd467c85382174020216dacdb5749dfd436f162cd3e053e1517",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "input_revision": "41ca1e1b2722abc9889d949f0b4a9f8da8310999",
+      "label": "recursive_identity.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/evidence.json",
+      "sha256": "9fbdf8dca6f3b15a7866ec1855cc9f8f94e52d64f78e056c11aea70440d2e556",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "input_revision": "41ca1e1b2722abc9889d949f0b4a9f8da8310999",
+      "label": "semantic_graph.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "input_revision": "41ca1e1b2722abc9889d949f0b4a9f8da8310999",
+      "label": "spg_admission.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/evidence.json",
+      "sha256": "052548b2741958aebd9e5cd6faffc7ca83dae41792db8fed8ea55b54669bae0e",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "input_revision": "41ca1e1b2722abc9889d949f0b4a9f8da8310999",
+      "label": "spg_representation.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/evidence.json",
+      "sha256": "44c61db14a6b4bd467c85382174020216dacdb5749dfd436f162cd3e053e1517",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py"
+    },
+    {
+      "candidates": [
+        "research/security/PROTOTYPES/RT-16-AUTHORIZATION-01/policy.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "input_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "label": "policy.py",
+      "receipt": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/evidence.json",
+      "sha256": "9bde40efd58f19ff9fbd79d3bef49bfba4d13e887aff04a283e9ca03cad12b86",
+      "verified_producer_path": "research/security/PROTOTYPES/RT-16-AUTHORIZATION-01/policy.py"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-19/TOOLCHAIN-ROUNDTRIP-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "input_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "label": "run.py",
+      "receipt": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/evidence.json",
+      "sha256": "2fbd003716096089802c4938cc6562b93cfa70d8ab8e677d69745fca04175a08",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-19/TOOLCHAIN-ROUNDTRIP-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/PROTOTYPES/TOOLCHAIN-SERVER-01/toolchain.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "input_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "label": "toolchain.py",
+      "receipt": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/evidence.json",
+      "sha256": "94c6277697f872be4fcfc967f1ca80597027f82853b2ad4e03232ff4a664d167",
+      "verified_producer_path": "research/toolchain-and-collaboration/PROTOTYPES/TOOLCHAIN-SERVER-01/toolchain.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "input_revision": "5c512275257a35ce867e3b2ecd540c3ac6dc04fd",
+      "label": "recursive_identity.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/evidence.json",
+      "sha256": "9fbdf8dca6f3b15a7866ec1855cc9f8f94e52d64f78e056c11aea70440d2e556",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "input_revision": "5c512275257a35ce867e3b2ecd540c3ac6dc04fd",
+      "label": "semantic_graph.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "input_revision": "5c512275257a35ce867e3b2ecd540c3ac6dc04fd",
+      "label": "spg_admission.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/evidence.json",
+      "sha256": "052548b2741958aebd9e5cd6faffc7ca83dae41792db8fed8ea55b54669bae0e",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "input_revision": "5c512275257a35ce867e3b2ecd540c3ac6dc04fd",
+      "label": "spg_representation.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/evidence.json",
+      "sha256": "44c61db14a6b4bd467c85382174020216dacdb5749dfd436f162cd3e053e1517",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/chart.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "input_revision": "09bb147f0d8cfd054956dd385889e7853e2011c0",
+      "label": "chart.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-REPLAY-01/evidence.json",
+      "sha256": "d3fa53820d5949c9d9f08d4d31d3cdf800c7639703e056f2ad251ba8dbb6742f",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/chart.py"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/driver.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "input_revision": "09bb147f0d8cfd054956dd385889e7853e2011c0",
+      "label": "driver.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-REPLAY-01/evidence.json",
+      "sha256": "0192d330e2816138f6d78644c2807916eb7369699bfcf1c149e33a3138ea837a",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/driver.py"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "input_revision": "09bb147f0d8cfd054956dd385889e7853e2011c0",
+      "label": "evidence.json",
+      "receipt": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-REPLAY-01/evidence.json",
+      "sha256": "868e39c0fea5fbec6e6bfc02a82c7079850e9a163833cf1393e2075b868e34dc",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/evidence.json"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "input_revision": "09bb147f0d8cfd054956dd385889e7853e2011c0",
+      "label": "run.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-REPLAY-01/evidence.json",
+      "sha256": "dd41382ba2a80db13a2a7824f359c387f30199f9c37e8bea8cc1158f23658c61",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/CHANGESET-REVIEW-SCOPE-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "label": "CHANGESET-REVIEW-SCOPE-01",
+      "receipt": "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-BOUNDARY-01/evidence.json",
+      "sha256": "e8d42a3cc9bee3efb763e48f945f20d5d35466b8c38f768adefad68c25ccbfc2",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-24/CHANGESET-REVIEW-SCOPE-01/evidence.json"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/GIT-REVIEW-PROJECTION-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "label": "GIT-REVIEW-PROJECTION-01",
+      "receipt": "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-BOUNDARY-01/evidence.json",
+      "sha256": "8308b0f6fcc83513dd469aef3635ce8e3bd053e6f45388b25b2a008d5277daf4",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-24/GIT-REVIEW-PROJECTION-01/evidence.json"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "input_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "label": "REVIEW-PACKET-01",
+      "receipt": "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-BOUNDARY-01/evidence.json",
+      "sha256": "2edd1a76377025b6455d0b4d9fd7282a8cb6fee922a8176e0005c1f70fc305e4",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-01/evidence.json"
+    }
+  ],
+  "git": "git version 2.56.1",
+  "previous_audit_sha256": "25162c8b7d2850cbbd9871bbbd92694d6ee9ccb04a134593c5160ca9053c763d",
+  "python": "3.12.14",
+  "receipts": {
+    "research/compiler-and-translation/RT-13/LLVM-DYNAMIC-ROUNDING-01/evidence.json": {
+      "declaration_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "declarations": [
+        {
+          "end": 176,
+          "line": 176,
+          "path": "research/compiler-and-translation/RT-13/LLVM-DYNAMIC-ROUNDING-01/run.py",
+          "source": "\"host_c\": sha256((HERE / \"host.c\").read_bytes()).hexdigest()"
+        }
+      ],
+      "receipt_sha256": "d39e5fd899ed680929b8555816d706e1a20ea03bd6a4853df7c49e03c7f51413"
+    },
+    "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/evidence.json": {
+      "declaration_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "declarations": [
+        {
+          "end": 38,
+          "line": 38,
+          "path": "research/formal-verification/RT-07/RT-07-STRICT-QFLIA-ADMISSION-2026-11-25.md",
+          "source": "git archive 0ef40055665a73b82c6ac30c2ea88f71b8947331 research | tar -x -C \"$scratch\""
+        },
+        {
+          "end": 41,
+          "line": 41,
+          "path": "research/formal-verification/RT-07/RT-07-STRICT-QFLIA-ADMISSION-2026-11-25.md",
+          "source": "prototype=\"$scratch/research/PROTOTYPES/DEPENDENCY-GRAPH-01\""
+        },
+        {
+          "end": 49,
+          "line": 49,
+          "path": "research/formal-verification/RT-07/RT-07-STRICT-QFLIA-ADMISSION-2026-11-25.md",
+          "source": "--binding \"$prototype/logos_binding\""
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/run.py",
+          "source": "BASELINE = \"0ef40055665a73b82c6ac30c2ea88f71b8947331\""
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/run.py",
+          "source": "PROTOTYPE = HERE.parents[2] / \"PROTOTYPES\" / \"DEPENDENCY-GRAPH-01\""
+        },
+        {
+          "end": 113,
+          "line": 113,
+          "path": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/run.py",
+          "source": "\"source_sha256\": {path.name: sha256(path.read_bytes()).hexdigest()"
+        },
+        {
+          "end": 114,
+          "line": 114,
+          "path": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/run.py",
+          "source": "PROTOTYPE / \"src/qf_lia_profile.py\", PROTOTYPE / \"src/qf_lia_ir.py\","
+        },
+        {
+          "end": 115,
+          "line": 115,
+          "path": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/run.py",
+          "source": "binding / \"LLMLangLogosBinding.lean\")"
+        }
+      ],
+      "receipt_sha256": "de4ab67257f8a1928470117d34760f841bdbebfa1d4dfce875fe1e41584908de"
+    },
+    "research/formal-verification/RT-07/THREE-SEMANTICS-01/evidence.json": {
+      "declaration_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "declarations": [
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/formal-verification/RT-07/THREE-SEMANTICS-01/run.py",
+          "source": "BASELINE = \"8cf3ec125a67e0eb0293fd632b18f09a771aea0c\""
+        },
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/formal-verification/RT-07/THREE-SEMANTICS-01/run.py",
+          "source": "ROOT = Path(__file__).resolve().parents[4]"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/formal-verification/RT-07/THREE-SEMANTICS-01/run.py",
+          "source": "PROTOTYPE = ROOT / \"research/PROTOTYPES/RT-04-01\""
+        },
+        {
+          "end": 182,
+          "line": 175,
+          "path": "research/formal-verification/RT-07/THREE-SEMANTICS-01/run.py",
+          "source": "def inputs():\n    pins = {}\n    for name in (\"rt03_reference.py\", \"rt03_smallstep.py\"):\n        source = PROTOTYPE / name\n        raw = subprocess.check_output([\"git\", \"show\", f\"{BASELINE}:{source.relative_to(ROOT)}\"], cwd=ROOT)\n        assert source.read_bytes() == raw\n        pins[name] = hashlib.sha256(raw).hexdigest()\n    return pins"
+        },
+        {
+          "end": 186,
+          "line": 186,
+          "path": "research/formal-verification/RT-07/THREE-SEMANTICS-01/run.py",
+          "source": "pins = inputs()"
+        },
+        {
+          "end": 199,
+          "line": 199,
+          "path": "research/formal-verification/RT-07/THREE-SEMANTICS-01/run.py",
+          "source": "\"prototype_sha256\": pins"
+        }
+      ],
+      "receipt_sha256": "1d7d2eee8161a91eab85bd7242876f212303447089690c9de726c9755c93f6ec"
+    },
+    "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/evidence.json": {
+      "declaration_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "declarations": [
+        {
+          "end": 179,
+          "line": 179,
+          "path": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/run.py",
+          "source": "return sha256(path.read_bytes()).hexdigest()"
+        },
+        {
+          "end": 205,
+          "line": 205,
+          "path": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/run.py",
+          "source": "\"source_sha256\": {name: file_hash(path) for name, path in ("
+        },
+        {
+          "end": 206,
+          "line": 206,
+          "path": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/run.py",
+          "source": "(\"baml_source\", HERE / \"baml_src/main.baml\")"
+        }
+      ],
+      "receipt_sha256": "5a095dd42913f6bdc58287a71f1b4647b9f8c9fa01d569d5393acbfb30e8f921"
+    },
+    "research/language-design/RT-02/REQUIREMENT-APPROVAL-01/evidence.json": {
+      "declaration_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "declarations": [
+        {
+          "end": 11,
+          "line": 11,
+          "path": "research/language-design/RT-02/REQUIREMENT-APPROVAL-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/language-design/RT-02/REQUIREMENT-APPROVAL-01/run.py",
+          "source": "PROTOTYPE = HERE.parents[2] / \"PROTOTYPES\" / \"DEPENDENCY-GRAPH-01\""
+        },
+        {
+          "end": 98,
+          "line": 98,
+          "path": "research/language-design/RT-02/REQUIREMENT-APPROVAL-01/run.py",
+          "source": "paths = [HERE / name for name in (\"run.py\", \"review.py\")]"
+        },
+        {
+          "end": 99,
+          "line": 99,
+          "path": "research/language-design/RT-02/REQUIREMENT-APPROVAL-01/run.py",
+          "source": "paths.extend(PROTOTYPE / \"src\" / name for name in (\"business_intent.py\", \"semantic_graph.py\"))"
+        },
+        {
+          "end": 103,
+          "line": 103,
+          "path": "research/language-design/RT-02/REQUIREMENT-APPROVAL-01/run.py",
+          "source": "\"source_sha256\": {path.name: sha256(path.read_bytes()).hexdigest() for path in paths}"
+        }
+      ],
+      "receipt_sha256": "8268fb4d9818d1974ded7c2471cdd26b6187a0cb9663b136119a29ce3bd0e1f3"
+    },
+    "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json": {
+      "declaration_revision": "39706dd20ace54c2873c46531eb28201589e5705",
+      "declarations": [
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-REPLAY-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-REPLAY-01/run.py",
+          "source": "PROTOTYPE = HERE.parents[1] / \"PROTOTYPES\" / \"PACKAGE-INDEX-01\""
+        },
+        {
+          "end": 18,
+          "line": 18,
+          "path": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-REPLAY-01/run.py",
+          "source": "IDENTITY = PROTOTYPE.with_name(\"PACKAGE-IDENTITY-01\")"
+        },
+        {
+          "end": 23,
+          "line": 23,
+          "path": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 24,
+          "line": 24,
+          "path": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/run.py",
+          "source": "PRIOR = HERE.parent / \"PUBLIC-SNAPSHOT-REPLAY-01/run.py\""
+        },
+        {
+          "end": 25,
+          "line": 25,
+          "path": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/run.py",
+          "source": "API = runpy.run_path(str(PRIOR))"
+        },
+        {
+          "end": 196,
+          "line": 194,
+          "path": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/run.py",
+          "source": "inputs = (Path(__file__), PRIOR, *(API[\"PROTOTYPE\"] / name for name in (\n        \"content_store.py\", \"package_provider.py\", \"package_index.py\", \"package_archive.py\", \"test_content_store.py\"\n    )), API[\"IDENTITY\"] / \"package_identity.py\")"
+        },
+        {
+          "end": 201,
+          "line": 201,
+          "path": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/run.py",
+          "source": "\"input_sha256\": {path.name: sha256(path.read_bytes()).hexdigest() for path in inputs}"
+        }
+      ],
+      "receipt_sha256": "03899134aefd479c16b3ad3258a92e0ff6a65ff79221420d55b8ef805a9b6cf8",
+      "subsequent_label_expression": [
+        {
+          "line": 202,
+          "path": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/run.py",
+          "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+          "source": "\"input_sha256\": {path.relative_to(ROOT).as_posix(): sha256(path.read_bytes()).hexdigest() for path in inputs}"
+        }
+      ]
+    },
+    "research/security/RT-16/PROVENANCE-BOUNDARY-01/evidence.json": {
+      "declaration_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "declarations": [
+        {
+          "end": 8,
+          "line": 8,
+          "path": "research/security/RT-16/PROVENANCE-BOUNDARY-01/check.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 9,
+          "line": 9,
+          "path": "research/security/RT-16/PROVENANCE-BOUNDARY-01/check.py",
+          "source": "ROOT = HERE.parents[2]"
+        },
+        {
+          "end": 14,
+          "line": 10,
+          "path": "research/security/RT-16/PROVENANCE-BOUNDARY-01/check.py",
+          "source": "PINS = {\n    \"security/RT-16/BUILD-ATTESTATION-01\": \"f406ebdf2215eb7390b5b70f4677ffd31ad396a8a2f74f4053c0e51b3ee79d8f\",\n    \"toolchain-and-collaboration/RT-11/SIGNED-REBUILD-ADMISSION-01\": \"a50fbd3d3068b82867a5e8e8c13da6b6c2bf8583f120c208e13edb697d9a218c\",\n    \"packages-and-ecosystem/RT-12/DECLARED-PACKAGE-RIGHTS-01\": \"96cd6a2a14deed87811b3c01107bf6630947e84068ac4d3ad88d02cb499f5611\",\n}"
+        },
+        {
+          "end": 18,
+          "line": 18,
+          "path": "research/security/RT-16/PROVENANCE-BOUNDARY-01/check.py",
+          "source": "source = (ROOT / name / \"evidence.json\").read_bytes()"
+        },
+        {
+          "end": 19,
+          "line": 19,
+          "path": "research/security/RT-16/PROVENANCE-BOUNDARY-01/check.py",
+          "source": "assert sha256(source).hexdigest() == PINS[name]"
+        },
+        {
+          "end": 47,
+          "line": 47,
+          "path": "research/security/RT-16/PROVENANCE-BOUNDARY-01/check.py",
+          "source": "\"inputs\": PINS"
+        }
+      ],
+      "receipt_sha256": "35906f4e6eb73efbe2013f1c0c60b668d8fcdfe3e33183b745fe36a0709a8164"
+    },
+    "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json": {
+      "declaration_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "declarations": [
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/run.py",
+          "source": "BASELINE = \"655553342a713c1f1dab611d8c8c4cecb9c4c043\""
+        },
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/run.py",
+          "source": "ROOT = Path(__file__).resolve().parents[4]"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/run.py",
+          "source": "PROTOTYPE = ROOT / \"research/PROTOTYPES/DEPENDENCY-GRAPH-01\""
+        },
+        {
+          "end": 39,
+          "line": 33,
+          "path": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/run.py",
+          "source": "INPUT_FILES = (\n    \"src/spg_representation.py\",\n    \"src/spg_admission.py\",\n    \"src/semantic_graph.py\",\n    \"src/persistence.py\",\n    \"src/recursive_identity.py\",\n)"
+        },
+        {
+          "end": 133,
+          "line": 125,
+          "path": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/run.py",
+          "source": "def pinned_inputs():\n    result = {}\n    for name in INPUT_FILES:\n        local = PROTOTYPE / name\n        spec = f\"{BASELINE}:{local.relative_to(ROOT)}\"\n        archived = subprocess.check_output([\"git\", \"show\", spec], cwd=ROOT)\n        assert local.read_bytes() == archived, spec\n        result[name] = sha256(archived)\n    return result"
+        },
+        {
+          "end": 137,
+          "line": 137,
+          "path": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/run.py",
+          "source": "inputs = pinned_inputs()"
+        },
+        {
+          "end": 175,
+          "line": 175,
+          "path": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/run.py",
+          "source": "\"input_sha256\": inputs"
+        }
+      ],
+      "receipt_sha256": "2c344d6b6bd33ddff9810db0d60082375a6dfebe093bb68f4bc4454287018484"
+    },
+    "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/evidence.json": {
+      "declaration_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "declarations": [
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/run.py",
+          "source": "ROOT = HERE.parents[3]"
+        },
+        {
+          "end": 18,
+          "line": 18,
+          "path": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/run.py",
+          "source": "PROTOTYPE = ROOT / \"research/PROTOTYPES/DEPENDENCY-GRAPH-01\""
+        },
+        {
+          "end": 25,
+          "line": 25,
+          "path": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/run.py",
+          "source": "BASELINE = \"41ca1e1b2722abc9889d949f0b4a9f8da8310999\""
+        },
+        {
+          "end": 52,
+          "line": 44,
+          "path": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/run.py",
+          "source": "def prototype_pins():\n    pins = {}\n    for name in (\"semantic_graph.py\", \"spg_admission.py\", \"spg_representation.py\", \"recursive_identity.py\"):\n        path = PROTOTYPE / \"src\" / name\n        archived = subprocess.check_output([\"git\", \"show\", f\"{BASELINE}:{path.relative_to(ROOT)}\"], cwd=ROOT)\n        if archived != path.read_bytes():\n            raise ValueError(f\"fixture input differs from {BASELINE}: {name}\")\n        pins[name] = digest(archived)\n    return pins"
+        },
+        {
+          "end": 149,
+          "line": 149,
+          "path": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/run.py",
+          "source": "pins = prototype_pins()"
+        },
+        {
+          "end": 157,
+          "line": 157,
+          "path": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/run.py",
+          "source": "\"prototype_sha256\": pins"
+        }
+      ],
+      "receipt_sha256": "3526d7759d25ca097d81c6ec3f7dd099276bff0cd9c04355e33d10a9e474f4be"
+    },
+    "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/evidence.json": {
+      "declaration_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "declarations": [
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/test_boundaries.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/test_boundaries.py",
+          "source": "ROUNDTRIP = HERE.parent / \"TOOLCHAIN-ROUNDTRIP-01\" / \"run.py\""
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/test_boundaries.py",
+          "source": "POLICY = HERE.parents[2] / \"security\" / \"PROTOTYPES\" / \"RT-16-AUTHORIZATION-01\" / \"policy.py\""
+        },
+        {
+          "end": 19,
+          "line": 19,
+          "path": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/test_boundaries.py",
+          "source": "spec = importlib.util.spec_from_file_location(name, source)"
+        },
+        {
+          "end": 26,
+          "line": 26,
+          "path": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/test_boundaries.py",
+          "source": "R = load(\"toolchain_boundary_roundtrip\", ROUNDTRIP)"
+        },
+        {
+          "end": 113,
+          "line": 113,
+          "path": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/test_boundaries.py",
+          "source": "for p in (Path(__file__), ROUNDTRIP, POLICY, R.TOOLCHAIN / \"toolchain.py\")"
+        },
+        {
+          "end": 11,
+          "line": 11,
+          "path": "research/toolchain-and-collaboration/RT-19/TOOLCHAIN-ROUNDTRIP-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/toolchain-and-collaboration/RT-19/TOOLCHAIN-ROUNDTRIP-01/run.py",
+          "source": "TOOLCHAIN = HERE.parents[1] / \"PROTOTYPES\" / \"TOOLCHAIN-SERVER-01\""
+        }
+      ],
+      "receipt_sha256": "bcdd7ba857fc9d39dd2025fc37d4594782fa5abc1315310177fe4462d29cc745"
+    },
+    "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/evidence.json": {
+      "declaration_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "declarations": [
+        {
+          "end": 19,
+          "line": 19,
+          "path": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/run.py",
+          "source": "BASELINE = \"5c512275257a35ce867e3b2ecd540c3ac6dc04fd\""
+        },
+        {
+          "end": 27,
+          "line": 27,
+          "path": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/run.py",
+          "source": "def git(work, *args, data=None):"
+        },
+        {
+          "end": 34,
+          "line": 34,
+          "path": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/run.py",
+          "source": "return subprocess.check_output([\"git\", *args], cwd=work, env=env, input=data, timeout=30)"
+        },
+        {
+          "end": 144,
+          "line": 144,
+          "path": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/run.py",
+          "source": "prototype = Path(\"research/PROTOTYPES/DEPENDENCY-GRAPH-01/src\")"
+        },
+        {
+          "end": 146,
+          "line": 146,
+          "path": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/run.py",
+          "source": "    for name in (\"spg_admission.py\", \"spg_representation.py\", \"semantic_graph.py\", \"recursive_identity.py\"):"
+        },
+        {
+          "end": 150,
+          "line": 147,
+          "path": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/run.py",
+          "source": "source = prototype / name\n        archived = git(ROOT, \"show\", f\"{BASELINE}:{source}\")\n        assert archived == (ROOT / source).read_bytes(), name\n        pins[name] = hashlib.sha256(archived).hexdigest()"
+        },
+        {
+          "end": 155,
+          "line": 155,
+          "path": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/run.py",
+          "source": "\"prototype_sha256\": pins"
+        }
+      ],
+      "receipt_sha256": "09243104d1cf2f1d4c07db1fab5a277488920141db378bce983cd858e78f9106"
+    },
+    "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-REPLAY-01/evidence.json": {
+      "declaration_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "declarations": [
+        {
+          "end": 23,
+          "line": 23,
+          "path": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/run.py",
+          "source": "DRIVER = Path(__file__).with_name(\"driver.py\").resolve()"
+        },
+        {
+          "end": 9,
+          "line": 9,
+          "path": "research/toolchain-and-collaboration/RT-24/RT-24-NATIVE-MERGE-DRIVER-REPLAY-2026-11-25.md",
+          "source": "[Driver source](NATIVE-MERGE-DRIVER-01/driver.py)"
+        },
+        {
+          "end": 42,
+          "line": 42,
+          "path": "research/toolchain-and-collaboration/RT-24/RT-24-NATIVE-MERGE-DRIVER-REPLAY-2026-11-25.md",
+          "source": "rev=09bb147f0d8cfd054956dd385889e7853e2011c0"
+        },
+        {
+          "end": 43,
+          "line": 43,
+          "path": "research/toolchain-and-collaboration/RT-24/RT-24-NATIVE-MERGE-DRIVER-REPLAY-2026-11-25.md",
+          "source": "driver=research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01"
+        },
+        {
+          "end": 46,
+          "line": 46,
+          "path": "research/toolchain-and-collaboration/RT-24/RT-24-NATIVE-MERGE-DRIVER-REPLAY-2026-11-25.md",
+          "source": "git archive \"$rev\" \"$driver\" \"$prototype\""
+        },
+        {
+          "end": 49,
+          "line": 49,
+          "path": "research/toolchain-and-collaboration/RT-24/RT-24-NATIVE-MERGE-DRIVER-REPLAY-2026-11-25.md",
+          "source": "\"$stage/$driver/run.py\" --output"
+        },
+        {
+          "end": 50,
+          "line": 50,
+          "path": "research/toolchain-and-collaboration/RT-24/RT-24-NATIVE-MERGE-DRIVER-REPLAY-2026-11-25.md",
+          "source": "cmp \"$stage/$driver/evidence.json\""
+        },
+        {
+          "end": 52,
+          "line": 52,
+          "path": "research/toolchain-and-collaboration/RT-24/RT-24-NATIVE-MERGE-DRIVER-REPLAY-2026-11-25.md",
+          "source": "python -B \"$stage/$driver/chart.py\""
+        }
+      ],
+      "receipt_sha256": "d7403c4c3d95e50b33ae40769856b4e425047aea1d6bb6c89ce423c81272b48d"
+    },
+    "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-BOUNDARY-01/evidence.json": {
+      "declaration_revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "declarations": [
+        {
+          "end": 13,
+          "line": 9,
+          "path": "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-BOUNDARY-01/check.py",
+          "source": "PINS = {\n    \"GIT-REVIEW-PROJECTION-01\": \"8308b0f6fcc83513dd469aef3635ce8e3bd053e6f45388b25b2a008d5277daf4\",\n    \"REVIEW-PACKET-01\": \"2edd1a76377025b6455d0b4d9fd7282a8cb6fee922a8176e0005c1f70fc305e4\",\n    \"CHANGESET-REVIEW-SCOPE-01\": \"e8d42a3cc9bee3efb763e48f945f20d5d35466b8c38f768adefad68c25ccbfc2\",\n}"
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-BOUNDARY-01/check.py",
+          "source": "raw = (HERE.parent / name / \"evidence.json\").read_bytes()"
+        },
+        {
+          "end": 18,
+          "line": 18,
+          "path": "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-BOUNDARY-01/check.py",
+          "source": "assert sha256(raw).hexdigest() == PINS[name]"
+        },
+        {
+          "end": 43,
+          "line": 43,
+          "path": "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-BOUNDARY-01/check.py",
+          "source": "\"input_sha256\": PINS"
+        }
+      ],
+      "receipt_sha256": "d936363154cba5f76713a74a6a34a904b7cdb047e8b869624e86da44a2b1b3f5"
+    }
+  },
+  "remaining_candidates": 0,
+  "verified_paths": 42
+}

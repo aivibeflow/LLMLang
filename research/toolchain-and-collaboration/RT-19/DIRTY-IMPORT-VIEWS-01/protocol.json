@@ -1,0 +1,27 @@
+{
+  "id": "DIRTY-IMPORT-VIEWS-01",
+  "criterion": "toolchain-workspace-recovery/c3",
+  "baseline": "4139b8bb9990b3cca1e070e4db15549f38045236",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "mcp_version": "1.29.0",
+  "git_objects": {
+    "research/toolchain-and-collaboration/RT-19/TRACKED-IMPORT-RESTART-01/run.py": "dac162c156a54ca42f93ca8f5ab4576db28dc414",
+    "research/toolchain-and-collaboration/RT-19/TRACKED-IMPORT-RESTART-01/bodies.json": "2c2d16fb6e7970b8b82f585f9a4f413fe7f3e7a8",
+    "research/toolchain-and-collaboration/RT-19/TRACKED-IMPORT-RESTART-01/protocol.json": "d986f3bdbf653d660ee06a24e2bb6a75b974a18e",
+    "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/run.py": "e0807167dd6923ac316d04e5d595902796fd713a",
+    "draft/build/server/mcp_client.py": "20ad926eba8c954516a2fbbe627df5b22d938dd0",
+    "draft/build/server/tests/mcp_e2e.py": "343ed76975d4a9851973dba00b0bc786d6c36e03"
+  },
+  "question": "After an acknowledged sibling draft and abrupt restart, which of three distinct valid HEAD, index and worktree generations does ordinary import_package(path) select, and what happens to already persisted workspaces and an import with the directory temporarily absent?",
+  "design": "Keep HEAD at version 1.0.0, set the index to the archived valid version 2.0.0 with git read-tree, and restore the worktree alone from new ordinary valid version 3.1.0. Two fixture cohorts with different helper bodies, crossed with JSON/SQLite and direct HTTP versus independent MCP SDK through the maintained stdio bridge. Shared publisher outputs within each cohort. The daemon is SIGKILLed only after ordinary draft acknowledgment and readback, before external view changes. Restore a temporarily absent consumer by moving back the exact directory. Keep publisher, working input and daemon storage separate disposable directories.",
+  "oracle": "Independently read raw Git tree and stage-0 index rows, verify byte and POSIX mode observations before and after measured requests, read package identities/dependencies/canonical body from Git object JSON and checkout JSON separately, and read the native serialized catalog independently of both client transports. Use one ordinary prior draft and a pristine sibling on the same base. Observe normal revision-CAS refusal of a stale fresh request and replay of the already acknowledged exact request.",
+  "criteria_and_falsifiers": [
+    "All three Git views have distinct semantic snapshots and typed dependencies. Measured explicit import must agree with one view's exact source, SPG and dependency pin. Worktree selection is refuted by returning HEAD or the staging view, or by refusing the exact complete input.",
+    "An explicit import of the ordinary package pathname while its whole directory is absent fails without catalog, Git or filesystem mutation. Recover by restoring the original directory and retry with a fresh ordinary import.",
+    "The two siblings retain source, graph, base IDs, exact dependency pins and distinct revisions after restart and fresh import. A stale distinct operation refuses and an exact receipt replay does not advance revision.",
+    "After the explicit producer restoration, the server must leave HEAD, stage-0 index, observed tracked file bytes and POSIX modes unchanged. Any divergence by store or client remains reportable.",
+    "Archive no credential or ephemeral worktree location; compare exact logical results independently and reconstruct at least the three-view selection, stale refusal and eight expected store/frontend/fixture rows from raw evidence."
+  ],
+  "limits": "One OS user and one configured Toolchain owner credential per daemon. No in-flight or physical durability test, coordinated native repository publication, simultaneous principals, concurrent filesystem reads while a path is being moved, or timing comparison. The wider registered c3 stays open."
+}

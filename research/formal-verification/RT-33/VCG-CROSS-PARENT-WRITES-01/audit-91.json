@@ -1,0 +1,459 @@
+{
+  "audit_sha256": "925eb907a133344b7f9ffe8dc1f5357e20b176ff39e3b5acf9955255da6e2dd6",
+  "capture_sha256": "1e19771f6ecd6401d5c4759b113eb432700bb8a370d10c0628a4537d66cb789d",
+  "cases": {
+    "negative_parent": {
+      "admitted_entries": 15,
+      "controls": {},
+      "distinct_write_exit_queries": 6,
+      "goals": [
+        {
+          "role": [
+            "stamp",
+            1,
+            null,
+            [
+              "right.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "dc834e80d22c021a644351a1e610d52c0ddb0649478f16a3d9250c4f50f25c21"
+        },
+        {
+          "role": [
+            "order",
+            1,
+            null,
+            [
+              "right.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "887b39786dbdbf2158825d9c5a44897b597929a0d124147e34407081349bd6d1"
+        },
+        {
+          "role": [
+            "parent",
+            1,
+            "right",
+            [
+              "right.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "594a1604ac430d20f60a781c748018c0cb2c020ed66de433dfb7b8d73fecea3f"
+        },
+        {
+          "role": [
+            "stamp",
+            2,
+            null,
+            [
+              "left.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "dc834e80d22c021a644351a1e610d52c0ddb0649478f16a3d9250c4f50f25c21"
+        },
+        {
+          "role": [
+            "order",
+            2,
+            null,
+            [
+              "left.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "0e07339c1405c182f69feffe9bb04c9e504a83939a83b4ad7d3fbed6e3e6ab24"
+        },
+        {
+          "role": [
+            "parent",
+            2,
+            "left",
+            [
+              "left.amount"
+            ]
+          ],
+          "violations": 15,
+          "wire_sha256": "f95930253a226af1eed25f77172ac14cb354b8c8f257de1b2f8beae8660e7f91"
+        },
+        {
+          "role": [
+            "exit",
+            2,
+            null,
+            [
+              "right.amount",
+              "left.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "54f907e82c1a5cb51f8c1c06ae967238ac6c19174cf1fe94fabc90121b2cbf67"
+        }
+      ],
+      "tested_entries": 128,
+      "updates": [
+        [
+          "right.amount",
+          2
+        ],
+        [
+          "left.amount",
+          -1
+        ]
+      ],
+      "variable_map": {
+        "before_0": "right.amount",
+        "before_1": "left.amount",
+        "before_2": "stamp",
+        "before_3": "spare.amount"
+      }
+    },
+    "redirected": {
+      "admitted_entries": 15,
+      "controls": {},
+      "distinct_write_exit_queries": 6,
+      "goals": [
+        {
+          "role": [
+            "stamp",
+            1,
+            null,
+            [
+              "spare.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "a80d92fc55aec7b73670fcdd81d3e3d03436b06a66375fd99207317366e0d944"
+        },
+        {
+          "role": [
+            "order",
+            1,
+            null,
+            [
+              "spare.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "9fa241b2cdc8ffbaf7ddebacd3706b77aaab308a08896bee81077b54f2bbb7a4"
+        },
+        {
+          "role": [
+            "parent",
+            1,
+            "spare",
+            [
+              "spare.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "65af4a0d56ce85be88561e3743942ba433cf3f2ca74df3203c42660337b995b4"
+        },
+        {
+          "role": [
+            "stamp",
+            2,
+            null,
+            [
+              "left.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "a80d92fc55aec7b73670fcdd81d3e3d03436b06a66375fd99207317366e0d944"
+        },
+        {
+          "role": [
+            "order",
+            2,
+            null,
+            [
+              "left.amount"
+            ]
+          ],
+          "violations": 3,
+          "wire_sha256": "7d662da8ee26cbcf42f663356cc712131e85d79d2018f4db3d5e3ca66ad8dada"
+        },
+        {
+          "role": [
+            "parent",
+            2,
+            "left",
+            [
+              "left.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "0fcc713b8cd11cb9c4425ecaac4d8f0d962b475c6ec8273b45d718c764839a85"
+        },
+        {
+          "role": [
+            "exit",
+            2,
+            null,
+            [
+              "spare.amount",
+              "left.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "98a0f5db5e2bc392223b9bec304703636d6e75d42a13051a10159ad5ecad4c47"
+        }
+      ],
+      "tested_entries": 128,
+      "updates": [
+        [
+          "spare.amount",
+          2
+        ],
+        [
+          "left.amount",
+          1
+        ]
+      ],
+      "variable_map": {
+        "before_0": "spare.amount",
+        "before_1": "left.amount",
+        "before_2": "stamp",
+        "before_3": "right.amount"
+      }
+    },
+    "reference": {
+      "admitted_entries": 15,
+      "controls": {
+        "omit_first_parent": false,
+        "relabel_first_footprint": false,
+        "stamp_query_exactly_duplicated": true
+      },
+      "distinct_write_exit_queries": 6,
+      "goals": [
+        {
+          "role": [
+            "stamp",
+            1,
+            null,
+            [
+              "right.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "dc834e80d22c021a644351a1e610d52c0ddb0649478f16a3d9250c4f50f25c21"
+        },
+        {
+          "role": [
+            "order",
+            1,
+            null,
+            [
+              "right.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "887b39786dbdbf2158825d9c5a44897b597929a0d124147e34407081349bd6d1"
+        },
+        {
+          "role": [
+            "parent",
+            1,
+            "right",
+            [
+              "right.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "594a1604ac430d20f60a781c748018c0cb2c020ed66de433dfb7b8d73fecea3f"
+        },
+        {
+          "role": [
+            "stamp",
+            2,
+            null,
+            [
+              "left.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "dc834e80d22c021a644351a1e610d52c0ddb0649478f16a3d9250c4f50f25c21"
+        },
+        {
+          "role": [
+            "order",
+            2,
+            null,
+            [
+              "left.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "8ad896ee2caf52e3edb853b651a43ecb6518a028a5fff9154b2ede969aa50e8c"
+        },
+        {
+          "role": [
+            "parent",
+            2,
+            "left",
+            [
+              "left.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "b621cf11ef02d7df02cfd577909c6027ef9d3d1fcc39244874055ac127269509"
+        },
+        {
+          "role": [
+            "exit",
+            2,
+            null,
+            [
+              "right.amount",
+              "left.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "bb5b0aefebb6f92eb99cf8b635fd36d40ff5abe8e547c2d22021270d322ec184"
+        }
+      ],
+      "tested_entries": 128,
+      "updates": [
+        [
+          "right.amount",
+          2
+        ],
+        [
+          "left.amount",
+          1
+        ]
+      ],
+      "variable_map": {
+        "before_0": "right.amount",
+        "before_1": "left.amount",
+        "before_2": "stamp",
+        "before_3": "spare.amount"
+      }
+    },
+    "reordered": {
+      "admitted_entries": 15,
+      "controls": {},
+      "distinct_write_exit_queries": 6,
+      "goals": [
+        {
+          "role": [
+            "stamp",
+            1,
+            null,
+            [
+              "left.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "823490a7e53c76907276d7ad988d6361179456720de03923f82c4b177fc5ad67"
+        },
+        {
+          "role": [
+            "order",
+            1,
+            null,
+            [
+              "left.amount"
+            ]
+          ],
+          "violations": 3,
+          "wire_sha256": "863a6f5623cbc3522f48a1bf75e218d805e45ea8d1ea9d9f64a98fe588a86c94"
+        },
+        {
+          "role": [
+            "parent",
+            1,
+            "left",
+            [
+              "left.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "d89c052555da4c65a2621d7700fc3ad2ca9d0f42a485f8c0fcdf6aa1b1d81658"
+        },
+        {
+          "role": [
+            "stamp",
+            2,
+            null,
+            [
+              "right.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "823490a7e53c76907276d7ad988d6361179456720de03923f82c4b177fc5ad67"
+        },
+        {
+          "role": [
+            "order",
+            2,
+            null,
+            [
+              "right.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "07cbb6a627dc88fe9a101225fe8bd829d21b65a3aaeb77c3752a4b141f0b69a3"
+        },
+        {
+          "role": [
+            "parent",
+            2,
+            "right",
+            [
+              "right.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "6f9e1e80f28746f5e9fe526004ad18e033cb0f3b150602c7ab17e75e545d1bd8"
+        },
+        {
+          "role": [
+            "exit",
+            2,
+            null,
+            [
+              "left.amount",
+              "right.amount"
+            ]
+          ],
+          "violations": 0,
+          "wire_sha256": "02852723a21eba3ac7d070e05bf57fd8a8ea0b89e15f369ba29f8b96c4b235b0"
+        }
+      ],
+      "tested_entries": 128,
+      "updates": [
+        [
+          "left.amount",
+          1
+        ],
+        [
+          "right.amount",
+          2
+        ]
+      ],
+      "variable_map": {
+        "before_0": "left.amount",
+        "before_1": "right.amount",
+        "before_2": "stamp",
+        "before_3": "spare.amount"
+      }
+    }
+  },
+  "kernel": {
+    "axioms": [
+      "'referenceOrder' depends on axioms: [propext]",
+      "'referenceFrame' does not depend on any axioms",
+      "'sameExit' does not depend on any axioms",
+      "'reorderedFirst' does not depend on any axioms",
+      "'redirectedSecond' does not depend on any axioms",
+      "'negativeParent' does not depend on any axioms"
+    ],
+    "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "module_sha256": "79696131f070e47a7a7d3979fd322d3d75ef09802835d3f8288ef9fc930a229a"
+  }
+}

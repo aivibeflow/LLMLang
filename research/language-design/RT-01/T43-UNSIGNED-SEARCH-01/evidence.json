@@ -1,0 +1,365 @@
+{
+  "alphabet": [
+    -9223372036854775808,
+    -13,
+    -7,
+    -1,
+    0,
+    1,
+    7,
+    13,
+    9223372036854775807
+  ],
+  "axioms": [
+    [
+      "'LLMLang.DafnyP02.stepBounds' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.wholePrefixCorrect' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.indexArithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.skipFaultWitness' depends on axioms: [propext, Quot.sound]"
+    ],
+    [
+      "'UnsignedSearch.result_agrees' depends on axioms: [propext, Quot.sound]",
+      "'UnsignedSearch.legal_probes' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'UnsignedSearch.correct' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'UnsignedSearch.machine_step' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'UnsignedSearch.unchanged_singleton' does not depend on any axioms",
+      "'UnsignedSearch.examples' depends on axioms: [propext, Quot.sound]",
+      "'UnsignedSearch.read_only' depends on axioms: [propext, Quot.sound]"
+    ]
+  ],
+  "binding": "92bc216d71a9b2860715d3ee3a9ba836e77e4f7a351e150b0615408e31728d10",
+  "builds": {
+    "O0": {
+      "counts": {
+        "cases": 30030,
+        "duplicate_hits": 1980,
+        "hits": 6435,
+        "misses": 23595,
+        "probes": 71375
+      },
+      "examples": [
+        [
+          [],
+          0,
+          18446744073709551615,
+          []
+        ],
+        [
+          [
+            -9223372036854775808,
+            9223372036854775807
+          ],
+          -9223372036854775808,
+          0,
+          [
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            7,
+            7,
+            7
+          ],
+          -7,
+          18446744073709551615,
+          [
+            [
+              0,
+              3,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            7,
+            7,
+            7
+          ],
+          7,
+          1,
+          [
+            [
+              0,
+              3,
+              1
+            ]
+          ]
+        ]
+      ],
+      "observations_sha256": "94a2990a4acff3386579cd756cd444432e583e5f5b161a555679a824dced137c",
+      "stall": {
+        "deadline_s": 1.5,
+        "native": "deadline expired",
+        "verified_repeated_interval": [
+          0,
+          1
+        ]
+      }
+    },
+    "O3": {
+      "counts": {
+        "cases": 30030,
+        "duplicate_hits": 1980,
+        "hits": 6435,
+        "misses": 23595,
+        "probes": 71375
+      },
+      "examples": [
+        [
+          [],
+          0,
+          18446744073709551615,
+          []
+        ],
+        [
+          [
+            -9223372036854775808,
+            9223372036854775807
+          ],
+          -9223372036854775808,
+          0,
+          [
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            7,
+            7,
+            7
+          ],
+          -7,
+          18446744073709551615,
+          [
+            [
+              0,
+              3,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ]
+        ],
+        [
+          [
+            7,
+            7,
+            7
+          ],
+          7,
+          1,
+          [
+            [
+              0,
+              3,
+              1
+            ]
+          ]
+        ]
+      ],
+      "observations_sha256": "94a2990a4acff3386579cd756cd444432e583e5f5b161a555679a824dced137c",
+      "stall": {
+        "deadline_s": 1.5,
+        "native": "deadline expired",
+        "verified_repeated_interval": [
+          0,
+          1
+        ]
+      }
+    }
+  },
+  "interpretation": {
+    "premises": [
+      "stable sorted I64 input",
+      "valid contiguous 8-byte address span",
+      "source-to-Lean interpretation",
+      "native lowering"
+    ],
+    "proof_scope": [
+      "unsigned bounds",
+      "strict decrease",
+      "retained matches",
+      "bounded trace",
+      "frame"
+    ],
+    "reused_model": "12309a82efb4beca1bc38e3a2122d8b927a173090e4903e4fd6c6e9d89a12fc6",
+    "unsigned_model": "d3766d1fded5d1324f68169537354a272daef8a398249f2b661f79d8e2dbbbdc"
+  },
+  "keys": [
+    -9223372036854775808,
+    -9223372036854775807,
+    -13,
+    -8,
+    -7,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    7,
+    8,
+    13,
+    9223372036854775806,
+    9223372036854775807
+  ],
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "python": "3.12.14",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T43-binary-search.md": "3dc5a39ca3752f339da2e6775cb6c1b0f89d48e4a0658548bc837c64e13305d9",
+    "research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01/Search.lean": "12309a82efb4beca1bc38e3a2122d8b927a173090e4903e4fd6c6e9d89a12fc6",
+    "research/language-design/RT-01/T43-UNSIGNED-SEARCH-01/Unsigned.lean": "d3766d1fded5d1324f68169537354a272daef8a398249f2b661f79d8e2dbbbdc",
+    "research/language-design/RT-01/T43-UNSIGNED-SEARCH-01/run.py": "7ac7ff6b1c46331b8edbee523d17d2ad4e26ee8f66d1b67f6c135c825bdfa53b",
+    "research/language-design/RT-01/T43-UNSIGNED-SEARCH-01/search.llmlang": "f6f41ca41762df37cfa23682e6d201f7754373041464ad4a914642dc1a0b56ed"
+  },
+  "subjects": {
+    "functions": {
+      "search": {
+        "canonical_body": "{ let mut lo = 0u64 ; let mut hi = n ; while lo < hi { let middle = lo + (hi - lo) / 2u64 ; let value = unsafe { * c_offset (values , middle as I64) } ; if value < key { lo = middle + 1u64 ; } else { if key < value { hi = middle ; } else { return Constant_cc7e2173e5f8b899068ae3a47775969695f0946fd901b88a918cb0e1b33380fc :: Found (middle) ; } } } Constant_cc7e2173e5f8b899068ae3a47775969695f0946fd901b88a918cb0e1b33380fc :: Missing }",
+        "canonical_content": "9c37c3759c78f7181be319aedd070a47696989d629f6c54ceb6c54f3a78ee456",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "e83a2092ca66df0490ca218b9c96d29ee02960f54bd76c57271f9be3e3716a3d",
+        "premise": {
+          "calls": [
+            {
+              "callee_impl_hash": "e83a2092ca66df0490ca218b9c96d29ee02960f54bd76c57271f9be3e3716a3d",
+              "caller_impl_hash": "a5afee8f5f66311172c72f789c63b46ca2088a1e708a6ef98cd3c44090b53127",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "a24e6613d192c69dfc69f83e395aa649c1d6bf9a7231ab0a672c00f60b41b1ac",
+              "verification_context_hash": "b05244373a1695528e680934857680e270ae5cb8e8a69eef2d800334cb184782"
+            }
+          ],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "e83a2092ca66df0490ca218b9c96d29ee02960f54bd76c57271f9be3e3716a3d",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:dbf0883c2b08d4e356210c2cd0738bb29b9e2ff676d34d0f23f9b44818c32afc",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "typed": {
+          "function_signature_content": "(values: CConstPtr<I64>, n: U64, key: I64) -> {\"constant_hash\":\"cc7e2173e5f8b899068ae3a47775969695f0946fd901b88a918cb0e1b33380fc\"}",
+          "function_signature_hash": "f1c8a183b2fbcaeb539309d1b027a1b2b03f9d4d01e2ef46921d2c0e40d63b6d"
+        }
+      },
+      "stalled": {
+        "canonical_body": "{ let mut lo = 0u64 ; let mut hi = n ; while lo < hi { let middle = lo + (hi - lo) / 2u64 ; let value = unsafe { * c_offset (values , middle as I64) } ; if value < key { lo = middle ; } else { if key < value { hi = middle ; } else { return Constant_cc7e2173e5f8b899068ae3a47775969695f0946fd901b88a918cb0e1b33380fc :: Found (middle) ; } } } Constant_cc7e2173e5f8b899068ae3a47775969695f0946fd901b88a918cb0e1b33380fc :: Missing }",
+        "canonical_content": "ceffd1b63c2510bfe231799cb39ebf44cdd5aaefc4e9f81e0f006f1bc71dfeab",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "68dd0bcaff1cd628484bf676e2a5dc468c044ad46bc342d0aeff1d234154aaa4",
+        "premise": {
+          "calls": [
+            {
+              "callee_impl_hash": "68dd0bcaff1cd628484bf676e2a5dc468c044ad46bc342d0aeff1d234154aaa4",
+              "caller_impl_hash": "48d8bfbed5154913f7a85dcadd310032a882f20c9257ba06fcbac4f94ae24a1d",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "c698f4dc5916a8a437ca1e507c648ad47160dc2888bcb89ed775d15b4439e5d7",
+              "verification_context_hash": "a496ea290fcf0b41c2929a0313cd037a8856b3e49c34b4adc9013e2eb3482f48"
+            }
+          ],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "68dd0bcaff1cd628484bf676e2a5dc468c044ad46bc342d0aeff1d234154aaa4",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:3831371bf7b33478408e2d9437c7eceb2a049da44be5242ae8429364bd30529f",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "typed": {
+          "function_signature_content": "(values: CConstPtr<I64>, n: U64, key: I64) -> {\"constant_hash\":\"cc7e2173e5f8b899068ae3a47775969695f0946fd901b88a918cb0e1b33380fc\"}",
+          "function_signature_hash": "f1c8a183b2fbcaeb539309d1b027a1b2b03f9d4d01e2ef46921d2c0e40d63b6d"
+        }
+      },
+      "traced": {
+        "canonical_body": "{ let mut lo = 0u64 ; let mut hi = n ; let mut out = trace ; while lo < hi { let middle = lo + (hi - lo) / 2u64 ; unsafe { * out = lo ; * c_offset (out , 1i64) = hi ; * c_offset (out , 2i64) = middle ; out = c_offset (out , 3i64) ; } let value = unsafe { * c_offset (values , middle as I64) } ; if value < key { lo = middle + 1u64 ; } else { if key < value { hi = middle ; } else { return Constant_cc7e2173e5f8b899068ae3a47775969695f0946fd901b88a918cb0e1b33380fc :: Found (middle) ; } } } Constant_cc7e2173e5f8b899068ae3a47775969695f0946fd901b88a918cb0e1b33380fc :: Missing }",
+        "canonical_content": "67ee9d3a1916bc5e577a43792bc9a41ce1c04239fcad0e0cff5915cc70d0a13b",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "a066b7e703353c0184b2f5f0a912fa754a612cc9e807fdd8201de8ca8bc4c322",
+        "premise": {
+          "calls": [
+            {
+              "callee_impl_hash": "a066b7e703353c0184b2f5f0a912fa754a612cc9e807fdd8201de8ca8bc4c322",
+              "caller_impl_hash": "fb6cd24ef1380aaedda419810e7e67debce2b289dd87838f9746b9d7f868eb23",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "de890a3f752fbd4bcaf1c8177ac7b3b25d57c1ab4da48db7b84bf745de59e619",
+              "verification_context_hash": "dc010bc0b3eadbfbf1eb81615c1728c9bb58043f64b8146750f6f205cebc4afd"
+            }
+          ],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "a066b7e703353c0184b2f5f0a912fa754a612cc9e807fdd8201de8ca8bc4c322",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:796048ffcd10dc79f5a0627c1cb0fdcbe439300cd26256a6e86168b75546c613",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "typed": {
+          "function_signature_content": "(values: CConstPtr<I64>, n: U64, key: I64, trace: CMutPtr<U64>) -> {\"constant_hash\":\"cc7e2173e5f8b899068ae3a47775969695f0946fd901b88a918cb0e1b33380fc\"}",
+          "function_signature_hash": "930f8d85ccfcf3b531e4ac49de30d2c01548897c08bc944cef01d2c6553b678e"
+        }
+      }
+    },
+    "manifest": {
+      "dependencies": {},
+      "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "language_version": "2.5.8.1.1",
+      "profile": "llmlang.spg.tables.v15"
+    },
+    "verification": "ASSUMPTIONS_RECORDED"
+  },
+  "tools": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

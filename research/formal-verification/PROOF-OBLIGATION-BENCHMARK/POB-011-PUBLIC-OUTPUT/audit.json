@@ -1,0 +1,47 @@
+{
+  "counts_both_optimizations": {
+    "pair": {
+      "equal_outputs": 27,
+      "matches_public": 27,
+      "rows": 27
+    },
+    "plain_constant": {
+      "equal_outputs": 27,
+      "matches_public": 9,
+      "rows": 27
+    }
+  },
+  "ordinary": {
+    "constant": {
+      "no_read_rows": 27,
+      "non_matching_precondition_rows": 0,
+      "source_confirmed_witness": {
+        "arguments": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "kind": "body-postcondition"
+      }
+    },
+    "pair": {
+      "no_read_rows": 27,
+      "non_matching_precondition_rows": 0,
+      "source_confirmed_witness": null
+    },
+    "widened": {
+      "no_read_rows": 27,
+      "non_matching_precondition_rows": 27,
+      "source_confirmed_witness": {
+        "arguments": [
+          2,
+          0,
+          0,
+          1
+        ],
+        "kind": "callee-precondition"
+      }
+    }
+  }
+}

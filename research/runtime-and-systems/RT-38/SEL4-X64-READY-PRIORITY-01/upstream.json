@@ -1,0 +1,229 @@
+{
+  "linked": {
+    "fastpath-disabled": {
+      "configuration": {
+        "ARCH_X86_64": true,
+        "ARCH_X86_NEHALEM": true,
+        "ENABLE_SMP_SUPPORT": false,
+        "EXCEPTION_FASTPATH": false,
+        "FASTPATH": false,
+        "HAVE_FPU": true,
+        "IOMMU": false,
+        "KERNEL_MCS": false,
+        "KERNEL_X86_FPU": "XSAVE",
+        "MAX_NUM_NODES": "1",
+        "NUM_DOMAINS": "16",
+        "PLAT_PC99": true,
+        "VERIFICATION_BUILD": true,
+        "VTX": false
+      },
+      "disassembly": [
+        "ffffffff8080e480:\t48 8b 05 d1 1e 1f 00 \tmov    0x1f1ed1(%rip),%rax        # ffffffff80a00358 <ksCurDomain>",
+        "ffffffff8080e487:\t48 8b 14 c5 20 46 a0 \tmov    -0x7f5fb9e0(,%rax,8),%rdx",
+        "ffffffff8080e48e:\t80",
+        "ffffffff8080e48f:\t48 85 d2             \ttest   %rdx,%rdx",
+        "ffffffff8080e492:\t74 4c                \tje     ffffffff8080e4e0 <chooseThread+0x60>",
+        "ffffffff8080e494:\t48 0f bd d2          \tbsr    %rdx,%rdx",
+        "ffffffff8080e498:\tbe 3f 00 00 00       \tmov    $0x3f,%esi",
+        "ffffffff8080e49d:\t83 f2 3f             \txor    $0x3f,%edx",
+        "ffffffff8080e4a0:\t48 89 f1             \tmov    %rsi,%rcx",
+        "ffffffff8080e4a3:\t48 8d 7c 82 c4       \tlea    -0x3c(%rdx,%rax,4),%rdi",
+        "ffffffff8080e4a8:\t48 29 d1             \tsub    %rdx,%rcx",
+        "ffffffff8080e4ab:\t48 c1 e1 06          \tshl    $0x6,%rcx",
+        "ffffffff8080e4af:\t48 89 ca             \tmov    %rcx,%rdx",
+        "ffffffff8080e4b2:\t48 0f bd 0c fd 20 44 \tbsr    -0x7f5fbbe0(,%rdi,8),%rcx",
+        "ffffffff8080e4b9:\ta0 80",
+        "ffffffff8080e4bb:\t48 c1 e0 08          \tshl    $0x8,%rax",
+        "ffffffff8080e4bf:\t83 f1 3f             \txor    $0x3f,%ecx",
+        "ffffffff8080e4c2:\t48 29 ce             \tsub    %rcx,%rsi",
+        "ffffffff8080e4c5:\t48 09 f2             \tor     %rsi,%rdx",
+        "ffffffff8080e4c8:\t48 01 d0             \tadd    %rdx,%rax",
+        "ffffffff8080e4cb:\t48 c1 e0 04          \tshl    $0x4,%rax",
+        "ffffffff8080e4cf:\t48 8b b8 a0 46 a0 80 \tmov    -0x7f5fb960(%rax),%rdi",
+        "ffffffff8080e4d6:\te9 35 ff ff ff       \tjmp    ffffffff8080e410 <switchToThread>",
+        "ffffffff8080e4db:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)",
+        "ffffffff8080e4e0:\t4c 8b 05 21 5f 1f 00 \tmov    0x1f5f21(%rip),%r8        # ffffffff80a04408 <ksIdleThread>",
+        "ffffffff8080e4e7:\t4c 89 c7             \tmov    %r8,%rdi",
+        "ffffffff8080e4ea:\te8 e1 a7 ff ff       \tcall   ffffffff80808cd0 <setVMRoot>",
+        "ffffffff8080e4ef:\t4c 89 05 1a 5f 1f 00 \tmov    %r8,0x1f5f1a(%rip)        # ffffffff80a04410 <ksCurThread>",
+        "ffffffff8080e4f6:\tc3                   \tret"
+      ],
+      "elf_bytes": 145048,
+      "elf_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+      "start": "0xffffffff8080e480"
+    },
+    "upstream-default": {
+      "configuration": {
+        "ARCH_X86_64": true,
+        "ARCH_X86_NEHALEM": true,
+        "ENABLE_SMP_SUPPORT": false,
+        "EXCEPTION_FASTPATH": false,
+        "FASTPATH": true,
+        "HAVE_FPU": true,
+        "IOMMU": false,
+        "KERNEL_MCS": false,
+        "KERNEL_X86_FPU": "XSAVE",
+        "MAX_NUM_NODES": "1",
+        "NUM_DOMAINS": "16",
+        "PLAT_PC99": true,
+        "VERIFICATION_BUILD": true,
+        "VTX": false
+      },
+      "disassembly": [
+        "ffffffff8080e480:\t48 8b 05 d1 1e 1f 00 \tmov    0x1f1ed1(%rip),%rax        # ffffffff80a00358 <ksCurDomain>",
+        "ffffffff8080e487:\t48 8b 14 c5 20 46 a0 \tmov    -0x7f5fb9e0(,%rax,8),%rdx",
+        "ffffffff8080e48e:\t80",
+        "ffffffff8080e48f:\t48 85 d2             \ttest   %rdx,%rdx",
+        "ffffffff8080e492:\t74 4c                \tje     ffffffff8080e4e0 <chooseThread+0x60>",
+        "ffffffff8080e494:\t48 0f bd d2          \tbsr    %rdx,%rdx",
+        "ffffffff8080e498:\tbe 3f 00 00 00       \tmov    $0x3f,%esi",
+        "ffffffff8080e49d:\t83 f2 3f             \txor    $0x3f,%edx",
+        "ffffffff8080e4a0:\t48 89 f1             \tmov    %rsi,%rcx",
+        "ffffffff8080e4a3:\t48 8d 7c 82 c4       \tlea    -0x3c(%rdx,%rax,4),%rdi",
+        "ffffffff8080e4a8:\t48 29 d1             \tsub    %rdx,%rcx",
+        "ffffffff8080e4ab:\t48 c1 e1 06          \tshl    $0x6,%rcx",
+        "ffffffff8080e4af:\t48 89 ca             \tmov    %rcx,%rdx",
+        "ffffffff8080e4b2:\t48 0f bd 0c fd 20 44 \tbsr    -0x7f5fbbe0(,%rdi,8),%rcx",
+        "ffffffff8080e4b9:\ta0 80",
+        "ffffffff8080e4bb:\t48 c1 e0 08          \tshl    $0x8,%rax",
+        "ffffffff8080e4bf:\t83 f1 3f             \txor    $0x3f,%ecx",
+        "ffffffff8080e4c2:\t48 29 ce             \tsub    %rcx,%rsi",
+        "ffffffff8080e4c5:\t48 09 f2             \tor     %rsi,%rdx",
+        "ffffffff8080e4c8:\t48 01 d0             \tadd    %rdx,%rax",
+        "ffffffff8080e4cb:\t48 c1 e0 04          \tshl    $0x4,%rax",
+        "ffffffff8080e4cf:\t48 8b b8 a0 46 a0 80 \tmov    -0x7f5fb960(%rax),%rdi",
+        "ffffffff8080e4d6:\te9 35 ff ff ff       \tjmp    ffffffff8080e410 <switchToThread>",
+        "ffffffff8080e4db:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)",
+        "ffffffff8080e4e0:\t4c 8b 05 21 5f 1f 00 \tmov    0x1f5f21(%rip),%r8        # ffffffff80a04408 <ksIdleThread>",
+        "ffffffff8080e4e7:\t4c 89 c7             \tmov    %r8,%rdi",
+        "ffffffff8080e4ea:\te8 e1 a7 ff ff       \tcall   ffffffff80808cd0 <setVMRoot>",
+        "ffffffff8080e4ef:\t4c 89 05 1a 5f 1f 00 \tmov    %r8,0x1f5f1a(%rip)        # ffffffff80a04410 <ksCurThread>",
+        "ffffffff8080e4f6:\tc3                   \tret"
+      ],
+      "elf_bytes": 145080,
+      "elf_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7",
+      "start": "0xffffffff8080e480"
+    }
+  },
+  "objdump": "GNU objdump (GNU Binutils for Debian) 2.44",
+  "sources": [
+    {
+      "bytes": 7040,
+      "lines": {
+        "gets cur_domain": [
+          76,
+          136
+        ],
+        "guarded_switch_to (hd (max_non_empty_queue queues))": [
+          80
+        ],
+        "queues (Max {prio. queues prio": [
+          72
+        ],
+        "switch_to_idle_thread": [
+          15,
+          42,
+          43,
+          45,
+          79
+        ]
+      },
+      "sha256": "76736bbbd49c283403f07c7a3ba614e77d8b0802116b30c4192dfb2e8884b257",
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy"
+    },
+    {
+      "bytes": 32983,
+      "lines": {
+        "finiteBitSize w - 1 - countLeadingZeros w": [
+          386
+        ],
+        "ksReadyQueues_asrt": [
+          411,
+          434,
+          703,
+          718,
+          735
+        ],
+        "l1IndexToPrio i = (fromIntegral i)": [
+          575
+        ],
+        "l1IndexToPrio l1index .|.": [
+          398
+        ],
+        "l2BitmapSize - 1 - i": [
+          389
+        ],
+        "let l1index = wordLog2 l1": [
+          394
+        ],
+        "let l2index = wordLog2 l2": [
+          397
+        ],
+        "ready_qs_runnable": [
+          412,
+          435,
+          444
+        ]
+      },
+      "sha256": "d98ce446ec4c8f205cab95a2c4090b021e487a5c9f5011fb62eaa15800788157",
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs"
+    },
+    {
+      "bytes": 9875,
+      "lines": {
+        "L2_BITMAP_SIZE - 1 - l1index": [
+          56
+        ],
+        "l1index_to_prio(l1index) | l2index": [
+          74
+        ],
+        "wordBits - 1 - clzl": [
+          70,
+          73
+        ]
+      },
+      "sha256": "b4b473a23d41934b89044e925ca6fea044f77b9ef52460cefb3a27b3005dc221",
+      "url": "https://raw.githubusercontent.com/seL4/seL4/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h"
+    },
+    {
+      "bytes": 4398,
+      "lines": {
+        "#define L2_BITMAP_SIZE ((CONFIG_NUM_PRIORITIES + wordBits - 1) / wordBits)": [
+          56
+        ]
+      },
+      "sha256": "91924bd0e0df45b0ce307dda5d6f7a96bd942bfedb8be3b3befb2e5a58fb89f0",
+      "url": "https://raw.githubusercontent.com/seL4/seL4/62e345c240a15671484530b4e6e069ce266c28d7/include/model/statedata.h"
+    },
+    {
+      "bytes": 23899,
+      "lines": {
+        "getHighestPrio(dom)": [
+          448
+        ],
+        "ready_queues_index(dom, prio)].head": [
+          449
+        ],
+        "void chooseThread(void)": [
+          435
+        ]
+      },
+      "sha256": "28175b3c9ca4ae6bc59649528fce429228ad3966bc38b42efa09f47d21c36bd9",
+      "url": "https://raw.githubusercontent.com/seL4/seL4/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c"
+    },
+    {
+      "bytes": 20999,
+      "lines": {
+        "DEFAULT 256": [
+          163,
+          195
+        ],
+        "config_string(KernelNumPriorities NUM_PRIORITIES": [
+          194
+        ]
+      },
+      "sha256": "0c1dd65920aa7154868967f88afa9b3c00f5ac66eb09ef9fb3615a3e683515ac",
+      "url": "https://raw.githubusercontent.com/seL4/seL4/62e345c240a15671484530b4e6e069ce266c28d7/config.cmake"
+    }
+  ]
+}

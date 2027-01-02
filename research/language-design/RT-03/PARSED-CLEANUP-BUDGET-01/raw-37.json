@@ -1,0 +1,2107 @@
+{
+  "baseline": "ac1434d2406977a774de23f6625cddfa1461dbd8",
+  "hash_seed": "37",
+  "host": {
+    "machine": "x86_64",
+    "node": "9e063501aec6",
+    "processor": "",
+    "release": "6.18.64",
+    "system": "Linux",
+    "version": "#1 SMP Fri Nov 20 00:21:14 UTC 2026"
+  },
+  "observations": [
+    {
+      "budget": 1,
+      "control": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+              "kind": "body_conformance",
+              "obligation_hash": "136be7a7ec9ac8f9729feb28910073e68cf9ce521a310b07c8744a79e6824ed1",
+              "verification_context_hash": "d2be3ffc6d4dac5ebb9d0837e6b9f8f60022c442517f43d318feed87e8087b0a"
+            },
+            "status": "ASSUMED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "1ef930180fa95581bec34a174da0264fd7f615a1a1c45a84f88c0e32c5a2561f",
+              "kind": "body_conformance",
+              "obligation_hash": "58097cf142914856cb54139f9cc8473cbeb2d5d22fb80c0e1b62b4b5204c2097",
+              "verification_context_hash": "8742e6d7d4bebd698299036629b5733bb4e214bc3b43da10af8b1d62e25818a7"
+            },
+            "status": "UNKNOWN"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "1ef930180fa95581bec34a174da0264fd7f615a1a1c45a84f88c0e32c5a2561f",
+              "kind": "public_refinement",
+              "obligation_hash": "ca27e9d34bfe349a5013323b6adb17cb385e84bef204e1c6b19809f774973925",
+              "public_contract_hash": "969e0f3d2a47afa6a48548c0de4ae3701c7e1d5083b0395ae46e37146fafc62e",
+              "verification_context_hash": "057ed8dc3f86e5a1dcf2a875bb55448b0a7993d2246f561241c7df70a31967fb"
+            },
+            "status": "UNKNOWN"
+          }
+        ],
+        "checks": [
+          {
+            "body": "unreported",
+            "body_procedure": "body_function_ecb0694ead9d148c7f457849ba6e8f94c4bb0d6a45aa0f420a31a755a2a0609f",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_ecb0694ead9d148c7f457849ba6e8f94c4bb0d6a45aa0f420a31a755a2a0609f",
+            "impl_hash": "sha256:cee489604d1e567f671299e9dd41265e1621389ff45c2919d282899592cfe906",
+            "provided_contract_hash": "sha256:b4607485552bac0e1e5d5204272d259eee8db4f276aad16f85a626a967bd7b2b",
+            "public_contract_hash": "sha256:b4607485552bac0e1e5d5204272d259eee8db4f276aad16f85a626a967bd7b2b",
+            "refinement": "inconclusive",
+            "refinement_procedure": "refinement_function_ecb0694ead9d148c7f457849ba6e8f94c4bb0d6a45aa0f420a31a755a2a0609f"
+          }
+        ],
+        "identities": {
+          "function_ecb0694ead9d148c7f457849ba6e8f94c4bb0d6a45aa0f420a31a755a2a0609f": {
+            "implementation_hash": "1ef930180fa95581bec34a174da0264fd7f615a1a1c45a84f88c0e32c5a2561f",
+            "provided_contract_hash": "969e0f3d2a47afa6a48548c0de4ae3701c7e1d5083b0395ae46e37146fafc62e",
+            "required_or_public_contract_hash": "969e0f3d2a47afa6a48548c0de4ae3701c7e1d5083b0395ae46e37146fafc62e"
+          }
+        },
+        "no_behavioral_obligations": [],
+        "ok": false,
+        "primitive_boundaries": [
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "227e3310c4b0ca7aed17f792380ea246460f8b2a4489104f59448d95d008fb3a",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "eaa7b69f74ab18272de3a9f9816ecd3c6e4a607719d8ac312977152a3e536625",
+                "verification_context_hash": "6c723493166663c2e80680682b2ddd218ffe0f51cb74941ceb60f99ab78c3d6a"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "227e3310c4b0ca7aed17f792380ea246460f8b2a4489104f59448d95d008fb3a",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_completion_is_ready",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_terminal_publication_after_cleanup",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:8ce356b9a4d3f7658f73e4272324a33f0a53aedf2f68310284d86cd68b6b8980",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "3fa0d67111845979a8086b6e1b1c639db423948af63601207109c9538c18c89e",
+                "caller_impl_hash": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "79f67b289ee27398c41a3bb9f48677f085f0eedc5591da667673798b7fd773c2",
+                "verification_context_hash": "ce299832fd59b5271ace12b056f0c277c9545c70a5dc625b5f24b33bd0d71981"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "3fa0d67111845979a8086b6e1b1c639db423948af63601207109c9538c18c89e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_current_cancel_requested",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_the_current_tasks_monotonic_cancellation_request_without_settlement",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:76980a7ffc531eaae57212a1bf60b70fcde1c6f1d3da96748bf3a77eec6681bc",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "42605a6e42d4046f4a5bf770f7c527770323da6e8fffb1bc1777c15509381c11",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "0acfe5ded96fcc750812f5a9248d8d26f155a4f015b17845dfaf3a1d6ab2ac2f",
+                "verification_context_hash": "c2961bc9b6dd86cd235fd3b38c77655ab3aed632e236acf8537c0e894a3b1a5e"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "42605a6e42d4046f4a5bf770f7c527770323da6e8fffb1bc1777c15509381c11",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_submit_movable_child_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "admit_a_movable_child_and_return_one_scoped_result_handle",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:98019000eb70ada3cf1609f053407b700993d4335a2ca8eecc26299fd7ee92a0",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+                "caller_impl_hash": "c084ba1c823152cc73e024b63aa31dd669ce91effe8ae9e53260a13157512876",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "0becc21903fbfff03f9bb04aa1024541cabdbebaa376b32462bc9cfcdc0d1598",
+                "verification_context_hash": "968940557ff22036eba825de5f1c9c8a65ace619e6c88004434ae1ff775403a2"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+            "kind": "primitive_conformance",
+            "primitive": "c_import",
+            "primitive_contract": {
+              "correspondence": "requires provider prototype and behavioral assumptions",
+              "declaration": {
+                "abi": "linux-x86_64-sysv",
+                "library": "ordinary_owned_paths_probe",
+                "linkage": "static_archive",
+                "symbol": "record_cleanup_case"
+              }
+            },
+            "primitive_contract_hash": "sha256:c9320fa227a4ed8fe7ff972cb57c75e3c8f09e5df151856ddb2878ed85c5fe5a",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "63874853ea4e8c4f8d37d2dadd7b2661de61e36986e32bdc1dc832cf15fb7c2c",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "8b9769d8df7595c447056dfc94c92920db28cd7cc656040a9acd8b4a233666d7",
+                "verification_context_hash": "c34a13038b6bff30a8cac79d3a6ad9e51d9bb0d77b20082eccf0828804cf7695"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "63874853ea4e8c4f8d37d2dadd7b2661de61e36986e32bdc1dc832cf15fb7c2c",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_take_movable_result_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "take_the_terminal_movable_child_result_once",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:4b16c28ef94c3d4cdb6944286615957d0998b5d1696add11468c071ea12b18de",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "81c87bc7188173e5e15419b5413a32f88eed219bf9dad732928d14c9d268c5c0",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "4ed6e0edbca61b46e3fbed9c1bcfc0cdbc4e773451e9977b620b1144a5430fb0",
+                "verification_context_hash": "c6d62c680d42b2a11f7cdf0a4887e6da336169f418bb7f5521473010130197f4"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "81c87bc7188173e5e15419b5413a32f88eed219bf9dad732928d14c9d268c5c0",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_run_movable_scope_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": true,
+              "operation": "run_scoped_admission_then_drain_and_join_both_workers",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:e5245aeae73e18891cfec8a2577633bdfddd93571fcdb2220968b275926697d5",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "b1c858889eaf7dfa2c19f81712b6114e54bd1020e581625fa9c30c7beca8d33e",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "c197f1dfe66637de40ba7cd3558c2178424312b712cc13d849f7e1e43f01d250",
+                "verification_context_hash": "069773da913e4664e69e1dd060846356e6fbc593c0f072eac34e7c3bbd8669e0"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "b1c858889eaf7dfa2c19f81712b6114e54bd1020e581625fa9c30c7beca8d33e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_cancel_movable_child_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "request_cancellation_of_one_admitted_movable_child_without_claiming_result",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:83dfdab514313251264035473e8bf898d1410169cba6d0bb37def1b1dc07ed2e",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "cac42d2b19d9703c20124e13274bb4658cbce0be2d855432789b975d0613748e",
+                "caller_impl_hash": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "13e0130fe4160a913b9fefd2acdb025be7855f39f3d870a13a043cdd7fb03eee",
+                "verification_context_hash": "efaf69a4c2ce9a72663e73368a447c0054bb77ace8c358092aa8d137e0f5269b"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "cac42d2b19d9703c20124e13274bb4658cbce0be2d855432789b975d0613748e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_cancel_checkpoint",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "suspend_for_cancellation_cleanup_if_the_current_task_has_a_request",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:a602e2c0d91b9f56e9e5ead8f6072b49431ed13561b88b85248308c4145e1515",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "e0e539c3e8d0746b829c197e330954d03ab1955c9863cf36108136035f06894f",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "d57eaebb7b515b8d9526ee1c51ad8c7ac5af3ddb5fc64482f9d1cb65605ad463",
+                "verification_context_hash": "7b8ff7980723b6f01c876bce02643dd342b40b2744ab56f28bed5baeb77c787f"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "e0e539c3e8d0746b829c197e330954d03ab1955c9863cf36108136035f06894f",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_movable_child_completion",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_movable_child_readiness_without_the_result",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:e28483f8a76701df903c6bd7df1daafb457fdeea422b32e30baac5871e08830a",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "scalar_status": "UNKNOWN",
+        "status": "UNKNOWN",
+        "timeout_seconds": 30,
+        "unsupported": [],
+        "wire_sha256": "ba270efe6e78fc0ff2e9a9fb5b0039a07ba109f873a696808e88a220bb458193"
+      },
+      "control_commit": "VerificationFailed",
+      "control_identity": "1ef930180fa95581bec34a174da0264fd7f615a1a1c45a84f88c0e32c5a2561f",
+      "original": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+              "kind": "body_conformance",
+              "obligation_hash": "9422ee87c9aa8b0fbcf2009d6559826277508b61bd73f9d980290ddc42e2acf9",
+              "verification_context_hash": "cc7e8a64fb61110494dcd2a40ac812ef7ed457f06e744b8305810bf08c949eec"
+            },
+            "status": "ASSUMED"
+          }
+        ],
+        "checks": [],
+        "identities": {},
+        "no_behavioral_obligations": [],
+        "ok": true,
+        "primitive_boundaries": [
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "227e3310c4b0ca7aed17f792380ea246460f8b2a4489104f59448d95d008fb3a",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "eaa7b69f74ab18272de3a9f9816ecd3c6e4a607719d8ac312977152a3e536625",
+                "verification_context_hash": "6c723493166663c2e80680682b2ddd218ffe0f51cb74941ceb60f99ab78c3d6a"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "227e3310c4b0ca7aed17f792380ea246460f8b2a4489104f59448d95d008fb3a",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_completion_is_ready",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_terminal_publication_after_cleanup",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:8ce356b9a4d3f7658f73e4272324a33f0a53aedf2f68310284d86cd68b6b8980",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "3fa0d67111845979a8086b6e1b1c639db423948af63601207109c9538c18c89e",
+                "caller_impl_hash": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "79f67b289ee27398c41a3bb9f48677f085f0eedc5591da667673798b7fd773c2",
+                "verification_context_hash": "ce299832fd59b5271ace12b056f0c277c9545c70a5dc625b5f24b33bd0d71981"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "3fa0d67111845979a8086b6e1b1c639db423948af63601207109c9538c18c89e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_current_cancel_requested",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_the_current_tasks_monotonic_cancellation_request_without_settlement",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:76980a7ffc531eaae57212a1bf60b70fcde1c6f1d3da96748bf3a77eec6681bc",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "42605a6e42d4046f4a5bf770f7c527770323da6e8fffb1bc1777c15509381c11",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "0acfe5ded96fcc750812f5a9248d8d26f155a4f015b17845dfaf3a1d6ab2ac2f",
+                "verification_context_hash": "c2961bc9b6dd86cd235fd3b38c77655ab3aed632e236acf8537c0e894a3b1a5e"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "42605a6e42d4046f4a5bf770f7c527770323da6e8fffb1bc1777c15509381c11",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_submit_movable_child_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "admit_a_movable_child_and_return_one_scoped_result_handle",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:98019000eb70ada3cf1609f053407b700993d4335a2ca8eecc26299fd7ee92a0",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+                "caller_impl_hash": "c084ba1c823152cc73e024b63aa31dd669ce91effe8ae9e53260a13157512876",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "a085a5654de4c302a91412c53b79ba3c7cfbfcd96b5da983e0888dbff43a5980",
+                "verification_context_hash": "3bb62d026d6e8ba370fd5bcfc9ff5d605626fde0e7a1caae1dd8b39fc4f29021"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+            "kind": "primitive_conformance",
+            "primitive": "c_import",
+            "primitive_contract": {
+              "correspondence": "requires provider prototype and behavioral assumptions",
+              "declaration": {
+                "abi": "linux-x86_64-sysv",
+                "library": "ordinary_owned_paths_probe",
+                "linkage": "static_archive",
+                "symbol": "record_cleanup_case"
+              }
+            },
+            "primitive_contract_hash": "sha256:c9320fa227a4ed8fe7ff972cb57c75e3c8f09e5df151856ddb2878ed85c5fe5a",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "63874853ea4e8c4f8d37d2dadd7b2661de61e36986e32bdc1dc832cf15fb7c2c",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "8b9769d8df7595c447056dfc94c92920db28cd7cc656040a9acd8b4a233666d7",
+                "verification_context_hash": "c34a13038b6bff30a8cac79d3a6ad9e51d9bb0d77b20082eccf0828804cf7695"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "63874853ea4e8c4f8d37d2dadd7b2661de61e36986e32bdc1dc832cf15fb7c2c",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_take_movable_result_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "take_the_terminal_movable_child_result_once",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:4b16c28ef94c3d4cdb6944286615957d0998b5d1696add11468c071ea12b18de",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "81c87bc7188173e5e15419b5413a32f88eed219bf9dad732928d14c9d268c5c0",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "4ed6e0edbca61b46e3fbed9c1bcfc0cdbc4e773451e9977b620b1144a5430fb0",
+                "verification_context_hash": "c6d62c680d42b2a11f7cdf0a4887e6da336169f418bb7f5521473010130197f4"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "81c87bc7188173e5e15419b5413a32f88eed219bf9dad732928d14c9d268c5c0",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_run_movable_scope_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": true,
+              "operation": "run_scoped_admission_then_drain_and_join_both_workers",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:e5245aeae73e18891cfec8a2577633bdfddd93571fcdb2220968b275926697d5",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "b1c858889eaf7dfa2c19f81712b6114e54bd1020e581625fa9c30c7beca8d33e",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "c197f1dfe66637de40ba7cd3558c2178424312b712cc13d849f7e1e43f01d250",
+                "verification_context_hash": "069773da913e4664e69e1dd060846356e6fbc593c0f072eac34e7c3bbd8669e0"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "b1c858889eaf7dfa2c19f81712b6114e54bd1020e581625fa9c30c7beca8d33e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_cancel_movable_child_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "request_cancellation_of_one_admitted_movable_child_without_claiming_result",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:83dfdab514313251264035473e8bf898d1410169cba6d0bb37def1b1dc07ed2e",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "cac42d2b19d9703c20124e13274bb4658cbce0be2d855432789b975d0613748e",
+                "caller_impl_hash": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "13e0130fe4160a913b9fefd2acdb025be7855f39f3d870a13a043cdd7fb03eee",
+                "verification_context_hash": "efaf69a4c2ce9a72663e73368a447c0054bb77ace8c358092aa8d137e0f5269b"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "cac42d2b19d9703c20124e13274bb4658cbce0be2d855432789b975d0613748e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_cancel_checkpoint",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "suspend_for_cancellation_cleanup_if_the_current_task_has_a_request",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:a602e2c0d91b9f56e9e5ead8f6072b49431ed13561b88b85248308c4145e1515",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "e0e539c3e8d0746b829c197e330954d03ab1955c9863cf36108136035f06894f",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "d57eaebb7b515b8d9526ee1c51ad8c7ac5af3ddb5fc64482f9d1cb65605ad463",
+                "verification_context_hash": "7b8ff7980723b6f01c876bce02643dd342b40b2744ab56f28bed5baeb77c787f"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "e0e539c3e8d0746b829c197e330954d03ab1955c9863cf36108136035f06894f",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_movable_child_completion",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_movable_child_readiness_without_the_result",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:e28483f8a76701df903c6bd7df1daafb457fdeea422b32e30baac5871e08830a",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "scalar_status": null,
+        "status": "ASSUMPTIONS_RECORDED",
+        "timeout_seconds": null,
+        "unsupported": [],
+        "wire_sha256": null
+      },
+      "real_prover": {
+        "exit_status": 0,
+        "flag": "/rlimit:1",
+        "summary": [
+          "[0.058 s, solver resource count: 203, 2 proof obligations]  out of resource",
+          "obligations.bpl(9,11): Verification out of resource (body_function_ecb0694ead9d148c7f457849ba6e8f94c4bb0d6a45aa0f420a31a755a2a0609f)",
+          "[0.016 s, solver resource count: 203, 2 proof obligations]  inconclusive",
+          "obligations.bpl(33,11): Verification inconclusive (refinement_function_ecb0694ead9d148c7f457849ba6e8f94c4bb0d6a45aa0f420a31a755a2a0609f)",
+          "Boogie program verifier finished with 0 verified, 0 errors, 1 inconclusive, 1 out of resource"
+        ]
+      },
+      "rejected_budget_field": {
+        "1": {
+          "code": "InvalidArguments",
+          "message": "unknown field `termination_budget`, expected one of `workspace_id`, `expected_revision`, `run_process_cases`"
+        },
+        "100000": {
+          "code": "InvalidArguments",
+          "message": "unknown field `termination_budget`, expected one of `workspace_id`, `expected_revision`, `run_process_cases`"
+        }
+      },
+      "rejected_rank": {
+        "code": "InvalidArguments",
+        "message": "unknown variant `decreases`, expected one of `requires`, `ensures`, `error_declaration`, `error_guard`, `process_case`, `conversion_check`, `syscall_boundary`, `foreign_effect`, `foreign_abi`"
+      },
+      "revised": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+              "kind": "body_conformance",
+              "obligation_hash": "11b8916e53ff1949e3bf50629fa1086ac10247fa39be9b70053c6542f802edd0",
+              "verification_context_hash": "2e970fa2c11124b0e934c0a43e247b14a5b2323420c068dfc6b05e4e7b707129"
+            },
+            "status": "ASSUMED"
+          }
+        ],
+        "checks": [],
+        "identities": {},
+        "no_behavioral_obligations": [],
+        "ok": true,
+        "primitive_boundaries": [
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "227e3310c4b0ca7aed17f792380ea246460f8b2a4489104f59448d95d008fb3a",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "eaa7b69f74ab18272de3a9f9816ecd3c6e4a607719d8ac312977152a3e536625",
+                "verification_context_hash": "6c723493166663c2e80680682b2ddd218ffe0f51cb74941ceb60f99ab78c3d6a"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "227e3310c4b0ca7aed17f792380ea246460f8b2a4489104f59448d95d008fb3a",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_completion_is_ready",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_terminal_publication_after_cleanup",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:8ce356b9a4d3f7658f73e4272324a33f0a53aedf2f68310284d86cd68b6b8980",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "3fa0d67111845979a8086b6e1b1c639db423948af63601207109c9538c18c89e",
+                "caller_impl_hash": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "79f67b289ee27398c41a3bb9f48677f085f0eedc5591da667673798b7fd773c2",
+                "verification_context_hash": "ce299832fd59b5271ace12b056f0c277c9545c70a5dc625b5f24b33bd0d71981"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "3fa0d67111845979a8086b6e1b1c639db423948af63601207109c9538c18c89e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_current_cancel_requested",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_the_current_tasks_monotonic_cancellation_request_without_settlement",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:76980a7ffc531eaae57212a1bf60b70fcde1c6f1d3da96748bf3a77eec6681bc",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "42605a6e42d4046f4a5bf770f7c527770323da6e8fffb1bc1777c15509381c11",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "0acfe5ded96fcc750812f5a9248d8d26f155a4f015b17845dfaf3a1d6ab2ac2f",
+                "verification_context_hash": "c2961bc9b6dd86cd235fd3b38c77655ab3aed632e236acf8537c0e894a3b1a5e"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "42605a6e42d4046f4a5bf770f7c527770323da6e8fffb1bc1777c15509381c11",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_submit_movable_child_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "admit_a_movable_child_and_return_one_scoped_result_handle",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:98019000eb70ada3cf1609f053407b700993d4335a2ca8eecc26299fd7ee92a0",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+                "caller_impl_hash": "c084ba1c823152cc73e024b63aa31dd669ce91effe8ae9e53260a13157512876",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "c9a0d67e7839704430facfe8c34b012fc3698bc6e98a6b85789f55656f1f8a04",
+                "verification_context_hash": "5683b9c73e968574274368b157fc53bc6cb814035315d3b1a6efd8d209425f24"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+            "kind": "primitive_conformance",
+            "primitive": "c_import",
+            "primitive_contract": {
+              "correspondence": "requires provider prototype and behavioral assumptions",
+              "declaration": {
+                "abi": "linux-x86_64-sysv",
+                "library": "ordinary_owned_paths_probe",
+                "linkage": "static_archive",
+                "symbol": "record_cleanup_case"
+              }
+            },
+            "primitive_contract_hash": "sha256:c9320fa227a4ed8fe7ff972cb57c75e3c8f09e5df151856ddb2878ed85c5fe5a",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "63874853ea4e8c4f8d37d2dadd7b2661de61e36986e32bdc1dc832cf15fb7c2c",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "8b9769d8df7595c447056dfc94c92920db28cd7cc656040a9acd8b4a233666d7",
+                "verification_context_hash": "c34a13038b6bff30a8cac79d3a6ad9e51d9bb0d77b20082eccf0828804cf7695"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "63874853ea4e8c4f8d37d2dadd7b2661de61e36986e32bdc1dc832cf15fb7c2c",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_take_movable_result_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "take_the_terminal_movable_child_result_once",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:4b16c28ef94c3d4cdb6944286615957d0998b5d1696add11468c071ea12b18de",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "81c87bc7188173e5e15419b5413a32f88eed219bf9dad732928d14c9d268c5c0",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "4ed6e0edbca61b46e3fbed9c1bcfc0cdbc4e773451e9977b620b1144a5430fb0",
+                "verification_context_hash": "c6d62c680d42b2a11f7cdf0a4887e6da336169f418bb7f5521473010130197f4"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "81c87bc7188173e5e15419b5413a32f88eed219bf9dad732928d14c9d268c5c0",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_run_movable_scope_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": true,
+              "operation": "run_scoped_admission_then_drain_and_join_both_workers",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:e5245aeae73e18891cfec8a2577633bdfddd93571fcdb2220968b275926697d5",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "b1c858889eaf7dfa2c19f81712b6114e54bd1020e581625fa9c30c7beca8d33e",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "c197f1dfe66637de40ba7cd3558c2178424312b712cc13d849f7e1e43f01d250",
+                "verification_context_hash": "069773da913e4664e69e1dd060846356e6fbc593c0f072eac34e7c3bbd8669e0"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "b1c858889eaf7dfa2c19f81712b6114e54bd1020e581625fa9c30c7beca8d33e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_cancel_movable_child_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "request_cancellation_of_one_admitted_movable_child_without_claiming_result",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:83dfdab514313251264035473e8bf898d1410169cba6d0bb37def1b1dc07ed2e",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "cac42d2b19d9703c20124e13274bb4658cbce0be2d855432789b975d0613748e",
+                "caller_impl_hash": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "13e0130fe4160a913b9fefd2acdb025be7855f39f3d870a13a043cdd7fb03eee",
+                "verification_context_hash": "efaf69a4c2ce9a72663e73368a447c0054bb77ace8c358092aa8d137e0f5269b"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "cac42d2b19d9703c20124e13274bb4658cbce0be2d855432789b975d0613748e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_cancel_checkpoint",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "suspend_for_cancellation_cleanup_if_the_current_task_has_a_request",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:a602e2c0d91b9f56e9e5ead8f6072b49431ed13561b88b85248308c4145e1515",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "e0e539c3e8d0746b829c197e330954d03ab1955c9863cf36108136035f06894f",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "d57eaebb7b515b8d9526ee1c51ad8c7ac5af3ddb5fc64482f9d1cb65605ad463",
+                "verification_context_hash": "7b8ff7980723b6f01c876bce02643dd342b40b2744ab56f28bed5baeb77c787f"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "e0e539c3e8d0746b829c197e330954d03ab1955c9863cf36108136035f06894f",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_movable_child_completion",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_movable_child_readiness_without_the_result",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:e28483f8a76701df903c6bd7df1daafb457fdeea422b32e30baac5871e08830a",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "scalar_status": null,
+        "status": "ASSUMPTIONS_RECORDED",
+        "timeout_seconds": null,
+        "unsupported": [],
+        "wire_sha256": null
+      },
+      "revised_source": {
+        "canonical_body": "{\n    let mut fuel = 3i32;\n    let mut todo = 3i32;\n    while todo > 0i32 {\n        if fuel == 0i32 {\n            owned_paths::event(82i32);\n            return false;\n        }\n        fuel = fuel - 1i32;\n        todo = todo - 1i32;\n        owned_paths::event(81i32);\n    }\n    owned_paths::event(83i32);\n    true\n}",
+        "implementation": "62810e20b0b115417aeb09c380b5419cd76d67a2cc6fd35850711e1bf6cb9a34"
+      },
+      "sampled_scratch_bytes": 576675,
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_revision": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "run_process_cases": {
+            "default": false,
+            "type": "boolean"
+          },
+          "workspace_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "expected_revision"
+        ],
+        "type": "object"
+      },
+      "source_identities": {
+        "budget": {
+          "implementation": "fdc19c5b03d40e7f9e353fc127f3a919d282473728f47b1f0a239e7ba3227704",
+          "stored_body_sha256": "7f29ef9bfed151e623c1c193ae4607ce92b49fcdd1afb219ddc9fa8cfda9e9cb",
+          "template_sha256": "7f29ef9bfed151e623c1c193ae4607ce92b49fcdd1afb219ddc9fa8cfda9e9cb"
+        },
+        "cancel": {
+          "implementation": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+          "stored_body_sha256": "40b2666f68ae3d89f173be189073ef022fb4da10edff3c6fa8ccb2ebb50e3e77",
+          "template_sha256": "40b2666f68ae3d89f173be189073ef022fb4da10edff3c6fa8ccb2ebb50e3e77"
+        },
+        "dispose": {
+          "implementation": "671f7fd6575102052e672f57551896b4ea05d178465f7efe20ce4f039004b630",
+          "stored_body_sha256": "36f80f451696ac39b0c91ea9bb3106a436f2b1595cb50fec9aa3510fec7587d3",
+          "template_sha256": "36f80f451696ac39b0c91ea9bb3106a436f2b1595cb50fec9aa3510fec7587d3"
+        },
+        "event": {
+          "implementation": "c084ba1c823152cc73e024b63aa31dd669ce91effe8ae9e53260a13157512876",
+          "stored_body_sha256": "f65ae2bb07a12ab0a28f4218caf53466209cbaacda1012480592010c86a89655",
+          "template_sha256": "f65ae2bb07a12ab0a28f4218caf53466209cbaacda1012480592010c86a89655"
+        },
+        "inner": {
+          "implementation": "b5618daaacdacab2747e90592fc28d286e43902a24b1064a5a50c59d85556130",
+          "stored_body_sha256": "19f19084a881401b181ef47f8a61133002f4869139d8b02bce70e8c546a90b6d",
+          "template_sha256": "19f19084a881401b181ef47f8a61133002f4869139d8b02bce70e8c546a90b6d"
+        },
+        "inner_error": {
+          "implementation": "8f4e9358db7a20e8788b62b5d0d52bb8323d16aababbf7026d7535ab001bd6da",
+          "stored_body_sha256": "ca1360616506600db6cc3bb81eb7a89991e446acbdab923f12dafda58935c9f8",
+          "template_sha256": "ca1360616506600db6cc3bb81eb7a89991e446acbdab923f12dafda58935c9f8"
+        },
+        "main": {
+          "implementation": "e6b1bd3598702d2326cfa088ed58768b337ace06da95bd79d5ed301e8b95f42f",
+          "stored_body_sha256": "e766438caabf08f6d26f362d6bb2646b0f01615c7aaadc7b531d6ee54e329e09",
+          "template_sha256": "e766438caabf08f6d26f362d6bb2646b0f01615c7aaadc7b531d6ee54e329e09"
+        },
+        "outer": {
+          "implementation": "8034b5d9c3cc24e07599a7a825c268a1c9932368728c41c89c6e4b805b6075bb",
+          "stored_body_sha256": "4d42714ef56063310e1ba6948809e1b936abd103d7a9e496326075af8921dbc1",
+          "template_sha256": "73b0f869e6d3ccc50795e17d11502d5b426976c858768617a0cef98c5b100be0"
+        },
+        "outer_error": {
+          "implementation": "0c153e32c77d2264b90cd765cc90f7fa474178ae0f1d92b422df9c784cd4371d",
+          "stored_body_sha256": "533a571cd4c58a3e4da9c713fa4bbe80a4641e2db87210b615b6c6792189f102",
+          "template_sha256": "ad030ab0bd9f79a8c7e9e194ed4cf919a635d4e38c9cc846cb90d2a0f8d9684c"
+        },
+        "run_case": {
+          "implementation": "c5d0f30a18eddf2a4185bc5032571ed771bd66fb10197ac690c0ecaf396c766e",
+          "stored_body_sha256": "fb75bb5378e64512c0e9d94e76e775318e3c1c331509159289e5a030cc9075da",
+          "template_sha256": "e4ae467c891677f8b17d7568c3a61dd0328441087ecb3259b13865b0b10d1cea"
+        },
+        "worker": {
+          "implementation": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+          "stored_body_sha256": "2a134d1c5b719aa8d9ba67e128a2771b60e4ee2cd5edf8de3f1e9a24ae8ec1d0",
+          "template_sha256": "fb2ccbe965db465f6d3a7d5bfe4ea18ef64275b70358455e2c64b5052b7f638c"
+        }
+      }
+    },
+    {
+      "budget": 100000,
+      "control": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+              "kind": "body_conformance",
+              "obligation_hash": "5fecbe3759aec7b166fe23ec291a36e79f82b67d54a5836049dba1242588a080",
+              "verification_context_hash": "d6f912ca83d9ae0944b3bba9752a6f6ee4c53feb4163b6c718b6ea0563bdb3e6"
+            },
+            "status": "ASSUMED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "1ef930180fa95581bec34a174da0264fd7f615a1a1c45a84f88c0e32c5a2561f",
+              "kind": "body_conformance",
+              "obligation_hash": "86f528c6bc070314ee8da4635f6b82b026c367f0ed785d700770a335d4b0636e",
+              "verification_context_hash": "f335de1e7c2073dd6750c1d713e8c2d351fd7aa17b45b2a2ac2603a6cda3361b"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "1ef930180fa95581bec34a174da0264fd7f615a1a1c45a84f88c0e32c5a2561f",
+              "kind": "public_refinement",
+              "obligation_hash": "e1cc23880c945584a1d6cc350009bbaa78b03a09e027f8abe1f0a948eca12117",
+              "public_contract_hash": "969e0f3d2a47afa6a48548c0de4ae3701c7e1d5083b0395ae46e37146fafc62e",
+              "verification_context_hash": "08a0d8072101929e1001f494d75860a86a12918808d5ab5534d3ccd817c15436"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "checks": [
+          {
+            "body": "verified",
+            "body_procedure": "body_function_ecb0694ead9d148c7f457849ba6e8f94c4bb0d6a45aa0f420a31a755a2a0609f",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_ecb0694ead9d148c7f457849ba6e8f94c4bb0d6a45aa0f420a31a755a2a0609f",
+            "impl_hash": "sha256:cee489604d1e567f671299e9dd41265e1621389ff45c2919d282899592cfe906",
+            "provided_contract_hash": "sha256:b4607485552bac0e1e5d5204272d259eee8db4f276aad16f85a626a967bd7b2b",
+            "public_contract_hash": "sha256:b4607485552bac0e1e5d5204272d259eee8db4f276aad16f85a626a967bd7b2b",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_ecb0694ead9d148c7f457849ba6e8f94c4bb0d6a45aa0f420a31a755a2a0609f"
+          }
+        ],
+        "identities": {
+          "function_ecb0694ead9d148c7f457849ba6e8f94c4bb0d6a45aa0f420a31a755a2a0609f": {
+            "implementation_hash": "1ef930180fa95581bec34a174da0264fd7f615a1a1c45a84f88c0e32c5a2561f",
+            "provided_contract_hash": "969e0f3d2a47afa6a48548c0de4ae3701c7e1d5083b0395ae46e37146fafc62e",
+            "required_or_public_contract_hash": "969e0f3d2a47afa6a48548c0de4ae3701c7e1d5083b0395ae46e37146fafc62e"
+          }
+        },
+        "no_behavioral_obligations": [],
+        "ok": true,
+        "primitive_boundaries": [
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "227e3310c4b0ca7aed17f792380ea246460f8b2a4489104f59448d95d008fb3a",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "eaa7b69f74ab18272de3a9f9816ecd3c6e4a607719d8ac312977152a3e536625",
+                "verification_context_hash": "6c723493166663c2e80680682b2ddd218ffe0f51cb74941ceb60f99ab78c3d6a"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "227e3310c4b0ca7aed17f792380ea246460f8b2a4489104f59448d95d008fb3a",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_completion_is_ready",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_terminal_publication_after_cleanup",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:8ce356b9a4d3f7658f73e4272324a33f0a53aedf2f68310284d86cd68b6b8980",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "3fa0d67111845979a8086b6e1b1c639db423948af63601207109c9538c18c89e",
+                "caller_impl_hash": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "79f67b289ee27398c41a3bb9f48677f085f0eedc5591da667673798b7fd773c2",
+                "verification_context_hash": "ce299832fd59b5271ace12b056f0c277c9545c70a5dc625b5f24b33bd0d71981"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "3fa0d67111845979a8086b6e1b1c639db423948af63601207109c9538c18c89e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_current_cancel_requested",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_the_current_tasks_monotonic_cancellation_request_without_settlement",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:76980a7ffc531eaae57212a1bf60b70fcde1c6f1d3da96748bf3a77eec6681bc",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "42605a6e42d4046f4a5bf770f7c527770323da6e8fffb1bc1777c15509381c11",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "0acfe5ded96fcc750812f5a9248d8d26f155a4f015b17845dfaf3a1d6ab2ac2f",
+                "verification_context_hash": "c2961bc9b6dd86cd235fd3b38c77655ab3aed632e236acf8537c0e894a3b1a5e"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "42605a6e42d4046f4a5bf770f7c527770323da6e8fffb1bc1777c15509381c11",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_submit_movable_child_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "admit_a_movable_child_and_return_one_scoped_result_handle",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:98019000eb70ada3cf1609f053407b700993d4335a2ca8eecc26299fd7ee92a0",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+                "caller_impl_hash": "c084ba1c823152cc73e024b63aa31dd669ce91effe8ae9e53260a13157512876",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "0becc21903fbfff03f9bb04aa1024541cabdbebaa376b32462bc9cfcdc0d1598",
+                "verification_context_hash": "968940557ff22036eba825de5f1c9c8a65ace619e6c88004434ae1ff775403a2"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+            "kind": "primitive_conformance",
+            "primitive": "c_import",
+            "primitive_contract": {
+              "correspondence": "requires provider prototype and behavioral assumptions",
+              "declaration": {
+                "abi": "linux-x86_64-sysv",
+                "library": "ordinary_owned_paths_probe",
+                "linkage": "static_archive",
+                "symbol": "record_cleanup_case"
+              }
+            },
+            "primitive_contract_hash": "sha256:c9320fa227a4ed8fe7ff972cb57c75e3c8f09e5df151856ddb2878ed85c5fe5a",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "63874853ea4e8c4f8d37d2dadd7b2661de61e36986e32bdc1dc832cf15fb7c2c",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "8b9769d8df7595c447056dfc94c92920db28cd7cc656040a9acd8b4a233666d7",
+                "verification_context_hash": "c34a13038b6bff30a8cac79d3a6ad9e51d9bb0d77b20082eccf0828804cf7695"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "63874853ea4e8c4f8d37d2dadd7b2661de61e36986e32bdc1dc832cf15fb7c2c",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_take_movable_result_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "take_the_terminal_movable_child_result_once",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:4b16c28ef94c3d4cdb6944286615957d0998b5d1696add11468c071ea12b18de",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "81c87bc7188173e5e15419b5413a32f88eed219bf9dad732928d14c9d268c5c0",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "4ed6e0edbca61b46e3fbed9c1bcfc0cdbc4e773451e9977b620b1144a5430fb0",
+                "verification_context_hash": "c6d62c680d42b2a11f7cdf0a4887e6da336169f418bb7f5521473010130197f4"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "81c87bc7188173e5e15419b5413a32f88eed219bf9dad732928d14c9d268c5c0",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_run_movable_scope_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": true,
+              "operation": "run_scoped_admission_then_drain_and_join_both_workers",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:e5245aeae73e18891cfec8a2577633bdfddd93571fcdb2220968b275926697d5",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "b1c858889eaf7dfa2c19f81712b6114e54bd1020e581625fa9c30c7beca8d33e",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "c197f1dfe66637de40ba7cd3558c2178424312b712cc13d849f7e1e43f01d250",
+                "verification_context_hash": "069773da913e4664e69e1dd060846356e6fbc593c0f072eac34e7c3bbd8669e0"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "b1c858889eaf7dfa2c19f81712b6114e54bd1020e581625fa9c30c7beca8d33e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_cancel_movable_child_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "request_cancellation_of_one_admitted_movable_child_without_claiming_result",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:83dfdab514313251264035473e8bf898d1410169cba6d0bb37def1b1dc07ed2e",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "cac42d2b19d9703c20124e13274bb4658cbce0be2d855432789b975d0613748e",
+                "caller_impl_hash": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "13e0130fe4160a913b9fefd2acdb025be7855f39f3d870a13a043cdd7fb03eee",
+                "verification_context_hash": "efaf69a4c2ce9a72663e73368a447c0054bb77ace8c358092aa8d137e0f5269b"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "cac42d2b19d9703c20124e13274bb4658cbce0be2d855432789b975d0613748e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_cancel_checkpoint",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "suspend_for_cancellation_cleanup_if_the_current_task_has_a_request",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:a602e2c0d91b9f56e9e5ead8f6072b49431ed13561b88b85248308c4145e1515",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "e0e539c3e8d0746b829c197e330954d03ab1955c9863cf36108136035f06894f",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "d57eaebb7b515b8d9526ee1c51ad8c7ac5af3ddb5fc64482f9d1cb65605ad463",
+                "verification_context_hash": "7b8ff7980723b6f01c876bce02643dd342b40b2744ab56f28bed5baeb77c787f"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "e0e539c3e8d0746b829c197e330954d03ab1955c9863cf36108136035f06894f",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_movable_child_completion",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_movable_child_readiness_without_the_result",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:e28483f8a76701df903c6bd7df1daafb457fdeea422b32e30baac5871e08830a",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "scalar_status": "VERIFIED",
+        "status": "PARTIALLY_VERIFIED",
+        "timeout_seconds": 30,
+        "unsupported": [],
+        "wire_sha256": "ba270efe6e78fc0ff2e9a9fb5b0039a07ba109f873a696808e88a220bb458193"
+      },
+      "control_commit": "published",
+      "control_identity": "1ef930180fa95581bec34a174da0264fd7f615a1a1c45a84f88c0e32c5a2561f",
+      "original": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+              "kind": "body_conformance",
+              "obligation_hash": "17465e446b6603c0038743a010fc9e7455c6a0ca35143c78cb3bf329538b0cd7",
+              "verification_context_hash": "a542edbec3c683dff24266a108c1d17a70071e8d521e4af71a6c79a59ea8bbe0"
+            },
+            "status": "ASSUMED"
+          }
+        ],
+        "checks": [],
+        "identities": {},
+        "no_behavioral_obligations": [],
+        "ok": true,
+        "primitive_boundaries": [
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "227e3310c4b0ca7aed17f792380ea246460f8b2a4489104f59448d95d008fb3a",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "eaa7b69f74ab18272de3a9f9816ecd3c6e4a607719d8ac312977152a3e536625",
+                "verification_context_hash": "6c723493166663c2e80680682b2ddd218ffe0f51cb74941ceb60f99ab78c3d6a"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "227e3310c4b0ca7aed17f792380ea246460f8b2a4489104f59448d95d008fb3a",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_completion_is_ready",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_terminal_publication_after_cleanup",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:8ce356b9a4d3f7658f73e4272324a33f0a53aedf2f68310284d86cd68b6b8980",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "3fa0d67111845979a8086b6e1b1c639db423948af63601207109c9538c18c89e",
+                "caller_impl_hash": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "79f67b289ee27398c41a3bb9f48677f085f0eedc5591da667673798b7fd773c2",
+                "verification_context_hash": "ce299832fd59b5271ace12b056f0c277c9545c70a5dc625b5f24b33bd0d71981"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "3fa0d67111845979a8086b6e1b1c639db423948af63601207109c9538c18c89e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_current_cancel_requested",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_the_current_tasks_monotonic_cancellation_request_without_settlement",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:76980a7ffc531eaae57212a1bf60b70fcde1c6f1d3da96748bf3a77eec6681bc",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "42605a6e42d4046f4a5bf770f7c527770323da6e8fffb1bc1777c15509381c11",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "0acfe5ded96fcc750812f5a9248d8d26f155a4f015b17845dfaf3a1d6ab2ac2f",
+                "verification_context_hash": "c2961bc9b6dd86cd235fd3b38c77655ab3aed632e236acf8537c0e894a3b1a5e"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "42605a6e42d4046f4a5bf770f7c527770323da6e8fffb1bc1777c15509381c11",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_submit_movable_child_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "admit_a_movable_child_and_return_one_scoped_result_handle",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:98019000eb70ada3cf1609f053407b700993d4335a2ca8eecc26299fd7ee92a0",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+                "caller_impl_hash": "c084ba1c823152cc73e024b63aa31dd669ce91effe8ae9e53260a13157512876",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "a085a5654de4c302a91412c53b79ba3c7cfbfcd96b5da983e0888dbff43a5980",
+                "verification_context_hash": "3bb62d026d6e8ba370fd5bcfc9ff5d605626fde0e7a1caae1dd8b39fc4f29021"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+            "kind": "primitive_conformance",
+            "primitive": "c_import",
+            "primitive_contract": {
+              "correspondence": "requires provider prototype and behavioral assumptions",
+              "declaration": {
+                "abi": "linux-x86_64-sysv",
+                "library": "ordinary_owned_paths_probe",
+                "linkage": "static_archive",
+                "symbol": "record_cleanup_case"
+              }
+            },
+            "primitive_contract_hash": "sha256:c9320fa227a4ed8fe7ff972cb57c75e3c8f09e5df151856ddb2878ed85c5fe5a",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "63874853ea4e8c4f8d37d2dadd7b2661de61e36986e32bdc1dc832cf15fb7c2c",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "8b9769d8df7595c447056dfc94c92920db28cd7cc656040a9acd8b4a233666d7",
+                "verification_context_hash": "c34a13038b6bff30a8cac79d3a6ad9e51d9bb0d77b20082eccf0828804cf7695"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "63874853ea4e8c4f8d37d2dadd7b2661de61e36986e32bdc1dc832cf15fb7c2c",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_take_movable_result_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "take_the_terminal_movable_child_result_once",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:4b16c28ef94c3d4cdb6944286615957d0998b5d1696add11468c071ea12b18de",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "81c87bc7188173e5e15419b5413a32f88eed219bf9dad732928d14c9d268c5c0",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "4ed6e0edbca61b46e3fbed9c1bcfc0cdbc4e773451e9977b620b1144a5430fb0",
+                "verification_context_hash": "c6d62c680d42b2a11f7cdf0a4887e6da336169f418bb7f5521473010130197f4"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "81c87bc7188173e5e15419b5413a32f88eed219bf9dad732928d14c9d268c5c0",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_run_movable_scope_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": true,
+              "operation": "run_scoped_admission_then_drain_and_join_both_workers",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:e5245aeae73e18891cfec8a2577633bdfddd93571fcdb2220968b275926697d5",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "b1c858889eaf7dfa2c19f81712b6114e54bd1020e581625fa9c30c7beca8d33e",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "c197f1dfe66637de40ba7cd3558c2178424312b712cc13d849f7e1e43f01d250",
+                "verification_context_hash": "069773da913e4664e69e1dd060846356e6fbc593c0f072eac34e7c3bbd8669e0"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "b1c858889eaf7dfa2c19f81712b6114e54bd1020e581625fa9c30c7beca8d33e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_cancel_movable_child_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "request_cancellation_of_one_admitted_movable_child_without_claiming_result",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:83dfdab514313251264035473e8bf898d1410169cba6d0bb37def1b1dc07ed2e",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "cac42d2b19d9703c20124e13274bb4658cbce0be2d855432789b975d0613748e",
+                "caller_impl_hash": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "13e0130fe4160a913b9fefd2acdb025be7855f39f3d870a13a043cdd7fb03eee",
+                "verification_context_hash": "efaf69a4c2ce9a72663e73368a447c0054bb77ace8c358092aa8d137e0f5269b"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "cac42d2b19d9703c20124e13274bb4658cbce0be2d855432789b975d0613748e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_cancel_checkpoint",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "suspend_for_cancellation_cleanup_if_the_current_task_has_a_request",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:a602e2c0d91b9f56e9e5ead8f6072b49431ed13561b88b85248308c4145e1515",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "e0e539c3e8d0746b829c197e330954d03ab1955c9863cf36108136035f06894f",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "d57eaebb7b515b8d9526ee1c51ad8c7ac5af3ddb5fc64482f9d1cb65605ad463",
+                "verification_context_hash": "7b8ff7980723b6f01c876bce02643dd342b40b2744ab56f28bed5baeb77c787f"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "e0e539c3e8d0746b829c197e330954d03ab1955c9863cf36108136035f06894f",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_movable_child_completion",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_movable_child_readiness_without_the_result",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:e28483f8a76701df903c6bd7df1daafb457fdeea422b32e30baac5871e08830a",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "scalar_status": null,
+        "status": "ASSUMPTIONS_RECORDED",
+        "timeout_seconds": null,
+        "unsupported": [],
+        "wire_sha256": null
+      },
+      "real_prover": {
+        "exit_status": 0,
+        "flag": "/rlimit:100000",
+        "summary": [
+          "[0.044 s, solver resource count: 1126, 2 proof obligations]  verified",
+          "[0.008 s, solver resource count: 608, 2 proof obligations]  verified",
+          "Boogie program verifier finished with 2 verified, 0 errors"
+        ]
+      },
+      "rejected_budget_field": {
+        "1": {
+          "code": "InvalidArguments",
+          "message": "unknown field `termination_budget`, expected one of `workspace_id`, `expected_revision`, `run_process_cases`"
+        },
+        "100000": {
+          "code": "InvalidArguments",
+          "message": "unknown field `termination_budget`, expected one of `workspace_id`, `expected_revision`, `run_process_cases`"
+        }
+      },
+      "rejected_rank": {
+        "code": "InvalidArguments",
+        "message": "unknown variant `decreases`, expected one of `requires`, `ensures`, `error_declaration`, `error_guard`, `process_case`, `conversion_check`, `syscall_boundary`, `foreign_effect`, `foreign_abi`"
+      },
+      "revised": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+              "kind": "body_conformance",
+              "obligation_hash": "38096ef5f43d13660ce26bf12a15bd5cc02b88db01ed13f2c4f04b4f025d5cd0",
+              "verification_context_hash": "6ff44d96cd8f61a852f6071b0d671e49b8b288c80eafe4521845a0111f325581"
+            },
+            "status": "ASSUMED"
+          }
+        ],
+        "checks": [],
+        "identities": {},
+        "no_behavioral_obligations": [],
+        "ok": true,
+        "primitive_boundaries": [
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "227e3310c4b0ca7aed17f792380ea246460f8b2a4489104f59448d95d008fb3a",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "eaa7b69f74ab18272de3a9f9816ecd3c6e4a607719d8ac312977152a3e536625",
+                "verification_context_hash": "6c723493166663c2e80680682b2ddd218ffe0f51cb74941ceb60f99ab78c3d6a"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "227e3310c4b0ca7aed17f792380ea246460f8b2a4489104f59448d95d008fb3a",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_completion_is_ready",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_terminal_publication_after_cleanup",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:8ce356b9a4d3f7658f73e4272324a33f0a53aedf2f68310284d86cd68b6b8980",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "3fa0d67111845979a8086b6e1b1c639db423948af63601207109c9538c18c89e",
+                "caller_impl_hash": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "79f67b289ee27398c41a3bb9f48677f085f0eedc5591da667673798b7fd773c2",
+                "verification_context_hash": "ce299832fd59b5271ace12b056f0c277c9545c70a5dc625b5f24b33bd0d71981"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "3fa0d67111845979a8086b6e1b1c639db423948af63601207109c9538c18c89e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_current_cancel_requested",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_the_current_tasks_monotonic_cancellation_request_without_settlement",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:76980a7ffc531eaae57212a1bf60b70fcde1c6f1d3da96748bf3a77eec6681bc",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "42605a6e42d4046f4a5bf770f7c527770323da6e8fffb1bc1777c15509381c11",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "0acfe5ded96fcc750812f5a9248d8d26f155a4f015b17845dfaf3a1d6ab2ac2f",
+                "verification_context_hash": "c2961bc9b6dd86cd235fd3b38c77655ab3aed632e236acf8537c0e894a3b1a5e"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "42605a6e42d4046f4a5bf770f7c527770323da6e8fffb1bc1777c15509381c11",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_submit_movable_child_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "admit_a_movable_child_and_return_one_scoped_result_handle",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:98019000eb70ada3cf1609f053407b700993d4335a2ca8eecc26299fd7ee92a0",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+                "caller_impl_hash": "c084ba1c823152cc73e024b63aa31dd669ce91effe8ae9e53260a13157512876",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "c9a0d67e7839704430facfe8c34b012fc3698bc6e98a6b85789f55656f1f8a04",
+                "verification_context_hash": "5683b9c73e968574274368b157fc53bc6cb814035315d3b1a6efd8d209425f24"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "4f6bac79610d87e47f8d08b149f72f04b905f026ab942e9509bd4371cc71fca8",
+            "kind": "primitive_conformance",
+            "primitive": "c_import",
+            "primitive_contract": {
+              "correspondence": "requires provider prototype and behavioral assumptions",
+              "declaration": {
+                "abi": "linux-x86_64-sysv",
+                "library": "ordinary_owned_paths_probe",
+                "linkage": "static_archive",
+                "symbol": "record_cleanup_case"
+              }
+            },
+            "primitive_contract_hash": "sha256:c9320fa227a4ed8fe7ff972cb57c75e3c8f09e5df151856ddb2878ed85c5fe5a",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "63874853ea4e8c4f8d37d2dadd7b2661de61e36986e32bdc1dc832cf15fb7c2c",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "8b9769d8df7595c447056dfc94c92920db28cd7cc656040a9acd8b4a233666d7",
+                "verification_context_hash": "c34a13038b6bff30a8cac79d3a6ad9e51d9bb0d77b20082eccf0828804cf7695"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "63874853ea4e8c4f8d37d2dadd7b2661de61e36986e32bdc1dc832cf15fb7c2c",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_take_movable_result_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "take_the_terminal_movable_child_result_once",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:4b16c28ef94c3d4cdb6944286615957d0998b5d1696add11468c071ea12b18de",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "81c87bc7188173e5e15419b5413a32f88eed219bf9dad732928d14c9d268c5c0",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "4ed6e0edbca61b46e3fbed9c1bcfc0cdbc4e773451e9977b620b1144a5430fb0",
+                "verification_context_hash": "c6d62c680d42b2a11f7cdf0a4887e6da336169f418bb7f5521473010130197f4"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "81c87bc7188173e5e15419b5413a32f88eed219bf9dad732928d14c9d268c5c0",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_run_movable_scope_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": true,
+              "operation": "run_scoped_admission_then_drain_and_join_both_workers",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:e5245aeae73e18891cfec8a2577633bdfddd93571fcdb2220968b275926697d5",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "b1c858889eaf7dfa2c19f81712b6114e54bd1020e581625fa9c30c7beca8d33e",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "c197f1dfe66637de40ba7cd3558c2178424312b712cc13d849f7e1e43f01d250",
+                "verification_context_hash": "069773da913e4664e69e1dd060846356e6fbc593c0f072eac34e7c3bbd8669e0"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "b1c858889eaf7dfa2c19f81712b6114e54bd1020e581625fa9c30c7beca8d33e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_cancel_movable_child_i64",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "request_cancellation_of_one_admitted_movable_child_without_claiming_result",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:83dfdab514313251264035473e8bf898d1410169cba6d0bb37def1b1dc07ed2e",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "cac42d2b19d9703c20124e13274bb4658cbce0be2d855432789b975d0613748e",
+                "caller_impl_hash": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "13e0130fe4160a913b9fefd2acdb025be7855f39f3d870a13a043cdd7fb03eee",
+                "verification_context_hash": "efaf69a4c2ce9a72663e73368a447c0054bb77ace8c358092aa8d137e0f5269b"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "cac42d2b19d9703c20124e13274bb4658cbce0be2d855432789b975d0613748e",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_cancel_checkpoint",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "suspend_for_cancellation_cleanup_if_the_current_task_has_a_request",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:a602e2c0d91b9f56e9e5ead8f6072b49431ed13561b88b85248308c4145e1515",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          },
+          {
+            "calls": [
+              {
+                "callee_impl_hash": "e0e539c3e8d0746b829c197e330954d03ab1955c9863cf36108136035f06894f",
+                "caller_impl_hash": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "d57eaebb7b515b8d9526ee1c51ad8c7ac5af3ddb5fc64482f9d1cb65605ad463",
+                "verification_context_hash": "7b8ff7980723b6f01c876bce02643dd342b40b2744ab56f28bed5baeb77c787f"
+              }
+            ],
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "implementation_hash": "e0e539c3e8d0746b829c197e330954d03ab1955c9863cf36108136035f06894f",
+            "kind": "primitive_conformance",
+            "primitive": "builtin__task_movable_child_completion",
+            "primitive_contract": {
+              "backend": "locked readiness queue and Rust Future polling",
+              "blocks_current_thread": false,
+              "operation": "observe_movable_child_readiness_without_the_result",
+              "profile": "llmlang.hosted-local-task/v1"
+            },
+            "primitive_contract_hash": "sha256:e28483f8a76701df903c6bd7df1daafb457fdeea422b32e30baac5871e08830a",
+            "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+            "status": "ASSUMED",
+            "target": {
+              "arch": "x86_64",
+              "os": "linux"
+            }
+          }
+        ],
+        "scalar_status": null,
+        "status": "ASSUMPTIONS_RECORDED",
+        "timeout_seconds": null,
+        "unsupported": [],
+        "wire_sha256": null
+      },
+      "revised_source": {
+        "canonical_body": "{\n    let mut fuel = 3i32;\n    let mut todo = 3i32;\n    while todo > 0i32 {\n        if fuel == 0i32 {\n            owned_paths::event(82i32);\n            return false;\n        }\n        fuel = fuel - 1i32;\n        todo = todo - 1i32;\n        owned_paths::event(81i32);\n    }\n    owned_paths::event(83i32);\n    true\n}",
+        "implementation": "62810e20b0b115417aeb09c380b5419cd76d67a2cc6fd35850711e1bf6cb9a34"
+      },
+      "sampled_scratch_bytes": 645041,
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_revision": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "run_process_cases": {
+            "default": false,
+            "type": "boolean"
+          },
+          "workspace_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "expected_revision"
+        ],
+        "type": "object"
+      },
+      "source_identities": {
+        "budget": {
+          "implementation": "fdc19c5b03d40e7f9e353fc127f3a919d282473728f47b1f0a239e7ba3227704",
+          "stored_body_sha256": "7f29ef9bfed151e623c1c193ae4607ce92b49fcdd1afb219ddc9fa8cfda9e9cb",
+          "template_sha256": "7f29ef9bfed151e623c1c193ae4607ce92b49fcdd1afb219ddc9fa8cfda9e9cb"
+        },
+        "cancel": {
+          "implementation": "1f5e7c29d881ce9970c012d696bf802dd270bf30571a8b9fde8a7b3d0ac6b41a",
+          "stored_body_sha256": "40b2666f68ae3d89f173be189073ef022fb4da10edff3c6fa8ccb2ebb50e3e77",
+          "template_sha256": "40b2666f68ae3d89f173be189073ef022fb4da10edff3c6fa8ccb2ebb50e3e77"
+        },
+        "dispose": {
+          "implementation": "671f7fd6575102052e672f57551896b4ea05d178465f7efe20ce4f039004b630",
+          "stored_body_sha256": "36f80f451696ac39b0c91ea9bb3106a436f2b1595cb50fec9aa3510fec7587d3",
+          "template_sha256": "36f80f451696ac39b0c91ea9bb3106a436f2b1595cb50fec9aa3510fec7587d3"
+        },
+        "event": {
+          "implementation": "c084ba1c823152cc73e024b63aa31dd669ce91effe8ae9e53260a13157512876",
+          "stored_body_sha256": "f65ae2bb07a12ab0a28f4218caf53466209cbaacda1012480592010c86a89655",
+          "template_sha256": "f65ae2bb07a12ab0a28f4218caf53466209cbaacda1012480592010c86a89655"
+        },
+        "inner": {
+          "implementation": "b5618daaacdacab2747e90592fc28d286e43902a24b1064a5a50c59d85556130",
+          "stored_body_sha256": "19f19084a881401b181ef47f8a61133002f4869139d8b02bce70e8c546a90b6d",
+          "template_sha256": "19f19084a881401b181ef47f8a61133002f4869139d8b02bce70e8c546a90b6d"
+        },
+        "inner_error": {
+          "implementation": "8f4e9358db7a20e8788b62b5d0d52bb8323d16aababbf7026d7535ab001bd6da",
+          "stored_body_sha256": "ca1360616506600db6cc3bb81eb7a89991e446acbdab923f12dafda58935c9f8",
+          "template_sha256": "ca1360616506600db6cc3bb81eb7a89991e446acbdab923f12dafda58935c9f8"
+        },
+        "main": {
+          "implementation": "e6b1bd3598702d2326cfa088ed58768b337ace06da95bd79d5ed301e8b95f42f",
+          "stored_body_sha256": "e766438caabf08f6d26f362d6bb2646b0f01615c7aaadc7b531d6ee54e329e09",
+          "template_sha256": "e766438caabf08f6d26f362d6bb2646b0f01615c7aaadc7b531d6ee54e329e09"
+        },
+        "outer": {
+          "implementation": "8034b5d9c3cc24e07599a7a825c268a1c9932368728c41c89c6e4b805b6075bb",
+          "stored_body_sha256": "4d42714ef56063310e1ba6948809e1b936abd103d7a9e496326075af8921dbc1",
+          "template_sha256": "73b0f869e6d3ccc50795e17d11502d5b426976c858768617a0cef98c5b100be0"
+        },
+        "outer_error": {
+          "implementation": "0c153e32c77d2264b90cd765cc90f7fa474178ae0f1d92b422df9c784cd4371d",
+          "stored_body_sha256": "533a571cd4c58a3e4da9c713fa4bbe80a4641e2db87210b615b6c6792189f102",
+          "template_sha256": "ad030ab0bd9f79a8c7e9e194ed4cf919a635d4e38c9cc846cb90d2a0f8d9684c"
+        },
+        "run_case": {
+          "implementation": "c5d0f30a18eddf2a4185bc5032571ed771bd66fb10197ac690c0ecaf396c766e",
+          "stored_body_sha256": "fb75bb5378e64512c0e9d94e76e775318e3c1c331509159289e5a030cc9075da",
+          "template_sha256": "e4ae467c891677f8b17d7568c3a61dd0328441087ecb3259b13865b0b10d1cea"
+        },
+        "worker": {
+          "implementation": "5e43ec1632a6b9d018347bedad51016bc440fe9391a511e75399fbd1a7de44d9",
+          "stored_body_sha256": "2a134d1c5b719aa8d9ba67e128a2771b60e4ee2cd5edf8de3f1e9a24ae8ec1d0",
+          "template_sha256": "fb2ccbe965db465f6d3a7d5bfe4ea18ef64275b70358455e2c64b5052b7f638c"
+        }
+      }
+    }
+  ],
+  "prepared_server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "python": "3.12.14",
+  "sources": {
+    "draft/build/server/atomic_builtins.py": "d7f5acb62a50123feba62081994fd10be06ee018d1fb166b8de5ca65e5f42917",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/associated_operations_target.py": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/src/server/boogie_process.rs": "eade6ad71a8506768d890906a61bc2ee6f57b48bf2085245ecac22f386508d9c",
+    "draft/src/server/boogie_verify.rs": "430559887ef049a6f4d266e1802c0a246155d897e3185350d4e9e214e42fcd55",
+    "draft/src/server/lib.rs": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead",
+    "draft/src/server/main.rs": "ea7404ec6ee988f410414ecd405fbb75ac5a7ab80369b3e9fe8e050bf89c3dec",
+    "draft/src/server/verification_runs.rs": "065b06cc18e310913d244154f58775fbab4b966c655bafde344d9e72ea24d897",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/budget.body.json": "bf2a71549b7bfa10056386b66c7da259681b0a9ecef62ac6319cde3f72b08341",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/cancel.body.json": "f7b71d84f2392796adefa511c15119d9ed56a642abdcd7d906c9c0e50f4526fc",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/check.py": "b186cdee869e26bd2bbe09c2f0b853672ed6454fd54c438b0e8f68f292949ebd",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/dispose.body.json": "715725e3ba46856e35205840fdd160a8076545a3dcbccdf294af00dfa78a550f",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/event.body.json": "18b8ce891f1666aad73ad8a8b4af3b7f01e3984f625a50896d3c268aa9ecb29e",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/inner.body.json": "3b29ac0a66b6dd873357843fd952f5e0c2fa11388240a1a49c739be70fd44e58",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/inner_error.body.json": "cac781a298480818c16366394a84c9bdc5f401c7a9d4103d19b5eba87fa9adc5",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/main.body.json": "a25d68a3a73bb6ff45708fe5d8c33e4343821654d5e98c4d50393ac8c8865daf",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/observer.c": "5fbe960d1b31f36e3ca264132710ebcacdd7c5c7a7b80029ef48475ea3f6c98e",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/outer.body.json": "dc9ba8257efd66c572646252a33137c6920bc649fddbad479746cf869692441f",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/outer_error.body.json": "2d010fb2d6ba50b9b1e687097c0e4fb6e46f43173e28092044542c2002b07fa4",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/raw-37.json": "7d96fb915f9f6199ef9790ce1b69137f6b2d64b48d98b9c33766b4ba12ca5876",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/raw-91.json": "e3a1e20d9dbbae30f2746226ec287a8a397d96ae5ffb3941d3207b4945348e6d",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/run_case.body.json": "0410f12d30ea358e78c1079c6f445f89a53d784c4cffc2b6b5f76f89956cfe02",
+    "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/worker.body.json": "f52a3c919a389c37ca925d751d505afafade799035381bd90593cd54aaecdc53"
+  },
+  "tool_sha256": {
+    "ar": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb",
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "dotnet": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "wrapper": "f55ead0bff1ba27b84871e8b0ab07b420a7b02ef596df739524ceb559e383526",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

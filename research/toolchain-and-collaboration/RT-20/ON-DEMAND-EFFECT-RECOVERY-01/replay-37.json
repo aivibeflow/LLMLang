@@ -1,0 +1,102 @@
+{
+  "archive": {
+    "bytes": 1738,
+    "sha256": "9736cf93d30c0cd06c157fb9ea411d3408c19a5710dc3f9fc3afdfe2862a28d6"
+  },
+  "baseline": "51c6cc70fc15581d8652d68a9459fd76190bd47a",
+  "entry_retained": "1f6831063a75452da958ac1a41d6e5cfd878922b732909cd25f5dc703b7f6b0c",
+  "gates": {
+    "dependency_only": {
+      "code": "ValidationFailed",
+      "message": "inline coroutine call can block the OS thread (thread_block): rt20_bound_provider::Entry::read -> rt20_bound_provider::join_worker -> builtin::thread_join_i64"
+    },
+    "stale_commit": {
+      "code": "StaleRevision",
+      "message": "current revision is 1"
+    },
+    "unchanged_on_refusal": true
+  },
+  "new": {
+    "0": {
+      "artifact": {
+        "bytes": 756520,
+        "sha256": "334657eaf10c85a6b4c0214671358900ef4ff25d779009daf051fb8b2384d7f7"
+      },
+      "exit": 23,
+      "markers": "FTP"
+    },
+    "3": {
+      "artifact": {
+        "bytes": 490288,
+        "sha256": "d1e24e2a37618468c786258b0c7deaa82047eb877629eff9d9895c330efe0c42"
+      },
+      "exit": 23,
+      "markers": "FTP"
+    }
+  },
+  "new_edge": {
+    "bound_body": "{ let entry = Record_473efa3eb99fde9ccb5d98bc9c75897b6bb04b38c2f6ea92e57a8157abec4512 { value : 7i64 } ; let bound = bind_method (& entry , \"read\") ; let result = call_bound (bound) ; rt20_bound_consumer :: event_c (3i32) ; result }",
+    "call_run_statuses": [],
+    "exact_caller": "97a664058c567c91a4ecf57466e0b1804a35b74c3c85179fc7e63e1cdd4afc60",
+    "exact_provider_version": "2",
+    "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "resolved_resource_outgoing": [
+      "1607be214cab657a31ad61887281adb6d0a04c0083a0d9b0f38a1b0162ed470f",
+      "473efa3eb99fde9ccb5d98bc9c75897b6bb04b38c2f6ea92e57a8157abec4512",
+      "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "7f2c83d82f5088e4d826eca43ba80a60f913db1449f2dab08491153cf25b7199",
+      "caf019ebd8379e0b17ace614915f9f6ad204ff5b38a9870a20fe3c7ed0f9b035"
+    ],
+    "selected_obligation": {
+      "calleeImplHash": "1607be214cab657a31ad61887281adb6d0a04c0083a0d9b0f38a1b0162ed470f",
+      "callerImplHash": "97a664058c567c91a4ecf57466e0b1804a35b74c3c85179fc7e63e1cdd4afc60",
+      "callerRequiredContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "kind": "call_compatibility",
+      "obligationHash": "0b267a72e42c8a91cfbcb0fd4007839bf960168edb6b2b579fba59bd84846d8e",
+      "verificationContextHash": "034cff477bccb10d4ce3be9c2b594e612c750d7605cfc37fdea288b130c96b7d"
+    }
+  },
+  "old": {
+    "0": {
+      "artifact": {
+        "bytes": 629536,
+        "sha256": "111a31dd36e068b721bac5968a411ce916068329eef6827354f1a2cb6ebbc36c"
+      },
+      "exit": 7,
+      "markers": "FT"
+    },
+    "3": {
+      "artifact": {
+        "bytes": 432936,
+        "sha256": "82a6bef9c7d14c024e1a71d8ff64b74977d6a45f5970ff90b51b7dc99985d1d9"
+      },
+      "exit": 7,
+      "markers": "FT"
+    }
+  },
+  "old_edge": {
+    "bound_body": "{ if demand { let entry = Record_473efa3eb99fde9ccb5d98bc9c75897b6bb04b38c2f6ea92e57a8157abec4512 { value : 7i64 } ; let bound = bind_method (& entry , \"read\") ; call_bound (bound) } else { 11i64 } }",
+    "call_run_statuses": [],
+    "exact_caller": "375442463a82124552383285e836fc1975cd2f91674d07e4f82d84316debd0f7",
+    "exact_provider_version": "1",
+    "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "resolved_resource_outgoing": [
+      "15bff2e6c0048ea3616bd7f479e97df0f36b3f309878ebf136a7d4d3388f47fa",
+      "473efa3eb99fde9ccb5d98bc9c75897b6bb04b38c2f6ea92e57a8157abec4512",
+      "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "f3b121a223d0d45df4f23207f3f82317b5230af21b43c72b63b7cdb6da7fa649"
+    ],
+    "selected_obligation": {
+      "calleeImplHash": "f3b121a223d0d45df4f23207f3f82317b5230af21b43c72b63b7cdb6da7fa649",
+      "callerImplHash": "375442463a82124552383285e836fc1975cd2f91674d07e4f82d84316debd0f7",
+      "callerRequiredContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "kind": "call_compatibility",
+      "obligationHash": "90d77d2cc7d472d9ff0b32707994ae86a55d88adb57d315831270e5adc8e3e23",
+      "verificationContextHash": "3757a00669f5339c38aeb4a65734505c136a7754df68a6d6e1b8827ee25d4c0d"
+    }
+  },
+  "preview_status": [
+    "ASSUMPTIONS_RECORDED",
+    "ASSUMPTIONS_RECORDED"
+  ]
+}

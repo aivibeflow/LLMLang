@@ -1,0 +1,4606 @@
+{
+  "baseline": "4f0908b796ada99484305135f31e53498825a714",
+  "bodies": "0bd72571b25f5771fe91f6c0d5a8d5870952a274f9998f624c9b64b02145d345",
+  "native": {
+    "runs": {
+      "O0": {
+        "artifact_sha256": "c557b392a78ccce1511cc538bcac3175fe359dd94dfbf0cb77f839aa3ed2f270",
+        "observations": {
+          "majority": [
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                2
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                4
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                5
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                6
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 0,
+              "failures": null,
+              "masks": [
+                1,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                1,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                1,
+                5
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                1,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 0,
+              "failures": null,
+              "masks": [
+                2,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                2,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                4
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                2,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                2,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                3,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                3,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                3,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                3,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                2
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 0,
+              "failures": null,
+              "masks": [
+                4,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                4,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                4,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                4,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                5,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                5,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                5,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                5,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                6,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                6,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                6,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                6,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                7,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                7,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                7,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                7,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                7
+              ]
+            }
+          ],
+          "pairwise": [
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                2
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                4
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                5
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                6
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 0,
+              "failures": null,
+              "masks": [
+                1,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                1,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                1,
+                5
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                1,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 0,
+              "failures": null,
+              "masks": [
+                2,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                2,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                4
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                2,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                2,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                3,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                3,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                3,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                3,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                2
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 0,
+              "failures": null,
+              "masks": [
+                4,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                4,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                4,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                4,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                5,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                5,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                5,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                5,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                6,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                6,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                6,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                6,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                7,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                7,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                7,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                7,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                7
+              ]
+            }
+          ],
+          "threshold_one": [
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": true,
+                "O2": false
+              },
+              "masks": [
+                0,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": true,
+                "O2": false
+              },
+              "masks": [
+                0,
+                2
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": true,
+                "O2": false
+              },
+              "masks": [
+                0,
+                4
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                5
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                6
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": true,
+                "O2": false
+              },
+              "masks": [
+                1,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                1,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                1,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                1,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                1,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                1,
+                5
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                1,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                1,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": true,
+                "O2": false
+              },
+              "masks": [
+                2,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                2,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                2,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                2,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                2,
+                4
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                2,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                2,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                2,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                3,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                3,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": true,
+                "O2": false
+              },
+              "masks": [
+                4,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                4,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                4,
+                2
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                4,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                4,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                4,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                4,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                4,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                5,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                5,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                6,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                6,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                7,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                7
+              ]
+            }
+          ]
+        }
+      },
+      "O3": {
+        "artifact_sha256": "6ef9e5238f4372063f3b757dc489611059bc5195ddafbd23f70f800260bbd3ab",
+        "observations": {
+          "majority": [
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                2
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                4
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                5
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                6
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 0,
+              "failures": null,
+              "masks": [
+                1,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                1,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                1,
+                5
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                1,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 0,
+              "failures": null,
+              "masks": [
+                2,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                2,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                4
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                2,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                2,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                3,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                3,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                3,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                3,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                2
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 0,
+              "failures": null,
+              "masks": [
+                4,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                4,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                4,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                4,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                5,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                5,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                5,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                5,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                6,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                6,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                6,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                6,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                7,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                7,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                7,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                7,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                7
+              ]
+            }
+          ],
+          "pairwise": [
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                2
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                4
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                5
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                6
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 0,
+              "failures": null,
+              "masks": [
+                1,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                1,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                1,
+                5
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                1,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                1,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 0,
+              "failures": null,
+              "masks": [
+                2,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                2,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                4
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                2,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                2,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                2,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                3,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                3,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                3,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                3,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                2
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                4,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 0,
+              "failures": null,
+              "masks": [
+                4,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                4,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                4,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 2,
+              "failures": null,
+              "masks": [
+                4,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                5,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                5,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                5,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                5,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                6,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                6,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                6,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                6,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                7,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                7,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                7,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 1,
+              "failures": null,
+              "masks": [
+                7,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                7
+              ]
+            }
+          ],
+          "threshold_one": [
+            {
+              "admitted": true,
+              "commit": 0,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": true,
+                "O2": false
+              },
+              "masks": [
+                0,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": true,
+                "O2": false
+              },
+              "masks": [
+                0,
+                2
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": true,
+                "O2": false
+              },
+              "masks": [
+                0,
+                4
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                5
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                6
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 2,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                0,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": true,
+                "O2": false
+              },
+              "masks": [
+                1,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                1,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                1,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                1,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                1,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                1,
+                5
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                1,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                1,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": true,
+                "O2": false
+              },
+              "masks": [
+                2,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                2,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                2,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                2,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                2,
+                4
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                2,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                2,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                2,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                3,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                3
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                3,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                3,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": true,
+                "O2": false
+              },
+              "masks": [
+                4,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                4,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                4,
+                2
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                4,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                4,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                4,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                4,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                4,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                5,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                1
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                5,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                5,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                6,
+                0
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 3,
+              "failures": {
+                "O1": true,
+                "O2": true
+              },
+              "masks": [
+                6,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                6,
+                7
+              ]
+            },
+            {
+              "admitted": true,
+              "commit": 1,
+              "failures": {
+                "O1": false,
+                "O2": false
+              },
+              "masks": [
+                7,
+                0
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                1
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                2
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                3
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                4
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                5
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                6
+              ]
+            },
+            {
+              "admitted": false,
+              "commit": 3,
+              "failures": null,
+              "masks": [
+                7,
+                7
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "selected": {
+      "majority": {
+        "binding": {
+          "arch": "",
+          "implHash": "1bd96d2c3dbd0d3a9551a830aabada0d5f10550df8e9abb60a0f5b813208e711",
+          "interfaceHash": "078f2046d868f5335b5da13e40ec988619c40637c818eb758afc491aefe37dbe",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "1bd96d2c3dbd0d3a9551a830aabada0d5f10550df8e9abb60a0f5b813208e711",
+        "signature": "(a1: I64, a2: I64, a3: I64, b1: I64, b2: I64, b3: I64) -> I64",
+        "source": "{\n    if a1 + a2 + a3 >= 2 {\n        if b1 + b2 + b3 >= 2 { return 3; }\n        return 1;\n    }\n    if b1 + b2 + b3 >= 2 { return 2; }\n    return 0;\n}"
+      },
+      "pairwise": {
+        "binding": {
+          "arch": "",
+          "implHash": "de8a5c06f019dd035fd75c9edd04054946b5c5e17f804b931e8be0c6ad49a387",
+          "interfaceHash": "5672e7e6121f0d0b129c1623e3aeee7c490ff3100cebc053443d32becc33cbbd",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "de8a5c06f019dd035fd75c9edd04054946b5c5e17f804b931e8be0c6ad49a387",
+        "signature": "(a1: I64, a2: I64, a3: I64, b1: I64, b2: I64, b3: I64) -> I64",
+        "source": "{\n    if a1 * a2 + a1 * a3 + a2 * a3 >= 1 {\n        if b1 * b2 + b1 * b3 + b2 * b3 >= 1 { return 3; }\n        return 1;\n    }\n    if b1 * b2 + b1 * b3 + b2 * b3 >= 1 { return 2; }\n    return 0;\n}"
+      },
+      "threshold_one": {
+        "binding": {
+          "arch": "",
+          "implHash": "390f3198a68cb8a07562577976f558e822d91e6acc039fffde4b137fdb454817",
+          "interfaceHash": "3ce0056133f33215c87dc4d4081ed35b2ca9d5029fc9079a7a5388bff8b77d90",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "390f3198a68cb8a07562577976f558e822d91e6acc039fffde4b137fdb454817",
+        "signature": "(a1: I64, a2: I64, a3: I64, b1: I64, b2: I64, b3: I64) -> I64",
+        "source": "{\n    if a1 + a2 + a3 >= 1 {\n        if b1 + b2 + b3 >= 1 { return 3; }\n        return 1;\n    }\n    if b1 + b2 + b3 >= 1 { return 2; }\n    return 0;\n}"
+      }
+    }
+  },
+  "proof_routes": {
+    "majority_full": {
+      "admission": true,
+      "identity": {
+        "binding": {
+          "arch": "",
+          "implHash": "e3839b34c08356de40bced6b3e99afd1dca3c9c811d0bb493941cb814461bd6c",
+          "interfaceHash": "856a12a3150b97d0ef6e557c71458384c6b8bfd1ba619dd928f1df368b749129",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "e3839b34c08356de40bced6b3e99afd1dca3c9c811d0bb493941cb814461bd6c",
+        "signature": "(a1: I64, a2: I64, a3: I64, b1: I64, b2: I64, b3: I64) -> I64",
+        "source": "{\n    if a1 + a2 + a3 >= 2 {\n        if b1 + b2 + b3 >= 2 { return 3; }\n        return 1;\n    }\n    if b1 + b2 + b3 >= 2 { return 2; }\n    return 0;\n}"
+      },
+      "published": "published",
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "e3839b34c08356de40bced6b3e99afd1dca3c9c811d0bb493941cb814461bd6c",
+              "kind": "public_refinement",
+              "obligation_hash": "7e3a8d912d6a3c2c31847807f3f2574017188465f9692b2bbaeba1bdc8c3a42f",
+              "public_contract_hash": "f92fa61c063a3a75ed88c239026ffede80d09af857cf40727c4b99c3b397badf",
+              "verification_context_hash": "29da1acb97e837f4a63bf0fa22c9d243e563672f6dfab35e2456bcf565cd3c01"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "e3839b34c08356de40bced6b3e99afd1dca3c9c811d0bb493941cb814461bd6c",
+              "kind": "body_conformance",
+              "obligation_hash": "8cbe0a50205b7eddc7c786985a4cc793fd36fff557057545225e4378368d348c",
+              "verification_context_hash": "b6bd61476581260575fee04b80f7e5d2a65b2eda1439917b446060de32c2bce2"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "checks": [
+          {
+            "body": "verified",
+            "body_procedure": "body_function_8f49219fc1c75df63602e6e01357a3cd3bc7b9997cc02b748c933050f5374776",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 0,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 0,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_8f49219fc1c75df63602e6e01357a3cd3bc7b9997cc02b748c933050f5374776",
+            "impl_hash": "sha256:19c1b7622f455d284a20c340bacf8df04bb44efa131c5105e92f1f5bd238b54a",
+            "provided_contract_hash": "sha256:a2a8a4b5112eecc9395c8dc99b05f175ee79db5b6c9ad051ef057678fba64d40",
+            "public_contract_hash": "sha256:a2a8a4b5112eecc9395c8dc99b05f175ee79db5b6c9ad051ef057678fba64d40",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_8f49219fc1c75df63602e6e01357a3cd3bc7b9997cc02b748c933050f5374776"
+          }
+        ],
+        "ok": true,
+        "run_ids_field_returned": true,
+        "status": "VERIFIED",
+        "unsupported": [],
+        "wire_sha256": "764009086821f679629cd21cf486e3c57d352de6ea2cf636e5a9529cb6adaa98"
+      },
+      "required": [
+        "((result == 0 or result == 2) or a1 + a2 + a3 >= 2)",
+        "((result == 0 or result == 1) or b1 + b2 + b3 >= 2)",
+        "result <= 2"
+      ]
+    },
+    "majority_wide": {
+      "admission": false,
+      "identity": {
+        "binding": {
+          "arch": "",
+          "implHash": "20a9df9cda96ed5b5e48a617fbbdc5c487cae84bae59c7c4328b4ce2a39b6ee0",
+          "interfaceHash": "329ecff29182667f5bbfb27678bbac0fdf51ad251428c478cc2db0a3a492615b",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "20a9df9cda96ed5b5e48a617fbbdc5c487cae84bae59c7c4328b4ce2a39b6ee0",
+        "signature": "(a1: I64, a2: I64, a3: I64, b1: I64, b2: I64, b3: I64) -> I64",
+        "source": "{\n    if a1 + a2 + a3 >= 2 {\n        if b1 + b2 + b3 >= 2 { return 3; }\n        return 1;\n    }\n    if b1 + b2 + b3 >= 2 { return 2; }\n    return 0;\n}"
+      },
+      "published": "VerificationFailed",
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "20a9df9cda96ed5b5e48a617fbbdc5c487cae84bae59c7c4328b4ce2a39b6ee0",
+              "kind": "public_refinement",
+              "obligation_hash": "8992c72a8db07e09569f7d64aa4c80f52b09591704c64c846d097677cd7a4385",
+              "public_contract_hash": "b3679eb949bd5a9611757c14afa7622db7ce527e027460efc23ee26497fdd031",
+              "verification_context_hash": "b92fba68033aef6ed9d97c7316de2949439feb6f401522830dbb29a48bc7ff7d"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "20a9df9cda96ed5b5e48a617fbbdc5c487cae84bae59c7c4328b4ce2a39b6ee0",
+              "kind": "body_conformance",
+              "obligation_hash": "8eab9fb0168b5e170f0813d452f4ad89fe299bb861348ff581fea0ff7bec6bc9",
+              "verification_context_hash": "8e10537eca3360c3e4bec907f7ebc073c6577bb6eefe16365bf640d0952145a6"
+            },
+            "status": "REJECTED"
+          }
+        ],
+        "checks": [
+          {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "a1": 1,
+                  "a2": 1,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 1,
+                  "b3": 1
+                },
+                "kind": "body-postcondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 3
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_412ac36a5e45b68e597c18d91a1b7ee944dfb6373275e8b81ac95488c27cf751",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 0,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 0,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_412ac36a5e45b68e597c18d91a1b7ee944dfb6373275e8b81ac95488c27cf751",
+            "impl_hash": "sha256:f186fe183fbc553118719e3958ccd78333e992d2b7fcc4aef60fcb0f016af349",
+            "provided_contract_hash": "sha256:1e667ea3b4875a7ebc398926f63f2b5fa2447ae76ce6f20d97a9f5744a0a25c6",
+            "public_contract_hash": "sha256:1e667ea3b4875a7ebc398926f63f2b5fa2447ae76ce6f20d97a9f5744a0a25c6",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_412ac36a5e45b68e597c18d91a1b7ee944dfb6373275e8b81ac95488c27cf751"
+          }
+        ],
+        "ok": false,
+        "run_ids_field_returned": true,
+        "status": "REJECTED",
+        "unsupported": [],
+        "wire_sha256": "b1d292a4c77912734a42ce63d2e4ed8423e8b62df413a53610671fb7af5f1698"
+      },
+      "required": [
+        "((result == 0 or result == 2) or a1 + a2 + a3 >= 2)",
+        "((result == 0 or result == 1) or b1 + b2 + b3 >= 2)",
+        "result <= 2"
+      ]
+    },
+    "pairwise_full": {
+      "admission": true,
+      "identity": {
+        "binding": {
+          "arch": "",
+          "implHash": "f8009b5cddd2f66703985300a70f9176310c8384bd3aa3239204b321851f4787",
+          "interfaceHash": "cae0ca734a587040aa5b2e81b342650b8450669219e03f3bde5edf90d561e6d0",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "f8009b5cddd2f66703985300a70f9176310c8384bd3aa3239204b321851f4787",
+        "signature": "(a1: I64, a2: I64, a3: I64, b1: I64, b2: I64, b3: I64) -> I64",
+        "source": "{\n    if a1 * a2 + a1 * a3 + a2 * a3 >= 1 {\n        if b1 * b2 + b1 * b3 + b2 * b3 >= 1 { return 3; }\n        return 1;\n    }\n    if b1 * b2 + b1 * b3 + b2 * b3 >= 1 { return 2; }\n    return 0;\n}"
+      },
+      "published": "published",
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "f8009b5cddd2f66703985300a70f9176310c8384bd3aa3239204b321851f4787",
+              "kind": "public_refinement",
+              "obligation_hash": "ae08e3d0ebdde6dcb818f5231c15d79ff48a498cf1600c36de10013542b7ffe9",
+              "public_contract_hash": "f92fa61c063a3a75ed88c239026ffede80d09af857cf40727c4b99c3b397badf",
+              "verification_context_hash": "3662f3f18b1214642dfbdf4d80c974666814b8d8fc568d598b8629479c815290"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "f8009b5cddd2f66703985300a70f9176310c8384bd3aa3239204b321851f4787",
+              "kind": "body_conformance",
+              "obligation_hash": "f4ba80b6bd36bf08c742e32df8da7dca1f7f1af8ba90f92c430a52a4b62c38e3",
+              "verification_context_hash": "86b4889ca9ba265b80d1484f688e46bf870872537c0e82191d85951582f9ed63"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "checks": [
+          {
+            "body": "verified",
+            "body_procedure": "body_function_064e3a3b6cbd365b67339c2911501abfc4fc94e27172838bf0ffb96cf307f2a5",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 0,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 0,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_064e3a3b6cbd365b67339c2911501abfc4fc94e27172838bf0ffb96cf307f2a5",
+            "impl_hash": "sha256:2b59077e90c5b2f8d5ae58c1fb6dd011eef507eebadf966e432fe49294a3b834",
+            "provided_contract_hash": "sha256:a2a8a4b5112eecc9395c8dc99b05f175ee79db5b6c9ad051ef057678fba64d40",
+            "public_contract_hash": "sha256:a2a8a4b5112eecc9395c8dc99b05f175ee79db5b6c9ad051ef057678fba64d40",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_064e3a3b6cbd365b67339c2911501abfc4fc94e27172838bf0ffb96cf307f2a5"
+          }
+        ],
+        "ok": true,
+        "run_ids_field_returned": true,
+        "status": "VERIFIED",
+        "unsupported": [],
+        "wire_sha256": "dfca617a7afb88c1a0127ad667915d062bb0139e4a3aab4fbbf4609f12e83b50"
+      },
+      "required": [
+        "((result == 0 or result == 2) or a1 + a2 + a3 >= 2)",
+        "((result == 0 or result == 1) or b1 + b2 + b3 >= 2)",
+        "result <= 2"
+      ]
+    },
+    "threshold_full": {
+      "admission": true,
+      "identity": {
+        "binding": {
+          "arch": "",
+          "implHash": "ae4efe73eec2a47bd103b9113e3c6079069de9cf591ccde2333d471820aafa6f",
+          "interfaceHash": "85182b09a4a8459ccbafeb4d79cc5def7870713f2ffe3a2b1e1254f9ca8b0cc3",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "ae4efe73eec2a47bd103b9113e3c6079069de9cf591ccde2333d471820aafa6f",
+        "signature": "(a1: I64, a2: I64, a3: I64, b1: I64, b2: I64, b3: I64) -> I64",
+        "source": "{\n    if a1 + a2 + a3 >= 1 {\n        if b1 + b2 + b3 >= 1 { return 3; }\n        return 1;\n    }\n    if b1 + b2 + b3 >= 1 { return 2; }\n    return 0;\n}"
+      },
+      "published": "VerificationFailed",
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "ae4efe73eec2a47bd103b9113e3c6079069de9cf591ccde2333d471820aafa6f",
+              "kind": "body_conformance",
+              "obligation_hash": "6fc204eac3b5b495f635bef56d24bf22751f6dc24a80e134efc9f2a7170e99aa",
+              "verification_context_hash": "077f5ed32cbcb7dea6131798ef9844b75946793ad04152905feb36de445b3a39"
+            },
+            "status": "REJECTED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "ae4efe73eec2a47bd103b9113e3c6079069de9cf591ccde2333d471820aafa6f",
+              "kind": "public_refinement",
+              "obligation_hash": "badeecbc1d5d73f7a582f50ef474298e06a62ab99f3bb2c706077dacc331bdd5",
+              "public_contract_hash": "f92fa61c063a3a75ed88c239026ffede80d09af857cf40727c4b99c3b397badf",
+              "verification_context_hash": "e891def1edfdaf086043eb39c4e657fe0c2ace40dd4a10069335bca484535d5a"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "checks": [
+          {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 0,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 1
+                },
+                "kind": "body-postcondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 2
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_54790dcf1987269ad938ab399eed1e2e4b5520c4cb8276849248e5d6745a053e",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 0,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 0,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_54790dcf1987269ad938ab399eed1e2e4b5520c4cb8276849248e5d6745a053e",
+            "impl_hash": "sha256:4dfea6512f75c4bc8f8af1a28666c507991026b7eef83cee2aecc9b763c1a6a2",
+            "provided_contract_hash": "sha256:a2a8a4b5112eecc9395c8dc99b05f175ee79db5b6c9ad051ef057678fba64d40",
+            "public_contract_hash": "sha256:a2a8a4b5112eecc9395c8dc99b05f175ee79db5b6c9ad051ef057678fba64d40",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_54790dcf1987269ad938ab399eed1e2e4b5520c4cb8276849248e5d6745a053e"
+          }
+        ],
+        "ok": false,
+        "run_ids_field_returned": true,
+        "status": "REJECTED",
+        "unsupported": [],
+        "wire_sha256": "93cd4e14e2c7cf3434662e4ac72261cea958495c62fe8a5938a5ed17f9466d05"
+      },
+      "required": [
+        "((result == 0 or result == 2) or a1 + a2 + a3 >= 2)",
+        "((result == 0 or result == 1) or b1 + b2 + b3 >= 2)",
+        "result <= 2"
+      ]
+    },
+    "threshold_o1": {
+      "admission": true,
+      "identity": {
+        "binding": {
+          "arch": "",
+          "implHash": "9689614ab17fbfdbabac2e686f0229f2c9b381bf0d22eb204ea3ea1396a13c3f",
+          "interfaceHash": "2d151d095cd2a7b5bbe2a644bdd61b26a3b2fa926403f2e2d255a753b935308b",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "9689614ab17fbfdbabac2e686f0229f2c9b381bf0d22eb204ea3ea1396a13c3f",
+        "signature": "(a1: I64, a2: I64, a3: I64, b1: I64, b2: I64, b3: I64) -> I64",
+        "source": "{\n    if a1 + a2 + a3 >= 1 {\n        if b1 + b2 + b3 >= 1 { return 3; }\n        return 1;\n    }\n    if b1 + b2 + b3 >= 1 { return 2; }\n    return 0;\n}"
+      },
+      "published": "VerificationFailed",
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "9689614ab17fbfdbabac2e686f0229f2c9b381bf0d22eb204ea3ea1396a13c3f",
+              "kind": "public_refinement",
+              "obligation_hash": "052883c88e741a791b7f23d09035d6dc62019d5452f7fea338577aefcb847a18",
+              "public_contract_hash": "eb6fdbed61101d69965f781fc43151ba8642e1e80000b9daa49b0faf569e13f9",
+              "verification_context_hash": "5524e01de4b00e0878f9e0b081039e0468deef76853170ee02762e6644f6b62a"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "9689614ab17fbfdbabac2e686f0229f2c9b381bf0d22eb204ea3ea1396a13c3f",
+              "kind": "body_conformance",
+              "obligation_hash": "5329cc5e40270b1d8706022f2b26ecbec87d2343bd376776fd5ae81be9a4ef9f",
+              "verification_context_hash": "2cdb753dda0bfbb400cdbf143b5a84aa5173a66bd1101b0044cf709c525f4d50"
+            },
+            "status": "REJECTED"
+          }
+        ],
+        "checks": [
+          {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 0,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 1
+                },
+                "kind": "body-postcondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 2
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_776e405e08798ebc6cd49d7371c3fed8662d3cf9038c34d56974fc8f283760e3",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 0,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 0,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_776e405e08798ebc6cd49d7371c3fed8662d3cf9038c34d56974fc8f283760e3",
+            "impl_hash": "sha256:984591fd563b10137d7efe2c919eb867dc843251fd6d6ccbfd50a4bfb7031ddf",
+            "provided_contract_hash": "sha256:b73ef6d8a980ac097ee88b87735b0a8860eef80ee9c09caf3bb5a5f922e88cea",
+            "public_contract_hash": "sha256:b73ef6d8a980ac097ee88b87735b0a8860eef80ee9c09caf3bb5a5f922e88cea",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_776e405e08798ebc6cd49d7371c3fed8662d3cf9038c34d56974fc8f283760e3"
+          }
+        ],
+        "ok": false,
+        "run_ids_field_returned": true,
+        "status": "REJECTED",
+        "unsupported": [],
+        "wire_sha256": "9f092360c0361f64493daf85dbd499cc5e4bba445f285264830adbbd716f0d66"
+      },
+      "required": [
+        "((result == 0 or result == 2) or a1 + a2 + a3 >= 2)",
+        "((result == 0 or result == 1) or b1 + b2 + b3 >= 2)"
+      ]
+    },
+    "threshold_o2": {
+      "admission": true,
+      "identity": {
+        "binding": {
+          "arch": "",
+          "implHash": "30f9925fc305d1fc3e2e6158c8842bec8662abba6d05181394d3536246e142d2",
+          "interfaceHash": "d9a7835479a1b073e9579986a055d2df2fb3e612672297f7436676521cb8b94a",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "implementation": "30f9925fc305d1fc3e2e6158c8842bec8662abba6d05181394d3536246e142d2",
+        "signature": "(a1: I64, a2: I64, a3: I64, b1: I64, b2: I64, b3: I64) -> I64",
+        "source": "{\n    if a1 + a2 + a3 >= 1 {\n        if b1 + b2 + b3 >= 1 { return 3; }\n        return 1;\n    }\n    if b1 + b2 + b3 >= 1 { return 2; }\n    return 0;\n}"
+      },
+      "published": "VerificationFailed",
+      "report": {
+        "attempts": [
+          {
+            "obligation": {
+              "caller_impl_hash": "30f9925fc305d1fc3e2e6158c8842bec8662abba6d05181394d3536246e142d2",
+              "kind": "public_refinement",
+              "obligation_hash": "6e6abcb26241a41f9c55869e82fa42c78ccdc439f5b437d65e4004be43c8a5e9",
+              "public_contract_hash": "505d542564a25ee9349ffe3bea124058ed7af2bf6f4663a0ebba41dc975489a3",
+              "verification_context_hash": "f72fca9e708fb76c5369c898a07563cc54bc86c3a13fe98a6a10a0166ca6dc48"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "30f9925fc305d1fc3e2e6158c8842bec8662abba6d05181394d3536246e142d2",
+              "kind": "body_conformance",
+              "obligation_hash": "77827d9c394541326137309aed4a04844efea4d7ead4f2e7426acc8b2cac69f4",
+              "verification_context_hash": "a152554e0b2e56ddd2ed32a06258663b2891081220a7943a64e5c4405ec7ca9f"
+            },
+            "status": "REJECTED"
+          }
+        ],
+        "checks": [
+          {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 1,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 1
+                },
+                "kind": "body-postcondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 3
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_daa15d555e1a09a89276a15f895a299c3e2f8f7fca9d0cd4498a91251547baf2",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 0,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "a1": 0,
+                  "a2": 0,
+                  "a3": 0,
+                  "b1": 0,
+                  "b2": 0,
+                  "b3": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_daa15d555e1a09a89276a15f895a299c3e2f8f7fca9d0cd4498a91251547baf2",
+            "impl_hash": "sha256:0e709878a905c4023d57c615e8c66f19299d66652ef7abbfe1931951e7759e14",
+            "provided_contract_hash": "sha256:bd9b8db4ebe26fa214e1fd61e4408df15f6012be1d35128ab66bd972c196b9ec",
+            "public_contract_hash": "sha256:bd9b8db4ebe26fa214e1fd61e4408df15f6012be1d35128ab66bd972c196b9ec",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_daa15d555e1a09a89276a15f895a299c3e2f8f7fca9d0cd4498a91251547baf2"
+          }
+        ],
+        "ok": false,
+        "run_ids_field_returned": true,
+        "status": "REJECTED",
+        "unsupported": [],
+        "wire_sha256": "f8be6a9dd73221a076aacdb7a32a8b12f0803d504d64f8764acf2e1f7402e204"
+      },
+      "required": [
+        "result <= 2"
+      ]
+    }
+  },
+  "python": "3.12.14",
+  "runner": "d5e449ad86b7614de7bb05a2bad610b66dfdd1e939cde7dafc7b6b78060d38d7",
+  "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_pins": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB014-OPTION-ROUTING-01/check.py": "8b48b56224b84c6b86a2cbb5ceb7372079cfaa60edfe4bf0fd79f17ec6605ca1",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-030.json": "97b4ddde3ee67511c6bdcbe1ef20291ed2237568e7eb2e941c4f828f5cbeb107",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "verifiers": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

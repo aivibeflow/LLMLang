@@ -1,0 +1,3059 @@
+{
+  "inventory": {
+    "branches": {
+      "abi": {
+        "evidence_crosswalk": {
+          "exact_existing_subroute": [
+            "state_and_native_baseline",
+            "this_abipilot"
+          ],
+          "related_fixture": [
+            "exact_dual_abi"
+          ],
+          "unqualified": "Record size scalar guarantee still requires Boogie. Full C interface, memory region, layout, and cleanup matrix lacks a clean native replay."
+        },
+        "hosted_name": "llmlang-server / verification (abi)",
+        "python_selection": {
+          "dispatch": "exercise_abi",
+          "dispatch_line": 2540,
+          "literal_mcp_calls": [],
+          "scenarios": [
+            {
+              "arguments": [
+                "check_composed_constructor",
+                "executable",
+                "root"
+              ],
+              "callee": "check_composed_constructor",
+              "callsite_line": 2547,
+              "definition_line": 113,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/state_composition_target.py",
+              "module_sha256": "908bc41f263c63706316a19b868ffdf5464a6c703da55734b84eef83b555572f"
+            },
+            {
+              "arguments": [
+                "check_disjoint_parent_writes",
+                "executable",
+                "root"
+              ],
+              "callee": "check_disjoint_parent_writes",
+              "callsite_line": 2548,
+              "definition_line": 535,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/state_composition_target.py",
+              "module_sha256": "908bc41f263c63706316a19b868ffdf5464a6c703da55734b84eef83b555572f"
+            },
+            {
+              "arguments": [
+                "check_parent_path_proof_reuse",
+                "executable",
+                "root"
+              ],
+              "callee": "check_parent_path_proof_reuse",
+              "callsite_line": 2549,
+              "definition_line": 641,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/state_composition_target.py",
+              "module_sha256": "908bc41f263c63706316a19b868ffdf5464a6c703da55734b84eef83b555572f"
+            },
+            {
+              "arguments": [
+                "check_composed_parent_observer",
+                "executable",
+                "root"
+              ],
+              "callee": "check_composed_parent_observer",
+              "callsite_line": 2550,
+              "definition_line": 779,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/state_composition_target.py",
+              "module_sha256": "908bc41f263c63706316a19b868ffdf5464a6c703da55734b84eef83b555572f"
+            },
+            {
+              "arguments": [
+                "check_state_observation",
+                "executable",
+                "root"
+              ],
+              "callee": "check_state_observation",
+              "callsite_line": 2553,
+              "definition_line": 25,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/state_observation_target.py",
+              "module_sha256": "95056e4b2c139a9f0b772e87f3a4cbb8cd6a32f375e65e43bb487b0dfcf5b11d"
+            },
+            {
+              "arguments": [
+                "check_staged_projected_observation",
+                "executable",
+                "root"
+              ],
+              "callee": "check_staged_projected_observation",
+              "callsite_line": 2554,
+              "definition_line": 162,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/state_observation_target.py",
+              "module_sha256": "95056e4b2c139a9f0b772e87f3a4cbb8cd6a32f375e65e43bb487b0dfcf5b11d"
+            },
+            {
+              "arguments": [
+                "check_state_exclusive_call",
+                "executable",
+                "root"
+              ],
+              "callee": "check_state_exclusive_call",
+              "callsite_line": 2557,
+              "definition_line": 24,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/state_exclusive_call_target.py",
+              "module_sha256": "884f9c1c4293213a0c794ff42c11510a6a8498200b6ae8270d73d72999aa41ff"
+            },
+            {
+              "arguments": [
+                "check_projected_exclusive_call",
+                "executable",
+                "root"
+              ],
+              "callee": "check_projected_exclusive_call",
+              "callsite_line": 2558,
+              "definition_line": 72,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/state_exclusive_call_target.py",
+              "module_sha256": "884f9c1c4293213a0c794ff42c11510a6a8498200b6ae8270d73d72999aa41ff"
+            },
+            {
+              "arguments": [
+                "check_c_imports",
+                "executable",
+                "root"
+              ],
+              "callee": "check_c_imports",
+              "callsite_line": 2561,
+              "definition_line": 55,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/c_import_target.py",
+              "module_sha256": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7"
+            },
+            {
+              "arguments": [
+                "check_c_pointers",
+                "executable",
+                "root"
+              ],
+              "callee": "check_c_pointers",
+              "callsite_line": 2564,
+              "definition_line": 15,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/c_pointer_target.py",
+              "module_sha256": "f8474b864c91605d0d0f759daebab8b497a94502929830430c46c1e0232886c1"
+            },
+            {
+              "arguments": [
+                "check_borrowed_c_str",
+                "executable",
+                "root"
+              ],
+              "callee": "check_borrowed_c_str",
+              "callsite_line": 2567,
+              "definition_line": 44,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/borrowed_c_str_target.py",
+              "module_sha256": "f4e061f35948113671e004def28da053eb9b981f82bc6dd858aad3c444bbeec0"
+            },
+            {
+              "arguments": [
+                "check_owned_c_string",
+                "executable",
+                "root"
+              ],
+              "callee": "check_owned_c_string",
+              "callsite_line": 2570,
+              "definition_line": 172,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/owned_c_string_target.py",
+              "module_sha256": "df01195a262b3ee85aea67a4a41fe49477e2ac4d3d9aee05b1e6a1387fc125bb"
+            },
+            {
+              "arguments": [
+                "check_c_callbacks",
+                "executable",
+                "root"
+              ],
+              "callee": "check_c_callbacks",
+              "callsite_line": 2573,
+              "definition_line": 15,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/c_callback_target.py",
+              "module_sha256": "259c6559b88b27eaa02eb75e31e571cac027d1440f716b513dce20e262012b9c"
+            },
+            {
+              "arguments": [
+                "check_region_admission",
+                "executable",
+                "root"
+              ],
+              "callee": "check_region_admission",
+              "callsite_line": 2576,
+              "definition_line": 13,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/region_admission_target.py",
+              "module_sha256": "c2997798f724d5cc3e9b4f2a800406c749711fc9ee55f1cfd4fe46534497be6a"
+            },
+            {
+              "arguments": [
+                "check_region_package_reads",
+                "executable",
+                "root"
+              ],
+              "callee": "check_region_package_reads",
+              "callsite_line": 2579,
+              "definition_line": 208,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/region_package_read_target.py",
+              "module_sha256": "d4370b949747c06a7256f68b87aa031e81cea94c14069fb77228844bd356e9d2"
+            },
+            {
+              "arguments": [
+                "check_region_factory",
+                "executable",
+                "root"
+              ],
+              "callee": "check_region_factory",
+              "callsite_line": 2580,
+              "definition_line": 338,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/region_package_read_target.py",
+              "module_sha256": "d4370b949747c06a7256f68b87aa031e81cea94c14069fb77228844bd356e9d2"
+            },
+            {
+              "arguments": [
+                "check_region_static_proof",
+                "executable",
+                "root"
+              ],
+              "callee": "check_region_static_proof",
+              "callsite_line": 2585,
+              "definition_line": 116,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/region_static_proof_target.py",
+              "module_sha256": "b6ee9869f735f96a512ce2e24ebd151804afc6931b8e030ba3f39f19f633a974"
+            },
+            {
+              "arguments": [
+                "check_region_symbolic_proof",
+                "executable",
+                "root"
+              ],
+              "callee": "check_region_symbolic_proof",
+              "callsite_line": 2586,
+              "definition_line": 185,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/region_static_proof_target.py",
+              "module_sha256": "b6ee9869f735f96a512ce2e24ebd151804afc6931b8e030ba3f39f19f633a974"
+            },
+            {
+              "arguments": [
+                "check_region_checked_transfer",
+                "executable",
+                "root"
+              ],
+              "callee": "check_region_checked_transfer",
+              "callsite_line": 2587,
+              "definition_line": 250,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/region_static_proof_target.py",
+              "module_sha256": "b6ee9869f735f96a512ce2e24ebd151804afc6931b8e030ba3f39f19f633a974"
+            },
+            {
+              "arguments": [
+                "check_associated_operations",
+                "executable",
+                "root"
+              ],
+              "callee": "check_associated_operations",
+              "callsite_line": 2590,
+              "definition_line": 47,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/associated_operations_target.py",
+              "module_sha256": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319"
+            },
+            {
+              "arguments": [
+                "check_parameter_discovery",
+                "executable",
+                "root"
+              ],
+              "callee": "check_parameter_discovery",
+              "callsite_line": 2592,
+              "definition_line": 59,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/parameter_discovery.py",
+              "module_sha256": "7c5e7ff4d0cc6a2de6c30a3f37628701ee0d4d35b8aca7f3dac4febf36eed813"
+            },
+            {
+              "arguments": [
+                "check_dependent_records",
+                "executable",
+                "root"
+              ],
+              "callee": "check_dependent_records",
+              "callsite_line": 2594,
+              "definition_line": 49,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/dependent_record_target.py",
+              "module_sha256": "0b16c989445e6b16666f58d3a043605dac47703e482b925c60b4245f90b7f736"
+            },
+            {
+              "arguments": [
+                "check_record_layout_size",
+                "executable",
+                "root"
+              ],
+              "callee": "check_record_layout_size",
+              "callsite_line": 2596,
+              "definition_line": 12,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/record_layout_size_target.py",
+              "module_sha256": "580d63957490f531f5eb8c3bd319e00573421662b2ab34875ebddd1470ab8b9c"
+            },
+            {
+              "arguments": [
+                "check_sockaddr_package",
+                "executable",
+                "root"
+              ],
+              "callee": "check_sockaddr_package",
+              "callsite_line": 2598,
+              "definition_line": 12,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/sockaddr_target.py",
+              "module_sha256": "3a7056cc8c78f9595f414abca94214d1d98bd22c055b76be247de2c4f690d5a6"
+            },
+            {
+              "arguments": [
+                "check_structure_cleanup",
+                "executable",
+                "root"
+              ],
+              "callee": "check_structure_cleanup",
+              "callsite_line": 2601,
+              "definition_line": 104,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/structure_cleanup_target.py",
+              "module_sha256": "d29ebc665c23e219972f0848916f66c099176b8b934630852ec66e813822f8a4"
+            },
+            {
+              "arguments": [
+                "check_parent_cleanup",
+                "executable",
+                "root"
+              ],
+              "callee": "check_parent_cleanup",
+              "callsite_line": 2602,
+              "definition_line": 225,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/structure_cleanup_target.py",
+              "module_sha256": "d29ebc665c23e219972f0848916f66c099176b8b934630852ec66e813822f8a4"
+            },
+            {
+              "arguments": [
+                "check_classes_managed_package",
+                "executable",
+                "root"
+              ],
+              "callee": "check_classes_managed_package",
+              "callsite_line": 2604,
+              "definition_line": 73,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/classes_managed_package_target.py",
+              "module_sha256": "ce6e3d3204d4ce43932aa4514d833b3ea434a9737a3028cef9ed64eb96c29e62"
+            },
+            {
+              "arguments": [
+                "check_constants",
+                "executable",
+                "root",
+                "edition"
+              ],
+              "callee": "check_constants",
+              "callsite_line": 2608,
+              "definition_line": 24,
+              "guards": [
+                "for edition in ('1.5.7.0.0', '2.5.8.1.1')"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/constants_target.py",
+              "module_sha256": "b4ecfa0c6264b984b916a7c9d8eef46abf2fb001a4cebadf4234bba5ac9d1e58"
+            }
+          ],
+          "sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+          "source": "draft/build/server/tests/mcp_e2e.py"
+        },
+        "selected_workflow_commands": [
+          {
+            "if": null,
+            "name": "Install Rust for generated-program checks",
+            "run": "rustup toolchain install 1.85.1 --profile minimal"
+          },
+          {
+            "if": null,
+            "name": "Restore executable permission",
+            "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+          },
+          {
+            "if": null,
+            "name": "Install Boogie and Z3",
+            "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\npython -m pip install z3-solver==4.13.3.0\ncommand -v z3\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+          },
+          {
+            "if": null,
+            "name": "Exercise MCP end-to-end group",
+            "run": "python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite \"$MCP_SUITE\"\n"
+          }
+        ]
+      },
+      "authoring": {
+        "evidence_crosswalk": {
+          "detached_and_blocked_production": [
+            "scalar_role_equivalence",
+            "scalar_cold_import",
+            "clean_ci_pilot"
+          ],
+          "exact_existing_subroute": [
+            "sequence_direct_and_reuse"
+          ],
+          "unqualified": "Complete scalar and modular CI coverage, production native receipts, remaining admission and language-edition controls."
+        },
+        "hosted_name": "llmlang-server / verification (authoring)",
+        "python_selection": {
+          "dispatch": "exercise_authoring",
+          "dispatch_line": 2307,
+          "literal_mcp_calls": [
+            {
+              "guards": [],
+              "line": 2321,
+              "operation": "resources/templates/list"
+            },
+            {
+              "guards": [],
+              "line": 2324,
+              "operation": "tools/list"
+            },
+            {
+              "guards": [],
+              "line": 2340,
+              "operation": "apply_change_set"
+            },
+            {
+              "guards": [],
+              "line": 2352,
+              "operation": "apply_change_set"
+            },
+            {
+              "guards": [],
+              "line": 2353,
+              "operation": "verify_workspace"
+            },
+            {
+              "guards": [],
+              "line": 2356,
+              "operation": "commit_workspace"
+            },
+            {
+              "guards": [],
+              "line": 2360,
+              "operation": "apply_change_set"
+            },
+            {
+              "guards": [],
+              "line": 2363,
+              "operation": "verify_workspace"
+            },
+            {
+              "guards": [],
+              "line": 2370,
+              "operation": "verify_workspace"
+            },
+            {
+              "guards": [],
+              "line": 2375,
+              "operation": "apply_change_set"
+            },
+            {
+              "guards": [],
+              "line": 2381,
+              "operation": "verify_workspace"
+            },
+            {
+              "guards": [],
+              "line": 2388,
+              "operation": "apply_change_set"
+            },
+            {
+              "guards": [],
+              "line": 2406,
+              "operation": "apply_change_set"
+            },
+            {
+              "guards": [],
+              "line": 2410,
+              "operation": "apply_change_set"
+            },
+            {
+              "guards": [],
+              "line": 2414,
+              "operation": "apply_change_set"
+            }
+          ],
+          "scenarios": [
+            {
+              "arguments": [
+                "check_scalar_verification_reuse",
+                "executable",
+                "root"
+              ],
+              "callee": "check_scalar_verification_reuse",
+              "callsite_line": 2309,
+              "definition_line": 20,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/verification_reuse_target.py",
+              "module_sha256": "e75a908e028471dc378a34540b32aead62fd78ef4dfbe1b1e11c49ec06f4c26d"
+            },
+            {
+              "arguments": [
+                "check_public_contract_rebind",
+                "executable",
+                "root / 'public-proof-rebind'"
+              ],
+              "callee": "check_public_contract_rebind",
+              "callsite_line": 2310,
+              "definition_line": 148,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/verification_reuse_target.py",
+              "module_sha256": "e75a908e028471dc378a34540b32aead62fd78ef4dfbe1b1e11c49ec06f4c26d"
+            },
+            {
+              "arguments": [
+                "check_published_spg_inspection",
+                "client"
+              ],
+              "callee": "check_published_spg_inspection",
+              "callsite_line": 2312,
+              "definition_line": 2279,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_documentation",
+                "client"
+              ],
+              "callee": "check_documentation",
+              "callsite_line": 2315,
+              "definition_line": 672,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_program_contracts",
+                "client",
+                "state"
+              ],
+              "callee": "check_program_contracts",
+              "callsite_line": 2316,
+              "definition_line": 746,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_stdlib_read_prefix",
+                "client"
+              ],
+              "callee": "check_stdlib_read_prefix",
+              "callsite_line": 2317,
+              "definition_line": 880,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_transitive_cleanup_obligation",
+                "client"
+              ],
+              "callee": "check_transitive_cleanup_obligation",
+              "callsite_line": 2318,
+              "definition_line": 977,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_contract_reuse",
+                "client"
+              ],
+              "callee": "check_contract_reuse",
+              "callsite_line": 2319,
+              "definition_line": 600,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_source_arithmetic",
+                "client"
+              ],
+              "callee": "check_source_arithmetic",
+              "callsite_line": 2320,
+              "definition_line": 647,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_scalar_builtin_access",
+                "client"
+              ],
+              "callee": "check_scalar_builtin_access",
+              "callsite_line": 2333,
+              "definition_line": 322,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_retired_io_primitives",
+                "client"
+              ],
+              "callee": "check_retired_io_primitives",
+              "callsite_line": 2334,
+              "definition_line": 350,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_retired_f80_narrowing",
+                "client"
+              ],
+              "callee": "check_retired_f80_narrowing",
+              "callsite_line": 2336,
+              "definition_line": 103,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f80_narrowing_target.py",
+              "module_sha256": "15db460dc0d4d1ad4f319bc75ae19ebb41a0fa5f694d60c05d52153cdce6b6d7"
+            },
+            {
+              "arguments": [
+                "check_rejected_edits",
+                "client",
+                "workspace",
+                "applied",
+                "args"
+              ],
+              "callee": "check_rejected_edits",
+              "callsite_line": 2342,
+              "definition_line": 287,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_spg_inspection",
+                "client",
+                "workspace",
+                "applied"
+              ],
+              "callee": "check_spg_inspection",
+              "callsite_line": 2344,
+              "definition_line": 2236,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_committed_library",
+                "client",
+                "executable",
+                "root"
+              ],
+              "callee": "check_committed_library",
+              "callsite_line": 2425,
+              "definition_line": 1081,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_persisted_verification",
+                "executable",
+                "root / 'persisted'",
+                "tools"
+              ],
+              "callee": "check_persisted_verification",
+              "callsite_line": 2427,
+              "definition_line": 2201,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_scalar_source",
+                "client"
+              ],
+              "callee": "check_scalar_source",
+              "callsite_line": 2430,
+              "definition_line": 492,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_portable_integer_interface_contracts",
+                "executable",
+                "root / 'integer-interfaces'"
+              ],
+              "callee": "check_portable_integer_interface_contracts",
+              "callsite_line": 2431,
+              "definition_line": 379,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_total_scalar",
+                "client",
+                "executable",
+                "root"
+              ],
+              "callee": "check_total_scalar",
+              "callsite_line": 2432,
+              "definition_line": 1161,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_checked_arithmetic_option",
+                "client"
+              ],
+              "callee": "check_checked_arithmetic_option",
+              "callsite_line": 2433,
+              "definition_line": 1218,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_generic_checked_arithmetic",
+                "client"
+              ],
+              "callee": "check_generic_checked_arithmetic",
+              "callsite_line": 2435,
+              "definition_line": 194,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/generic_checked_arithmetic.py",
+              "module_sha256": "c5ab1ed01d7326009ea9fc2605991d022ba17a5bb275984c6ed144f941c2b36d"
+            },
+            {
+              "arguments": [
+                "check_parameterized_constructors",
+                "client"
+              ],
+              "callee": "check_parameterized_constructors",
+              "callsite_line": 2437,
+              "definition_line": 3360,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_libc_errno_origins",
+                "client",
+                "root"
+              ],
+              "callee": "check_libc_errno_origins",
+              "callsite_line": 2441,
+              "definition_line": 30,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/libc_errno_origins_target.py",
+              "module_sha256": "72da7d22edff0ab2572dd4e94a4c0c9bcbc505f77f891c3eb0d8df503d88760d"
+            }
+          ],
+          "sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+          "source": "draft/build/server/tests/mcp_e2e.py"
+        },
+        "selected_workflow_commands": [
+          {
+            "if": null,
+            "name": "Install Rust for generated-program checks",
+            "run": "rustup toolchain install 1.85.1 --profile minimal"
+          },
+          {
+            "if": null,
+            "name": "Restore executable permission",
+            "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+          },
+          {
+            "if": null,
+            "name": "Install Boogie and Z3",
+            "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\npython -m pip install z3-solver==4.13.3.0\ncommand -v z3\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+          },
+          {
+            "if": "matrix.group == 'authoring'",
+            "name": "Check binding versions in the draft catalogs and publishers",
+            "run": "python -B -m unittest -v draft.build.server.tests.test_binding_catalog\npython -B draft/build/server/tests/binding_publisher_versions.py\n"
+          },
+          {
+            "if": "matrix.group == 'authoring'",
+            "name": "Test the memory model oracle and server tooling unit suites",
+            "run": "python -B draft/build/server/run_timing.py scalar-unit -- python -B -m unittest -v \\\n  draft.build.server.tests.test_memory_model \\\n  draft.build.server.tests.test_mcp_supervisor \\\n  draft.build.server.tests.test_run_timing\npython3 -B tools/test_ci_cache_statistics.py\n"
+          },
+          {
+            "if": "matrix.group == 'authoring'",
+            "name": "Exercise MCP transport and cold package certificate replay",
+            "run": "python -B draft/build/server/run_timing.py mcp-transport -- python -B draft/build/server/tests/mcp_transport_e2e.py draft/build/server/target/debug/llmlang-server\npython -B draft/build/server/tests/package_certificates_target.py draft/build/server/target/debug/llmlang-server\n"
+          },
+          {
+            "if": null,
+            "name": "Exercise MCP end-to-end group",
+            "run": "python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite \"$MCP_SUITE\"\n"
+          }
+        ]
+      },
+      "io": {
+        "evidence_crosswalk": {
+          "related_fixture": [
+            "state_and_native_baseline"
+          ],
+          "unqualified": "Neither maintained libc I/O fixture nor the independently linked shared-errno fixture has exact clean evidence in this crosswalk."
+        },
+        "hosted_name": "llmlang-server / verification (io)",
+        "python_selection": {
+          "dispatch": "exercise_io",
+          "dispatch_line": 2611,
+          "literal_mcp_calls": [],
+          "scenarios": [
+            {
+              "arguments": [
+                "check_libc_io",
+                "executable",
+                "root"
+              ],
+              "callee": "check_libc_io",
+              "callsite_line": 2613,
+              "definition_line": 19,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/libc_io_target.py",
+              "module_sha256": "6785b726a600c4717fb096d512d0339daa7812bbdf73501d162bd8b04007814f"
+            },
+            {
+              "arguments": [
+                "check_shared_errno",
+                "executable",
+                "root"
+              ],
+              "callee": "check_shared_errno",
+              "callsite_line": 2616,
+              "definition_line": 13,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/shared_errno_target.py",
+              "module_sha256": "b384b60265110c17d8b64265ac1eac2855a3530f45707dbe7e7df3477b972d8d"
+            }
+          ],
+          "sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+          "source": "draft/build/server/tests/mcp_e2e.py"
+        },
+        "selected_workflow_commands": [
+          {
+            "if": null,
+            "name": "Install Rust for generated-program checks",
+            "run": "rustup toolchain install 1.85.1 --profile minimal"
+          },
+          {
+            "if": null,
+            "name": "Restore executable permission",
+            "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+          },
+          {
+            "if": null,
+            "name": "Install Boogie and Z3",
+            "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\npython -m pip install z3-solver==4.13.3.0\ncommand -v z3\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+          },
+          {
+            "if": null,
+            "name": "Exercise MCP end-to-end group",
+            "run": "python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite \"$MCP_SUITE\"\n"
+          }
+        ]
+      },
+      "linux_migrations": {
+        "checkout_refs": [
+          "cdf4bf06adcc488edbf6a8a3d109a1c01b0f6c37",
+          "dbc3c97889e168701c0c4ddded431c6a2d1e3834"
+        ],
+        "evidence_crosswalk": {
+          "related_fixture": [
+            "fp8_classification",
+            "exact_dual_abi"
+          ],
+          "unqualified": "No same-source clean native replay covering the v8/v9 builds, v11 upgrade and archived f64/f80 alias compilation was identified in this crosswalk."
+        },
+        "fetched_archive_refs": [
+          "dbc3c97889e168701c0c4ddded431c6a2d1e3834",
+          "08036374a51bfe46cdd141bec3043a4e41b08635",
+          "f568aaaf90714dd042fa1299bd197480c5cd6921",
+          "4eecc2979853cb449dd296367af32594b800a14a",
+          "5b34d8815285ea6dcc7f7e3cc7625abba82f75c1",
+          "0226a91a2610656f6136555cd311a8b1453ef477"
+        ],
+        "hosted_name": "llmlang-linux-syscalls / migrations",
+        "maintained_entry_sources": {
+          "draft/build/server/tests/f80_copysign_archive.py": "de259e31c74090cf9c9ae90917ed5e3e8ce37ec4847dadd6e1b73905b5f3acf5",
+          "draft/build/server/tests/final_sqrt_archive.py": "7c980b883cd57235a45db94ef5e02017986b76a5d3ec401659880a03c0f15b56",
+          "draft/build/server/tests/mcp_offline_migration_e2e.py": "56ccc70478cb4fe7c4adf32bfd00445cc63d26bb60d11f7d547afc44df6a9f44",
+          "draft/build/server/tests/mcp_upgrade_e2e.py": "dc183f79b77aae1097a1d36c925d0dfdbdddbf2b59b04371d9bdb2e5b3464433"
+        },
+        "selected_workflow_commands": [
+          {
+            "if": null,
+            "name": "Install Z3",
+            "run": "python -m pip install z3-solver==4.13.3.0"
+          },
+          {
+            "if": null,
+            "name": "Install Boogie",
+            "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+          },
+          {
+            "if": null,
+            "name": "Install Rust",
+            "run": "rustup toolchain install 1.85.1 --profile minimal"
+          },
+          {
+            "if": null,
+            "name": "Restore executable permission",
+            "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+          },
+          {
+            "if": null,
+            "name": "Check v8 catalog migration and retired I/O rejection",
+            "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py v8-baseline-build -- cargo build --locked --manifest-path llmlang-v8-baseline/draft/server/Cargo.toml\npython -B draft/build/server/run_timing.py v8-upgrade -- python -B draft/build/server/tests/mcp_offline_migration_e2e.py \\\n  llmlang-v8-baseline/draft/server/target/debug/llmlang-server \\\n  draft/build/server/target/debug/llmlang-server llmlang-v8-baseline/draft \\\n  --old-format 8\n"
+          },
+          {
+            "if": null,
+            "name": "Migrate and build the v9 unsigned spelling fixtures",
+            "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py v9-baseline-build -- cargo build --locked --manifest-path llmlang-v9-ui-baseline/draft/build/server/Cargo.toml\npython -B draft/build/server/run_timing.py v9-upgrade -- python -B draft/build/server/tests/mcp_offline_migration_e2e.py \\\n  llmlang-v9-ui-baseline/draft/build/server/target/debug/llmlang-server \\\n  draft/build/server/target/debug/llmlang-server llmlang-v9-ui-baseline/draft \\\n  --old-format 9 --ui-era\n"
+          },
+          {
+            "if": null,
+            "name": "Check daemon upgrades and offline v11 pin conversion",
+            "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py v11-upgrade -- python -B draft/build/server/tests/mcp_upgrade_e2e.py \\\n  draft/build/server/target/debug/llmlang-server \\\n  draft/build/server/target/debug/llmlang-server draft\n"
+          },
+          {
+            "if": null,
+            "name": "Fetch exact archived square-root fixtures",
+            "run": "git fetch --no-tags --no-recurse-submodules --depth=1 origin \\\n  dbc3c97889e168701c0c4ddded431c6a2d1e3834 \\\n  08036374a51bfe46cdd141bec3043a4e41b08635 \\\n  f568aaaf90714dd042fa1299bd197480c5cd6921 \\\n  4eecc2979853cb449dd296367af32594b800a14a \\\n  5b34d8815285ea6dcc7f7e3cc7625abba82f75c1 \\\n  0226a91a2610656f6136555cd311a8b1453ef477\n"
+          },
+          {
+            "if": null,
+            "name": "Compile archived square-root aliases after migration",
+            "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py final-sqrt-archive -- \\\n  python -B draft/build/server/tests/final_sqrt_archive.py \\\n    --server draft/build/server/target/debug/llmlang-server \\\n    --f64 draft/src/server/upgrade/f64_sqrt_archived.llm \\\n    --f80 draft/src/server/upgrade/f80_sqrt_archived.llm\n"
+          }
+        ]
+      },
+      "linux_packages": {
+        "evidence_crosswalk": {
+          "exact_existing_subroute": [
+            "clean_ci_pilot",
+            "state_and_native_baseline"
+          ],
+          "related_fixture": [
+            "sequence_direct_and_reuse",
+            "exact_dual_abi"
+          ],
+          "unqualified": "The syscall catalogue is covered. The complete package graph still needs qualified scalar, stateful, ABI and exact publication coverage."
+        },
+        "hosted_name": "llmlang-linux-syscalls / packages",
+        "python_selection": {
+          "dispatch": "exercise",
+          "dispatch_line": 2679,
+          "literal_mcp_calls": [
+            {
+              "guards": [],
+              "line": 2741,
+              "operation": "import_package"
+            },
+            {
+              "guards": [],
+              "line": 2744,
+              "operation": "import_package"
+            },
+            {
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == stdlib"
+              ],
+              "line": 2761,
+              "operation": "import_package"
+            },
+            {
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]"
+              ],
+              "line": 2762,
+              "operation": "import_package"
+            },
+            {
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]"
+              ],
+              "line": 2764,
+              "operation": "build_package"
+            },
+            {
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == stdlib"
+              ],
+              "line": 2867,
+              "operation": "import_package"
+            }
+          ],
+          "scenarios": [
+            {
+              "arguments": [
+                "check_libm",
+                "client",
+                "directory",
+                "qemu"
+              ],
+              "callee": "check_libm",
+              "callsite_line": 2743,
+              "definition_line": 1253,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_executable",
+                "artifact",
+                "Path(build['debug_artifact'])",
+                "freestanding"
+              ],
+              "callee": "check_executable",
+              "callsite_line": 2781,
+              "definition_line": 672,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "else (package in (builtin, dependency, stdlib))"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_builtin",
+                "artifact",
+                "build['exports']",
+                "directory"
+              ],
+              "callee": "check_builtin",
+              "callsite_line": 2784,
+              "definition_line": 1210,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == builtin"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_slice_length",
+                "client"
+              ],
+              "callee": "check_slice_length",
+              "callsite_line": 2785,
+              "definition_line": 1146,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == builtin"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_pull_primitive",
+                "client"
+              ],
+              "callee": "check_pull_primitive",
+              "callsite_line": 2786,
+              "definition_line": 1182,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == builtin"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_position",
+                "client"
+              ],
+              "callee": "check_position",
+              "callsite_line": 2787,
+              "definition_line": 1075,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == builtin"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_to_vec",
+                "client",
+                "imported['version']"
+              ],
+              "callee": "check_to_vec",
+              "callsite_line": 2788,
+              "definition_line": 13,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == builtin"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/to_vec_target.py",
+              "module_sha256": "837577de961d74882e651796f74bf6d0c6255b9a9fa3d57712029c4d7efcb247"
+            },
+            {
+              "arguments": [
+                "check_disjoint_slice_borrows",
+                "client"
+              ],
+              "callee": "check_disjoint_slice_borrows",
+              "callsite_line": 2789,
+              "definition_line": 947,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == builtin"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_mutable_cursor",
+                "client"
+              ],
+              "callee": "check_mutable_cursor",
+              "callsite_line": 2790,
+              "definition_line": 854,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == builtin"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_shared_slice_cursor",
+                "client"
+              ],
+              "callee": "check_shared_slice_cursor",
+              "callsite_line": 2791,
+              "definition_line": 794,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == builtin"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_zip",
+                "client"
+              ],
+              "callee": "check_zip",
+              "callsite_line": 2792,
+              "definition_line": 13,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == builtin"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/owned_iterator_zip.py",
+              "module_sha256": "bf01350ad7a515c4ef5ac9bb8c7c522093743211c6645b6369df6502f86f5364"
+            },
+            {
+              "arguments": [
+                "check_filter",
+                "client",
+                "executable",
+                "state"
+              ],
+              "callee": "check_filter",
+              "callsite_line": 2793,
+              "definition_line": 16,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == builtin"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/owned_iterator_filter.py",
+              "module_sha256": "ed30877f99a3b15658b69819100f528f91214aa519827f38f957dd3f7dbc8f84"
+            },
+            {
+              "arguments": [
+                "check_slice_split",
+                "client"
+              ],
+              "callee": "check_slice_split",
+              "callsite_line": 2794,
+              "definition_line": 720,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == builtin"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_syscall_words",
+                "artifact",
+                "build['exports']",
+                "directory"
+              ],
+              "callee": "check_syscall_words",
+              "callsite_line": 2851,
+              "definition_line": 1897,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == dependency"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_next",
+                "client"
+              ],
+              "callee": "check_next",
+              "callsite_line": 2856,
+              "definition_line": 1027,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == stdlib"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_stdlib_source",
+                "artifact",
+                "build['exports']",
+                "directory"
+              ],
+              "callee": "check_stdlib_source",
+              "callsite_line": 2864,
+              "definition_line": 1227,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "package == stdlib"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_syscall_contracts",
+                "client",
+                "syscall_snapshot",
+                "imported['snapshot_id']",
+                "main",
+                "linux_exports"
+              ],
+              "callee": "check_syscall_contracts",
+              "callsite_line": 2939,
+              "definition_line": 1539,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "else (package == hello)",
+                "package == syscall_hello"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_clone_x86_64_abi",
+                "client",
+                "executable",
+                "directory",
+                "syscall_snapshot"
+              ],
+              "callee": "check_clone_x86_64_abi",
+              "callsite_line": 2940,
+              "definition_line": 1662,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "else (package == hello)",
+                "package == syscall_hello"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_calculator",
+                "artifact"
+              ],
+              "callee": "check_calculator",
+              "callsite_line": 2960,
+              "definition_line": 271,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "else (package in (hello, syscall_hello))",
+                "else (package == echo_args)",
+                "package == calculator"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_balance_transfer",
+                "artifact"
+              ],
+              "callee": "check_balance_transfer",
+              "callsite_line": 2966,
+              "definition_line": 288,
+              "guards": [
+                "for package in [builtin, dependency, stdlib, hello, echo_args, calculator, syscall_hello, balance_transfer, *programs]",
+                "else (package in (hello, syscall_hello))",
+                "else (package == echo_args)",
+                "else (package == calculator)",
+                "package == balance_transfer"
+              ],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_byte_prefix",
+                "client"
+              ],
+              "callee": "check_byte_prefix",
+              "callsite_line": 3007,
+              "definition_line": 22,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/byte_prefix_target.py",
+              "module_sha256": "4a6523be37aec3a75a431ade8bd291cbd578f654c317b38b753d6e8d853ea558"
+            },
+            {
+              "arguments": [
+                "check_stdlib_seek_edit",
+                "client",
+                "directory",
+                "stdlib_catalog"
+              ],
+              "callee": "check_stdlib_seek_edit",
+              "callsite_line": 3008,
+              "definition_line": 1827,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_byte_join",
+                "client",
+                "stdlib_catalog"
+              ],
+              "callee": "check_byte_join",
+              "callsite_line": 3009,
+              "definition_line": 16,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/join_bytes_target.py",
+              "module_sha256": "e40677772ec0b8e7a3b694a3c4335d4c90d79466edb432d292958814e20eafd4"
+            },
+            {
+              "arguments": [
+                "check_decimal",
+                "client",
+                "directory"
+              ],
+              "callee": "check_decimal",
+              "callsite_line": 3010,
+              "definition_line": 12,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/decimal_target.py",
+              "module_sha256": "d1cb05beadc2a02358a6265f0ab2319adef9f71e1ef8dfe290951137e3edb6c9"
+            },
+            {
+              "arguments": [
+                "check_owned_utf8",
+                "client",
+                "directory"
+              ],
+              "callee": "check_owned_utf8",
+              "callsite_line": 3011,
+              "definition_line": 40,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/owned_utf8_target.py",
+              "module_sha256": "7e4d08d32280bc4e9a48fc5a8189ebe889bdd71fa4f9af3c990f9db5b866a00d"
+            },
+            {
+              "arguments": [
+                "check_owned_text",
+                "client",
+                "stdlib_catalog"
+              ],
+              "callee": "check_owned_text",
+              "callsite_line": 3012,
+              "definition_line": 14,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/owned_text_target.py",
+              "module_sha256": "5dd56877142416ee47d4ef1c7344b0daa1db7589744aea0463c931b14b6a8b94"
+            },
+            {
+              "arguments": [
+                "check_source_stdlib_io",
+                "client",
+                "directory",
+                "capture",
+                "PACKAGES / 'stdlib'"
+              ],
+              "callee": "check_source_stdlib_io",
+              "callsite_line": 3013,
+              "definition_line": 2054,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_stdlib_write_progress",
+                "client",
+                "directory",
+                "stdlib_catalog"
+              ],
+              "callee": "check_stdlib_write_progress",
+              "callsite_line": 3014,
+              "definition_line": 84,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_stdlib_read_interruption",
+                "client",
+                "directory",
+                "stdlib_catalog"
+              ],
+              "callee": "check_stdlib_read_interruption",
+              "callsite_line": 3015,
+              "definition_line": 128,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_stdlib_stdout_write_errors",
+                "client",
+                "stdlib_catalog"
+              ],
+              "callee": "check_stdlib_stdout_write_errors",
+              "callsite_line": 3016,
+              "definition_line": 183,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_stdlib_stdout_nonblocking_progress",
+                "client",
+                "stdlib_catalog"
+              ],
+              "callee": "check_stdlib_stdout_nonblocking_progress",
+              "callsite_line": 3017,
+              "definition_line": 226,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_errno_message",
+                "client"
+              ],
+              "callee": "check_errno_message",
+              "callsite_line": 3020,
+              "definition_line": 27,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/errno_message_target.py",
+              "module_sha256": "e1d5c2ae4bd505ea264500aac0ec2bbd57eebf26a39abe7bd25eb5d3476410b3"
+            },
+            {
+              "arguments": [
+                "check_syscall_file_abi",
+                "executable",
+                "Path(directory)",
+                "state"
+              ],
+              "callee": "check_syscall_file_abi",
+              "callsite_line": 3024,
+              "definition_line": 46,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/syscall_file_abi_target.py",
+              "module_sha256": "9c3c0dc52fc7d2d6bbed0f6b6ba18a4a97d362d66de85383955f3eb485e62ba8"
+            },
+            {
+              "arguments": [
+                "check_managed_balance_transfer",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_managed_balance_transfer",
+              "callsite_line": 3025,
+              "definition_line": 426,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_managed_balance_transfer",
+                "executable",
+                "Path(directory)",
+                "True"
+              ],
+              "callee": "check_managed_balance_transfer",
+              "callsite_line": 3026,
+              "definition_line": 426,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_managed_driver_bundle",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_managed_driver_bundle",
+              "callsite_line": 3027,
+              "definition_line": 571,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/native_build_e2e.py",
+              "module_sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502"
+            },
+            {
+              "arguments": [
+                "check_exact_layouts",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_exact_layouts",
+              "callsite_line": 3042,
+              "definition_line": 79,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/exact_layout_target.py",
+              "module_sha256": "928504fcd36a4b5c310ced1b31b5c9ed556ca5e239a59602196d20ba9342d1bd"
+            },
+            {
+              "arguments": [
+                "check_exact_c_abi",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_exact_c_abi",
+              "callsite_line": 3043,
+              "definition_line": 27,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/exact_c_abi_target.py",
+              "module_sha256": "1f7f95b8a3a01ab1c8fa28ac4f066a2210d91b36a0f43051d1fd7ebe6beee8b9"
+            },
+            {
+              "arguments": [
+                "check_exact_host_borrows",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_exact_host_borrows",
+              "callsite_line": 3044,
+              "definition_line": 15,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/exact_host_borrow_target.py",
+              "module_sha256": "1ca8a86ac46952e2bf9855fe5aa14063ea9a46f0ebdec5458db5b0c4136c7902"
+            },
+            {
+              "arguments": [
+                "check_exact_parent_layout",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_exact_parent_layout",
+              "callsite_line": 3045,
+              "definition_line": 35,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/exact_parent_layout_target.py",
+              "module_sha256": "b39bacf2655c23de60546786e0f70e7a8d00021ece6bbe982593d16d4ec9f9de"
+            },
+            {
+              "arguments": [
+                "check_exact_state_contracts",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_exact_state_contracts",
+              "callsite_line": 3046,
+              "definition_line": 45,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/exact_state_contract_target.py",
+              "module_sha256": "99cf83b68b4fc22c4978f3cda02d6bf485a705945a884c8fa198e69415a9a9a3"
+            },
+            {
+              "arguments": [
+                "check_exact_construction",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_exact_construction",
+              "callsite_line": 3047,
+              "definition_line": 25,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/exact_construction_target.py",
+              "module_sha256": "c919ca1ddf21269c42c3322165434d2e66332c706e06ba7666fee162622b45e6"
+            },
+            {
+              "arguments": [
+                "check_exact_composed_construction",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_exact_composed_construction",
+              "callsite_line": 3048,
+              "definition_line": 39,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/exact_composed_construction_target.py",
+              "module_sha256": "5d1327a7209c11390bfc185c7fb0d80aa43f502f01a554e968b4948b4805accf"
+            },
+            {
+              "arguments": [
+                "check_exact_private_observation",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_exact_private_observation",
+              "callsite_line": 3049,
+              "definition_line": 40,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/exact_private_observation_target.py",
+              "module_sha256": "0fe0cde3dbb2bcaec943f5d46e9643797c7dc5be7ae54a88f757392ec79936f9"
+            },
+            {
+              "arguments": [
+                "check_exact_parent_observation",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_exact_parent_observation",
+              "callsite_line": 3050,
+              "definition_line": 360,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/exact_private_observation_target.py",
+              "module_sha256": "0fe0cde3dbb2bcaec943f5d46e9643797c7dc5be7ae54a88f757392ec79936f9"
+            },
+            {
+              "arguments": [
+                "check_exact_transitive_parent_observation",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_exact_transitive_parent_observation",
+              "callsite_line": 3051,
+              "definition_line": 354,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/exact_private_observation_target.py",
+              "module_sha256": "0fe0cde3dbb2bcaec943f5d46e9643797c7dc5be7ae54a88f757392ec79936f9"
+            },
+            {
+              "arguments": [
+                "check_exact_two_parent_observation",
+                "executable",
+                "Path(directory) / 'exact-two-parents'"
+              ],
+              "callee": "check_exact_two_parent_observation",
+              "callsite_line": 3052,
+              "definition_line": 508,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/exact_private_observation_target.py",
+              "module_sha256": "0fe0cde3dbb2bcaec943f5d46e9643797c7dc5be7ae54a88f757392ec79936f9"
+            },
+            {
+              "arguments": [
+                "check_managed_layout_migration",
+                "executable",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_managed_layout_migration",
+              "callsite_line": 3053,
+              "definition_line": 162,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/managed_layout_migration.py",
+              "module_sha256": "2d6299067f0959db093ba2750b54b5ced0ac260a2af66b9edc111e308ba0f47f"
+            },
+            {
+              "arguments": [
+                "check_exact_managed_transfer",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_exact_managed_transfer",
+              "callsite_line": 3054,
+              "definition_line": 227,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/exact_managed_transfer_target.py",
+              "module_sha256": "d8469ffd3bad70a48270f4c7123ff3830c89a964b0f2cb7d05f2ecac525712c5"
+            },
+            {
+              "arguments": [
+                "check_exact_account_invariant",
+                "executable",
+                "Path(directory)"
+              ],
+              "callee": "check_exact_account_invariant",
+              "callsite_line": 3055,
+              "definition_line": 458,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/exact_managed_transfer_target.py",
+              "module_sha256": "d8469ffd3bad70a48270f4c7123ff3830c89a964b0f2cb7d05f2ecac525712c5"
+            }
+          ],
+          "sha256": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502",
+          "source": "draft/build/server/tests/native_build_e2e.py"
+        },
+        "selected_workflow_commands": [
+          {
+            "if": null,
+            "name": "Install Z3",
+            "run": "python -m pip install z3-solver==4.13.3.0"
+          },
+          {
+            "if": null,
+            "name": "Install Boogie",
+            "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+          },
+          {
+            "if": null,
+            "name": "Install Rust",
+            "run": "rustup toolchain install 1.85.1 --profile minimal"
+          },
+          {
+            "if": null,
+            "name": "Restore executable permission",
+            "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+          },
+          {
+            "if": null,
+            "name": "Check contracts against the full Linux syscall catalog",
+            "run": "python -B draft/build/server/run_timing.py syscall-coverage -- python -B draft/build/server/tests/syscall_coverage.py"
+          },
+          {
+            "if": null,
+            "name": "Run draft native packages through MCP",
+            "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server --suite packages\n"
+          }
+        ]
+      },
+      "linux_rust": {
+        "cargo_targets": [
+          {
+            "binaries": [],
+            "library": "../../src/library/spg.rs",
+            "manifest": "draft/build/library/Cargo.toml",
+            "manifest_sha256": "ef88f59a3f165bceda5089c1e652609484dff15e26ff7cdc57a883f27326c386",
+            "root_integration_tests": [
+              "draft/build/library/tests/graph.rs",
+              "draft/build/library/tests/persistence.rs",
+              "draft/build/library/tests/utf8_constants.rs"
+            ]
+          },
+          {
+            "binaries": [
+              {
+                "name": "llmlang-server",
+                "path": "../../src/server/main.rs"
+              },
+              {
+                "name": "llmlang-bootstrap-scalar",
+                "path": "../../src/server/bootstrap_scalar_main.rs"
+              },
+              {
+                "name": "llmlang-stage0",
+                "path": "../../src/server/stage0_main.rs"
+              }
+            ],
+            "library": "../../src/server/lib.rs",
+            "manifest": "draft/build/server/Cargo.toml",
+            "manifest_sha256": "bb093f92ac36aedd08efc3cae60a7740342581176f43a1331214d0c10a468bc6",
+            "root_integration_tests": [
+              "draft/build/server/tests/exact_cleanup_order.rs",
+              "draft/build/server/tests/heavy_policy.rs",
+              "draft/build/server/tests/hosted_startup_adapter.rs",
+              "draft/build/server/tests/interval_accounting.rs",
+              "draft/build/server/tests/interval_trace.rs",
+              "draft/build/server/tests/live_lease.rs",
+              "draft/build/server/tests/mediated_read.rs",
+              "draft/build/server/tests/read_quota.rs"
+            ]
+          }
+        ],
+        "evidence_crosswalk": {
+          "related_fixture": [
+            "clean_ci_pilot"
+          ],
+          "unqualified": "The complete locked library and server Cargo test target collections have not been rebuilt and exercised without managed verification."
+        },
+        "hosted_name": "llmlang-linux-syscalls / rust",
+        "selected_workflow_commands": [
+          {
+            "if": null,
+            "name": "Install Z3",
+            "run": "python -m pip install z3-solver==4.13.3.0"
+          },
+          {
+            "if": null,
+            "name": "Install Boogie",
+            "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+          },
+          {
+            "if": null,
+            "name": "Install Rust",
+            "run": "rustup toolchain install 1.85.1 --profile minimal"
+          },
+          {
+            "if": null,
+            "name": "Test the draft SPG library",
+            "run": "python -B draft/build/server/run_timing.py spg-library-tests -- cargo +1.85.1 test --locked --manifest-path draft/build/library/Cargo.toml"
+          },
+          {
+            "if": null,
+            "name": "Test the draft server",
+            "run": "python -B draft/build/server/run_timing.py server-tests -- cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml\n"
+          }
+        ]
+      },
+      "numeric": {
+        "evidence_crosswalk": {
+          "exact_route_or_distinct_control": [
+            "state_and_native_baseline",
+            "f32_deadline_admission"
+          ],
+          "related_fixture": [
+            "fp8_classification",
+            "state_certificate_replay"
+          ],
+          "unqualified": "Full width conversions and square-root domains, numeric target dispatch, aggregate C exports, and state/build oracles outside the selected controls."
+        },
+        "hosted_name": "llmlang-server / verification (numeric)",
+        "python_selection": {
+          "dispatch": "exercise_numeric",
+          "dispatch_line": 2444,
+          "literal_mcp_calls": [],
+          "scenarios": [
+            {
+              "arguments": [
+                "check_integer_narrowing",
+                "client",
+                "root",
+                "json_suite",
+                "executable"
+              ],
+              "callee": "check_integer_narrowing",
+              "callsite_line": 2452,
+              "definition_line": 1297,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_floating_solver_recovery",
+                "executable",
+                "root"
+              ],
+              "callee": "check_floating_solver_recovery",
+              "callsite_line": 2456,
+              "definition_line": 86,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/solver_recovery_target.py",
+              "module_sha256": "55ff7ca9287acc3ef912f97fcb83fd4286955a334b7a3608715e548821a5cdf0"
+            },
+            {
+              "arguments": [
+                "check_fp8_widening",
+                "client",
+                "root"
+              ],
+              "callee": "check_fp8_widening",
+              "callsite_line": 2475,
+              "definition_line": 42,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/fp8_widening_target.py",
+              "module_sha256": "5a337a4a8f7eb14952b94b0d6eac826c1a71f436455a22c267a8656284240f8f"
+            },
+            {
+              "arguments": [
+                "check_f16_widening",
+                "client",
+                "root"
+              ],
+              "callee": "check_f16_widening",
+              "callsite_line": 2476,
+              "definition_line": 20,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f16_widening_target.py",
+              "module_sha256": "f119f87050b590843be251dac43d47abe55f14ba09a9756897b611cb8d3a2bc6"
+            },
+            {
+              "arguments": [
+                "check_f80_integer_option",
+                "client"
+              ],
+              "callee": "check_f80_integer_option",
+              "callsite_line": 2477,
+              "definition_line": 33,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f80_integer_option_target.py",
+              "module_sha256": "d5f475c6faa0a1588ee6a77efa13056b5ed90e71615879827f9f05a257c5b473"
+            },
+            {
+              "arguments": [
+                "check_f80_integer_narrowing",
+                "client"
+              ],
+              "callee": "check_f80_integer_narrowing",
+              "callsite_line": 2479,
+              "definition_line": 23,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f80_integer_narrowing_target.py",
+              "module_sha256": "dc8262b1261449d905d4cdd9c2d8a9416de18caacb8842b7c5339293ffbb152c"
+            },
+            {
+              "arguments": [
+                "check_f80_integer_narrowing_provider",
+                "client"
+              ],
+              "callee": "check_f80_integer_narrowing_provider",
+              "callsite_line": 2480,
+              "definition_line": 74,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f80_integer_narrowing_target.py",
+              "module_sha256": "dc8262b1261449d905d4cdd9c2d8a9416de18caacb8842b7c5339293ffbb152c"
+            },
+            {
+              "arguments": [
+                "check_f80_integral_admission",
+                "client"
+              ],
+              "callee": "check_f80_integral_admission",
+              "callsite_line": 2481,
+              "definition_line": 25,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f80_integral_admission_target.py",
+              "module_sha256": "89c274fb1d73187f0fd836ee55a4336b472c399d30a83065cf70156822b34828"
+            },
+            {
+              "arguments": [
+                "check_f16_narrowing",
+                "client"
+              ],
+              "callee": "check_f16_narrowing",
+              "callsite_line": 2482,
+              "definition_line": 7,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f16_narrowing_target.py",
+              "module_sha256": "f71679e7e433f57ce3cfce478610e1ad16c317621bc688e86c8dad714bddc737"
+            },
+            {
+              "arguments": [
+                "check_e5m2_sqrt",
+                "client"
+              ],
+              "callee": "check_e5m2_sqrt",
+              "callsite_line": 2483,
+              "definition_line": 61,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/e5m2_sqrt_target.py",
+              "module_sha256": "d0319e034d9462dc5440f8a7e3ed527e30838ee35eaa697c85f014288534a837"
+            },
+            {
+              "arguments": [
+                "check_e4m3fn_sqrt",
+                "client"
+              ],
+              "callee": "check_e4m3fn_sqrt",
+              "callsite_line": 2484,
+              "definition_line": 71,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/e5m2_sqrt_target.py",
+              "module_sha256": "d0319e034d9462dc5440f8a7e3ed527e30838ee35eaa697c85f014288534a837"
+            },
+            {
+              "arguments": [
+                "check_f16_sqrt",
+                "client"
+              ],
+              "callee": "check_f16_sqrt",
+              "callsite_line": 2485,
+              "definition_line": 7,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f16_sqrt_target.py",
+              "module_sha256": "09ba8189f36dcc469c0e9952e5246da8fb7ab07ca98900958b0119e51e165a52"
+            },
+            {
+              "arguments": [
+                "check_f32_sqrt_core",
+                "client"
+              ],
+              "callee": "check_f32_sqrt_core",
+              "callsite_line": 2486,
+              "definition_line": 51,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f32_sqrt_core_target.py",
+              "module_sha256": "6034024e26b00f8652695f3eeffc6a91f65b6e3df6b86bd08cad9c393e6048dd"
+            },
+            {
+              "arguments": [
+                "check_f32_sqrt",
+                "client"
+              ],
+              "callee": "check_f32_sqrt",
+              "callsite_line": 2487,
+              "definition_line": 98,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f32_sqrt_target.py",
+              "module_sha256": "5891a93bd876c5fb76ed12fa7f68a1c6173cb826ce09b478c7009f6404ffe30a"
+            },
+            {
+              "arguments": [
+                "check_published_f32_sqrt"
+              ],
+              "callee": "check_published_f32_sqrt",
+              "callsite_line": 2488,
+              "definition_line": 79,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f32_sqrt_target.py",
+              "module_sha256": "5891a93bd876c5fb76ed12fa7f68a1c6173cb826ce09b478c7009f6404ffe30a"
+            },
+            {
+              "arguments": [
+                "check_f64_sqrt_cuts",
+                "client"
+              ],
+              "callee": "check_f64_sqrt_cuts",
+              "callsite_line": 2489,
+              "definition_line": 69,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f64_sqrt_cuts_target.py",
+              "module_sha256": "be60adc6370be8d005032fd1ad7f98f5d9307497c48f1000572650a5211e5c9f"
+            },
+            {
+              "arguments": [
+                "check_e5m2_narrowing",
+                "client"
+              ],
+              "callee": "check_e5m2_narrowing",
+              "callsite_line": 2490,
+              "definition_line": 100,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/e5m2_narrowing_target.py",
+              "module_sha256": "6e170448f98eb5c4652168caeb8223befbbc6eea31326f36ecdc30a09f662dfc"
+            },
+            {
+              "arguments": [
+                "check_e4m3fn_narrowing",
+                "client"
+              ],
+              "callee": "check_e4m3fn_narrowing",
+              "callsite_line": 2491,
+              "definition_line": 31,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/e4m3fn_narrowing_target.py",
+              "module_sha256": "fbddfd20a15df2dbe086ae3369f2f17141cdf7238ee4c6b7dadb296bd69945ad"
+            },
+            {
+              "arguments": [
+                "check_f80_copysign",
+                "client"
+              ],
+              "callee": "check_f80_copysign",
+              "callsite_line": 2492,
+              "definition_line": 15,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f80_copysign_target.py",
+              "module_sha256": "5aa00881ee96db17c0d51518652c64a59e867ff0b5191ff2fa562ee58b2f9f6d"
+            },
+            {
+              "arguments": [
+                "check_f80_widenings",
+                "client"
+              ],
+              "callee": "check_f80_widenings",
+              "callsite_line": 2493,
+              "definition_line": 27,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f80_widenings_target.py",
+              "module_sha256": "928e047b551b86689dcc1640a2e8d8428ece78947221b8c4deb50b518062339b"
+            },
+            {
+              "arguments": [
+                "check_f80_narrowing",
+                "client"
+              ],
+              "callee": "check_f80_narrowing",
+              "callsite_line": 2494,
+              "definition_line": 19,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f80_narrowing_target.py",
+              "module_sha256": "15db460dc0d4d1ad4f319bc75ae19ebb41a0fa5f694d60c05d52153cdce6b6d7"
+            },
+            {
+              "arguments": [
+                "check_published_f80_narrowing",
+                "client"
+              ],
+              "callee": "check_published_f80_narrowing",
+              "callsite_line": 2495,
+              "definition_line": 69,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f80_narrowing_target.py",
+              "module_sha256": "15db460dc0d4d1ad4f319bc75ae19ebb41a0fa5f694d60c05d52153cdce6b6d7"
+            },
+            {
+              "arguments": [
+                "check_wide_sqrt",
+                "client"
+              ],
+              "callee": "check_wide_sqrt",
+              "callsite_line": 2498,
+              "definition_line": 38,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/wide_sqrt_target.py",
+              "module_sha256": "02f0862a80b9c7957df59d8ad09549d10cd503db45e38304634f66526335e5f9"
+            },
+            {
+              "arguments": [
+                "check_floating_calls",
+                "client"
+              ],
+              "callee": "check_floating_calls",
+              "callsite_line": 2499,
+              "definition_line": 1982,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_float_bitcasts",
+                "client"
+              ],
+              "callee": "check_float_bitcasts",
+              "callsite_line": 2500,
+              "definition_line": 1458,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_floating_contracts",
+                "client",
+                "floating_state"
+              ],
+              "callee": "check_floating_contracts",
+              "callsite_line": 2501,
+              "definition_line": 1538,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_floating_call_summaries",
+                "client"
+              ],
+              "callee": "check_floating_call_summaries",
+              "callsite_line": 2503,
+              "definition_line": 53,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/floating_call_summaries_target.py",
+              "module_sha256": "a26b702937c79b4f7f403ed8d123bd8cb20c2ede67b6144365e909e3e7fcf907"
+            },
+            {
+              "arguments": [
+                "check_f80",
+                "client",
+                "root"
+              ],
+              "callee": "check_f80",
+              "callsite_line": 2504,
+              "definition_line": 1744,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_f80_words",
+                "client"
+              ],
+              "callee": "check_f80_words",
+              "callsite_line": 2506,
+              "definition_line": 16,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f80_words_target.py",
+              "module_sha256": "b2a35d5645b53cf5a8f2ac8837f0cb2f722cea91aad9a138e9075e13ad5c49db"
+            },
+            {
+              "arguments": [
+                "check_f80_integer_widening",
+                "client"
+              ],
+              "callee": "check_f80_integer_widening",
+              "callsite_line": 2508,
+              "definition_line": 41,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f80_integer_widening_target.py",
+              "module_sha256": "5f56fed81212274d64d5d2f7e3342cca57b39bbcf23d097a48394970b08214b8"
+            },
+            {
+              "arguments": [
+                "check_f80_integer_provider",
+                "client"
+              ],
+              "callee": "check_f80_integer_provider",
+              "callsite_line": 2509,
+              "definition_line": 82,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f80_integer_widening_target.py",
+              "module_sha256": "5f56fed81212274d64d5d2f7e3342cca57b39bbcf23d097a48394970b08214b8"
+            },
+            {
+              "arguments": [
+                "check_f80_integral",
+                "client"
+              ],
+              "callee": "check_f80_integral",
+              "callsite_line": 2511,
+              "definition_line": 27,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f80_integral_target.py",
+              "module_sha256": "8baa9a0eec83a699a837cad48aca252fa2c72a6464a3fc46f52a4380bc0ffcec"
+            },
+            {
+              "arguments": [
+                "check_published_f80_integral_aliases"
+              ],
+              "callee": "check_published_f80_integral_aliases",
+              "callsite_line": 2512,
+              "definition_line": 10,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/f80_integral_target.py",
+              "module_sha256": "8baa9a0eec83a699a837cad48aca252fa2c72a6464a3fc46f52a4380bc0ffcec"
+            },
+            {
+              "arguments": [
+                "check_f80_integer",
+                "integer_client",
+                "integer_state"
+              ],
+              "callee": "check_f80_integer",
+              "callsite_line": 2520,
+              "definition_line": 1843,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_function_targets",
+                "client"
+              ],
+              "callee": "check_function_targets",
+              "callsite_line": 2521,
+              "definition_line": 2136,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_callable_effects",
+                "client",
+                "executable",
+                "root"
+              ],
+              "callee": "check_callable_effects",
+              "callsite_line": 2522,
+              "definition_line": 2659,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_structure_declarations",
+                "client",
+                "executable",
+                "root"
+              ],
+              "callee": "check_structure_declarations",
+              "callsite_line": 2523,
+              "definition_line": 2802,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_state_contracts",
+                "client",
+                "executable",
+                "root"
+              ],
+              "callee": "check_state_contracts",
+              "callsite_line": 2524,
+              "definition_line": 3080,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_unknown_state_compatibility",
+                "executable",
+                "root"
+              ],
+              "callee": "check_unknown_state_compatibility",
+              "callsite_line": 2525,
+              "definition_line": 2990,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_state_composition",
+                "client"
+              ],
+              "callee": "check_state_composition",
+              "callsite_line": 2527,
+              "definition_line": 31,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/state_composition_target.py",
+              "module_sha256": "908bc41f263c63706316a19b868ffdf5464a6c703da55734b84eef83b555572f"
+            },
+            {
+              "arguments": [
+                "check_state_mutations",
+                "executable",
+                "root"
+              ],
+              "callee": "check_state_mutations",
+              "callsite_line": 2529,
+              "definition_line": 39,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/state_mutation_target.py",
+              "module_sha256": "65b1a1020d3b122f54f01280f989e75a04272e0e251d979c5a5624ec5099a188"
+            },
+            {
+              "arguments": [
+                "check_native_records",
+                "client",
+                "executable",
+                "root"
+              ],
+              "callee": "check_native_records",
+              "callsite_line": 2530,
+              "definition_line": 3410,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_c_exports",
+                "client",
+                "executable",
+                "root"
+              ],
+              "callee": "check_c_exports",
+              "callsite_line": 2531,
+              "definition_line": 3583,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_c_aggregate_exports",
+                "client",
+                "executable",
+                "root"
+              ],
+              "callee": "check_c_aggregate_exports",
+              "callsite_line": 2532,
+              "definition_line": 3745,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            },
+            {
+              "arguments": [
+                "check_errno_provenance",
+                "client",
+                "root"
+              ],
+              "callee": "check_errno_provenance",
+              "callsite_line": 2534,
+              "definition_line": 35,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/errno_provenance_target.py",
+              "module_sha256": "ca4ae60ea7e74e6a5d7f4ae1f6b8c428eed6520e35113a74e25e3c69cebab595"
+            },
+            {
+              "arguments": [
+                "check_unproved_builds",
+                "executable",
+                "root",
+                "integer_state",
+                "(narrowing_seed, f80_seed)",
+                "proof_cache"
+              ],
+              "callee": "check_unproved_builds",
+              "callsite_line": 2536,
+              "definition_line": 1947,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/mcp_e2e.py",
+              "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+            }
+          ],
+          "sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+          "source": "draft/build/server/tests/mcp_e2e.py"
+        },
+        "selected_workflow_commands": [
+          {
+            "if": null,
+            "name": "Install Rust for generated-program checks",
+            "run": "rustup toolchain install 1.85.1 --profile minimal"
+          },
+          {
+            "if": null,
+            "name": "Restore executable permission",
+            "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+          },
+          {
+            "if": null,
+            "name": "Install Boogie and Z3",
+            "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\npython -m pip install z3-solver==4.13.3.0\ncommand -v z3\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+          },
+          {
+            "if": null,
+            "name": "Exercise MCP end-to-end group",
+            "run": "python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite \"$MCP_SUITE\"\n"
+          }
+        ]
+      },
+      "scheduling": {
+        "evidence_crosswalk": {
+          "related_fixture": [
+            "clean_ci_pilot"
+          ],
+          "unqualified": "The nine scheduling callsites need exact replay. The separate native concurrency job does not select them."
+        },
+        "hosted_name": "llmlang-server / verification (scheduling)",
+        "python_selection": {
+          "dispatch": "exercise_scheduling",
+          "dispatch_line": 2619,
+          "literal_mcp_calls": [],
+          "scenarios": [
+            {
+              "arguments": [
+                "check_coroutine_host_blocking",
+                "executable",
+                "root"
+              ],
+              "callee": "check_coroutine_host_blocking",
+              "callsite_line": 2621,
+              "definition_line": 167,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/blocking_offload_target.py",
+              "module_sha256": "f8c1f4870c367ca2b15892c44c0d239d3db623cc3c60b16cd4135344fb79ffad"
+            },
+            {
+              "arguments": [
+                "check_coroutine_cleanup_blocking",
+                "executable",
+                "root",
+                "builtin"
+              ],
+              "callee": "check_coroutine_cleanup_blocking",
+              "callsite_line": 2622,
+              "definition_line": 235,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/blocking_offload_target.py",
+              "module_sha256": "f8c1f4870c367ca2b15892c44c0d239d3db623cc3c60b16cd4135344fb79ffad"
+            },
+            {
+              "arguments": [
+                "check_blocking_offload",
+                "executable",
+                "root"
+              ],
+              "callee": "check_blocking_offload",
+              "callsite_line": 2623,
+              "definition_line": 360,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/blocking_offload_target.py",
+              "module_sha256": "f8c1f4870c367ca2b15892c44c0d239d3db623cc3c60b16cd4135344fb79ffad"
+            },
+            {
+              "arguments": [
+                "check_stackless_handoff",
+                "executable",
+                "root"
+              ],
+              "callee": "check_stackless_handoff",
+              "callsite_line": 2626,
+              "definition_line": 14,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/stackless_handoff_target.py",
+              "module_sha256": "4a1ad7c9ce19a7c292a1117975fe1d32b451710a379ff6c6ab10927bf26cebd2"
+            },
+            {
+              "arguments": [
+                "check_local_tasks",
+                "executable",
+                "root"
+              ],
+              "callee": "check_local_tasks",
+              "callsite_line": 2629,
+              "definition_line": 871,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/local_tasks_target.py",
+              "module_sha256": "d1c4829b5a69639781994f5308c9c454c305652d2565d753a7d16caae213a762"
+            },
+            {
+              "arguments": [
+                "check_local_semaphore",
+                "executable",
+                "root"
+              ],
+              "callee": "check_local_semaphore",
+              "callsite_line": 2632,
+              "definition_line": 97,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/local_semaphore_target.py",
+              "module_sha256": "804868cb3958e6ab531bde7339e581888aa8edd2c5332209014c403a58f4fca2"
+            },
+            {
+              "arguments": [
+                "check_serialized_executor",
+                "executable",
+                "root"
+              ],
+              "callee": "check_serialized_executor",
+              "callsite_line": 2635,
+              "definition_line": 88,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/serialized_executor_target.py",
+              "module_sha256": "43bad694dc059210ad04c1cc4e2e4bd2cf7431353b7c7b4a8f339c22f0a1174f"
+            },
+            {
+              "arguments": [
+                "check_pinned_fiber",
+                "executable",
+                "root"
+              ],
+              "callee": "check_pinned_fiber",
+              "callsite_line": 2638,
+              "definition_line": 551,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/pinned_fiber_target.py",
+              "module_sha256": "4c6dd7ab04e514189046eaa59da76437af478f460f837d4bc6fc6a28b0cb82dd"
+            },
+            {
+              "arguments": [
+                "check_pinned_heavy_loop",
+                "executable",
+                "root"
+              ],
+              "callee": "check_pinned_heavy_loop",
+              "callsite_line": 2641,
+              "definition_line": 104,
+              "guards": [],
+              "kind": "scenario",
+              "module": "draft/build/server/tests/pinned_heavy_loop_target.py",
+              "module_sha256": "fc50728b954874a5c5ade9c896fa5abb09d7489e79381efcc9af3c2e2a368849"
+            }
+          ],
+          "sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+          "source": "draft/build/server/tests/mcp_e2e.py"
+        },
+        "selected_workflow_commands": [
+          {
+            "if": null,
+            "name": "Install Rust for generated-program checks",
+            "run": "rustup toolchain install 1.85.1 --profile minimal"
+          },
+          {
+            "if": null,
+            "name": "Restore executable permission",
+            "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+          },
+          {
+            "if": null,
+            "name": "Install Boogie and Z3",
+            "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\npython -m pip install z3-solver==4.13.3.0\ncommand -v z3\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+          },
+          {
+            "if": null,
+            "name": "Exercise MCP end-to-end group",
+            "run": "python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite \"$MCP_SUITE\"\n"
+          }
+        ]
+      }
+    },
+    "hosted_runs": {
+      "main_push": 49629777508,
+      "pull_request": 50543767009
+    },
+    "workflow_main_revision": "6cde2554e638bd9cd9027eb991c2488b218580ee",
+    "workflow_sha256": {
+      "ci-required": "c6ff1e2068a991eea27ed0e333a57df6294f582f44e6b5dc136063c9e530a595",
+      "llmlang-linux-syscalls": "7c86e52b70d9ad6f5cb1ab4b748d132788ccee8160667a0b1d94a430e2cc10f0",
+      "llmlang-server": "a3123f3d0303d8072f8c51683e374be6a87973b5ed0c77e87614fda84507d05c"
+    }
+  },
+  "prior_evidence": {
+    "clean_ci_pilot": {
+      "path": "VCG-CLEAN-CI-ACCEPTANCE-01/local.json",
+      "sha256": "176cf9b8d4f58674c5792823881318fc1071abee1087268ba99ab111e3a5a1b6"
+    },
+    "exact_dual_abi": {
+      "path": "EXACT-LAYOUT-DUAL-ABI-01/evidence.json",
+      "sha256": "a3304ccacf1f1db3a0a247c62fc9664c5a7e375c6c4c897c93227594de7111c2"
+    },
+    "f32_deadline_admission": {
+      "path": "../RT-36/TOOLCHAIN-DEADLINE-PUBLICATION-01/evidence.json",
+      "sha256": "752640a46165bc01b1dc21f0cb2d2a51af53f7726f41e52a45484badf9d0c6fe"
+    },
+    "fp8_classification": {
+      "path": "FP8-CLASSIFICATION-CORRESPONDENCE-01/evidence.json",
+      "sha256": "fed6ab05a279ac6ccde52cc84c5a1f38d703b2032220578e683bbc2fb6be1459"
+    },
+    "managed_ci": {
+      "path": "VCG-CLEAN-CI-ACCEPTANCE-01/public.json",
+      "sha256": "2cfefcbf3e87bbc567c62dfd75bd304323d34e61bffe4bc49b427155ce1b8272"
+    },
+    "scalar_cold_import": {
+      "path": "VCG-SCALAR-COLD-IMPORT-01/evidence.json",
+      "sha256": "4b986c2df193d36453fc1f10e23911a22295d1db3dcf1c3bc2a20ac9f5cb04cd"
+    },
+    "scalar_role_equivalence": {
+      "path": "VCG-MANDATORY-SCALAR-CALL-01/evidence.json",
+      "sha256": "9aa4610ba1e6360baa663ce967c3ad3bdd73a505d77975cd27288ac8cf8739b2"
+    },
+    "sequence_direct_and_reuse": {
+      "path": "VCG-MIGRATION-GATE-01/evidence.json",
+      "sha256": "ec96d771ec3a9b72b3c1fa77dcc3321bd3425a9471507ff2c1d77b9e96b9cec9"
+    },
+    "state_and_native_baseline": {
+      "path": "NATIVE-VCG-ROUTE-INVENTORY-01/evidence.json",
+      "sha256": "0d5d605df194eac47f96db1d223d4cb4ceb9c4e4dd74e9e956f7f0007a867843"
+    },
+    "state_certificate_replay": {
+      "path": "VCG-STATE-CERTIFICATE-DEADLINE-01/evidence.json",
+      "sha256": "fb1e970b4ae5ce289ffef29118eccbcaa210fe96abdc63cbc26cacd3388f8534"
+    }
+  },
+  "python": "3.12.14",
+  "research_source_revision": "8f804190a034b47ecaf943e918ca89586bbbf13c",
+  "this_abipilot": {
+    "check_dependent_records_clean": {
+      "fixture_result": "passed",
+      "observations": [
+        {
+          "error_code": null,
+          "method": "commit_workspace",
+          "published_package": "parent_records",
+          "published_version": "1"
+        },
+        {
+          "error_code": null,
+          "method": "commit_workspace",
+          "published_package": "dependent_record_ok",
+          "published_version": "1"
+        },
+        {
+          "error_code": null,
+          "method": "commit_workspace",
+          "published_package": "dependent_record_moved",
+          "published_version": "1"
+        },
+        {
+          "error_code": null,
+          "import_status": "unchecked",
+          "method": "import_package"
+        },
+        {
+          "error_code": null,
+          "import_status": "unchecked",
+          "method": "import_package"
+        },
+        {
+          "error_code": null,
+          "import_status": "unchecked",
+          "method": "import_package"
+        },
+        {
+          "error_code": null,
+          "exports": [],
+          "method": "build_package"
+        },
+        {
+          "error_code": null,
+          "exports": [],
+          "method": "build_package"
+        },
+        {
+          "borrow_refusal": true,
+          "error_code": "BuildFailed",
+          "method": "build_package"
+        }
+      ]
+    },
+    "check_record_layout_size_clean": {
+      "diagnostic": "Boogie was not found through the BOOGIE environment variable or as boogie on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+      "fixture_result": "expected_verifier_error",
+      "observations": [
+        {
+          "boogie_source_sha256": "1203a576fa42e1245a84c5600f9d4ada3a4addf709b0981a77fa1d1b65c3dc6d",
+          "error_code": null,
+          "method": "verify_workspace",
+          "report_status": "ERROR"
+        }
+      ]
+    },
+    "check_record_layout_size_managed": {
+      "fixture_result": "passed",
+      "independent_c_result": "8",
+      "llvm_rust_native_result": "8",
+      "observations": [
+        {
+          "boogie_source_sha256": "1203a576fa42e1245a84c5600f9d4ada3a4addf709b0981a77fa1d1b65c3dc6d",
+          "error_code": null,
+          "method": "verify_workspace",
+          "report_status": "VERIFIED"
+        },
+        {
+          "error_code": null,
+          "method": "commit_workspace",
+          "published_package": "record_layout_size",
+          "published_version": "exact"
+        },
+        {
+          "error_code": null,
+          "method": "verify_workspace",
+          "report_status": "UNSUPPORTED"
+        },
+        {
+          "error_code": "VerificationFailed",
+          "method": "commit_workspace",
+          "report_status": "UNSUPPORTED"
+        },
+        {
+          "error_code": null,
+          "method": "verify_workspace",
+          "report_status": "UNSUPPORTED"
+        },
+        {
+          "error_code": "VerificationFailed",
+          "method": "commit_workspace",
+          "report_status": "UNSUPPORTED"
+        },
+        {
+          "error_code": null,
+          "method": "verify_workspace",
+          "report_status": "UNSUPPORTED"
+        },
+        {
+          "error_code": "VerificationFailed",
+          "method": "commit_workspace",
+          "report_status": "UNSUPPORTED"
+        },
+        {
+          "boogie_source_sha256": "1e9f15fda6a454b5f6c986411b9ad3b2546abf7d48d0671b7958bed1d2d5aeff",
+          "error_code": null,
+          "method": "verify_workspace",
+          "report_status": "REJECTED"
+        },
+        {
+          "boogie_source_sha256": "1e9f15fda6a454b5f6c986411b9ad3b2546abf7d48d0671b7958bed1d2d5aeff",
+          "error_code": "VerificationFailed",
+          "method": "commit_workspace",
+          "report_status": "REJECTED"
+        },
+        {
+          "boogie_source_sha256": "eb3d4ca39bbd9f18e5b0822d51664684971521fc0f79817ccb9655c5209855ac",
+          "error_code": null,
+          "method": "verify_workspace",
+          "report_status": "VERIFIED"
+        },
+        {
+          "error_code": null,
+          "method": "commit_workspace",
+          "published_package": "record_layout_size",
+          "published_version": "portable-linux"
+        },
+        {
+          "boogie_source_sha256": "d9c85c55d10262778e37fc8554928d71cd064ad4817f8830591507342c52d142",
+          "error_code": null,
+          "method": "verify_workspace",
+          "report_status": "VERIFIED"
+        },
+        {
+          "error_code": null,
+          "method": "commit_workspace",
+          "published_package": "record_layout_size",
+          "published_version": "portable-aarch64"
+        },
+        {
+          "error_code": null,
+          "import_status": "unchecked",
+          "method": "import_package"
+        },
+        {
+          "error_code": null,
+          "exports": [
+            "record_layout_size.size"
+          ],
+          "method": "build_package"
+        }
+      ]
+    },
+    "clean_discovery_allowlist": [
+      "sh",
+      "bash",
+      "git",
+      "cc",
+      "gcc",
+      "as",
+      "ld",
+      "ar",
+      "ranlib",
+      "nm",
+      "objcopy",
+      "strip",
+      "readelf"
+    ],
+    "server_build_pin": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+    "tool_sha256": {
+      "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+      "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+      "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+      "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+    }
+  }
+}

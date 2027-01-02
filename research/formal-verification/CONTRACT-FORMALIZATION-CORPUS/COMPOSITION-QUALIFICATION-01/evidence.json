@@ -1,0 +1,246 @@
+{
+  "python": "3.12.14",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "axioms": {
+    "CF007.fee_bounds": [
+      "Quot.sound",
+      "propext"
+    ],
+    "CF007.reserve_valid": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "CF007.denial_restores": [
+      "propext"
+    ],
+    "CF007.approval_settles": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "CF007.approval_preserves_total": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "CF007.mutant_preserves_total_but_violates_frame": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "CF008.read_preserves": [
+      "propext"
+    ],
+    "CF008.write_preserves": [
+      "propext"
+    ],
+    "CF008.accepted_count_is_exact": [
+      "propext"
+    ],
+    "CF008.positive_receipt_decreases_pending": [
+      "Quot.sound",
+      "propext"
+    ],
+    "CF008.completed_transfer": [
+      "Quot.sound",
+      "propext"
+    ],
+    "CF008.short_write_mutant_mismatches": [
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "inputs_sha256": {
+    "Composition.lean": "89944deb57ecbfb295efd3982ed600abdbe117d6ee42efe5ef080a26fafed2e0",
+    "run.py": "ce494a38d39635e416491b78289a129b29be2b9b37033f4a30e1dab5689a0205",
+    "CF-007-compositional-bank-transfer.md": "74fe5d514a623863579768c29b5df15efd53c67dad21c48df548987e0ce02a24",
+    "CF-008-linux-pipe-transfer.md": "235b08d22b220a707fc54bd42671dab05d0342e84b238310d1a35ed5ca0869bf"
+  },
+  "bank": {
+    "counts": {
+      "reference": {
+        "cases": 432,
+        "wrong_exact_behavior": 0,
+        "wrong_conservation": 0,
+        "wrong_reserve_restoration": 0
+      },
+      "omit_fee_refund": {
+        "cases": 432,
+        "wrong_exact_behavior": 144,
+        "wrong_conservation": 0,
+        "wrong_reserve_restoration": 144
+      },
+      "skip_risk": {
+        "cases": 432,
+        "wrong_exact_behavior": 288,
+        "wrong_conservation": 0,
+        "wrong_reserve_restoration": 0
+      },
+      "fee_floor": {
+        "cases": 432,
+        "wrong_exact_behavior": 160,
+        "wrong_conservation": 0,
+        "wrong_reserve_restoration": 0
+      }
+    },
+    "first_witnesses": {
+      "omit_fee_refund": {
+        "state": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "amount": 1,
+        "risk": false,
+        "observed": [
+          false,
+          [
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            "fee",
+            "reserve",
+            "risk",
+            "refund"
+          ]
+        ],
+        "expected": [
+          false,
+          [
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            "fee",
+            "reserve",
+            "risk",
+            "refund"
+          ]
+        ]
+      },
+      "skip_risk": {
+        "state": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "amount": 1,
+        "risk": false,
+        "observed": [
+          true,
+          [
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            "fee",
+            "reserve",
+            "settle"
+          ]
+        ],
+        "expected": [
+          false,
+          [
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            "fee",
+            "reserve",
+            "risk",
+            "refund"
+          ]
+        ]
+      },
+      "fee_floor": {
+        "state": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "amount": 1,
+        "risk": false,
+        "observed": [
+          false,
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            "fee",
+            "reserve",
+            "risk",
+            "refund"
+          ]
+        ],
+        "expected": [
+          false,
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            "fee",
+            "reserve"
+          ]
+        ]
+      }
+    },
+    "published_mutant_witness": [
+      false,
+      [
+        9970,
+        2000,
+        37,
+        0
+      ],
+      [
+        "fee",
+        "reserve",
+        "risk",
+        "refund"
+      ]
+    ]
+  },
+  "pipe": {
+    "counts": {
+      "boundary_states": 1023,
+      "legal_reads": 454,
+      "legal_writes": 1538,
+      "short_return_mismatches": 836,
+      "reversed_write_mismatches": 454,
+      "no_progress_or_failure_without_effect": 702
+    },
+    "first_witnesses": {
+      "short_return": {
+        "consumed": "0000",
+        "pending": "0000",
+        "accepted_count": 1,
+        "reported_by_mutant": 2,
+        "required_written": 1,
+        "required_suffix": "00"
+      },
+      "reverse_write": {
+        "expected": "0001",
+        "mutant": "0100"
+      }
+    }
+  }
+}

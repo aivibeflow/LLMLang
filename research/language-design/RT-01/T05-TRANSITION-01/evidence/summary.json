@@ -1,0 +1,34 @@
+{
+  "wrong": {
+    "verdict": "REJECTED",
+    "published": false
+  },
+  "shadow": {
+    "shared": false,
+    "target": "6a59d0491d20424931b32c0edf6f3ab0e1372a6c58b8de1643fe9c5d6975935e",
+    "streams": {
+      "pricing": {
+        "count": 80002,
+        "sha256": "ebf204e7560cd52af631feea3067f21d4548466db6f01a64ce4d10924880f939"
+      },
+      "checkout": {
+        "count": 80040,
+        "sha256": "7954bc6f50054710e9c68f61501a6c29a9e81d3d08809f2ce2134bd0f45d7add"
+      }
+    }
+  },
+  "shared": {
+    "shared": true,
+    "target": "8af83e52bca73f138cb081e346e9aef38981102b137336eabd3db605a9524a2b",
+    "streams": {
+      "pricing": {
+        "count": 80002,
+        "sha256": "ebf204e7560cd52af631feea3067f21d4548466db6f01a64ce4d10924880f939"
+      },
+      "checkout": {
+        "count": 80040,
+        "sha256": "7954bc6f50054710e9c68f61501a6c29a9e81d3d08809f2ce2134bd0f45d7add"
+      }
+    }
+  }
+}

@@ -1,0 +1,455 @@
+{
+  "baseline": "cb892961ffb18600f0ce3cfc7f08d733d96b3e1b",
+  "input_sha256": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "research/toolchain-and-collaboration/RT-11/CONSUMED-CONTRACT-SHARED-LIBRARY-01/trace_rustc.py": "2b5e88203634e3287b4f9145160f831464f866792028cdad8bc6c43934183883"
+  },
+  "python": "3.12.14",
+  "rows": {
+    "changed_generated_abi": {
+      "Toolchain": {
+        "ELF": {
+          "bytes": 3550264,
+          "sha256": "608c66bf2a53342ba1ade4059e0a1d62208715fd00f51ea78ccba3394cba0c54"
+        },
+        "build_verification_status": "unchecked",
+        "header": {
+          "bytes": 164,
+          "sha256": "9f42f2ffbb31d97f3684178e996355faa4acd878f79e618c2e98ad63368ebbef"
+        },
+        "incumbent_replacement": {},
+        "rustc_calls": [
+          {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "cdylib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-C",
+              "panic=abort",
+              "-C",
+              "relocation-model=pic",
+              "-C",
+              "opt-level=3",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 26062,
+            "source_sha256": "1e88f6b38771c6b59200e317dde0d1df4704a20d9a707d152b743bf7c2d4c9c8"
+          }
+        ]
+      },
+      "authoring": {
+        "body": "{ return value; }",
+        "contract": "dd45a0324bab87f13fc9383e0aba4595ae04cf623c290370545ba8949018f065",
+        "implementation": "c0ff9bf11c7d53a5ac30b40f9de323252da230d7389c8912687eec7bbe133942",
+        "ordinary_verification": "VERIFIED",
+        "signature": "(value: I64) -> I64"
+      },
+      "fresh_C": {
+        "depfile": "probe.o: probe.c selected.h\nselected.h:\n",
+        "gcc_compile_actions": [
+          "-std=c17 -O2 -Wall -Wextra -Werror -MMD -MP -c probe.c -o probe.o"
+        ],
+        "header_bytes_changed": true,
+        "header_rewritten": true,
+        "native_output": [
+          8,
+          0,
+          3,
+          10
+        ],
+        "object": {
+          "bytes": 1840,
+          "sha256": "934eb1f32fa4bcec07cd1bc0de144ff610b16301f2ca98561916ac39ab3abebe"
+        }
+      },
+      "identical_header_rewrite": {
+        "depfile": "probe.o: probe.c selected.h\nselected.h:\n",
+        "gcc_compile_actions": [
+          "-std=c17 -O2 -Wall -Wextra -Werror -MMD -MP -c probe.c -o probe.o"
+        ],
+        "header_bytes_changed": false,
+        "header_rewritten": true,
+        "native_output": [
+          8,
+          0,
+          3,
+          10
+        ],
+        "object": {
+          "bytes": 1840,
+          "sha256": "934eb1f32fa4bcec07cd1bc0de144ff610b16301f2ca98561916ac39ab3abebe"
+        }
+      },
+      "snapshot": "c28ce2a70565ead947f4aa052cc0f94e180b42fda1c6b8e28bec805f78e87b69",
+      "warm_C": {
+        "depfile": "probe.o: probe.c selected.h\nselected.h:\n",
+        "gcc_compile_actions": [
+          "-std=c17 -O2 -Wall -Wextra -Werror -MMD -MP -c probe.c -o probe.o"
+        ],
+        "header_bytes_changed": true,
+        "header_rewritten": true,
+        "native_output": [
+          8,
+          0,
+          3,
+          10
+        ],
+        "object": {
+          "bytes": 1840,
+          "sha256": "934eb1f32fa4bcec07cd1bc0de144ff610b16301f2ca98561916ac39ab3abebe"
+        }
+      }
+    },
+    "changed_provided_contract": {
+      "Toolchain": {
+        "ELF": {
+          "bytes": 3550264,
+          "sha256": "b58659bb374dee96ee94305732909a438f3702daf5fd30c2b113badb1d9098ae"
+        },
+        "build_verification_status": "unchecked",
+        "header": {
+          "bytes": 164,
+          "sha256": "cbb6f787cd317e44f4e87ab453d9b7b075f8d6444a06df2ef7e9d0f8494a44df"
+        },
+        "incumbent_replacement": {},
+        "rustc_calls": [
+          {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "cdylib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-C",
+              "panic=abort",
+              "-C",
+              "relocation-model=pic",
+              "-C",
+              "opt-level=3",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 26062,
+            "source_sha256": "1cfffc298f550c48a189aeb1dbbffab4fa24ec41678d0f083fe2eee06bb9dcff"
+          }
+        ]
+      },
+      "authoring": {
+        "body": "{ return value; }",
+        "contract": "dd45a0324bab87f13fc9383e0aba4595ae04cf623c290370545ba8949018f065",
+        "implementation": "8ac332742d7cfcb31a44a89de117a07689ba95a80ca75f881bafbbd2def02fa7",
+        "ordinary_verification": "VERIFIED",
+        "signature": "(value: I32) -> I32"
+      },
+      "fresh_C": {
+        "depfile": "probe.o: probe.c selected.h\nselected.h:\n",
+        "gcc_compile_actions": [
+          "-std=c17 -O2 -Wall -Wextra -Werror -MMD -MP -c probe.c -o probe.o"
+        ],
+        "header_bytes_changed": true,
+        "header_rewritten": true,
+        "native_output": [
+          4,
+          0,
+          3,
+          10
+        ],
+        "object": {
+          "bytes": 1840,
+          "sha256": "f35e4c08710d7cdcfce4fc53819229907db035b7aa6097a4af4d3422a633e694"
+        }
+      },
+      "identical_header_rewrite": null,
+      "snapshot": "212ffe45c27da86f9b46787cf3001784c045aa625e767bdacc214974db26428a",
+      "warm_C": {
+        "depfile": "probe.o: probe.c selected.h\nselected.h:\n",
+        "gcc_compile_actions": [],
+        "header_bytes_changed": false,
+        "header_rewritten": false,
+        "native_output": [
+          4,
+          0,
+          3,
+          10
+        ],
+        "object": {
+          "bytes": 1840,
+          "sha256": "f35e4c08710d7cdcfce4fc53819229907db035b7aa6097a4af4d3422a633e694"
+        }
+      }
+    },
+    "fresh_reimport": {
+      "Toolchain": {
+        "ELF": {
+          "bytes": 3550264,
+          "sha256": "608c66bf2a53342ba1ade4059e0a1d62208715fd00f51ea78ccba3394cba0c54"
+        },
+        "build_verification_status": "unchecked",
+        "header": {
+          "bytes": 164,
+          "sha256": "9f42f2ffbb31d97f3684178e996355faa4acd878f79e618c2e98ad63368ebbef"
+        },
+        "incumbent_replacement": {},
+        "rustc_calls": [
+          {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "cdylib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-C",
+              "panic=abort",
+              "-C",
+              "relocation-model=pic",
+              "-C",
+              "opt-level=3",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 26062,
+            "source_sha256": "1e88f6b38771c6b59200e317dde0d1df4704a20d9a707d152b743bf7c2d4c9c8"
+          }
+        ]
+      },
+      "fresh_C": {
+        "depfile": "probe.o: probe.c selected.h\nselected.h:\n",
+        "gcc_compile_actions": [
+          "-std=c17 -O2 -Wall -Wextra -Werror -MMD -MP -c probe.c -o probe.o"
+        ],
+        "header_bytes_changed": true,
+        "header_rewritten": true,
+        "native_output": [
+          8,
+          0,
+          3,
+          10
+        ],
+        "object": {
+          "bytes": 1840,
+          "sha256": "934eb1f32fa4bcec07cd1bc0de144ff610b16301f2ca98561916ac39ab3abebe"
+        }
+      },
+      "snapshot": "c28ce2a70565ead947f4aa052cc0f94e180b42fda1c6b8e28bec805f78e87b69"
+    },
+    "original": {
+      "Toolchain": {
+        "ELF": {
+          "bytes": 3550264,
+          "sha256": "b58659bb374dee96ee94305732909a438f3702daf5fd30c2b113badb1d9098ae"
+        },
+        "build_verification_status": "unchecked",
+        "header": {
+          "bytes": 164,
+          "sha256": "cbb6f787cd317e44f4e87ab453d9b7b075f8d6444a06df2ef7e9d0f8494a44df"
+        },
+        "incumbent_replacement": {},
+        "rustc_calls": [
+          {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "cdylib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-C",
+              "panic=abort",
+              "-C",
+              "relocation-model=pic",
+              "-C",
+              "opt-level=3",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 26062,
+            "source_sha256": "d8e1c75b0a10d1295aaf5a3c9c258b45c400f04e99e7a8f7df680b35edd19a0b"
+          }
+        ]
+      },
+      "authoring": {
+        "body": "{ return value; }",
+        "contract": "11b24a4569728f839e5e9e1af0876bc03af68f4ba3b93bc897961e69a9a126b9",
+        "implementation": "e38cdc2c05472579678a7e97b0d25aa5376c71a2cf30dbaf37cb00f3b9604b48",
+        "ordinary_verification": "VERIFIED",
+        "signature": "(value: I32) -> I32"
+      },
+      "fresh_C": {
+        "depfile": "probe.o: probe.c selected.h\nselected.h:\n",
+        "gcc_compile_actions": [
+          "-std=c17 -O2 -Wall -Wextra -Werror -MMD -MP -c probe.c -o probe.o"
+        ],
+        "header_bytes_changed": true,
+        "header_rewritten": true,
+        "native_output": [
+          4,
+          0,
+          3,
+          10
+        ],
+        "object": {
+          "bytes": 1840,
+          "sha256": "f35e4c08710d7cdcfce4fc53819229907db035b7aa6097a4af4d3422a633e694"
+        }
+      },
+      "identical_header_rewrite": null,
+      "snapshot": "39a74548157fd6a6ee8ca707e52b265c6167ae7826e7f4caf5ec1f0bc7e9c118",
+      "warm_C": {
+        "depfile": "probe.o: probe.c selected.h\nselected.h:\n",
+        "gcc_compile_actions": [
+          "-std=c17 -O2 -Wall -Wextra -Werror -MMD -MP -c probe.c -o probe.o"
+        ],
+        "header_bytes_changed": true,
+        "header_rewritten": true,
+        "native_output": [
+          4,
+          0,
+          3,
+          10
+        ],
+        "object": {
+          "bytes": 1840,
+          "sha256": "f35e4c08710d7cdcfce4fc53819229907db035b7aa6097a4af4d3422a633e694"
+        }
+      }
+    },
+    "repeat_original": {
+      "Toolchain": {
+        "ELF": {
+          "bytes": 3550264,
+          "sha256": "b58659bb374dee96ee94305732909a438f3702daf5fd30c2b113badb1d9098ae"
+        },
+        "build_verification_status": "unchecked",
+        "header": {
+          "bytes": 164,
+          "sha256": "cbb6f787cd317e44f4e87ab453d9b7b075f8d6444a06df2ef7e9d0f8494a44df"
+        },
+        "incumbent_replacement": {
+          "ELF": {
+            "bytes_unchanged": true,
+            "inode_replaced": true
+          },
+          "header": {
+            "bytes_unchanged": true,
+            "inode_replaced": true
+          }
+        },
+        "rustc_calls": [
+          {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "cdylib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-C",
+              "panic=abort",
+              "-C",
+              "relocation-model=pic",
+              "-C",
+              "opt-level=3",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 26062,
+            "source_sha256": "d8e1c75b0a10d1295aaf5a3c9c258b45c400f04e99e7a8f7df680b35edd19a0b"
+          }
+        ]
+      },
+      "authoring": {
+        "body": "{ return value; }",
+        "contract": "11b24a4569728f839e5e9e1af0876bc03af68f4ba3b93bc897961e69a9a126b9",
+        "implementation": "e38cdc2c05472579678a7e97b0d25aa5376c71a2cf30dbaf37cb00f3b9604b48",
+        "ordinary_verification": "VERIFIED",
+        "signature": "(value: I32) -> I32"
+      },
+      "fresh_C": {
+        "depfile": "probe.o: probe.c selected.h\nselected.h:\n",
+        "gcc_compile_actions": [
+          "-std=c17 -O2 -Wall -Wextra -Werror -MMD -MP -c probe.c -o probe.o"
+        ],
+        "header_bytes_changed": true,
+        "header_rewritten": true,
+        "native_output": [
+          4,
+          0,
+          3,
+          10
+        ],
+        "object": {
+          "bytes": 1840,
+          "sha256": "f35e4c08710d7cdcfce4fc53819229907db035b7aa6097a4af4d3422a633e694"
+        }
+      },
+      "identical_header_rewrite": null,
+      "snapshot": "39a74548157fd6a6ee8ca707e52b265c6167ae7826e7f4caf5ec1f0bc7e9c118",
+      "warm_C": {
+        "depfile": "probe.o: probe.c selected.h\nselected.h:\n",
+        "gcc_compile_actions": [],
+        "header_bytes_changed": false,
+        "header_rewritten": false,
+        "native_output": [
+          4,
+          0,
+          3,
+          10
+        ],
+        "object": {
+          "bytes": 1840,
+          "sha256": "f35e4c08710d7cdcfce4fc53819229907db035b7aa6097a4af4d3422a633e694"
+        }
+      }
+    }
+  },
+  "runner_sha256": "71062f007b1f30bc75a3c6d9391afabe0dd9f72f897f089537d2d6884cb89ed3",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "tools": {
+    "gcc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "make": "8a229baf64671988cfb5af43ba3070c6ce7214cf32bcf96155115559d1466fa7",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed"
+  }
+}

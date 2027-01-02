@@ -1,0 +1,43 @@
+{
+  "concrete": {
+    "drop_left": {
+      "inputs": 10,
+      "rejected_rules": {
+        "old_left_present": 10
+      },
+      "solver_requests": {
+        "commit_compatibility_queries": 0,
+        "commit_construction_queries": 40,
+        "preview_compatibility_queries": 0,
+        "preview_construction_queries": 40
+      }
+    },
+    "reference": {
+      "inputs": 10,
+      "rejected_rules": {},
+      "solver_requests": {
+        "commit_compatibility_queries": 0,
+        "commit_construction_queries": 0,
+        "preview_compatibility_queries": 1,
+        "preview_construction_queries": 40
+      }
+    },
+    "wrong_root": {
+      "inputs": 10,
+      "rejected_rules": {
+        "promoted_root": 10
+      },
+      "solver_requests": {
+        "commit_compatibility_queries": 0,
+        "commit_construction_queries": 40,
+        "preview_compatibility_queries": 0,
+        "preview_construction_queries": 40
+      }
+    }
+  },
+  "symbolic": {
+    "compatibility_queries": 1,
+    "refused_functions": 3,
+    "unmodeled_invariants": 12
+  }
+}

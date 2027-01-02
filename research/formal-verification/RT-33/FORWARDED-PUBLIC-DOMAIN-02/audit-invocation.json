@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "-k",
+    "5s",
+    "120s",
+    "sh",
+    "/workspace/scratch/rt11-qualification-58a180fd/with-tools.sh",
+    "python3",
+    "-B",
+    "research/formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-02/audit.py",
+    "b7eba3c1a84a2c17540e7b28f31fe77d6149cf5b",
+    "/workspace/scratch/rt33-domain-b7eba3c1/out/first.json.gz",
+    "/workspace/scratch/rt33-domain-b7eba3c1/out/clean.json.gz"
+  ],
+  "cwd": "/workspace/scratch/rt33-domain-b7eba3c1/clean",
+  "elapsed_ns": 254329620,
+  "exit": 0,
+  "stdout": "{\n  \"revision\": \"b7eba3c1a84a2c17540e7b28f31fe77d6149cf5b\",\n  \"archives\": [\n    \"20195e6a2514532528473a27f37eebf9f2b713b0f6a2118a6c83fe7956227677\",\n    \"e5c9b224bb9aff0e78f866f78c4e037e96dc84284070ac9d62d2d5fd6e83c834\"\n  ],\n  \"per_series\": [\n    {\n      \"version\": \"1\",\n      \"accepted\": true,\n      \"warm\": [\n        0,\n        1\n      ],\n      \"fresh\": [\n        0,\n        1\n      ]\n    },\n    {\n      \"version\": \"2\",\n      \"accepted\": true,\n      \"warm\": [\n        1,\n        1\n      ],\n      \"fresh\": [\n        0,\n        1\n      ]\n    },\n    {\n      \"version\": \"3\",\n      \"accepted\": true,\n      \"warm\": [\n        1,\n        1\n      ],\n      \"fresh\": [\n        0,\n        1\n      ]\n    },\n    {\n      \"version\": \"4\",\n      \"accepted\": false,\n      \"warm\": [\n        0,\n        0,\n        0\n      ],\n      \"fresh\": [\n        0,\n        0,\n        0\n      ]\n    },\n    {\n      \"version\": \"5\",\n      \"accepted\": true,\n      \"warm\": [\n        1,\n        1\n      ],\n      \"fresh\": [\n        0,\n        1\n      ]\n    }\n  ],\n  \"rejected\": [\n    \"omit\",\n    \"duplicate\",\n    \"order\",\n    \"subject\",\n    \"stale\",\n    \"publication\",\n    \"witness\",\n    \"verdict\",\n    \"reuse\"\n  ]\n}\n",
+  "stderr": "first.json.gz rejected mode\nfirst.json.gz rejected owner\nclean.json.gz rejected mode\nclean.json.gz rejected owner\n",
+  "archives": {
+    "clean.json.gz": "e5c9b224bb9aff0e78f866f78c4e037e96dc84284070ac9d62d2d5fd6e83c834",
+    "first.json.gz": "20195e6a2514532528473a27f37eebf9f2b713b0f6a2118a6c83fe7956227677"
+  }
+}

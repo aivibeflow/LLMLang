@@ -1,0 +1,1783 @@
+{
+  "study": "RT13-REPOSITORY-LLVM-WORKLOADS-01",
+  "source_revision": "392073a00dc38b816ed86e3ba59c2dc0d38447de",
+  "target": "linux-x86_64",
+  "schedule_seed": 6903,
+  "boundary_vector_seed": 134,
+  "environment": {
+    "python": "3.12.14",
+    "host": "x86_64",
+    "kernel": "6.18.64",
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "libc": [
+      "glibc",
+      "2.41"
+    ]
+  },
+  "tools": {
+    "server": {
+      "bytes": 212418440,
+      "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+      "source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1"
+    },
+    "rustc": {
+      "bytes": 643384,
+      "sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+      "version": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7"
+    },
+    "cc": {
+      "bytes": 1162264,
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+      "version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+    },
+    "opt": {
+      "bytes": 255496,
+      "sha256": "6d32545b2590f82c9b2d5021b8c13236225b1241728ffb123f77956940f9f87a",
+      "version": "Debian LLVM version 19.1.7\n  Optimized build.\n  Default target: x86_64-pc-linux-gnu\n  Host CPU: icelake-server"
+    },
+    "llc": {
+      "bytes": 164632,
+      "sha256": "757877e6d5dd8bd9607a1515284e8ff39c8acb784b5f0ed789187531129cd790",
+      "version": "Debian LLVM version 19.1.7\n  Optimized build.\n  Default target: x86_64-pc-linux-gnu\n  Host CPU: icelake-server\n\n  Registered Targets:\n    aarch64     - AArch64 (little endian)\n    aarch64_32  - AArch64 (little endian ILP32)\n    aarch64_be  - AArch64 (big endian)\n    amdgcn      - AMD GCN GPUs\n    arm         - ARM\n    arm64       - ARM64 (little endian)\n    arm64_32    - ARM64 (little endian ILP32)\n    armeb       - ARM (big endian)\n    avr         - Atmel AVR Microcontroller\n    bpf         - BPF (host endian)\n    bpfeb       - BPF (big endian)\n    bpfel       - BPF (little endian)\n    hexagon     - Hexagon\n    lanai       - Lanai\n    loongarch32 - 32-bit LoongArch\n    loongarch64 - 64-bit LoongArch\n    m68k        - Motorola 68000 family\n    mips        - MIPS (32-bit big endian)\n    mips64      - MIPS (64-bit big endian)\n    mips64el    - MIPS (64-bit little endian)\n    mipsel      - MIPS (32-bit little endian)\n    msp430      - MSP430 [experimental]\n    nvptx       - NVIDIA PTX 32-bit\n    nvptx64     - NVIDIA PTX 64-bit\n    ppc32       - PowerPC 32\n    ppc32le     - PowerPC 32 LE\n    ppc64       - PowerPC 64\n    ppc64le     - PowerPC 64 LE\n    r600        - AMD GPUs HD2XXX-HD6XXX\n    riscv32     - 32-bit RISC-V\n    riscv64     - 64-bit RISC-V\n    sparc       - Sparc\n    sparcel     - Sparc LE\n    sparcv9     - Sparc V9\n    systemz     - SystemZ\n    thumb       - Thumb\n    thumbeb     - Thumb (big endian)\n    ve          - VE\n    wasm32      - WebAssembly 32-bit\n    wasm64      - WebAssembly 64-bit\n    x86         - 32-bit X86: Pentium-Pro and above\n    x86-64      - 64-bit X86: EM64T and AMD64\n    xcore       - XCore\n    xtensa      - Xtensa 32"
+    }
+  },
+  "inputs": {
+    "draft/packages/builtin": {
+      "files": 49,
+      "bytes": 54304,
+      "roster_sha256": "3c9f8c0ba5cae66918cdaac74d85c657014bd19e3682d15789ce5d64476badb4",
+      "snapshot_id": "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f"
+    },
+    "draft/packages/syscalls": {
+      "files": 49,
+      "bytes": 3870721,
+      "roster_sha256": "842960a624b5bd16c302560d1a27e3c3eabccbc184b59859dcbdf592fdc485be",
+      "snapshot_id": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+    },
+    "draft/packages/darwin_io": {
+      "files": 51,
+      "bytes": 50167,
+      "roster_sha256": "7401dadd04e669f1046943394523a92dcb5d5789e819efacbf747db1de164205",
+      "snapshot_id": "ac4c18045c2193d6b5c91ae20c185424366a75f65809edc398011fcc0147e8a7"
+    },
+    "draft/packages/stdlib": {
+      "files": 49,
+      "bytes": 397966,
+      "roster_sha256": "4bcb5763af409ec8fdbad04970e321471411a4339eb3eee87a6511eb425fac74",
+      "snapshot_id": "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f"
+    },
+    "draft/examples/0001-hello-world": {
+      "files": 49,
+      "bytes": 12035,
+      "roster_sha256": "46aacfe0529ef4066b3b0355f49fdd2ac050bbc85c69e87e7586d8b389076393",
+      "snapshot_id": "f4bc8826897d71c6dd6c8a14d2278a97eb1158052af500e57162b76c381deaa7"
+    },
+    "draft/examples/0003-calculator": {
+      "files": 49,
+      "bytes": 78102,
+      "roster_sha256": "4b73179ac82c6c790a88bbb54491eb5d655144159e1a3cf0aaf34108641614a3",
+      "snapshot_id": "2eaffaba6df801b04679c09e216648bcade856d1e73914da3fa0dfcf816fb08d"
+    },
+    "examples/0001-hello-world.md": {
+      "files": 1,
+      "bytes": 3660,
+      "roster_sha256": "deb6ea03d41490c0a17b6d80fc4eca71a5d3f15981007e9147f84bf20c1e4699"
+    },
+    "examples/0003-calculator.md": {
+      "files": 1,
+      "bytes": 7498,
+      "roster_sha256": "9e312eb73c4515275e818ea45f5031033bc9701ffdcf931426ce69f698f661b2"
+    }
+  },
+  "boundary_inputs": {
+    "checked_sadd": {
+      "vectors": 1234,
+      "ir_sha256": "dc36aa363d263d610c16f655278279e236ec4c935027e63cedd17d50a42182ec",
+      "oracle_sha256": "ecd539f96f025386429db4f2f0f520ac699a32eff1efbc7a36dd351e5e25438f"
+    },
+    "checked_sdiv": {
+      "vectors": 1234,
+      "ir_sha256": "c0a8e9fc0759574d6df162a5175162568ed7564becb601986fcdcf724f3fb844",
+      "oracle_sha256": "94bd7829fd6f109d4b47ab336c30d4b3413a9f6a7656e57912c30a821228177a"
+    }
+  },
+  "c_driver": {
+    "bytes": 3912,
+    "sha256": "012def465b6e9d53b9d247666cbc0f550b7a1b931173e04221a2e842f6bd8776"
+  },
+  "api_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "artifact_kind": {
+        "enum": [
+          "native",
+          "c_shared"
+        ]
+      },
+      "optimize": {
+        "type": "boolean"
+      },
+      "pinned_heavy_loop": {
+        "description": "Opt in to the experimental pinned countdown for this fully qualified export.",
+        "type": "string"
+      },
+      "pinned_heavy_policy": {
+        "description": "Explicit one-worker policy for an opted-in pinned countdown.",
+        "enum": [
+          "fifo",
+          "uniform",
+          "fair-share"
+        ]
+      },
+      "pinned_heavy_quantum_ns": {
+        "description": "CPU nanoseconds for a rotating pinned countdown, default 200000.",
+        "enum": [
+          100000,
+          200000
+        ],
+        "type": "integer"
+      },
+      "runtime_profile": {
+        "enum": [
+          "auto",
+          "independent"
+        ]
+      },
+      "snapshot_id": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "target": {
+        "minLength": 1,
+        "type": "string"
+      }
+    },
+    "required": [
+      "snapshot_id",
+      "target"
+    ],
+    "type": "object"
+  },
+  "refusals": [
+    {
+      "request": {
+        "snapshot_id": "f4bc8826897d71c6dd6c8a14d2278a97eb1158052af500e57162b76c381deaa7",
+        "target": "linux-x86_64",
+        "backend": "llvm"
+      },
+      "response": {
+        "code": "InvalidArguments",
+        "message": "unknown field `backend`, expected one of `snapshot_id`, `target`, `artifact_kind`, `runtime_profile`, `optimize`, `pinned_heavy_loop`, `pinned_heavy_quantum_ns`, `pinned_heavy_policy`"
+      }
+    },
+    {
+      "request": {
+        "snapshot_id": "f4bc8826897d71c6dd6c8a14d2278a97eb1158052af500e57162b76c381deaa7",
+        "target": "linux-x86_64",
+        "mode": "jit"
+      },
+      "response": {
+        "code": "InvalidArguments",
+        "message": "unknown field `mode`, expected one of `snapshot_id`, `target`, `artifact_kind`, `runtime_profile`, `optimize`, `pinned_heavy_loop`, `pinned_heavy_quantum_ns`, `pinned_heavy_policy`"
+      }
+    },
+    {
+      "request": {
+        "snapshot_id": "2eaffaba6df801b04679c09e216648bcade856d1e73914da3fa0dfcf816fb08d",
+        "target": "linux-x86_64",
+        "backend": "llvm"
+      },
+      "response": {
+        "code": "InvalidArguments",
+        "message": "unknown field `backend`, expected one of `snapshot_id`, `target`, `artifact_kind`, `runtime_profile`, `optimize`, `pinned_heavy_loop`, `pinned_heavy_quantum_ns`, `pinned_heavy_policy`"
+      }
+    },
+    {
+      "request": {
+        "snapshot_id": "2eaffaba6df801b04679c09e216648bcade856d1e73914da3fa0dfcf816fb08d",
+        "target": "linux-x86_64",
+        "mode": "jit"
+      },
+      "response": {
+        "code": "InvalidArguments",
+        "message": "unknown field `mode`, expected one of `snapshot_id`, `target`, `artifact_kind`, `runtime_profile`, `optimize`, `pinned_heavy_loop`, `pinned_heavy_quantum_ns`, `pinned_heavy_policy`"
+      }
+    }
+  ],
+  "toolchain_builds": [
+    {
+      "trial": 1,
+      "workload": "0001-hello-world",
+      "level": 3,
+      "build_ns": 1584398648,
+      "request": {
+        "snapshot_id": "f4bc8826897d71c6dd6c8a14d2278a97eb1158052af500e57162b76c381deaa7",
+        "target": "linux-x86_64",
+        "artifact_kind": "native",
+        "runtime_profile": "auto",
+        "optimize": true
+      },
+      "process_ns": 884221,
+      "observations": [
+        {
+          "id": "ordinary",
+          "exit": 0,
+          "stdout": "Hello, world!\n",
+          "stderr": "",
+          "wall_ns": 530685
+        },
+        {
+          "id": "ignored-extras",
+          "exit": 0,
+          "stdout": "Hello, world!\n",
+          "stderr": "",
+          "wall_ns": 353536
+        }
+      ],
+      "compiler": [
+        {
+          "args": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "bin",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "debuginfo=2",
+            "-C",
+            "opt-level=3",
+            "-C",
+            "panic=abort",
+            "-C",
+            "relocation-model=static",
+            "-C",
+            "link-arg=-nostartfiles",
+            "-C",
+            "link-arg=-static",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source_sha256": "d7f47f88e8fc6263356c6417b13072af494fb65a4f06fe3a430e16090de6be9d",
+          "source_bytes": 35935,
+          "freestanding": true
+        }
+      ],
+      "artifacts": {
+        "artifact": {
+          "bytes": 13232,
+          "sha256": "9b0a0291d39869dbccc664987ac44b8c2e0cbbea377cf947e5dbc4edc2fb685b"
+        },
+        "debug_artifact": {
+          "bytes": 589328,
+          "sha256": "da1f044761bcefb04d3ad1cc8b4af06b08cea3b40550514c87552bc9f4d27b22"
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "workload": "0001-hello-world",
+      "level": 0,
+      "build_ns": 1555762779,
+      "request": {
+        "snapshot_id": "f4bc8826897d71c6dd6c8a14d2278a97eb1158052af500e57162b76c381deaa7",
+        "target": "linux-x86_64",
+        "artifact_kind": "native",
+        "runtime_profile": "auto",
+        "optimize": false
+      },
+      "process_ns": 963559,
+      "observations": [
+        {
+          "id": "ordinary",
+          "exit": 0,
+          "stdout": "Hello, world!\n",
+          "stderr": "",
+          "wall_ns": 503487
+        },
+        {
+          "id": "ignored-extras",
+          "exit": 0,
+          "stdout": "Hello, world!\n",
+          "stderr": "",
+          "wall_ns": 460072
+        }
+      ],
+      "compiler": [
+        {
+          "args": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "bin",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "debuginfo=2",
+            "-C",
+            "panic=abort",
+            "-C",
+            "relocation-model=static",
+            "-C",
+            "link-arg=-nostartfiles",
+            "-C",
+            "link-arg=-static",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source_sha256": "d7f47f88e8fc6263356c6417b13072af494fb65a4f06fe3a430e16090de6be9d",
+          "source_bytes": 35935,
+          "freestanding": true
+        }
+      ],
+      "artifacts": {
+        "artifact": {
+          "bytes": 17560,
+          "sha256": "3d1e01dfb8920eb82476f4346019afdb6c25ef0042cc43445bf07041f99b4886"
+        },
+        "debug_artifact": {
+          "bytes": 598712,
+          "sha256": "6c28eb52616740d7d8ff03c414948155188e9082758a2f74b7bd8ada3d8998da"
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "workload": "0003-calculator",
+      "level": 3,
+      "build_ns": 4321986420,
+      "request": {
+        "snapshot_id": "2eaffaba6df801b04679c09e216648bcade856d1e73914da3fa0dfcf816fb08d",
+        "target": "linux-x86_64",
+        "artifact_kind": "native",
+        "runtime_profile": "auto",
+        "optimize": true
+      },
+      "process_ns": 39031283,
+      "observations": [
+        {
+          "id": "sum",
+          "exit": 0,
+          "stdout": "42\n",
+          "stderr": "",
+          "wall_ns": 2758976
+        },
+        {
+          "id": "subtract",
+          "exit": 0,
+          "stdout": "-18\n",
+          "stderr": "",
+          "wall_ns": 1623151
+        },
+        {
+          "id": "multiply",
+          "exit": 0,
+          "stdout": "-42\n",
+          "stderr": "",
+          "wall_ns": 2486045
+        },
+        {
+          "id": "divide",
+          "exit": 0,
+          "stdout": "5\n",
+          "stderr": "",
+          "wall_ns": 2398857
+        },
+        {
+          "id": "truncates",
+          "exit": 0,
+          "stdout": "-3\n",
+          "stderr": "",
+          "wall_ns": 2430878
+        },
+        {
+          "id": "zero-divisor",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "division by zero\n",
+          "wall_ns": 2972613
+        },
+        {
+          "id": "signed-max",
+          "exit": 0,
+          "stdout": "9223372036854775807\n",
+          "stderr": "",
+          "wall_ns": 2068289
+        },
+        {
+          "id": "signed-min",
+          "exit": 0,
+          "stdout": "-9223372036854775808\n",
+          "stderr": "",
+          "wall_ns": 3066261
+        },
+        {
+          "id": "add-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 2595001
+        },
+        {
+          "id": "subtract-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 2352667
+        },
+        {
+          "id": "multiply-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 3626590
+        },
+        {
+          "id": "divide-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 3200886
+        },
+        {
+          "id": "out-of-range-input",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "invalid input\n",
+          "wall_ns": 2813779
+        },
+        {
+          "id": "extra-token",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "invalid input\n",
+          "wall_ns": 1971217
+        },
+        {
+          "id": "first-lf",
+          "exit": 0,
+          "stdout": "-12\n",
+          "stderr": "",
+          "wall_ns": 2666073
+        }
+      ],
+      "compiler": [
+        {
+          "args": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "bin",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "debuginfo=2",
+            "-C",
+            "opt-level=3",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source_sha256": "a940ba64284aa562a3571f88c571b8755879af9972e6b2794e02b781afc0363c",
+          "source_bytes": 59448,
+          "freestanding": false
+        }
+      ],
+      "artifacts": {
+        "artifact": {
+          "bytes": 363304,
+          "sha256": "13f2a6db4bdf76b27e8d9773cc1d7fb90419b5416192d275889642540c0e3a9a"
+        },
+        "debug_artifact": {
+          "bytes": 3763672,
+          "sha256": "4c0cbf9b40c2d31bd82ddf41437dbbc014815fb8e65820ef7a1827e0ade497d8"
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "workload": "0003-calculator",
+      "level": 0,
+      "build_ns": 2241189369,
+      "request": {
+        "snapshot_id": "2eaffaba6df801b04679c09e216648bcade856d1e73914da3fa0dfcf816fb08d",
+        "target": "linux-x86_64",
+        "artifact_kind": "native",
+        "runtime_profile": "auto",
+        "optimize": false
+      },
+      "process_ns": 35216435,
+      "observations": [
+        {
+          "id": "sum",
+          "exit": 0,
+          "stdout": "42\n",
+          "stderr": "",
+          "wall_ns": 3027653
+        },
+        {
+          "id": "subtract",
+          "exit": 0,
+          "stdout": "-18\n",
+          "stderr": "",
+          "wall_ns": 1496461
+        },
+        {
+          "id": "multiply",
+          "exit": 0,
+          "stdout": "-42\n",
+          "stderr": "",
+          "wall_ns": 3058254
+        },
+        {
+          "id": "divide",
+          "exit": 0,
+          "stdout": "5\n",
+          "stderr": "",
+          "wall_ns": 2595961
+        },
+        {
+          "id": "truncates",
+          "exit": 0,
+          "stdout": "-3\n",
+          "stderr": "",
+          "wall_ns": 2731810
+        },
+        {
+          "id": "zero-divisor",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "division by zero\n",
+          "wall_ns": 1815971
+        },
+        {
+          "id": "signed-max",
+          "exit": 0,
+          "stdout": "9223372036854775807\n",
+          "stderr": "",
+          "wall_ns": 2782176
+        },
+        {
+          "id": "signed-min",
+          "exit": 0,
+          "stdout": "-9223372036854775808\n",
+          "stderr": "",
+          "wall_ns": 2511640
+        },
+        {
+          "id": "add-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 2557215
+        },
+        {
+          "id": "subtract-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 1571330
+        },
+        {
+          "id": "multiply-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 1321443
+        },
+        {
+          "id": "divide-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 1456295
+        },
+        {
+          "id": "out-of-range-input",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "invalid input\n",
+          "wall_ns": 3227400
+        },
+        {
+          "id": "extra-token",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "invalid input\n",
+          "wall_ns": 2399904
+        },
+        {
+          "id": "first-lf",
+          "exit": 0,
+          "stdout": "-12\n",
+          "stderr": "",
+          "wall_ns": 2662922
+        }
+      ],
+      "compiler": [
+        {
+          "args": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "bin",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "debuginfo=2",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source_sha256": "a940ba64284aa562a3571f88c571b8755879af9972e6b2794e02b781afc0363c",
+          "source_bytes": 59448,
+          "freestanding": false
+        }
+      ],
+      "artifacts": {
+        "artifact": {
+          "bytes": 387872,
+          "sha256": "f6a4799ebae2191736459c1ebbbe7c82a7a91c33419cde5887e533d4f5b38d3b"
+        },
+        "debug_artifact": {
+          "bytes": 3800576,
+          "sha256": "cb2a0723f2b5da711562b3c630ca417a675c83fc36b28a47758320b9fcef7912"
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "workload": "0003-calculator",
+      "level": 0,
+      "build_ns": 2300942509,
+      "request": {
+        "snapshot_id": "2eaffaba6df801b04679c09e216648bcade856d1e73914da3fa0dfcf816fb08d",
+        "target": "linux-x86_64",
+        "artifact_kind": "native",
+        "runtime_profile": "auto",
+        "optimize": false
+      },
+      "process_ns": 24584155,
+      "observations": [
+        {
+          "id": "sum",
+          "exit": 0,
+          "stdout": "42\n",
+          "stderr": "",
+          "wall_ns": 1890067
+        },
+        {
+          "id": "subtract",
+          "exit": 0,
+          "stdout": "-18\n",
+          "stderr": "",
+          "wall_ns": 1749575
+        },
+        {
+          "id": "multiply",
+          "exit": 0,
+          "stdout": "-42\n",
+          "stderr": "",
+          "wall_ns": 1469499
+        },
+        {
+          "id": "divide",
+          "exit": 0,
+          "stdout": "5\n",
+          "stderr": "",
+          "wall_ns": 1600149
+        },
+        {
+          "id": "truncates",
+          "exit": 0,
+          "stdout": "-3\n",
+          "stderr": "",
+          "wall_ns": 1459655
+        },
+        {
+          "id": "zero-divisor",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "division by zero\n",
+          "wall_ns": 1353072
+        },
+        {
+          "id": "signed-max",
+          "exit": 0,
+          "stdout": "9223372036854775807\n",
+          "stderr": "",
+          "wall_ns": 1354853
+        },
+        {
+          "id": "signed-min",
+          "exit": 0,
+          "stdout": "-9223372036854775808\n",
+          "stderr": "",
+          "wall_ns": 1371924
+        },
+        {
+          "id": "add-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 1489221
+        },
+        {
+          "id": "subtract-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 2164455
+        },
+        {
+          "id": "multiply-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 2231925
+        },
+        {
+          "id": "divide-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 1362863
+        },
+        {
+          "id": "out-of-range-input",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "invalid input\n",
+          "wall_ns": 1784960
+        },
+        {
+          "id": "extra-token",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "invalid input\n",
+          "wall_ns": 1904215
+        },
+        {
+          "id": "first-lf",
+          "exit": 0,
+          "stdout": "-12\n",
+          "stderr": "",
+          "wall_ns": 1397722
+        }
+      ],
+      "compiler": [
+        {
+          "args": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "bin",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "debuginfo=2",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source_sha256": "a940ba64284aa562a3571f88c571b8755879af9972e6b2794e02b781afc0363c",
+          "source_bytes": 59448,
+          "freestanding": false
+        }
+      ],
+      "artifacts": {
+        "artifact": {
+          "bytes": 387872,
+          "sha256": "e0add2a5f7528d9f040a6a1a282192c846c2210498e50c51f768d1f29fa8da0c"
+        },
+        "debug_artifact": {
+          "bytes": 3800576,
+          "sha256": "c7492e0abfe7e769f07f48a8f6db77d0022a10d4003beb4657d4f7ce8133a583"
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "workload": "0001-hello-world",
+      "level": 3,
+      "build_ns": 1530932305,
+      "request": {
+        "snapshot_id": "f4bc8826897d71c6dd6c8a14d2278a97eb1158052af500e57162b76c381deaa7",
+        "target": "linux-x86_64",
+        "artifact_kind": "native",
+        "runtime_profile": "auto",
+        "optimize": true
+      },
+      "process_ns": 1172986,
+      "observations": [
+        {
+          "id": "ordinary",
+          "exit": 0,
+          "stdout": "Hello, world!\n",
+          "stderr": "",
+          "wall_ns": 587466
+        },
+        {
+          "id": "ignored-extras",
+          "exit": 0,
+          "stdout": "Hello, world!\n",
+          "stderr": "",
+          "wall_ns": 585520
+        }
+      ],
+      "compiler": [
+        {
+          "args": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "bin",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "debuginfo=2",
+            "-C",
+            "opt-level=3",
+            "-C",
+            "panic=abort",
+            "-C",
+            "relocation-model=static",
+            "-C",
+            "link-arg=-nostartfiles",
+            "-C",
+            "link-arg=-static",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source_sha256": "d7f47f88e8fc6263356c6417b13072af494fb65a4f06fe3a430e16090de6be9d",
+          "source_bytes": 35935,
+          "freestanding": true
+        }
+      ],
+      "artifacts": {
+        "artifact": {
+          "bytes": 13232,
+          "sha256": "8f61d8c03e65272d19db69b076fcf8a130a090616c5e47d63dcb21ddd1a9a92a"
+        },
+        "debug_artifact": {
+          "bytes": 589328,
+          "sha256": "7f8417e4dec225c44cb13942ba87ce4c8c34ea8c2f40c62e23577018336c99a8"
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "workload": "0001-hello-world",
+      "level": 0,
+      "build_ns": 1669459106,
+      "request": {
+        "snapshot_id": "f4bc8826897d71c6dd6c8a14d2278a97eb1158052af500e57162b76c381deaa7",
+        "target": "linux-x86_64",
+        "artifact_kind": "native",
+        "runtime_profile": "auto",
+        "optimize": false
+      },
+      "process_ns": 1325070,
+      "observations": [
+        {
+          "id": "ordinary",
+          "exit": 0,
+          "stdout": "Hello, world!\n",
+          "stderr": "",
+          "wall_ns": 891936
+        },
+        {
+          "id": "ignored-extras",
+          "exit": 0,
+          "stdout": "Hello, world!\n",
+          "stderr": "",
+          "wall_ns": 433134
+        }
+      ],
+      "compiler": [
+        {
+          "args": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "bin",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "debuginfo=2",
+            "-C",
+            "panic=abort",
+            "-C",
+            "relocation-model=static",
+            "-C",
+            "link-arg=-nostartfiles",
+            "-C",
+            "link-arg=-static",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source_sha256": "d7f47f88e8fc6263356c6417b13072af494fb65a4f06fe3a430e16090de6be9d",
+          "source_bytes": 35935,
+          "freestanding": true
+        }
+      ],
+      "artifacts": {
+        "artifact": {
+          "bytes": 17560,
+          "sha256": "2c81c6c4d77823e2aadefd5a3a548ed89399ef2d588c48c7ad37bd472812002c"
+        },
+        "debug_artifact": {
+          "bytes": 598712,
+          "sha256": "540f653e3588bd081df13fadd186e65e86a46f539d0036d16e997ef36425e068"
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "workload": "0003-calculator",
+      "level": 3,
+      "build_ns": 2662300219,
+      "request": {
+        "snapshot_id": "2eaffaba6df801b04679c09e216648bcade856d1e73914da3fa0dfcf816fb08d",
+        "target": "linux-x86_64",
+        "artifact_kind": "native",
+        "runtime_profile": "auto",
+        "optimize": true
+      },
+      "process_ns": 31016065,
+      "observations": [
+        {
+          "id": "sum",
+          "exit": 0,
+          "stdout": "42\n",
+          "stderr": "",
+          "wall_ns": 2191841
+        },
+        {
+          "id": "subtract",
+          "exit": 0,
+          "stdout": "-18\n",
+          "stderr": "",
+          "wall_ns": 1363091
+        },
+        {
+          "id": "multiply",
+          "exit": 0,
+          "stdout": "-42\n",
+          "stderr": "",
+          "wall_ns": 1318419
+        },
+        {
+          "id": "divide",
+          "exit": 0,
+          "stdout": "5\n",
+          "stderr": "",
+          "wall_ns": 2786363
+        },
+        {
+          "id": "truncates",
+          "exit": 0,
+          "stdout": "-3\n",
+          "stderr": "",
+          "wall_ns": 1237128
+        },
+        {
+          "id": "zero-divisor",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "division by zero\n",
+          "wall_ns": 2646075
+        },
+        {
+          "id": "signed-max",
+          "exit": 0,
+          "stdout": "9223372036854775807\n",
+          "stderr": "",
+          "wall_ns": 1723083
+        },
+        {
+          "id": "signed-min",
+          "exit": 0,
+          "stdout": "-9223372036854775808\n",
+          "stderr": "",
+          "wall_ns": 1184366
+        },
+        {
+          "id": "add-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 2877128
+        },
+        {
+          "id": "subtract-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 1292896
+        },
+        {
+          "id": "multiply-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 2791018
+        },
+        {
+          "id": "divide-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 2436870
+        },
+        {
+          "id": "out-of-range-input",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "invalid input\n",
+          "wall_ns": 2793038
+        },
+        {
+          "id": "extra-token",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "invalid input\n",
+          "wall_ns": 1555577
+        },
+        {
+          "id": "first-lf",
+          "exit": 0,
+          "stdout": "-12\n",
+          "stderr": "",
+          "wall_ns": 2819172
+        }
+      ],
+      "compiler": [
+        {
+          "args": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "bin",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "debuginfo=2",
+            "-C",
+            "opt-level=3",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source_sha256": "a940ba64284aa562a3571f88c571b8755879af9972e6b2794e02b781afc0363c",
+          "source_bytes": 59448,
+          "freestanding": false
+        }
+      ],
+      "artifacts": {
+        "artifact": {
+          "bytes": 363304,
+          "sha256": "fe8c886feb29b1638928450072afdbac105041f8b142c59c360324037be68749"
+        },
+        "debug_artifact": {
+          "bytes": 3763672,
+          "sha256": "c3360f2dbd685b7a0325336a9d5060ce157bdfd4f0d64493dcabe65dd757cf30"
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "workload": "0003-calculator",
+      "level": 0,
+      "build_ns": 2344616867,
+      "request": {
+        "snapshot_id": "2eaffaba6df801b04679c09e216648bcade856d1e73914da3fa0dfcf816fb08d",
+        "target": "linux-x86_64",
+        "artifact_kind": "native",
+        "runtime_profile": "auto",
+        "optimize": false
+      },
+      "process_ns": 22406220,
+      "observations": [
+        {
+          "id": "sum",
+          "exit": 0,
+          "stdout": "42\n",
+          "stderr": "",
+          "wall_ns": 1629815
+        },
+        {
+          "id": "subtract",
+          "exit": 0,
+          "stdout": "-18\n",
+          "stderr": "",
+          "wall_ns": 1702353
+        },
+        {
+          "id": "multiply",
+          "exit": 0,
+          "stdout": "-42\n",
+          "stderr": "",
+          "wall_ns": 1569418
+        },
+        {
+          "id": "divide",
+          "exit": 0,
+          "stdout": "5\n",
+          "stderr": "",
+          "wall_ns": 2366284
+        },
+        {
+          "id": "truncates",
+          "exit": 0,
+          "stdout": "-3\n",
+          "stderr": "",
+          "wall_ns": 1420342
+        },
+        {
+          "id": "zero-divisor",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "division by zero\n",
+          "wall_ns": 1256070
+        },
+        {
+          "id": "signed-max",
+          "exit": 0,
+          "stdout": "9223372036854775807\n",
+          "stderr": "",
+          "wall_ns": 1450337
+        },
+        {
+          "id": "signed-min",
+          "exit": 0,
+          "stdout": "-9223372036854775808\n",
+          "stderr": "",
+          "wall_ns": 1604990
+        },
+        {
+          "id": "add-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 1233114
+        },
+        {
+          "id": "subtract-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 1137641
+        },
+        {
+          "id": "multiply-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 1488691
+        },
+        {
+          "id": "divide-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 1185604
+        },
+        {
+          "id": "out-of-range-input",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "invalid input\n",
+          "wall_ns": 1380022
+        },
+        {
+          "id": "extra-token",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "invalid input\n",
+          "wall_ns": 1746316
+        },
+        {
+          "id": "first-lf",
+          "exit": 0,
+          "stdout": "-12\n",
+          "stderr": "",
+          "wall_ns": 1235223
+        }
+      ],
+      "compiler": [
+        {
+          "args": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "bin",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "debuginfo=2",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source_sha256": "a940ba64284aa562a3571f88c571b8755879af9972e6b2794e02b781afc0363c",
+          "source_bytes": 59448,
+          "freestanding": false
+        }
+      ],
+      "artifacts": {
+        "artifact": {
+          "bytes": 387872,
+          "sha256": "d0966676e2e82273c9f96b82171cb26b3741c7927debb8a9a3647e4691a79041"
+        },
+        "debug_artifact": {
+          "bytes": 3800576,
+          "sha256": "56bba14fc0775aa9c9b9b2b04499ea54ef4fa0415a8586b76c28ff60b23f8dc0"
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "workload": "0001-hello-world",
+      "level": 3,
+      "build_ns": 1927842529,
+      "request": {
+        "snapshot_id": "f4bc8826897d71c6dd6c8a14d2278a97eb1158052af500e57162b76c381deaa7",
+        "target": "linux-x86_64",
+        "artifact_kind": "native",
+        "runtime_profile": "auto",
+        "optimize": true
+      },
+      "process_ns": 1009746,
+      "observations": [
+        {
+          "id": "ordinary",
+          "exit": 0,
+          "stdout": "Hello, world!\n",
+          "stderr": "",
+          "wall_ns": 494112
+        },
+        {
+          "id": "ignored-extras",
+          "exit": 0,
+          "stdout": "Hello, world!\n",
+          "stderr": "",
+          "wall_ns": 515634
+        }
+      ],
+      "compiler": [
+        {
+          "args": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "bin",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "debuginfo=2",
+            "-C",
+            "opt-level=3",
+            "-C",
+            "panic=abort",
+            "-C",
+            "relocation-model=static",
+            "-C",
+            "link-arg=-nostartfiles",
+            "-C",
+            "link-arg=-static",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source_sha256": "d7f47f88e8fc6263356c6417b13072af494fb65a4f06fe3a430e16090de6be9d",
+          "source_bytes": 35935,
+          "freestanding": true
+        }
+      ],
+      "artifacts": {
+        "artifact": {
+          "bytes": 13232,
+          "sha256": "d36137890bca943932b0916d64fb22bb7f1bd11244e6f51220f9fe71c6f325ae"
+        },
+        "debug_artifact": {
+          "bytes": 589328,
+          "sha256": "3c79d683bc509e312ec03467decacea0c676fefdca0521dbe55797d0a6c70a67"
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "workload": "0001-hello-world",
+      "level": 0,
+      "build_ns": 1799038286,
+      "request": {
+        "snapshot_id": "f4bc8826897d71c6dd6c8a14d2278a97eb1158052af500e57162b76c381deaa7",
+        "target": "linux-x86_64",
+        "artifact_kind": "native",
+        "runtime_profile": "auto",
+        "optimize": false
+      },
+      "process_ns": 1038863,
+      "observations": [
+        {
+          "id": "ordinary",
+          "exit": 0,
+          "stdout": "Hello, world!\n",
+          "stderr": "",
+          "wall_ns": 608118
+        },
+        {
+          "id": "ignored-extras",
+          "exit": 0,
+          "stdout": "Hello, world!\n",
+          "stderr": "",
+          "wall_ns": 430745
+        }
+      ],
+      "compiler": [
+        {
+          "args": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "bin",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "debuginfo=2",
+            "-C",
+            "panic=abort",
+            "-C",
+            "relocation-model=static",
+            "-C",
+            "link-arg=-nostartfiles",
+            "-C",
+            "link-arg=-static",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source_sha256": "d7f47f88e8fc6263356c6417b13072af494fb65a4f06fe3a430e16090de6be9d",
+          "source_bytes": 35935,
+          "freestanding": true
+        }
+      ],
+      "artifacts": {
+        "artifact": {
+          "bytes": 17560,
+          "sha256": "c10380f630b87755f321a2beb65e3e5a7b85b6bd71e9217952e2c28243f978f3"
+        },
+        "debug_artifact": {
+          "bytes": 598712,
+          "sha256": "757bc08d4addbf127598a3f706840edb6eee543f1a57161929736c6ddc73df7e"
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "workload": "0003-calculator",
+      "level": 3,
+      "build_ns": 2768947227,
+      "request": {
+        "snapshot_id": "2eaffaba6df801b04679c09e216648bcade856d1e73914da3fa0dfcf816fb08d",
+        "target": "linux-x86_64",
+        "artifact_kind": "native",
+        "runtime_profile": "auto",
+        "optimize": true
+      },
+      "process_ns": 26989270,
+      "observations": [
+        {
+          "id": "sum",
+          "exit": 0,
+          "stdout": "42\n",
+          "stderr": "",
+          "wall_ns": 5549420
+        },
+        {
+          "id": "subtract",
+          "exit": 0,
+          "stdout": "-18\n",
+          "stderr": "",
+          "wall_ns": 1417161
+        },
+        {
+          "id": "multiply",
+          "exit": 0,
+          "stdout": "-42\n",
+          "stderr": "",
+          "wall_ns": 1746183
+        },
+        {
+          "id": "divide",
+          "exit": 0,
+          "stdout": "5\n",
+          "stderr": "",
+          "wall_ns": 1518281
+        },
+        {
+          "id": "truncates",
+          "exit": 0,
+          "stdout": "-3\n",
+          "stderr": "",
+          "wall_ns": 2430699
+        },
+        {
+          "id": "zero-divisor",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "division by zero\n",
+          "wall_ns": 1499141
+        },
+        {
+          "id": "signed-max",
+          "exit": 0,
+          "stdout": "9223372036854775807\n",
+          "stderr": "",
+          "wall_ns": 1445858
+        },
+        {
+          "id": "signed-min",
+          "exit": 0,
+          "stdout": "-9223372036854775808\n",
+          "stderr": "",
+          "wall_ns": 1634326
+        },
+        {
+          "id": "add-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 1431742
+        },
+        {
+          "id": "subtract-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 1401414
+        },
+        {
+          "id": "multiply-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 1442044
+        },
+        {
+          "id": "divide-overflow",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "arithmetic overflow\n",
+          "wall_ns": 1238179
+        },
+        {
+          "id": "out-of-range-input",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "invalid input\n",
+          "wall_ns": 1359508
+        },
+        {
+          "id": "extra-token",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "invalid input\n",
+          "wall_ns": 1360255
+        },
+        {
+          "id": "first-lf",
+          "exit": 0,
+          "stdout": "-12\n",
+          "stderr": "",
+          "wall_ns": 1515059
+        }
+      ],
+      "compiler": [
+        {
+          "args": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "bin",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "debuginfo=2",
+            "-C",
+            "opt-level=3",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source_sha256": "a940ba64284aa562a3571f88c571b8755879af9972e6b2794e02b781afc0363c",
+          "source_bytes": 59448,
+          "freestanding": false
+        }
+      ],
+      "artifacts": {
+        "artifact": {
+          "bytes": 363304,
+          "sha256": "79d80218bbf47960686c2d7f85fe253bb6a50c2969cdd2d5adeca8d98606f139"
+        },
+        "debug_artifact": {
+          "bytes": 3763672,
+          "sha256": "5dc7acc9c210427b456b1cd4d0ae1e37ca70bd4e65bdb0b31cf7268d4671a86a"
+        }
+      }
+    }
+  ],
+  "direct_aot_builds": [
+    {
+      "trial": 1,
+      "workload": "checked_sdiv",
+      "level": 0,
+      "build_ns": 94855896,
+      "process_ns": 2444270,
+      "checked": 9872,
+      "check_wall_ns": 64117,
+      "artifacts": {
+        "artifact": {
+          "bytes": 16576,
+          "sha256": "cb93aadc76432ec69665b4b314bbe98480689ac4c9ed5f58d19117eb5145c6ba"
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "workload": "checked_sadd",
+      "level": 3,
+      "build_ns": 78294719,
+      "process_ns": 1823402,
+      "checked": 9872,
+      "check_wall_ns": 54888,
+      "artifacts": {
+        "artifact": {
+          "bytes": 16576,
+          "sha256": "41480ba1991ea7bc0f3314bbd5f77644a8da80557de4571644dbaf39414daf3b"
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "workload": "checked_sadd",
+      "level": 0,
+      "build_ns": 68102929,
+      "process_ns": 2323061,
+      "checked": 9872,
+      "check_wall_ns": 93978,
+      "artifacts": {
+        "artifact": {
+          "bytes": 16576,
+          "sha256": "b89cb45987a6148d617f717f4a4adedbaf059d13aeefed8153777fa349d952f7"
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "workload": "checked_sdiv",
+      "level": 3,
+      "build_ns": 157809142,
+      "process_ns": 2935937,
+      "checked": 9872,
+      "check_wall_ns": 59150,
+      "artifacts": {
+        "artifact": {
+          "bytes": 16576,
+          "sha256": "aa8842cf9fbc0e66b7d257f4a2b077612803f7f068d7edc73edc2cef3519d4ac"
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "workload": "checked_sadd",
+      "level": 0,
+      "build_ns": 84595376,
+      "process_ns": 2324847,
+      "checked": 9872,
+      "check_wall_ns": 67082,
+      "artifacts": {
+        "artifact": {
+          "bytes": 16576,
+          "sha256": "b89cb45987a6148d617f717f4a4adedbaf059d13aeefed8153777fa349d952f7"
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "workload": "checked_sdiv",
+      "level": 0,
+      "build_ns": 71053402,
+      "process_ns": 2413360,
+      "checked": 9872,
+      "check_wall_ns": 70688,
+      "artifacts": {
+        "artifact": {
+          "bytes": 16576,
+          "sha256": "cb93aadc76432ec69665b4b314bbe98480689ac4c9ed5f58d19117eb5145c6ba"
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "workload": "checked_sdiv",
+      "level": 3,
+      "build_ns": 77338367,
+      "process_ns": 2359680,
+      "checked": 9872,
+      "check_wall_ns": 55193,
+      "artifacts": {
+        "artifact": {
+          "bytes": 16576,
+          "sha256": "aa8842cf9fbc0e66b7d257f4a2b077612803f7f068d7edc73edc2cef3519d4ac"
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "workload": "checked_sadd",
+      "level": 3,
+      "build_ns": 76011820,
+      "process_ns": 1998382,
+      "checked": 9872,
+      "check_wall_ns": 56629,
+      "artifacts": {
+        "artifact": {
+          "bytes": 16576,
+          "sha256": "41480ba1991ea7bc0f3314bbd5f77644a8da80557de4571644dbaf39414daf3b"
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "workload": "checked_sdiv",
+      "level": 3,
+      "build_ns": 83416680,
+      "process_ns": 2035387,
+      "checked": 9872,
+      "check_wall_ns": 54578,
+      "artifacts": {
+        "artifact": {
+          "bytes": 16576,
+          "sha256": "aa8842cf9fbc0e66b7d257f4a2b077612803f7f068d7edc73edc2cef3519d4ac"
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "workload": "checked_sadd",
+      "level": 0,
+      "build_ns": 72418039,
+      "process_ns": 2122565,
+      "checked": 9872,
+      "check_wall_ns": 64215,
+      "artifacts": {
+        "artifact": {
+          "bytes": 16576,
+          "sha256": "b89cb45987a6148d617f717f4a4adedbaf059d13aeefed8153777fa349d952f7"
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "workload": "checked_sadd",
+      "level": 3,
+      "build_ns": 86870346,
+      "process_ns": 2255623,
+      "checked": 9872,
+      "check_wall_ns": 58140,
+      "artifacts": {
+        "artifact": {
+          "bytes": 16576,
+          "sha256": "41480ba1991ea7bc0f3314bbd5f77644a8da80557de4571644dbaf39414daf3b"
+        }
+      }
+    },
+    {
+      "trial": 3,
+      "workload": "checked_sdiv",
+      "level": 0,
+      "build_ns": 70213055,
+      "process_ns": 1853810,
+      "checked": 9872,
+      "check_wall_ns": 64842,
+      "artifacts": {
+        "artifact": {
+          "bytes": 16576,
+          "sha256": "cb93aadc76432ec69665b4b314bbe98480689ac4c9ed5f58d19117eb5145c6ba"
+        }
+      }
+    }
+  ]
+}

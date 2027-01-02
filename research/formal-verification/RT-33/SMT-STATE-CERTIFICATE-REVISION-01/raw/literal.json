@@ -1,0 +1,80 @@
+{
+  "baseline": "526c21d5f04f326be34cda3009377d90fd5528e0",
+  "observed": {
+    "cache": {
+      "certificates": {
+        "generated": 0,
+        "replayed": 0
+      },
+      "direct_z3_checks_started": 3,
+      "generation": {
+        "hits": 4,
+        "misses": 2
+      },
+      "verdicts": {
+        "hits": 0,
+        "misses": 2
+      },
+      "verification_runs": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "lookups": {
+          "hits": 0,
+          "misses": 1
+        },
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      }
+    },
+    "checker": [
+      {
+        "certificate_sha256": "4d2988dd823f3e5927c987cd118aad2f2b57804ba5549e2f531e09b650b24581",
+        "exit": 0,
+        "verdict": "holey",
+        "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 (- 9223372036854775808)))\n(assert (<= arg_0 9223372036854775807))\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      }
+    ],
+    "error": null,
+    "other_construction_rows": [],
+    "runs": [
+      {
+        "obligation": {
+          "caller_impl_hash": "62a5c239a71b983ecc0fb6d725be2d55d47184ad0360ed22e24116083251dcf6",
+          "kind": "structure_contract_check",
+          "obligation_hash": "5047019696a659604a11662816a1eb99e99b088f1ab1ceb7d9bc7a6b22dbc343",
+          "struct_impl_hash": "6fd5d79caa443f5900e8df295ea692530b5817efd4b31edc46daa8c273b41f1d",
+          "verification_context_hash": "9c5e3dba6ec7194cf7dfebd23e1941bc4d19dd6c2f5a5e35a1395a4b6a112bc8"
+        },
+        "status": "VERIFIED"
+      }
+    ],
+    "selected": {
+      "certificate_query_digest": "d7c4c6fd3390d92020fe1217664da1e3e0c517b1a617c80a147d86d7fe0be8b2",
+      "check_boundary": "operation_exit",
+      "contract_hash": "e14ca11897c5a9bcb725d3544b1ff7420865d2818c1228ec0f01674a850fb173",
+      "implementation_hash": "62a5c239a71b983ecc0fb6d725be2d55d47184ad0360ed22e24116083251dcf6",
+      "kind": "structure_construction",
+      "rule_hash": "b839b59193836422cd1255b2d4a92e19035b9122f3432f194324024069da5f34",
+      "solver_check": true,
+      "state": {
+        "balance": 0
+      },
+      "status": "VERIFIED",
+      "struct_impl_hash": "6fd5d79caa443f5900e8df295ea692530b5817efd4b31edc46daa8c273b41f1d"
+    },
+    "solver": [
+      "(set-option :produce-models true)\n(set-option :produce-unsat-cores false)\n(set-option :timeout 5000)\n(declare-const arg_0 Int)\n(assert (>= arg_0 (- 9223372036854775808)))\n(assert (<= arg_0 9223372036854775807))\n(assert (not (>= 0 0)))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n",
+      "(set-option :produce-models true)\n(set-option :produce-unsat-cores true)\n(set-option :timeout 5000)\n(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (>= field_0 0) :named rule_0))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n(get-value (field_0))\n(echo \"llmlang-response-end\")\n",
+      "(set-option :produce-models true)\n(set-option :produce-unsat-cores true)\n(set-option :timeout 5000)\n(declare-const field_0 Int)\n(assert (>= field_0 0))\n(assert (<= field_0 18446744073709551615))\n(assert (! (>= field_0 0) :named rule_0))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n(get-value (field_0))\n(echo \"llmlang-response-end\")\n"
+    ],
+    "status": "VERIFIED",
+    "unaddressable_run_ids_after_edit": 0
+  },
+  "tools": {
+    "carcara": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

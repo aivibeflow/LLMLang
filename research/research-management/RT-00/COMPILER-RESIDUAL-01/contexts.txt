@@ -1,0 +1,204 @@
+PROTOTYPES/DEPENDENCY-GRAPH-01 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 5 168
+PROTOTYPES/RT-04-01 157 158 24 25 26 213 214 215
+compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01 2 17 29 30 39 40 56 75 77 89 109 284
+compiler-and-translation/PROTOTYPES/WASM-VIEWS-01 125
+compiler-and-translation/RT-09/INCREMENTAL-TRANSLATION-CLOSURE-01 3
+compiler-and-translation/RT-09/LOWERING-BOUNDARIES-01 4
+compiler-and-translation/RT-09/RUNTIME-ORDERED-REALIZATION-01 6
+compiler-and-translation/RT-09/SELECTIVE-TRANSLATION-01 7
+compiler-and-translation/RT-09/SSA-PARALLEL-COPIES-01 8
+compiler-and-translation/RT-09/STATIC-LINK-ARTIFACT-IDENTITY-01 9
+compiler-and-translation/RT-09/TRANSLATION-OUTCOME-CLOSURE-01 11
+compiler-and-translation/RT-09/WASM-CHECKED-DIVISION-01 12
+compiler-and-translation/RT-13/AARCH64-SHARED-SLOT-01 31 112
+compiler-and-translation/RT-13/AOT-BUILD-COST-01 97
+compiler-and-translation/RT-13/BACKEND-BENCHMARK-PROTOCOL-01 34
+compiler-and-translation/RT-13/BACKEND-C3-REQUALIFICATION-01 13
+compiler-and-translation/RT-13/BINARY64-CONTRACTION-01 35
+compiler-and-translation/RT-13/BOUND-OWNED-PROVIDERS-01 36
+compiler-and-translation/RT-13/BY-VALUE-CALL-ABI-01 37
+compiler-and-translation/RT-13/COMMON-BACKEND-RECEIPTS-01 40
+compiler-and-translation/RT-13/COMMON-SCALAR-SUBSET-01 39
+compiler-and-translation/RT-13/COMPILE-ACTION-INPUTS-01 41
+compiler-and-translation/RT-13/CPP-DESTRUCTOR-ABI-01 43
+compiler-and-translation/RT-13/CRANELIFT-AARCH64-PORTABILITY-01 44
+compiler-and-translation/RT-13/CRANELIFT-INCREMENTAL-PROVIDER-01 46
+compiler-and-translation/RT-13/CRANELIFT-MATCHED-WARM-LOOP-01 47
+compiler-and-translation/RT-13/CROSS-NODE-FORWARDING-01 48
+compiler-and-translation/RT-13/DARWIN-WASM-REPLAY-01 49
+compiler-and-translation/RT-13/DIFFERENTIAL-SHRINK-01 50
+compiler-and-translation/RT-13/DIRECT-NATIVE-THRESHOLD-01 51
+compiler-and-translation/RT-13/DISCOVERY-BINDING-01 38
+compiler-and-translation/RT-13/DISPATCH-TIMING-01 52
+compiler-and-translation/RT-13/DWARF-ORIGINS-01 53 90
+compiler-and-translation/RT-13/EXHAUSTIVE-EVIDENCE-01 54
+compiler-and-translation/RT-13/FENV-SCOPE-PORTABILITY-01 55
+compiler-and-translation/RT-13/FFI-AGGREGATE-CROSS-ABI-01 250
+compiler-and-translation/RT-13/FFI-ALLOCATOR-LEASE-01 251
+compiler-and-translation/RT-13/FFI-BIDIRECTIONAL-HOSTED-01 252
+compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01 259
+compiler-and-translation/RT-13/FFI-CALLBACK-LIFETIME-01 253
+compiler-and-translation/RT-13/FFI-CONDITIONAL-RECEIPTS-01 254
+compiler-and-translation/RT-13/FFI-CROSS-BUILD-CACHE-01 255
+compiler-and-translation/RT-13/FFI-EMBEDDED-CPYTHON-01 256
+compiler-and-translation/RT-13/FFI-FREESTANDING-ARCHIVE-01 257
+compiler-and-translation/RT-13/FFI-HEADER-IMPORT-01 258
+compiler-and-translation/RT-13/FFI-HOSTED-PROFILE-MATRIX-01 260
+compiler-and-translation/RT-13/FFI-LINUX-TRIPLE-REPLAY-01 262
+compiler-and-translation/RT-13/FFI-LOADED-CALLBACK-01 263
+compiler-and-translation/RT-13/FFI-LOADER-SCOPE-01 264
+compiler-and-translation/RT-13/FFI-MACHO-CODE-DIRECTORY-01 261
+compiler-and-translation/RT-13/FFI-MACHO-PROFILES-01 265
+compiler-and-translation/RT-13/FFI-MANAGED-CALLBACK-01 266
+compiler-and-translation/RT-13/FFI-SIX-LANGUAGE-EXPORT-01 267
+compiler-and-translation/RT-13/FFI-TAGGED-SUM-01 268
+compiler-and-translation/RT-13/FFI-TARGET-PACKAGE-CACHE-01 269
+compiler-and-translation/RT-13/FFI-TYPED-HEADER-IMPORT-01 270
+compiler-and-translation/RT-13/FFI-VARIADIC-ABI-01 271
+compiler-and-translation/RT-13/FFI-WIN32-HEADER-IMPORT-01 272
+compiler-and-translation/RT-13/FFI-WINDOWS-COFF-PROFILES-01 273
+compiler-and-translation/RT-13/GENERATED-CPP-INTEGERS-01 56
+compiler-and-translation/RT-13/GENERATED-GO-INTEGERS-01 57
+compiler-and-translation/RT-13/GENERATED-GO-OWNERSHIP-01 58
+compiler-and-translation/RT-13/GENERATED-JAVA-INTEGERS-01 59
+compiler-and-translation/RT-13/GENERATED-PYTHON-INTEGERS-01 60
+compiler-and-translation/RT-13/GENERATED-RUST-INTEGERS-01 61
+compiler-and-translation/RT-13/GO-DEFERRED-RESOURCE-CAPTURE-01 62
+compiler-and-translation/RT-13/GRAPH-OCCURRENCE-01 63
+compiler-and-translation/RT-13/GUARDED-SPECIALIZATION-01 64
+compiler-and-translation/RT-13/HOSTED-CANCEL-CLEANUP-PORTABILITY-01 65
+compiler-and-translation/RT-13/IMPLEMENTATION-FALLBACK-01 66
+compiler-and-translation/RT-13/INHERITED-CODEGEN-02 14
+compiler-and-translation/RT-13/INHERITED-DESCRIPTOR-ALIAS-01 14 15 121
+compiler-and-translation/RT-13/JAVA-CLEANUP-OCCURRENCES-01 67
+compiler-and-translation/RT-13/JIT-FRESH-PROCESS-01 68
+compiler-and-translation/RT-13/JIT-MATERIALIZATION-01 68 69
+compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01 90 114
+compiler-and-translation/RT-13/JIT-UNWIND-01 70
+compiler-and-translation/RT-13/JS-HOST-DESCRIPTOR-01 71
+compiler-and-translation/RT-13/LLMLANG-F64-ROUNDING-01 72
+compiler-and-translation/RT-13/LLVM-BITCODE-TOOLCHAIN-01 74
+compiler-and-translation/RT-13/LLVM-CHECKED-ADD-LEAN-01 76
+compiler-and-translation/RT-13/LLVM-CHECKED-ADD-SYMBOLIC-01 78 102
+compiler-and-translation/RT-13/LLVM-CHOICE-REFINEMENT-01 88
+compiler-and-translation/RT-13/LLVM-CORRELATED-FREEZE-01 79
+compiler-and-translation/RT-13/LLVM-DEFINEDNESS-BOUNDARIES-01 83
+compiler-and-translation/RT-13/LLVM-DYNAMIC-ROUNDING-01 80 82
+compiler-and-translation/RT-13/LLVM-F64-I64-LOWERING-01 84
+compiler-and-translation/RT-13/LLVM-FP-FLAGS-01 85
+compiler-and-translation/RT-13/LLVM-INBOUNDS-LOAD-01 86
+compiler-and-translation/RT-13/LLVM-PROGRESS-BOUNDARIES-01 87
+compiler-and-translation/RT-13/LLVM-ROUNDING-LTO-01 81
+compiler-and-translation/RT-13/LLVM-ROUNDING-VERSIONS-01 82
+compiler-and-translation/RT-13/LLVM-VALIDATORS-01 18 32 84 120
+compiler-and-translation/RT-13/MATCHED-BACKEND-MODES-01 90
+compiler-and-translation/RT-13/MODE-AARCH64-PORTABILITY-01 44 91 113
+compiler-and-translation/RT-13/MODE-COMPARISON-COMPLETION-01 19 92
+compiler-and-translation/RT-13/MODE-ORC-REGISTERED-ORIGINS-01 20 93
+compiler-and-translation/RT-13/MODE-ORIGIN-REFRESH-01 20 94
+compiler-and-translation/RT-13/MODE-WARM-LOOP-01 95
+compiler-and-translation/RT-13/MULTIVERSION-GUARDS-01 96
+compiler-and-translation/RT-13/NATIVE-OWNED-ABI-01 98
+compiler-and-translation/RT-13/NATIVE-RECORD-LAYOUT-01 99
+compiler-and-translation/RT-13/OPTIMIZATION-REPLAY-01 100 102 103
+compiler-and-translation/RT-13/ORDERED-ROLLBACK-CROSS-BACKEND-01 101
+compiler-and-translation/RT-13/ORDINARY-ALIAS-EFFECT-PORTABILITY-01 121
+compiler-and-translation/RT-13/PASS-COMPOSITION-01 42
+compiler-and-translation/RT-13/PIPE-EOF-PORTABILITY-01 21 121
+compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01 21 22 121
+compiler-and-translation/RT-13/PRODUCTION-CHECKED-ADD-01 102
+compiler-and-translation/RT-13/PRODUCTION-READ-OCCURRENCE-SLICES-01 103
+compiler-and-translation/RT-13/PRODUCTION-READ-OCCURRENCES-01 104
+compiler-and-translation/RT-13/PROFILE-GUIDED-RANKING-01 105
+compiler-and-translation/RT-13/REAL-DESCRIPTOR-LIFECYCLE-01 106 107 108
+compiler-and-translation/RT-13/REAL-DESCRIPTOR-LINUX-USER-01 71 107 108
+compiler-and-translation/RT-13/REAL-DESCRIPTOR-RAW-LINUX-01 108
+compiler-and-translation/RT-13/REPOSITORY-LLVM-WORKLOADS-01 109
+compiler-and-translation/RT-13/RUST-NONZERO-OPTIONAL-ABI-01 111
+compiler-and-translation/RT-13/RV64GC-SHARED-SLOT-01 112
+compiler-and-translation/RT-13/SELECTION-CONSTRAINTS-01 122
+compiler-and-translation/RT-13/SEPARATE-AOT-AARCH64-01 113
+compiler-and-translation/RT-13/SHARED-LLVM-MODES-01 109 115
+compiler-and-translation/RT-13/SHARED-SLOT-ATOMIC-01 31 112 116
+compiler-and-translation/RT-13/STATE-RESULT-MUTATIONS-01 117
+compiler-and-translation/RT-13/STATEFUL-IMPLEMENTATION-CHANGE-01 118
+compiler-and-translation/RT-13/STATIC-RUNTIME-BINDING-01 119
+compiler-and-translation/RT-13/TARGET-SUPPORT-MATRIX-01 31 71 107 112 116 121
+compiler-and-translation/RT-13/WASI-REACTOR-WRITE-01 123
+compiler-and-translation/RT-13/WASM-HOST-EFFECT-BOUNDARY-01 124
+compiler-and-translation/RT-13/WASM-MEMORY64-01 126
+compiler-and-translation/RT-13/WIDE-DIVISION-CAPABILITY-01 127
+compiler-and-translation/RT-13/WRITE-SWAP-VALIDATION-01 110
+compiler-and-translation/RT-13/atomic-lowering 33
+compiler-and-translation/RT-13/cranelift-checked-add 45 114
+compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01 130
+compiler-and-translation/RT-28/MIXED-SETTLEMENT-01 131
+compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01 132
+compiler-and-translation/RT-28/SOURCE-BINDING-01 133
+compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01 134
+compiler-and-translation/RT-30/C-FAMILY-ROUNDTRIP-01 275
+compiler-and-translation/RT-30/DIRECTIONAL-REPLAY-01 276
+compiler-and-translation/RT-30/GO-ROUNDTRIP-01 277
+compiler-and-translation/RT-30/OWNED-LIFECYCLE-ROUNDTRIP-01 278
+compiler-and-translation/RT-30/PLAIN-CHAR-TRANSLATION-01 279
+compiler-and-translation/RT-30/PROVENANCE-ROUTES-01 280
+compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01 276 281 284
+compiler-and-translation/RT-30/SHARED-C-RUNTIME-01 282
+compiler-and-translation/RT-30/SHARED-OWNERSHIP-RUNTIME-01 278 283
+compiler-and-translation/RT-30/WRAPPING-TRANSLATION-MATRIX-01 284
+packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01 160 161 165 166 183 195
+packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01 161 167 171 174 197 206
+packages-and-ecosystem/RT-12/AUTHORIZED-INDEX-01 170
+packages-and-ecosystem/RT-12/BINARY-INDEX-TABLES-01 171
+packages-and-ecosystem/RT-12/CLOSED-GRAPH-BACKUP-01 172 190
+packages-and-ecosystem/RT-12/CONDITIONAL-CLOSURE-01 174
+packages-and-ecosystem/RT-12/CONTRACT-PROVIDER-INDEX-01 204
+packages-and-ecosystem/RT-12/DECLARED-PACKAGE-RIGHTS-01 175
+packages-and-ecosystem/RT-12/DISTRIBUTION-ENVELOPE-01 176
+packages-and-ecosystem/RT-12/DYNAMIC-REQUEST-01 177
+packages-and-ecosystem/RT-12/EXTERNAL-CAS-COLLECTION-01 179
+packages-and-ecosystem/RT-12/GRAPH-PUBLICATION-01 169 194
+packages-and-ecosystem/RT-12/GRAPH-REPLICA-RECOVERY-01 180
+packages-and-ecosystem/RT-12/HIERARCHICAL-DIRECTORY-01 181
+packages-and-ecosystem/RT-12/IMMUTABLE-INSERTION-01 182
+packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01 183 195
+packages-and-ecosystem/RT-12/INDEX-COMPRESSION-01 184
+packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01 185
+packages-and-ecosystem/RT-12/INTEGRATED-GRAPH-INDEX-01 186
+packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01 193
+packages-and-ecosystem/RT-12/LOCKED-RESOLUTION-01 178
+packages-and-ecosystem/RT-12/MULTI-PROVIDER-RETRIEVAL-01 188
+packages-and-ecosystem/RT-12/NATIVE-CONTRACT-CARRIER-01 189
+packages-and-ecosystem/RT-12/OFFLINE-SEMANTIC-CLONE-01 190
+packages-and-ecosystem/RT-12/OPAQUE-EVIDENCE-01 191
+packages-and-ecosystem/RT-12/OPTIONAL-ACTION-CACHE-01 192
+packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01 187
+packages-and-ecosystem/RT-12/PORTABLE-GRAPH-PUBLICATION-01 194
+packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01 176 195
+packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-REPLAY-01 197
+packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01 198
+packages-and-ecosystem/RT-12/PUBLICATION-LIFECYCLE-01 199
+packages-and-ecosystem/RT-12/REACHABILITY-SWEEP-01 200
+packages-and-ecosystem/RT-12/REPOSITORY-CLOSURE-SCOPES-01 201
+packages-and-ecosystem/RT-12/REVERSE-INDEX-SCOPE-01 203
+packages-and-ecosystem/RT-12/SCOPED-REGISTRY-01 202
+packages-and-ecosystem/RT-12/SNAPSHOT-PROTOCOL-INDEX-01 205
+packages-and-ecosystem/RT-12/STATIC-INDEX-01 206 210
+packages-and-ecosystem/RT-12/STORAGE-LAYOUTS-01 173
+packages-and-ecosystem/RT-12/TEMPLATE-LIFECYCLE-01 207
+packages-and-ecosystem/RT-12/TYPED-CLOSURE-01 209
+packages-and-ecosystem/RT-12/TYPED-OBJECT-LIFECYCLE-01 208
+packages-and-ecosystem/RT-12/provider-baseline 196
+packages-and-ecosystem/examples/package 167
+quality-audit 230
+references 231 232 233 234 235 236
+security/PROTOTYPES/RT-16-AUTHORIZATION-01 239 241 246
+security/RT-16/BUILD-ATTESTATION-01 238
+security/RT-16/INDEPENDENT-VALIDATION-01 239
+security/RT-16/ISOLATION-BOUNDARY-01 240
+security/RT-16/PROOF-REVOCATION-01 242 245
+security/RT-16/PROVENANCE-BOUNDARY-01 243
+security/RT-16/RECOVERY-CLOSURE-01 244
+security/RT-16/SIGNED-PUBLICATION-LEDGER-01 245
+security/RT-16/TRUST-HANDOFF-01 247
+security/RT-16/WORKER-ISOLATION-01 248

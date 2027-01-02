@@ -1,0 +1,635 @@
+{
+  "baseline": "bd87b16ad9690f912fdb02d22f63f78a082d2fdb",
+  "captured": {
+    "A": {
+      "direct_checks": 5,
+      "roles": {
+        "body_conformance": {
+          "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+          "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+          "kind": "body_conformance",
+          "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+          "status": "VERIFIED"
+        },
+        "public_refinement": {
+          "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+          "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+          "interface_hash": "b32ef349d34bf9a6306fb41a7e9eef1c31bf43dff19cba19d9bd5e025a7cb323",
+          "kind": "public_refinement",
+          "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+          "status": "VERIFIED"
+        }
+      },
+      "runs": [
+        {
+          "obligation": {
+            "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "kind": "body_conformance",
+            "obligation_hash": "4cbedaaafb6fb0004a638a9a409e4ad2b6cf25f03b61548538764f28ff4af37c",
+            "verification_context_hash": "f7a97b2e2a058b48ea9507f80bf4f44d30f719b6e44f91e551f377d9167d1f90"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "kind": "public_refinement",
+            "obligation_hash": "cfdb9b585ba1fabae64d9189194f6a4517e6b3ae22974db6e9c2232d00191b6e",
+            "public_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "verification_context_hash": "a9c98ed9b8486022e16723d279bda52d510ac1985157131a3f633cc3215751b9"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "solver": {
+        "name": "Z3",
+        "version": "4.13.3"
+      }
+    },
+    "B": {
+      "direct_checks": 5,
+      "roles": {
+        "body_conformance": {
+          "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+          "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+          "kind": "body_conformance",
+          "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+          "status": "VERIFIED"
+        },
+        "public_refinement": {
+          "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+          "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+          "interface_hash": "b32ef349d34bf9a6306fb41a7e9eef1c31bf43dff19cba19d9bd5e025a7cb323",
+          "kind": "public_refinement",
+          "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+          "status": "VERIFIED"
+        }
+      },
+      "runs": [
+        {
+          "obligation": {
+            "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "kind": "body_conformance",
+            "obligation_hash": "4cbedaaafb6fb0004a638a9a409e4ad2b6cf25f03b61548538764f28ff4af37c",
+            "verification_context_hash": "f7a97b2e2a058b48ea9507f80bf4f44d30f719b6e44f91e551f377d9167d1f90"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "kind": "public_refinement",
+            "obligation_hash": "cfdb9b585ba1fabae64d9189194f6a4517e6b3ae22974db6e9c2232d00191b6e",
+            "public_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "verification_context_hash": "a9c98ed9b8486022e16723d279bda52d510ac1985157131a3f633cc3215751b9"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "solver": {
+        "name": "Z3",
+        "version": "4.13.3"
+      }
+    }
+  },
+  "direct": {
+    "ordinary_publication": "published",
+    "previews": {
+      "fresh_A": {
+        "direct_checks": 5,
+        "roles": {
+          "body_conformance": {
+            "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "kind": "body_conformance",
+            "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "status": "VERIFIED"
+          },
+          "public_refinement": {
+            "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "interface_hash": "b32ef349d34bf9a6306fb41a7e9eef1c31bf43dff19cba19d9bd5e025a7cb323",
+            "kind": "public_refinement",
+            "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "status": "VERIFIED"
+          }
+        },
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+              "kind": "body_conformance",
+              "obligation_hash": "4cbedaaafb6fb0004a638a9a409e4ad2b6cf25f03b61548538764f28ff4af37c",
+              "verification_context_hash": "f7a97b2e2a058b48ea9507f80bf4f44d30f719b6e44f91e551f377d9167d1f90"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+              "kind": "public_refinement",
+              "obligation_hash": "cfdb9b585ba1fabae64d9189194f6a4517e6b3ae22974db6e9c2232d00191b6e",
+              "public_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+              "verification_context_hash": "a9c98ed9b8486022e16723d279bda52d510ac1985157131a3f633cc3215751b9"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "solver": {
+          "name": "Z3",
+          "version": "4.13.3"
+        }
+      },
+      "isolated_A": {
+        "direct_checks": 5,
+        "roles": {
+          "body_conformance": {
+            "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "kind": "body_conformance",
+            "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "status": "VERIFIED"
+          },
+          "public_refinement": {
+            "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "interface_hash": "b32ef349d34bf9a6306fb41a7e9eef1c31bf43dff19cba19d9bd5e025a7cb323",
+            "kind": "public_refinement",
+            "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "status": "VERIFIED"
+          }
+        },
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+              "kind": "body_conformance",
+              "obligation_hash": "4cbedaaafb6fb0004a638a9a409e4ad2b6cf25f03b61548538764f28ff4af37c",
+              "verification_context_hash": "f7a97b2e2a058b48ea9507f80bf4f44d30f719b6e44f91e551f377d9167d1f90"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+              "kind": "public_refinement",
+              "obligation_hash": "cfdb9b585ba1fabae64d9189194f6a4517e6b3ae22974db6e9c2232d00191b6e",
+              "public_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+              "verification_context_hash": "a9c98ed9b8486022e16723d279bda52d510ac1985157131a3f633cc3215751b9"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "solver": {
+          "name": "Z3",
+          "version": "4.13.3"
+        }
+      },
+      "isolated_B": {
+        "direct_checks": 5,
+        "roles": {
+          "body_conformance": {
+            "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "kind": "body_conformance",
+            "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "status": "VERIFIED"
+          },
+          "public_refinement": {
+            "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "interface_hash": "b32ef349d34bf9a6306fb41a7e9eef1c31bf43dff19cba19d9bd5e025a7cb323",
+            "kind": "public_refinement",
+            "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "status": "VERIFIED"
+          }
+        },
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+              "kind": "body_conformance",
+              "obligation_hash": "4cbedaaafb6fb0004a638a9a409e4ad2b6cf25f03b61548538764f28ff4af37c",
+              "verification_context_hash": "f7a97b2e2a058b48ea9507f80bf4f44d30f719b6e44f91e551f377d9167d1f90"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+              "kind": "public_refinement",
+              "obligation_hash": "cfdb9b585ba1fabae64d9189194f6a4517e6b3ae22974db6e9c2232d00191b6e",
+              "public_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+              "verification_context_hash": "a9c98ed9b8486022e16723d279bda52d510ac1985157131a3f633cc3215751b9"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "solver": {
+          "name": "Z3",
+          "version": "4.13.3"
+        }
+      },
+      "repeat_A": {
+        "direct_checks": 0,
+        "roles": {
+          "body_conformance": {
+            "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "kind": "body_conformance",
+            "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "reused": true,
+            "status": "VERIFIED"
+          },
+          "public_refinement": {
+            "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "interface_hash": "b32ef349d34bf9a6306fb41a7e9eef1c31bf43dff19cba19d9bd5e025a7cb323",
+            "kind": "public_refinement",
+            "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "reused": true,
+            "status": "VERIFIED"
+          }
+        },
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+              "kind": "body_conformance",
+              "obligation_hash": "4cbedaaafb6fb0004a638a9a409e4ad2b6cf25f03b61548538764f28ff4af37c",
+              "verification_context_hash": "f7a97b2e2a058b48ea9507f80bf4f44d30f719b6e44f91e551f377d9167d1f90"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+              "kind": "public_refinement",
+              "obligation_hash": "cfdb9b585ba1fabae64d9189194f6a4517e6b3ae22974db6e9c2232d00191b6e",
+              "public_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+              "verification_context_hash": "a9c98ed9b8486022e16723d279bda52d510ac1985157131a3f633cc3215751b9"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "solver": {
+          "name": "Z3",
+          "version": "4.13.3"
+        }
+      },
+      "repeat_B": {
+        "direct_checks": 0,
+        "roles": {
+          "body_conformance": {
+            "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "kind": "body_conformance",
+            "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "reused": true,
+            "status": "VERIFIED"
+          },
+          "public_refinement": {
+            "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "interface_hash": "b32ef349d34bf9a6306fb41a7e9eef1c31bf43dff19cba19d9bd5e025a7cb323",
+            "kind": "public_refinement",
+            "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "reused": true,
+            "status": "VERIFIED"
+          }
+        },
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+              "kind": "body_conformance",
+              "obligation_hash": "4cbedaaafb6fb0004a638a9a409e4ad2b6cf25f03b61548538764f28ff4af37c",
+              "verification_context_hash": "f7a97b2e2a058b48ea9507f80bf4f44d30f719b6e44f91e551f377d9167d1f90"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+              "kind": "public_refinement",
+              "obligation_hash": "cfdb9b585ba1fabae64d9189194f6a4517e6b3ae22974db6e9c2232d00191b6e",
+              "public_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+              "verification_context_hash": "a9c98ed9b8486022e16723d279bda52d510ac1985157131a3f633cc3215751b9"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "solver": {
+          "name": "Z3",
+          "version": "4.13.3"
+        }
+      },
+      "return_A": {
+        "direct_checks": 0,
+        "roles": {
+          "body_conformance": {
+            "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "kind": "body_conformance",
+            "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "reused": true,
+            "status": "VERIFIED"
+          },
+          "public_refinement": {
+            "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "interface_hash": "b32ef349d34bf9a6306fb41a7e9eef1c31bf43dff19cba19d9bd5e025a7cb323",
+            "kind": "public_refinement",
+            "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "reused": true,
+            "status": "VERIFIED"
+          }
+        },
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+              "kind": "body_conformance",
+              "obligation_hash": "4cbedaaafb6fb0004a638a9a409e4ad2b6cf25f03b61548538764f28ff4af37c",
+              "verification_context_hash": "f7a97b2e2a058b48ea9507f80bf4f44d30f719b6e44f91e551f377d9167d1f90"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+              "kind": "public_refinement",
+              "obligation_hash": "cfdb9b585ba1fabae64d9189194f6a4517e6b3ae22974db6e9c2232d00191b6e",
+              "public_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+              "verification_context_hash": "a9c98ed9b8486022e16723d279bda52d510ac1985157131a3f633cc3215751b9"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "solver": {
+          "name": "Z3",
+          "version": "4.13.3"
+        }
+      },
+      "switch_B": {
+        "direct_checks": 5,
+        "roles": {
+          "body_conformance": {
+            "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "kind": "body_conformance",
+            "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "status": "VERIFIED"
+          },
+          "public_refinement": {
+            "contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "implementation_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+            "interface_hash": "b32ef349d34bf9a6306fb41a7e9eef1c31bf43dff19cba19d9bd5e025a7cb323",
+            "kind": "public_refinement",
+            "provided_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+            "status": "VERIFIED"
+          }
+        },
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+              "kind": "body_conformance",
+              "obligation_hash": "4cbedaaafb6fb0004a638a9a409e4ad2b6cf25f03b61548538764f28ff4af37c",
+              "verification_context_hash": "f7a97b2e2a058b48ea9507f80bf4f44d30f719b6e44f91e551f377d9167d1f90"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+              "kind": "public_refinement",
+              "obligation_hash": "cfdb9b585ba1fabae64d9189194f6a4517e6b3ae22974db6e9c2232d00191b6e",
+              "public_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+              "verification_context_hash": "a9c98ed9b8486022e16723d279bda52d510ac1985157131a3f633cc3215751b9"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "solver": {
+          "name": "Z3",
+          "version": "4.13.3"
+        }
+      }
+    }
+  },
+  "pinned_sources": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/build/server/tests/solver_recovery_target.py": "55ff7ca9287acc3ef912f97fcb83fd4286955a334b7a3608715e548821a5cdf0",
+    "research/formal-verification/RT-36/RT-36-TOOLCHAIN-DEADLINE-PUBLICATION.md": "8389b6eca9d393bab21baab42452f54b6777531252dc6b3e50ab7ed468c7d22c"
+  },
+  "python": "3.12.14",
+  "query_checks": {
+    "A": {
+      "exact_replies": [
+        "(:version \"4.13.3\")",
+        "llmlang-response-end",
+        "sat",
+        "llmlang-response-end",
+        "unsat",
+        "llmlang-response-end",
+        "sat",
+        "llmlang-response-end",
+        "unsat",
+        "llmlang-response-end",
+        "unsat",
+        "llmlang-response-end"
+      ],
+      "probes": [
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 0
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 2147483648
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 1
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 8388607
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 1065353216
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 2139095039
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 2139095040
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 4286578688
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 2143289345
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 4290772993
+        }
+      ],
+      "smt_sha256": "049d8b235679be04760185b816939a9b963b09cc75752b064ffb2ed8680d0dc7"
+    },
+    "B": {
+      "exact_replies": [
+        "(:version \"4.13.3\")",
+        "llmlang-response-end",
+        "sat",
+        "llmlang-response-end",
+        "unsat",
+        "llmlang-response-end",
+        "sat",
+        "llmlang-response-end",
+        "unsat",
+        "llmlang-response-end",
+        "unsat",
+        "llmlang-response-end"
+      ],
+      "probes": [
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 0
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 2147483648
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 1
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 8388607
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 1065353216
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 2139095039
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 2139095040
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 4286578688
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 2143289345
+        },
+        {
+          "dispositions": [
+            "sat",
+            "unsat",
+            "sat"
+          ],
+          "raw_word": 4290772993
+        }
+      ],
+      "smt_sha256": "049d8b235679be04760185b816939a9b963b09cc75752b064ffb2ed8680d0dc7"
+    }
+  },
+  "runner_sha256": "6fb3d25c86daa212d059ea456a287e260c713b9b3a57c6d3ed7517a46f022b7b",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "solver_artifacts": {
+    "A": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+    "B": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

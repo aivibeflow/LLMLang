@@ -1,0 +1,1902 @@
+{
+  "baseline": "177bc554cf9553ba13c4c1878bf10200becc8f9f",
+  "reports": [
+    {
+      "path": "research/formal-verification/RT-07/RT-07-BOOLEAN-EFFECT-ORDER-2026-11-25.md",
+      "blob": "af9a85567a9cb1fb85e958cef9841360d1ff845e"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-CALL-EVALUATION-2026-11-25.md",
+      "blob": "0c295388aab4f9c7019d25a116b22e437796f417"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-COHERENT-ENVIRONMENT-2026-11-25.md",
+      "blob": "6115d0c664dfd4062feb3fef82487e85fcb95f67"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DEAD-STORE-ALIAS-BOUNDARY-2026-11-25.md",
+      "blob": "e5ee38871fbeddde2895d99e84a322dba0def7ec"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DECLARED-OBSERVATION-PROFILE-2026-11-25.md",
+      "blob": "55bb5ca9d5b63867d0e701ecb84e5073b22e55f8"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-EXPLICIT-ENVIRONMENT-BOUNDARY-2026-11-25.md",
+      "blob": "0e7845ae9605f91390319d565731290e7e62b9c9"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-FINITE-CONTROL-SEMANTIC-ACCOUNTS-2026-11-25.md",
+      "blob": "34332511cc90b2abb6a42defc775c7a66b0cf422"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-FOUR-COUNTER-HISTORIES-2026-11-25.md",
+      "blob": "8fe921a621267ae702c4910a9ef832d658b70a53"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-IDENTICAL-BRANCH-GUARD-2026-11-25.md",
+      "blob": "994be04682b4b5ff245eefbd14613ddbcd8cba43"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-JOINT-OBSERVATION-REFINEMENT-2026-11-25.md",
+      "blob": "bd8fb886f29b31b0649b0c0b20770dbf9d19e383"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-NONDETERMINISTIC-REFINEMENT-2026-11-25.md",
+      "blob": "ce9cce0a7740df4a9327f9e27677a9b248b021e4"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-NONVACUOUS-CONTRACT-COMPOSITION-2026-11-25.md",
+      "blob": "0d66b3acd8df4377e2d74d11afcfb26a8a0224df"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-OBSERVABLE-REWRITE-CORRECTNESS.md",
+      "blob": "33c3e1bd6efaeba178d5c63324bdd40bcf1ad1d7"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-PARTIAL-OUTPUT-OBSERVATIONS-2026-11-25.md",
+      "blob": "637fceb1bb0ac02f6148375b9b57bcd88c0cff94"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-PER-CLAIM-LEAN-TRUST-2026-11-25.md",
+      "blob": "d8843246eb6da1dc8da34c5d3a80d2d354070dea"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-PROOF-VALIDITY-AND-ADEQUACY-2026-11-25.md",
+      "blob": "4a2188be79ee3a4495f6ffb06cdff70eb6dddc04"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-RECOVERY-CONTRACT-COMPOSITION-2026-11-25.md",
+      "blob": "009444f20724517fd500beb81dddc0a53f16fb3f"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-SEQUENTIAL-CONTRACT-COMPOSITION-2026-11-25.md",
+      "blob": "4704c06da4c1922e7735f07a35c921810ed6fa89"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-STATE-RESULT-OBSERVATIONAL-EQUIVALENCE-2026-11-25.md",
+      "blob": "00faad9399d434e51c2078ca7f3fc6593f3f956b"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-STATE-RESULT-REFERENCE-ENTRY-2026-11-25.md",
+      "blob": "b1b3d3c0da753d5049a55a9b8b7ce4d44500e50b"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-THREE-SEMANTICS-STATE-RESULT-2026-11-25.md",
+      "blob": "cbc2afaa1ccb6cea477f923e7e2ee86d776759b7"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-BOUND-METHOD-OBSERVATION-COMPLETENESS-2026-11-25.md",
+      "blob": "77a812569dd4d3a29913f4b00910e2fc46bf1785"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md",
+      "blob": "ac1c768f683874d923c38fcafcced6fbd40101eb"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-CONDITIONAL-EMBEDDING-CORRESPONDENCE-2026-11-25.md",
+      "blob": "0aa2bcc8327d2989156319c4bc14ed60e9f3c647"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-COUNTDOWN-LOOP-OBLIGATIONS-2026-11-24.md",
+      "blob": "046e3db819b2fdc718d196b19d68266361a4242d"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-DEEP-RECURSION-FUEL-2026-11-24.md",
+      "blob": "f1c37635d4b09fbf04428868309ffe170ba94417"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-GENERATED-CALL-CONTRACTS-2026-11-24.md",
+      "blob": "d628751165bb578e009b226262cf1e4ede04c105"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md",
+      "blob": "66e793ccfcfa1c258c89068d46727467c022d7ae"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-LEAN-ARTIFACT-REPLAY-2026-11-25.md",
+      "blob": "19c79eb24b46d7395137114971b6c0c3be7f9dd5"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-LEAN-COMPILED-DEPENDENCIES-2026-11-24.md",
+      "blob": "5bbc2e0fb40da7add6d70155336f64571173c2b3"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-MUTUAL-RECURSIVE-EFFECTS-2026-11-24.md",
+      "blob": "41657d4f84c6cbfb9f4d6a4e432cd5a98a8009b0"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-TRANSITIVE-PROOF-CLOSURE-2026-11-24.md",
+      "blob": "8a8df20076a77a2b047af25a79c9afc36df57f7c"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-WORKER-CANCEL-KERNEL-2026-11-25.md",
+      "blob": "6a0128ff1054cfca43e517128ba408a76ec4dc90"
+    }
+  ],
+  "claims": [
+    {
+      "id": "OP-01",
+      "document": 0,
+      "start": 7,
+      "end": 7,
+      "anchor": "Each operand produces a Boolean success or an error, a final cell and an ordered trace. A left error",
+      "class": "archive-source-review",
+      "claim": "Eager and short-circuit orders preserve different branches and first failures.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Finite C/local-cell corpus; no new compiler execution or language-level lowering proof.",
+      "falsifier": "An admitted pair bypasses an observable needed operand or admits forbidden reordered effects.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/BOOLEAN-EFFECT-ORDER-01/Order.lean",
+        "dd142840dc2d70ed8c6074747a3f7552695d20c0"
+      ]
+    },
+    {
+      "id": "OP-02",
+      "document": 0,
+      "start": 21,
+      "end": 28,
+      "anchor": "The finite fixture enumerates three initial cells, two operators and all ordered pairs of seven oper",
+      "class": "archived-artifact",
+      "claim": "Across 294 comparisons, 37 pairs keep result/cell but change the trace; 588 observed rows per archived native profile.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Finite C/local-cell corpus; no new compiler execution or language-level lowering proof.",
+      "falsifier": "A supposed trace-only discriminator actually differs by result or final cell.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/BOOLEAN-EFFECT-ORDER-01/evidence.json",
+        "88dd0c927025e3beecfdaf082d8bc955751cec2f"
+      ]
+    },
+    {
+      "id": "OP-03",
+      "document": 1,
+      "start": 5,
+      "end": 5,
+      "anchor": "Both candidate models evaluate the target before either argument. Each operand reads or toggles one ",
+      "class": "archive-source-review",
+      "claim": "Different operand schedules keep stable original parameter positions and do not enter the body after failure.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Restricted operand actions only; no new FFI or calling-convention check.",
+      "falsifier": "Source-order semantics permute formal binding or continue after terminal operand error.",
+      "affected": [
+        "PLAN §2.1"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/CALL-EVALUATION-01/evidence.json",
+        "800d1d2c6cdea1f7361f029887c1a178a9db635b"
+      ]
+    },
+    {
+      "id": "OP-04",
+      "document": 1,
+      "start": 15,
+      "end": 23,
+      "anchor": "The Rust fixture uses the `?` operator to return immediately from an operand failure. The C++ fixtur",
+      "class": "archived-artifact",
+      "claim": "Archived full, terminal-only and failure-stage counts reflect exact operand and cell traces.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Restricted operand actions only; no new FFI or calling-convention check.",
+      "falsifier": "A retained failure-stage witness enters the body or changes which actual operand ran.",
+      "affected": [
+        "PLAN §2.1"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/CALL-EVALUATION-01/evidence.json",
+        "800d1d2c6cdea1f7361f029887c1a178a9db635b"
+      ]
+    },
+    {
+      "id": "OP-05",
+      "document": 2,
+      "start": 7,
+      "end": 14,
+      "anchor": "| Policy | Accepted | Accepted with mixed origins | Accepted with no published pair in the interval ",
+      "class": "archived-artifact",
+      "claim": "Exact endpoints or authoritative field origins detect scoped mixed reads; wrapping tokens do not.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Not a generic concurrency, multi-resource transaction or distributed snapshot guarantee.",
+      "falsifier": "A recorded modulo token is treated as proof both reads came from one generation.",
+      "affected": [
+        "PLAN §2.1"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/COHERENT-ENVIRONMENT-01/evidence.json",
+        "ddc25174313d92bfa0b4b8324a5baf88d6ff1832"
+      ]
+    },
+    {
+      "id": "OP-06",
+      "document": 2,
+      "start": 18,
+      "end": 22,
+      "anchor": "The endpoint rule uses exact nonreused identities and returns a refusal when a publication is detect",
+      "class": "open-production-boundary",
+      "claim": "Pinned observations depend on retention and trusted per-field provenance.",
+      "check": "Record the missing link against exact affected claim; no evidence promotion.",
+      "limits": "Not a generic concurrency, multi-resource transaction or distributed snapshot guarantee.",
+      "falsifier": "A maintained provider supplies and verifies coherent origin coupling in this exact scope.",
+      "affected": [
+        "PLAN §2.1"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/COHERENT-ENVIRONMENT-01/evidence.json",
+        "ddc25174313d92bfa0b4b8324a5baf88d6ff1832"
+      ]
+    },
+    {
+      "id": "OP-07",
+      "document": 3,
+      "start": 17,
+      "end": 17,
+      "anchor": "The complete observation comprises both final cells, the optional read value and the ordered trace o",
+      "class": "archive-source-review",
+      "claim": "Observable store elimination must preserve optional reads and ordered exposed writes, not only final cells.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Two local cells, ordinary total stores and selected visibility instrumentation; no optimizer proof.",
+      "falsifier": "An intervening read changes under a supposedly exact guard.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/DEAD-STORE-BOUNDARY-01/Store.lean",
+        "6f32873b9c9246b6fbc633c26fc3f48cb6e2faa5"
+      ]
+    },
+    {
+      "id": "OP-08",
+      "document": 3,
+      "start": 25,
+      "end": 29,
+      "anchor": "| Guard | Admitted | False admissions | False refusals |",
+      "class": "archived-artifact",
+      "claim": "Final-cells-only admits 297 false cases, hidden store 54, exact scoped guard none in the finite archive.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Two local cells, ordinary total stores and selected visibility instrumentation; no optimizer proof.",
+      "falsifier": "The archived exact guard admits a different full observation.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/DEAD-STORE-BOUNDARY-01/evidence.json",
+        "280d16c8d85d1549d866eb7032f9cfe8c2ee64a6"
+      ]
+    },
+    {
+      "id": "OP-09",
+      "document": 4,
+      "start": 17,
+      "end": 22,
+      "anchor": "| Return | Exact tagged return payload for an admitted terminating scope. | The state/Result referen",
+      "class": "archive-source-review",
+      "claim": "A declared observation profile keeps error, state, I/O, resources and trace distinct.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "No chosen universal observation profile; constituent fixture evidence does not compose automatically.",
+      "falsifier": "A consumed field required by the profile is silently discarded.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/DECLARED-OBSERVATIONS-01/Profile.lean",
+        "e7f0f2f5c29b67f42edecd6df90753eaec01f64d"
+      ]
+    },
+    {
+      "id": "OP-10",
+      "document": 4,
+      "start": 27,
+      "end": 40,
+      "anchor": "## Replay and controls",
+      "class": "archived-artifact",
+      "claim": "Archive compares incomplete profiles separately from definitive match or mismatch.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "No chosen universal observation profile; constituent fixture evidence does not compose automatically.",
+      "falsifier": "Absent observation is treated as equality for the required field.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/DECLARED-OBSERVATIONS-01/evidence.json",
+        "ce9118889422232b1c04bc2f007ce3bec967976b"
+      ]
+    },
+    {
+      "id": "OP-11",
+      "document": 5,
+      "start": 7,
+      "end": 7,
+      "anchor": "A request contains an unsigned byte and an enable flag. The disabled path returns the byte without a",
+      "class": "archive-source-review",
+      "claim": "Disabled environmental read is not called; absent vs malformed inputs remain distinct.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Controlled synthetic POSIX inputs and exact parser only; no new native run.",
+      "falsifier": "Disabled computation depends on an unconsulted value.",
+      "affected": [
+        "ADR-039",
+        "ADR-069"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/ENVIRONMENT-BOUNDARY-01/Boundary.lean",
+        "a79fb0d1170611b6bcea9682df6077a16a0c74e2"
+      ]
+    },
+    {
+      "id": "OP-12",
+      "document": 5,
+      "start": 26,
+      "end": 30,
+      "anchor": "| Source subject and request | 744 | 480 | 0 |",
+      "class": "archived-artifact",
+      "claim": "Exact consulted raw values miss 96 safe reuses; parsed observations have zero stale among scoped comparisons.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Controlled synthetic POSIX inputs and exact parser only; no new native run.",
+      "falsifier": "Two parsed observations merge a difference required by the declared result.",
+      "affected": [
+        "ADR-039",
+        "ADR-069"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/ENVIRONMENT-BOUNDARY-01/evidence.json",
+        "8c7754be6ec14651f74b45f576d1b3e337f27e10"
+      ]
+    },
+    {
+      "id": "OP-13",
+      "document": 6,
+      "start": 5,
+      "end": 11,
+      "anchor": "A program has three internal locations and two distinct tagged terminal locations. Each internal loc",
+      "class": "archive-source-review",
+      "claim": "Return, error, deadlock and divergence require distinct outcome tags, absent fairness assumptions.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Only finite three-location unrestricted control, not scheduler fairness or whole-language semantics.",
+      "falsifier": "A reachable infinite path is categorized as successful finite execution.",
+      "affected": [
+        "PLAN §2.1"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/CONTROL-SEMANTIC-ACCOUNTS-01/evidence.json",
+        "bbe0520d3f5ef1b5094925a1ff62cd66fdfb77a9"
+      ]
+    },
+    {
+      "id": "OP-14",
+      "document": 6,
+      "start": 17,
+      "end": 29,
+      "anchor": "## Results",
+      "class": "independent-finite",
+      "claim": "32,768 graphs yield 98,304 start observations and 786,432 postconditions per mode.",
+      "check": "Independently enumerate exact pinned inputs and compare the relevant archived rows or result counts.",
+      "limits": "Only finite three-location unrestricted control, not scheduler fairness or whole-language semantics.",
+      "falsifier": "One exact graph/enabled-state pair disagrees with the archived maximal outcome or check digest.",
+      "affected": [
+        "PLAN §2.1"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/CONTROL-SEMANTIC-ACCOUNTS-01/evidence.json",
+        "bbe0520d3f5ef1b5094925a1ff62cd66fdfb77a9"
+      ]
+    },
+    {
+      "id": "OP-15",
+      "document": 7,
+      "start": 5,
+      "end": 5,
+      "anchor": "Across all 2,520 schedules of four two-step invocations, a C11 atomic fetch-add supplies a valid seq",
+      "class": "archived-artifact",
+      "claim": "Four-participant archive distinguishes single atomic fetch-add from split load/store.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Bounded controlled native increment fixture; no fresh concurrency or general wait-free proof.",
+      "falsifier": "A supposedly valid witness violates exact reply or real-time order.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/FOUR-COUNTER-HISTORIES-01/evidence.json",
+        "89c5a0b63e9f7d6d55b034d95eb20862ae5d9e32"
+      ]
+    },
+    {
+      "id": "OP-16",
+      "document": 7,
+      "start": 11,
+      "end": 24,
+      "anchor": "A sequential specification increments the counter and returns the new value. A history is linearizab",
+      "class": "archive-source-review",
+      "claim": "Interval constraints are stronger than matching a final counter.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Bounded controlled native increment fixture; no fresh concurrency or general wait-free proof.",
+      "falsifier": "Two non-overlapping calls swap observable order while final value stays equal.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/FOUR-COUNTER-HISTORIES-01/evidence.json",
+        "89c5a0b63e9f7d6d55b034d95eb20862ae5d9e32"
+      ]
+    },
+    {
+      "id": "OP-17",
+      "document": 8,
+      "start": 11,
+      "end": 13,
+      "anchor": "| Evaluate guard once, then use the common body | Establish that both branches have the same semanti",
+      "class": "archive-source-review",
+      "claim": "An identical branch may preserve evaluation of its effectful guard exactly once, not erase it unconditionally.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Exact abstract guard/body families only; no production optimization qualification.",
+      "falsifier": "Removing a guard suppresses reachable ordered effect or failure.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/IDENTICAL-BRANCH-01/evidence.json",
+        "8909e29c0ca152837908caf0f9562d57308c018f"
+      ]
+    },
+    {
+      "id": "OP-18",
+      "document": 8,
+      "start": 17,
+      "end": 25,
+      "anchor": "The finite fixture covers 150 guards from three initial states, five state update policies, two choi",
+      "class": "archived-artifact",
+      "claim": "The archived 150 guards × six exact bodies separate original, once, erase and duplicate routes.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Exact abstract guard/body families only; no production optimization qualification.",
+      "falsifier": "Once evaluates the guard differently from the original on one scoped input.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/IDENTICAL-BRANCH-01/evidence.json",
+        "8909e29c0ca152837908caf0f9562d57308c018f"
+      ]
+    },
+    {
+      "id": "OP-19",
+      "document": 9,
+      "start": 7,
+      "end": 7,
+      "anchor": "A declared projection maps one complete run to one observation. Applying the same projection to ever",
+      "class": "archived-artifact",
+      "claim": "Projection transports refinement for observers constant on its fibers.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Synthetic complete observation alphabet and two modeled fields, not arbitrary contexts.",
+      "falsifier": "Two equal projections permit distinguishable results for claimed admissible downstream observer.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/JOINT-OBSERVATION-REFINEMENT-01/evidence.json",
+        "e20e54baa0b6986f8c09d5c9ee2cbecf976cbb69"
+      ]
+    },
+    {
+      "id": "OP-20",
+      "document": 9,
+      "start": 13,
+      "end": 24,
+      "anchor": "The finite alphabet is the product of two result tags and four ordered traces, including the two ord",
+      "class": "independent-finite",
+      "claim": "Across 65,536 ordered run-set pairs, separate margins admit 20,912 false refinements.",
+      "check": "Independently enumerate exact pinned inputs and compare the relevant archived rows or result counts.",
+      "limits": "Synthetic complete observation alphabet and two modeled fields, not arbitrary contexts.",
+      "falsifier": "A matched tag and trace margin is assumed to characterize the recorded distinguishing context.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/JOINT-OBSERVATION-REFINEMENT-01/evidence.json",
+        "e20e54baa0b6986f8c09d5c9ee2cbecf976cbb69"
+      ]
+    },
+    {
+      "id": "OP-21",
+      "document": 10,
+      "start": 22,
+      "end": 29,
+      "anchor": "The executable comparison enumerates every directed edge subset from two transient states to either ",
+      "class": "independent-finite",
+      "claim": "All 512 initial states and 262,144 ordered pairs distinguish 47,628 false terminal-only refinements.",
+      "check": "Independently enumerate exact pinned inputs and compare the relevant archived rows or result counts.",
+      "limits": "No fairness guarantees, liveness of OS scheduling, or unbounded operational programs.",
+      "falsifier": "A rechecked explicit reachable divergence is absent from reported outcomes.",
+      "affected": [
+        "PLAN §2.1"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/NONDETERMINISTIC-REFINEMENT-01/Refinement.lean",
+        "99f013b60e56277140ea314bbb929f2d91289ed0"
+      ]
+    },
+    {
+      "id": "OP-22",
+      "document": 10,
+      "start": 31,
+      "end": 35,
+      "anchor": "A state that can either return or repeat its self-loop has a returning execution and a divergent exe",
+      "class": "open-production-boundary",
+      "claim": "May-return is not must-return; reachable cycles can coexist with returning paths.",
+      "check": "Record the missing link against exact affected claim; no evidence promotion.",
+      "limits": "No fairness guarantees, liveness of OS scheduling, or unbounded operational programs.",
+      "falsifier": "A separately admitted fairness premise excludes the repeated cycle in every relevant run.",
+      "affected": [
+        "PLAN §2.1"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/NONDETERMINISTIC-REFINEMENT-01/evidence.json",
+        "0df763c32821844a87f0c99a1ca80d51f5414a7b"
+      ]
+    },
+    {
+      "id": "OP-23",
+      "document": 11,
+      "start": 11,
+      "end": 20,
+      "anchor": "The test varies every subset of five prefix outcomes, every subset of four possible outcomes at each",
+      "class": "independent-finite",
+      "claim": "32,768 cases include 13,719 uncovered compositions with a nonempty carrier set and 2,401 empty vacuous checks.",
+      "check": "Independently enumerate exact pinned inputs and compare the relevant archived rows or result counts.",
+      "limits": "Closed prefix/continuation alphabet; no broad handler or progress proof.",
+      "falsifier": "Composition claims coverage though an admitted continuation has no modeled outcome.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/NONVACUOUS-CONTRACTS-01/evidence.json",
+        "61b10db050e46642b3f2c21453ceaeb54669e545"
+      ]
+    },
+    {
+      "id": "OP-24",
+      "document": 11,
+      "start": 22,
+      "end": 25,
+      "anchor": "For example, a prefix may fail explicitly or succeed at state 0. If the successor has no declared ou",
+      "class": "archive-source-review",
+      "claim": "Explicit divergence is an outcome, not missing coverage or a promised return.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Closed prefix/continuation alphabet; no broad handler or progress proof.",
+      "falsifier": "An explicit diverging branch is treated as no model outcome.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/NONVACUOUS-CONTRACTS-01/evidence.json",
+        "61b10db050e46642b3f2c21453ceaeb54669e545"
+      ]
+    },
+    {
+      "id": "OP-25",
+      "document": 12,
+      "start": 25,
+      "end": 29,
+      "anchor": "The executable pass folds literal addition, removes a pure integer zero on either side of an additio",
+      "class": "prior-native-log",
+      "claim": "Historical exact expression theorem preserves result and ordered trace, with three named axiom reports.",
+      "check": "Reacquire exact recorded GitHub Actions proof transcript and compare source bytes, tool version and named claim axiom sets.",
+      "limits": "Historical warning-as-error Lean 4.36.0; no fresh local kernel invocation or model for overflow/cleanup.",
+      "falsifier": "Named theorem, installed Lean version or source digest disagrees with original workflow result.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/ObservableRewrite.lean",
+        "98bd38f297e91840c56664ef00fbd5f28c3a81b8"
+      ]
+    },
+    {
+      "id": "OP-26",
+      "document": 12,
+      "start": 33,
+      "end": 37,
+      "anchor": "The result provides a proof shape for source and graph rewrites with ordered observations. Per-artif",
+      "class": "open-production-boundary",
+      "claim": "A theorem about its model does not prove production compiler preservation.",
+      "check": "Record the missing link against exact affected claim; no evidence promotion.",
+      "limits": "Historical warning-as-error Lean 4.36.0; no fresh local kernel invocation or model for overflow/cleanup.",
+      "falsifier": "Machine/native behavior is justified only by an independent lowering theorem or exact scoped correspondence.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/ObservableRewrite.lean",
+        "98bd38f297e91840c56664ef00fbd5f28c3a81b8"
+      ]
+    },
+    {
+      "id": "OP-27",
+      "document": 13,
+      "start": 5,
+      "end": 5,
+      "anchor": "A compiler may combine adjacent output chunks. This changes the first requested write size even if t",
+      "class": "archive-source-review",
+      "claim": "Write coalescing can preserve bytes/status while changing adapter call trace.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Original pipe harness simulates limited write results; not a fresh network or timing test.",
+      "falsifier": "A requested adapter-call observation is erased by a transformation claimed to preserve it.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/PARTIAL-OUTPUT-01/Prefix.lean",
+        "6ca50110ea0189e3a3d4509edaf367bf7fce96a6"
+      ]
+    },
+    {
+      "id": "OP-28",
+      "document": 13,
+      "start": 20,
+      "end": 29,
+      "anchor": "The C probe uses an actual POSIX pipe and simulates short results, the initial `EINTR` and budget-tr",
+      "class": "archived-artifact",
+      "claim": "Archived 2,316 C rows per build distinguish robust prefix processing from losing short-write progress.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Original pipe harness simulates limited write results; not a fresh network or timing test.",
+      "falsifier": "A supposed robust case drops accepted bytes or changes required error status.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/PARTIAL-OUTPUT-01/evidence.json",
+        "83879e1b8beacf68173d20738d98f2bcf17a5479"
+      ]
+    },
+    {
+      "id": "OP-29",
+      "document": 14,
+      "start": 21,
+      "end": 30,
+      "anchor": "Four declarations pass the annotation against the exact closed arithmetic proposition. The first and",
+      "class": "archived-artifact",
+      "claim": "Same expected theorem can be kernel-only, conditional imported premise, native-trust, or forbidden placeholder.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Exact model proof, retained sources and policy results; no arbitrary premise or fresh verification.",
+      "falsifier": "Local proof result qualifies independently of exact axiom set and requested theorem.",
+      "affected": [
+        "ADR-039",
+        "ADR-069"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/PER-CLAIM-TRUST-01/evidence.json",
+        "2d74878f78f0cc34d8ed1d41ed0334f4a67238a4"
+      ]
+    },
+    {
+      "id": "OP-30",
+      "document": 14,
+      "start": 32,
+      "end": 35,
+      "anchor": "The conditional theorem has an empty axiom list and an explicit premise in its type. When the checke",
+      "class": "open-production-boundary",
+      "claim": "Strict placeholder refusal and missing explicit premise are not equivalent to ordinary import success.",
+      "check": "Record the missing link against exact affected claim; no evidence promotion.",
+      "limits": "Exact model proof, retained sources and policy results; no arbitrary premise or fresh verification.",
+      "falsifier": "Production checked admission accepts an unproved `sorry` or stale goal as closed.",
+      "affected": [
+        "ADR-039",
+        "ADR-069"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/PER-CLAIM-TRUST-01/evidence.json",
+        "2d74878f78f0cc34d8ed1d41ed0334f4a67238a4"
+      ]
+    },
+    {
+      "id": "OP-31",
+      "document": 15,
+      "start": 5,
+      "end": 9,
+      "anchor": "A contract over total deterministic functions has an eligibility predicate and a relation on input a",
+      "class": "archive-source-review",
+      "claim": "Proof validity, functional transfer, coverage and adequacy to intent are distinct.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Two-value total deterministic function model, not informal intent inference.",
+      "falsifier": "A narrowly true contract is substituted for broader intent without its coverage obligation.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/PROOF-ADEQUACY-01/Adequacy.lean",
+        "1418a7b8637a8e1ff29fb1d5935fab291c5f28da"
+      ]
+    },
+    {
+      "id": "OP-32",
+      "document": 15,
+      "start": 27,
+      "end": 36,
+      "anchor": "The complete finite comparison crosses 64 Boolean contracts with 64 intent records and checks all fo",
+      "class": "independent-finite",
+      "claim": "4,096 pairs include 1,767 feasible failed transfers, 960 infeasible vacuous implications.",
+      "check": "Independently enumerate exact pinned inputs and compare the relevant archived rows or result counts.",
+      "limits": "Two-value total deterministic function model, not informal intent inference.",
+      "falsifier": "An exact total-function witness contradicts reported admissibility.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/PROOF-ADEQUACY-01/evidence.json",
+        "5374d3c1d834f2525e71393bf2015de1f3c397be"
+      ]
+    },
+    {
+      "id": "OP-33",
+      "document": 16,
+      "start": 5,
+      "end": 5,
+      "anchor": "A recovery handler runs for a selected error code. Its precondition applies to the code and state at",
+      "class": "archive-source-review",
+      "claim": "A selected recovery handler receives the actual failed state and preserves the primary event prefix.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Finite tagged recovery without general external rollback or scheduler semantics.",
+      "falsifier": "Handler reads the initial state or imports an unrelated error tag.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/RECOVERY-CONTRACTS-01/Recovery.lean",
+        "dc99a6cdc28f68cf239467870de33ce9d684be2b"
+      ]
+    },
+    {
+      "id": "OP-34",
+      "document": 16,
+      "start": 19,
+      "end": 26,
+      "anchor": "The finite model uses two states, two error codes and nine primary outcome variants per initial stat",
+      "class": "archived-artifact",
+      "claim": "Archived failure variants separate existential handoff, state rollback, cancellation-as-retry, and prefix erasure.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Finite tagged recovery without general external rollback or scheduler semantics.",
+      "falsifier": "Recorded mutant equivalent only by scalar result passes exact comparison.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/RECOVERY-CONTRACTS-01/evidence.json",
+        "5b629bbac17dc629bad4b679ccbaf32dc00018f4"
+      ]
+    },
+    {
+      "id": "OP-35",
+      "document": 17,
+      "start": 24,
+      "end": 31,
+      "anchor": "The finite comparison enumerates all 15 nonempty subsets of four first outcomes and all four possibl",
+      "class": "independent-finite",
+      "claim": "Universal successful-state handoff accepts 32/60; existential produces eight false admissions.",
+      "check": "Independently enumerate exact pinned inputs and compare the relevant archived rows or result counts.",
+      "limits": "Exact finite contract pairs, not generalized effectful program composition.",
+      "falsifier": "One admitted context leaves a reachable successful branch inadmissible.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/SEQUENTIAL-CONTRACTS-01/Sequence.lean",
+        "b5d188c82299bb16289b5c0833302c5359366714"
+      ]
+    },
+    {
+      "id": "OP-36",
+      "document": 17,
+      "start": 33,
+      "end": 35,
+      "anchor": "The existential rule admits a left contract that can succeed in either state when the right contract",
+      "class": "independent-finite",
+      "claim": "Already failing prefix does not require second-step precondition; independently reconstructed 972 concrete refinements.",
+      "check": "Independently enumerate exact pinned inputs and compare the relevant archived rows or result counts.",
+      "limits": "Exact finite contract pairs, not generalized effectful program composition.",
+      "falsifier": "A prior failure consumes a successor state precondition or loses its trace prefix.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/SEQUENTIAL-CONTRACTS-01/evidence.json",
+        "4a06899334790a34e53f30158611fcc35fb7b75e"
+      ]
+    },
+    {
+      "id": "OP-37",
+      "document": 18,
+      "start": 31,
+      "end": 36,
+      "anchor": "| `wp_agrees` | All named command constructors, cells, histories and postconditions |",
+      "class": "archived-artifact",
+      "claim": "Preservation of all postconditions implies full observation equality under the declared model.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "No fresh Lean invocation or arbitrary SPG source correspondence.",
+      "falsifier": "Equal result and final state alone prove narrowed observation equality.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/THREE-SEMANTICS-01/Observation.lean",
+        "747134cf5e0c2407dac637fe625e0bb36ab60942"
+      ]
+    },
+    {
+      "id": "OP-38",
+      "document": 18,
+      "start": 40,
+      "end": 40,
+      "anchor": "The replay regenerates the 8,210 pinned comparison rows, assembles an exact Lean equality for each r",
+      "class": "archived-artifact",
+      "claim": "Archived 8,210 Lean equality rows and fresh executable observation checks are separate evidence.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "No fresh Lean invocation or arbitrary SPG source correspondence.",
+      "falsifier": "Python comparison is described as fresh kernel success.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/THREE-SEMANTICS-01/lean-evidence.json",
+        "65cb10646ffbea4737eeade9359647c8ba4bd158"
+      ]
+    },
+    {
+      "id": "OP-39",
+      "document": 19,
+      "start": 13,
+      "end": 21,
+      "anchor": "| `[\"skip\"]` | Return successful unit without a new event. |",
+      "class": "fresh-executable",
+      "claim": "Exact reference routes strict, bind and lazy branch observations distinctly.",
+      "check": "Run the exact pinned reference entry against an independently implemented task-stack evaluator.",
+      "limits": "State/Result exact-reference Python module and finite admitted language only.",
+      "falsifier": "A body continues after bind failure or duplicates an observable action.",
+      "affected": [
+        "PLAN §2.1"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/STATE-RESULT-REFERENCE-01/evidence.json",
+        "f1b039abff090b45139e72c9ea954a75646c33f9"
+      ]
+    },
+    {
+      "id": "OP-40",
+      "document": 19,
+      "start": 41,
+      "end": 41,
+      "anchor": "All 8,210 encoded requests from the existing finite corpus match both the recursive operational eval",
+      "class": "archived-artifact",
+      "claim": "Archived malformed-input controls are not part of the new admitted-input replay.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "State/Result exact-reference Python module and finite admitted language only.",
+      "falsifier": "Fresh replay falsely reports testing the exact 15 archived refusal inputs.",
+      "affected": [
+        "PLAN §2.1"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/STATE-RESULT-REFERENCE-01/evidence.json",
+        "f1b039abff090b45139e72c9ea954a75646c33f9"
+      ]
+    },
+    {
+      "id": "OP-41",
+      "document": 20,
+      "start": 9,
+      "end": 9,
+      "anchor": "The finite state is one cell with values 0 and 1. The leaves are successful no-op, read cell, write ",
+      "class": "archive-source-review",
+      "claim": "Observation includes result, exact one-cell state, and ordered read/write events.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Fresh check of an exact reference route, not a rerun of every earlier interpreter/kernel proof.",
+      "falsifier": "Planned error silently rewinds prior state or drops a trace prefix.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/THREE-SEMANTICS-01/evidence.json",
+        "574d9872cd1c127e752c7bdbcb6e8e456f794fca"
+      ]
+    },
+    {
+      "id": "OP-42",
+      "document": 20,
+      "start": 30,
+      "end": 35,
+      "anchor": "There are five leaf programs, 100 depth-one programs, and 4,000 depth-two programs with exactly one ",
+      "class": "fresh-executable",
+      "claim": "Fresh 8,210 exact reference comparisons preserve the strict/bind distinction and equal-value/different-trace witness.",
+      "check": "Run the exact pinned reference entry against an independently implemented task-stack evaluator.",
+      "limits": "Fresh check of an exact reference route, not a rerun of every earlier interpreter/kernel proof.",
+      "falsifier": "Independent stack evaluator differs on one exact source term and initial cell.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-07/THREE-SEMANTICS-01/evidence.json",
+        "574d9872cd1c127e752c7bdbcb6e8e456f794fca"
+      ]
+    },
+    {
+      "id": "OP-43",
+      "document": 21,
+      "start": 7,
+      "end": 7,
+      "anchor": "The context has fixed left and right receiver roles, an immutable integer bias for each role, and ei",
+      "class": "archive-source-review",
+      "claim": "Context identity needs fixed receiver role, sharing and bias beyond code/payload equality.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Two-receiver mathematical model and archived native settings; no method syntax/ABI decision.",
+      "falsifier": "Two equal code objects with different sharing are labeled substitutable without behavior.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/BOUND-METHOD-OBSERVATIONS-01/Receiver.lean",
+        "ef767c6a2194abc59bd0ac5661d373353990b2bd"
+      ]
+    },
+    {
+      "id": "OP-44",
+      "document": 21,
+      "start": 26,
+      "end": 39,
+      "anchor": "The runner pins the native archive and the C and Rust source digests. It reconstructs the native pol",
+      "class": "archived-artifact",
+      "claim": "Five probe positions can miss alias differences; exact full signatures are archived separately.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Two-receiver mathematical model and archived native settings; no method syntax/ABI decision.",
+      "falsifier": "A missing distinguishing probe is counted as successfully preserving every operation.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/BOUND-METHOD-OBSERVATIONS-01/evidence.json",
+        "a697d1866b2a852291aaffe86eb8755939a9c570"
+      ]
+    },
+    {
+      "id": "OP-45",
+      "document": 22,
+      "start": 9,
+      "end": 15,
+      "anchor": "| Pending | No usable exact local proof is available. |",
+      "class": "archive-source-review",
+      "claim": "Caller can be conditional, unknown, rejected, refuted or conflicted without being closed.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Local caller and one transitive provider premise; no new ordinary Toolchain workflow.",
+      "falsifier": "Missing/mismatched or opposing receipt creates closed result.",
+      "affected": [
+        "ADR-039",
+        "ADR-069"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/CALLER-EVIDENCE-STATES-01/evidence.json",
+        "4141e09abcf6a33e7b62a9f5af011781176d35df"
+      ]
+    },
+    {
+      "id": "OP-46",
+      "document": 22,
+      "start": 21,
+      "end": 29,
+      "anchor": "The matrix varies nine statuses or mismatch conditions for each of three roles. The model closes exa",
+      "class": "archived-artifact",
+      "claim": "Scope-free and latest-job-only schedules differ from exact binding-based closure.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Local caller and one transitive provider premise; no new ordinary Toolchain workflow.",
+      "falsifier": "A positive stale artifact is accepted for a changed provider version in the recorded schedule.",
+      "affected": [
+        "ADR-039",
+        "ADR-069"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/CALLER-EVIDENCE-STATES-01/evidence.json",
+        "4141e09abcf6a33e7b62a9f5af011781176d35df"
+      ]
+    },
+    {
+      "id": "OP-47",
+      "document": 23,
+      "start": 9,
+      "end": 13,
+      "anchor": "| Deep | Decode the structured JSON term into a typed expression and interpret it in Lean. Retain th",
+      "class": "archived-artifact",
+      "claim": "Hybrid decoder correspondence binds exact term and generated function, not simply example outputs.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "No fresh kernel/compiler and existing typed call/condition fragment only.",
+      "falsifier": "A different decoded JSON payload still qualifies the same closed theorem.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/CONDITIONAL-EMBEDDINGS-01/evidence.json",
+        "e0b782549758b92966eec97eaac24a5be5d5089a"
+      ]
+    },
+    {
+      "id": "OP-48",
+      "document": 23,
+      "start": 21,
+      "end": 25,
+      "anchor": "| Source program/input pairs, tested in both notations | 84 |",
+      "class": "archived-artifact",
+      "claim": "12 exact structured decodes and 168 ground Lean comparisons, with unsupported and wrong-trace refusals, are archived.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "No fresh kernel/compiler and existing typed call/condition fragment only.",
+      "falsifier": "Native overflow consequences are inferred from mathematical integer lowering.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/CONDITIONAL-EMBEDDINGS-01/evidence.json",
+        "e0b782549758b92966eec97eaac24a5be5d5089a"
+      ]
+    },
+    {
+      "id": "OP-49",
+      "document": 24,
+      "start": 29,
+      "end": 32,
+      "anchor": "| Initialization | Establish the invariant before the first guard test, including an empty trace. |",
+      "class": "archive-source-review",
+      "claim": "Initialization, preservation, strict decrease and exit are separate obligations.",
+      "check": "Review exact current source, preserved proposition/fixture qualifications and pinned record.",
+      "limits": "Natural countdown source fixture, fresh arithmetic not a fresh proof replay.",
+      "falsifier": "A zero decrease is accepted as total correctness under the same measure.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/LOOP-OBLIGATIONS-01/LoopCore.lean",
+        "9331119f76dc4545e21eca0e24eb70e79f13aeb3"
+      ]
+    },
+    {
+      "id": "OP-50",
+      "document": 24,
+      "start": 38,
+      "end": 47,
+      "anchor": "Each generated program also runs six successful concrete input and fuel pairs and two exhausted pair",
+      "class": "independent-finite",
+      "claim": "All 16 values/ordered traces for two strides and exhausted pairs match an independent recurrence.",
+      "check": "Independently enumerate exact pinned inputs and compare the relevant archived rows or result counts.",
+      "limits": "Natural countdown source fixture, fresh arithmetic not a fresh proof replay.",
+      "falsifier": "Returned scalar coincides but r/a trace order differs for a scoped success.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/LOOP-OBLIGATIONS-01/evidence.json",
+        "81eae044282bf2e177264c2d8a2f7232be0eba15"
+      ]
+    },
+    {
+      "id": "OP-51",
+      "document": 25,
+      "start": 7,
+      "end": 9,
+      "anchor": "The runner reads the exact stored term and local-call vector of each previously checked recursive SP",
+      "class": "archived-artifact",
+      "claim": "Deep fuel spending and direct shallow termination agree under exact scoped relation, with explicit exhaustion.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Exact archived positive/negative SPG inputs; no new lowering or general recursion proof.",
+      "falsifier": "Exhaustion becomes success or theorem silently applies outside natural domain.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/DEEP-FUEL-01/evidence.json",
+        "3aade48cdf4dcd393a920c38ee428b4a33bc77db"
+      ]
+    },
+    {
+      "id": "OP-52",
+      "document": 25,
+      "start": 26,
+      "end": 31,
+      "anchor": "| keyed | 260 | 182 | 102 |",
+      "class": "archived-artifact",
+      "claim": "Two encodings retain matched sufficient/nonnegative exhausted/negative exhausted classes.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Exact archived positive/negative SPG inputs; no new lowering or general recursion proof.",
+      "falsifier": "Negative input inherits the same natural-rank termination consequence.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/DEEP-FUEL-01/evidence.json",
+        "3aade48cdf4dcd393a920c38ee428b4a33bc77db"
+      ]
+    },
+    {
+      "id": "OP-53",
+      "document": 26,
+      "start": 22,
+      "end": 22,
+      "anchor": "The conditional theorem quantifies over any provider function satisfying the extracted trace contrac",
+      "class": "archived-artifact",
+      "claim": "Modular operation-call theorem excludes the choice of concrete provider while retaining required contract.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Authenticated applicability/general native call coverage is not established.",
+      "falsifier": "A different provider closes the same claim using stale provider verification.",
+      "affected": [
+        "ADR-020",
+        "PLAN §2.4"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/GENERATED-CALL-01/CallCore.lean",
+        "72d7cf9d9f236776d3ed9217870db7ae652cf7ad"
+      ]
+    },
+    {
+      "id": "OP-54",
+      "document": 26,
+      "start": 28,
+      "end": 36,
+      "anchor": "| Baseline, provider adds 1 | Caller and provider close | Caller and provider close |",
+      "class": "archived-artifact",
+      "claim": "Rebinding, strict trace reversal and broader provider contract affect separate proof boundaries.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Authenticated applicability/general native call coverage is not established.",
+      "falsifier": "Conditionally checked caller automatically proves closure even when current provider fails conformance.",
+      "affected": [
+        "ADR-020",
+        "PLAN §2.4"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/GENERATED-CALL-01/evidence.json",
+        "b9021ad7d210d716d9ff00f77a70351e961b3083"
+      ]
+    },
+    {
+      "id": "OP-55",
+      "document": 27,
+      "start": 7,
+      "end": 7,
+      "anchor": "The fixture compiles two typed `Int → Bool` functions. At zero they return different Boolean literal",
+      "class": "archived-artifact",
+      "claim": "Two typed mutual functions use exact local call positions and a naturals measure.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Archive-only theorem runs; signed-negative source is outside NAT rank.",
+      "falsifier": "A nondecreasing recursive call validates the same total theorem.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/MUTUAL-TERMINATION-01/evidence.json",
+        "4354d17562dc936f64884d2937484ae79d2c6e79"
+      ]
+    },
+    {
+      "id": "OP-56",
+      "document": 27,
+      "start": 24,
+      "end": 32,
+      "anchor": "| Exact SPG group identity, prefix | `a973b3f076cc` | `620265a2d526` |",
+      "class": "archived-artifact",
+      "claim": "Keyed and structural identity differ, despite equivalent bounded parity results and fuel transitions.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Archive-only theorem runs; signed-negative source is outside NAT rank.",
+      "falsifier": "Equal output is used as authority for interchangeable exact group artifacts.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/MUTUAL-TERMINATION-01/evidence.json",
+        "4354d17562dc936f64884d2937484ae79d2c6e79"
+      ]
+    },
+    {
+      "id": "OP-57",
+      "document": 28,
+      "start": 21,
+      "end": 21,
+      "anchor": "The SQLite prototype stores and reopens five exact artifact roles, including both compiled modules. ",
+      "class": "archived-artifact",
+      "claim": "Stored tactics, terms, fresh generation, and imported compiled objects carry different dependency obligations.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Fixed proposition and toolchain archive, not fresh kernel and not automatic policy.",
+      "falsifier": "Ordinary import is used alone to assert new provider semantics.",
+      "affected": [
+        "ADR-039",
+        "ADR-069"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/LEAN-ARTIFACT-REPLAY-01/evidence.json",
+        "706dd55286af0dbd23a004ce13f1fe2f8c25b03b"
+      ]
+    },
+    {
+      "id": "OP-58",
+      "document": 28,
+      "start": 27,
+      "end": 30,
+      "anchor": "| Original `n + 0` | Checked | Checked | Checked | Checked | Checked |",
+      "class": "archived-artifact",
+      "claim": "Definitional equality allows term rechecking but exact compiled reuse refuses the changed bytes; meaningful change invalidates more routes.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Fixed proposition and toolchain archive, not fresh kernel and not automatic policy.",
+      "falsifier": "Compiled import with old definitions demonstrates equivalent new lease or proof context.",
+      "affected": [
+        "ADR-039",
+        "ADR-069"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/LEAN-ARTIFACT-REPLAY-01/evidence.json",
+        "706dd55286af0dbd23a004ce13f1fe2f8c25b03b"
+      ]
+    },
+    {
+      "id": "OP-59",
+      "document": 29,
+      "start": 11,
+      "end": 11,
+      "anchor": "The [provider](LEAN-DEPENDENCIES-01/Provider.lean) exports two theorems of the same type. One proves",
+      "class": "archived-artifact",
+      "claim": "Direct proof references can be unavailable while transitive axiom summaries remain visible.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Only tracked public Lean fixtures checked; no hidden source and no fresh inspection run.",
+      "falsifier": "Public declaration type list is used as complete proof dependency graph.",
+      "affected": [
+        "ADR-039",
+        "ADR-069"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/LEAN-DEPENDENCIES-01/Provider.lean",
+        "72a8ad6bc10717f82b688cb86fa26442cb2673fc"
+      ]
+    },
+    {
+      "id": "OP-60",
+      "document": 29,
+      "start": 27,
+      "end": 32,
+      "anchor": "| During provider and caller compilation | The current module's proof values expose direct dependenc",
+      "class": "archived-artifact",
+      "claim": "Normal downstream module import and import-all reveal different proof terms but separate trust summaries.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Only tracked public Lean fixtures checked; no hidden source and no fresh inspection run.",
+      "falsifier": "Missing edge in imported public view is treated as proof that the premise was unused.",
+      "affected": [
+        "ADR-039",
+        "ADR-069"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/LEAN-DEPENDENCIES-01/evidence.json",
+        "729db813e7ea82cd428ba1dd32f89ca2b7f6fcd7"
+      ]
+    },
+    {
+      "id": "OP-61",
+      "document": 30,
+      "start": 7,
+      "end": 9,
+      "anchor": "The fixture compiles two typed `Int → Int` SPG implementations. On zero, each emits its own base eve",
+      "class": "archived-artifact",
+      "claim": "Mutual recursion's result and ordered enter/base/exit sequence need a natural decrease and reverse unwinding model.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Named two-member fixture; no new native execution or general SCC extraction.",
+      "falsifier": "Same event multiset is accepted as equal trace under order-sensitive observation.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/MUTUAL-EFFECTS-01/evidence.json",
+        "1c43e219550a2ae5974de8eda4b41c96f3a665a6"
+      ]
+    },
+    {
+      "id": "OP-62",
+      "document": 30,
+      "start": 26,
+      "end": 29,
+      "anchor": "| keyed | 40 | 32 | 8 |",
+      "class": "archived-artifact",
+      "claim": "Eighty archived observations retain in-contract and out-of-finite-contract distinctions across encodings.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "Named two-member fixture; no new native execution or general SCC extraction.",
+      "falsifier": "Out-of-finite-contract literal results are counted as admitted theorem coverage.",
+      "affected": [
+        "PLAN §2.5"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/MUTUAL-EFFECTS-01/evidence.json",
+        "1c43e219550a2ae5974de8eda4b41c96f3a665a6"
+      ]
+    },
+    {
+      "id": "OP-63",
+      "document": 31,
+      "start": 28,
+      "end": 33,
+      "anchor": "The transitive candidate follows the complete expected graph, matches each receipt at its exact clai",
+      "class": "independent-finite",
+      "claim": "Three-node closure requires an acyclic justification path and exact receipts; 879/12,288 close, 2,577 local-only false admits.",
+      "check": "Independently enumerate exact pinned inputs and compare the relevant archived rows or result counts.",
+      "limits": "Synthetic exact receipt graph; no independent solver or proof authentication evaluated.",
+      "falsifier": "A cycle justifies itself or a missing transitive receipt qualifies a root.",
+      "affected": [
+        "ADR-039",
+        "ADR-069"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/TRANSITIVE-CLOSURE-01/evidence.json",
+        "8df3962855d2b9bf1eb1c953e25876982a303718"
+      ]
+    },
+    {
+      "id": "OP-64",
+      "document": 31,
+      "start": 43,
+      "end": 47,
+      "anchor": "## Implementation consequence",
+      "class": "open-production-boundary",
+      "claim": "A checked closure graph does not establish the proof producer or source-to-observation correspondence.",
+      "check": "Record the missing link against exact affected claim; no evidence promotion.",
+      "limits": "Synthetic exact receipt graph; no independent solver or proof authentication evaluated.",
+      "falsifier": "Maintained exact build and verified artifact imports close all graph edges under active revision.",
+      "affected": [
+        "ADR-039",
+        "ADR-069"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/TRANSITIVE-CLOSURE-01/evidence.json",
+        "8df3962855d2b9bf1eb1c953e25876982a303718"
+      ]
+    },
+    {
+      "id": "OP-65",
+      "document": 32,
+      "start": 7,
+      "end": 9,
+      "anchor": "A role starts idle. It may acquire a handle, accept a cancellation before the next effect, attempt a",
+      "class": "archived-artifact",
+      "claim": "Guarded worker model separates release-before-report, known outcome and revocation.",
+      "check": "Verify exact archived artifact identity and its stated theorem/observation limits; no local kernel pass claimed.",
+      "limits": "No fresh worker/cancel replay or integration guarantee.",
+      "falsifier": "A revoked task writes or terminal result leaves the resource owned.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/WORKER-CANCEL-01/Worker.lean",
+        "be1fddd16e86a8aa8d54b7c9147bd0dd1b884676"
+      ]
+    },
+    {
+      "id": "OP-66",
+      "document": 32,
+      "start": 37,
+      "end": 40,
+      "anchor": "## Limits and replay",
+      "class": "open-production-boundary",
+      "claim": "Eight archived schedule projections cannot prove all real scheduler/OS cancellation and cleanup interleavings.",
+      "check": "Record the missing link against exact affected claim; no evidence promotion.",
+      "limits": "No fresh worker/cancel replay or integration guarantee.",
+      "falsifier": "Matching maintained exact portable cancellation path establishes phase/refinement scope.",
+      "affected": [
+        "PLAN §2.4",
+        "ADR-039"
+      ],
+      "support": [
+        "research/formal-verification/RT-32/WORKER-CANCEL-01/evidence.json",
+        "72b78c1f78b92c6a71c1b9338b0c9ca852f5d3dd"
+      ]
+    }
+  ],
+  "excluded_direct_markdown": [
+    {
+      "path": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md",
+      "blob": "7a7100f1fd4227fd72c3f839077cc63f60274957",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md",
+      "blob": "8c1cba9c15dea029bc01cd9ebce8ae4830c55929",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-04-VERIFICATION-REUSE.md",
+      "blob": "9868a1939c077c085077997555cf94b0b924d616",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-26-MINIMAL-FORMAL-SEMANTIC-CORE.md",
+      "blob": "17b6a6236cf8f7e341df8595b9ee71a35a53e501",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-27-SYMBOLIC-RELATIONAL-VERIFICATION.md",
+      "blob": "8a903d4c93a5727640bdcebd35e1424044cc1785",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-28-TYPED-IR-AND-PROOF-BOUNDARY.md",
+      "blob": "6542a7e76707f6ea63d2ac629a0f913c3296fbf0",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-29-VERIFIED-PROOF-CHECKER-AND-ENCODER-VALIDATION.md",
+      "blob": "580cb2a73939894291557b2597ae5432cdd90541",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-30-CPC-ASSUMPTION-BINDING.md",
+      "blob": "5923fa711b1ecf43491cdd56d71c663796067b5b",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md",
+      "blob": "a1951d9780013863649194768fe878108ab2853e",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md",
+      "blob": "1c1a2de559a9baed8c0c595937e6ffa84a499863",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-33-CPC-PARSER-STATE-BINDING.md",
+      "blob": "53f6978365ddbb036e7fc06e1a5b57d86d56f850",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
+      "blob": "aba1bfb48c0f3ff84dc113a905eccc7b2179b1aa",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-ALETHE-CONSTRUCTION-PREMISES.md",
+      "blob": "b731ee41c1ed80cc87d96dff34bd0ade77e25cca",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md",
+      "blob": "2dd7dd0a974118ce9d699372c8d2fc1b74217452",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-BOUND-CPC-VERDICT.md",
+      "blob": "9897c2f6f4c4f2adb12e1401edf231abc0ffd636",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md",
+      "blob": "9caaaf6d77ca90e2220e4323dd748c1f1f8b1b4a",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md",
+      "blob": "64b16a17f8a8ad205bba94772570c31b78e92aad",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-CHECKED-BYTE-PROOF-ROUTES-2026-11-25.md",
+      "blob": "b884c42618d024a5403a7891821b171f269a1df7",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-CLAIM-TRUST-CROSSWALK-2026-11-25.md",
+      "blob": "6d3c7cfd59333848f0e7613147479e2932fc7a1d",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-CPC-NULLARY-ALIAS-BINDING.md",
+      "blob": "1dce6e9f5e852f14f9b0348118d1c2c2564a2e26",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md",
+      "blob": "c1524eae8c2942bb80a4aa9fe3d29b8c6af29207",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-CONCURRENT-FRAME-HISTORY-2026-11-25.md",
+      "blob": "ff3411313e7e5dcf0cf6954e540abceb544b41f8",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-CONSTRUCT-TRANSFER-2026-11-25.md",
+      "blob": "93d7d32685c2c86278f28a3ada1d65e071e62a55",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-GUIDANCE-DIAGNOSTICS.md",
+      "blob": "9acd58df25a1229ec686481e82ff0574fe36f548",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-KERNEL-FOREIGN-BOUNDARY-2026-11-25.md",
+      "blob": "6a12a289f620f0945dc4f6398acf661e0af741f6",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-MODULAR-PROOF-CLOSURE-2026-11-25.md",
+      "blob": "f9409cdefc8d2dddf0bd4e1a88b539fcc75c00ff",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-NATIVE-TRANSFER.md",
+      "blob": "c47a185db751fb9a13eb8a45918b6fd17cc7f9da",
+      "reason": "Known separate Stage-0 report reference; no new scoped claim review."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-P01-NATIVE-OVERLAP.md",
+      "blob": "089a8328e50393a1cdf6ca2584380eda003807ef",
+      "reason": "Known separate Stage-0 report reference; no new scoped claim review."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-P01-SNAPSHOT-PROOF.md",
+      "blob": "6f28a634db0e769bf00bb978a679cedf4427b145",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-P02-NATIVE-SEARCH.md",
+      "blob": "88584c250ed01c6b39477e00bf34cccd344d3360",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-P02-SIGNED-LOOP.md",
+      "blob": "a032a925d6df8a95f4b386029643f4139ee86c51",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-P03-NATIVE-SORT.md",
+      "blob": "1613fae38f2b9c08c69acc96c125fe32f0037446",
+      "reason": "Known separate Stage-0 report reference; no new scoped claim review."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-P03-ORDERED-PASSES.md",
+      "blob": "fa0f33b77e543538c30c68946d1fe54e169d5bbb",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-P04-ARENA-PROOF.md",
+      "blob": "1ee567315e9a790c7bc4e9c1acdd944cc0ce7c94",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-P04-NATIVE-LINK.md",
+      "blob": "f9f8dab6d94f3009ee418f4bf05e0c8eea7b31d7",
+      "reason": "Known separate Stage-0 report reference; no new scoped claim review."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-P05-ARENA-PROOF.md",
+      "blob": "41c03298ef3ec1406608a6d5d417956d1f65dfa1",
+      "reason": "Known separate Stage-0 report reference; no new scoped claim review."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-P05-NATIVE-TREE.md",
+      "blob": "0023c562393cdcc4ae0ff3950e77ce20122a361e",
+      "reason": "Known separate Stage-0 report reference; no new scoped claim review."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-SYNTAX-AND-INVARIANT-RECEIPTS-2026-11-25.md",
+      "blob": "b71939f78a1783b72a8b3f15432efac48c564f44",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md",
+      "blob": "964501953b9f117181a6fd7a5d54596f689475d3",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-INCREMENTAL-SOLVER-EVIDENCE-2026-11-25.md",
+      "blob": "64f6aa4290c5b33cb20a10c7ba5cb77f52947a2b",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LEAN-LOGOS-PROOF-BOUNDARY-RECHECK-2026-11-25.md",
+      "blob": "07f89f8395ba60d6a12e45a749e3a9a8efdb4f39",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LOGOS-CHECKER-TRUST-BOUNDARY.md",
+      "blob": "5a84546105b3931ec1db5c1aacb75db6aac4a858",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LOGOS-CONCRETE-PAIR-LIFTING-2026-11-24.md",
+      "blob": "27641b31514425563aff1a253f30dde2d1308220",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LOGOS-KERNEL-MODEL-WITNESS-2026-11-24.md",
+      "blob": "e1ab4b14da7c20a700dcfaa24a6b6d756e5d7efe",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LOGOS-MODEL-EXTENSION-2026-11-24.md",
+      "blob": "a4bb56ad9f0aeaad3948630591f36bcc7aa04f01",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LOGOS-NATIVE-AXIOM-ORIGINS.md",
+      "blob": "c4872a65f228f2781f20798887a65f56e4e94afa",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LOGOS-PROGRAM-ASSUMPTIONS-2026-11-24.md",
+      "blob": "45fc2d054ea75f1c3718444fbf999691b498133b",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LOGOS-RENDERED-SORTS.md",
+      "blob": "e6ec28e6046d1b22957125b9267a225c0fd52a1a",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LOGOS-SCALAR-DENOTATION-2026-11-24.md",
+      "blob": "df1008ed9fb4ad4438881cfcd63283bfac760669",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LOGOS-SCALAR-PRESERVATION-2026-11-24.md",
+      "blob": "ed8715c6c08324527c97206b8236ee924a3014bf",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LOGOS-SINGLE-KERNEL-PROGRAM-2026-11-24.md",
+      "blob": "fb86ea0d4e60e5e3b8793877af3c1cf11646252d",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LOGOS-SOURCE-REFUTATION-COMPOSITION-2026-11-24.md",
+      "blob": "ae69441e2dd0de9bc35e733e029d0ee808419737",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LOGOS-UPSTREAM-SCALAR-MODEL-2026-11-24.md",
+      "blob": "4eefe13bf645fb2b2d67ed9ba777936add38eb09",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LOGOS-VALUATION-BINDING-2026-11-24.md",
+      "blob": "58cc8e62805d156a7574f516e28b79c31a322d6e",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-LOGOS-VERDICT-PROOF-2026-11-25.md",
+      "blob": "022bbcaddbf4afc0557f06f7daa6f93a2da08039",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-MUTABLE-CURSOR-CERTIFICATE-BOUNDARY.md",
+      "blob": "c7e7792877f1fd5a5fd4588e9d95a2fde88b64e6",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-NESTED-CONSTRUCTION-CERTIFICATES.md",
+      "blob": "bb3970ac57108de0fa48175949f68857038d3bdc",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-PROOF-FORMAT-RECEIPTS-2026-11-25.md",
+      "blob": "6730721161603e30216b091989b5cbdb6e555290",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-PROOF-STATUS-HISTORY-2026-11-25.md",
+      "blob": "a3951dca213b8cfc3c6d50460ceb6e52e3da405b",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-RESTRICTED-AFFINE-CERTIFICATES-2026-11-25.md",
+      "blob": "9dee340c9d519c8dcfaac2b8da96d6c98f883c81",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-SOLVER-SESSION-RECOVERY-2026-11-25.md",
+      "blob": "8732fe067ebec228e4d4f6f0666a075bf4aa4c11",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-SOURCE-BOUND-CPC-REFUTATION.md",
+      "blob": "b804438a7e829c1b179254625250ca96ffde9583",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-SOURCE-CPC-PROOF-REBINDING-2026-11-25.md",
+      "blob": "2e5a797f02011e27bed8941efa32e66fa6487e3d",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-SOURCE-OWNED-QUERY-ENVELOPE.md",
+      "blob": "95783cd5424c94efc728edce401b872cb52e263f",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-SOURCE-WIRE-LOGOS-ACCEPTANCE.md",
+      "blob": "081a46cb831e7d73f4b96f3c54523eddf49601d1",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-STRICT-QFLIA-ADMISSION-2026-11-25.md",
+      "blob": "28d3fa2fb3b77a9860ffd9a4f0417f0ec74ab45b",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-TYPED-JSON-CORRESPONDENCE.md",
+      "blob": "8a6ef1a24a80a01a285813a834cc71cf6bd2e1d9",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-WIRE-SYMBOL-RENAMING.md",
+      "blob": "4f2b75349a88adf3c72c66cdbff3ba9a3cde7a11",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-ZIP-BOOLEAN-CERTIFICATE.md",
+      "blob": "3c43272b2f9f9d18fa17dd3167a5a8efd4864afb",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-COMPILED-CLAIM-ADMISSION-2026-11-24.md",
+      "blob": "95b413b27500316f15ee20f6ec7c6e61061c5f4b",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md",
+      "blob": "b635e1fdf10d191583c217adbb7848d60c5840e7",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-CORE-OBLIGATION-CORPUS-2026-11-25.md",
+      "blob": "dd658271e488a6fab750359c308331dac748f783",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md",
+      "blob": "4d60fae8fd6718d73bde2d3ca55bf120f302443c",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-F64-EXTREMA-AGREEMENT-GUARD-2026-11-25.md",
+      "blob": "e04986098cfa588e9dc5500da9924a15b0664c98",
+      "reason": "Known separate Stage-0 report reference; no new scoped claim review."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-INCREMENTAL-INVALIDATION-RECHECK-2026-11-23.md",
+      "blob": "a892e51368fa2b58765b2da4af0fd74a28f64252",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-INCREMENTAL-PROOF-INVALIDATION-2026-11-25.md",
+      "blob": "090ea0a8e6f93fb9e1dc1250d0ba3d0029998450",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-MUTABLE-RENAMING-KERNEL-2026-11-25.md",
+      "blob": "b0e1e688e5effb4759b56feb190792e77e7a728d",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-ORDINARY-PORTABLE-PREMISE-LIFECYCLE.md",
+      "blob": "b3763d113049f61942dd5dadd13363368ee2063c",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-PDG-PERSISTENCE-2026-11-25.md",
+      "blob": "6ebeef63570a80b3d3f21133ad72fb5d586c8a14",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-PERSISTENT-PROOF-CACHE-2026-11-25.md",
+      "blob": "c12804b3c263de00608ef05101b028fbb80700ff",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-PORTABLE-PROVIDER-CLOSURE.md",
+      "blob": "1aeb595973f377b5571a5966427435cd93802914",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-PRODUCTION-ACYCLIC-RANK.md",
+      "blob": "102f8a676f643c5f4ef499f686d33309a3f16a76",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-PRODUCTION-SPG-COUNTDOWN.md",
+      "blob": "2984b5a061e6bed651967e31363f4417e8a120f9",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md",
+      "blob": "7b2eaf580a3c8b4a4cce6ac123590479d38ee1aa",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-PROOF-ROUTE-COMPARISON-2026-11-25.md",
+      "blob": "516a6d1d419f80f6d8782660b18d271f2c2ec937",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-RECORD-OWNERSHIP-PROOF-2026-11-25.md",
+      "blob": "97c46db032d611932816d82117262bcbb2bdbac8",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-RECURSIVE-PROOF-DISCHARGE-2026-11-25.md",
+      "blob": "11f74ec22e58944bd03ac7d1199b050409aabf38",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-SIGNED-I64-BYTE-KERNEL-2026-11-25.md",
+      "blob": "6d81d42c598d9da4e81317d8af874c9703eb746e",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-SOURCE-CLEANUP-KERNEL-2026-11-25.md",
+      "blob": "050685b220d7529d1d395ee26e74579c688e620e",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-SPG-LEAN-OBSERVATION-BINDING-2026-11-24.md",
+      "blob": "3890b526f575d60fb0f23e5d296fd46a5061f243",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-SPG-PDG-OCCURRENCES-2026-11-25.md",
+      "blob": "27301e1e1feb00bc7d5f87857c41b90551b43694",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-STORED-CALLEE-CHECKER-REPLAY.md",
+      "blob": "db117befe2e51e94324e4de7ad54c10f84ab7c21",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md",
+      "blob": "724e9662d601e692b4f31da3d1af4fe3a847b392",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-TWO-EDGE-PREMISE-AUTHORITY.md",
+      "blob": "9f04097567672dac185dcecaad4484b0502d8879",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-VERIFIED-SPG-TO-LEAN-PIPELINE.md",
+      "blob": "0d087bbb31bbfcd08ac9861548264ff9a9ace312",
+      "reason": "Outside this exact named stratum; prior audit and evidence status not inferred."
+    }
+  ]
+}

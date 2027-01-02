@@ -1,0 +1,79 @@
+# Parsed Boolean assertions and complete row replay
+
+This development harness addresses the evaluator premise of the
+[production row proof](../../BOOLEAN-ROWS-01/REPORT.md). It applies to
+[the Boolean checker](../../../../../draft/src/server/boolean_certificates.rs)
+at `e6e790707fa9339bcc724f8475091c338e478392`. It leaves the
+[historical trace protocol](../protocol.md), pins and evidence unchanged.
+
+## What to check
+
+Run from the repository root with the [pinned Verus distribution and
+Rust toolchain](../../BOOLEAN-ROWS-01/protocol.md) and VERUS set to the
+absolute path of its executable.
+
+```sh
+d=research/formal-verification/RT-07/BOOLEAN-SUBTERMS-01/correspondence
+python3 -B "$d/prove.py" "$VERUS"
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib boolean_certificates::
+```
+
+Inspect the annotated source before relying on the translation.
+
+```sh
+(cd "$d" && python3 -B -c 'import prove; print(prove.harness())')
+```
+
+[The generator](prove.py) takes the enum, evaluator, query fields and
+check method from the server. It reuses the existing row annotations.
+It names the iterator, predicate and result of each `all` and `any`
+expression to expose their contracts. The same recursive call runs in
+the predicate. The row callback gains argument and result types, a
+contract and a ghost function passed to the row loop. Review these
+substitutions and the trusted vstd contracts for strings, vectors,
+closures and slice iterators. The checker uses Verus with
+`--no-cheating`. The translation, Verus, vstd, Z3 and compiler remain
+trusted.
+
+## Proof obligations
+
+* [Term::holds](spec.rs) interprets variables by shifting the row right.
+  A bit-vector lemma relates this to the executable left-shift mask.
+  Structural recursion covers constants, variables, negation, equality,
+  implication and arbitrary conjunctions and disjunctions. The latter
+  use universal and existential quantification over child indices.
+  The iterator proof accounts for the first short-circuiting child and
+  for exhaustion. Each recursive call must be on a smaller valid term.
+* Given assertion trees whose variable indices are below eight,
+  `Query::check` must discharge both callback premises. For every key
+  and payload, acceptance is equivalent to the exact length, count
+  bounds, key prefix and one in-range false selection per supplied row.
+  No row in that interval satisfies all assertions.
+* `encode` constructs a matching row for any Boolean assignment on
+  zero through eight declarations. `refuted_assignment` uses the
+  exclusion postcondition of `Query::check` when the supplied count is
+  one shifted left by the number of declarations. The witness agrees
+  on every declared bit and fails the conjunction of assertions.
+
+The parser must still supply that count and map every variable to its
+correct declaration below the count. A substitution during parsing can
+produce a valid tree with a different meaning. Neither lexical decoding,
+source lowering, digest or history identity nor executable correspondence
+is established. The server tests cover the parser and replay boundary.
+The archived [subterm controls](../DEVELOPMENT.md) retain their separate
+purpose. For a development check of the proof boundary, substitute
+`valuation & (1 << 0)` for `valuation & (1 << index)` in the generated
+evaluator alone. Require a failed evaluator postcondition. A compiler
+error would give no such assurance.
+
+The separate [#1069 evaluator](https://github.com/aivibeflow/LLMLang/blob/4a8412d75a43851af5bbcf26f53114dfe1159cf2/draft/src/server/boolean_certificates.rs)
+adds exit-code disequality and conditional literals. Extending this
+argument requires their semantics and a fresh review of the actual row
+path. This harness does not change production code or establish coverage
+of that branch.
+
+This is development code without a registered repeat, held-out evidence
+or hosted proof CI receipt. The [Logos verdict trust review](../../RT-07-LOGOS-RULE-TRUST.md)
+still needs an exact rule and axiom disposition. SCW-35 through SCW-41
+and the pinned CI evidence remain separate obligations. Certificate
+source correspondence c4 remains open.

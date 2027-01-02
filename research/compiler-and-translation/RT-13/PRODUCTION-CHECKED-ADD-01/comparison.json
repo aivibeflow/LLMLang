@@ -1,0 +1,69 @@
+{
+  "receipts_sha256": [
+    "ac281bfa270a9c942ace47eea12952f589487a88e0825a461f0071faf683befb",
+    "98efa83a6e9876147d7ed05671e4b159c9a31cb1b2ebcaffb0b7da555657ed92"
+  ],
+  "snapshots": [
+    "756876466c9d122e5ecd963561fb1e3ac4e9ee7a025c44fd3ae6cc3dc071fa8a",
+    "1f1fafab766350c9e93fc022cc62254821f11dd54645f47649036aa7bacfc92a"
+  ],
+  "changed_graph_tables": [
+    "package.json",
+    "verification_runs.json"
+  ],
+  "artifacts": {
+    "0": [
+      {
+        "sha256": "acb3888ac1d6b9dbf0e7c706bb7692d15ac6d021a18023b6b1a2748cb3ad10ea",
+        "bytes": 3942352
+      },
+      {
+        "sha256": "b6cff728e85eb687912bc08ee54afb13c57ededcea580f03d17066d32eaf4dda",
+        "bytes": 3942352
+      }
+    ],
+    "3": [
+      {
+        "sha256": "e9e5bfd8748eea76c1436f01ad385595dcdb068f8986705c6e8d3c0724b071b8",
+        "bytes": 3550480
+      },
+      {
+        "sha256": "e9e5bfd8748eea76c1436f01ad385595dcdb068f8986705c6e8d3c0724b071b8",
+        "bytes": 3550480
+      }
+    ]
+  },
+  "native_cases_per_replay": 45960,
+  "rejections_per_control_and_level": {
+    "preserving": {
+      "status-slot": 0,
+      "status-effects": 0,
+      "complete-prior": 0,
+      "slot-visible-at-callback": 0
+    },
+    "reverse-effects": {
+      "status-slot": 0,
+      "status-effects": 3661,
+      "complete-prior": 3661,
+      "slot-visible-at-callback": 3661
+    },
+    "store-on-overflow": {
+      "status-slot": 885,
+      "status-effects": 0,
+      "complete-prior": 885,
+      "slot-visible-at-callback": 885
+    },
+    "drop-overflow-guard": {
+      "status-slot": 885,
+      "status-effects": 885,
+      "complete-prior": 885,
+      "slot-visible-at-callback": 885
+    },
+    "store-before-final-callback": {
+      "status-slot": 0,
+      "status-effects": 0,
+      "complete-prior": 0,
+      "slot-visible-at-callback": 3711
+    }
+  }
+}

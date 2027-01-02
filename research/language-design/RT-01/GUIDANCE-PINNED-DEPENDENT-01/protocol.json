@@ -1,0 +1,32 @@
+{
+  "id": "GUIDANCE-PINNED-DEPENDENT-01",
+  "criterion": "guidance-dependent-fields/c2",
+  "baseline": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+  "assets": {
+    "run.c": "9c4f2d5c6ae01b71726d1cc37530d71e60bff0ec7cc012565f16a43c1ca658bd",
+    "stories15M.bin": "cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a",
+    "tokenizer.bin": "50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361",
+    "stories15M.pointer": "e2559411ec963a5ed8b8f05bf0eb7418dfb1a19a2e1dd0fbc571ea6c902a57a6"
+  },
+  "packages": {
+    "llguidance-1.5.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "c8242348a26cb2cc9eae97598117a63ee71c6811b4b3af50c48e8c1be36c5190",
+    "guidance-0.3.1-py3-none-any.whl": "6d69dee7fb9ca3d5d50928571a5a34a6fb4de92d454c6dcfccd805501ee6987f",
+    "numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": "704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507",
+    "guidance_stitch-0.1.5-py3-none-any.whl": "22ab8c5e9b5db36eeb0d54822797d02c8de658595dea3b9662708edb2274f6d1"
+  },
+  "inputs": {
+    "research/language-design/RT-01/XGRAMMAR-PINNED-INFERENCE-01/bridge.c": "54cccab147b8153ee33af9fb1873025d52c37738",
+    "research/language-design/RT-01/GUIDANCE-INHERITED-LIVE-01/tasks.json": "09c45898a6aad9cb97982e2de3444f61873b73cb"
+  },
+  "question": "Does actual operation-first Guidance generation change independent dependent-edit acceptance or local inference cost compared with one whole dependent grammar on frozen unseen tasks?",
+  "fixture": "Exact four public held-out request cases from the earlier inherited pilot, unrelated to the model weights and distinct from the fixed Mock literals. Expose the same catalog/legal field and revision domains to both routes, never the expected answer records. Compare whole dependent regex with staged select operation, forced dependent key, select value, select revision.",
+  "design": "Official pinned TinyStories 15M native runner and tokenizer through a custom Guidance Engine only. Released Guidance/LLGuidance choose tokens and enforce constraints; no custom logits bias, no weights conversion or external inference. One local cold start per attempt; the staged route continues from the same model state and preserves valid cached prefix within one attempt. Greedy/default temperature zero, stop at completion; finite same operation/value/revision domain. One warmup for each route, then three paired loops per workload; alternate arm ordering. Native 256-token context, whole max_tokens 32, staged finite values under the same lexical domain.",
+  "cost": "Record whole per-attempt wall time, all engine get_logits and native forward counts, prefix reuse and nested forward elapsed. Whole clock includes local grammar application, sampling/glue and source envelope processing. No billed cost or provider calls.",
+  "falsifiers": [
+    "Any gold record or changed prompt hidden in a route",
+    "An invalid dependent key passes when independent reader checks the selected operation",
+    "Stage resets/replaces its model prefix or a different underlying logits implementation enters the comparison",
+    "Syntactic consistency falsely reported as requested edit acceptance"
+  ],
+  "limits": "One pretrained storytelling model, four synthetic held-out edits, one local host and greedy draws. No generalized instruction quality or production Toolchain claims."
+}

@@ -1,0 +1,24 @@
+{
+  "study": "sealed-assignment-calibration",
+  "criteria": ["c2", "c3"],
+  "experiment": "T07-SEALED-STOCK-01",
+  "toolchain_build": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can each of the five published T07 policy changes be isolated under both starting conditions, including a real pre-change hold, and independently evaluated through ordinary native mutable stock operations with one distinguishing omitted-policy control per case?",
+  "starters": ["no_preexisting_holds", "preexisting_holds"],
+  "scope": [
+    "One local product, native Linux x86-64, initialized before enabling one selected policy, no replenishment",
+    "Minimum reserve bounds the available stock remaining after a hold; lot size restricts a hold to a multiple; release limit caps one release; sale limit caps cumulative sales",
+    "Bounded backorder admits the unmet stock quantity into a separate pending counter without changing physical stock; no queue, later fulfillment or pending settlement is asserted",
+    "Separately run a no-obligation behavioral subject and ordinary contracted reference. Preserve an unsupported formal state check as an evidence gap"
+  ],
+  "checks": [
+    "Ten unique private standalone change and command records, one for each of five policies and two actual initial histories. Both initial conditions begin with zero pending and zero sold; the held starter establishes native held stock before activating the policy",
+    "Run exact native reference and omitted-policy control at both optimization settings. After every step compare status, available, held, sold, initial total, pending and selected rule metadata. Reference passes every command; every individual control is distinguished; absence of existing-policy violations requires comparing the whole trace",
+    "Use independent token identities for physical stock and an independent pending-request counter; require per case an unchanged-source success and a distinguishing actual policy outcome. Verify private commitment openings and compare the same normalized observations under both backends settings",
+    "Confirm the parent source and brief have no policy configuration or pending field and contain only their unchanged public development evaluation. Ordinary stock amounts can overlap the exhaustive parent matrix; disjointness is by changed-rule declaration and history, never by claiming unseen individual stock amounts",
+    "Retain modes 0700 and 0600 for all private inputs and observations; public reports only aggregate criteria, tool/implementation pins, and salted opaque case commitments"
+  ],
+  "falsifier": "A reference or startup trace diverges from the independent token oracle, a policy omission survives its own case, one optimizer diverges, a lack of proof is counted as proof-backed admission, or raw private cases or observations leave custody.",
+  "limits": ["Development-disjoint organizer preflight only", "No participants or scored acceptance", "Private lifetime bounded to the current executor until authorized durable restricted storage is available"]
+}

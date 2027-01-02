@@ -1,0 +1,44 @@
+{
+  "id": "RT33-SMT12-STATE-POLARITY-01",
+  "criterion": "smt-07-12-proof-checker/c4",
+  "baseline": "abe59a4337b5f74b201cf258f281e918725f1fc1",
+  "serverSource": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "Does ordinary construction verification separate positive proof and countermodel results when a stored relational invariant is negated or a constant field is replaced with an independently bounded input while the genuine original certificate remains available only at its original key?",
+  "scope": "Three ordinary fresh local package catalogs, two U64 fields, negation or field selector changed independently, exact native state-construction verifier with Z3 and optional cvc5 and Carcara. No cache injection at modified keys and no policy or product changes.",
+  "arms": {
+    "base": {
+      "canonicalBody": "{ record::polarity_scope::State { balance: amount, floor: 0u64 } }",
+      "rule": "balance >= floor",
+      "compatibilityExample": [0, 0],
+      "constructionQuery": "unsat",
+      "expectedSourceModel": null
+    },
+    "negated_rule": {
+      "canonicalBody": "{ record::polarity_scope::State { balance: amount, floor: 0u64 } }",
+      "rule": "not (balance >= floor)",
+      "compatibilityExample": [0, 1],
+      "constructionQuery": "sat",
+      "expectedSourceModel": "Any typed arguments; balance = amount and floor = 0"
+    },
+    "changed_field": {
+      "canonicalBody": "{ record::polarity_scope::State { balance: amount, floor: threshold } }",
+      "rule": "balance >= floor",
+      "compatibilityExample": [0, 0],
+      "constructionQuery": "sat",
+      "expectedSourceModel": "0 <= amount < threshold <= 18446744073709551615"
+    }
+  },
+  "acceptance": [
+    "Read back the exact canonical constructor, typed shape and stored rule for each arm. Independently reconstruct complete wire and digest from these facts and verify the exact rule, contract and implementation identifiers returned for the construction.",
+    "Observe actual Carcara verdict for the automatically exported base certificate. If incomplete, check whether the retained complete scalar proof is applicable only after checking the exact base wire and given assumptions; retain incompleteness as a negative result. Do not count a trusted solver verdict as checked evidence.",
+    "Observe a genuine checked base publication and preserve the same bytes at their exact original query key in fresh changed-source catalogs. Independently rerun the exact three queries with Z3, evaluate the returned plain integer countermodels against the stored typed constructor and rule, and check exact direct Carcara response for base and both variant wires. The normal verifier must reject the changed constructors and publication with no checked evidence or checker selection of the old bytes.",
+    "Preserve strict deployed policy, broader format coverage and generalized machine-checked correctness as open obligations."
+  ],
+  "falsifier": "A source identity or query projection mismatch, a changed constructor published or given the checked base evidence, an incompatible state mistaken for a construction failure, a countermodel which does not violate the selected source rule, acceptance of a base payload for a changed wire, or no complete proof available for the exact original wire.",
+  "toolsSha256": {
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "carcara": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773"
+  }
+}

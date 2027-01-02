@@ -1,0 +1,19 @@
+{
+  "revision": "06b32a5fc61fc4e8d961017f2a23cb28e452663a",
+  "tree": "8c3a76cad4d119fc6e350567617016df579a91e3",
+  "command": [
+    "sha256sum",
+    "-c",
+    "research/formal-verification/RT-36/LOCAL-CLAIM-LEDGER-01/inputs.sha256"
+  ],
+  "exit": 1,
+  "stdout": "draft/build/server/premise_authority.py: OK\ndraft/build/server/mcp_client.py: FAILED\ndraft/build/server/Cargo.toml: OK\ndraft/build/server/Cargo.lock: OK\ndraft/build/server/tests/mcp_e2e.py: OK\ndraft/build/server/tests/mcp_test_daemon.py: OK\ndraft/src/server/lib.rs: OK\ndraft/src/server/inspection.rs: OK\ndraft/src/server/verification_runs.rs: OK\nresearch/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh: OK\nresearch/formal-verification/RT-36/LOCAL-CLAIM-LEDGER-01/operations.json: OK\nresearch/formal-verification/RT-36/LOCAL-CLAIM-LEDGER-01/run.py: OK\nresearch/formal-verification/RT-36/LOCAL-CLAIM-LEDGER-01/audit.py: OK\n",
+  "stderr": "sha256sum: WARNING: 1 computed checksum did NOT match\n",
+  "seconds": 0.057754895000016404,
+  "purpose": "Diagnostic confirmation of the initial checksum failure before any build or collection",
+  "expected": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+  "actual": "619337f6fa501aaccdec195cf69deaab86af809cc620201076e991c8ebf417e3",
+  "build_attempts": 0,
+  "collection_attempts": 0,
+  "audit_attempts": 0
+}

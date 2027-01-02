@@ -1,0 +1,27 @@
+{
+  "id": "PARSED-CLEANUP-TERMINATION-01",
+  "study": "source-paths-and-cleanup",
+  "criterion": "c3",
+  "baseline": "51c6cc70fc15581d8652d68a9459fd76190bd47a",
+  "question": "Can a detached, conservative source-derived analysis separate finite authored work, reachable conditional cleanup nontermination and analyzer resource exhaustion on the exact composed workload under both archived revisions?",
+  "subjects": "The actual historical work-loop bodies at fuel two and three, actual owner destructor, process wrapper and caller bodies, exact C observer primitives, ordinary process receipts at seeds 37 and 91. Prior maintained parser, native boundary and assumptions remain in force.",
+  "analyzer_steps": [0, 2, 5, 16, 32],
+  "tests": [
+    "Extract numeric initialization, guard, updates and emitted events from both work-loop bodies. Match the ordinary archived revision identity and exact case mode 2 native trace. Track finite return true or exhausted authored fuel return false.",
+    "Extract cleanup tag gate, repeated observer call and post-loop event from the destructor. Confirm reachable special cleanup on the exact composition using the wrapper, legacy dispatch and retained trace. Prove the repeated-state certificate only with the exact stable-zero primitive premise, otherwise unknown.",
+    "Run a separate solver-independent finite transition interpreter with an explicit debit per inspected state. Record UNKNOWN at the closed budget limit and check known outcomes at larger budgets. Distinguish this bounded analysis counter from authored work-fuel and the retained process deadline.",
+    "Use an independent Lean recurrence and lasso model to check finite work, low-budget paths and the constant-observer assumption. Retain partial-order and effect evidence for cancellation and unwind from the exact process archive. Use digest and directive controls to prevent scope crossing."
+  ],
+  "negative_controls": [
+    "Bind retained fuel-two evidence to the fuel-three source.",
+    "Remove applicability for external observer result, or independently model a nonzero response after two tests. A certificate of nontermination using stable-zero then becomes ineligible.",
+    "Flip the only work-progress decrement in a detached control. A claim for the original checked progression must be refused.",
+    "Observe whether any normal evidence route accepts a detached judgment. No maintained implementation or existing verification gate is changed."
+  ],
+  "falsifiers": [
+    "A small budget yields a decided status before the required source states and premises are inspected.",
+    "Parsed work or destructor effects disagree with the exact supported trace, or an archived revision or fixture does not agree with the projected semantics.",
+    "Lean fails to check the declared narrow transition facts or a rejected altered premise is silently used."
+  ],
+  "limits": "This is an explicitly restricted analysis of two source loops under public observer and runtime premises. It will not establish whole-language termination correspondence, native model correctness, or maintained analyzer admission."
+}

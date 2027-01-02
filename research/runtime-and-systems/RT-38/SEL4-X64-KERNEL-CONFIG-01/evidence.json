@@ -1,0 +1,529 @@
+{
+  "base_revision": "aba9ab759c89e485de7346b2b26695afed7fac99",
+  "isabelle_sessions_replayed": 0,
+  "kernel_revision": "62e345c240a15671484530b4e6e069ce266c28d7",
+  "l4v_revision": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+  "make_version": "GNU Make 4.4.1",
+  "profiles": {
+    "default": {
+      "configuration_sha256": "de38b811b933afb97d86d2ae48521a41126e59e99bec9c1b606c44f59645e6ce",
+      "constants": {
+        "CONFIG_FASTPATH": {
+          "type": "bool",
+          "value": "True"
+        },
+        "CONFIG_KERNEL_OPT_LEVEL_O2": {
+          "type": "bool",
+          "value": "True"
+        },
+        "CONFIG_KERNEL_STACK_BITS": {
+          "type": "nat",
+          "value": "12"
+        },
+        "CONFIG_MAX_NUM_BOOTINFO_UNTYPED_CAPS": {
+          "type": "nat",
+          "value": "50"
+        },
+        "CONFIG_MAX_NUM_NODES": {
+          "type": "nat",
+          "value": "1"
+        },
+        "CONFIG_MAX_NUM_TRACE_POINTS": {
+          "type": "nat",
+          "value": "0"
+        },
+        "CONFIG_NO_BENCHMARKS": {
+          "type": "bool",
+          "value": "True"
+        },
+        "CONFIG_PADDR_USER_DEVICE_TOP": {
+          "type": "machine_word",
+          "value": "140737488355328"
+        },
+        "CONFIG_ROOT_CNODE_SIZE_BITS": {
+          "type": "nat",
+          "value": "19"
+        },
+        "CONFIG_TIMER_TICK_MS": {
+          "type": "machine_word",
+          "value": "2"
+        },
+        "CONFIG_USER_STACK_TRACE_LENGTH": {
+          "type": "nat",
+          "value": "0"
+        },
+        "CONFIG_VERIFICATION_BUILD": {
+          "type": "bool",
+          "value": "True"
+        },
+        "CONFIG_WORD_SIZE": {
+          "type": "nat",
+          "value": "64"
+        },
+        "config_ARCH_AARCH32": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_AARCH64": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_IA32": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_RISCV32": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_RISCV64": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_X86_64": {
+          "type": "bool",
+          "value": "True"
+        },
+        "config_ARM_GIC_V3": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARM_HYP": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARM_HYPERVISOR_SUPPORT": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARM_PA_SIZE_BITS_40": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARM_PA_SIZE_BITS_44": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_DISABLE_WFI_WFE_TRAPS": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_HAVE_FPU": {
+          "type": "bool",
+          "value": "True"
+        },
+        "config_PLAT_AM335X": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_PLAT_BCM2837": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_PLAT_OMAP3": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_VTX": {
+          "type": "bool",
+          "value": "False"
+        },
+        "maxNumIOAPIC": {
+          "type": "nat",
+          "value": "1"
+        },
+        "numDomains": {
+          "type": "nat",
+          "value": "16"
+        },
+        "numPriorities": {
+          "type": "nat",
+          "value": "256"
+        },
+        "resetChunkBits": {
+          "type": "nat",
+          "value": "8"
+        },
+        "retypeFanOutLimit": {
+          "type": "machine_word",
+          "value": "256"
+        },
+        "timeSlice": {
+          "type": "nat",
+          "value": "5"
+        },
+        "workUnitsLimit": {
+          "type": "nat",
+          "value": "100"
+        }
+      },
+      "flags": [],
+      "header_sha256": "669d3c908deb124aa8150464d6e240f97918138a1e808677fb23c7a641d6e4c8",
+      "theory_sha256": "83a10a5b5dd02635b71e8d840c3899a12b067eb49ea0f1bc737c813de834b859"
+    },
+    "fastpath-disabled": {
+      "configuration_sha256": "0afbb766fa9a06e21bf32f78638b25c42d497a92cc78eb67b9944e6c65890d04",
+      "constants": {
+        "CONFIG_KERNEL_OPT_LEVEL_O2": {
+          "type": "bool",
+          "value": "True"
+        },
+        "CONFIG_KERNEL_STACK_BITS": {
+          "type": "nat",
+          "value": "12"
+        },
+        "CONFIG_MAX_NUM_BOOTINFO_UNTYPED_CAPS": {
+          "type": "nat",
+          "value": "50"
+        },
+        "CONFIG_MAX_NUM_NODES": {
+          "type": "nat",
+          "value": "1"
+        },
+        "CONFIG_MAX_NUM_TRACE_POINTS": {
+          "type": "nat",
+          "value": "0"
+        },
+        "CONFIG_NO_BENCHMARKS": {
+          "type": "bool",
+          "value": "True"
+        },
+        "CONFIG_PADDR_USER_DEVICE_TOP": {
+          "type": "machine_word",
+          "value": "140737488355328"
+        },
+        "CONFIG_ROOT_CNODE_SIZE_BITS": {
+          "type": "nat",
+          "value": "19"
+        },
+        "CONFIG_TIMER_TICK_MS": {
+          "type": "machine_word",
+          "value": "2"
+        },
+        "CONFIG_USER_STACK_TRACE_LENGTH": {
+          "type": "nat",
+          "value": "0"
+        },
+        "CONFIG_VERIFICATION_BUILD": {
+          "type": "bool",
+          "value": "True"
+        },
+        "CONFIG_WORD_SIZE": {
+          "type": "nat",
+          "value": "64"
+        },
+        "config_ARCH_AARCH32": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_AARCH64": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_IA32": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_RISCV32": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_RISCV64": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_X86_64": {
+          "type": "bool",
+          "value": "True"
+        },
+        "config_ARM_GIC_V3": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARM_HYP": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARM_HYPERVISOR_SUPPORT": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARM_PA_SIZE_BITS_40": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARM_PA_SIZE_BITS_44": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_DISABLE_WFI_WFE_TRAPS": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_HAVE_FPU": {
+          "type": "bool",
+          "value": "True"
+        },
+        "config_PLAT_AM335X": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_PLAT_BCM2837": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_PLAT_OMAP3": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_VTX": {
+          "type": "bool",
+          "value": "False"
+        },
+        "maxNumIOAPIC": {
+          "type": "nat",
+          "value": "1"
+        },
+        "numDomains": {
+          "type": "nat",
+          "value": "16"
+        },
+        "numPriorities": {
+          "type": "nat",
+          "value": "256"
+        },
+        "resetChunkBits": {
+          "type": "nat",
+          "value": "8"
+        },
+        "retypeFanOutLimit": {
+          "type": "machine_word",
+          "value": "256"
+        },
+        "timeSlice": {
+          "type": "nat",
+          "value": "5"
+        },
+        "workUnitsLimit": {
+          "type": "nat",
+          "value": "100"
+        }
+      },
+      "flags": [
+        "KERNEL_CMAKE_EXTRA_OPTIONS=-DKernelFastpath=OFF"
+      ],
+      "header_sha256": "ebcffdd570dd9607c4455364842ef3157d61c75e10948d2fa4fa6bc970c4f7de",
+      "theory_sha256": "464165c4d7926b7abc83f9c17c5ee9f7c8204dd51d36b73909cdbcd803436b52"
+    },
+    "one-domain": {
+      "configuration_sha256": "8bfea94933b2d00b06ceadeea0a550a5404baee477fdde4db633fee23483038d",
+      "constants": {
+        "CONFIG_FASTPATH": {
+          "type": "bool",
+          "value": "True"
+        },
+        "CONFIG_KERNEL_OPT_LEVEL_O2": {
+          "type": "bool",
+          "value": "True"
+        },
+        "CONFIG_KERNEL_STACK_BITS": {
+          "type": "nat",
+          "value": "12"
+        },
+        "CONFIG_MAX_NUM_BOOTINFO_UNTYPED_CAPS": {
+          "type": "nat",
+          "value": "50"
+        },
+        "CONFIG_MAX_NUM_NODES": {
+          "type": "nat",
+          "value": "1"
+        },
+        "CONFIG_MAX_NUM_TRACE_POINTS": {
+          "type": "nat",
+          "value": "0"
+        },
+        "CONFIG_NO_BENCHMARKS": {
+          "type": "bool",
+          "value": "True"
+        },
+        "CONFIG_PADDR_USER_DEVICE_TOP": {
+          "type": "machine_word",
+          "value": "140737488355328"
+        },
+        "CONFIG_ROOT_CNODE_SIZE_BITS": {
+          "type": "nat",
+          "value": "19"
+        },
+        "CONFIG_TIMER_TICK_MS": {
+          "type": "machine_word",
+          "value": "2"
+        },
+        "CONFIG_USER_STACK_TRACE_LENGTH": {
+          "type": "nat",
+          "value": "0"
+        },
+        "CONFIG_VERIFICATION_BUILD": {
+          "type": "bool",
+          "value": "True"
+        },
+        "CONFIG_WORD_SIZE": {
+          "type": "nat",
+          "value": "64"
+        },
+        "config_ARCH_AARCH32": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_AARCH64": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_IA32": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_RISCV32": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_RISCV64": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARCH_X86_64": {
+          "type": "bool",
+          "value": "True"
+        },
+        "config_ARM_GIC_V3": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARM_HYP": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARM_HYPERVISOR_SUPPORT": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARM_PA_SIZE_BITS_40": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_ARM_PA_SIZE_BITS_44": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_DISABLE_WFI_WFE_TRAPS": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_HAVE_FPU": {
+          "type": "bool",
+          "value": "True"
+        },
+        "config_PLAT_AM335X": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_PLAT_BCM2837": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_PLAT_OMAP3": {
+          "type": "bool",
+          "value": "False"
+        },
+        "config_VTX": {
+          "type": "bool",
+          "value": "False"
+        },
+        "maxNumIOAPIC": {
+          "type": "nat",
+          "value": "1"
+        },
+        "numDomains": {
+          "type": "nat",
+          "value": "1"
+        },
+        "numPriorities": {
+          "type": "nat",
+          "value": "256"
+        },
+        "resetChunkBits": {
+          "type": "nat",
+          "value": "8"
+        },
+        "retypeFanOutLimit": {
+          "type": "machine_word",
+          "value": "256"
+        },
+        "timeSlice": {
+          "type": "nat",
+          "value": "5"
+        },
+        "workUnitsLimit": {
+          "type": "nat",
+          "value": "100"
+        }
+      },
+      "flags": [
+        "INPUT_NUM_DOMAINS=1"
+      ],
+      "header_sha256": "0dbf07c0aba2a2849b324cfbd547e0f2445ad739a2c35def0c150aeff49d6305",
+      "theory_sha256": "2bc5f9cc070a2d8f2c6539249e33ba6c878b90fc11ce09dac8e14346d3443261"
+    }
+  },
+  "python": "3.12.14",
+  "recipe_git_blobs": {
+    "Makefile": "ceaf73a3b87f4f0aa8175c871c80d68a7cf7b855",
+    "gen-config-thy.py": "45b358d6a1f8ab97663b293dfd314729b82423a2",
+    "kernel.mk": "a2bd6b43ee7aed4c8f444c46cb4af9ad03bc8b77",
+    "no-compiler.cmake": "a06fceea2f2fdb5a514aff7ad65e46c018fd6f15"
+  },
+  "source_files_verified": 1010,
+  "stale_default_to_one_domain": {
+    "numDomains": 16,
+    "stdout": "make: Nothing to be done for 'config'.",
+    "unchanged": true
+  },
+  "tools": {
+    "cmake": {
+      "sha256": "9a2692f4d712265eb29c90c3366bfc40df400ea586b0477edabbcf3bae745dc1",
+      "version": "cmake version 3.31.6"
+    },
+    "gcc": {
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+      "version": "gcc (Debian 14.2.0-19) 14.2.0"
+    },
+    "ld": {
+      "sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+      "version": "GNU ld (GNU Binutils for Debian) 2.44"
+    },
+    "librhash.so.1.4.5": {
+      "sha256": "2030a286a6e0647cdb76485617d096370e77b2e3b92f7885a2b613e24d105995"
+    },
+    "libuv.so.1.0.0": {
+      "sha256": "45ab1c65e26ca96c0b44b752fd7ce8eadb35df2c6e05c641fc285c1ebec0878c"
+    },
+    "ninja": {
+      "sha256": "e8e646527e23aa7a66d0f04b86b89f1bb2f25edcc1c5e402a0989e5364c8779b",
+      "version": "1.12.1"
+    },
+    "python3": {
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+      "version": "Python 3.13.5"
+    },
+    "readelf": {
+      "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de",
+      "version": "GNU readelf (GNU Binutils for Debian) 2.44"
+    },
+    "typing_extensions.py": {
+      "sha256": "a38f2a7004e54faa907112f33af6b34a33d71d4d2709bc392d28709748ebb5a8"
+    },
+    "xmllint": {
+      "sha256": "e17c5db6dd44245d989eca51eab75e631d8789f9918fad262ec3234359e054b3",
+      "version": "xmllint: using libxml version 20914"
+    }
+  }
+}

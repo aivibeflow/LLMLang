@@ -1,0 +1,17 @@
+{
+  "provider_left_v1": {
+    "canonicalBody": "{ self.value + 2i64 }"
+  },
+  "provider_left_v2": {
+    "canonicalBody": "{ self.value + 18i64 }"
+  },
+  "provider_right": {
+    "canonicalBody": "{ self.value + 12i64 }"
+  },
+  "caller": {
+    "canonicalBody": "{ let entry = record::rt20_branch_provider::Entry { value: 5i64 }; if choice < 0i64 { let read = bind_method(&entry, \"read_left\"); call_bound(read) } else { let read = bind_method(&entry, \"read_right\"); call_bound(read) } }"
+  },
+  "joined_control": {
+    "canonicalBody": "{ let entry = record::rt20_branch_provider::Entry { value: 5i64 }; let read = if choice < 0i64 { bind_method(&entry, \"read_left\") } else { bind_method(&entry, \"read_right\") }; call_bound(read) }"
+  }
+}

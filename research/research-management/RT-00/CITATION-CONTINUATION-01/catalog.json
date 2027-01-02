@@ -1,0 +1,291 @@
+{
+  "baseline": "3b05328c8a0157028a78e123fb681674af010fce",
+  "urls": {
+    "https://github.com/Z3Prover/z3/releases/tag/z3-5.3.1": [
+      {
+        "path": "research/research-management/RT-00/RT-00-PACTERN-COMPARISON-CLAIM-REPLAY-2026-12-18.md",
+        "blob": "c10f5008ac4ad6cd8a11a9b696c379347ee9d2c2",
+        "block_start_line": 41,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/07a9585bc839175fce0f51f21b91e0826656194e/draft/packages/linux.syscalls/README.md": [
+      {
+        "path": "research/runtime-and-systems/RT-10/RT-10-STDLIB-FILE-AND-NETWORK-IO.md",
+        "blob": "1631b60c288b5b477a35412d4383bc0e49e10ed8",
+        "block_start_line": 40,
+        "kind": "link",
+        "fragment": ""
+      },
+      {
+        "path": "research/runtime-and-systems/RT-10/RT-10-STDLIB-FILE-AND-NETWORK-IO.md",
+        "blob": "1631b60c288b5b477a35412d4383bc0e49e10ed8",
+        "block_start_line": 368,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/07a9585bc839175fce0f51f21b91e0826656194e/draft/packages/linux.syscalls/interfaces.json": [
+      {
+        "path": "research/runtime-and-systems/RT-10/RT-10-SYNCHRONOUS-FILE-IO.md",
+        "blob": "5cbb8e73b8562ba5ad00d5cf4f65f123ca15be50",
+        "block_start_line": 17,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/113377c9f18c198589e2678695fc488c86e9ec54/PROTOTYPES/DEPENDENCY-GRAPH-01/PROTOTYPE-16-RESULTS.md": [
+      {
+        "path": "research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md",
+        "blob": "3beca659f81d41c99fb1b7b4d2dc70149ef95f72",
+        "block_start_line": 26,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/3030a53f7cd86107e3a18ad0d0c2389dc8677c92/draft/build/server/tests/verification_reuse_target.py": [
+      {
+        "path": "research/research-management/RT-00/RT-00-PACTERN-COMPARISON-CLAIM-REPLAY-2026-12-18.md",
+        "blob": "c10f5008ac4ad6cd8a11a9b696c379347ee9d2c2",
+        "block_start_line": 35,
+        "kind": "link",
+        "fragment": "L191-L215"
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/824c2960aa65dbecdba8aade85175f0c221f1f3f/docs/adr/014-git-semantic-merge.md": [
+      {
+        "path": "research/toolchain-and-collaboration/RT-27/GIT-BINARY-SPG-STORAGE-EFFICIENCY.md",
+        "blob": "e2c06f103fd1d07bbc757a3a499fc437810d8c54",
+        "block_start_line": 310,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/8c114817028f98d74c65bfeb723d5d386d1b17d0/docs/adr/014-git-semantic-merge.md": [
+      {
+        "path": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERSISTENCE-TRANSACTION-BOUNDARY-RECHECK-2026-11-23.md",
+        "blob": "4652cc2110d79c08119de1a1fe25eab0e7af2b86",
+        "block_start_line": 28,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/8c114817028f98d74c65bfeb723d5d386d1b17d0/docs/adr/015-toolchain-server-semantic-api.md": [
+      {
+        "path": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERSISTENCE-TRANSACTION-BOUNDARY-RECHECK-2026-11-23.md",
+        "blob": "4652cc2110d79c08119de1a1fe25eab0e7af2b86",
+        "block_start_line": 28,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/8c672288cbb7c9f34b59f7a5d347625683e2e40e/docs/adr/014-git-semantic-merge.md": [
+      {
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-MULTI-COMMIT-REPLAY-PREFIXES-2026-11-24.md",
+        "blob": "e0d278990943d7add62a2de85054bbe19a3402dd",
+        "block_start_line": 5,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/e7d5181f72601f6c5e446beeb3b397bc90241fbc/docs/adr/015-toolchain-server-semantic-api.md": [
+      {
+        "path": "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md",
+        "blob": "ab992e1be28c910e13eecdb88f3a50f88e7ca5ef",
+        "block_start_line": 3,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/blob/e7d5181f72601f6c5e446beeb3b397bc90241fbc/docs/adr/017-mcp-agent-object-format.md": [
+      {
+        "path": "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md",
+        "blob": "ab992e1be28c910e13eecdb88f3a50f88e7ca5ef",
+        "block_start_line": 3,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/commit/3030a92c533500fd02012a62acadc0a19cf3994d": [
+      {
+        "path": "research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md",
+        "blob": "423d53e98fd1e053030615371a48cf5a9c7f93f9",
+        "block_start_line": 7,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/commit/7bfb1d878fafc70600222c45443b1b8ebe990eb0": [
+      {
+        "path": "research/research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md",
+        "blob": "76d4d9d0bcf929ee402294de34e7f655020ad73e",
+        "block_start_line": 7,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/pull/1085": [
+      {
+        "path": "research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md",
+        "blob": "8551e67ab17add4be86f300c155a6d1afdac118d",
+        "block_start_line": 17,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/aivibeflow/LLMLang/pull/1087": [
+      {
+        "path": "research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md",
+        "blob": "8551e67ab17add4be86f300c155a6d1afdac118d",
+        "block_start_line": 17,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/andrewarrow/pactern/blob/29f020f4a3929d2245caa962d94de001b06313ac/crates/pactern/src/acceptance.rs": [
+      {
+        "path": "research/research-management/RT-00/RT-00-PACTERN-COMPARISON-CLAIM-REPLAY-2026-12-18.md",
+        "blob": "c10f5008ac4ad6cd8a11a9b696c379347ee9d2c2",
+        "block_start_line": 34,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/Lean/Elab/Tactic/BVDecide.lean": [
+      {
+        "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md",
+        "blob": "84f7f71896d292db475178c6d31bf4c197c1b6d7",
+        "block_start_line": 36,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/leanprover/lean4/releases/tag/v4.36.0": [
+      {
+        "path": "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md",
+        "blob": "4d60fae8fd6718d73bde2d3ca55bf120f302443c",
+        "block_start_line": 40,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/seL4/verification-manifest/blob/769124de60692b1ad9f52596a1db439f4fccd8f6/17.0.0.xml": [
+      {
+        "path": "research/runtime-and-systems/RT-38/README.md",
+        "blob": "f75cfb7aa8c6479caca02111876792178cff9e00",
+        "block_start_line": 161,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/sgl-project/sglang/blob/40fa10022ceab0c782dd59ce956b70551fbb5c1c/python/sglang/srt/entrypoints/http_server.py": [
+      {
+        "path": "research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md",
+        "blob": "b560597d9f08c50ceeeee9e1df5ec94905da4c33",
+        "block_start_line": 44,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/sgl-project/sglang/tree/40fa10022ceab0c782dd59ce956b70551fbb5c1c": [
+      {
+        "path": "research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md",
+        "blob": "90a550f58e16ac9e75c8c0e01e81b98bb53a754b",
+        "block_start_line": 33,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4": [
+      {
+        "path": "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md",
+        "blob": "f8cbbe9c0a14ca2085b6d569dde49704d2f79320",
+        "block_start_line": 58,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/unisonweb/unison/releases/tag/release%2F2.0.2": [
+      {
+        "path": "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md",
+        "blob": "42fd21793382e47983d6f13ba82007910570b416",
+        "block_start_line": 32,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/vllm-project/vllm/blob/01efc7ef781391e744ed08c3292817a773d654e6/vllm/v1/core/kv_cache_manager.py": [
+      {
+        "path": "research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md",
+        "blob": "d2009ba22bf4ee85cb89c9b4b38a8de742d41ac2",
+        "block_start_line": 68,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/vllm-project/vllm/blob/v0.10.2/docs/design/prefix_caching.md": [
+      {
+        "path": "research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md",
+        "blob": "b560597d9f08c50ceeeee9e1df5ec94905da4c33",
+        "block_start_line": 44,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/vllm-project/vllm/blob/v0.10.2/docs/features/structured_outputs.md": [
+      {
+        "path": "research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md",
+        "blob": "b560597d9f08c50ceeeee9e1df5ec94905da4c33",
+        "block_start_line": 44,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/vllm-project/vllm/blob/v0.10.2/vllm/entrypoints/openai/api_server.py": [
+      {
+        "path": "research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md",
+        "blob": "b560597d9f08c50ceeeee9e1df5ec94905da4c33",
+        "block_start_line": 44,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/ziglang/zig/blob/e4cbd752c8c05f131051f8c873cff7823177d7d3/lib/std/fs/Dir.zig": [
+      {
+        "path": "research/language-design/RT-04/RESEARCH-COR-13-TYPED-OWNERSHIP-ACROSS-CALLS.md",
+        "blob": "558d01c282020502216e1f824302bf4cd6b7377d",
+        "block_start_line": 226,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://github.com/ziglang/zig/blob/e4cbd752c8c05f131051f8c873cff7823177d7d3/lib/std/posix.zig": [
+      {
+        "path": "research/language-design/RT-04/RESEARCH-COR-13-TYPED-OWNERSHIP-ACROSS-CALLS.md",
+        "blob": "558d01c282020502216e1f824302bf4cd6b7377d",
+        "block_start_line": 226,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://pypi.org/project/dspy/3.5.1/": [
+      {
+        "path": "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md",
+        "blob": "e7df5b1ab1284b81353ac8e21cc60c3cfe824c26",
+        "block_start_line": 32,
+        "kind": "link",
+        "fragment": ""
+      }
+    ],
+    "https://ziglang.org/documentation/0.15.2/": [
+      {
+        "path": "research/language-design/RT-04/RESEARCH-COR-13-TYPED-OWNERSHIP-ACROSS-CALLS.md",
+        "blob": "558d01c282020502216e1f824302bf4cd6b7377d",
+        "block_start_line": 226,
+        "kind": "link",
+        "fragment": "defer"
+      }
+    ]
+  }
+}

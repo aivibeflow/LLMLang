@@ -1,0 +1,526 @@
+{
+  "baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "families": {
+    "cleanup": {
+      "modes": {
+        "hybrid": {
+          "baseline": "Profile finite-contract-v1\n| Clause | Role | Quantifier | Polarity | Trace predicate | Argument |\n| --- | --- | --- | --- | --- | --- |\n| C1 | ensure | every | affirm | release-once | - |\n",
+          "mutations": {
+            "inverted-polarity": {
+              "changed_scope": 0,
+              "differences": 24,
+              "false_acceptance": 9,
+              "false_rejection": 15,
+              "first_witness": {
+                "actual": false,
+                "expected": true,
+                "index": 0,
+                "input": {
+                  "fail": false,
+                  "trace": [],
+                  "variant": "good"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\n| Clause | Role | Quantifier | Polarity | Trace predicate | Argument |\n| --- | --- | --- | --- | --- | --- |\n| C1 | ensure | every | negate | release-once | - |\n"
+            },
+            "weakened-quantifier": {
+              "changed_scope": 0,
+              "differences": 9,
+              "false_acceptance": 9,
+              "false_rejection": 0,
+              "first_witness": {
+                "actual": true,
+                "expected": false,
+                "index": 8,
+                "input": {
+                  "fail": false,
+                  "trace": [
+                    [
+                      "acquire",
+                      0
+                    ],
+                    [
+                      "release",
+                      0
+                    ],
+                    [
+                      "release",
+                      0
+                    ]
+                  ],
+                  "variant": "double"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\n| Clause | Role | Quantifier | Polarity | Trace predicate | Argument |\n| --- | --- | --- | --- | --- | --- |\n| C1 | ensure | some | affirm | release-once | - |\n"
+            }
+          },
+          "packet_controls": {
+            "last-clause-missing": "incomplete trace table",
+            "missing-table-separator": "incomplete trace table",
+            "wrong-version": "unsupported presentation version"
+          }
+        },
+        "sentences": {
+          "baseline": "Profile finite-contract-v1\nC1 ensure for every observation: require each acquisition has one later release and no other releases occur.\n",
+          "mutations": {
+            "inverted-polarity": {
+              "changed_scope": 0,
+              "differences": 24,
+              "false_acceptance": 9,
+              "false_rejection": 15,
+              "first_witness": {
+                "actual": false,
+                "expected": true,
+                "index": 0,
+                "input": {
+                  "fail": false,
+                  "trace": [],
+                  "variant": "good"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\nC1 ensure for every observation: forbid each acquisition has one later release and no other releases occur.\n"
+            },
+            "weakened-quantifier": {
+              "changed_scope": 0,
+              "differences": 9,
+              "false_acceptance": 9,
+              "false_rejection": 0,
+              "first_witness": {
+                "actual": true,
+                "expected": false,
+                "index": 8,
+                "input": {
+                  "fail": false,
+                  "trace": [
+                    [
+                      "acquire",
+                      0
+                    ],
+                    [
+                      "release",
+                      0
+                    ],
+                    [
+                      "release",
+                      0
+                    ]
+                  ],
+                  "variant": "double"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\nC1 ensure for some observation: require each acquisition has one later release and no other releases occur.\n"
+            }
+          },
+          "packet_controls": {
+            "last-clause-missing": "missing or repeated clause identifier",
+            "wrong-version": "unsupported presentation version"
+          }
+        }
+      },
+      "population": 24,
+      "source_counts": {
+        "False": 9,
+        "True": 15
+      }
+    },
+    "lookup": {
+      "modes": {
+        "hybrid": {
+          "baseline": "Profile finite-contract-v1\nL1 ensure for every observation: require the result equals the lookup on the pre-state array.\nL2 ensure for every observation: require the array remains unchanged.\n",
+          "mutations": {
+            "changed-quantifier": {
+              "changed_scope": 0,
+              "differences": 30,
+              "false_acceptance": 30,
+              "false_rejection": 0,
+              "first_witness": {
+                "actual": true,
+                "expected": false,
+                "index": 21,
+                "input": {
+                  "index": -1,
+                  "post": [
+                    -1
+                  ],
+                  "pre": [
+                    -1
+                  ],
+                  "result": -1,
+                  "variant": "clamp"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\nL1 ensure for some observation: require the result equals the lookup on the pre-state array.\nL2 ensure for every observation: require the array remains unchanged.\n"
+            },
+            "extra-inverted-frame": {
+              "changed_scope": 0,
+              "differences": 100,
+              "false_acceptance": 0,
+              "false_rejection": 100,
+              "first_witness": {
+                "actual": false,
+                "expected": true,
+                "index": 0,
+                "input": {
+                  "index": -1,
+                  "post": [],
+                  "pre": [],
+                  "result": null,
+                  "variant": "good"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\nL1 ensure for every observation: require the result equals the lookup on the pre-state array.\nL2 ensure for every observation: require the array remains unchanged.\nL3 ensure for every observation: forbid the array remains unchanged.\n"
+            },
+            "omitted-frame": {
+              "changed_scope": 0,
+              "differences": 10,
+              "false_acceptance": 10,
+              "false_rejection": 0,
+              "first_witness": {
+                "actual": true,
+                "expected": false,
+                "index": 82,
+                "input": {
+                  "index": -1,
+                  "post": [
+                    1,
+                    -1
+                  ],
+                  "pre": [
+                    -1,
+                    1
+                  ],
+                  "result": null,
+                  "variant": "write"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\nL1 ensure for every observation: require the result equals the lookup on the pre-state array.\n"
+            },
+            "wrong-state": {
+              "changed_scope": 0,
+              "differences": 0,
+              "false_acceptance": 0,
+              "false_rejection": 0,
+              "first_witness": null,
+              "rendered": "Profile finite-contract-v1\nL1 ensure for every observation: require the result equals the lookup on the post-state array.\nL2 ensure for every observation: require the array remains unchanged.\n"
+            },
+            "wrong-state-omitted-frame": {
+              "changed_scope": 0,
+              "differences": 6,
+              "false_acceptance": 6,
+              "false_rejection": 0,
+              "first_witness": {
+                "actual": true,
+                "expected": false,
+                "index": 82,
+                "input": {
+                  "index": -1,
+                  "post": [
+                    1,
+                    -1
+                  ],
+                  "pre": [
+                    -1,
+                    1
+                  ],
+                  "result": null,
+                  "variant": "write"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\nL1 ensure for every observation: require the result equals the lookup on the post-state array.\n"
+            }
+          },
+          "packet_controls": {
+            "last-clause-missing": "parsed but revision differs",
+            "wrong-version": "unsupported presentation version"
+          }
+        },
+        "sentences": {
+          "baseline": "Profile finite-contract-v1\nL1 ensure for every observation: require the result equals the lookup on the pre-state array.\nL2 ensure for every observation: require the array remains unchanged.\n",
+          "mutations": {
+            "changed-quantifier": {
+              "changed_scope": 0,
+              "differences": 30,
+              "false_acceptance": 30,
+              "false_rejection": 0,
+              "first_witness": {
+                "actual": true,
+                "expected": false,
+                "index": 21,
+                "input": {
+                  "index": -1,
+                  "post": [
+                    -1
+                  ],
+                  "pre": [
+                    -1
+                  ],
+                  "result": -1,
+                  "variant": "clamp"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\nL1 ensure for some observation: require the result equals the lookup on the pre-state array.\nL2 ensure for every observation: require the array remains unchanged.\n"
+            },
+            "extra-inverted-frame": {
+              "changed_scope": 0,
+              "differences": 100,
+              "false_acceptance": 0,
+              "false_rejection": 100,
+              "first_witness": {
+                "actual": false,
+                "expected": true,
+                "index": 0,
+                "input": {
+                  "index": -1,
+                  "post": [],
+                  "pre": [],
+                  "result": null,
+                  "variant": "good"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\nL1 ensure for every observation: require the result equals the lookup on the pre-state array.\nL2 ensure for every observation: require the array remains unchanged.\nL3 ensure for every observation: forbid the array remains unchanged.\n"
+            },
+            "omitted-frame": {
+              "changed_scope": 0,
+              "differences": 10,
+              "false_acceptance": 10,
+              "false_rejection": 0,
+              "first_witness": {
+                "actual": true,
+                "expected": false,
+                "index": 82,
+                "input": {
+                  "index": -1,
+                  "post": [
+                    1,
+                    -1
+                  ],
+                  "pre": [
+                    -1,
+                    1
+                  ],
+                  "result": null,
+                  "variant": "write"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\nL1 ensure for every observation: require the result equals the lookup on the pre-state array.\n"
+            },
+            "wrong-state": {
+              "changed_scope": 0,
+              "differences": 0,
+              "false_acceptance": 0,
+              "false_rejection": 0,
+              "first_witness": null,
+              "rendered": "Profile finite-contract-v1\nL1 ensure for every observation: require the result equals the lookup on the post-state array.\nL2 ensure for every observation: require the array remains unchanged.\n"
+            },
+            "wrong-state-omitted-frame": {
+              "changed_scope": 0,
+              "differences": 6,
+              "false_acceptance": 6,
+              "false_rejection": 0,
+              "first_witness": {
+                "actual": true,
+                "expected": false,
+                "index": 82,
+                "input": {
+                  "index": -1,
+                  "post": [
+                    1,
+                    -1
+                  ],
+                  "pre": [
+                    -1,
+                    1
+                  ],
+                  "result": null,
+                  "variant": "write"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\nL1 ensure for every observation: require the result equals the lookup on the post-state array.\n"
+            }
+          },
+          "packet_controls": {
+            "last-clause-missing": "parsed but revision differs",
+            "wrong-version": "unsupported presentation version"
+          }
+        }
+      },
+      "population": 140,
+      "source_counts": {
+        "False": 40,
+        "True": 100
+      }
+    },
+    "progress": {
+      "modes": {
+        "hybrid": {
+          "baseline": "Profile finite-contract-v1\n| Clause | Role | Quantifier | Polarity | Trace predicate | Argument |\n| --- | --- | --- | --- | --- | --- |\n| P1 | assume | every | affirm | service-opportunity | 2 |\n| P2 | ensure | every | affirm | service-completion | 2 |\n",
+          "mutations": {
+            "missing-premise": {
+              "changed_scope": 4,
+              "differences": 4,
+              "false_acceptance": 0,
+              "false_rejection": 0,
+              "first_witness": {
+                "actual": false,
+                "expected": null,
+                "index": 0,
+                "input": {
+                  "opportunities": [
+                    false,
+                    false,
+                    false
+                  ],
+                  "tick": null,
+                  "variant": "good"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\n| Clause | Role | Quantifier | Polarity | Trace predicate | Argument |\n| --- | --- | --- | --- | --- | --- |\n| P2 | ensure | every | affirm | service-completion | 2 |\n"
+            },
+            "shifted-deadline": {
+              "changed_scope": 0,
+              "differences": 3,
+              "false_acceptance": 3,
+              "false_rejection": 0,
+              "first_witness": {
+                "actual": true,
+                "expected": false,
+                "index": 7,
+                "input": {
+                  "opportunities": [
+                    false,
+                    true,
+                    true
+                  ],
+                  "tick": 3,
+                  "variant": "ignores-early"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\n| Clause | Role | Quantifier | Polarity | Trace predicate | Argument |\n| --- | --- | --- | --- | --- | --- |\n| P1 | assume | every | affirm | service-opportunity | 2 |\n| P2 | ensure | every | affirm | service-completion | 3 |\n"
+            },
+            "swapped-roles": {
+              "changed_scope": 6,
+              "differences": 6,
+              "false_acceptance": 0,
+              "false_rejection": 0,
+              "first_witness": {
+                "actual": null,
+                "expected": false,
+                "index": 5,
+                "input": {
+                  "opportunities": [
+                    false,
+                    true,
+                    false
+                  ],
+                  "tick": null,
+                  "variant": "ignores-early"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\n| Clause | Role | Quantifier | Polarity | Trace predicate | Argument |\n| --- | --- | --- | --- | --- | --- |\n| P1 | ensure | every | affirm | service-opportunity | 2 |\n| P2 | assume | every | affirm | service-completion | 2 |\n"
+            }
+          },
+          "packet_controls": {
+            "last-clause-missing": "parsed but revision differs",
+            "missing-table-separator": "incomplete trace table",
+            "wrong-version": "unsupported presentation version"
+          }
+        },
+        "sentences": {
+          "baseline": "Profile finite-contract-v1\nP1 assume for every observation: require a continuously pending request has a service opportunity by tick 2.\nP2 ensure for every observation: require the pending request completes by tick 2.\n",
+          "mutations": {
+            "missing-premise": {
+              "changed_scope": 4,
+              "differences": 4,
+              "false_acceptance": 0,
+              "false_rejection": 0,
+              "first_witness": {
+                "actual": false,
+                "expected": null,
+                "index": 0,
+                "input": {
+                  "opportunities": [
+                    false,
+                    false,
+                    false
+                  ],
+                  "tick": null,
+                  "variant": "good"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\nP2 ensure for every observation: require the pending request completes by tick 2.\n"
+            },
+            "shifted-deadline": {
+              "changed_scope": 0,
+              "differences": 3,
+              "false_acceptance": 3,
+              "false_rejection": 0,
+              "first_witness": {
+                "actual": true,
+                "expected": false,
+                "index": 7,
+                "input": {
+                  "opportunities": [
+                    false,
+                    true,
+                    true
+                  ],
+                  "tick": 3,
+                  "variant": "ignores-early"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\nP1 assume for every observation: require a continuously pending request has a service opportunity by tick 2.\nP2 ensure for every observation: require the pending request completes by tick 3.\n"
+            },
+            "swapped-roles": {
+              "changed_scope": 6,
+              "differences": 6,
+              "false_acceptance": 0,
+              "false_rejection": 0,
+              "first_witness": {
+                "actual": null,
+                "expected": false,
+                "index": 5,
+                "input": {
+                  "opportunities": [
+                    false,
+                    true,
+                    false
+                  ],
+                  "tick": null,
+                  "variant": "ignores-early"
+                }
+              },
+              "rendered": "Profile finite-contract-v1\nP1 ensure for every observation: require a continuously pending request has a service opportunity by tick 2.\nP2 assume for every observation: require the pending request completes by tick 2.\n"
+            }
+          },
+          "packet_controls": {
+            "last-clause-missing": "parsed but revision differs",
+            "wrong-version": "unsupported presentation version"
+          }
+        }
+      },
+      "population": 16,
+      "source_counts": {
+        "False": 6,
+        "None": 4,
+        "True": 6
+      }
+    }
+  },
+  "profile": "finite-contract-v1",
+  "proof_obligation_smoke": {
+    "coverage_scope": "author-checked finite witnesses; no independent adjudication or full semantic exhaustiveness",
+    "runner_sha256": "b0cc0ad0a69fd80b9b44a088f25f4367089a3ade7520fba0e51cde36a165e2c4",
+    "statuses": {
+      "bounded_pass": 68,
+      "disproven": 40
+    },
+    "witness_cells": 80
+  },
+  "python": "3.12.14",
+  "runner_sha256": "0cd786d00578c78a768ca09cb5a87f3304d376f80890624a4d21f603eedd2a7b",
+  "sources_sha256": {
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-002-safe-array-lookup.md": "936654bf93c105c57e31fc1a15cf4c3e94da7914521fac6b98db8f7f7a6c760d",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-006.json": "48bc65f872e28cc73e32549c65505cc9ad7d3632b20f888b4c127fde7cf8c886",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-009.json": "bba9bda3cbb3ed062a3b6d0afd30e36790d25a17299aa4e66d481478e68e169d"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "reference": {
+    "canonicalBody": "{\n    if available != 1 { return 20 * old + 1; }\n    if cut == 1 { return 16 * old; }\n    let prior = old;\n    let prepared = 256 * prior + 128;\n    if cut == 2 { return prepared + 64 + 16 * old; }\n    let tentative = old + 1;\n    if cut == 3 { return prepared + 64 + 16 * tentative; }\n    if cut == 4 { return prepared + 16 * tentative; }\n    if cut == 5 { return prepared + 64 + 16 * prior; }\n    if cut == 6 { return prepared + 16 * prior; }\n    if failed == 0 { return prepared + 20 * tentative + 1; }\n    return prepared + 20 * prior + 1;\n}"
+  },
+  "ignore_undo": {
+    "canonicalBody": "{\n    if available != 1 { return 20 * old + 1; }\n    if cut == 1 { return 16 * old; }\n    let prior = old;\n    let prepared = 256 * prior + 128;\n    if cut == 2 { return prepared + 64 + 16 * old; }\n    let tentative = old + 1;\n    if cut == 3 { return prepared + 64 + 16 * tentative; }\n    if cut == 4 { return prepared + 16 * tentative; }\n    if cut == 5 { return prepared + 64 + 16 * prior; }\n    if cut == 6 { return prepared + 16 * prior; }\n    if failed == 0 { return prepared + 20 * tentative + 1; }\n    return prepared + 20 * tentative + 1;\n}"
+  },
+  "return_only": {
+    "canonicalBody": "{\n    if available != 1 { return 20 * old + 1; }\n    if cut == 1 { return 16 * old; }\n    let prior = old;\n    let prepared = 256 * prior + 128;\n    if cut == 2 { return prepared + 64 + 16 * old; }\n    let tentative = old + 1;\n    if cut == 3 { return prepared + 64 + 16 * tentative; }\n    if cut == 4 { return prepared + 16 * tentative; }\n    if cut == 5 { return prepared + 64 + 16 * prior; }\n    if cut == 6 { return prepared + 16 * prior; }\n    if failed == 0 { return prepared + 20 * tentative + 1; }\n    return prepared + 64 + 16 * tentative + 4 * prior + 1;\n}"
+  },
+  "wrong_prior": {
+    "canonicalBody": "{\n    if available != 1 { return 20 * old + 1; }\n    if cut == 1 { return 16 * old; }\n    let prior = old + 1;\n    let prepared = 256 * prior + 128;\n    if cut == 2 { return prepared + 64 + 16 * old; }\n    let tentative = old + 1;\n    if cut == 3 { return prepared + 64 + 16 * tentative; }\n    if cut == 4 { return prepared + 16 * tentative; }\n    if cut == 5 { return prepared + 64 + 16 * prior; }\n    if cut == 6 { return prepared + 16 * prior; }\n    if failed == 0 { return prepared + 20 * tentative + 1; }\n    return prepared + 20 * prior + 1;\n}"
+  }
+}

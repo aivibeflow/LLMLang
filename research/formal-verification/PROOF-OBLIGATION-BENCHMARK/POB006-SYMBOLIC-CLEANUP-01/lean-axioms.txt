@@ -1,0 +1,4 @@
+'exactArchivedTraces' depends on axioms: [propext]
+'noReferenceLossAtInner' does not depend on any axioms
+'exactDeferredFailures' does not depend on any axioms
+'outerConservation' does not depend on any axioms

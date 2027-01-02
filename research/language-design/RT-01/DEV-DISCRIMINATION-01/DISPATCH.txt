@@ -1,0 +1,30 @@
+Public starter review / DEV-DISCRIMINATION-01 / coordinator instructions
+
+Use two independently recruited technical reviewers. No shared chat,
+storage, repository access, prior answers, feedback or model simulation.
+Keep this schedule with the coordinator. Do not expose the complete
+directory. Deliver only the next assigned file, verbatim. Reviewer A
+receives T01 through T69 in ascending order. Reviewer B receives T69
+through T01 in descending order. Use an independent isolated context per
+card to prevent transfer between paired roles. Each slot has 15 minutes
+total for both stages, one decision, no retries. T30 uses release 1 only.
+
+Stage 1. The final JSON line lists fixture, A, B in order. Obtain one
+choice among A, B, ambiguous, unavailable. Require a line-level derivation,
+assumptions and any missing dependencies in reason. Freeze these fields
+and the card SHA-256 before revealing a source location. Never reveal
+the other reviewer's work. Do not alter a frozen choice.
+
+Stage 2. Supply only the public dependencies named in that card's
+starting point, never a different role's clauses, organizer materials,
+future releases or private data. Request starter ready, missing or
+inconsistent. For ready require exact revision, baseline digest and
+reproduction command in source. For an empty start require evidence
+that the requested entry point can be constructed. A parent reference
+alone is missing. Record the exact gap for missing or inconsistent.
+
+Retain first answers verbatim. Assemble one T01 through T69 JSON array
+per reviewer, with card (lowercase SHA-256), choice, starter, reason and
+source. Preserve absent slots separately. No imputed unavailable votes.
+Publish both independent SHA-256 commitments before any complete scoring.
+With incomplete ledgers stop after preserving coverage and missing slots.

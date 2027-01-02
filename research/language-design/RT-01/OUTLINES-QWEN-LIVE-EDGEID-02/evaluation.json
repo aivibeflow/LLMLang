@@ -1,0 +1,138 @@
+[
+  {
+    "job": "test_brook",
+    "family": "power",
+    "before": {
+      "supply": "pine",
+      "return": "oak"
+    },
+    "request": "Rewire the exact edge ID \"supply\" from pine to cedar. Leave the adjacent edge unchanged. The change emits (1) isolate and then (2) engage.",
+    "expected": {
+      "edge": "supply",
+      "endpoint": "cedar",
+      "events": [
+        "isolate",
+        "engage"
+      ]
+    }
+  },
+  {
+    "job": "test_apple",
+    "family": "audio",
+    "before": {
+      "send": "east",
+      "receive": "west"
+    },
+    "request": "Rewire the exact edge ID \"receive\" from west to north. Leave the adjacent edge unchanged. The change emits (1) mute and then (2) patch.",
+    "expected": {
+      "edge": "receive",
+      "endpoint": "north",
+      "events": [
+        "mute",
+        "patch"
+      ]
+    }
+  },
+  {
+    "job": "test_nimbus",
+    "family": "routing",
+    "before": {
+      "path": "ledge",
+      "reserve": "glen"
+    },
+    "request": "Rewire the exact edge ID \"path\" from ledge to bank. Leave the adjacent edge unchanged. The change emits (1) detach and then (2) reroute.",
+    "expected": {
+      "edge": "path",
+      "endpoint": "bank",
+      "events": [
+        "detach",
+        "reroute"
+      ]
+    }
+  },
+  {
+    "job": "test_canyon",
+    "family": "storage",
+    "before": {
+      "focus": "cold",
+      "shadow": "warm"
+    },
+    "request": "Rewire the exact edge ID \"shadow\" from warm to tepid. Leave the adjacent edge unchanged. The change emits (1) pause and then (2) replace.",
+    "expected": {
+      "edge": "shadow",
+      "endpoint": "tepid",
+      "events": [
+        "pause",
+        "replace"
+      ]
+    }
+  },
+  {
+    "job": "test_haze",
+    "family": "power",
+    "before": {
+      "ground": "bronze",
+      "neutral": "silver"
+    },
+    "request": "Rewire the exact edge ID \"neutral\" from silver to gold. Leave the adjacent edge unchanged. The change emits (1) disarm and then (2) mount.",
+    "expected": {
+      "edge": "neutral",
+      "endpoint": "gold",
+      "events": [
+        "disarm",
+        "mount"
+      ]
+    }
+  },
+  {
+    "job": "test_knoll",
+    "family": "audio",
+    "before": {
+      "main": "bass",
+      "cue": "alto"
+    },
+    "request": "Rewire the exact edge ID \"main\" from bass to tenor. Leave the adjacent edge unchanged. The change emits (1) fade and then (2) link.",
+    "expected": {
+      "edge": "main",
+      "endpoint": "tenor",
+      "events": [
+        "fade",
+        "link"
+      ]
+    }
+  },
+  {
+    "job": "test_silk",
+    "family": "routing",
+    "before": {
+      "upstream": "ridge",
+      "bypass": "saddle"
+    },
+    "request": "Rewire the exact edge ID \"bypass\" from saddle to crest. Leave the adjacent edge unchanged. The change emits (1) trace and then (2) swap.",
+    "expected": {
+      "edge": "bypass",
+      "endpoint": "crest",
+      "events": [
+        "trace",
+        "swap"
+      ]
+    }
+  },
+  {
+    "job": "test_spark",
+    "family": "storage",
+    "before": {
+      "archive": "vault",
+      "active": "shelf"
+    },
+    "request": "Rewire the exact edge ID \"active\" from shelf to drawer. Leave the adjacent edge unchanged. The change emits (1) checkpoint and then (2) attach.",
+    "expected": {
+      "edge": "active",
+      "endpoint": "drawer",
+      "events": [
+        "checkpoint",
+        "attach"
+      ]
+    }
+  }
+]

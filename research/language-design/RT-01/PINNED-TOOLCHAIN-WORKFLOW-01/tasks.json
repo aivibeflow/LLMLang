@@ -1,0 +1,12 @@
+{
+  "development": [
+    {"id":"t01", "shape":"line", "request":"Return u times q in cents.", "options":{"operator":["*","+","-"],"fee":["0","1","25"]}},
+    {"id":"t02", "shape":"discount", "request":"Gross is u times q. Subtract 100 cents at gross 1000 or higher.", "options":{"comparator":[">=",">","<"],"cutoff":["999","1000","1001"],"rebate":["90","100","110"]}}
+  ],
+  "heldout": [
+    {"id":"handling", "shape":"line", "request":"Multiply u by q, then add a one-time 25 cent fee.", "options":{"operator":["*","+","-"],"fee":["0","25","35"]}},
+    {"id":"packaging", "shape":"line", "request":"The order costs u times q plus 8 cents for packaging, exactly once.", "options":{"operator":["*","+","-"],"fee":["7","8","9"]}},
+    {"id":"summer", "shape":"discount", "request":"Gross is u times q. Give a 75 cent discount when gross is at least 825 cents.", "options":{"comparator":[">=",">","<"],"cutoff":["824","825","826"],"rebate":["60","75","90"]}},
+    {"id":"weekend", "shape":"discount", "request":"Gross is u times q. Give 45 cents off only above 630 cents, excluding 630.", "options":{"comparator":[">=",">","<"],"cutoff":["629","630","631"],"rebate":["30","45","60"]}}
+  ]
+}

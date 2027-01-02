@@ -1,0 +1,42 @@
+{
+  "baseline": "3db116db5686e213c15240465a4b10269ee97a28",
+  "bounded_scratch": "Reuse exact already built ELF. Verify upstream cached source files; generate user SDK headers only. One sparse ISO at a time. No new download.",
+  "checks": {
+    "control": "Same kernel and matched user fixture word suppresses the Suspend call after the same normal remote startup. No monitored blocking dispatch, interrupt or barrier checkpoint before its ordinary return marker. Require same sense/count and CPU1 still executing its user loop.",
+    "offline": "Reject wrong dispatch vector, participant identity, stale sense and changed count. No changes to guest machine state from debugger, artificial interrupt, fault, or security test.",
+    "ordering": "Require linked CPU0 dispatcher with vector 158, mask 2 and blocking flag, real CPU1 vector entry and linked Stall callback path. Observe the shared lock-xadd barrier site once on each core before root return. Independently read physical count, totalCoreBarrier and globalsense at dispatch, arrivals and return. The two arrivals can interleave. Require arrival counts 0 then 1 and one sense increment, zero count at successful return. Check CPU1 idle at return if it is already at the linked idle loop; otherwise report the exact checkpoint.",
+    "setup": "Ordinary root capabilities and legacy libsel4 lifecycle assign priority 254 and affinity 1 to the inert child. It writes a benign readiness flag in its own shared address space, then pauses. Before scope begin verify CPU1 user marker and child loop, and CPU0 successful first six APIs."
+  },
+  "criterion": "c2",
+  "id": "RT38-PC99-SMP-STALL-01",
+  "inputs": {
+    "PC99-SMP-RESCHEDULE-01/raw-observation.json": "ca2fe8a217a021622158c1f6179f7d8b3d980eb1705d4a2d8bbe6883369992ba",
+    "PC99-SMP-STARTUP-01/check.py": "528e617253088473260a7faca9383427b3112391d9d80bee521173f9a6871963",
+    "PC99-SMP-STARTUP-01/evidence.json": "b0f7459df41ea6fc245a735dfc91f7b2db3d259e5085be9b7f0703d9452213e0",
+    "PC99-SMP-STARTUP-01/protocol.json": "d14223a9b1d1288a0b79a2fb6b35d2be1e55b9462f22963bbaa27380c770385b",
+    "PC99-TWO-READY-QUEUE-01/check.py": "8bdb82346fd39c7bbc53a813ec1e0628a9176890df8ca308e421f0fd1c141896",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-YIELD-01/check.py": "ac5d30fdd47a460047763c73bf58cffa7688c3791d8bcf1840dd9d413aad42f2",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+    "SEL4-X64-YIELD-DISPATCH-01/check.py": "664ac8a0c179b7d2374199a9ed23898913f8b43f6eb3c3c6be4b114c51a98bec"
+  },
+  "kernel_sha256": "2cae6ab55a9951860c28317e9c76de60ded3d6095d4595aaa68875d4b4cfbbba",
+  "limits": "One ordinary Suspend case under single deterministic two-vCPU Bochs profile. External event timing, real hardware, concurrent proof, repeated epochs, invalidation, revocation and adversarial cases remain outside the result.",
+  "question": "For ordinary TCB_Suspend of the root-owned child running on CPU1, does exact PC99 SMP send a blocking stall IPI, bring both CPUs to the same locked barrier, advance its sense, and let the root return success only after both have arrived?",
+  "source_blobs": {
+    "include/arch/x86/arch/smp/ipi.h": "eee60ee8b37e0e8c326e2c1d0fde1228d345b265",
+    "include/plat/pc99/plat/machine.h": "aebcb55106763afedbe80b0cd22ccfd71952f24d",
+    "include/smp/ipi.h": "d0828034ea317740741f308fe0c81835c89dd662",
+    "include/smp/lock.h": "5347f2f9a43fb224d40654debd1adf2f452b048d",
+    "libsel4/include/interfaces/object-api.xml": "cb4c00001a3d374e73178c0d2bb6214c9885d15d",
+    "src/arch/x86/64/traps.S": "7bcc07f2ab07af6aa83866ef0b733c86c98b91b4",
+    "src/arch/x86/smp/ipi.c": "b67248941cc300f20cce16713c67ac63d43ff395",
+    "src/kernel/thread.c": "581327f645df5530f67c176c045bfe45453d3172",
+    "src/object/tcb.c": "6bfcdd7fa1d08ed1d67ca2ede3265fa281f88170",
+    "src/smp/ipi.c": "b79610e797c4f1aaff67f3f9e1f476ae9939f533"
+  },
+  "study": "x64-m5-smp-refinement",
+  "tree_sha256": "9e5ba7946aa633c1b7af41f2c2e48714c8cd6bde216fe1fdf13c5775ef747143",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

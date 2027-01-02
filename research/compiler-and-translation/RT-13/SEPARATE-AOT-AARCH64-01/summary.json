@@ -1,0 +1,95 @@
+{
+  "controls": {
+    "gnu_debug": {
+      "reverse_mismatches": 3661
+    },
+    "rust_release": {
+      "crossed_debuglink_refused": true,
+      "reverse_mismatches": 3661,
+      "undelivered_sidecar_origins_unavailable": true
+    }
+  },
+  "native_in_guest_calls_per_group": 18384000,
+  "original": {
+    "gnu_debug": {
+      "callback_pcs": [
+        "210b24",
+        "210b58"
+      ],
+      "debug_companion": null,
+      "distinct_binary_digests": 2,
+      "elapsed_ns": [
+        551015142,
+        560037773
+      ],
+      "origins": [
+        "/llmlang/source/checked_add.fixture:2",
+        "/llmlang/source/checked_add.fixture:7 (discriminator 1)"
+      ]
+    },
+    "rust_release": {
+      "callback_pcs": [
+        "210b1c",
+        "210b30"
+      ],
+      "debug_companion": {
+        "crc32": "ed1b04af",
+        "filename": "candidate.debug",
+        "sidecar": {
+          "bytes": 10352,
+          "sha256": "e758b173f5717f5308e5043b2c5652b764ad54fbe7a6407a5e2b6de55121b942"
+        }
+      },
+      "distinct_binary_digests": 1,
+      "elapsed_ns": [
+        531699047,
+        497420263
+      ],
+      "origins": [
+        "/llmlang/generated/probe.rs:9",
+        "/llmlang/generated/probe.rs:13"
+      ]
+    }
+  },
+  "prefix_mapped": {
+    "gnu_debug": {
+      "callback_pcs": [
+        "210b24",
+        "210b58"
+      ],
+      "debug_companion": null,
+      "distinct_binary_digests": 1,
+      "elapsed_ns": [
+        539226407,
+        528137831
+      ],
+      "origins": [
+        "/llmlang/source/checked_add.fixture:2",
+        "/llmlang/source/checked_add.fixture:7 (discriminator 1)"
+      ]
+    },
+    "rust_release": {
+      "callback_pcs": [
+        "210b1c",
+        "210b30"
+      ],
+      "debug_companion": {
+        "crc32": "ed1b04af",
+        "filename": "candidate.debug",
+        "sidecar": {
+          "bytes": 10352,
+          "sha256": "e758b173f5717f5308e5043b2c5652b764ad54fbe7a6407a5e2b6de55121b942"
+        }
+      },
+      "distinct_binary_digests": 1,
+      "elapsed_ns": [
+        503977731,
+        479625045
+      ],
+      "origins": [
+        "/llmlang/generated/probe.rs:9",
+        "/llmlang/generated/probe.rs:13"
+      ]
+    }
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "actor_shape": {
+    "6/1": 480,
+    "6/2": 288
+  },
+  "baseline": "2c4fecc94ca989f2fc2994f4e8e3df7f38f589f0",
+  "case_count": 768,
+  "coverage": {
+    "actor": {
+      "empty": 63,
+      "exact": 63,
+      "incomparable": 2702,
+      "proper_subset": 602,
+      "proper_superset": 602
+    },
+    "handler": {
+      "empty": 1,
+      "exact": 1,
+      "incomparable": 31,
+      "proper_superset": 31
+    },
+    "linear_owner": {
+      "empty": 1,
+      "exact": 1,
+      "incomparable": 31,
+      "proper_superset": 31
+    },
+    "pure": {
+      "empty": 1,
+      "exact": 1,
+      "incomparable": 31,
+      "proper_superset": 31
+    }
+  },
+  "demands": [
+    {
+      "cases": 4608,
+      "full_outcomes": 1,
+      "scalar_outcomes": 1,
+      "scope_size": 1
+    },
+    {
+      "cases": 9120,
+      "full_outcomes": 2,
+      "scalar_outcomes": 1,
+      "scope_size": 2
+    },
+    {
+      "cases": 2400,
+      "full_outcomes": 2,
+      "scalar_outcomes": 2,
+      "scope_size": 2
+    },
+    {
+      "cases": 10560,
+      "full_outcomes": 3,
+      "scalar_outcomes": 1,
+      "scope_size": 3
+    },
+    {
+      "cases": 4800,
+      "full_outcomes": 3,
+      "scalar_outcomes": 2,
+      "scope_size": 3
+    },
+    {
+      "cases": 7440,
+      "full_outcomes": 4,
+      "scalar_outcomes": 1,
+      "scope_size": 4
+    },
+    {
+      "cases": 4080,
+      "full_outcomes": 4,
+      "scalar_outcomes": 2,
+      "scope_size": 4
+    },
+    {
+      "cases": 2928,
+      "full_outcomes": 5,
+      "scalar_outcomes": 1,
+      "scope_size": 5
+    },
+    {
+      "cases": 1680,
+      "full_outcomes": 5,
+      "scalar_outcomes": 2,
+      "scope_size": 5
+    },
+    {
+      "cases": 480,
+      "full_outcomes": 6,
+      "scalar_outcomes": 1,
+      "scope_size": 6
+    },
+    {
+      "cases": 288,
+      "full_outcomes": 6,
+      "scalar_outcomes": 2,
+      "scope_size": 6
+    }
+  ],
+  "fixed_index": 1,
+  "input_sha256": {
+    "research/language-design/RT-03/COMMON-RESOURCE-PROFILES-01/check.py": "2d1c7fdc3d9754fac531b1ed2cad42462e7ae17f317fe26dd7286117b505d751",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/evidence.json": "0391c02ae1dc2d0d82f3c90d388a1941012bb1d695ceeb256e247baef93acc99",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/parser.py": "7aa6092a09013d7869ee391ff9248caa740716646b0e4e404c2d0f3b172d94c3",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/run.py": "43a03d66efb1d2f2883c64bb0c5591e4d4c52cb04c7440d264234a75afa16a2d",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/workload.py": "691eedcb20cd1e135077c09248a9def07cb2ea66da09deed3d1893bde542c302",
+    "research/research-management/planning-and-synthesis/PARSED-PUBLICATION-01/evidence.json": "bdaccef3b3d488508fa11d0e5224be946d7b385c780ea8fddf4d99c79b5efe6f"
+  },
+  "observations_checked": 6912,
+  "orders": [
+    [
+      "a",
+      "b",
+      "x"
+    ],
+    [
+      "a",
+      "x",
+      "b"
+    ],
+    [
+      "b",
+      "a",
+      "x"
+    ],
+    [
+      "b",
+      "x",
+      "a"
+    ],
+    [
+      "x",
+      "a",
+      "b"
+    ],
+    [
+      "x",
+      "b",
+      "a"
+    ]
+  ],
+  "protocol_sha256": "ac4b16f4f114d201b4f234fc4b4c0e4050fa99df0be6f53eb49671a926150e2f",
+  "python": "3.12.14",
+  "witnesses": {
+    "2": {
+      "balance": 0,
+      "case": 0,
+      "orders": [
+        0,
+        1
+      ]
+    },
+    "3": {
+      "balance": 0,
+      "case": 0,
+      "orders": [
+        0,
+        1,
+        2
+      ]
+    },
+    "4": {
+      "balance": 0,
+      "case": 0,
+      "orders": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "5": {
+      "balance": 0,
+      "case": 0,
+      "orders": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "6": {
+      "balance": 0,
+      "case": 0,
+      "orders": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  }
+}

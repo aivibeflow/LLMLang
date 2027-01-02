@@ -1,0 +1,2704 @@
+{
+  "baseline": "4f88ed653e52dad0ceab27c158ab0ee7cd7af7f9",
+  "seed": 319,
+  "python": "3.12.14",
+  "affinity": [
+    0,
+    1
+  ],
+  "tools": {
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+    "renderer_policy": "pinned-draft-native-process-fixture-v1",
+    "kernel": "6.18.64"
+  },
+  "sources": {
+    "run.py": "7831d27327e9d4c951dd1c91adf2d55b13c292f009ce5359d6db371454ae35e7"
+  },
+  "pairs": [
+    {
+      "trial": 0,
+      "case": "greeting",
+      "order": [
+        "full",
+        "incremental"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "0035fe25a1cc9e8050aeeed9490ff9d35fa54b8f140aa6c45ac030d002a99a3f",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "full": {
+            "route_ns": 891245846,
+            "server": {
+              "ns": 891137276,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 145064855,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3845304,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3830689,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 891067437,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, LLMLang!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 152740848,
+            "cache_hit": false,
+            "artifact_sha256": "46859ea91ce72ee69e960b62155ea19c1ed9b069f0b91946c0e859b737255279"
+          },
+          "incremental": {
+            "route_ns": 835488929,
+            "server": {
+              "ns": 835359379,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 132288466,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3773939,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4276526,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 835287557,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, LLMLang!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 140338931,
+            "cache_hit": false,
+            "artifact_sha256": "46859ea91ce72ee69e960b62155ea19c1ed9b069f0b91946c0e859b737255279"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 0,
+      "case": "unused-dependency-member",
+      "order": [
+        "incremental",
+        "full"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "0e4298cd45ba97153e8d5dcfde312927e943a463f2932f856b597e97c222e3b7",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "fb35eae95afa90fc7571825ef5c98dc60eea04fb125de751190f012507b6d420"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "incremental": {
+            "route_ns": 927764529,
+            "server": {
+              "ns": 927550823,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 172977809,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3829387,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3944285,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 927479383,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 180751481,
+            "cache_hit": false,
+            "artifact_sha256": "d93c30dc3153d358f8660e167daeeb55ea74365907b489e322efd887e7ef6112"
+          },
+          "full": {
+            "route_ns": 834507723,
+            "server": {
+              "ns": 834406888,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 135073263,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3534486,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4033331,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 834337514,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 142641080,
+            "cache_hit": false,
+            "artifact_sha256": "d93c30dc3153d358f8660e167daeeb55ea74365907b489e322efd887e7ef6112"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 0,
+      "case": "unchanged",
+      "order": [
+        "incremental",
+        "full"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "incremental": {
+            "route_ns": 43828,
+            "server": {
+              "server": [],
+              "ns": 0,
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 0,
+            "compiler_ns": 0,
+            "cache_hit": true,
+            "artifact_sha256": "ded61f945d5a34fc5978afd5c619aec33e34a1cdc30b0f0e395a4036f2961a8d"
+          },
+          "full": {
+            "route_ns": 870368425,
+            "server": {
+              "ns": 870265508,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 140706242,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3819242,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3869975,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 870194627,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 148395459,
+            "cache_hit": false,
+            "artifact_sha256": "ded61f945d5a34fc5978afd5c619aec33e34a1cdc30b0f0e395a4036f2961a8d"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 1,
+      "case": "unchanged",
+      "order": [
+        "incremental",
+        "full"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "incremental": {
+            "route_ns": 41382,
+            "server": {
+              "server": [],
+              "ns": 0,
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 0,
+            "compiler_ns": 0,
+            "cache_hit": true,
+            "artifact_sha256": "ded61f945d5a34fc5978afd5c619aec33e34a1cdc30b0f0e395a4036f2961a8d"
+          },
+          "full": {
+            "route_ns": 933813131,
+            "server": {
+              "ns": 933703699,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 160819104,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4097551,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4322366,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 933633892,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 169239021,
+            "cache_hit": false,
+            "artifact_sha256": "ded61f945d5a34fc5978afd5c619aec33e34a1cdc30b0f0e395a4036f2961a8d"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 1,
+      "case": "greeting",
+      "order": [
+        "full",
+        "incremental"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "54e22e7bbcd4a48dd40edf4de62f95e6e1488b10f0edf3bdd9083a22e15217a1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "full": {
+            "route_ns": 946027642,
+            "server": {
+              "ns": 945923259,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 171362834,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3488898,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3893213,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 945852423,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, LLMLang!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 178744945,
+            "cache_hit": false,
+            "artifact_sha256": "514b76b990a592ae85364c69d8e08a8444ca8af0f48b288db8c2dc00c5bb7678"
+          },
+          "incremental": {
+            "route_ns": 923696003,
+            "server": {
+              "ns": 923542107,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 172512746,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3272041,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3632409,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 923431587,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, LLMLang!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 179417196,
+            "cache_hit": false,
+            "artifact_sha256": "514b76b990a592ae85364c69d8e08a8444ca8af0f48b288db8c2dc00c5bb7678"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 1,
+      "case": "unused-dependency-member",
+      "order": [
+        "incremental",
+        "full"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "d1160af6d35536e054d1c2a28ad3abf5d7b744863ca35f3db1cd7c6b093dfbc3",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "694f6abb99bb1efa1ab2128742272588e18e2f86c4da5ec17e58d29ba41ea502"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "incremental": {
+            "route_ns": 1136414340,
+            "server": {
+              "ns": 1136251488,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 218571779,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4149296,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4352269,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1136169197,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 227073344,
+            "cache_hit": false,
+            "artifact_sha256": "ebc75c999d3a8768d0913ffb13d782a528500c63b9ce8196426cf4a8619e50ae"
+          },
+          "full": {
+            "route_ns": 1102557121,
+            "server": {
+              "ns": 1102455295,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 189312678,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 5170421,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4022147,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1102382157,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 198505246,
+            "cache_hit": false,
+            "artifact_sha256": "ebc75c999d3a8768d0913ffb13d782a528500c63b9ce8196426cf4a8619e50ae"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 2,
+      "case": "unchanged",
+      "order": [
+        "incremental",
+        "full"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "incremental": {
+            "route_ns": 40083,
+            "server": {
+              "server": [],
+              "ns": 0,
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 0,
+            "compiler_ns": 0,
+            "cache_hit": true,
+            "artifact_sha256": "ded61f945d5a34fc5978afd5c619aec33e34a1cdc30b0f0e395a4036f2961a8d"
+          },
+          "full": {
+            "route_ns": 1176875130,
+            "server": {
+              "ns": 1176748100,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 164551017,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4524310,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4395356,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1176655223,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 173470683,
+            "cache_hit": false,
+            "artifact_sha256": "ded61f945d5a34fc5978afd5c619aec33e34a1cdc30b0f0e395a4036f2961a8d"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 2,
+      "case": "greeting",
+      "order": [
+        "incremental",
+        "full"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "286534cf015feabaaf59ede038ce401fade70b3d79528d9d5471ce67c5c0c68f",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "incremental": {
+            "route_ns": 1132145327,
+            "server": {
+              "ns": 1131955567,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 167803141,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4092193,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 5390737,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1131876478,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, LLMLang!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 177286071,
+            "cache_hit": false,
+            "artifact_sha256": "123b7def7bef26bc62cadf85c05efdbff341e813c13433d9a6f9053ae073f815"
+          },
+          "full": {
+            "route_ns": 1078843785,
+            "server": {
+              "ns": 1078744505,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 176973226,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3705448,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4607543,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1078681107,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, LLMLang!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 185286217,
+            "cache_hit": false,
+            "artifact_sha256": "123b7def7bef26bc62cadf85c05efdbff341e813c13433d9a6f9053ae073f815"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 2,
+      "case": "unused-dependency-member",
+      "order": [
+        "full",
+        "incremental"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "1722d5b4e86327fd54b03a9932b0670b7d0173450902a4cea991e9b23d383298",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "a7917dad88281066c8263562c09f86fc9c45100e27cd11dd3aa1c2f9d16e599a"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "full": {
+            "route_ns": 1094362390,
+            "server": {
+              "ns": 1094253652,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 207646571,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4098105,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4152810,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1094180341,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 215897486,
+            "cache_hit": false,
+            "artifact_sha256": "5232ff7a2b368969ba48238d172c824eec55469489bf0eaf33a9ddeb8c1819bc"
+          },
+          "incremental": {
+            "route_ns": 1054691540,
+            "server": {
+              "ns": 1054504859,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 176646740,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3478310,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4191592,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1054424373,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 184316642,
+            "cache_hit": false,
+            "artifact_sha256": "5232ff7a2b368969ba48238d172c824eec55469489bf0eaf33a9ddeb8c1819bc"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 3,
+      "case": "unchanged",
+      "order": [
+        "incremental",
+        "full"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "incremental": {
+            "route_ns": 48374,
+            "server": {
+              "server": [],
+              "ns": 0,
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 0,
+            "compiler_ns": 0,
+            "cache_hit": true,
+            "artifact_sha256": "ded61f945d5a34fc5978afd5c619aec33e34a1cdc30b0f0e395a4036f2961a8d"
+          },
+          "full": {
+            "route_ns": 1038987303,
+            "server": {
+              "ns": 1038872767,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 147935200,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4013096,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3938153,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1038787206,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 155886449,
+            "cache_hit": false,
+            "artifact_sha256": "ded61f945d5a34fc5978afd5c619aec33e34a1cdc30b0f0e395a4036f2961a8d"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 3,
+      "case": "greeting",
+      "order": [
+        "full",
+        "incremental"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "03ef126690d716cb1152b0974f9e2b3d6464421b29157b74e958323ffb2444ef",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "full": {
+            "route_ns": 1119603597,
+            "server": {
+              "ns": 1119418347,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 194048876,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 5459390,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4006930,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1119347549,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, LLMLang!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 203515196,
+            "cache_hit": false,
+            "artifact_sha256": "8269def7c81b0042bcc511f9714ae275b54ce1aec8fc8507582cc8bd09dce463"
+          },
+          "incremental": {
+            "route_ns": 1061876852,
+            "server": {
+              "ns": 1061751936,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 173412668,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4182312,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3996051,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1061686161,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, LLMLang!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 181591031,
+            "cache_hit": false,
+            "artifact_sha256": "8269def7c81b0042bcc511f9714ae275b54ce1aec8fc8507582cc8bd09dce463"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 3,
+      "case": "unused-dependency-member",
+      "order": [
+        "full",
+        "incremental"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "5bcab191520ff06f121e5481d78f02a2ae59e9e92f641567a650b8f79f99d4bf",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "8cf2ffe55e79829cb7ba65b4c148783933a0c608cb6f0c11ec6e22d55b72307d"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "full": {
+            "route_ns": 1122459161,
+            "server": {
+              "ns": 1122323181,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 217101179,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3739544,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 5093705,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1122252859,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 225934428,
+            "cache_hit": false,
+            "artifact_sha256": "6fc791ef77df6a023dd8d27e2f7ee0f527e6e06ea1d4aa27d59a9c92f44b1d8e"
+          },
+          "incremental": {
+            "route_ns": 1041769191,
+            "server": {
+              "ns": 1041629754,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 180224472,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3699998,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4536046,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1041561730,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 188460516,
+            "cache_hit": false,
+            "artifact_sha256": "6fc791ef77df6a023dd8d27e2f7ee0f527e6e06ea1d4aa27d59a9c92f44b1d8e"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 4,
+      "case": "unused-dependency-member",
+      "order": [
+        "incremental",
+        "full"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "605b9fa302c3a6860656af6e4b07ee396d325b119dd8583ba2a479f38118faa6",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "beb3b5ec555fdb986048ffd007e98ce742bf76c6265ef9d93876e61f07f51852"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "incremental": {
+            "route_ns": 1147457430,
+            "server": {
+              "ns": 1147059422,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 217138846,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4857225,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4211195,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1146882007,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 226207266,
+            "cache_hit": false,
+            "artifact_sha256": "15f057c98d86ac7844177008a9ff9ac579e1ced1d1d04c824aff7c814238e14e"
+          },
+          "full": {
+            "route_ns": 989046528,
+            "server": {
+              "ns": 988904015,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 144211940,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3607306,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 5146579,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 988806949,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 152965825,
+            "cache_hit": false,
+            "artifact_sha256": "15f057c98d86ac7844177008a9ff9ac579e1ced1d1d04c824aff7c814238e14e"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 4,
+      "case": "greeting",
+      "order": [
+        "full",
+        "incremental"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "76c43a494a91d1ffc7a5e54cf4a625c13c436e6d22754c3e28bbb4d56baf68cf",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "full": {
+            "route_ns": 1086004509,
+            "server": {
+              "ns": 1085352357,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 198425105,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3987376,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3754471,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1085263042,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, LLMLang!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 206166952,
+            "cache_hit": false,
+            "artifact_sha256": "b184e5dab27f4926b32ac315773ff831d76a39fb93361cad34d3ee5e58977d74"
+          },
+          "incremental": {
+            "route_ns": 1029031838,
+            "server": {
+              "ns": 1028894777,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 157025021,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4948179,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4152295,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1028805889,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, LLMLang!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 166125495,
+            "cache_hit": false,
+            "artifact_sha256": "b184e5dab27f4926b32ac315773ff831d76a39fb93361cad34d3ee5e58977d74"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 4,
+      "case": "unchanged",
+      "order": [
+        "full",
+        "incremental"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "full": {
+            "route_ns": 1043335078,
+            "server": {
+              "ns": 1043210581,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 199156121,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3951103,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3955569,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1043140206,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 207062793,
+            "cache_hit": false,
+            "artifact_sha256": "ded61f945d5a34fc5978afd5c619aec33e34a1cdc30b0f0e395a4036f2961a8d"
+          },
+          "incremental": {
+            "route_ns": 68021,
+            "server": {
+              "server": [],
+              "ns": 0,
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 0,
+            "compiler_ns": 0,
+            "cache_hit": true,
+            "artifact_sha256": "ded61f945d5a34fc5978afd5c619aec33e34a1cdc30b0f0e395a4036f2961a8d"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 5,
+      "case": "unchanged",
+      "order": [
+        "incremental",
+        "full"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "incremental": {
+            "route_ns": 66912,
+            "server": {
+              "server": [],
+              "ns": 0,
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 0,
+            "compiler_ns": 0,
+            "cache_hit": true,
+            "artifact_sha256": "ded61f945d5a34fc5978afd5c619aec33e34a1cdc30b0f0e395a4036f2961a8d"
+          },
+          "full": {
+            "route_ns": 1002078494,
+            "server": {
+              "ns": 1001955143,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 158257389,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4505101,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4439151,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1001864528,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 167201641,
+            "cache_hit": false,
+            "artifact_sha256": "ded61f945d5a34fc5978afd5c619aec33e34a1cdc30b0f0e395a4036f2961a8d"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 5,
+      "case": "unused-dependency-member",
+      "order": [
+        "incremental",
+        "full"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "6dd7f583bda77f49903558c146a3a9393b8f6505be5aeacd99038e629d96d8cd",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "d39600c9b588cfded3f0a9cde220ec86e4de7fca029fa18454621808390e4b80"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "incremental": {
+            "route_ns": 1576712796,
+            "server": {
+              "ns": 1576548527,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 219004450,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 6504407,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4142359,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1576471547,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 229651216,
+            "cache_hit": false,
+            "artifact_sha256": "b6c0d2e8198d37aca3933fd957210071bf7afcfd5ee8d5875132598930e0f397"
+          },
+          "full": {
+            "route_ns": 1118950641,
+            "server": {
+              "ns": 1118245279,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 201051902,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3557248,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4477911,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1118125442,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 209087061,
+            "cache_hit": false,
+            "artifact_sha256": "b6c0d2e8198d37aca3933fd957210071bf7afcfd5ee8d5875132598930e0f397"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 5,
+      "case": "greeting",
+      "order": [
+        "full",
+        "incremental"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "362f85c1de8ed481bf03d1beec44927288d665c7c7d9b986cc8ccf291c075506",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "full": {
+            "route_ns": 1344967270,
+            "server": {
+              "ns": 1344865045,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 236430587,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4217156,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4441630,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1344792296,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, LLMLang!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 245089373,
+            "cache_hit": false,
+            "artifact_sha256": "5601d123a1923598a5c70329ff850d7b69e75ad13bc4e7e8db8d259341a1d69d"
+          },
+          "incremental": {
+            "route_ns": 1498685499,
+            "server": {
+              "ns": 1498487337,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 278278754,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3692920,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 5066984,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1498412699,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, LLMLang!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 287038658,
+            "cache_hit": false,
+            "artifact_sha256": "5601d123a1923598a5c70329ff850d7b69e75ad13bc4e7e8db8d259341a1d69d"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 6,
+      "case": "unused-dependency-member",
+      "order": [
+        "full",
+        "incremental"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "736cacde0c48d1b797aa421522b4967788345f528c1728f6d5f3f77c1d739753",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "3217c7832545f82a365b731116284755e5e121e4e6b9458cc5bab33e623523f5"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "full": {
+            "route_ns": 2593338070,
+            "server": {
+              "ns": 2593138899,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 679685432,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 13199766,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4431440,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 2593018671,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 697316638,
+            "cache_hit": false,
+            "artifact_sha256": "4408d49a08b577ac225864dfca2e2249a2f92ba3f6c0f487a7124aea9e0dc9ef"
+          },
+          "incremental": {
+            "route_ns": 1578245631,
+            "server": {
+              "ns": 1578054720,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 186360059,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 3922904,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4248241,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1577959092,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 194531204,
+            "cache_hit": false,
+            "artifact_sha256": "4408d49a08b577ac225864dfca2e2249a2f92ba3f6c0f487a7124aea9e0dc9ef"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 6,
+      "case": "unchanged",
+      "order": [
+        "incremental",
+        "full"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "incremental": {
+            "route_ns": 43508,
+            "server": {
+              "server": [],
+              "ns": 0,
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 0,
+            "compiler_ns": 0,
+            "cache_hit": true,
+            "artifact_sha256": "ded61f945d5a34fc5978afd5c619aec33e34a1cdc30b0f0e395a4036f2961a8d"
+          },
+          "full": {
+            "route_ns": 1582355969,
+            "server": {
+              "ns": 1582169433,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 308538614,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 6334313,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 5235033,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1582069603,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, world!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 320107960,
+            "cache_hit": false,
+            "artifact_sha256": "ded61f945d5a34fc5978afd5c619aec33e34a1cdc30b0f0e395a4036f2961a8d"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    },
+    {
+      "trial": 6,
+      "case": "greeting",
+      "order": [
+        "full",
+        "incremental"
+      ],
+      "result": {
+        "base": {
+          "snapshot_id": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "current": {
+          "snapshot_id": "3cd1e6f135fb6d3292df982db2dfe93d1f07796bf51a723f900ed894734439e7",
+          "providers": [
+            "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+            "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+          ],
+          "tools": {
+            "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+            "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+            "wrapper": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+            "renderer_policy": "pinned-draft-native-process-fixture-v1",
+            "kernel": "6.18.64"
+          },
+          "target": "linux-x86_64",
+          "optimize": false,
+          "artifact_kind": "process"
+        },
+        "rows": {
+          "full": {
+            "route_ns": 1702486635,
+            "server": {
+              "ns": 1702305706,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 546482260,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 8165616,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 10688773,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1702197869,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, LLMLang!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 565336649,
+            "cache_hit": false,
+            "artifact_sha256": "8a95f430f3cc6aa78c8f9b3b704e2adc458c40db9997b21f1a94d5d4fb910104"
+          },
+          "incremental": {
+            "route_ns": 1422413526,
+            "server": {
+              "ns": 1421931812,
+              "server": [
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 212608247,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 5161746,
+                  "status": "passed"
+                },
+                {
+                  "category": "compiler",
+                  "step": "rustc",
+                  "elapsed_ns": 4364691,
+                  "status": "passed"
+                },
+                {
+                  "category": "mcp",
+                  "step": "build_package",
+                  "elapsed_ns": 1421850073,
+                  "status": "passed"
+                }
+              ],
+              "counters": null
+            },
+            "result": {
+              "stdout": "Hello, LLMLang!\n",
+              "exit": 0,
+              "full_exit": 1
+            },
+            "compiler_events": 3,
+            "compiler_ns": 222134684,
+            "cache_hit": false,
+            "artifact_sha256": "8a95f430f3cc6aa78c8f9b3b704e2adc458c40db9997b21f1a94d5d4fb910104"
+          }
+        },
+        "corrupt_primed_bytes_refused": true
+      }
+    }
+  ],
+  "summary": {
+    "unchanged": {
+      "paired_ratio_median": 21478.21769959069,
+      "paired_ratio_range": [
+        14976.065489000479,
+        36369.31067849591
+      ],
+      "full": {
+        "median_route_ns": 1038987303,
+        "cache_hits": 0,
+        "compiler_events": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "compiler_share": 0.17049729142000986
+      },
+      "incremental": {
+        "median_route_ns": 43828,
+        "cache_hits": 7,
+        "compiler_events": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "compiler_share": 0.0
+      }
+    },
+    "greeting": {
+      "paired_ratio_median": 1.054362937558413,
+      "paired_ratio_range": [
+        0.897431296224212,
+        1.196899919665134
+      ],
+      "full": {
+        "median_route_ns": 1086004509,
+        "cache_hits": 0,
+        "compiler_events": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "compiler_share": 0.18222701657267837
+      },
+      "incremental": {
+        "median_route_ns": 1061876852,
+        "cache_hits": 0,
+        "compiler_events": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "compiler_share": 0.16797222097002795
+      }
+    },
+    "unused-dependency-member": {
+      "paired_ratio_median": 0.9702069766208687,
+      "paired_ratio_range": [
+        0.7096730893785427,
+        1.6431777278906974
+      ],
+      "full": {
+        "median_route_ns": 1102557121,
+        "cache_hits": 0,
+        "compiler_events": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "compiler_share": 0.1868599501521712
+      },
+      "incremental": {
+        "median_route_ns": 1136414340,
+        "cache_hits": 0,
+        "compiler_events": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "compiler_share": 0.18090429015192483
+      }
+    }
+  }
+}

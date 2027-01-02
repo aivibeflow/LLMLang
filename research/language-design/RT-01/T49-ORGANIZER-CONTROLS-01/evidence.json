@@ -1,0 +1,441 @@
+{
+  "module_sha256": {
+    "always-reuse": "17433bdb7868ac03acc0bb845940fc7149e7320aaa0dc644ad01b3743b5f48b3",
+    "eager": "a86fb5b603001bd44d1dcfe1bb1d482721358beae5c43e0de09797d1cd65a271",
+    "optimized": "49aaf6040a1a31cdd0afb049ef2e4980868aa568e32c7c482a76c1078c1885d3",
+    "original": "a387c5e234f46d04e357f153a6c20f939604441abf17c2407dffd3be3ea152d8",
+    "precheck": "ffd9c6267e33bb02171913e087c2654722b70815064e1a4eb4af253e82000300",
+    "swapped-labels": "ea1d36763e5b193023c1f180e9fdfe516ef74e4a079f45c9856f3b0dc55acecb",
+    "wide-sum": "d6721313a688b7d2a3d1440dc4eb5071a4d3908e9023b76803f5f156244ac581",
+    "wrong-operand": "5a1081cc2efb3e3ae5834e07d9e4a1db0f6ef00a99ef4cd1faa3dc5f83ac7725",
+    "zero-reuse": "46fe3ac840aacdbbbb70bb02e8af6195e089025ea50837d5f31f1b03f22f79cd"
+  },
+  "not_bound_by_optimized_receipt": [
+    "original",
+    "eager",
+    "wrong-operand",
+    "precheck",
+    "wide-sum",
+    "always-reuse",
+    "zero-reuse",
+    "swapped-labels"
+  ],
+  "observations": {
+    "T49.01": {
+      "controls": {
+        "eager": [
+          4294967296,
+          [
+            1
+          ],
+          0
+        ]
+      },
+      "count_only_companion": [
+        [
+          19,
+          -4,
+          -4,
+          false,
+          true
+        ],
+        [
+          19,
+          [
+            1,
+            2
+          ],
+          0
+        ],
+        [
+          19,
+          [
+            1,
+            2
+          ],
+          1
+        ]
+      ],
+      "optimized": [
+        -2147483648,
+        [
+          1,
+          2
+        ],
+        0
+      ],
+      "original": [
+        -2147483648,
+        [
+          1,
+          2
+        ],
+        0
+      ],
+      "public_key_sha256": "9614ca9c466c6f4014ac824dc41053a2fe0e1f999dd5ff65c582bce62d353291",
+      "values": [
+        -2147483648,
+        0,
+        -1,
+        false,
+        true
+      ]
+    },
+    "T49.02": {
+      "optimized": [
+        4294967296,
+        [
+          1
+        ],
+        0
+      ],
+      "original": [
+        4294967296,
+        [
+          1
+        ],
+        0
+      ],
+      "public_key_sha256": "3de7e1cfecc565845616a79925c811fe994eb65f16d3d10848c83e9eb92e8092",
+      "values": [
+        -2147483648,
+        0,
+        -1,
+        true,
+        true
+      ]
+    },
+    "T49.03": {
+      "controls": {
+        "precheck": [
+          4294967296,
+          [
+            1
+          ],
+          0
+        ]
+      },
+      "optimized": [
+        4294967297,
+        [
+          1
+        ],
+        0
+      ],
+      "original": [
+        4294967297,
+        [
+          1
+        ],
+        0
+      ],
+      "public_key_sha256": "9dd26e6899cc167b168c93f8ef9bbcd016b308b3e983f1c5846a01415457f134",
+      "values": [
+        -2147483648,
+        -1,
+        0,
+        true,
+        true
+      ]
+    },
+    "T49.04": {
+      "optimized": [
+        4294967297,
+        [
+          1,
+          3,
+          -1073741824
+        ],
+        1
+      ],
+      "original": [
+        4294967297,
+        [
+          1,
+          3,
+          -1073741824
+        ],
+        1
+      ],
+      "public_key_sha256": "5249c11dccb9864bb4a57c7d53facc662eaadf01e73d2b614aab5c00f881b96a",
+      "values": [
+        -2147483648,
+        2,
+        -1,
+        true,
+        true
+      ]
+    },
+    "T49.05": {
+      "controls": {
+        "wide-sum": [
+          4294967294,
+          [
+            1,
+            3,
+            2147483647,
+            4,
+            2147483647
+          ],
+          1
+        ]
+      },
+      "optimized": [
+        4294967297,
+        [
+          1,
+          3,
+          2147483647,
+          4,
+          2147483647
+        ],
+        1
+      ],
+      "original": [
+        4294967297,
+        [
+          1,
+          3,
+          2147483647,
+          4,
+          2147483647
+        ],
+        2
+      ],
+      "public_key_sha256": "edd272a03dbe9c2987b6ea0bfa0da5ee002b5fa13a5dbf37094ff2b911981bd6",
+      "values": [
+        2147483647,
+        1,
+        0,
+        true,
+        false
+      ]
+    },
+    "T49.06": {
+      "optimized": [
+        -2147483648,
+        [
+          1,
+          3,
+          -1073741824,
+          4,
+          -1073741824
+        ],
+        1
+      ],
+      "original": [
+        -2147483648,
+        [
+          1,
+          3,
+          -1073741824,
+          4,
+          -1073741824
+        ],
+        2
+      ],
+      "public_key_sha256": "5ea2c1fd88e3f1a48ab63a210188d2cb8c24c8707f4f8ded3426e3976b613444",
+      "values": [
+        -2147483648,
+        2,
+        0,
+        true,
+        false
+      ]
+    },
+    "T49.07": {
+      "controls": {
+        "always-reuse": [
+          -6,
+          [
+            1,
+            3,
+            -3,
+            4,
+            -3
+          ],
+          1
+        ]
+      },
+      "optimized": [
+        1,
+        [
+          1,
+          3,
+          -3,
+          4,
+          4
+        ],
+        2
+      ],
+      "original": [
+        1,
+        [
+          1,
+          3,
+          -3,
+          4,
+          4
+        ],
+        2
+      ],
+      "public_key_sha256": "ce7998118727c6bc2a210e21071dd68e3aaa61a88adee9368c319a81ebc9f5cb",
+      "values": [
+        -17,
+        5,
+        -4,
+        true,
+        true
+      ]
+    },
+    "T49.08": {
+      "optimized": [
+        -8,
+        [
+          1,
+          3,
+          -4,
+          4,
+          -4
+        ],
+        2
+      ],
+      "original": [
+        -8,
+        [
+          1,
+          3,
+          -4,
+          4,
+          -4
+        ],
+        2
+      ],
+      "public_key_sha256": "202186f6732729a3c313a9a540cfa5100b50d37a15b91150741c62d1e5a24f52",
+      "values": [
+        19,
+        -4,
+        -4,
+        true,
+        true
+      ]
+    },
+    "T49.09": {
+      "controls": {
+        "zero-reuse": [
+          0,
+          [
+            1,
+            3,
+            0,
+            4,
+            0
+          ],
+          1
+        ]
+      },
+      "optimized": [
+        4294967296,
+        [
+          1,
+          3,
+          0
+        ],
+        1
+      ],
+      "original": [
+        4294967296,
+        [
+          1,
+          3,
+          0
+        ],
+        1
+      ],
+      "public_key_sha256": "ffd32bb21a9f84df5b966d28d9fe6501812b1c78094cd369997cc9235f8a41d6",
+      "values": [
+        4,
+        9,
+        0,
+        true,
+        true
+      ]
+    },
+    "T49.10": {
+      "controls": {
+        "swapped-labels": [
+          12,
+          [
+            1,
+            4,
+            6,
+            3,
+            6
+          ],
+          1
+        ],
+        "wrong-operand": [
+          9,
+          [
+            1,
+            3,
+            6,
+            4,
+            3
+          ],
+          2
+        ]
+      },
+      "optimized": [
+        12,
+        [
+          1,
+          3,
+          6,
+          4,
+          6
+        ],
+        1
+      ],
+      "original": [
+        12,
+        [
+          1,
+          3,
+          6,
+          4,
+          6
+        ],
+        2
+      ],
+      "public_key_sha256": "a8834812a777cca1911a1c029daf215569efb1beffc14cd701d38b91e73fa14f",
+      "values": [
+        27,
+        4,
+        8,
+        true,
+        false
+      ]
+    }
+  },
+  "original_receipt_sha256": "a2805990f4f8608eeea4e36a91067ae851b863eb0f492bb3972076d1bcf5f545",
+  "platform": "Linux x86-64",
+  "python": "3.12.14",
+  "rust_std_sha256": "68e574b3beba84abce3b316dae8fd46d632512d1bdedeb3ba38264607f7afd74",
+  "scope": "public development rows; bounded native observations",
+  "source_revision": "f4f617d15253e816920e65d2f582500ae40683bb",
+  "tools": {
+    "cc": {
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+      "version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0"
+    },
+    "llc": {
+      "sha256": "757877e6d5dd8bd9607a1515284e8ff39c8acb784b5f0ed789187531129cd790",
+      "version": "Debian LLVM version 19.1.7"
+    },
+    "rustc": {
+      "sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+      "version": "rustc 1.85.1 (4eb161250 2025-03-15)"
+    }
+  }
+}

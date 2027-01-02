@@ -1,0 +1,145 @@
+{
+  "claims": {
+    "archive-source-review": 26,
+    "archived-recalculation": 9,
+    "fresh-native": 2,
+    "independent-finite": 7,
+    "open-production-boundary": 9
+  },
+  "controls": {
+    "duplicate_native_case": true,
+    "omission": true,
+    "status_corruption": true,
+    "unsupported_promotion": true,
+    "wrong_coordinate": true
+  },
+  "equality": {
+    "global_laws": 57,
+    "pair_contracts": 66,
+    "pair_contracts_but_order_dependent": 9,
+    "typed": 216,
+    "typed_but_order_dependent": 9
+  },
+  "euclidean": {
+    "input_pairs": 2769,
+    "mutation_differences": {
+      "return_euclidean": 1097,
+      "shift_only_quotient": 1097,
+      "stale_truncation_provider": 1097,
+      "verified": 0
+    },
+    "refused_before_provider": 284
+  },
+  "native": {
+    "pipe_cases": 16,
+    "pipe_read_calls_including_eof": 45,
+    "pipe_total_application_bytes": 52,
+    "sqlite_cases": 6
+  },
+  "quota": {
+    "exact_settlement_cases": 68067,
+    "full_return_unsafe_admissions": 8736,
+    "initial_states": 1819,
+    "request_cases": 19291,
+    "safe_reclaim_unsafe_admissions": 0,
+    "settlement_unsafe_admissions": 0
+  },
+  "raw_native_recount": {
+    "metric_record_vectors": [
+      [
+        2,
+        2,
+        12288,
+        4096
+      ],
+      [
+        3,
+        7,
+        12288,
+        4096
+      ],
+      [
+        2,
+        2,
+        12288,
+        4096
+      ],
+      [
+        3,
+        7,
+        12288,
+        4096
+      ]
+    ],
+    "shared_credit_archive_rows": 18,
+    "tcp_split_total": 16,
+    "udp_full_report_copied": 4
+  },
+  "settlement": {
+    "exact-once": {
+      "cancelled_reservation": 0,
+      "duplicate_reservation": 0,
+      "over_hard": 0
+    },
+    "fresh-hard-check": {
+      "cancelled_reservation": 0,
+      "duplicate_reservation": 3,
+      "over_hard": 0
+    },
+    "override": {
+      "cancelled_reservation": 42,
+      "duplicate_reservation": 42,
+      "over_hard": 58
+    }
+  },
+  "sqlite_policy_counts": {
+    "admitted_plans": 356,
+    "busy_first_False": 70,
+    "busy_first_True": 84,
+    "busy_forwarded": 140,
+    "deferred_pending": 140,
+    "plans": 510,
+    "recover_retries": 14,
+    "require_empty_admitted": 16
+  },
+  "trace_recount": {
+    "actor": {
+      "actor_multi_scalar": 600,
+      "pair_matches": 17880,
+      "same_scalar": 936
+    },
+    "identity_projections": {
+      "caller-owned": 0,
+      "cleanup-only": 24,
+      "combined": 0,
+      "later-admission": 18
+    },
+    "parsed_observations": 18432,
+    "timeout_work_steps": [
+      2,
+      3
+    ]
+  },
+  "wire_encodings": {
+    "algebraic_values_per_encoding": 514,
+    "different_meanings_in_intersection": 256,
+    "first_incompatible_ranks": [
+      257,
+      1
+    ],
+    "first_incompatible_word": 512,
+    "strict_byte_values": 256,
+    "strict_flag_values": 2,
+    "wire_intersection": 258,
+    "words": 65536
+  },
+  "zip_lengths": {
+    "declared_length_admissions": 341,
+    "declared_length_cases": 4805,
+    "equal_length_pairs_with_a_rejected_declaration": 341,
+    "list_pairs": 961,
+    "local_admissions_that_truncate": 620,
+    "local_bound_admissions": 961,
+    "relational_admissions": 341
+  }
+}

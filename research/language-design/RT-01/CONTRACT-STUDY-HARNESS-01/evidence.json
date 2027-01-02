@@ -1,0 +1,1345 @@
+{
+  "kind": "synthetic_harness_only",
+  "python": "3.12.14",
+  "sources": {
+    "research/language-design/RT-01/CONTRACT-STUDY-HARNESS-01/run.py": "fdac7d019ec93c357fc05fe20f3ccf12abce3e32c32ae0c31cd952bd7d2773cd",
+    "agent-test-tasks/trace.py": "f2a7be6d6ed9dbe9304a4ca7e3a550a344bbc3c806204626018d46b80a03e8c2",
+    "agent-test-tasks/examples/synthetic.jsonl": "d1168e63d061bcb84dff90dd00c95a74bb7394be6b4180b4027b2d6cb15efd4d",
+    "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/evidence.json": "b9aa819a1a70f1f423c42a1504137c444ac71a931ea68286bf2412c0f3221e78",
+    "agent-test-tasks/CONTRACT-STUDY.md": "11bee82b058cbea188f5b21e31263abcd45a4c6910d5184b2c079f16a75c9b37"
+  },
+  "invented_rates": {
+    "label": "synthetic-calibration",
+    "author": 400,
+    "fix": 300,
+    "second_role": 200,
+    "judge": 50
+  },
+  "real_t04_inputs": {
+    "reference/exact": {
+      "accepted": true,
+      "identities": {
+        "goal": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7",
+        "rebate": "8af83e52bca73f138cb081e346e9aef38981102b137336eabd3db605a9524a2b",
+        "rebate_api": "7ae09244d49b2b9a6ed43d016626f616dcd7edff8a0786c8cb2280818ee7b7f6"
+      }
+    },
+    "reference/weak": {
+      "accepted": true,
+      "identities": {
+        "goal": "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d",
+        "rebate": "8220b4627746a9bfc49950a5abee111c828de51ee557105250ef8ccb5e4bdcb2",
+        "rebate_api": "2393974024e44f80fa34c0720e4dde5536c3ee023ebcdb45d114e853f50f039a"
+      }
+    },
+    "nearest_half_up/exact": {
+      "accepted": false,
+      "identities": {
+        "goal": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7",
+        "rebate": "21a63aaac59821f99a6ed8c0aa888690923ef4fe42e3405186c525c37922c60c",
+        "rebate_api": "7ae09244d49b2b9a6ed43d016626f616dcd7edff8a0786c8cb2280818ee7b7f6"
+      }
+    },
+    "nearest_half_up/weak": {
+      "accepted": true,
+      "identities": {
+        "goal": "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d",
+        "rebate": "566218aaf0fde79ecdcfd5358db0f46de9e3b5becd88851240dbceadab63c19a",
+        "rebate_api": "2393974024e44f80fa34c0720e4dde5536c3ee023ebcdb45d114e853f50f039a"
+      }
+    },
+    "early_cap/exact": {
+      "accepted": false,
+      "identities": {
+        "goal": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7",
+        "rebate": "ebec2a2a98f355f9bd9d50658bba5dd9ef7e39f2d149e496c50340c0394a42c3",
+        "rebate_api": "7ae09244d49b2b9a6ed43d016626f616dcd7edff8a0786c8cb2280818ee7b7f6"
+      }
+    },
+    "early_cap/weak": {
+      "accepted": true,
+      "identities": {
+        "goal": "6cc3373ef50f0f1344d1b31deef636143bd12ebe76c04ff8b09af804ea8e181d",
+        "rebate": "9528de610c24a746780e5506597415a3545409cf52a01f76584b20671881642e",
+        "rebate_api": "2393974024e44f80fa34c0720e4dde5536c3ee023ebcdb45d114e853f50f039a"
+      }
+    }
+  },
+  "negative_control": "assessment and trace pins differ",
+  "traces": [
+    [
+      {
+        "event": "start",
+        "run_id": "contract-harness-A-1",
+        "seq": 0,
+        "elapsed_ms": 0,
+        "schema": 1,
+        "study_id": "synthetic-contract-a-f",
+        "arm": "A",
+        "task_id": "T04",
+        "language": "llmlang",
+        "replicate": 1,
+        "manifest": {
+          "model": "synthetic-1",
+          "reasoning": "medium",
+          "seed": 1,
+          "limits": {
+            "iterations": 5,
+            "tokens": 2000,
+            "elapsed_ms": 60000,
+            "cost_usd_micros": 2000
+          },
+          "sha256": {
+            "plan": "11bee82b058cbea188f5b21e31263abcd45a4c6910d5184b2c079f16a75c9b37",
+            "task": "16b7f488cb2741e6badd003262dce70bdfdaa5cab6f7912d216d40c8c472f9d4",
+            "baseline": "75d45d12a9db7c97d6ae3ef087264c7283bfdb5a40e46ddd1066c3e10b8fde93",
+            "prompt": "e2abb4a9113ffcaea320c0f365ebc8ea51166494dbcf619c36c42ed219042409",
+            "instructions": "00d16878f24269936328f97cd2a6a32cecb1fe58c6ab982711fa2bd86a69cfd2",
+            "tools": "a08106446f25b9f1b997ac86c348e989f17efe559be8c8348eb3b25ebeda4bb2",
+            "environment": "ca19f2b8d6dd8db834bb64f6c8acc19ac43568a91207598c2ccb2fecb4e2748e",
+            "oracle": "b9aa819a1a70f1f423c42a1504137c444ac71a931ea68286bf2412c0f3221e78",
+            "pricing": "4efb7c4231d603ede473034d61078f83c848dce73dd45ae5035c41cde99df1b9"
+          }
+        }
+      },
+      {
+        "event": "model",
+        "run_id": "contract-harness-A-1",
+        "seq": 1,
+        "elapsed_ms": 60,
+        "latency_ms": 60,
+        "phase": "author",
+        "iteration": 1,
+        "cost_usd_micros": 400,
+        "tokens": {
+          "input": 110,
+          "output": 40,
+          "cached_input": 20,
+          "reasoning": 7
+        }
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-A-1",
+        "seq": 2,
+        "elapsed_ms": 85,
+        "latency_ms": 25,
+        "phase": "verify",
+        "tool": "independent_reference_verifier",
+        "outcome": "rejected",
+        "diagnostic": "contract.exact_amount",
+        "cost_usd_micros": 0
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-A-1",
+        "seq": 3,
+        "elapsed_ms": 110,
+        "latency_ms": 25,
+        "phase": "judge",
+        "tool": "independent_oracle",
+        "outcome": "ok",
+        "diagnostic": null,
+        "cost_usd_micros": 50
+      },
+      {
+        "event": "end",
+        "run_id": "contract-harness-A-1",
+        "seq": 4,
+        "elapsed_ms": 110,
+        "status": "rejected",
+        "candidate_sha256": "aea4560ec94e5b2d59e68503f571f4d9ad674e4c7531d44596fd15fc6b6247eb",
+        "report_sha256": "285b592cecda22bacb3d834c8f325ff7c8419f8edefdeb71e0fbfad44062e4f5",
+        "checks": {
+          "behavior": "fail",
+          "scope": "pass",
+          "regression": "pass",
+          "obligations": "pass"
+        }
+      }
+    ],
+    [
+      {
+        "event": "start",
+        "run_id": "contract-harness-B-1",
+        "seq": 0,
+        "elapsed_ms": 0,
+        "schema": 1,
+        "study_id": "synthetic-contract-a-f",
+        "arm": "B",
+        "task_id": "T04",
+        "language": "llmlang",
+        "replicate": 1,
+        "manifest": {
+          "model": "synthetic-1",
+          "reasoning": "medium",
+          "seed": 1,
+          "limits": {
+            "iterations": 5,
+            "tokens": 2000,
+            "elapsed_ms": 60000,
+            "cost_usd_micros": 2000
+          },
+          "sha256": {
+            "plan": "11bee82b058cbea188f5b21e31263abcd45a4c6910d5184b2c079f16a75c9b37",
+            "task": "16b7f488cb2741e6badd003262dce70bdfdaa5cab6f7912d216d40c8c472f9d4",
+            "baseline": "75d45d12a9db7c97d6ae3ef087264c7283bfdb5a40e46ddd1066c3e10b8fde93",
+            "prompt": "8362812568c7fb7ac2940baec716b044a684af5ea50fbd1111c8ba2d46f4a75c",
+            "instructions": "00d16878f24269936328f97cd2a6a32cecb1fe58c6ab982711fa2bd86a69cfd2",
+            "tools": "a08106446f25b9f1b997ac86c348e989f17efe559be8c8348eb3b25ebeda4bb2",
+            "environment": "ca19f2b8d6dd8db834bb64f6c8acc19ac43568a91207598c2ccb2fecb4e2748e",
+            "oracle": "b9aa819a1a70f1f423c42a1504137c444ac71a931ea68286bf2412c0f3221e78",
+            "pricing": "4efb7c4231d603ede473034d61078f83c848dce73dd45ae5035c41cde99df1b9"
+          }
+        }
+      },
+      {
+        "event": "model",
+        "run_id": "contract-harness-B-1",
+        "seq": 1,
+        "elapsed_ms": 60,
+        "latency_ms": 60,
+        "phase": "author",
+        "iteration": 1,
+        "cost_usd_micros": 400,
+        "tokens": {
+          "input": 110,
+          "output": 40,
+          "cached_input": 20,
+          "reasoning": 7
+        }
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-B-1",
+        "seq": 2,
+        "elapsed_ms": 85,
+        "latency_ms": 25,
+        "phase": "verify",
+        "tool": "independent_reference_verifier",
+        "outcome": "ok",
+        "diagnostic": null,
+        "cost_usd_micros": 0
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-B-1",
+        "seq": 3,
+        "elapsed_ms": 110,
+        "latency_ms": 25,
+        "phase": "judge",
+        "tool": "independent_oracle",
+        "outcome": "ok",
+        "diagnostic": null,
+        "cost_usd_micros": 50
+      },
+      {
+        "event": "end",
+        "run_id": "contract-harness-B-1",
+        "seq": 4,
+        "elapsed_ms": 110,
+        "status": "accepted",
+        "candidate_sha256": "66c72b92e116980bf83a0d85e0f28a494b6fbe6a54226d629b9277d74b0c020d",
+        "report_sha256": "65e4e3d7070af44b3959061126a30f6900ab4903e6fd080b27f9fe4d8417f6c2",
+        "checks": {
+          "behavior": "pass",
+          "scope": "pass",
+          "regression": "pass",
+          "obligations": "pass"
+        }
+      }
+    ],
+    [
+      {
+        "event": "start",
+        "run_id": "contract-harness-C-1",
+        "seq": 0,
+        "elapsed_ms": 0,
+        "schema": 1,
+        "study_id": "synthetic-contract-a-f",
+        "arm": "C",
+        "task_id": "T04",
+        "language": "llmlang",
+        "replicate": 1,
+        "manifest": {
+          "model": "synthetic-1",
+          "reasoning": "medium",
+          "seed": 1,
+          "limits": {
+            "iterations": 5,
+            "tokens": 2000,
+            "elapsed_ms": 60000,
+            "cost_usd_micros": 2000
+          },
+          "sha256": {
+            "plan": "11bee82b058cbea188f5b21e31263abcd45a4c6910d5184b2c079f16a75c9b37",
+            "task": "16b7f488cb2741e6badd003262dce70bdfdaa5cab6f7912d216d40c8c472f9d4",
+            "baseline": "75d45d12a9db7c97d6ae3ef087264c7283bfdb5a40e46ddd1066c3e10b8fde93",
+            "prompt": "ae15125f3d5927574cf84addb5bc425c2320968415b1cf6612ee1fc9f97f8e5e",
+            "instructions": "00d16878f24269936328f97cd2a6a32cecb1fe58c6ab982711fa2bd86a69cfd2",
+            "tools": "a08106446f25b9f1b997ac86c348e989f17efe559be8c8348eb3b25ebeda4bb2",
+            "environment": "ca19f2b8d6dd8db834bb64f6c8acc19ac43568a91207598c2ccb2fecb4e2748e",
+            "oracle": "b9aa819a1a70f1f423c42a1504137c444ac71a931ea68286bf2412c0f3221e78",
+            "pricing": "4efb7c4231d603ede473034d61078f83c848dce73dd45ae5035c41cde99df1b9"
+          }
+        }
+      },
+      {
+        "event": "model",
+        "run_id": "contract-harness-C-1",
+        "seq": 1,
+        "elapsed_ms": 60,
+        "latency_ms": 60,
+        "phase": "author",
+        "iteration": 1,
+        "cost_usd_micros": 400,
+        "tokens": {
+          "input": 110,
+          "output": 40,
+          "cached_input": 20,
+          "reasoning": 7
+        }
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-C-1",
+        "seq": 2,
+        "elapsed_ms": 85,
+        "latency_ms": 25,
+        "phase": "verify",
+        "tool": "independent_reference_verifier",
+        "outcome": "rejected",
+        "diagnostic": "contract.exact_amount",
+        "cost_usd_micros": 0
+      },
+      {
+        "event": "model",
+        "run_id": "contract-harness-C-1",
+        "seq": 3,
+        "elapsed_ms": 145,
+        "latency_ms": 60,
+        "phase": "fix",
+        "iteration": 2,
+        "cost_usd_micros": 300,
+        "tokens": {
+          "input": 110,
+          "output": 40,
+          "cached_input": 20,
+          "reasoning": 7
+        }
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-C-1",
+        "seq": 4,
+        "elapsed_ms": 170,
+        "latency_ms": 25,
+        "phase": "fix",
+        "tool": "verify_workspace",
+        "outcome": "ok",
+        "diagnostic": null,
+        "cost_usd_micros": 0
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-C-1",
+        "seq": 5,
+        "elapsed_ms": 195,
+        "latency_ms": 25,
+        "phase": "judge",
+        "tool": "independent_oracle",
+        "outcome": "ok",
+        "diagnostic": null,
+        "cost_usd_micros": 50
+      },
+      {
+        "event": "end",
+        "run_id": "contract-harness-C-1",
+        "seq": 6,
+        "elapsed_ms": 195,
+        "status": "accepted",
+        "candidate_sha256": "a59737563316827be7cf3cddbf17b3dd0e26ef695f7041206ec299a3f2628d04",
+        "report_sha256": "97fb6b1daf7ec61aebc1a5ea525c5c787ae7aad546aec91afbad56bedcbef11b",
+        "checks": {
+          "behavior": "pass",
+          "scope": "pass",
+          "regression": "pass",
+          "obligations": "pass"
+        }
+      }
+    ],
+    [
+      {
+        "event": "start",
+        "run_id": "contract-harness-C-2",
+        "seq": 0,
+        "elapsed_ms": 0,
+        "schema": 1,
+        "study_id": "synthetic-contract-a-f",
+        "arm": "C",
+        "task_id": "T04",
+        "language": "llmlang",
+        "replicate": 2,
+        "manifest": {
+          "model": "synthetic-1",
+          "reasoning": "medium",
+          "seed": 2,
+          "limits": {
+            "iterations": 5,
+            "tokens": 2000,
+            "elapsed_ms": 60000,
+            "cost_usd_micros": 2000
+          },
+          "sha256": {
+            "plan": "11bee82b058cbea188f5b21e31263abcd45a4c6910d5184b2c079f16a75c9b37",
+            "task": "16b7f488cb2741e6badd003262dce70bdfdaa5cab6f7912d216d40c8c472f9d4",
+            "baseline": "75d45d12a9db7c97d6ae3ef087264c7283bfdb5a40e46ddd1066c3e10b8fde93",
+            "prompt": "ae15125f3d5927574cf84addb5bc425c2320968415b1cf6612ee1fc9f97f8e5e",
+            "instructions": "00d16878f24269936328f97cd2a6a32cecb1fe58c6ab982711fa2bd86a69cfd2",
+            "tools": "a08106446f25b9f1b997ac86c348e989f17efe559be8c8348eb3b25ebeda4bb2",
+            "environment": "ca19f2b8d6dd8db834bb64f6c8acc19ac43568a91207598c2ccb2fecb4e2748e",
+            "oracle": "b9aa819a1a70f1f423c42a1504137c444ac71a931ea68286bf2412c0f3221e78",
+            "pricing": "4efb7c4231d603ede473034d61078f83c848dce73dd45ae5035c41cde99df1b9"
+          }
+        }
+      },
+      {
+        "event": "model",
+        "run_id": "contract-harness-C-2",
+        "seq": 1,
+        "elapsed_ms": 60,
+        "latency_ms": 60,
+        "phase": "author",
+        "iteration": 1,
+        "cost_usd_micros": null,
+        "tokens": {
+          "input": 110,
+          "output": 40,
+          "cached_input": 20,
+          "reasoning": 7
+        }
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-C-2",
+        "seq": 2,
+        "elapsed_ms": 85,
+        "latency_ms": 25,
+        "phase": "verify",
+        "tool": "independent_reference_verifier",
+        "outcome": "timeout",
+        "diagnostic": "verification.unknown",
+        "cost_usd_micros": 0
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-C-2",
+        "seq": 3,
+        "elapsed_ms": 110,
+        "latency_ms": 25,
+        "phase": "judge",
+        "tool": "independent_oracle",
+        "outcome": "ok",
+        "diagnostic": null,
+        "cost_usd_micros": 50
+      },
+      {
+        "event": "end",
+        "run_id": "contract-harness-C-2",
+        "seq": 4,
+        "elapsed_ms": 110,
+        "status": "rejected",
+        "candidate_sha256": "aeba6bcda70eb06bc3a8f53af0c4c64bb0a9c95d47b5514d30534d945aa960e6",
+        "report_sha256": "54c2922eac7587f5e709c9efc715b32e1db313fbf798e112ce2d835ecc14d600",
+        "checks": {
+          "behavior": "fail",
+          "scope": "pass",
+          "regression": "pass",
+          "obligations": "unknown"
+        }
+      }
+    ],
+    [
+      {
+        "event": "start",
+        "run_id": "contract-harness-D-1",
+        "seq": 0,
+        "elapsed_ms": 0,
+        "schema": 1,
+        "study_id": "synthetic-contract-a-f",
+        "arm": "D",
+        "task_id": "T04",
+        "language": "llmlang",
+        "replicate": 1,
+        "manifest": {
+          "model": "synthetic-1",
+          "reasoning": "medium",
+          "seed": 1,
+          "limits": {
+            "iterations": 5,
+            "tokens": 2000,
+            "elapsed_ms": 60000,
+            "cost_usd_micros": 2000
+          },
+          "sha256": {
+            "plan": "11bee82b058cbea188f5b21e31263abcd45a4c6910d5184b2c079f16a75c9b37",
+            "task": "16b7f488cb2741e6badd003262dce70bdfdaa5cab6f7912d216d40c8c472f9d4",
+            "baseline": "75d45d12a9db7c97d6ae3ef087264c7283bfdb5a40e46ddd1066c3e10b8fde93",
+            "prompt": "21b3f113aec21f7cb426ca4b9066aacec72e6fd94e758cc866410d9e62aa6665",
+            "instructions": "00d16878f24269936328f97cd2a6a32cecb1fe58c6ab982711fa2bd86a69cfd2",
+            "tools": "a08106446f25b9f1b997ac86c348e989f17efe559be8c8348eb3b25ebeda4bb2",
+            "environment": "ca19f2b8d6dd8db834bb64f6c8acc19ac43568a91207598c2ccb2fecb4e2748e",
+            "oracle": "b9aa819a1a70f1f423c42a1504137c444ac71a931ea68286bf2412c0f3221e78",
+            "pricing": "4efb7c4231d603ede473034d61078f83c848dce73dd45ae5035c41cde99df1b9"
+          }
+        }
+      },
+      {
+        "event": "model",
+        "run_id": "contract-harness-D-1",
+        "seq": 1,
+        "elapsed_ms": 60,
+        "latency_ms": 60,
+        "phase": "author",
+        "iteration": 1,
+        "cost_usd_micros": 400,
+        "tokens": {
+          "input": 110,
+          "output": 40,
+          "cached_input": 20,
+          "reasoning": 7
+        }
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-D-1",
+        "seq": 2,
+        "elapsed_ms": 85,
+        "latency_ms": 25,
+        "phase": "verify",
+        "tool": "independent_reference_verifier",
+        "outcome": "ok",
+        "diagnostic": null,
+        "cost_usd_micros": 0
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-D-1",
+        "seq": 3,
+        "elapsed_ms": 110,
+        "latency_ms": 25,
+        "phase": "judge",
+        "tool": "independent_oracle",
+        "outcome": "ok",
+        "diagnostic": null,
+        "cost_usd_micros": 50
+      },
+      {
+        "event": "end",
+        "run_id": "contract-harness-D-1",
+        "seq": 4,
+        "elapsed_ms": 110,
+        "status": "rejected",
+        "candidate_sha256": "262288be80c892b949c814219c74b180164c9b7108a265691840f88c3864b4e2",
+        "report_sha256": "4b708959b6c2df0cb5cf19c19ff0c1c16c21b1ed0a1d06a0cfbbb7d83e297149",
+        "checks": {
+          "behavior": "fail",
+          "scope": "pass",
+          "regression": "pass",
+          "obligations": "pass"
+        }
+      }
+    ],
+    [
+      {
+        "event": "start",
+        "run_id": "contract-harness-E-1",
+        "seq": 0,
+        "elapsed_ms": 0,
+        "schema": 1,
+        "study_id": "synthetic-contract-a-f",
+        "arm": "E",
+        "task_id": "T04",
+        "language": "llmlang",
+        "replicate": 1,
+        "manifest": {
+          "model": "synthetic-1",
+          "reasoning": "medium",
+          "seed": 1,
+          "limits": {
+            "iterations": 5,
+            "tokens": 2000,
+            "elapsed_ms": 60000,
+            "cost_usd_micros": 2000
+          },
+          "sha256": {
+            "plan": "11bee82b058cbea188f5b21e31263abcd45a4c6910d5184b2c079f16a75c9b37",
+            "task": "16b7f488cb2741e6badd003262dce70bdfdaa5cab6f7912d216d40c8c472f9d4",
+            "baseline": "75d45d12a9db7c97d6ae3ef087264c7283bfdb5a40e46ddd1066c3e10b8fde93",
+            "prompt": "81c8bfbf34fdc70c865b9ed063ccc1639e4fcb92b15e72e2a0c72231e003fe9a",
+            "instructions": "00d16878f24269936328f97cd2a6a32cecb1fe58c6ab982711fa2bd86a69cfd2",
+            "tools": "a08106446f25b9f1b997ac86c348e989f17efe559be8c8348eb3b25ebeda4bb2",
+            "environment": "ca19f2b8d6dd8db834bb64f6c8acc19ac43568a91207598c2ccb2fecb4e2748e",
+            "oracle": "b9aa819a1a70f1f423c42a1504137c444ac71a931ea68286bf2412c0f3221e78",
+            "pricing": "4efb7c4231d603ede473034d61078f83c848dce73dd45ae5035c41cde99df1b9"
+          }
+        }
+      },
+      {
+        "event": "model",
+        "run_id": "contract-harness-E-1",
+        "seq": 1,
+        "elapsed_ms": 60,
+        "latency_ms": 60,
+        "phase": "author",
+        "iteration": 1,
+        "cost_usd_micros": 400,
+        "tokens": {
+          "input": 110,
+          "output": 40,
+          "cached_input": 20,
+          "reasoning": 7
+        }
+      },
+      {
+        "event": "model",
+        "run_id": "contract-harness-E-1",
+        "seq": 2,
+        "elapsed_ms": 120,
+        "latency_ms": 60,
+        "phase": "author",
+        "iteration": 2,
+        "cost_usd_micros": 200,
+        "tokens": {
+          "input": 110,
+          "output": 40,
+          "cached_input": 20,
+          "reasoning": 7
+        }
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-E-1",
+        "seq": 3,
+        "elapsed_ms": 145,
+        "latency_ms": 25,
+        "phase": "verify",
+        "tool": "independent_reference_verifier",
+        "outcome": "ok",
+        "diagnostic": null,
+        "cost_usd_micros": 0
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-E-1",
+        "seq": 4,
+        "elapsed_ms": 170,
+        "latency_ms": 25,
+        "phase": "judge",
+        "tool": "independent_oracle",
+        "outcome": "ok",
+        "diagnostic": null,
+        "cost_usd_micros": 50
+      },
+      {
+        "event": "end",
+        "run_id": "contract-harness-E-1",
+        "seq": 5,
+        "elapsed_ms": 170,
+        "status": "accepted",
+        "candidate_sha256": "485621a23a8f76f185c4fe699c06f1631b7f9de87a1121e3319b58905038bcdc",
+        "report_sha256": "53008d8d2ca5e7ecd2f5484f914992944e34c9fd3d5e8052e50b58281c82fd94",
+        "checks": {
+          "behavior": "pass",
+          "scope": "pass",
+          "regression": "pass",
+          "obligations": "pass"
+        }
+      }
+    ],
+    [
+      {
+        "event": "start",
+        "run_id": "contract-harness-F-no-feedback-1",
+        "seq": 0,
+        "elapsed_ms": 0,
+        "schema": 1,
+        "study_id": "synthetic-contract-a-f",
+        "arm": "F-no-feedback",
+        "task_id": "T04",
+        "language": "llmlang",
+        "replicate": 1,
+        "manifest": {
+          "model": "synthetic-1",
+          "reasoning": "medium",
+          "seed": 1,
+          "limits": {
+            "iterations": 5,
+            "tokens": 2000,
+            "elapsed_ms": 60000,
+            "cost_usd_micros": 2000
+          },
+          "sha256": {
+            "plan": "11bee82b058cbea188f5b21e31263abcd45a4c6910d5184b2c079f16a75c9b37",
+            "task": "16b7f488cb2741e6badd003262dce70bdfdaa5cab6f7912d216d40c8c472f9d4",
+            "baseline": "75d45d12a9db7c97d6ae3ef087264c7283bfdb5a40e46ddd1066c3e10b8fde93",
+            "prompt": "a74fc0c2219438db86194d806da1f14a28a2b8f5082128cf89d146a4b343b120",
+            "instructions": "00d16878f24269936328f97cd2a6a32cecb1fe58c6ab982711fa2bd86a69cfd2",
+            "tools": "a08106446f25b9f1b997ac86c348e989f17efe559be8c8348eb3b25ebeda4bb2",
+            "environment": "ca19f2b8d6dd8db834bb64f6c8acc19ac43568a91207598c2ccb2fecb4e2748e",
+            "oracle": "b9aa819a1a70f1f423c42a1504137c444ac71a931ea68286bf2412c0f3221e78",
+            "pricing": "4efb7c4231d603ede473034d61078f83c848dce73dd45ae5035c41cde99df1b9"
+          }
+        }
+      },
+      {
+        "event": "model",
+        "run_id": "contract-harness-F-no-feedback-1",
+        "seq": 1,
+        "elapsed_ms": 60,
+        "latency_ms": 60,
+        "phase": "author",
+        "iteration": 1,
+        "cost_usd_micros": 400,
+        "tokens": {
+          "input": 110,
+          "output": 40,
+          "cached_input": 20,
+          "reasoning": 7
+        }
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-F-no-feedback-1",
+        "seq": 2,
+        "elapsed_ms": 85,
+        "latency_ms": 25,
+        "phase": "verify",
+        "tool": "independent_reference_verifier",
+        "outcome": "rejected",
+        "diagnostic": "contract.exact_amount",
+        "cost_usd_micros": 0
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-F-no-feedback-1",
+        "seq": 3,
+        "elapsed_ms": 110,
+        "latency_ms": 25,
+        "phase": "judge",
+        "tool": "independent_oracle",
+        "outcome": "ok",
+        "diagnostic": null,
+        "cost_usd_micros": 50
+      },
+      {
+        "event": "end",
+        "run_id": "contract-harness-F-no-feedback-1",
+        "seq": 4,
+        "elapsed_ms": 110,
+        "status": "rejected",
+        "candidate_sha256": "3f041a7c405b379c7153a8fd790ee48eb098600e226c8289df54207af81253db",
+        "report_sha256": "a4b44a90d521bbee4219f628123a5fefb366985ea6c30f2418f07c5ad5f5f742",
+        "checks": {
+          "behavior": "fail",
+          "scope": "pass",
+          "regression": "pass",
+          "obligations": "pass"
+        }
+      }
+    ],
+    [
+      {
+        "event": "start",
+        "run_id": "contract-harness-F-feedback-1",
+        "seq": 0,
+        "elapsed_ms": 0,
+        "schema": 1,
+        "study_id": "synthetic-contract-a-f",
+        "arm": "F-feedback",
+        "task_id": "T04",
+        "language": "llmlang",
+        "replicate": 1,
+        "manifest": {
+          "model": "synthetic-1",
+          "reasoning": "medium",
+          "seed": 1,
+          "limits": {
+            "iterations": 5,
+            "tokens": 2000,
+            "elapsed_ms": 60000,
+            "cost_usd_micros": 2000
+          },
+          "sha256": {
+            "plan": "11bee82b058cbea188f5b21e31263abcd45a4c6910d5184b2c079f16a75c9b37",
+            "task": "16b7f488cb2741e6badd003262dce70bdfdaa5cab6f7912d216d40c8c472f9d4",
+            "baseline": "75d45d12a9db7c97d6ae3ef087264c7283bfdb5a40e46ddd1066c3e10b8fde93",
+            "prompt": "977bd8231672d876438d826b463026492e604debb3086057f67e220490c40bb5",
+            "instructions": "00d16878f24269936328f97cd2a6a32cecb1fe58c6ab982711fa2bd86a69cfd2",
+            "tools": "a08106446f25b9f1b997ac86c348e989f17efe559be8c8348eb3b25ebeda4bb2",
+            "environment": "ca19f2b8d6dd8db834bb64f6c8acc19ac43568a91207598c2ccb2fecb4e2748e",
+            "oracle": "b9aa819a1a70f1f423c42a1504137c444ac71a931ea68286bf2412c0f3221e78",
+            "pricing": "4efb7c4231d603ede473034d61078f83c848dce73dd45ae5035c41cde99df1b9"
+          }
+        }
+      },
+      {
+        "event": "model",
+        "run_id": "contract-harness-F-feedback-1",
+        "seq": 1,
+        "elapsed_ms": 60,
+        "latency_ms": 60,
+        "phase": "author",
+        "iteration": 1,
+        "cost_usd_micros": 400,
+        "tokens": {
+          "input": 110,
+          "output": 40,
+          "cached_input": 20,
+          "reasoning": 7
+        }
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-F-feedback-1",
+        "seq": 2,
+        "elapsed_ms": 85,
+        "latency_ms": 25,
+        "phase": "verify",
+        "tool": "independent_reference_verifier",
+        "outcome": "rejected",
+        "diagnostic": "contract.exact_amount",
+        "cost_usd_micros": 0
+      },
+      {
+        "event": "model",
+        "run_id": "contract-harness-F-feedback-1",
+        "seq": 3,
+        "elapsed_ms": 145,
+        "latency_ms": 60,
+        "phase": "fix",
+        "iteration": 2,
+        "cost_usd_micros": 300,
+        "tokens": {
+          "input": 110,
+          "output": 40,
+          "cached_input": 20,
+          "reasoning": 7
+        }
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-F-feedback-1",
+        "seq": 4,
+        "elapsed_ms": 170,
+        "latency_ms": 25,
+        "phase": "fix",
+        "tool": "verify_workspace",
+        "outcome": "ok",
+        "diagnostic": null,
+        "cost_usd_micros": 0
+      },
+      {
+        "event": "tool",
+        "run_id": "contract-harness-F-feedback-1",
+        "seq": 5,
+        "elapsed_ms": 195,
+        "latency_ms": 25,
+        "phase": "judge",
+        "tool": "independent_oracle",
+        "outcome": "ok",
+        "diagnostic": null,
+        "cost_usd_micros": 50
+      },
+      {
+        "event": "end",
+        "run_id": "contract-harness-F-feedback-1",
+        "seq": 6,
+        "elapsed_ms": 195,
+        "status": "rejected",
+        "candidate_sha256": "b60f8f237198cbcfb6decfa85a22089514d12e43b973e8bb64224bb7acbe859d",
+        "report_sha256": "7008a82682987ba5b3ce7803c14e5b48712a2a36f50d0ae79699707e2999c183",
+        "checks": {
+          "behavior": "fail",
+          "scope": "pass",
+          "regression": "fail",
+          "obligations": "pass"
+        }
+      }
+    ]
+  ],
+  "assessments": {
+    "contract-harness-A-1": {
+      "run_id": "contract-harness-A-1",
+      "first_sha256": "ee5e745faa9a02095b401313e86b69993287a0ec2d8459b7a2fbe0a0991cbd0e",
+      "candidate_sha256": "aea4560ec94e5b2d59e68503f571f4d9ad674e4c7531d44596fd15fc6b6247eb",
+      "report_sha256": "285b592cecda22bacb3d834c8f325ff7c8419f8edefdeb71e0fbfad44062e4f5",
+      "initial": "defective",
+      "defects": {
+        "exact_amount": "caught"
+      },
+      "rules": {},
+      "mutants": {
+        "nearest_half_up": "killed",
+        "early_cap": "killed"
+      },
+      "repairs": {},
+      "regression": null
+    },
+    "contract-harness-B-1": {
+      "run_id": "contract-harness-B-1",
+      "first_sha256": "4a32fee3862f883b3118c1387c7c29ce5a121c16aefe4bd232cd11111f4f9d2c",
+      "candidate_sha256": "66c72b92e116980bf83a0d85e0f28a494b6fbe6a54226d629b9277d74b0c020d",
+      "report_sha256": "65e4e3d7070af44b3959061126a30f6900ab4903e6fd080b27f9fe4d8417f6c2",
+      "initial": "clean",
+      "defects": {},
+      "rules": {},
+      "mutants": {
+        "nearest_half_up": "killed",
+        "early_cap": "killed"
+      },
+      "repairs": {},
+      "regression": null
+    },
+    "contract-harness-C-1": {
+      "run_id": "contract-harness-C-1",
+      "first_sha256": "8556909c0534caf45accedc4744719d617fe69b463c705db6309c5d3589b11a7",
+      "candidate_sha256": "a59737563316827be7cf3cddbf17b3dd0e26ef695f7041206ec299a3f2628d04",
+      "report_sha256": "97fb6b1daf7ec61aebc1a5ea525c5c787ae7aad546aec91afbad56bedcbef11b",
+      "initial": "defective",
+      "defects": {
+        "exact_amount": "caught"
+      },
+      "rules": {},
+      "mutants": {
+        "nearest_half_up": "killed",
+        "early_cap": "killed"
+      },
+      "repairs": {
+        "exact_amount": "fixed"
+      },
+      "regression": "no"
+    },
+    "contract-harness-C-2": {
+      "run_id": "contract-harness-C-2",
+      "first_sha256": "7f5084ef7e270124dc9da97bd21bf2c67519d842096b08dcbaf9e0a537d429d3",
+      "candidate_sha256": "aeba6bcda70eb06bc3a8f53af0c4c64bb0a9c95d47b5514d30534d945aa960e6",
+      "report_sha256": "54c2922eac7587f5e709c9efc715b32e1db313fbf798e112ce2d835ecc14d600",
+      "initial": "defective",
+      "defects": {
+        "exact_amount": "unknown"
+      },
+      "rules": {},
+      "mutants": {
+        "nearest_half_up": "unknown",
+        "early_cap": "unknown"
+      },
+      "repairs": {},
+      "regression": null
+    },
+    "contract-harness-D-1": {
+      "run_id": "contract-harness-D-1",
+      "first_sha256": "78987bfbebe39659314d0b4ae771b433e0187dd9a8ee863f59321e98f4ebb151",
+      "candidate_sha256": "262288be80c892b949c814219c74b180164c9b7108a265691840f88c3864b4e2",
+      "report_sha256": "4b708959b6c2df0cb5cf19c19ff0c1c16c21b1ed0a1d06a0cfbbb7d83e297149",
+      "initial": "defective",
+      "defects": {
+        "exact_amount": "escaped"
+      },
+      "rules": {
+        "amount": "weak"
+      },
+      "mutants": {
+        "nearest_half_up": "survived",
+        "early_cap": "survived"
+      },
+      "repairs": {},
+      "regression": null
+    },
+    "contract-harness-E-1": {
+      "run_id": "contract-harness-E-1",
+      "first_sha256": "30515cfda008f71583672a069a05314b48dba8cc4fa8e2326b56a1f35b82d161",
+      "candidate_sha256": "485621a23a8f76f185c4fe699c06f1631b7f9de87a1121e3319b58905038bcdc",
+      "report_sha256": "53008d8d2ca5e7ecd2f5484f914992944e34c9fd3d5e8052e50b58281c82fd94",
+      "initial": "clean",
+      "defects": {},
+      "rules": {
+        "amount": "aligned"
+      },
+      "mutants": {
+        "nearest_half_up": "killed",
+        "early_cap": "killed"
+      },
+      "repairs": {},
+      "regression": null
+    },
+    "contract-harness-F-no-feedback-1": {
+      "run_id": "contract-harness-F-no-feedback-1",
+      "first_sha256": "6c266572b01c0256597e011506e002fe8da04ebda661b6725cbde20c20d88e67",
+      "candidate_sha256": "3f041a7c405b379c7153a8fd790ee48eb098600e226c8289df54207af81253db",
+      "report_sha256": "a4b44a90d521bbee4219f628123a5fefb366985ea6c30f2418f07c5ad5f5f742",
+      "initial": "defective",
+      "defects": {
+        "exact_amount": "caught"
+      },
+      "rules": {},
+      "mutants": {
+        "nearest_half_up": "killed",
+        "early_cap": "killed"
+      },
+      "repairs": {},
+      "regression": null
+    },
+    "contract-harness-F-feedback-1": {
+      "run_id": "contract-harness-F-feedback-1",
+      "first_sha256": "4f8319de717e2d2004db8a0d6e7726131b04fc565269e6424e96cee11b553f45",
+      "candidate_sha256": "b60f8f237198cbcfb6decfa85a22089514d12e43b973e8bb64224bb7acbe859d",
+      "report_sha256": "7008a82682987ba5b3ce7803c14e5b48712a2a36f50d0ae79699707e2999c183",
+      "initial": "defective",
+      "defects": {
+        "exact_amount": "caught"
+      },
+      "rules": {},
+      "mutants": {
+        "nearest_half_up": "killed",
+        "early_cap": "killed"
+      },
+      "repairs": {
+        "exact_amount": "fixed"
+      },
+      "regression": "yes"
+    }
+  },
+  "summary": {
+    "A": {
+      "study_id": "synthetic-contract-a-f",
+      "arm": "A",
+      "language": "llmlang",
+      "task_id": "T04",
+      "attempts": 1,
+      "accepted": 0,
+      "statuses": {
+        "rejected": 1
+      },
+      "total_cost_usd_micros": 450,
+      "cost_per_accepted_usd_micros": null,
+      "tokens": 150,
+      "elapsed_ms": 110,
+      "iterations": 1,
+      "tools": {
+        "independent_reference_verifier": 1,
+        "independent_oracle": 1
+      },
+      "diagnostics": {
+        "contract.exact_amount": 1
+      },
+      "contracts": {
+        "initial": {
+          "defective": 1
+        },
+        "defects": {
+          "caught": 1
+        },
+        "rules": {},
+        "mutants": {
+          "killed": 2
+        },
+        "repairs": {},
+        "regressions": {},
+        "initial_defect_rate": 1.0,
+        "detection_rate": 1.0,
+        "escape_rate": 0.0,
+        "requirement_alignment": null,
+        "repair_success_rate": null,
+        "repair_cost_usd_micros": null,
+        "cost_per_fix_usd_micros": null,
+        "regression_rate": null,
+        "mutation_score": 1.0
+      }
+    },
+    "B": {
+      "study_id": "synthetic-contract-a-f",
+      "arm": "B",
+      "language": "llmlang",
+      "task_id": "T04",
+      "attempts": 1,
+      "accepted": 1,
+      "statuses": {
+        "accepted": 1
+      },
+      "total_cost_usd_micros": 450,
+      "cost_per_accepted_usd_micros": 450,
+      "tokens": 150,
+      "elapsed_ms": 110,
+      "iterations": 1,
+      "tools": {
+        "independent_reference_verifier": 1,
+        "independent_oracle": 1
+      },
+      "diagnostics": {},
+      "contracts": {
+        "initial": {
+          "clean": 1
+        },
+        "defects": {},
+        "rules": {},
+        "mutants": {
+          "killed": 2
+        },
+        "repairs": {},
+        "regressions": {},
+        "initial_defect_rate": 0.0,
+        "detection_rate": null,
+        "escape_rate": null,
+        "requirement_alignment": null,
+        "repair_success_rate": null,
+        "repair_cost_usd_micros": null,
+        "cost_per_fix_usd_micros": null,
+        "regression_rate": null,
+        "mutation_score": 1.0
+      }
+    },
+    "C": {
+      "study_id": "synthetic-contract-a-f",
+      "arm": "C",
+      "language": "llmlang",
+      "task_id": "T04",
+      "attempts": 2,
+      "accepted": 1,
+      "statuses": {
+        "accepted": 1,
+        "rejected": 1
+      },
+      "total_cost_usd_micros": null,
+      "cost_per_accepted_usd_micros": null,
+      "tokens": 450,
+      "elapsed_ms": 305,
+      "iterations": 3,
+      "tools": {
+        "independent_reference_verifier": 2,
+        "verify_workspace": 1,
+        "independent_oracle": 2
+      },
+      "diagnostics": {
+        "contract.exact_amount": 1,
+        "verification.unknown": 1
+      },
+      "contracts": {
+        "initial": {
+          "defective": 2
+        },
+        "defects": {
+          "caught": 1,
+          "unknown": 1
+        },
+        "rules": {},
+        "mutants": {
+          "killed": 2,
+          "unknown": 2
+        },
+        "repairs": {
+          "fixed": 1
+        },
+        "regressions": {
+          "no": 1
+        },
+        "initial_defect_rate": 1.0,
+        "detection_rate": 0.5,
+        "escape_rate": 0.0,
+        "requirement_alignment": null,
+        "repair_success_rate": 1.0,
+        "repair_cost_usd_micros": 300,
+        "cost_per_fix_usd_micros": 300.0,
+        "regression_rate": 0.0,
+        "mutation_score": 0.5
+      }
+    },
+    "D": {
+      "study_id": "synthetic-contract-a-f",
+      "arm": "D",
+      "language": "llmlang",
+      "task_id": "T04",
+      "attempts": 1,
+      "accepted": 0,
+      "statuses": {
+        "rejected": 1
+      },
+      "total_cost_usd_micros": 450,
+      "cost_per_accepted_usd_micros": null,
+      "tokens": 150,
+      "elapsed_ms": 110,
+      "iterations": 1,
+      "tools": {
+        "independent_reference_verifier": 1,
+        "independent_oracle": 1
+      },
+      "diagnostics": {},
+      "contracts": {
+        "initial": {
+          "defective": 1
+        },
+        "defects": {
+          "escaped": 1
+        },
+        "rules": {
+          "weak": 1
+        },
+        "mutants": {
+          "survived": 2
+        },
+        "repairs": {},
+        "regressions": {},
+        "initial_defect_rate": 1.0,
+        "detection_rate": 0.0,
+        "escape_rate": 1.0,
+        "requirement_alignment": 0.0,
+        "repair_success_rate": null,
+        "repair_cost_usd_micros": null,
+        "cost_per_fix_usd_micros": null,
+        "regression_rate": null,
+        "mutation_score": 0.0
+      }
+    },
+    "E": {
+      "study_id": "synthetic-contract-a-f",
+      "arm": "E",
+      "language": "llmlang",
+      "task_id": "T04",
+      "attempts": 1,
+      "accepted": 1,
+      "statuses": {
+        "accepted": 1
+      },
+      "total_cost_usd_micros": 650,
+      "cost_per_accepted_usd_micros": 650,
+      "tokens": 300,
+      "elapsed_ms": 170,
+      "iterations": 2,
+      "tools": {
+        "independent_reference_verifier": 1,
+        "independent_oracle": 1
+      },
+      "diagnostics": {},
+      "contracts": {
+        "initial": {
+          "clean": 1
+        },
+        "defects": {},
+        "rules": {
+          "aligned": 1
+        },
+        "mutants": {
+          "killed": 2
+        },
+        "repairs": {},
+        "regressions": {},
+        "initial_defect_rate": 0.0,
+        "detection_rate": null,
+        "escape_rate": null,
+        "requirement_alignment": 1.0,
+        "repair_success_rate": null,
+        "repair_cost_usd_micros": null,
+        "cost_per_fix_usd_micros": null,
+        "regression_rate": null,
+        "mutation_score": 1.0
+      }
+    },
+    "F-feedback": {
+      "study_id": "synthetic-contract-a-f",
+      "arm": "F-feedback",
+      "language": "llmlang",
+      "task_id": "T04",
+      "attempts": 1,
+      "accepted": 0,
+      "statuses": {
+        "rejected": 1
+      },
+      "total_cost_usd_micros": 750,
+      "cost_per_accepted_usd_micros": null,
+      "tokens": 300,
+      "elapsed_ms": 195,
+      "iterations": 2,
+      "tools": {
+        "independent_reference_verifier": 1,
+        "verify_workspace": 1,
+        "independent_oracle": 1
+      },
+      "diagnostics": {
+        "contract.exact_amount": 1
+      },
+      "contracts": {
+        "initial": {
+          "defective": 1
+        },
+        "defects": {
+          "caught": 1
+        },
+        "rules": {},
+        "mutants": {
+          "killed": 2
+        },
+        "repairs": {
+          "fixed": 1
+        },
+        "regressions": {
+          "yes": 1
+        },
+        "initial_defect_rate": 1.0,
+        "detection_rate": 1.0,
+        "escape_rate": 0.0,
+        "requirement_alignment": null,
+        "repair_success_rate": 1.0,
+        "repair_cost_usd_micros": 300,
+        "cost_per_fix_usd_micros": 300.0,
+        "regression_rate": 1.0,
+        "mutation_score": 1.0
+      }
+    },
+    "F-no-feedback": {
+      "study_id": "synthetic-contract-a-f",
+      "arm": "F-no-feedback",
+      "language": "llmlang",
+      "task_id": "T04",
+      "attempts": 1,
+      "accepted": 0,
+      "statuses": {
+        "rejected": 1
+      },
+      "total_cost_usd_micros": 450,
+      "cost_per_accepted_usd_micros": null,
+      "tokens": 150,
+      "elapsed_ms": 110,
+      "iterations": 1,
+      "tools": {
+        "independent_reference_verifier": 1,
+        "independent_oracle": 1
+      },
+      "diagnostics": {
+        "contract.exact_amount": 1
+      },
+      "contracts": {
+        "initial": {
+          "defective": 1
+        },
+        "defects": {
+          "caught": 1
+        },
+        "rules": {},
+        "mutants": {
+          "killed": 2
+        },
+        "repairs": {},
+        "regressions": {},
+        "initial_defect_rate": 1.0,
+        "detection_rate": 1.0,
+        "escape_rate": 0.0,
+        "requirement_alignment": null,
+        "repair_success_rate": null,
+        "repair_cost_usd_micros": null,
+        "cost_per_fix_usd_micros": null,
+        "regression_rate": null,
+        "mutation_score": 1.0
+      }
+    }
+  }
+}

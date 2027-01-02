@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    if n < 0i64 || n > 5i64 { return -1i64; }\n    let mut remaining = n;\n    let mut trace = n;\n    let mut steps = 0i64;\n    while steps < 6i64 {\n        if remaining == 0i64 { return trace * 16i64 + steps * 2i64 + 1i64; }\n        remaining = countdown::advance(remaining);\n        trace = trace * 8i64 + remaining;\n        steps = steps + 1i64;\n    }\n    if remaining == 0i64 { return trace * 16i64 + steps * 2i64 + 1i64; }\n    return trace * 16i64 + steps * 2i64;\n}"
+}

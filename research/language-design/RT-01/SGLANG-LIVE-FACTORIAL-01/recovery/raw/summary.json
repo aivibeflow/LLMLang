@@ -1,0 +1,278 @@
+{
+  "development": {
+    "accepts_per_case": {
+      "dev-harbor": {
+        "fork/schema": 2,
+        "independent/schema": 2
+      }
+    },
+    "arms": {
+      "fork/schema": {
+        "accepted": 2,
+        "attempts": 2,
+        "decode_ns": 104538345604,
+        "distinct_accepted_contexts": 1,
+        "native_decoded_ids_including_eos": 90,
+        "ns_per_accepted": 52283306180.5,
+        "preloads": 1,
+        "prompt_ids": 302,
+        "total_ns": 104566612361
+      },
+      "independent/schema": {
+        "accepted": 2,
+        "attempts": 2,
+        "decode_ns": 108749444300,
+        "distinct_accepted_contexts": 1,
+        "native_decoded_ids_including_eos": 90,
+        "ns_per_accepted": 54383657802.5,
+        "preloads": 0,
+        "prompt_ids": 302,
+        "total_ns": 108767315605
+      }
+    },
+    "known_fit_with_eos": [
+      45,
+      45
+    ],
+    "paired": {},
+    "total_setup_ns": 2295870984
+  },
+  "heldout-37": {
+    "accepts_per_case": {
+      "held-birch": {
+        "fork/free": 0,
+        "fork/schema": 2,
+        "independent/free": 0,
+        "independent/schema": 2
+      },
+      "held-elm": {
+        "fork/free": 0,
+        "fork/schema": 2,
+        "independent/free": 0,
+        "independent/schema": 2
+      },
+      "held-iris": {
+        "fork/free": 0,
+        "fork/schema": 2,
+        "independent/free": 0,
+        "independent/schema": 2
+      }
+    },
+    "arms": {
+      "fork/free": {
+        "attempts": 6,
+        "decode_ns": 539853452520,
+        "distinct_accepted_contexts": 0,
+        "malformed": 6,
+        "native_decoded_ids_including_eos": 432,
+        "ns_per_accepted": null,
+        "preloads": 3,
+        "prompt_ids": 932,
+        "total_ns": 539915848431
+      },
+      "fork/schema": {
+        "accepted": 6,
+        "attempts": 6,
+        "decode_ns": 610336272042,
+        "distinct_accepted_contexts": 3,
+        "native_decoded_ids_including_eos": 266,
+        "ns_per_accepted": 101734453680.66667,
+        "preloads": 3,
+        "prompt_ids": 932,
+        "total_ns": 610406722084
+      },
+      "independent/free": {
+        "attempts": 6,
+        "decode_ns": 274097594264,
+        "distinct_accepted_contexts": 0,
+        "malformed": 6,
+        "native_decoded_ids_including_eos": 432,
+        "ns_per_accepted": null,
+        "preloads": 0,
+        "prompt_ids": 932,
+        "total_ns": 274154758262
+      },
+      "independent/schema": {
+        "accepted": 6,
+        "attempts": 6,
+        "decode_ns": 721825960003,
+        "distinct_accepted_contexts": 3,
+        "native_decoded_ids_including_eos": 266,
+        "ns_per_accepted": 120321466989.16667,
+        "preloads": 0,
+        "prompt_ids": 932,
+        "total_ns": 721928801935
+      }
+    },
+    "known_fit_with_eos": [
+      44,
+      45
+    ],
+    "paired": {
+      "fork/free minus independent/free": {
+        "by_context": {
+          "held-birch": 0.0,
+          "held-elm": 0.0,
+          "held-iris": 0.0
+        },
+        "mean": 0.0,
+        "resampled_means": {
+          "0.0": 27
+        }
+      },
+      "fork/schema minus fork/free": {
+        "by_context": {
+          "held-birch": 1.0,
+          "held-elm": 1.0,
+          "held-iris": 1.0
+        },
+        "mean": 1.0,
+        "resampled_means": {
+          "1.0": 27
+        }
+      },
+      "fork/schema minus independent/schema": {
+        "by_context": {
+          "held-birch": 0.0,
+          "held-elm": 0.0,
+          "held-iris": 0.0
+        },
+        "mean": 0.0,
+        "resampled_means": {
+          "0.0": 27
+        }
+      },
+      "independent/schema minus independent/free": {
+        "by_context": {
+          "held-birch": 1.0,
+          "held-elm": 1.0,
+          "held-iris": 1.0
+        },
+        "mean": 1.0,
+        "resampled_means": {
+          "1.0": 27
+        }
+      }
+    },
+    "total_setup_ns": 3644132808
+  },
+  "heldout-91": {
+    "accepts_per_case": {
+      "held-birch": {
+        "fork/free": 0,
+        "fork/schema": 2,
+        "independent/free": 0,
+        "independent/schema": 2
+      },
+      "held-elm": {
+        "fork/free": 0,
+        "fork/schema": 2,
+        "independent/free": 0,
+        "independent/schema": 2
+      },
+      "held-iris": {
+        "fork/free": 0,
+        "fork/schema": 2,
+        "independent/free": 0,
+        "independent/schema": 2
+      }
+    },
+    "arms": {
+      "fork/free": {
+        "attempts": 6,
+        "decode_ns": 264772117247,
+        "distinct_accepted_contexts": 0,
+        "malformed": 6,
+        "native_decoded_ids_including_eos": 432,
+        "ns_per_accepted": null,
+        "preloads": 3,
+        "prompt_ids": 932,
+        "total_ns": 264808170306
+      },
+      "fork/schema": {
+        "accepted": 6,
+        "attempts": 6,
+        "decode_ns": 294063436736,
+        "distinct_accepted_contexts": 3,
+        "native_decoded_ids_including_eos": 266,
+        "ns_per_accepted": 49019772795.5,
+        "preloads": 3,
+        "prompt_ids": 932,
+        "total_ns": 294118636773
+      },
+      "independent/free": {
+        "attempts": 6,
+        "decode_ns": 1348412279443,
+        "distinct_accepted_contexts": 0,
+        "malformed": 6,
+        "native_decoded_ids_including_eos": 432,
+        "ns_per_accepted": null,
+        "preloads": 0,
+        "prompt_ids": 932,
+        "total_ns": 1348483181354
+      },
+      "independent/schema": {
+        "accepted": 6,
+        "attempts": 6,
+        "decode_ns": 283405704918,
+        "distinct_accepted_contexts": 3,
+        "native_decoded_ids_including_eos": 266,
+        "ns_per_accepted": 47242467115.0,
+        "preloads": 0,
+        "prompt_ids": 932,
+        "total_ns": 283454802690
+      }
+    },
+    "known_fit_with_eos": [
+      44,
+      45
+    ],
+    "paired": {
+      "fork/free minus independent/free": {
+        "by_context": {
+          "held-birch": 0.0,
+          "held-elm": 0.0,
+          "held-iris": 0.0
+        },
+        "mean": 0.0,
+        "resampled_means": {
+          "0.0": 27
+        }
+      },
+      "fork/schema minus fork/free": {
+        "by_context": {
+          "held-birch": 1.0,
+          "held-elm": 1.0,
+          "held-iris": 1.0
+        },
+        "mean": 1.0,
+        "resampled_means": {
+          "1.0": 27
+        }
+      },
+      "fork/schema minus independent/schema": {
+        "by_context": {
+          "held-birch": 0.0,
+          "held-elm": 0.0,
+          "held-iris": 0.0
+        },
+        "mean": 0.0,
+        "resampled_means": {
+          "0.0": 27
+        }
+      },
+      "independent/schema minus independent/free": {
+        "by_context": {
+          "held-birch": 1.0,
+          "held-elm": 1.0,
+          "held-iris": 1.0
+        },
+        "mean": 1.0,
+        "resampled_means": {
+          "1.0": 27
+        }
+      }
+    },
+    "total_setup_ns": 3626938106
+  }
+}

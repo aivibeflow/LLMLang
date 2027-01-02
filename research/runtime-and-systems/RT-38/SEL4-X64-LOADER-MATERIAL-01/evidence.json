@@ -1,0 +1,162 @@
+{
+  "inputs": {
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b"
+  },
+  "pin": "f7848a551848d90c0a0545075fd34c8a88347fbc",
+  "profiles": {
+    "fastpath-disabled": {
+      "media": {
+        "kernel_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+        "load_module": true,
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "probe_bytes": 12582912,
+        "probe_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+        "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+      },
+      "registers": {
+        "cr0": 1610612753,
+        "cs": 16,
+        "efer": 0,
+        "rax": 920085129,
+        "rbx": 7436720,
+        "rip": 1049630
+      },
+      "segments": [
+        {
+          "alignment": 4096,
+          "file_bytes": 1135,
+          "file_prefix_sha256": "41442456d055b41728fecbf732c8902b87f131f7ae78c5e3c657509685c5513b",
+          "flags": 7,
+          "memory_bytes": 32768,
+          "negative_controls": {
+            "file-backed bytes": "refused",
+            "zero-fill bytes": "refused"
+          },
+          "offset": 0,
+          "physical": 1048576,
+          "ram_sha256": "662710e1cb5adf3dadbedff37023a2f808e94bb1623e6c93859778bf4561e7f8",
+          "virtual": 1048576,
+          "zero_tail_bytes": 31633
+        },
+        {
+          "alignment": 64,
+          "file_bytes": 30973,
+          "file_prefix_sha256": "334ffc4ac88e7f728e925f7234439b528b707de28fdfff519f09db1398042778",
+          "flags": 7,
+          "memory_bytes": 6326977,
+          "negative_controls": {
+            "file-backed bytes": "refused",
+            "zero-fill bytes": "refused"
+          },
+          "offset": 1135,
+          "physical": 1082479,
+          "ram_sha256": "2fb1c242bb6fd5f5ace7668e49593e9f5568f21bc1b632150c1258fa24ebebe4",
+          "virtual": 18446744071563150447,
+          "zero_tail_bytes": 6296004
+        },
+        {
+          "alignment": 8192,
+          "file_bytes": 84758,
+          "file_prefix_sha256": "7aa1b02c1e1b7a6acfc598f99c6e20e08b85298411ced82181792fd117a2b95e",
+          "flags": 7,
+          "memory_bytes": 2222740,
+          "negative_controls": {
+            "file-backed bytes": "refused",
+            "zero-fill bytes": "refused"
+          },
+          "offset": 32108,
+          "physical": 8396140,
+          "ram_sha256": "673ffc943b58efb5f01c03bc5acfc953fa84efce6cbc0fac90519f0ca6d8621d",
+          "virtual": 18446744071570464108,
+          "zero_tail_bytes": 2137982
+        }
+      ]
+    },
+    "upstream-default": {
+      "media": {
+        "kernel_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7",
+        "load_module": true,
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "probe_bytes": 12582912,
+        "probe_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+        "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+      },
+      "registers": {
+        "cr0": 1610612753,
+        "cs": 16,
+        "efer": 0,
+        "rax": 920085129,
+        "rbx": 7436720,
+        "rip": 1049630
+      },
+      "segments": [
+        {
+          "alignment": 4096,
+          "file_bytes": 1135,
+          "file_prefix_sha256": "238c97df15eb1af5d49292a6c09658a9ae43ca54b82cfe4e2b0af6652c441973",
+          "flags": 7,
+          "memory_bytes": 32768,
+          "negative_controls": {
+            "file-backed bytes": "refused",
+            "zero-fill bytes": "refused"
+          },
+          "offset": 0,
+          "physical": 1048576,
+          "ram_sha256": "b4fd240a2e0b7c23476a598742a85bba48fdee814f5fc338a38391983eadad0e",
+          "virtual": 1048576,
+          "zero_tail_bytes": 31633
+        },
+        {
+          "alignment": 64,
+          "file_bytes": 30973,
+          "file_prefix_sha256": "c816414839e8f420c3ef956c8d465f3ac9d750a60f1e225aa3d7d63dcb6b642f",
+          "flags": 7,
+          "memory_bytes": 6326977,
+          "negative_controls": {
+            "file-backed bytes": "refused",
+            "zero-fill bytes": "refused"
+          },
+          "offset": 1135,
+          "physical": 1082479,
+          "ram_sha256": "b7118ee1c8d354a539839693e8144db2ecb045c0a7e3728d46c970832a6731b9",
+          "virtual": 18446744071563150447,
+          "zero_tail_bytes": 6296004
+        },
+        {
+          "alignment": 8192,
+          "file_bytes": 84790,
+          "file_prefix_sha256": "9802ec8d91db60cea8afbb910ff1ba9ae6a51e15322241dc0841cb7be6b77359",
+          "flags": 7,
+          "memory_bytes": 2222740,
+          "negative_controls": {
+            "file-backed bytes": "refused",
+            "zero-fill bytes": "refused"
+          },
+          "offset": 32108,
+          "physical": 8396140,
+          "ram_sha256": "59f788ba1a7fd3507f18f7db97796d15cf91cae49c471e4dc00fc328c2147b97",
+          "virtual": 18446744071570464108,
+          "zero_tail_bytes": 2137950
+        }
+      ]
+    }
+  },
+  "tools": {
+    "BIOS-bochs-latest": "a40f2454f2a09374425482b09bf01c8e87aeedc48ee443c67e9f89d882201f27",
+    "as": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+    "bochs-bin": "07fc8c4bee6efb24d690302db0f07159ad5a153c88bca64bb9345a4263ceb5aa",
+    "genisoimage": "48dd2cf116561683a4a4a32c51570590fc79bcc6bcce6fc806a3c3ee4f3b8118",
+    "grub-mkimage": "ba597ec7096d34e46ca32b32d0d3d8e5658ea40dd7fd55f4711ff70d822b94db",
+    "isoinfo": "ce35bed9feab3bad259030bea92a2b08c321782452a0a324d795e9ad068e3f99",
+    "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+    "readelf": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de",
+    "script": "f8a06924c5f5ef0047609e0a1b4f69543a96ce03709932f94f65a5debcfa9760",
+    "vgabios.bin": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+  }
+}

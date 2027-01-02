@@ -1,0 +1,18 @@
+{
+  "acquisition_route": "GitHub connector and file handoff",
+  "controls": {
+    "changed_archive_digest_refused": true,
+    "missing_outcome_refused": true,
+    "switched_run_refused": true
+  },
+  "eligible_total_bytes": 181954,
+  "exact_bytes": 181954,
+  "exact_zip_directory_entries": 209,
+  "metadata_sha256": "1d5b22963a0c136e032a6da9ca276601731b55f47901adf2f782dad7960d156c",
+  "observed_dispositions": {
+    "exact_archive": 31
+  },
+  "revision": "bca03c57a5e3ea9eee960cc7916637c314990f41",
+  "total_artifacts": 31,
+  "verified_utc": "2026-12-20T02:43:24+00:00"
+}

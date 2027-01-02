@@ -1,0 +1,3127 @@
+{
+  "archived_tree": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+  "complete_map_fields": 155,
+  "complete_maps": {
+    "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 11,
+          "line": 11,
+          "path": "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/run.py",
+          "source": "PORTABLE = HERE.parent / \"FFI-LINUX-TRIPLE-REPLAY-01\""
+        },
+        {
+          "end": 30,
+          "line": 29,
+          "path": "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/run.py",
+          "source": "def digest(path):\n    return sha256(path.read_bytes()).hexdigest()"
+        },
+        {
+          "end": 147,
+          "line": 146,
+          "path": "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/run.py",
+          "source": "        \"sources\": {path.name: digest(path) for path in (Path(__file__), HERE/\"client.c\",\n                                                        PORTABLE/\"provider.c\", PORTABLE/\"abi.h\")},"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/run.py",
+      "producer_sha256": "25ee4ad49ea51dac7742f33c5c8c572e9407a499fd14db361c59b5170645be30"
+    },
+    "research/compiler-and-translation/RT-13/GENERATED-CPP-INTEGERS-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-CPP-INTEGERS-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-CPP-INTEGERS-01/run.py",
+          "source": "sys.path.insert(0, str(HERE.parent / \"GENERATED-RUST-INTEGERS-01\"))"
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-CPP-INTEGERS-01/run.py",
+          "source": "from run import (FIXTURE, change, check_profile, execute, link, observe, program_source, reference, vectors)"
+        },
+        {
+          "end": 80,
+          "line": 78,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-CPP-INTEGERS-01/run.py",
+          "source": "    sources = {p.name: sha256(p.read_bytes()).hexdigest() for p in (\n        FIXTURE / \"integer_fixture.py\", FIXTURE / \"llvm_integer_probe.py\", HERE / \"lower_cpp.py\", Path(__file__),\n    )}"
+        },
+        {
+          "end": 82,
+          "line": 82,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-CPP-INTEGERS-01/run.py",
+          "source": "            \"programs\": len(programs), \"vectors\": len(cases), \"input_sha256\": sources,"
+        },
+        {
+          "end": 22,
+          "line": 22,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-RUST-INTEGERS-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 23,
+          "line": 23,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-RUST-INTEGERS-01/run.py",
+          "source": "FIXTURE = HERE.parents[1] / \"PROTOTYPES\" / \"LLVM-PRESERVATION-01\""
+        }
+      ],
+      "field": "input_sha256",
+      "producer": "research/compiler-and-translation/RT-13/GENERATED-CPP-INTEGERS-01/run.py",
+      "producer_sha256": "6a8ebfeca80f7862578977faa7a2e12519f6bca76ead4b7ec7bbca7512b01f1f"
+    },
+    "research/compiler-and-translation/RT-13/GENERATED-GO-INTEGERS-01/evidence.json": {
+      "complete_map_fields": 5,
+      "declarations": [
+        {
+          "end": 22,
+          "line": 22,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-GO-INTEGERS-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 23,
+          "line": 23,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-GO-INTEGERS-01/run.py",
+          "source": "FIXTURE = HERE.parents[1] / \"PROTOTYPES\" / \"LLVM-PRESERVATION-01\""
+        },
+        {
+          "end": 175,
+          "line": 174,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-GO-INTEGERS-01/run.py",
+          "source": "    inputs = (HERE / \"run.py\", HERE / \"lower_go.py\", HERE / \"host.go\",\n              FIXTURE / \"llvm_integer_probe.py\", FIXTURE / \"integer_fixture.py\")"
+        },
+        {
+          "end": 180,
+          "line": 180,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-GO-INTEGERS-01/run.py",
+          "source": "        \"input_sha256\": {path.name: sha256(path.read_bytes()).hexdigest() for path in inputs},"
+        }
+      ],
+      "field": "input_sha256",
+      "producer": "research/compiler-and-translation/RT-13/GENERATED-GO-INTEGERS-01/run.py",
+      "producer_sha256": "66627d08c7336389953db30ec9ded770529d1b38f14ea5713b59f67b298c0cd9"
+    },
+    "research/compiler-and-translation/RT-13/GENERATED-JAVA-INTEGERS-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 18,
+          "line": 18,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-JAVA-INTEGERS-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 19,
+          "line": 19,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-JAVA-INTEGERS-01/run.py",
+          "source": "sys.path.insert(0, str(HERE.parent / \"GENERATED-RUST-INTEGERS-01\"))"
+        },
+        {
+          "end": 20,
+          "line": 20,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-JAVA-INTEGERS-01/run.py",
+          "source": "from run import FIXTURE, change, program_source, reference, vectors"
+        },
+        {
+          "end": 124,
+          "line": 124,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-JAVA-INTEGERS-01/run.py",
+          "source": "    paths = [FIXTURE/\"integer_fixture.py\", FIXTURE/\"llvm_integer_probe.py\", HERE/\"lower_java.py\", HERE/\"host.java.in\"]"
+        },
+        {
+          "end": 127,
+          "line": 127,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-JAVA-INTEGERS-01/run.py",
+          "source": "            \"input_sha256\": {path.name: sha256(path.read_bytes()).hexdigest() for path in paths},"
+        },
+        {
+          "end": 22,
+          "line": 22,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-RUST-INTEGERS-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 23,
+          "line": 23,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-RUST-INTEGERS-01/run.py",
+          "source": "FIXTURE = HERE.parents[1] / \"PROTOTYPES\" / \"LLVM-PRESERVATION-01\""
+        }
+      ],
+      "field": "input_sha256",
+      "producer": "research/compiler-and-translation/RT-13/GENERATED-JAVA-INTEGERS-01/run.py",
+      "producer_sha256": "b50cacb54d423bdb2e95030c57d8696d73fb9633d25f284ebeff11a9ef91949d"
+    },
+    "research/compiler-and-translation/RT-13/GENERATED-RUST-INTEGERS-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 22,
+          "line": 22,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-RUST-INTEGERS-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 23,
+          "line": 23,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-RUST-INTEGERS-01/run.py",
+          "source": "FIXTURE = HERE.parents[1] / \"PROTOTYPES\" / \"LLVM-PRESERVATION-01\""
+        },
+        {
+          "end": 203,
+          "line": 200,
+          "path": "research/compiler-and-translation/RT-13/GENERATED-RUST-INTEGERS-01/run.py",
+          "source": "        \"input_sources_sha256\": {\n            path.name: sha256(path.read_bytes()).hexdigest()\n            for path in (HERE / \"run.py\", HERE / \"lower_rust.py\", FIXTURE / \"integer_fixture.py\",\n                         FIXTURE / \"llvm_integer_probe.py\")},"
+        }
+      ],
+      "field": "input_sources_sha256",
+      "producer": "research/compiler-and-translation/RT-13/GENERATED-RUST-INTEGERS-01/run.py",
+      "producer_sha256": "2d818461d81a4596e2849386e9df41ba142efc584efd12d1a63b9d174da563b1"
+    },
+    "research/compiler-and-translation/RT-13/LLVM-F64-I64-LOWERING-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/compiler-and-translation/RT-13/LLVM-F64-I64-LOWERING-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/compiler-and-translation/RT-13/LLVM-F64-I64-LOWERING-01/run.py",
+          "source": "LOWERINGS = HERE / \"lowerings.ll\""
+        },
+        {
+          "end": 16,
+          "line": 15,
+          "path": "research/compiler-and-translation/RT-13/LLVM-F64-I64-LOWERING-01/run.py",
+          "source": "NATIVE = (HERE.parents[2] / \"semantic-representation\" / \"RT-05\"\n          / \"F64-I64-CONVERSION-01\" / \"evidence.json\")"
+        },
+        {
+          "end": 214,
+          "line": 214,
+          "path": "research/compiler-and-translation/RT-13/LLVM-F64-I64-LOWERING-01/run.py",
+          "source": "            \"source_sha256\": {path.name: sha256(path.read_bytes()).hexdigest() for path in (NATIVE, LOWERINGS, Path(__file__))},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/compiler-and-translation/RT-13/LLVM-F64-I64-LOWERING-01/run.py",
+      "producer_sha256": "ec7cd3199bcffb5532d83d65adfb8cff7d2168f4addc578d0d132e4fbd7e20c1"
+    },
+    "research/compiler-and-translation/RT-13/LLVM-FP-FLAGS-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/compiler-and-translation/RT-13/LLVM-FP-FLAGS-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 125,
+          "line": 125,
+          "path": "research/compiler-and-translation/RT-13/LLVM-FP-FLAGS-01/run.py",
+          "source": "    sources = (HERE / \"operations.ll\", HERE / \"host.c\", HERE.parent / \"BINARY64-CONTRACTION-01/run.py\")"
+        },
+        {
+          "end": 129,
+          "line": 129,
+          "path": "research/compiler-and-translation/RT-13/LLVM-FP-FLAGS-01/run.py",
+          "source": "        \"source_sha256\": {path.name: sha256(path.read_bytes()).hexdigest() for path in sources},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/compiler-and-translation/RT-13/LLVM-FP-FLAGS-01/run.py",
+      "producer_sha256": "cbd055265009aa531c129e5899eea18fbfb22acf0e91826278eacfb167352d05"
+    },
+    "research/formal-verification/RT-07/DAFNY-TRANSFER-BOUNDARIES-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/formal-verification/RT-07/DAFNY-TRANSFER-BOUNDARIES-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/formal-verification/RT-07/DAFNY-TRANSFER-BOUNDARIES-01/run.py",
+          "source": "DAFNY = HERE.parent / \"DAFNY-ACCEPTANCE-01/Cases.dfy\""
+        },
+        {
+          "end": 123,
+          "line": 121,
+          "path": "research/formal-verification/RT-07/DAFNY-TRANSFER-BOUNDARIES-01/run.py",
+          "source": "def pin(path):\n    \"\"\"Identify a relevant source or executable by content.\"\"\"\n    return sha256(path.read_bytes()).hexdigest()"
+        },
+        {
+          "end": 157,
+          "line": 157,
+          "path": "research/formal-verification/RT-07/DAFNY-TRANSFER-BOUNDARIES-01/run.py",
+          "source": "        \"source_sha256\": {file.name: pin(file) for file in (Path(__file__), HERE/\"Obligations.lean\", HERE/\"reference.c\", DAFNY)},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/formal-verification/RT-07/DAFNY-TRANSFER-BOUNDARIES-01/run.py",
+      "producer_sha256": "dd4274ae01b98d082e62e38b270506c5231c5bf83b9de87a2059d2c03a6d6f9d"
+    },
+    "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/run.py",
+          "source": "ROOT = HERE.parents[3]"
+        },
+        {
+          "end": 39,
+          "line": 38,
+          "path": "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/run.py",
+          "source": "def sha(path):\n    return sha256(path.read_bytes()).hexdigest()"
+        },
+        {
+          "end": 180,
+          "line": 180,
+          "path": "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/run.py",
+          "source": "        \"source_sha256\": {p.name: sha(p) for p in (Path(__file__), ROOT / \"agent-test-tasks/t04_mutations.py\")},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/run.py",
+      "producer_sha256": "ce13af169608ea7d1952b5c65badb4ad0db23b600bb04b1878f3c2bd5347d6bb"
+    },
+    "research/language-design/RT-01/T51-PUBLICATION-QUALIFICATION-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/language-design/RT-01/T51-PUBLICATION-QUALIFICATION-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/language-design/RT-01/T51-PUBLICATION-QUALIFICATION-01/run.py",
+          "source": "ROOT = HERE.parents[3]"
+        },
+        {
+          "end": 26,
+          "line": 25,
+          "path": "research/language-design/RT-01/T51-PUBLICATION-QUALIFICATION-01/run.py",
+          "source": "def digest(path):\n    return sha256(Path(path).read_bytes()).hexdigest()"
+        },
+        {
+          "end": 139,
+          "line": 139,
+          "path": "research/language-design/RT-01/T51-PUBLICATION-QUALIFICATION-01/run.py",
+          "source": "        \"sources\": {p.name: digest(p) for p in (Path(__file__), ROOT / \"agent-test-tasks/t51_control.py\")},"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/language-design/RT-01/T51-PUBLICATION-QUALIFICATION-01/run.py",
+      "producer_sha256": "8275e3c6579919da5ff736e30faab7230707e62e468671e133bfd117ac4c433e"
+    },
+    "research/language-design/RT-03/DIFFERENCE-CERTIFICATE-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/language-design/RT-03/DIFFERENCE-CERTIFICATE-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/language-design/RT-03/DIFFERENCE-CERTIFICATE-01/run.py",
+          "source": "PROTOTYPE = HERE.parents[2] / \"PROTOTYPES\" / \"RT-04-01\""
+        },
+        {
+          "end": 71,
+          "line": 70,
+          "path": "research/language-design/RT-03/DIFFERENCE-CERTIFICATE-01/run.py",
+          "source": "    files = [HERE / \"Certificate.lean\", HERE / \"checker.py\", HERE / \"run.py\",\n             PROTOTYPE / \"rt03_feasibility_outcomes.py\"]"
+        },
+        {
+          "end": 77,
+          "line": 77,
+          "path": "research/language-design/RT-03/DIFFERENCE-CERTIFICATE-01/run.py",
+          "source": "        \"source_sha256\": {path.name: sha256(path.read_bytes()).hexdigest() for path in files},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/language-design/RT-03/DIFFERENCE-CERTIFICATE-01/run.py",
+      "producer_sha256": "00257384a54d978eb174b1ef1b7b04a09d6eb42daa263cd9849e30a2bc11b750"
+    },
+    "research/language-design/RT-03/QFLIA-RESOURCE-CONTROLS-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/language-design/RT-03/QFLIA-RESOURCE-CONTROLS-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/language-design/RT-03/QFLIA-RESOURCE-CONTROLS-01/run.py",
+          "source": "PROTOTYPE = HERE.parents[2] / \"PROTOTYPES\" / \"RT-04-01\""
+        },
+        {
+          "end": 97,
+          "line": 96,
+          "path": "research/language-design/RT-03/QFLIA-RESOURCE-CONTROLS-01/run.py",
+          "source": "        \"source_sha256\": {path.name: sha256(path.read_bytes()).hexdigest()\n                          for path in (HERE / \"run.py\", PROTOTYPE / \"rt03_feasibility_outcomes.py\")},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/language-design/RT-03/QFLIA-RESOURCE-CONTROLS-01/run.py",
+      "producer_sha256": "a5190752651b6c4dfec2f6cfcce75e66c22575601c5c8f4117b46194deea0de2"
+    },
+    "research/language-design/RT-03/ROUTE-RESOURCE-GATE-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/language-design/RT-03/ROUTE-RESOURCE-GATE-01/check.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/language-design/RT-03/ROUTE-RESOURCE-GATE-01/check.py",
+          "source": "EXTRACTOR = HERE.parent / \"SOURCE-DIFFERENCE-ROUTES-01\" / \"run.py\""
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/language-design/RT-03/ROUTE-RESOURCE-GATE-01/check.py",
+          "source": "CERTIFICATE = HERE.parent / \"DIFFERENCE-CERTIFICATE-01\" / \"checker.py\""
+        },
+        {
+          "end": 101,
+          "line": 100,
+          "path": "research/language-design/RT-03/ROUTE-RESOURCE-GATE-01/check.py",
+          "source": "        \"source_sha256\": {path.name: sha256(path.read_bytes()).hexdigest()\n                          for path in (Path(__file__).resolve().with_name(\"check.py\"), EXTRACTOR, CERTIFICATE)},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/language-design/RT-03/ROUTE-RESOURCE-GATE-01/check.py",
+      "producer_sha256": "e78d88baf5a5d6437a1391db537393ada53fd89f209381aab601077029bf1269"
+    },
+    "research/language-design/RT-03/SOURCE-DIFFERENCE-ROUTES-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/language-design/RT-03/SOURCE-DIFFERENCE-ROUTES-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/language-design/RT-03/SOURCE-DIFFERENCE-ROUTES-01/run.py",
+          "source": "RESEARCH = HERE.parents[2]"
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/language-design/RT-03/SOURCE-DIFFERENCE-ROUTES-01/run.py",
+          "source": "CERTIFICATE = HERE.parent / \"DIFFERENCE-CERTIFICATE-01\""
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/language-design/RT-03/SOURCE-DIFFERENCE-ROUTES-01/run.py",
+          "source": "POLICY = RESEARCH / \"PROTOTYPES\" / \"RT-04-01\""
+        },
+        {
+          "end": 168,
+          "line": 166,
+          "path": "research/language-design/RT-03/SOURCE-DIFFERENCE-ROUTES-01/run.py",
+          "source": "        \"source_sha256\": {path.name: sha256(path.read_bytes()).hexdigest()\n                          for path in (HERE / \"run.py\", HERE / \"Polarity.lean\", CERTIFICATE / \"checker.py\",\n                                       POLICY / \"rt03_feasibility_outcomes.py\")},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/language-design/RT-03/SOURCE-DIFFERENCE-ROUTES-01/run.py",
+      "producer_sha256": "89ebfaea305404651c56fcb80be342873515974f93186a77874923a1a1832bf5"
+    },
+    "research/language-design/RT-04/ANALOGUE-DISPATCH-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/language-design/RT-04/ANALOGUE-DISPATCH-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/language-design/RT-04/ANALOGUE-DISPATCH-01/run.py",
+          "source": "JOINT = HERE.parent / \"JOINT-CONTRACTS-01\""
+        },
+        {
+          "end": 154,
+          "line": 150,
+          "path": "research/language-design/RT-04/ANALOGUE-DISPATCH-01/run.py",
+          "source": "        \"sources_sha256\": {\n            \"run.py\": sha256(Path(__file__).read_bytes()).hexdigest(),\n            \"joint_contract_runner\": sha256((JOINT / \"run.py\").read_bytes()).hexdigest(),\n            \"native_provider_probe\": sha256((JOINT / \"probe.c\").read_bytes()).hexdigest(),\n        },"
+        }
+      ],
+      "field": "sources_sha256",
+      "producer": "research/language-design/RT-04/ANALOGUE-DISPATCH-01/run.py",
+      "producer_sha256": "788aa0a475e6a8ac1b0e0335008d6549b47342ecf05016d123e27b1dd3a328ae"
+    },
+    "research/language-design/RT-04/CLEANUP-IDENTITY-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 10,
+          "line": 10,
+          "path": "research/language-design/RT-04/CLEANUP-IDENTITY-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 11,
+          "line": 11,
+          "path": "research/language-design/RT-04/CLEANUP-IDENTITY-01/run.py",
+          "source": "RESEARCH = HERE.parents[2]"
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/language-design/RT-04/CLEANUP-IDENTITY-01/run.py",
+          "source": "NATIVE = HERE.parent / \"owned-contract-replay\" / \"results.json\""
+        },
+        {
+          "end": 18,
+          "line": 18,
+          "path": "research/language-design/RT-04/CLEANUP-IDENTITY-01/run.py",
+          "source": "PROOF = RESEARCH / \"formal-verification\" / \"RT-32\" / \"SOURCE-CLEANUP-KERNEL-01\" / \"evidence.json\""
+        },
+        {
+          "end": 73,
+          "line": 72,
+          "path": "research/language-design/RT-04/CLEANUP-IDENTITY-01/run.py",
+          "source": "        \"source_sha256\": {path.relative_to(RESEARCH).as_posix(): sha256(path.read_bytes()).hexdigest()\n                          for path in (NATIVE, PROOF, HERE / \"run.py\")},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/language-design/RT-04/CLEANUP-IDENTITY-01/run.py",
+      "producer_sha256": "3b935372e142bc9f7a0ab4acd109d9b518e23bfe5aeec99469abe25bd4fe900a"
+    },
+    "research/language-design/RT-04/CONTEXTUAL-SUBSTITUTION-01/evidence.json": {
+      "complete_map_fields": 5,
+      "declarations": [
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/language-design/RT-04/CONTEXTUAL-SUBSTITUTION-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/language-design/RT-04/CONTEXTUAL-SUBSTITUTION-01/run.py",
+          "source": "JOINT = HERE.parent / \"JOINT-CONTRACTS-01\""
+        },
+        {
+          "end": 106,
+          "line": 101,
+          "path": "research/language-design/RT-04/CONTEXTUAL-SUBSTITUTION-01/run.py",
+          "source": "        \"sources_sha256\": {\n            **{name: sha256((HERE / name).read_bytes()).hexdigest()\n               for name in (\"Context.lean\", \"axioms.txt\", \"run.py\")},\n            \"native_reference_runner\": sha256((JOINT / \"run.py\").read_bytes()).hexdigest(),\n            \"native_probe\": sha256((JOINT / \"probe.c\").read_bytes()).hexdigest(),\n        },"
+        }
+      ],
+      "field": "sources_sha256",
+      "producer": "research/language-design/RT-04/CONTEXTUAL-SUBSTITUTION-01/run.py",
+      "producer_sha256": "6310e6b28982bb5f22214e2a33c032b0e2272bc87bf2996e879eead124ef8d9f"
+    },
+    "research/language-design/RT-04/CONTRACT-INFERENCE-01/evidence.json": {
+      "complete_map_fields": 5,
+      "declarations": [
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/language-design/RT-04/CONTRACT-INFERENCE-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/language-design/RT-04/CONTRACT-INFERENCE-01/run.py",
+          "source": "JOINT = HERE.parent / \"JOINT-CONTRACTS-01\""
+        },
+        {
+          "end": 137,
+          "line": 132,
+          "path": "research/language-design/RT-04/CONTRACT-INFERENCE-01/run.py",
+          "source": "        \"sources_sha256\": {\n            **{name: sha256((HERE / name).read_bytes()).hexdigest()\n               for name in (\"run.py\", \"Inference.lean\", \"axioms.txt\")},\n            \"joint_native_runner\": sha256((JOINT / \"run.py\").read_bytes()).hexdigest(),\n            \"joint_native_probe\": sha256((JOINT / \"probe.c\").read_bytes()).hexdigest(),\n        },"
+        }
+      ],
+      "field": "sources_sha256",
+      "producer": "research/language-design/RT-04/CONTRACT-INFERENCE-01/run.py",
+      "producer_sha256": "e452cd1ac0dc5da0412af6f6807a3e3edf1965efd57b87fde5aab44187adf6cc"
+    },
+    "research/language-design/RT-04/SOURCE-OWNERSHIP-GRANT-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/language-design/RT-04/SOURCE-OWNERSHIP-GRANT-01/check.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/language-design/RT-04/SOURCE-OWNERSHIP-GRANT-01/check.py",
+          "source": "CFG = HERE.parents[1] / \"RT-03\" / \"SOURCE-CLEANUP-CFG-01\""
+        },
+        {
+          "end": 130,
+          "line": 129,
+          "path": "research/language-design/RT-04/SOURCE-OWNERSHIP-GRANT-01/check.py",
+          "source": "        \"sources\": {p.name: sha256(p.read_bytes()).hexdigest()\n                    for p in (Path(__file__), CFG / \"flow.py\", CFG / \"reference.py\", CFG / \"run.py\")},"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/language-design/RT-04/SOURCE-OWNERSHIP-GRANT-01/check.py",
+      "producer_sha256": "a7eac5e991705cbd075f4ddbce47e44d2e16303e52ac05514a1a5398b46a1a5a"
+    },
+    "research/language-design/RT-31/ATTRIBUTION-CAPTURE-LIMITS-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 11,
+          "line": 11,
+          "path": "research/language-design/RT-31/ATTRIBUTION-CAPTURE-LIMITS-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/language-design/RT-31/ATTRIBUTION-CAPTURE-LIMITS-01/run.py",
+          "source": "ATTRIBUTION = HERE.parent / \"MCP-ATTRIBUTION-01\""
+        },
+        {
+          "end": 131,
+          "line": 128,
+          "path": "research/language-design/RT-31/ATTRIBUTION-CAPTURE-LIMITS-01/run.py",
+          "source": "        \"source_sha256\": {\n            \"run.py\": sha256(Path(__file__).read_bytes()).hexdigest(),\n            \"MCP-ATTRIBUTION-01/run.py\": sha256((ATTRIBUTION / \"run.py\").read_bytes()).hexdigest(),\n        },"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/language-design/RT-31/ATTRIBUTION-CAPTURE-LIMITS-01/run.py",
+      "producer_sha256": "d60f4c96211146521ed3961aeb6221470d511955ff4b7a86dd5000aa09b38094"
+    },
+    "research/packages-and-ecosystem/RT-12/AUTHORIZED-INDEX-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/packages-and-ecosystem/RT-12/AUTHORIZED-INDEX-01/check.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/packages-and-ecosystem/RT-12/AUTHORIZED-INDEX-01/check.py",
+          "source": "SPARSE = HERE.parent / \"INDEX-INTEGRITY-01\" / \"sparse.py\""
+        },
+        {
+          "end": 18,
+          "line": 18,
+          "path": "research/packages-and-ecosystem/RT-12/AUTHORIZED-INDEX-01/check.py",
+          "source": "SIGNING = HERE.parents[3] / \"research\" / \"security\" / \"RT-16\" / \"BUILD-ATTESTATION-01\" / \"run.py\""
+        },
+        {
+          "end": 132,
+          "line": 130,
+          "path": "research/packages-and-ecosystem/RT-12/AUTHORIZED-INDEX-01/check.py",
+          "source": "            \"sources\": {\"check.py\": sha256(Path(__file__).read_bytes()).hexdigest(),\n                        \"sparse.py\": sha256(SPARSE.read_bytes()).hexdigest(),\n                        \"signing\": sha256(SIGNING.read_bytes()).hexdigest()}}"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/packages-and-ecosystem/RT-12/AUTHORIZED-INDEX-01/check.py",
+      "producer_sha256": "9a5ae0ed6696f03ff63d3452e01c1fd4757a7bfe55af67a95940a81a36890edc"
+    },
+    "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/sparse.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/sparse.py",
+          "source": "COMPRESSION = HERE.parent / \"INDEX-COMPRESSION-01\""
+        },
+        {
+          "end": 21,
+          "line": 20,
+          "path": "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/sparse.py",
+          "source": "def digest(raw):\n    return sha256(raw).digest()"
+        },
+        {
+          "end": 198,
+          "line": 197,
+          "path": "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/sparse.py",
+          "source": "        \"source_sha256\": {str(path.relative_to(HERE.parent)): digest(path.read_bytes()).hex()\n                          for path in (HERE / \"sparse.py\", COMPRESSION / \"run.py\")},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/sparse.py",
+      "producer_sha256": "f4f523f26d156febe9116ef8d1580f3d85f0603478cea2b08f0c665aa6c13293"
+    },
+    "research/packages-and-ecosystem/RT-12/OFFLINE-SEMANTIC-CLONE-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/packages-and-ecosystem/RT-12/OFFLINE-SEMANTIC-CLONE-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/packages-and-ecosystem/RT-12/OFFLINE-SEMANTIC-CLONE-01/run.py",
+          "source": "RESTORE = HERE.parent / \"CLOSED-GRAPH-BACKUP-01\" / \"run.py\""
+        },
+        {
+          "end": 202,
+          "line": 201,
+          "path": "research/packages-and-ecosystem/RT-12/OFFLINE-SEMANTIC-CLONE-01/run.py",
+          "source": "        \"source_sha256\": {name: sha256(path.read_bytes()).hexdigest()\n                          for name, path in ((\"run.py\", Path(__file__)), (\"closed_graph_reader\", RESTORE))},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/packages-and-ecosystem/RT-12/OFFLINE-SEMANTIC-CLONE-01/run.py",
+      "producer_sha256": "41c1f32e7d6bf08bbb1a07be3f45fb9c03bdf3855ffd5f0c8d35176d03a44e85"
+    },
+    "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/check.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/check.py",
+          "source": "PROTOTYPES = HERE.parents[1] / \"PROTOTYPES\""
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/check.py",
+          "source": "INDEX = PROTOTYPES / \"PACKAGE-INDEX-01\""
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/check.py",
+          "source": "IDENTITY = PROTOTYPES / \"PACKAGE-IDENTITY-01\""
+        },
+        {
+          "end": 184,
+          "line": 183,
+          "path": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/check.py",
+          "source": "    paths = [HERE / \"check.py\", INDEX / \"package_archive.py\",\n             INDEX / \"package_index.py\", IDENTITY / \"package_identity.py\"]"
+        },
+        {
+          "end": 189,
+          "line": 189,
+          "path": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/check.py",
+          "source": "            \"source_sha256\": {p.name: sha256(p.read_bytes()).hexdigest() for p in paths}}"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/check.py",
+      "producer_sha256": "3639b7a18d0684f061fbf5d2f2126ccc3c0e628798572ca7c8ca95523a555633"
+    },
+    "research/packages-and-ecosystem/RT-12/SCOPED-REGISTRY-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/packages-and-ecosystem/RT-12/SCOPED-REGISTRY-01/check.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/packages-and-ecosystem/RT-12/SCOPED-REGISTRY-01/check.py",
+          "source": "SOURCES = HERE.parents[1] / \"PROTOTYPES\" / \"PACKAGE-INDEX-01\""
+        },
+        {
+          "end": 162,
+          "line": 161,
+          "path": "research/packages-and-ecosystem/RT-12/SCOPED-REGISTRY-01/check.py",
+          "source": "            \"sources\": {\"check.py\": sha256(Path(__file__).read_bytes()).hexdigest(),\n                        \"content_store.py\": sha256((SOURCES / \"content_store.py\").read_bytes()).hexdigest()}}"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/packages-and-ecosystem/RT-12/SCOPED-REGISTRY-01/check.py",
+      "producer_sha256": "ab260956837d4962fde0e2a8c4a776ef94f2e6f28c17d11751de96eafec4d4be"
+    },
+    "research/research-management/RT-00/NAVIGATION-DELTA-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/research-management/RT-00/NAVIGATION-DELTA-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/research-management/RT-00/NAVIGATION-DELTA-01/run.py",
+          "source": "ROOT = HERE.parents[3]"
+        },
+        {
+          "end": 88,
+          "line": 85,
+          "path": "research/research-management/RT-00/NAVIGATION-DELTA-01/run.py",
+          "source": "        \"image\": IMAGE, \"source_sha256\": {path.name: sha256(path.read_bytes()).hexdigest() for path in (\n            Path(__file__), ROOT / \".github/scripts/audit_research_index_coverage.py\",\n            ROOT / \".github/scripts/audit_research_index_reachability.py\",\n        )},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/research-management/RT-00/NAVIGATION-DELTA-01/run.py",
+      "producer_sha256": "9e2de7d2023df0eb2ea3d0e190ca9b2abb7af03c9e933864bdf9afae74ad8b83"
+    },
+    "research/research-management/RT-00/PLAN-NAVIGATION-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/research-management/RT-00/PLAN-NAVIGATION-01/run.py",
+          "source": "ROOT = Path(__file__).resolve().parents[4]"
+        },
+        {
+          "end": 85,
+          "line": 81,
+          "path": "research/research-management/RT-00/PLAN-NAVIGATION-01/run.py",
+          "source": "    source_files = (\n        Path(__file__),\n        ROOT / \".github/scripts/audit_research_index_coverage.py\",\n        ROOT / \".github/scripts/audit_research_index_reachability.py\",\n    )"
+        },
+        {
+          "end": 89,
+          "line": 89,
+          "path": "research/research-management/RT-00/PLAN-NAVIGATION-01/run.py",
+          "source": "        \"source_sha256\": {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in source_files},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/research-management/RT-00/PLAN-NAVIGATION-01/run.py",
+      "producer_sha256": "73413127368c22196d43e77e94bb2aa7054e2d3b1fcab614688435b60c28448f"
+    },
+    "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-AUDIT-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-AUDIT-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 18,
+          "line": 18,
+          "path": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-AUDIT-01/run.py",
+          "source": "ROOT = HERE.parents[3]"
+        },
+        {
+          "end": 19,
+          "line": 19,
+          "path": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-AUDIT-01/run.py",
+          "source": "SOURCE_DIR = ROOT / \"research/language-design/RT-03/COMMON-RESOURCE-PROFILES-01\""
+        },
+        {
+          "end": 222,
+          "line": 222,
+          "path": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-AUDIT-01/run.py",
+          "source": "        \"sources\": {path.name: sha256(path.read_bytes()).hexdigest() for path in (Path(__file__), SOURCE_DIR / \"check.py\")},"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-AUDIT-01/run.py",
+      "producer_sha256": "0dd3d0fb0227047b11e900d0d5562fbe109686968edd265cf202039e47a4b547"
+    },
+    "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/run.py",
+          "source": "LIBC = HERE.parent / \"POSIX-CROSS-LIBC-01\""
+        },
+        {
+          "end": 126,
+          "line": 125,
+          "path": "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/run.py",
+          "source": "        \"source_sha256\": {path.relative_to(HERE.parent).as_posix(): sha256(path.read_bytes()).hexdigest()\n                          for path in (HERE / \"probe.c\", HERE / \"run.py\", LIBC / \"run.py\")},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/run.py",
+      "producer_sha256": "d7f75472f6adcbf8d00f7eca445133592581afb4dbe8f43668c37fcb1d2fe5a5"
+    },
+    "research/runtime-and-systems/RT-25/ALLOCATOR-CONCURRENT-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/runtime-and-systems/RT-25/ALLOCATOR-CONCURRENT-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/runtime-and-systems/RT-25/ALLOCATOR-CONCURRENT-01/run.py",
+          "source": "COMPAT = HERE.parents[1] / \"PROTOTYPES\" / \"ALLOCATOR-COMPAT-01\" / \"probe.rs\""
+        },
+        {
+          "end": 111,
+          "line": 109,
+          "path": "research/runtime-and-systems/RT-25/ALLOCATOR-CONCURRENT-01/run.py",
+          "source": "        \"sources_sha256\": {name: sha256(path.read_bytes()).hexdigest()\n                           for name, path in ((\"run.py\", HERE / \"run.py\"), (\"probe.rs\", HERE / \"probe.rs\"),\n                                              (\"compatibility_probe\", COMPAT))},"
+        }
+      ],
+      "field": "sources_sha256",
+      "producer": "research/runtime-and-systems/RT-25/ALLOCATOR-CONCURRENT-01/run.py",
+      "producer_sha256": "b0b5b40535a489efa77fbed63ab6698f97f4da85799e62f0135dcabaecc1c55b"
+    },
+    "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 36,
+          "line": 35,
+          "path": "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/run.py",
+          "source": "    sources = [HERE / \"probe.rs\", HERE / \"run.py\",\n               HERE.parents[1] / \"PROTOTYPES\" / \"ALLOCATOR-COMPAT-01\" / \"probe.rs\"]"
+        },
+        {
+          "end": 70,
+          "line": 69,
+          "path": "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/run.py",
+          "source": "        \"sources\": {str(path.relative_to(HERE.parents[1])): hashlib.sha256(path.read_bytes()).hexdigest()\n                    for path in sources},"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/run.py",
+      "producer_sha256": "25095a95097c99077b8ee8185abad98d6eb254b01623d747a9c218ed12d5f997"
+    },
+    "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/evidence.json": {
+      "complete_map_fields": 5,
+      "declarations": [
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/run.py",
+          "source": "PROTOTYPES = HERE.parents[1] / \"PROTOTYPES\""
+        },
+        {
+          "end": 18,
+          "line": 18,
+          "path": "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/run.py",
+          "source": "COMPAT = PROTOTYPES / \"ALLOCATOR-COMPAT-01\" / \"probe.rs\""
+        },
+        {
+          "end": 19,
+          "line": 19,
+          "path": "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/run.py",
+          "source": "GRAPH = PROTOTYPES / \"ALLOCATOR-BENCH-01\" / \"graph.rs\""
+        },
+        {
+          "end": 105,
+          "line": 103,
+          "path": "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/run.py",
+          "source": "        \"source_sha256\": {\"probe\": sha256(COMPAT.read_bytes()).hexdigest(), \"graph\": sha256(GRAPH.read_bytes()).hexdigest(),\n                          **{name: sha256((HERE / name).read_bytes()).hexdigest()\n                             for name in (\"run.py\", \"BUILD.bazel\", \"bridge.cc\")}},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/run.py",
+      "producer_sha256": "54d730fdb535dcef67209992400f2245ff60648015db4d8748158f8ce3642d81"
+    },
+    "research/security/RT-16/SIGNED-PUBLICATION-LEDGER-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/security/RT-16/SIGNED-PUBLICATION-LEDGER-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/security/RT-16/SIGNED-PUBLICATION-LEDGER-01/run.py",
+          "source": "BUILD = HERE.parent / \"BUILD-ATTESTATION-01/run.py\""
+        },
+        {
+          "end": 155,
+          "line": 154,
+          "path": "research/security/RT-16/SIGNED-PUBLICATION-LEDGER-01/run.py",
+          "source": "        \"source_sha256\": {path.name if path != BUILD else \"BUILD-ATTESTATION-01/run.py\":\n                          sha256(path.read_bytes()).hexdigest() for path in (Path(__file__), BUILD)},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/security/RT-16/SIGNED-PUBLICATION-LEDGER-01/run.py",
+      "producer_sha256": "1025f3c5e266948f720e5e8e69e53ae2761247b3f353617837011ea077f3215b"
+    },
+    "research/semantic-representation/RT-05/CANONICAL-WIRE-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/semantic-representation/RT-05/CANONICAL-WIRE-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/semantic-representation/RT-05/CANONICAL-WIRE-01/run.py",
+          "source": "ENCODERS = HERE.parents[1] / \"PROTOTYPES\" / \"IDENTITY-BYTES-01\""
+        },
+        {
+          "end": 29,
+          "line": 28,
+          "path": "research/semantic-representation/RT-05/CANONICAL-WIRE-01/run.py",
+          "source": "def hash_bytes(raw):\n    return sha256(raw).hexdigest()"
+        },
+        {
+          "end": 128,
+          "line": 125,
+          "path": "research/semantic-representation/RT-05/CANONICAL-WIRE-01/run.py",
+          "source": "        \"source_sha256\": {\n            path.name: hash_bytes(path.read_bytes())\n            for path in (Path(__file__), HERE / \"decode.mjs\", ENCODERS / \"compare.py\", ENCODERS / \"encode.mjs\")\n        },"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/semantic-representation/RT-05/CANONICAL-WIRE-01/run.py",
+      "producer_sha256": "7910cba595f146a8728ccd91b8b3d7e36fd5883f6e688a9cd7b824f35de5b081"
+    },
+    "research/semantic-representation/RT-05/CROSS-SYNTAX-SPG-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 10,
+          "line": 10,
+          "path": "research/semantic-representation/RT-05/CROSS-SYNTAX-SPG-01/observe.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 11,
+          "line": 11,
+          "path": "research/semantic-representation/RT-05/CROSS-SYNTAX-SPG-01/observe.py",
+          "source": "RT31 = HERE.parents[2] / \"language-design\" / \"RT-31\" / \"CROSS-PROFILE-SPG-01\""
+        },
+        {
+          "end": 47,
+          "line": 46,
+          "path": "research/semantic-representation/RT-05/CROSS-SYNTAX-SPG-01/observe.py",
+          "source": "        \"fixture_sha256\": {path.name: sha256(path.read_bytes()).hexdigest()\n                           for path in (HERE / \"observe.py\", HERE / \"sources.json\", RT31 / \"run.py\", RT31 / \"profiles.py\")},"
+        }
+      ],
+      "field": "fixture_sha256",
+      "producer": "research/semantic-representation/RT-05/CROSS-SYNTAX-SPG-01/observe.py",
+      "producer_sha256": "a8b7deab135e248015018a5f76e28969ae41eeacf18a1873d7b1891ab806c8d2"
+    },
+    "research/semantic-representation/RT-05/DIGEST-MIGRATION-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 9,
+          "line": 9,
+          "path": "research/semantic-representation/RT-05/DIGEST-MIGRATION-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 11,
+          "line": 11,
+          "path": "research/semantic-representation/RT-05/DIGEST-MIGRATION-01/run.py",
+          "source": "PROTOTYPE = HERE.parents[2] / \"PROTOTYPES\" / \"DEPENDENCY-GRAPH-01\""
+        },
+        {
+          "end": 110,
+          "line": 110,
+          "path": "research/semantic-representation/RT-05/DIGEST-MIGRATION-01/run.py",
+          "source": "    paths = [HERE / \"run.py\", HERE / \"migration.py\", PROTOTYPE / \"src\" / \"semantic_graph.py\"]"
+        },
+        {
+          "end": 114,
+          "line": 114,
+          "path": "research/semantic-representation/RT-05/DIGEST-MIGRATION-01/run.py",
+          "source": "        \"source_sha256\": {path.name: sha256(path.read_bytes()).hexdigest() for path in paths},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/semantic-representation/RT-05/DIGEST-MIGRATION-01/run.py",
+      "producer_sha256": "a3411411649e71791286b5dc254ffda5dbc66e32a132fa89005554e5451c8f14"
+    },
+    "research/semantic-representation/RT-05/DURABLE-MIGRATION-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/semantic-representation/RT-05/DURABLE-MIGRATION-01/check.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/semantic-representation/RT-05/DURABLE-MIGRATION-01/check.py",
+          "source": "PRIOR = HERE.parent / \"DIGEST-MIGRATION-01\""
+        },
+        {
+          "end": 170,
+          "line": 169,
+          "path": "research/semantic-representation/RT-05/DURABLE-MIGRATION-01/check.py",
+          "source": "            \"sources\": {p.name: sha256(p.read_bytes()).hexdigest()\n                        for p in (Path(__file__), PRIOR / \"migration.py\", PRIOR / \"run.py\")},"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/semantic-representation/RT-05/DURABLE-MIGRATION-01/check.py",
+      "producer_sha256": "d865486bd27c461a0dabc2ef2adef2e8ef24db2550b324ff224f355210819f43"
+    },
+    "research/semantic-representation/RT-05/OPERATION-LIFETIME-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/semantic-representation/RT-05/OPERATION-LIFETIME-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/semantic-representation/RT-05/OPERATION-LIFETIME-01/run.py",
+          "source": "PROTOTYPE = HERE.parents[2] / \"PROTOTYPES\" / \"DEPENDENCY-GRAPH-01\""
+        },
+        {
+          "end": 185,
+          "line": 182,
+          "path": "research/semantic-representation/RT-05/OPERATION-LIFETIME-01/run.py",
+          "source": "        \"source_sha256\": {\n            \"runner\": sha256(Path(__file__).read_bytes()).hexdigest(),\n            \"semantic_graph\": sha256((PROTOTYPE / \"src\" / \"semantic_graph.py\").read_bytes()).hexdigest(),\n        },"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/semantic-representation/RT-05/OPERATION-LIFETIME-01/run.py",
+      "producer_sha256": "0ac30d1e8a15b9b164816d72b86d5111696eac89a8b0b5bb7744a78a33dedda0"
+    },
+    "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 11,
+          "line": 11,
+          "path": "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/run.py",
+          "source": "PROTOTYPE = HERE.parents[2] / \"PROTOTYPES\" / \"DEPENDENCY-GRAPH-01\""
+        },
+        {
+          "end": 109,
+          "line": 108,
+          "path": "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/run.py",
+          "source": "def file_digest(path):\n    return sha256(path.read_bytes()).hexdigest()"
+        },
+        {
+          "end": 129,
+          "line": 127,
+          "path": "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/run.py",
+          "source": "        \"source_sha256\": {\"runner\": file_digest(Path(__file__)),\n                          **{file: file_digest(PROTOTYPE / \"src\" / file)\n                             for file in (\"recursive_identity.py\", \"semantic_graph.py\")}},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/run.py",
+      "producer_sha256": "9f5ae495bf0bab9dcb543e3556f306f75eba68067baa50f09f139dafeaf526ec"
+    },
+    "research/semantic-representation/RT-05/WIRE-SUITE-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/semantic-representation/RT-05/WIRE-SUITE-01/check.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/semantic-representation/RT-05/WIRE-SUITE-01/check.py",
+          "source": "WIRE = HERE.parent / \"CANONICAL-WIRE-01\""
+        },
+        {
+          "end": 103,
+          "line": 102,
+          "path": "research/semantic-representation/RT-05/WIRE-SUITE-01/check.py",
+          "source": "        \"source_sha256\": {name: sha256((WIRE / name).read_bytes()).hexdigest()\n                          for name in (\"run.py\", \"decode.mjs\")},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/semantic-representation/RT-05/WIRE-SUITE-01/check.py",
+      "producer_sha256": "99397b4ea227279445cad8601545d30c2480291e6d263f8a7380c3a4fd4c5442"
+    },
+    "research/semantic-representation/RT-06/BOUNDED-TRAVERSAL-FALLBACK-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/semantic-representation/RT-06/BOUNDED-TRAVERSAL-FALLBACK-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/semantic-representation/RT-06/BOUNDED-TRAVERSAL-FALLBACK-01/run.py",
+          "source": "DIAMOND = HERE.parent / \"DIAMOND-TRAVERSAL-01\" / \"run.py\""
+        },
+        {
+          "end": 73,
+          "line": 72,
+          "path": "research/semantic-representation/RT-06/BOUNDED-TRAVERSAL-FALLBACK-01/run.py",
+          "source": "            \"sources_sha256\": {\"diamond_fixture\": sha256(DIAMOND.read_bytes()).hexdigest(),\n                               \"runner\": sha256((HERE / \"run.py\").read_bytes()).hexdigest()}}"
+        }
+      ],
+      "field": "sources_sha256",
+      "producer": "research/semantic-representation/RT-06/BOUNDED-TRAVERSAL-FALLBACK-01/run.py",
+      "producer_sha256": "daf03631e974e3a0025985fb472d15682678276ad5d4448e78a971e0ef0079bc"
+    },
+    "research/semantic-representation/RT-06/NATIVE-INPUT-RECOMPUTATION-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/semantic-representation/RT-06/NATIVE-INPUT-RECOMPUTATION-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/semantic-representation/RT-06/NATIVE-INPUT-RECOMPUTATION-01/run.py",
+          "source": "ROOT = HERE.parents[3]"
+        },
+        {
+          "end": 22,
+          "line": 20,
+          "path": "research/semantic-representation/RT-06/NATIVE-INPUT-RECOMPUTATION-01/run.py",
+          "source": "def sha(path):\n    \"\"\"Bind a source, native link input or executable by its exact fixture bytes.\"\"\"\n    return sha256(path.read_bytes()).hexdigest()"
+        },
+        {
+          "end": 131,
+          "line": 130,
+          "path": "research/semantic-representation/RT-06/NATIVE-INPUT-RECOMPUTATION-01/run.py",
+          "source": "        \"sources\": {path.name: sha(path) for path in (Path(__file__), HERE / \"provider.c\",\n                    ROOT / \"draft/build/server/tests/c_import_target.py\")}, **result,"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/semantic-representation/RT-06/NATIVE-INPUT-RECOMPUTATION-01/run.py",
+      "producer_sha256": "61a9923b7aadbe98db5969b4806f1c92256f4cf5e2d07163616f0e43bd89d3aa"
+    },
+    "research/semantic-representation/RT-35/CHANNEL-COST-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 19,
+          "line": 19,
+          "path": "research/semantic-representation/RT-35/CHANNEL-COST-01/measure.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 20,
+          "line": 20,
+          "path": "research/semantic-representation/RT-35/CHANNEL-COST-01/measure.py",
+          "source": "FIXTURE = HERE.parent / \"SCOPED-RETRIEVAL-01\" / \"run.py\""
+        },
+        {
+          "end": 141,
+          "line": 140,
+          "path": "research/semantic-representation/RT-35/CHANNEL-COST-01/measure.py",
+          "source": "        \"sources\": {name: sha256(path.read_bytes()).hexdigest()\n                    for name, path in ((\"measure.py\", Path(__file__)), (\"fixture\", FIXTURE))},"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/semantic-representation/RT-35/CHANNEL-COST-01/measure.py",
+      "producer_sha256": "cbd43c4377b9997604490c32733f459237230f9dd3782d28f0ab735206f1cf2b"
+    },
+    "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/evidence.json": {
+      "complete_map_fields": 5,
+      "declarations": [
+        {
+          "end": 11,
+          "line": 11,
+          "path": "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/run.py",
+          "source": "PACKAGE = HERE.parents[2] / \"packages-and-ecosystem\" / \"PROTOTYPES\" / \"PACKAGE-IDENTITY-01\""
+        },
+        {
+          "end": 120,
+          "line": 118,
+          "path": "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/run.py",
+          "source": "        \"source_sha256\": {path.name: sha256(path.read_bytes()).hexdigest()\n                          for path in (HERE / \"run.py\", HERE / \"merge.py\", PACKAGE / \"cache_index.py\",\n                                       PACKAGE / \"package_identity.py\", PACKAGE / \"language_version.py\")},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/run.py",
+      "producer_sha256": "68d19e9a9b871bb84e922dd6c2f40ded8675dc4e46cc9efd29aec0729d66f53f"
+    },
+    "research/toolchain-and-collaboration/RT-11/REGISTRY-ACTION-BOUNDARIES-01/evidence.json": {
+      "complete_map_fields": 5,
+      "declarations": [
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/toolchain-and-collaboration/RT-11/REGISTRY-ACTION-BOUNDARIES-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/toolchain-and-collaboration/RT-11/REGISTRY-ACTION-BOUNDARIES-01/run.py",
+          "source": "ROOT = HERE.parents[3]"
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/toolchain-and-collaboration/RT-11/REGISTRY-ACTION-BOUNDARIES-01/run.py",
+          "source": "FIXTURE = ROOT / \"research/semantic-representation/RT-06/SERVER-CALL-REPLAY-01/run.py\""
+        },
+        {
+          "end": 18,
+          "line": 18,
+          "path": "research/toolchain-and-collaboration/RT-11/REGISTRY-ACTION-BOUNDARIES-01/run.py",
+          "source": "REGISTRY = ROOT / \"language-components.toml\""
+        },
+        {
+          "end": 19,
+          "line": 19,
+          "path": "research/toolchain-and-collaboration/RT-11/REGISTRY-ACTION-BOUNDARIES-01/run.py",
+          "source": "REGISTRY_IMPL = ROOT / \"draft/src/library/language_version.rs\""
+        },
+        {
+          "end": 27,
+          "line": 25,
+          "path": "research/toolchain-and-collaboration/RT-11/REGISTRY-ACTION-BOUNDARIES-01/run.py",
+          "source": "def digest(blob):\n    \"\"\"Return the exact SHA-256 of the candidate bytes.\"\"\"\n    return sha256(blob).hexdigest()"
+        },
+        {
+          "end": 149,
+          "line": 148,
+          "path": "research/toolchain-and-collaboration/RT-11/REGISTRY-ACTION-BOUNDARIES-01/run.py",
+          "source": "    inputs = (Path(__file__), REGISTRY, REGISTRY_IMPL, FIXTURE,\n              ROOT / \"draft/build/server/tests/verification_reuse_target.py\")"
+        },
+        {
+          "end": 152,
+          "line": 152,
+          "path": "research/toolchain-and-collaboration/RT-11/REGISTRY-ACTION-BOUNDARIES-01/run.py",
+          "source": "        \"source_sha256\": {str(path.relative_to(ROOT)): digest(path.read_bytes()) for path in inputs},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/toolchain-and-collaboration/RT-11/REGISTRY-ACTION-BOUNDARIES-01/run.py",
+      "producer_sha256": "e1e0ff0371d6b4f3fc7ef230b82c5498f6c3da8ddfe07f4cf959c95cd7b7195b"
+    },
+    "research/toolchain-and-collaboration/RT-23/INDEXED-JOURNAL-RECOVERY-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 11,
+          "line": 11,
+          "path": "research/toolchain-and-collaboration/RT-23/INDEXED-JOURNAL-RECOVERY-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/toolchain-and-collaboration/RT-23/INDEXED-JOURNAL-RECOVERY-01/run.py",
+          "source": "PROTOTYPE = HERE.parents[2] / \"PROTOTYPES\" / \"DEPENDENCY-GRAPH-01\""
+        },
+        {
+          "end": 293,
+          "line": 292,
+          "path": "research/toolchain-and-collaboration/RT-23/INDEXED-JOURNAL-RECOVERY-01/run.py",
+          "source": "    artifacts = [Path(__file__), PROTOTYPE / \"tests\" / \"test_rt23_commit_recovery.py\",\n                 PROTOTYPE / \"tests\" / \"test_rt24_merge_tree_gate.py\"]"
+        },
+        {
+          "end": 296,
+          "line": 296,
+          "path": "research/toolchain-and-collaboration/RT-23/INDEXED-JOURNAL-RECOVERY-01/run.py",
+          "source": "              \"source_digests\": {path.name: sha256(path.read_bytes()).hexdigest() for path in artifacts},"
+        }
+      ],
+      "field": "source_digests",
+      "producer": "research/toolchain-and-collaboration/RT-23/INDEXED-JOURNAL-RECOVERY-01/run.py",
+      "producer_sha256": "d1c68a660ca650fac7c37d2287b477a4279c69387bac4550349e754d74c55223"
+    },
+    "research/toolchain-and-collaboration/RT-24/AUDIT-CHAIN-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/toolchain-and-collaboration/RT-24/AUDIT-CHAIN-01/check.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/toolchain-and-collaboration/RT-24/AUDIT-CHAIN-01/check.py",
+          "source": "SIGN_SOURCE = HERE.parents[3] / \"research\" / \"security\" / \"RT-16\" / \"BUILD-ATTESTATION-01\" / \"run.py\""
+        },
+        {
+          "end": 105,
+          "line": 104,
+          "path": "research/toolchain-and-collaboration/RT-24/AUDIT-CHAIN-01/check.py",
+          "source": "            \"sources_sha256\": {\"check.py\": sha256(Path(__file__).read_bytes()).hexdigest(),\n                               \"signing_fixture\": sha256(SIGN_SOURCE.read_bytes()).hexdigest()}}"
+        }
+      ],
+      "field": "sources_sha256",
+      "producer": "research/toolchain-and-collaboration/RT-24/AUDIT-CHAIN-01/check.py",
+      "producer_sha256": "acddd5afef186dd180a21eae196dad202b72453864101758537500d544042ac0"
+    },
+    "research/toolchain-and-collaboration/RT-24/CONTRACT-BODY-MERGES-01/evidence.json": {
+      "complete_map_fields": 2,
+      "declarations": [
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/toolchain-and-collaboration/RT-24/CONTRACT-BODY-MERGES-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/toolchain-and-collaboration/RT-24/CONTRACT-BODY-MERGES-01/run.py",
+          "source": "GIT_FIXTURE = HERE.parent / \"CONTRIBUTOR-MERGES-01\""
+        },
+        {
+          "end": 43,
+          "line": 42,
+          "path": "research/toolchain-and-collaboration/RT-24/CONTRACT-BODY-MERGES-01/run.py",
+          "source": "def digest(value):\n    return sha256(value).hexdigest()"
+        },
+        {
+          "end": 170,
+          "line": 169,
+          "path": "research/toolchain-and-collaboration/RT-24/CONTRACT-BODY-MERGES-01/run.py",
+          "source": "        \"source_sha256\": {str(path.relative_to(HERE.parent)): digest(path.read_bytes())\n                          for path in (HERE / \"run.py\", GIT_FIXTURE / \"run.py\")},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/toolchain-and-collaboration/RT-24/CONTRACT-BODY-MERGES-01/run.py",
+      "producer_sha256": "097a32d612a9895cb41d4fdb4e4ebae66449562ba4519c06dc93f1659b9d4f00"
+    },
+    "research/toolchain-and-collaboration/RT-27/REPOSITORY-RANGE-01/evidence.json": {
+      "complete_map_fields": 3,
+      "declarations": [
+        {
+          "end": 20,
+          "line": 20,
+          "path": "research/toolchain-and-collaboration/RT-27/REPOSITORY-RANGE-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 21,
+          "line": 21,
+          "path": "research/toolchain-and-collaboration/RT-27/REPOSITORY-RANGE-01/run.py",
+          "source": "ROOT = HERE.parents[3]"
+        },
+        {
+          "end": 22,
+          "line": 22,
+          "path": "research/toolchain-and-collaboration/RT-27/REPOSITORY-RANGE-01/run.py",
+          "source": "PROTO = ROOT / \"draft/build/library/proto/spg.proto\""
+        },
+        {
+          "end": 48,
+          "line": 47,
+          "path": "research/toolchain-and-collaboration/RT-27/REPOSITORY-RANGE-01/run.py",
+          "source": "def digest(data):\n    return sha256(data).hexdigest()"
+        },
+        {
+          "end": 298,
+          "line": 298,
+          "path": "research/toolchain-and-collaboration/RT-27/REPOSITORY-RANGE-01/run.py",
+          "source": "            \"sources\": {path.name: digest(path.read_bytes()) for path in (Path(__file__), HERE / \"native.rs\", PROTO)},"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/toolchain-and-collaboration/RT-27/REPOSITORY-RANGE-01/run.py",
+      "producer_sha256": "826daf145c9b1999f078745f3000148753e6960daeaa89e347f5c75851fb4b65"
+    }
+  },
+  "fields": [
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/FFI-LINUX-TRIPLE-REPLAY-01/abi.h"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "abi.h",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/evidence.json",
+      "sha256": "51554a98baa48a90613c1f316e413bb6d293d9a8c8b6726d602eed0bf099312d",
+      "verified_producer_path": "research/compiler-and-translation/RT-13/FFI-LINUX-TRIPLE-REPLAY-01/abi.h"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/FFI-LINUX-TRIPLE-REPLAY-01/provider.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "provider.c",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/evidence.json",
+      "sha256": "3217c68a235602045a154380546d006401d78a5985c629da84a3f6f28d264d83",
+      "verified_producer_path": "research/compiler-and-translation/RT-13/FFI-LINUX-TRIPLE-REPLAY-01/provider.c"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/integer_fixture.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "integer_fixture.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-CPP-INTEGERS-01/evidence.json",
+      "sha256": "6bed6b7656e9da90f82c14d8fa8d14cf0e560ec3f5d315cc231b979fcfdd020e",
+      "verified_producer_path": "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/integer_fixture.py"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/llvm_integer_probe.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "llvm_integer_probe.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-CPP-INTEGERS-01/evidence.json",
+      "sha256": "7f73edf6053bab7e39312af51b06e02611bb9ddcef6734befb749296ed30901a",
+      "verified_producer_path": "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/llvm_integer_probe.py"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/integer_fixture.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "integer_fixture.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-GO-INTEGERS-01/evidence.json",
+      "sha256": "6bed6b7656e9da90f82c14d8fa8d14cf0e560ec3f5d315cc231b979fcfdd020e",
+      "verified_producer_path": "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/integer_fixture.py"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/llvm_integer_probe.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "llvm_integer_probe.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-GO-INTEGERS-01/evidence.json",
+      "sha256": "7f73edf6053bab7e39312af51b06e02611bb9ddcef6734befb749296ed30901a",
+      "verified_producer_path": "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/llvm_integer_probe.py"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/integer_fixture.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "integer_fixture.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-JAVA-INTEGERS-01/evidence.json",
+      "sha256": "6bed6b7656e9da90f82c14d8fa8d14cf0e560ec3f5d315cc231b979fcfdd020e",
+      "verified_producer_path": "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/integer_fixture.py"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/llvm_integer_probe.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "llvm_integer_probe.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-JAVA-INTEGERS-01/evidence.json",
+      "sha256": "7f73edf6053bab7e39312af51b06e02611bb9ddcef6734befb749296ed30901a",
+      "verified_producer_path": "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/llvm_integer_probe.py"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/integer_fixture.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sources_sha256",
+      "label": "integer_fixture.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-RUST-INTEGERS-01/evidence.json",
+      "sha256": "6bed6b7656e9da90f82c14d8fa8d14cf0e560ec3f5d315cc231b979fcfdd020e",
+      "verified_producer_path": "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/integer_fixture.py"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/llvm_integer_probe.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sources_sha256",
+      "label": "llvm_integer_probe.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-RUST-INTEGERS-01/evidence.json",
+      "sha256": "7f73edf6053bab7e39312af51b06e02611bb9ddcef6734befb749296ed30901a",
+      "verified_producer_path": "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/llvm_integer_probe.py"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-05/F64-I64-CONVERSION-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "evidence.json",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-F64-I64-LOWERING-01/evidence.json",
+      "sha256": "5990c6083f41c058ef36e2aef6b07cd648a6b57f5c111e5aef0c782e0476e260",
+      "verified_producer_path": "research/semantic-representation/RT-05/F64-I64-CONVERSION-01/evidence.json"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/BINARY64-CONTRACTION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-FP-FLAGS-01/evidence.json",
+      "sha256": "a1c280d533073037061b313c8cd68c55dbbcfc303cd618be10efcbf21cab23ce",
+      "verified_producer_path": "research/compiler-and-translation/RT-13/BINARY64-CONTRACTION-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/formal-verification/RT-07/DAFNY-ACCEPTANCE-01/Cases.dfy"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "Cases.dfy",
+      "other_equal_content_paths": [],
+      "receipt": "research/formal-verification/RT-07/DAFNY-TRANSFER-BOUNDARIES-01/evidence.json",
+      "sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+      "verified_producer_path": "research/formal-verification/RT-07/DAFNY-ACCEPTANCE-01/Cases.dfy"
+    },
+    {
+      "candidates": [
+        "agent-test-tasks/t04_mutations.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "t04_mutations.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/evidence.json",
+      "sha256": "249f432e65c308ff659d4894fe20a74d12ef42df40c593a93a9b21f73fe77547",
+      "verified_producer_path": "agent-test-tasks/t04_mutations.py"
+    },
+    {
+      "candidates": [
+        "agent-test-tasks/t51_control.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "t51_control.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-01/T51-PUBLICATION-QUALIFICATION-01/evidence.json",
+      "sha256": "b223bce8eb874b4490e2164a0731ca7ebf5a1c2f41b4fa0b760061ff63b17e53",
+      "verified_producer_path": "agent-test-tasks/t51_control.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/RT-04-01/rt03_feasibility_outcomes.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "rt03_feasibility_outcomes.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-03/DIFFERENCE-CERTIFICATE-01/evidence.json",
+      "sha256": "8a385428324a59fd35c7600c980acfe716d00968c277ddcbe36eea260ed5366b",
+      "verified_producer_path": "research/PROTOTYPES/RT-04-01/rt03_feasibility_outcomes.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/RT-04-01/rt03_feasibility_outcomes.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "rt03_feasibility_outcomes.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-03/QFLIA-RESOURCE-CONTROLS-01/evidence.json",
+      "sha256": "8a385428324a59fd35c7600c980acfe716d00968c277ddcbe36eea260ed5366b",
+      "verified_producer_path": "research/PROTOTYPES/RT-04-01/rt03_feasibility_outcomes.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-03/DIFFERENCE-CERTIFICATE-01/checker.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "checker.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-03/ROUTE-RESOURCE-GATE-01/evidence.json",
+      "sha256": "cd3dc0e230639c9e86deb8cb95de1cdc8093dba35a4e2851dfdb9167e57423a1",
+      "verified_producer_path": "research/language-design/RT-03/DIFFERENCE-CERTIFICATE-01/checker.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-03/SOURCE-DIFFERENCE-ROUTES-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-03/ROUTE-RESOURCE-GATE-01/evidence.json",
+      "sha256": "89ebfaea305404651c56fcb80be342873515974f93186a77874923a1a1832bf5",
+      "verified_producer_path": "research/language-design/RT-03/SOURCE-DIFFERENCE-ROUTES-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-03/DIFFERENCE-CERTIFICATE-01/checker.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "checker.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-03/SOURCE-DIFFERENCE-ROUTES-01/evidence.json",
+      "sha256": "cd3dc0e230639c9e86deb8cb95de1cdc8093dba35a4e2851dfdb9167e57423a1",
+      "verified_producer_path": "research/language-design/RT-03/DIFFERENCE-CERTIFICATE-01/checker.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/RT-04-01/rt03_feasibility_outcomes.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "rt03_feasibility_outcomes.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-03/SOURCE-DIFFERENCE-ROUTES-01/evidence.json",
+      "sha256": "8a385428324a59fd35c7600c980acfe716d00968c277ddcbe36eea260ed5366b",
+      "verified_producer_path": "research/PROTOTYPES/RT-04-01/rt03_feasibility_outcomes.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/JOINT-CONTRACTS-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "joint_contract_runner",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-04/ANALOGUE-DISPATCH-01/evidence.json",
+      "sha256": "33ce6716d61e4c54b441abf619f1c7150d31bdc25ad71b82ed3b5ed5b1d43817",
+      "verified_producer_path": "research/language-design/RT-04/JOINT-CONTRACTS-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/JOINT-CONTRACTS-01/probe.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "native_provider_probe",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-04/ANALOGUE-DISPATCH-01/evidence.json",
+      "sha256": "73601941f32830b8ec8d71fc2509c8d1e800818694a68fff5f39c4697fc3dea6",
+      "verified_producer_path": "research/language-design/RT-04/JOINT-CONTRACTS-01/probe.c"
+    },
+    {
+      "candidates": [
+        "research/formal-verification/RT-32/SOURCE-CLEANUP-KERNEL-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "formal-verification/RT-32/SOURCE-CLEANUP-KERNEL-01/evidence.json",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-04/CLEANUP-IDENTITY-01/evidence.json",
+      "sha256": "5114232b42d656c7184d3a4727a97af790e57e72c4e3feffa1295b25cd9d0f7f",
+      "verified_producer_path": "research/formal-verification/RT-32/SOURCE-CLEANUP-KERNEL-01/evidence.json"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/CLEANUP-IDENTITY-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "language-design/RT-04/CLEANUP-IDENTITY-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-04/CLEANUP-IDENTITY-01/evidence.json",
+      "sha256": "3b935372e142bc9f7a0ab4acd109d9b518e23bfe5aeec99469abe25bd4fe900a",
+      "verified_producer_path": "research/language-design/RT-04/CLEANUP-IDENTITY-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/owned-contract-replay/results.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "language-design/RT-04/owned-contract-replay/results.json",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-04/CLEANUP-IDENTITY-01/evidence.json",
+      "sha256": "af5b4ef377c707f9f604a75f70d0ee41a517b8da7fb3334a0cb3b5ac8314b044",
+      "verified_producer_path": "research/language-design/RT-04/owned-contract-replay/results.json"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/JOINT-CONTRACTS-01/probe.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "native_probe",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-04/CONTEXTUAL-SUBSTITUTION-01/evidence.json",
+      "sha256": "73601941f32830b8ec8d71fc2509c8d1e800818694a68fff5f39c4697fc3dea6",
+      "verified_producer_path": "research/language-design/RT-04/JOINT-CONTRACTS-01/probe.c"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/JOINT-CONTRACTS-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "native_reference_runner",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-04/CONTEXTUAL-SUBSTITUTION-01/evidence.json",
+      "sha256": "33ce6716d61e4c54b441abf619f1c7150d31bdc25ad71b82ed3b5ed5b1d43817",
+      "verified_producer_path": "research/language-design/RT-04/JOINT-CONTRACTS-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/JOINT-CONTRACTS-01/probe.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "joint_native_probe",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-04/CONTRACT-INFERENCE-01/evidence.json",
+      "sha256": "73601941f32830b8ec8d71fc2509c8d1e800818694a68fff5f39c4697fc3dea6",
+      "verified_producer_path": "research/language-design/RT-04/JOINT-CONTRACTS-01/probe.c"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/JOINT-CONTRACTS-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "joint_native_runner",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-04/CONTRACT-INFERENCE-01/evidence.json",
+      "sha256": "33ce6716d61e4c54b441abf619f1c7150d31bdc25ad71b82ed3b5ed5b1d43817",
+      "verified_producer_path": "research/language-design/RT-04/JOINT-CONTRACTS-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-03/SOURCE-CLEANUP-CFG-01/flow.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "flow.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-04/SOURCE-OWNERSHIP-GRANT-01/evidence.json",
+      "sha256": "6b2e052c617d16cd37e4d4fa55770351da299fb70fa3a340f441fa83d5ca768b",
+      "verified_producer_path": "research/language-design/RT-03/SOURCE-CLEANUP-CFG-01/flow.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-03/SOURCE-CLEANUP-CFG-01/reference.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "reference.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-04/SOURCE-OWNERSHIP-GRANT-01/evidence.json",
+      "sha256": "138915528f312e10b2d8939ba6e5b8c26cef70556cf54f68f1ac329bb55acce9",
+      "verified_producer_path": "research/language-design/RT-03/SOURCE-CLEANUP-CFG-01/reference.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-03/SOURCE-CLEANUP-CFG-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-04/SOURCE-OWNERSHIP-GRANT-01/evidence.json",
+      "sha256": "b7fd11eddc9ef95e8084d7b9833632ea4b3b865f7193e533dea4d6a349a69002",
+      "verified_producer_path": "research/language-design/RT-03/SOURCE-CLEANUP-CFG-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-31/MCP-ATTRIBUTION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "MCP-ATTRIBUTION-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-31/ATTRIBUTION-CAPTURE-LIMITS-01/evidence.json",
+      "sha256": "7dbcaf82a7511c3211bcc77f68e5537efaa15c4c8400a92e5af75d52efce0527",
+      "verified_producer_path": "research/language-design/RT-31/MCP-ATTRIBUTION-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/security/RT-16/BUILD-ATTESTATION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "signing",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/AUTHORIZED-INDEX-01/evidence.json",
+      "sha256": "226c4316aa95db2b1600fcc9efbb2ba636747c6ce363b8b6d2d33f670372fbef",
+      "verified_producer_path": "research/security/RT-16/BUILD-ATTESTATION-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/sparse.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "sparse.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/AUTHORIZED-INDEX-01/evidence.json",
+      "sha256": "f4f523f26d156febe9116ef8d1580f3d85f0603478cea2b08f0c665aa6c13293",
+      "verified_producer_path": "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/sparse.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/INDEX-COMPRESSION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "INDEX-COMPRESSION-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/evidence.json",
+      "sha256": "cce13c2f831be60e74d1fe227df47e68758fc9ebf9a42720605f9ab7d10365e5",
+      "verified_producer_path": "research/packages-and-ecosystem/RT-12/INDEX-COMPRESSION-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/sparse.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "INDEX-INTEGRITY-01/sparse.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/evidence.json",
+      "sha256": "f4f523f26d156febe9116ef8d1580f3d85f0603478cea2b08f0c665aa6c13293",
+      "verified_producer_path": "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/sparse.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/CLOSED-GRAPH-BACKUP-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "closed_graph_reader",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/OFFLINE-SEMANTIC-CLONE-01/evidence.json",
+      "sha256": "ef334ca1f35c0c24fb58847cb20328462ed656c7e5a6e6a71796f1f50532d170",
+      "verified_producer_path": "research/packages-and-ecosystem/RT-12/CLOSED-GRAPH-BACKUP-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_archive.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "package_archive.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/evidence.json",
+      "sha256": "01febe052788c913ebb750561e0430a9609c50cb9b86558f74ecc680499bfff1",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_archive.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "package_identity.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/evidence.json",
+      "sha256": "9e8d806e2ff916243df8190004610ac475b9a23dcba57b1e31c67f26e01fb458",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_index.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "package_index.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/evidence.json",
+      "sha256": "e03e977aef9a7dd9764854468bf0c43875236dae700bcdc498b2286e1de6ae3c",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_index.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/content_store.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "content_store.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/SCOPED-REGISTRY-01/evidence.json",
+      "sha256": "8f6d7ed6cdae98c752f467accde214e163eb17b0566011be57c941469ff2657c",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/content_store.py"
+    },
+    {
+      "candidates": [
+        ".github/scripts/audit_research_index_coverage.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "audit_research_index_coverage.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/research-management/RT-00/NAVIGATION-DELTA-01/evidence.json",
+      "sha256": "d2fcb40f5e3a94b05facefdf2c2d83fe06bc2cf3c3a69bdc4bff5d8e5feb3399",
+      "verified_producer_path": ".github/scripts/audit_research_index_coverage.py"
+    },
+    {
+      "candidates": [
+        ".github/scripts/audit_research_index_reachability.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "audit_research_index_reachability.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/research-management/RT-00/NAVIGATION-DELTA-01/evidence.json",
+      "sha256": "e37f162d8fe6e37387cea4b37729f6bb9902e4513b39ca9752063fb9170932ec",
+      "verified_producer_path": ".github/scripts/audit_research_index_reachability.py"
+    },
+    {
+      "candidates": [
+        ".github/scripts/audit_research_index_coverage.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "audit_research_index_coverage.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/research-management/RT-00/PLAN-NAVIGATION-01/evidence.json",
+      "sha256": "d2fcb40f5e3a94b05facefdf2c2d83fe06bc2cf3c3a69bdc4bff5d8e5feb3399",
+      "verified_producer_path": ".github/scripts/audit_research_index_coverage.py"
+    },
+    {
+      "candidates": [
+        ".github/scripts/audit_research_index_reachability.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "audit_research_index_reachability.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/research-management/RT-00/PLAN-NAVIGATION-01/evidence.json",
+      "sha256": "e37f162d8fe6e37387cea4b37729f6bb9902e4513b39ca9752063fb9170932ec",
+      "verified_producer_path": ".github/scripts/audit_research_index_reachability.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-03/COMMON-RESOURCE-PROFILES-01/check.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "check.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-AUDIT-01/evidence.json",
+      "sha256": "2d1c7fdc3d9754fac531b1ed2cad42462e7ae17f317fe26dd7286117b505d751",
+      "verified_producer_path": "research/language-design/RT-03/COMMON-RESOURCE-PROFILES-01/check.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "POSIX-CROSS-LIBC-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/evidence.json",
+      "sha256": "aa2f3ee51e210885edad46251ed2089eb40cef7544613c987d00c1b7719f7135",
+      "verified_producer_path": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/probe.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "PRIMITIVE-ERROR-DOMAINS-01/probe.c",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/evidence.json",
+      "sha256": "cac08e8bdb4941565934074be712b4a8eb84cc11773c338296895c2f6f7db071",
+      "verified_producer_path": "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/probe.c"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "PRIMITIVE-ERROR-DOMAINS-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/evidence.json",
+      "sha256": "d7f75472f6adcbf8d00f7eca445133592581afb4dbe8f43668c37fcb1d2fe5a5",
+      "verified_producer_path": "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "compatibility_probe",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-25/ALLOCATOR-CONCURRENT-01/evidence.json",
+      "sha256": "f19188d110aa54729a159812067644c939859dd47c29731c964ee96fd02774dc",
+      "verified_producer_path": "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/evidence.json",
+      "sha256": "f19188d110aa54729a159812067644c939859dd47c29731c964ee96fd02774dc",
+      "verified_producer_path": "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/probe.rs"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-25/COMPONENT-ALLOCATOR-01/probe.rs",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/evidence.json",
+      "sha256": "14a1aa6389d0df870bae9805bf8a1cc35bb255fda75afce808fc9ea5c348ece8",
+      "verified_producer_path": "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/probe.rs"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-25/COMPONENT-ALLOCATOR-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/evidence.json",
+      "sha256": "25095a95097c99077b8ee8185abad98d6eb254b01623d747a9c218ed12d5f997",
+      "verified_producer_path": "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-BENCH-01/graph.rs"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "graph",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/evidence.json",
+      "sha256": "a23123a51683160c9b35f179c3a778da07bf8326144ee84ed67544584f3e6c51",
+      "verified_producer_path": "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-BENCH-01/graph.rs"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "probe",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/evidence.json",
+      "sha256": "f19188d110aa54729a159812067644c939859dd47c29731c964ee96fd02774dc",
+      "verified_producer_path": "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs"
+    },
+    {
+      "candidates": [
+        "research/security/RT-16/BUILD-ATTESTATION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "BUILD-ATTESTATION-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/security/RT-16/SIGNED-PUBLICATION-LEDGER-01/evidence.json",
+      "sha256": "226c4316aa95db2b1600fcc9efbb2ba636747c6ce363b8b6d2d33f670372fbef",
+      "verified_producer_path": "research/security/RT-16/BUILD-ATTESTATION-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/PROTOTYPES/IDENTITY-BYTES-01/compare.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "compare.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-05/CANONICAL-WIRE-01/evidence.json",
+      "sha256": "ea6479107ea9aa0bbd666e118764ad7db3cb4d36cd57d99881c88d085ee661d5",
+      "verified_producer_path": "research/semantic-representation/PROTOTYPES/IDENTITY-BYTES-01/compare.py"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/PROTOTYPES/IDENTITY-BYTES-01/encode.mjs"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "encode.mjs",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-05/CANONICAL-WIRE-01/evidence.json",
+      "sha256": "c842b566a055e9e073d0aa41f34821dbab8201b0d9f5fe1c7d856e6929ba3c61",
+      "verified_producer_path": "research/semantic-representation/PROTOTYPES/IDENTITY-BYTES-01/encode.mjs"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-31/CROSS-PROFILE-SPG-01/profiles.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "label": "profiles.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-05/CROSS-SYNTAX-SPG-01/evidence.json",
+      "sha256": "8fc88d9b8d9af652783e9f3d3c43d66edb061d1e22ff62d622d46e6d307b6dcf",
+      "verified_producer_path": "research/language-design/RT-31/CROSS-PROFILE-SPG-01/profiles.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-31/CROSS-PROFILE-SPG-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "label": "run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-05/CROSS-SYNTAX-SPG-01/evidence.json",
+      "sha256": "344cdab493a1981021ab5d9096e473888761de4f8bcd24dd233b76301e58145a",
+      "verified_producer_path": "research/language-design/RT-31/CROSS-PROFILE-SPG-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "semantic_graph.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-05/DIGEST-MIGRATION-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-05/DIGEST-MIGRATION-01/migration.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "migration.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-05/DURABLE-MIGRATION-01/evidence.json",
+      "sha256": "4b9fd7c0a87a87761793a78c2198654e771f2dfe928815797992061a842e6958",
+      "verified_producer_path": "research/semantic-representation/RT-05/DIGEST-MIGRATION-01/migration.py"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-05/DIGEST-MIGRATION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-05/DURABLE-MIGRATION-01/evidence.json",
+      "sha256": "a3411411649e71791286b5dc254ffda5dbc66e32a132fa89005554e5451c8f14",
+      "verified_producer_path": "research/semantic-representation/RT-05/DIGEST-MIGRATION-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-05/OPERATION-LIFETIME-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "runner",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-05/OPERATION-LIFETIME-01/evidence.json",
+      "sha256": "0ac30d1e8a15b9b164816d72b86d5111696eac89a8b0b5bb7744a78a33dedda0",
+      "verified_producer_path": "research/semantic-representation/RT-05/OPERATION-LIFETIME-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "semantic_graph",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-05/OPERATION-LIFETIME-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "recursive_identity.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/evidence.json",
+      "sha256": "9fbdf8dca6f3b15a7866ec1855cc9f8f94e52d64f78e056c11aea70440d2e556",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "runner",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/evidence.json",
+      "sha256": "9f5ae495bf0bab9dcb543e3556f306f75eba68067baa50f09f139dafeaf526ec",
+      "verified_producer_path": "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "semantic_graph.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-05/CANONICAL-WIRE-01/decode.mjs"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "decode.mjs",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-05/WIRE-SUITE-01/evidence.json",
+      "sha256": "688ae3f4ac8039224e2aa6aa89930a747596227f1552871358923eb86e1a737f",
+      "verified_producer_path": "research/semantic-representation/RT-05/CANONICAL-WIRE-01/decode.mjs"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-05/CANONICAL-WIRE-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-05/WIRE-SUITE-01/evidence.json",
+      "sha256": "7910cba595f146a8728ccd91b8b3d7e36fd5883f6e688a9cd7b824f35de5b081",
+      "verified_producer_path": "research/semantic-representation/RT-05/CANONICAL-WIRE-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-06/DIAMOND-TRAVERSAL-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "diamond_fixture",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-06/BOUNDED-TRAVERSAL-FALLBACK-01/evidence.json",
+      "sha256": "aad6506dfb989c4c7a0a2cce03d750046883652dcfd794b04be8c556afb2392d",
+      "verified_producer_path": "research/semantic-representation/RT-06/DIAMOND-TRAVERSAL-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-06/BOUNDED-TRAVERSAL-FALLBACK-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "runner",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-06/BOUNDED-TRAVERSAL-FALLBACK-01/evidence.json",
+      "sha256": "daf03631e974e3a0025985fb472d15682678276ad5d4448e78a971e0ef0079bc",
+      "verified_producer_path": "research/semantic-representation/RT-06/BOUNDED-TRAVERSAL-FALLBACK-01/run.py"
+    },
+    {
+      "candidates": [
+        "draft/build/server/tests/c_import_target.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "c_import_target.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-06/NATIVE-INPUT-RECOMPUTATION-01/evidence.json",
+      "sha256": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+      "verified_producer_path": "draft/build/server/tests/c_import_target.py"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-35/SCOPED-RETRIEVAL-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "fixture",
+      "other_equal_content_paths": [],
+      "receipt": "research/semantic-representation/RT-35/CHANNEL-COST-01/evidence.json",
+      "sha256": "e2c957ff05d8f56c9264211e22cbbc328f825d5296c835674c0a8c61118c2527",
+      "verified_producer_path": "research/semantic-representation/RT-35/SCOPED-RETRIEVAL-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/cache_index.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "cache_index.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/evidence.json",
+      "sha256": "2662ffa87450e05f075218b5593222262ff724e785ce512436bfa40443329b3b",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/cache_index.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/language_version.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "language_version.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/evidence.json",
+      "sha256": "ef95a3198b49a6bd72db48aa600a50a2db2bf8fa922be3229e450ac57ab0d406",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/language_version.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "package_identity.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/evidence.json",
+      "sha256": "9e8d806e2ff916243df8190004610ac475b9a23dcba57b1e31c67f26e01fb458",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+    },
+    {
+      "candidates": [
+        "language-components.toml"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "language-components.toml",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-11/REGISTRY-ACTION-BOUNDARIES-01/evidence.json",
+      "sha256": "cb6d5948122a01dd876d02174151e42c5d8cf6ed43615b7e63a830d4b80731ca",
+      "verified_producer_path": "language-components.toml"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_rt23_commit_recovery.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_digests",
+      "label": "test_rt23_commit_recovery.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-23/INDEXED-JOURNAL-RECOVERY-01/evidence.json",
+      "sha256": "100cc263dc500abe7f2dcbeb5e16e0645c1300248bd132110e8f8e2d47a006e3",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_rt23_commit_recovery.py"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_rt24_merge_tree_gate.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_digests",
+      "label": "test_rt24_merge_tree_gate.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-23/INDEXED-JOURNAL-RECOVERY-01/evidence.json",
+      "sha256": "aa6aa6f76cb0632160bcc06bfd42cb2b640171a554e484c0b2ad90c2fc617cba",
+      "verified_producer_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_rt24_merge_tree_gate.py"
+    },
+    {
+      "candidates": [
+        "research/security/RT-16/BUILD-ATTESTATION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "signing_fixture",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-24/AUDIT-CHAIN-01/evidence.json",
+      "sha256": "226c4316aa95db2b1600fcc9efbb2ba636747c6ce363b8b6d2d33f670372fbef",
+      "verified_producer_path": "research/security/RT-16/BUILD-ATTESTATION-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/CONTRACT-BODY-MERGES-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "CONTRACT-BODY-MERGES-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-24/CONTRACT-BODY-MERGES-01/evidence.json",
+      "sha256": "097a32d612a9895cb41d4fdb4e4ebae66449562ba4519c06dc93f1659b9d4f00",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-24/CONTRACT-BODY-MERGES-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/CONTRIBUTOR-MERGES-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "CONTRIBUTOR-MERGES-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-24/CONTRACT-BODY-MERGES-01/evidence.json",
+      "sha256": "3b06f7406c10a89bb5da1747e5749c45f6392e97223dc599f3c0add4d3141b12",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-24/CONTRIBUTOR-MERGES-01/run.py"
+    },
+    {
+      "candidates": [
+        "draft/build/library/proto/spg.proto"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "spg.proto",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-27/REPOSITORY-RANGE-01/evidence.json",
+      "sha256": "57f28ace16afddbfd5fc97c67e1eec974c95bda52ff06e5ee25b035379661ed1",
+      "verified_producer_path": "draft/build/library/proto/spg.proto"
+    }
+  ],
+  "git": "git version 2.56.1",
+  "previous_audit_sha256": "a2d0cee4c6cc628bf96c8d1d72f439ce5ab3103c71a8dfa63d900611399c9cf3",
+  "previous_candidates": 128,
+  "python": "3.12.14",
+  "remaining_candidates": 42,
+  "remaining_fields": [
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/LLVM-DYNAMIC-ROUNDING-01/host.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "host_c",
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-DYNAMIC-ROUNDING-01/evidence.json",
+      "sha256": "4d7d3ca0ff343c7652efdfb04983b78be33ab6257cbadbc2760b015057450cac"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LLMLangLogosBinding.lean"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "LLMLangLogosBinding.lean",
+      "receipt": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/evidence.json",
+      "sha256": "d97967f3743afce4e6c8d427e0fa9fed537a7d310ac8699b3745a12b598eea00"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/qf_lia_ir.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "qf_lia_ir.py",
+      "receipt": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/evidence.json",
+      "sha256": "54f71963d3bcfd5bf6a9549001ad4febeb96b8e6c11a9ce5febf2ae569fb3f01"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/qf_lia_profile.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "qf_lia_profile.py",
+      "receipt": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/evidence.json",
+      "sha256": "5adc1f7bc40a2f59b4439a2a3572d7e2e37043511907034f91dbe52ce948699c"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/RT-04-01/rt03_reference.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "rt03_reference.py",
+      "receipt": "research/formal-verification/RT-07/THREE-SEMANTICS-01/evidence.json",
+      "sha256": "9aa14d41f837c3c0bae137f6732b72ff9edb0b70a31f1f966639124be98ed8d8"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/RT-04-01/rt03_smallstep.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "rt03_smallstep.py",
+      "receipt": "research/formal-verification/RT-07/THREE-SEMANTICS-01/evidence.json",
+      "sha256": "79516cb51e8ec6f505ab8833646f42415eb1e5f46171aac399b41c6652ed7459"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/baml_src/main.baml"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "baml_source",
+      "receipt": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/evidence.json",
+      "sha256": "f986a7fee1f79c8db3c6f52a780b29d6ea572e8288ec1c5f147dcde258860050"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/business_intent.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "business_intent.py",
+      "receipt": "research/language-design/RT-02/REQUIREMENT-APPROVAL-01/evidence.json",
+      "sha256": "2ec0d63d95a8432baa23ecd678e974ff670d26a9fbfbbcc640d92f8502845f2a"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "semantic_graph.py",
+      "receipt": "research/language-design/RT-02/REQUIREMENT-APPROVAL-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/content_store.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "content_store.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "8f6d7ed6cdae98c752f467accde214e163eb17b0566011be57c941469ff2657c"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_archive.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "package_archive.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "01febe052788c913ebb750561e0430a9609c50cb9b86558f74ecc680499bfff1"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "package_identity.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "9e8d806e2ff916243df8190004610ac475b9a23dcba57b1e31c67f26e01fb458"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_index.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "package_index.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "e03e977aef9a7dd9764854468bf0c43875236dae700bcdc498b2286e1de6ae3c"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_provider.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "package_provider.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "09a3ef8a07b38e72590e35d15a468cb7d167b10e59f4f429d072da9499813440"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-REPLAY-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "run.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "9ec239b3fdc1b01b15377c40266d3f59af02a1fca9b60b3ba6a74e422dcbda4d"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/test_content_store.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "test_content_store.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "9dad06f160b5107a7cde08b5b0cb22b2e4140b80dcfc2defd25484c87f7df4db"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/DECLARED-PACKAGE-RIGHTS-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "inputs",
+      "label": "packages-and-ecosystem/RT-12/DECLARED-PACKAGE-RIGHTS-01",
+      "receipt": "research/security/RT-16/PROVENANCE-BOUNDARY-01/evidence.json",
+      "sha256": "96cd6a2a14deed87811b3c01107bf6630947e84068ac4d3ad88d02cb499f5611"
+    },
+    {
+      "candidates": [
+        "research/security/RT-16/BUILD-ATTESTATION-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "inputs",
+      "label": "security/RT-16/BUILD-ATTESTATION-01",
+      "receipt": "research/security/RT-16/PROVENANCE-BOUNDARY-01/evidence.json",
+      "sha256": "f406ebdf2215eb7390b5b70f4677ffd31ad396a8a2f74f4053c0e51b3ee79d8f"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-11/SIGNED-REBUILD-ADMISSION-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "inputs",
+      "label": "toolchain-and-collaboration/RT-11/SIGNED-REBUILD-ADMISSION-01",
+      "receipt": "research/security/RT-16/PROVENANCE-BOUNDARY-01/evidence.json",
+      "sha256": "a50fbd3d3068b82867a5e8e8c13da6b6c2bf8583f120c208e13edb697d9a218c"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/persistence.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "src/persistence.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "9a3aaeae773808d2195253e2cb0e3f2c39cc140a53c94080b7644f1854ac7da3"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "src/recursive_identity.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "9fbdf8dca6f3b15a7866ec1855cc9f8f94e52d64f78e056c11aea70440d2e556"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "src/semantic_graph.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "src/spg_admission.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "052548b2741958aebd9e5cd6faffc7ca83dae41792db8fed8ea55b54669bae0e"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "src/spg_representation.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "44c61db14a6b4bd467c85382174020216dacdb5749dfd436f162cd3e053e1517"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "recursive_identity.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/evidence.json",
+      "sha256": "9fbdf8dca6f3b15a7866ec1855cc9f8f94e52d64f78e056c11aea70440d2e556"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "semantic_graph.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "spg_admission.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/evidence.json",
+      "sha256": "052548b2741958aebd9e5cd6faffc7ca83dae41792db8fed8ea55b54669bae0e"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "spg_representation.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/evidence.json",
+      "sha256": "44c61db14a6b4bd467c85382174020216dacdb5749dfd436f162cd3e053e1517"
+    },
+    {
+      "candidates": [
+        "research/security/PROTOTYPES/RT-16-AUTHORIZATION-01/policy.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "policy.py",
+      "receipt": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/evidence.json",
+      "sha256": "9bde40efd58f19ff9fbd79d3bef49bfba4d13e887aff04a283e9ca03cad12b86"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-19/TOOLCHAIN-ROUNDTRIP-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "run.py",
+      "receipt": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/evidence.json",
+      "sha256": "2fbd003716096089802c4938cc6562b93cfa70d8ab8e677d69745fca04175a08"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/PROTOTYPES/TOOLCHAIN-SERVER-01/toolchain.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "toolchain.py",
+      "receipt": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/evidence.json",
+      "sha256": "94c6277697f872be4fcfc967f1ca80597027f82853b2ad4e03232ff4a664d167"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "recursive_identity.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/evidence.json",
+      "sha256": "9fbdf8dca6f3b15a7866ec1855cc9f8f94e52d64f78e056c11aea70440d2e556"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "semantic_graph.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "spg_admission.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/evidence.json",
+      "sha256": "052548b2741958aebd9e5cd6faffc7ca83dae41792db8fed8ea55b54669bae0e"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "spg_representation.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/evidence.json",
+      "sha256": "44c61db14a6b4bd467c85382174020216dacdb5749dfd436f162cd3e053e1517"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/chart.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "label": "chart.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-REPLAY-01/evidence.json",
+      "sha256": "d3fa53820d5949c9d9f08d4d31d3cdf800c7639703e056f2ad251ba8dbb6742f"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/driver.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "label": "driver.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-REPLAY-01/evidence.json",
+      "sha256": "0192d330e2816138f6d78644c2807916eb7369699bfcf1c149e33a3138ea837a"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "label": "evidence.json",
+      "receipt": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-REPLAY-01/evidence.json",
+      "sha256": "868e39c0fea5fbec6e6bfc02a82c7079850e9a163833cf1393e2075b868e34dc"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "label": "run.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-REPLAY-01/evidence.json",
+      "sha256": "dd41382ba2a80db13a2a7824f359c387f30199f9c37e8bea8cc1158f23658c61"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/CHANGESET-REVIEW-SCOPE-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "CHANGESET-REVIEW-SCOPE-01",
+      "receipt": "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-BOUNDARY-01/evidence.json",
+      "sha256": "e8d42a3cc9bee3efb763e48f945f20d5d35466b8c38f768adefad68c25ccbfc2"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/GIT-REVIEW-PROJECTION-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "GIT-REVIEW-PROJECTION-01",
+      "receipt": "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-BOUNDARY-01/evidence.json",
+      "sha256": "8308b0f6fcc83513dd469aef3635ce8e3bd053e6f45388b25b2a008d5277daf4"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "REVIEW-PACKET-01",
+      "receipt": "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-BOUNDARY-01/evidence.json",
+      "sha256": "2edd1a76377025b6455d0b4d9fd7282a8cb6fee922a8176e0005c1f70fc305e4"
+    }
+  ],
+  "results_by_direction": {
+    "compiler-and-translation": 12,
+    "formal-verification": 1,
+    "language-design": 21,
+    "packages-and-ecosystem": 9,
+    "research-management": 5,
+    "runtime-and-systems": 9,
+    "security": 1,
+    "semantic-representation": 18,
+    "toolchain-and-collaboration": 10
+  },
+  "verified_paths": 86
+}

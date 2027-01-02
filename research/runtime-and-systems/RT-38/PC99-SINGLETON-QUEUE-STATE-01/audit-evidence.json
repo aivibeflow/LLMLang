@@ -1,0 +1,136 @@
+{
+  "fastpath-disabled": {
+    "after-schedule": {
+      "head_count": 0,
+      "l1": 0,
+      "l2": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "queued": 0,
+      "queues_checked": 256,
+      "scheduler_action": 0
+    },
+    "before-append": {
+      "head_count": 0,
+      "l1": 0,
+      "l2": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "queued": 0,
+      "queues_checked": 256,
+      "scheduler_action": 0
+    },
+    "before-dequeue": {
+      "head_count": 0,
+      "l1": 0,
+      "l2": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "queued": 0,
+      "queues_checked": 256,
+      "scheduler_action": 0
+    },
+    "before-schedule": {
+      "head_count": 1,
+      "l1": 8,
+      "l2": [
+        9223372036854775808,
+        0,
+        0,
+        0
+      ],
+      "queued": 1,
+      "queues_checked": 256,
+      "scheduler_action": 1
+    },
+    "switch-to-thread": {
+      "head_count": 1,
+      "l1": 8,
+      "l2": [
+        9223372036854775808,
+        0,
+        0,
+        0
+      ],
+      "queued": 1,
+      "queues_checked": 256,
+      "scheduler_action": 1
+    }
+  },
+  "upstream-default": {
+    "after-schedule": {
+      "head_count": 0,
+      "l1": 0,
+      "l2": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "queued": 0,
+      "queues_checked": 256,
+      "scheduler_action": 0
+    },
+    "before-append": {
+      "head_count": 0,
+      "l1": 0,
+      "l2": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "queued": 0,
+      "queues_checked": 256,
+      "scheduler_action": 0
+    },
+    "before-dequeue": {
+      "head_count": 0,
+      "l1": 0,
+      "l2": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "queued": 0,
+      "queues_checked": 256,
+      "scheduler_action": 0
+    },
+    "before-schedule": {
+      "head_count": 1,
+      "l1": 8,
+      "l2": [
+        9223372036854775808,
+        0,
+        0,
+        0
+      ],
+      "queued": 1,
+      "queues_checked": 256,
+      "scheduler_action": 1
+    },
+    "switch-to-thread": {
+      "head_count": 1,
+      "l1": 8,
+      "l2": [
+        9223372036854775808,
+        0,
+        0,
+        0
+      ],
+      "queued": 1,
+      "queues_checked": 256,
+      "scheduler_action": 1
+    }
+  }
+}

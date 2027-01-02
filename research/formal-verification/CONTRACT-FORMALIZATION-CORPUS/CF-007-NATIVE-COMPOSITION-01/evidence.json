@@ -1,0 +1,1899 @@
+{
+  "baseline": "ab2087a6f6c99d8c67ec77f472aad56d7433a023",
+  "build": {
+    "assumed_symbols": [
+      "cf007_record",
+      "cf007_reset",
+      "cf007_risk",
+      "cf007_sample"
+    ],
+    "build_verification_status": "unchecked",
+    "native_elf_bytes": 3946384,
+    "provider_archive_sha256": "7b73c2b91058c1016cf2a610b6fa5cb40e2ed01c64d6ae9b15babdcf590ba641",
+    "public_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "source_body_sha256": {
+      "equivalent_fee": "d11b564715195b7e98480e80bb80c3405297bcf8b0e6065878e750df7739cb2e",
+      "fee": "c4b3b4fa8a9a2c4ff7795af0197f650bf0ef5d0a72dde0ea11a033f4b00a3706",
+      "fee_alternative": "67cca7af903622b2d42bb3bff0434644a3b04703c8ed98e191608a94541f11a6",
+      "fee_floor": "c33247b9e2271975fe42e8d71dd37e09f107d99e68090b7d0934ef19a742aa1d",
+      "fixture_reset": "d7c4821ae3fa5f8e8477404cea2120432f1528b1c58909281db9b94197be4c58",
+      "fixture_sample": "2ea46ca3ad9e9725e23bc68bd281a95df4a37f200a00bfacda79c19d81e46c70",
+      "floor_fee": "c667b7a92add6de42be2c5a54decdb837488665ce39b04ef7607b8ee489afdcd",
+      "omit_fee_refund": "0030a90c92d6629c199d4161ede56e7a55de928e984fb24301051a983553ef5d",
+      "refund": "5ef823e82b6865104af16622b352b88ae485a6906a75128ce4667ddf1a103476",
+      "reserve": "59412da70bd465d1dcf8d658a61d63f9512ba0060acc36e97e2370da6b16bf73",
+      "settle": "0bb44da76bbe466a517e9879f5c2fbcec1271e732a70665b358b569797c7af15",
+      "skip_risk": "58603feeaf8bf76df8be81f26d1375640242102f01f9f49a55555d7d33604626",
+      "transfer": "cd5e52a3724bef593add66aa893f545e3757ddd4d43c115f25b913a7fcbffc46"
+    },
+    "source_impls": {
+      "equivalent_fee": "66abc853caa493360d65abdfcface12d01ec3d1f9723b045f50b1fe49dc4b60b",
+      "fee": "6059a954c9d9295b5e05141e46276f8015206c62d5442409d954a983a97b5610",
+      "fee_alternative": "8e1ed6ec8972554d03b2441ee9623c7918ece737e8021def730d0949aac2424d",
+      "fee_floor": "9b7ce84039e783bc48d5b0f5043bac6af615c793738f923a2842e65466599617",
+      "fixture_reset": "f7b421047c23ac064954d3b68afe25ac2a62cfd764d90263b3960f56ea57d39e",
+      "fixture_sample": "6a63e2a1958f8b6d101e21bf5b4e98096b3a8e145c483eadc84862174f968acd",
+      "floor_fee": "ca49a7dfe2bab39ceef078a5a301fe2743b139596b0942ec4fc4b80e1940a08d",
+      "omit_fee_refund": "2eea3ed1382dad61810cb00e869ed901f645ce168b7303756e36facda7ac3246",
+      "refund": "02d49e0a6f14b694b6c6ab9c9620ff4a1cc3877bf912f514f43e94cf4bbcfef3",
+      "reserve": "600e131363f7df0c1aa2ef45041dae511ae34db1b5a374e15778adcdcb8938e5",
+      "settle": "57c1876fe48afcae76ab679e2e3d7a002fcd9f5da0748d9f3eb1f40bbf3f6f86",
+      "skip_risk": "c217c6d9deb536c7cc2c73b588bc71cd24dd1bbf9914aca0f022b3566c2083cb",
+      "transfer": "4b72630aff3831d18ff49f4f86dc8d3bf9c951bf23441e27cf9d78136208b013"
+    },
+    "verification_status": "ASSUMPTIONS_RECORDED"
+  },
+  "counts": {
+    "equivalent_fee": {
+      "cases": 432,
+      "wrong_conservation": 0,
+      "wrong_exact_behavior": 0,
+      "wrong_reserve_restoration": 0
+    },
+    "fee_floor": {
+      "cases": 432,
+      "wrong_conservation": 0,
+      "wrong_exact_behavior": 160,
+      "wrong_reserve_restoration": 0
+    },
+    "omit_fee_refund": {
+      "cases": 432,
+      "wrong_conservation": 0,
+      "wrong_exact_behavior": 144,
+      "wrong_reserve_restoration": 144
+    },
+    "reference": {
+      "cases": 432,
+      "wrong_conservation": 0,
+      "wrong_exact_behavior": 0,
+      "wrong_reserve_restoration": 0
+    },
+    "skip_risk": {
+      "cases": 432,
+      "wrong_conservation": 0,
+      "wrong_exact_behavior": 288,
+      "wrong_reserve_restoration": 0
+    }
+  },
+  "detailed_trace": {
+    "equivalent_fee": {
+      "beyond_historical_projection": 0,
+      "mismatches": 0
+    },
+    "fee_floor": {
+      "beyond_historical_projection": 80,
+      "mismatches": 240
+    },
+    "omit_fee_refund": {
+      "beyond_historical_projection": 0,
+      "mismatches": 144
+    },
+    "reference": {
+      "beyond_historical_projection": 0,
+      "mismatches": 0
+    },
+    "skip_risk": {
+      "beyond_historical_projection": 0,
+      "mismatches": 288
+    }
+  },
+  "inputs": {
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION-01/bodies.json": "2c2f59556f9dbec3cc548195655346ad0262de419e4d69e2a6a2e98b604ae93c",
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION-01/observer.c": "20ad2542fe1010f30ed9b8c73826e3cb32dca1b923f699f043d8599c67a4f76e",
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION-01/protocol.json": "c3538f32f898b4ca05905fc12193734de4b52a88ce666161f41387455c4923a9",
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION-01/run.py": "ee185a8cdc11f2cb18c3bac847a7dde5c401ba1449b82a73950fa184377039ef",
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION-01/Composition.lean": "89944deb57ecbfb295efd3982ed600abdbe117d6ee42efe5ef080a26fafed2e0",
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION-01/evidence.json": "b4730ea3707b29205928d5348a75a0762e6029334675c3c590e40b7a13ea1311",
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION-01/run.py": "ce494a38d39635e416491b78289a129b29be2b9b37033f4a30e1dab5689a0205",
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-007-compositional-bank-transfer.md": "74fe5d514a623863579768c29b5df15efd53c67dad21c48df548987e0ce02a24"
+  },
+  "native_tools": {
+    "ar": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb",
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed"
+  },
+  "python": "3.12.14",
+  "raw_run_variants": [
+    {
+      "native_elf_sha256": "1d098f7fe35337feb18e7c228f1a6ed2816c084fcdef3f43fa54aa4503dd5632",
+      "receipt_sha256": "4744685414fd064d3d1781f30c002b0708b63194b597996a94dc09f5f462913e",
+      "snapshot_id": "dd42adaeab352c7788a5ccf8a9d9244b17cb862fa5b89d89975ec228c5d57563"
+    },
+    {
+      "native_elf_sha256": "daf9fca13a8d685b7055034a7766d62975075353223c237061d8f2b23c4ec2b1",
+      "receipt_sha256": "4fde6b3b0fec34a700438126d3e518d39525c52adc05926ae3e17221bd654889",
+      "snapshot_id": "fec94ddd6fa8a8e20d1b27b54065934f38170265a3464b5b8671eb538bd872b7"
+    }
+  ],
+  "raw_sha256": "95cac277c94db49d39b38524e7dd6211cc3282ccc4d00dfb44c5051a6e34be0a",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "study": "CF-007-NATIVE-COMPOSITION-01",
+  "tools": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d"
+  },
+  "verification_tools": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+  },
+  "witnesses": {
+    "approved_risk_skipped": {
+      "actual": {
+        "final": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "success": true,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            1,
+            1,
+            1
+          ],
+          [
+            "reserve",
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0
+            ],
+            2,
+            0,
+            1
+          ],
+          [
+            "settle",
+            [
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1
+            ],
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "amount": 1,
+      "expected_variant": {
+        "final": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "success": true,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            1,
+            1,
+            1
+          ],
+          [
+            "reserve",
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0
+            ],
+            2,
+            0,
+            1
+          ],
+          [
+            "settle",
+            [
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1
+            ],
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "family": "archive",
+      "initial": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "final": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "success": true,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            1,
+            1,
+            1
+          ],
+          [
+            "reserve",
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0
+            ],
+            2,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0
+            ],
+            1,
+            0,
+            1
+          ],
+          [
+            "settle",
+            [
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1
+            ],
+            1,
+            1,
+            1
+          ]
+        ]
+      },
+      "risk": true,
+      "variant": "skip_risk"
+    },
+    "changed_fee_with_exact_rollback": {
+      "actual": {
+        "final": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            1,
+            0,
+            1
+          ],
+          [
+            "reserve",
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            1,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            1,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "amount": 1,
+      "expected_variant": {
+        "final": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            1,
+            0,
+            1
+          ],
+          [
+            "reserve",
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            1,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            1,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "family": "archive",
+      "initial": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "final": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            1,
+            1,
+            1
+          ],
+          [
+            "reserve",
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0
+            ],
+            2,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0
+            ],
+            1,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            2,
+            0,
+            1
+          ]
+        ]
+      },
+      "risk": false,
+      "variant": "fee_floor"
+    },
+    "denial_equivalent_fee": {
+      "actual": {
+        "final": [
+          10000,
+          2000,
+          7,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3000,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            3030,
+            0,
+            1
+          ]
+        ]
+      },
+      "amount": 3000,
+      "expected_variant": {
+        "final": [
+          10000,
+          2000,
+          7,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3000,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            3030,
+            0,
+            1
+          ]
+        ]
+      },
+      "family": "canonical",
+      "initial": [
+        10000,
+        2000,
+        7,
+        0
+      ],
+      "reference": {
+        "final": [
+          10000,
+          2000,
+          7,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3000,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            3030,
+            0,
+            1
+          ]
+        ]
+      },
+      "risk": false,
+      "variant": "equivalent_fee"
+    },
+    "denial_fee_floor": {
+      "actual": {
+        "final": [
+          10000,
+          2000,
+          7,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3000,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            3030,
+            0,
+            1
+          ]
+        ]
+      },
+      "amount": 3000,
+      "expected_variant": {
+        "final": [
+          10000,
+          2000,
+          7,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3000,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            3030,
+            0,
+            1
+          ]
+        ]
+      },
+      "family": "canonical",
+      "initial": [
+        10000,
+        2000,
+        7,
+        0
+      ],
+      "reference": {
+        "final": [
+          10000,
+          2000,
+          7,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3000,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            3030,
+            0,
+            1
+          ]
+        ]
+      },
+      "risk": false,
+      "variant": "fee_floor"
+    },
+    "denial_omit_fee_refund": {
+      "actual": {
+        "final": [
+          9970,
+          2000,
+          37,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3000,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              9970,
+              2000,
+              37,
+              0
+            ],
+            3000,
+            0,
+            1
+          ]
+        ]
+      },
+      "amount": 3000,
+      "expected_variant": {
+        "final": [
+          9970,
+          2000,
+          37,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3000,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              9970,
+              2000,
+              37,
+              0
+            ],
+            3000,
+            0,
+            1
+          ]
+        ]
+      },
+      "family": "canonical",
+      "initial": [
+        10000,
+        2000,
+        7,
+        0
+      ],
+      "reference": {
+        "final": [
+          10000,
+          2000,
+          7,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3000,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            3030,
+            0,
+            1
+          ]
+        ]
+      },
+      "risk": false,
+      "variant": "omit_fee_refund"
+    },
+    "denial_reference": {
+      "actual": {
+        "final": [
+          10000,
+          2000,
+          7,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3000,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            3030,
+            0,
+            1
+          ]
+        ]
+      },
+      "amount": 3000,
+      "expected_variant": {
+        "final": [
+          10000,
+          2000,
+          7,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3000,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            3030,
+            0,
+            1
+          ]
+        ]
+      },
+      "family": "canonical",
+      "initial": [
+        10000,
+        2000,
+        7,
+        0
+      ],
+      "reference": {
+        "final": [
+          10000,
+          2000,
+          7,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3000,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            3030,
+            0,
+            1
+          ]
+        ]
+      },
+      "risk": false,
+      "variant": "reference"
+    },
+    "denial_skip_risk": {
+      "actual": {
+        "final": [
+          6970,
+          5000,
+          7,
+          30
+        ],
+        "success": true,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "settle",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              5000,
+              7,
+              30
+            ],
+            3000,
+            30,
+            1
+          ]
+        ]
+      },
+      "amount": 3000,
+      "expected_variant": {
+        "final": [
+          6970,
+          5000,
+          7,
+          30
+        ],
+        "success": true,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "settle",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              5000,
+              7,
+              30
+            ],
+            3000,
+            30,
+            1
+          ]
+        ]
+      },
+      "family": "canonical",
+      "initial": [
+        10000,
+        2000,
+        7,
+        0
+      ],
+      "reference": {
+        "final": [
+          10000,
+          2000,
+          7,
+          0
+        ],
+        "success": false,
+        "trace": [
+          [
+            "fee",
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            3000,
+            30,
+            1
+          ],
+          [
+            "reserve",
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3030,
+            0,
+            1
+          ],
+          [
+            "risk",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            3000,
+            0,
+            0
+          ],
+          [
+            "refund",
+            [
+              6970,
+              2000,
+              3037,
+              0
+            ],
+            [
+              10000,
+              2000,
+              7,
+              0
+            ],
+            3030,
+            0,
+            1
+          ]
+        ]
+      },
+      "risk": false,
+      "variant": "skip_risk"
+    }
+  }
+}

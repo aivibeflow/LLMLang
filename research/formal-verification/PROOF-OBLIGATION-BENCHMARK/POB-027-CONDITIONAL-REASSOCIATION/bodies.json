@@ -1,0 +1,11 @@
+{
+  "reference": {
+    "canonicalBody": "{\n    if op == 0 { return x + (y + z); }\n    return x - (y - z);\n}"
+  },
+  "alternative": {
+    "canonicalBody": "{\n    if op == 0 { return (x + y) + z; }\n    return x - (y - z);\n}"
+  },
+  "mutation": {
+    "canonicalBody": "{\n    if op == 0 { return (x + (y + z)) + 1; }\n    return (x - (y - z)) + 1;\n}"
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "python": "3.12.14",
+  "git": "git version 2.56.1",
+  "source_sha256": "912274266e3fa5ea5c465d2f8ed5fbb28fb90f0e6c687bee513d418beff35ceb",
+  "cases": {
+    "compatible": {
+      "baseline": "0e0fc029add777eab5b2a731881c368de3248cab",
+      "author_heads": [
+        "a83ea072ee337066fce97cc760ddd95b1758cd8c",
+        "cf1fdd4dbbca97d5fd68b75c66c3c095f9b615eb"
+      ],
+      "first_review": {
+        "status": "approved",
+        "base": "0e0fc029add777eab5b2a731881c368de3248cab",
+        "proposal": "a83ea072ee337066fce97cc760ddd95b1758cd8c",
+        "tree": "18921e427b6d7688545e5e36f923f34ef553da2e",
+        "values": {
+          "a": 2,
+          "b": 0,
+          "capacity": 4
+        },
+        "changed": [
+          "a"
+        ],
+        "reviewer": "reviewer"
+      },
+      "first": {
+        "status": "recovered-exact",
+        "head": "e7491e89d232cbc1d1145faca05ba1a64d215096"
+      },
+      "prior_review": {
+        "target": "e77653d2c5adf5a52d69a18d7f254bb37a6aa866",
+        "decision": {
+          "status": "approved",
+          "base": "0e0fc029add777eab5b2a731881c368de3248cab",
+          "proposal": "cf1fdd4dbbca97d5fd68b75c66c3c095f9b615eb",
+          "tree": "01636a1667dac5fc7ea0c0b453cf6fee6f65224d",
+          "values": {
+            "a": 0,
+            "b": 2,
+            "capacity": 4
+          },
+          "changed": [
+            "b"
+          ],
+          "reviewer": "reviewer"
+        },
+        "attempt": {
+          "status": "stale-review",
+          "head": "e7491e89d232cbc1d1145faca05ba1a64d215096"
+        }
+      },
+      "second_review": {
+        "status": "approved",
+        "base": "e7491e89d232cbc1d1145faca05ba1a64d215096",
+        "proposal": "cf1fdd4dbbca97d5fd68b75c66c3c095f9b615eb",
+        "tree": "5e9add9b2cd94cc2d65d9fbcfd79651b1b8e1299",
+        "values": {
+          "a": 2,
+          "b": 2,
+          "capacity": 4
+        },
+        "changed": [
+          "b"
+        ],
+        "reviewer": "reviewer"
+      },
+      "amended_review": null,
+      "final": {
+        "status": "published",
+        "head": "5e8b9080b0704772fb94a83bb1a4e29f327753b3"
+      },
+      "fresh_clone_values": [
+        2,
+        2
+      ],
+      "upstream_commit_count_including_baseline": 3,
+      "recovery_steps": 0,
+      "original_author_proposals_retained": true
+    },
+    "capacity_conflict": {
+      "baseline": "0e0fc029add777eab5b2a731881c368de3248cab",
+      "author_heads": [
+        "58877c4e8a52248048ea1d8a4d1a2d151f84f584",
+        "da1c087032af8ef1d3032ebd9960d616a5fd898d"
+      ],
+      "first_review": {
+        "status": "approved",
+        "base": "0e0fc029add777eab5b2a731881c368de3248cab",
+        "proposal": "58877c4e8a52248048ea1d8a4d1a2d151f84f584",
+        "tree": "86f33e79082683dc384f2f7ec3409c0f6c3f2988",
+        "values": {
+          "a": 3,
+          "b": 0,
+          "capacity": 4
+        },
+        "changed": [
+          "a"
+        ],
+        "reviewer": "reviewer"
+      },
+      "first": {
+        "status": "recovered-exact",
+        "head": "be0ca51f172cdeb8f18976dd74f9de4effb006c3"
+      },
+      "prior_review": {
+        "target": "d43bffd1fe1bcc3261e0a350172536099f8870cf",
+        "decision": {
+          "status": "approved",
+          "base": "0e0fc029add777eab5b2a731881c368de3248cab",
+          "proposal": "da1c087032af8ef1d3032ebd9960d616a5fd898d",
+          "tree": "58ace3afc33555c77be7d3ac0b9ff3c38952efb7",
+          "values": {
+            "a": 0,
+            "b": 3,
+            "capacity": 4
+          },
+          "changed": [
+            "b"
+          ],
+          "reviewer": "reviewer"
+        },
+        "attempt": {
+          "status": "stale-review",
+          "head": "be0ca51f172cdeb8f18976dd74f9de4effb006c3"
+        }
+      },
+      "second_review": {
+        "status": "capacity-rejected",
+        "base": "be0ca51f172cdeb8f18976dd74f9de4effb006c3",
+        "proposal": "da1c087032af8ef1d3032ebd9960d616a5fd898d",
+        "tree": "1e6a768d538f6396682120c6de8dff32ec6d38f7",
+        "values": {
+          "a": 3,
+          "b": 3,
+          "capacity": 4
+        },
+        "changed": [
+          "b"
+        ],
+        "reviewer": "reviewer"
+      },
+      "amended_review": {
+        "status": "approved",
+        "base": "be0ca51f172cdeb8f18976dd74f9de4effb006c3",
+        "proposal": "b1dd5800cc5d7b17e184c4d503aa4a55a78d795f",
+        "tree": "31c4d5d6b00e0f4c78d384d493ec4d3e15af35a7",
+        "values": {
+          "a": 3,
+          "b": 1,
+          "capacity": 4
+        },
+        "changed": [
+          "b"
+        ],
+        "reviewer": "reviewer"
+      },
+      "final": {
+        "status": "published",
+        "head": "38b428affbc9464deac3e48f6c6344722f9c8fe5"
+      },
+      "fresh_clone_values": [
+        3,
+        1
+      ],
+      "upstream_commit_count_including_baseline": 3,
+      "recovery_steps": 4,
+      "original_author_proposals_retained": true
+    },
+    "text_conflict": {
+      "baseline": "0e0fc029add777eab5b2a731881c368de3248cab",
+      "author_heads": [
+        "58877c4e8a52248048ea1d8a4d1a2d151f84f584",
+        "e66f23230fe914dbae00ebe1aec0062cb5318c5f"
+      ],
+      "first_review": {
+        "status": "approved",
+        "base": "0e0fc029add777eab5b2a731881c368de3248cab",
+        "proposal": "58877c4e8a52248048ea1d8a4d1a2d151f84f584",
+        "tree": "86f33e79082683dc384f2f7ec3409c0f6c3f2988",
+        "values": {
+          "a": 3,
+          "b": 0,
+          "capacity": 4
+        },
+        "changed": [
+          "a"
+        ],
+        "reviewer": "reviewer"
+      },
+      "first": {
+        "status": "recovered-exact",
+        "head": "be0ca51f172cdeb8f18976dd74f9de4effb006c3"
+      },
+      "prior_review": {
+        "target": "4d6f7753d49cf6f662a3dd464fc5e07b9c1d8784",
+        "decision": {
+          "status": "approved",
+          "base": "0e0fc029add777eab5b2a731881c368de3248cab",
+          "proposal": "e66f23230fe914dbae00ebe1aec0062cb5318c5f",
+          "tree": "18921e427b6d7688545e5e36f923f34ef553da2e",
+          "values": {
+            "a": 2,
+            "b": 0,
+            "capacity": 4
+          },
+          "changed": [
+            "a"
+          ],
+          "reviewer": "reviewer"
+        },
+        "attempt": {
+          "status": "stale-review",
+          "head": "be0ca51f172cdeb8f18976dd74f9de4effb006c3"
+        }
+      },
+      "second_review": {
+        "status": "text-conflict",
+        "base": "be0ca51f172cdeb8f18976dd74f9de4effb006c3",
+        "proposal": "e66f23230fe914dbae00ebe1aec0062cb5318c5f"
+      },
+      "amended_review": {
+        "status": "approved",
+        "base": "be0ca51f172cdeb8f18976dd74f9de4effb006c3",
+        "proposal": "a44a86788a316da4326483e57fc0d76ee46930a5",
+        "tree": "18921e427b6d7688545e5e36f923f34ef553da2e",
+        "values": {
+          "a": 2,
+          "b": 0,
+          "capacity": 4
+        },
+        "changed": [
+          "a"
+        ],
+        "reviewer": "reviewer"
+      },
+      "final": {
+        "status": "published",
+        "head": "4088b15c10c579928521b38c352310aec8e85604"
+      },
+      "fresh_clone_values": [
+        2,
+        0
+      ],
+      "upstream_commit_count_including_baseline": 3,
+      "recovery_steps": 4,
+      "original_author_proposals_retained": true
+    }
+  }
+}

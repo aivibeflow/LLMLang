@@ -1,0 +1,8 @@
+{
+  "parent": "RT37-ESP32-DMA-SDK-LINK-01",
+  "prerequisite_observation": "The exact public ESP-IDF v5.5.3 Git commit and its 27 recursive submodules were obtained. The stock Python setup could not fetch the vendor ESP-IDF 5.5 constraints file because the public CDN route returned a proxy HTTP 403. No package application build ran in that arm.",
+  "alternative_question": "Can the unchanged exact application link under the stock SDK build commands when dependency selection uses the SDK-documented unconstrained Python installation and every resolved Python package version is retained for reproduction?",
+  "preserve": "SDK sources and submodules, application bytes, ESP32 target, pinned Xtensa compiler, and ordinary CMake/Ninja dependency and linker checks.",
+  "explicit_scope": "This is a different tooling-environment profile. It cannot discharge the default vendor-constrained environment criterion. The installer option affects Python package selection only. Release reproduction requires an exact wheel list and pinned package source identity.",
+  "falsifier": "Absent build requirements, failed stock SDK build, unlinked or invalid buffer location, changed input bytes, or failure to identify the actual resolved environment."
+}

@@ -1,0 +1,244 @@
+{
+  "language_version": "2.5.8.1.1",
+  "observations": {
+    "narrow_input": {
+      "binding_alias": "function_f97c3412246afca9703130cc36bb5b0eaa63ce7f471a92f874c4e6dca3813ae4",
+      "body": "verified",
+      "boogie_sha256": "d816e63810fa68e9a5440c0f5484f2d94cc0262c30797a4b533794be5d1285a7",
+      "canonical_source_sha256": "a9f85e62090cc0e05ef2f58005914e79640f408d4257b7a5cb7d8f0b496df2a5",
+      "captured_predicates": {
+        "assert_provider_pre": "(and (<= (- 1) arg_0) (<= arg_0 1))",
+        "assert_public_post": "(and (= result_error 0) (= result_value (+ arg_0 1)))",
+        "assume_provider_post": "(and (= result_error 0) (= result_value (+ arg_0 1)))",
+        "assume_range": "(and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807))",
+        "body_post": "(and (and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807)) (and (= result_error 0) (= result_value (+ arg_0 1))))",
+        "body_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 1) arg_0) (<= arg_0 1)))",
+        "refinement_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 2) arg_0) (<= arg_0 2)))",
+        "required_post": "(and (and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807)) (and (= result_error 0) (= result_value (+ arg_0 1))))",
+        "required_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 2) arg_0) (<= arg_0 2)))"
+      },
+      "identities": {
+        "api": "55b11c66f395cbf6484bd209dfb70569e31924b0f5ce3ce6e1ff74e094a4d3db",
+        "f": "3f0325a71c6443a775b149ed929427f59e638ee1f58544c86243fa50f75f400f",
+        "offered": "0ab94b45ad4237b2995a9fd749a00fa74b2f7e9ec32a58a3520606200149897f",
+        "required": "54ffadc12cf7f441e5d20e8750628f129fb09fd2672a9861000d54972d4a2762"
+      },
+      "publication": "refused",
+      "refinement": "error",
+      "report_status": "REJECTED",
+      "smt2_sha256": "5693f1e5a2f49d41ea2251d7162656010ca314078a1a149cc9f96bff29f38813",
+      "source_failure_kinds": [
+        "provider-precondition"
+      ],
+      "typed_source_sha256": "74fb16cfa2cdc052c75b5356f3879e0b8947d8dfd56a9467201a4c4a7f2d2ce3",
+      "z3_checks": {
+        "clause:assert_provider_pre": "unsat",
+        "clause:assert_public_post": "unsat",
+        "clause:assume_provider_post": "unsat",
+        "clause:assume_range": "unsat",
+        "clause:body_post": "unsat",
+        "clause:body_pre": "unsat",
+        "clause:refinement_pre": "unsat",
+        "clause:required_post": "unsat",
+        "clause:required_pre": "unsat",
+        "concrete-domain-witness": "sat",
+        "domain-disagreement": "sat",
+        "missing-provided-guarantee": "sat",
+        "nonvacuous-outcome": "sat",
+        "outcome-disagreement": "unsat"
+      }
+    },
+    "partitioned_guarantee": {
+      "binding_alias": "function_f4d8b71e2980f437d211d09eaacc2655f9af9b4d656ba3b8eab8260fefdccb73",
+      "body": "verified",
+      "boogie_sha256": "58e49e538c269af369e308e837f3350b843c21b3b98fe1f94b813a405444f527",
+      "canonical_source_sha256": "a9f85e62090cc0e05ef2f58005914e79640f408d4257b7a5cb7d8f0b496df2a5",
+      "captured_predicates": {
+        "assert_provider_pre": "(and (<= (- 3) arg_0) (<= arg_0 3))",
+        "assert_public_post": "(and (= result_error 0) (= result_value (+ arg_0 1)))",
+        "assume_provider_post": "(and (= result_error 0) (or (and (< arg_0 0) (= result_value (+ arg_0 1))) (and (>= arg_0 0) (= result_value (+ arg_0 1)))))",
+        "assume_range": "(and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807))",
+        "body_post": "(and (and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807)) (and (= result_error 0) (or (and (< arg_0 0) (= result_value (+ arg_0 1))) (and (>= arg_0 0) (= result_value (+ arg_0 1))))))",
+        "body_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 3) arg_0) (<= arg_0 3)))",
+        "refinement_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 2) arg_0) (<= arg_0 2)))",
+        "required_post": "(and (and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807)) (and (= result_error 0) (= result_value (+ arg_0 1))))",
+        "required_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 2) arg_0) (<= arg_0 2)))"
+      },
+      "identities": {
+        "api": "55b11c66f395cbf6484bd209dfb70569e31924b0f5ce3ce6e1ff74e094a4d3db",
+        "f": "2940fe533d03aeebb580e246a24a43cd8221d4d6c9df52d7449229d6fb5a9122",
+        "offered": "3b4a43649340c667d28e061e645170a383f51edb3c503ae9c958c536648e9389",
+        "required": "54ffadc12cf7f441e5d20e8750628f129fb09fd2672a9861000d54972d4a2762"
+      },
+      "publication": "published",
+      "refinement": "verified",
+      "report_status": "VERIFIED",
+      "smt2_sha256": "2bc039a44f99297296f29ac1f92ef045b528b5435c49c5a2fdd1fa0e7fb971b7",
+      "source_failure_kinds": [],
+      "typed_source_sha256": "d55e130a2a7c9aedaf6d2257796db82b1380c0d9c0805d5a03642079ea8ac521",
+      "z3_checks": {
+        "clause:assert_provider_pre": "unsat",
+        "clause:assert_public_post": "unsat",
+        "clause:assume_provider_post": "unsat",
+        "clause:assume_range": "unsat",
+        "clause:body_post": "unsat",
+        "clause:body_pre": "unsat",
+        "clause:refinement_pre": "unsat",
+        "clause:required_post": "unsat",
+        "clause:required_pre": "unsat",
+        "domain-disagreement": "unsat",
+        "missing-provided-guarantee": "sat",
+        "nonvacuous-outcome": "sat",
+        "outcome-disagreement": "unsat"
+      }
+    },
+    "weaker_guarantee": {
+      "binding_alias": "function_721c257f945bea869616034de2f3f4590f9cf40cdb70692f62287c688b78dd16",
+      "body": "verified",
+      "boogie_sha256": "adcda0cc7f692699ba54958b8dd054ca4f80d953349bb224aff4518002ab4262",
+      "canonical_source_sha256": "a9f85e62090cc0e05ef2f58005914e79640f408d4257b7a5cb7d8f0b496df2a5",
+      "captured_predicates": {
+        "assert_provider_pre": "(and (<= (- 3) arg_0) (<= arg_0 3))",
+        "assert_public_post": "(and (= result_error 0) (= result_value (+ arg_0 1)))",
+        "assume_provider_post": "(and (= result_error 0) (and (<= arg_0 result_value) (<= result_value (+ arg_0 1))))",
+        "assume_range": "(and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807))",
+        "body_post": "(and (and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807)) (and (= result_error 0) (and (<= arg_0 result_value) (<= result_value (+ arg_0 1)))))",
+        "body_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 3) arg_0) (<= arg_0 3)))",
+        "refinement_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 2) arg_0) (<= arg_0 2)))",
+        "required_post": "(and (and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807)) (and (= result_error 0) (= result_value (+ arg_0 1))))",
+        "required_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 2) arg_0) (<= arg_0 2)))"
+      },
+      "identities": {
+        "api": "55b11c66f395cbf6484bd209dfb70569e31924b0f5ce3ce6e1ff74e094a4d3db",
+        "f": "ff448bcb6a5190ce7d4f16a44e4453860a146c49cf4232cc4004dc0ff2d07a69",
+        "offered": "1da91f7e5f317488b4375cff4cfabd38c0ad023f814377c04c970188410bda47",
+        "required": "54ffadc12cf7f441e5d20e8750628f129fb09fd2672a9861000d54972d4a2762"
+      },
+      "publication": "refused",
+      "refinement": "error",
+      "report_status": "REJECTED",
+      "smt2_sha256": "3115db4b30274f89c6237c636f69c78aed9085741f157cbc92eaf365bfc9b006",
+      "source_failure_kinds": [
+        "provider-guarantee"
+      ],
+      "typed_source_sha256": "5f83e6ed53b8befe933c8b5513c2666f8b7cd217f1aaf70a06141d890a5a6ea6",
+      "z3_checks": {
+        "clause:assert_provider_pre": "unsat",
+        "clause:assert_public_post": "unsat",
+        "clause:assume_provider_post": "unsat",
+        "clause:assume_range": "unsat",
+        "clause:body_post": "unsat",
+        "clause:body_pre": "unsat",
+        "clause:refinement_pre": "unsat",
+        "clause:required_post": "unsat",
+        "clause:required_pre": "unsat",
+        "concrete-outcome-witness": "sat",
+        "domain-disagreement": "unsat",
+        "missing-provided-guarantee": "sat",
+        "nonvacuous-outcome": "sat",
+        "outcome-disagreement": "sat"
+      }
+    },
+    "wider_input": {
+      "binding_alias": "function_67f2f953f96ee74a43a65fc9d5c805252b1ddd853fe02d4334f1108d81483c08",
+      "body": "verified",
+      "boogie_sha256": "226e29eee4e01def2dc6a0771ad82b9c3d83469a56128ebb6eff7cdb305688ac",
+      "canonical_source_sha256": "a9f85e62090cc0e05ef2f58005914e79640f408d4257b7a5cb7d8f0b496df2a5",
+      "captured_predicates": {
+        "assert_provider_pre": "(and (<= (- 3) arg_0) (<= arg_0 3))",
+        "assert_public_post": "(and (= result_error 0) (= result_value (+ arg_0 1)))",
+        "assume_provider_post": "(and (= result_error 0) (= result_value (+ arg_0 1)))",
+        "assume_range": "(and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807))",
+        "body_post": "(and (and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807)) (and (= result_error 0) (= result_value (+ arg_0 1))))",
+        "body_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 3) arg_0) (<= arg_0 3)))",
+        "refinement_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 2) arg_0) (<= arg_0 2)))",
+        "required_post": "(and (and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807)) (and (= result_error 0) (= result_value (+ arg_0 1))))",
+        "required_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 2) arg_0) (<= arg_0 2)))"
+      },
+      "identities": {
+        "api": "55b11c66f395cbf6484bd209dfb70569e31924b0f5ce3ce6e1ff74e094a4d3db",
+        "f": "06108c97ebf34c4a18d22d677071657837d9c93fdbda62486d506cd7c00fce0c",
+        "offered": "2d2c14bf4c5f503ed9e1e5e3edf73e519702649674b456d3bf094c8a8c56ab0f",
+        "required": "54ffadc12cf7f441e5d20e8750628f129fb09fd2672a9861000d54972d4a2762"
+      },
+      "publication": "published",
+      "refinement": "verified",
+      "report_status": "VERIFIED",
+      "smt2_sha256": "ffd4971b12fd12832186cba2a3a6ebdd3899410b94724c411211b5cca7a8f776",
+      "source_failure_kinds": [],
+      "typed_source_sha256": "1f9c0e40e92b344115d4bbaeac58c5f279012040dfcaec79c5cfd42fdb78689b",
+      "z3_checks": {
+        "clause:assert_provider_pre": "unsat",
+        "clause:assert_public_post": "unsat",
+        "clause:assume_provider_post": "unsat",
+        "clause:assume_range": "unsat",
+        "clause:body_post": "unsat",
+        "clause:body_pre": "unsat",
+        "clause:refinement_pre": "unsat",
+        "clause:required_post": "unsat",
+        "clause:required_pre": "unsat",
+        "domain-disagreement": "unsat",
+        "missing-provided-guarantee": "sat",
+        "nonvacuous-outcome": "sat",
+        "outcome-disagreement": "unsat"
+      }
+    },
+    "wrong_body": {
+      "binding_alias": "function_f425eccc4c324e0098986250dd9753ccd041fd69236f5c21b903360ecabfb4d4",
+      "body": "error",
+      "boogie_sha256": "9123bc9a4b25fb9c889f927ff1fb1f2e88fd60feb95383db4429fb03a6454fc2",
+      "canonical_source_sha256": "5fcf11cc9dc5729ad2dc3a72668ac2b55602ec5e63c808ab1a36bdebee9878f3",
+      "captured_predicates": {
+        "assert_provider_pre": "(and (<= (- 3) arg_0) (<= arg_0 3))",
+        "assert_public_post": "(and (= result_error 0) (= result_value (+ arg_0 1)))",
+        "assume_provider_post": "(and (= result_error 0) (= result_value (+ arg_0 1)))",
+        "assume_range": "(and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807))",
+        "body_post": "(and (and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807)) (and (= result_error 0) (= result_value (+ arg_0 1))))",
+        "body_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 3) arg_0) (<= arg_0 3)))",
+        "refinement_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 2) arg_0) (<= arg_0 2)))",
+        "required_post": "(and (and (<= (- 9223372036854775808) result_value) (<= result_value 9223372036854775807)) (and (= result_error 0) (= result_value (+ arg_0 1))))",
+        "required_pre": "(and (and (<= (- 9223372036854775808) arg_0) (<= arg_0 9223372036854775807)) (and (<= (- 2) arg_0) (<= arg_0 2)))"
+      },
+      "identities": {
+        "api": "55b11c66f395cbf6484bd209dfb70569e31924b0f5ce3ce6e1ff74e094a4d3db",
+        "f": "0a03881c12a244b79ae047aa67f1aaf79de69d6c6ea2c96bbbc27bc3c973bc3d",
+        "offered": "2d2c14bf4c5f503ed9e1e5e3edf73e519702649674b456d3bf094c8a8c56ab0f",
+        "required": "54ffadc12cf7f441e5d20e8750628f129fb09fd2672a9861000d54972d4a2762"
+      },
+      "publication": "refused",
+      "refinement": "verified",
+      "report_status": "REJECTED",
+      "smt2_sha256": "ffd4971b12fd12832186cba2a3a6ebdd3899410b94724c411211b5cca7a8f776",
+      "source_failure_kinds": [
+        "body-postcondition"
+      ],
+      "typed_source_sha256": "d3bb42ec02648683ce1020c733a176893eb12e0135283fa2bb3e965424e322db",
+      "z3_checks": {
+        "clause:assert_provider_pre": "unsat",
+        "clause:assert_public_post": "unsat",
+        "clause:assume_provider_post": "unsat",
+        "clause:assume_range": "unsat",
+        "clause:body_post": "unsat",
+        "clause:body_pre": "unsat",
+        "clause:refinement_pre": "unsat",
+        "clause:required_post": "unsat",
+        "clause:required_pre": "unsat",
+        "domain-disagreement": "unsat",
+        "missing-provided-guarantee": "sat",
+        "nonvacuous-outcome": "sat",
+        "outcome-disagreement": "unsat"
+      }
+    }
+  },
+  "python": "3.12.14",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "sources_sha256": {
+    "research/formal-verification/RT-33/I64-PUBLIC-REFINEMENT-01/run.py": "a8270e75e2565f364de65d4e816e7a5b7c231268cd9497450c39dca26a1ee5f4",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "tools_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

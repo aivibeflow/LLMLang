@@ -1,0 +1,24 @@
+{
+  "capture": "Collaboration child final response payloads, exact visible text. Stored without the tool envelope. No observed generation timings, tokens or deployment identity.",
+  "deviations": [],
+  "calls": [
+    {
+      "kind": "whole",
+      "agent": "guidance_whole_live",
+      "prompt": "This is a public synthetic catalog task. Do not use tools. Return bare JSON only, no Markdown and no commentary. The two operations are replace_body, which must use key body and a value from [\"53\",\"71\",\"86\"], and pin_provider, which must use key provider and a value from [\"amber\",\"jade\",\"slate\"]. Use the current revision for each case. Case order as listed.\nquill (r8): Retain the current provider. Replace the scalar body with 71.\nfern (r3): Retain the current body. Pin the provider to jade.\nkite (r6): Set the scalar body to 53. The neighboring catalog entry already returns 86. Keep this entry's provider unchanged.\nreed (r4): This entry's body returns 86. Keep it and pin its provider to slate instead of amber.\nReturn a JSON array with exactly four objects. Each has exactly case, operation, key, value, revision, all strings.",
+      "reply": "[\n  {\"case\":\"quill\",\"operation\":\"replace_body\",\"key\":\"body\",\"value\":\"71\",\"revision\":\"r8\"},\n  {\"case\":\"fern\",\"operation\":\"pin_provider\",\"key\":\"provider\",\"value\":\"jade\",\"revision\":\"r3\"},\n  {\"case\":\"kite\",\"operation\":\"replace_body\",\"key\":\"body\",\"value\":\"53\",\"revision\":\"r6\"},\n  {\"case\":\"reed\",\"operation\":\"pin_provider\",\"key\":\"provider\",\"value\":\"slate\",\"revision\":\"r4\"}\n]"
+    },
+    {
+      "kind": "stage_operation",
+      "agent": "guidance_staged_live",
+      "prompt": "This is a public synthetic catalog task. Do not use tools. Return bare JSON only, no Markdown and no commentary. The two operations are replace_body, which must use key body and a value from [\"53\",\"71\",\"86\"], and pin_provider, which must use key provider and a value from [\"amber\",\"jade\",\"slate\"]. Use the current revision for each case. Case order as listed.\nquill (r8): Retain the current provider. Replace the scalar body with 71.\nfern (r3): Retain the current body. Pin the provider to jade.\nkite (r6): Set the scalar body to 53. The neighboring catalog entry already returns 86. Keep this entry's provider unchanged.\nreed (r4): This entry's body returns 86. Keep it and pin its provider to slate instead of amber.\nReturn a JSON array with exactly four objects. Each has exactly case and operation, both strings. Give no dependent fields yet.",
+      "reply": "[\n  {\"case\":\"quill\",\"operation\":\"replace_body\"},\n  {\"case\":\"fern\",\"operation\":\"pin_provider\"},\n  {\"case\":\"kite\",\"operation\":\"replace_body\"},\n  {\"case\":\"reed\",\"operation\":\"pin_provider\"}\n]"
+    },
+    {
+      "kind": "stage_fields",
+      "agent": "guidance_staged_live",
+      "prompt": "Here is the selected operation per case from your previous response: [{\"case\":\"quill\",\"operation\":\"replace_body\"},{\"case\":\"fern\",\"operation\":\"pin_provider\"},{\"case\":\"kite\",\"operation\":\"replace_body\"},{\"case\":\"reed\",\"operation\":\"pin_provider\"}]. Use the same catalog, cases and requests from the initial message and keep selections fixed. Return a bare JSON array of exactly four objects with exactly case, key, value and revision, all strings, in the original case order. No Markdown and no commentary.",
+      "reply": "[\n  {\"case\":\"quill\",\"key\":\"body\",\"value\":\"71\",\"revision\":\"r8\"},\n  {\"case\":\"fern\",\"key\":\"provider\",\"value\":\"jade\",\"revision\":\"r3\"},\n  {\"case\":\"kite\",\"key\":\"body\",\"value\":\"53\",\"revision\":\"r6\"},\n  {\"case\":\"reed\",\"key\":\"provider\",\"value\":\"slate\",\"revision\":\"r4\"}\n]"
+    }
+  ]
+}

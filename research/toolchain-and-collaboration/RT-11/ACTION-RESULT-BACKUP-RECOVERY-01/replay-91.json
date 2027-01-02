@@ -1,0 +1,161 @@
+{
+  "action_result_sha256": "b146cf2690925ec5832039371e5fa727bd21e472ad707ec80ddb2fd10848fcda",
+  "baseline": "4f0908b796ada99484305135f31e53498825a714",
+  "cache_image_sha256": "6a6b64666c2238ec6b49b7b29f5e41e4149de09417a0028897c9bffe40376876",
+  "cases": {
+    "backup_missing_one_result_blob": {
+      "action_status": 404,
+      "input_hits": {
+        "Action": 200,
+        "Command": 200,
+        "Directory": 200,
+        "action.c": 200,
+        "choice.h": 200,
+        "scope.json": 200
+      },
+      "output_status": {
+        "choice.h": 200,
+        "choice.o": 404
+      },
+      "reusable": false
+    },
+    "independent_complete_backup": {
+      "action_status": 200,
+      "input_hits": {
+        "Action": 200,
+        "Command": 200,
+        "Directory": 200,
+        "action.c": 200,
+        "choice.h": 200,
+        "scope.json": 200
+      },
+      "native_outputs": [
+        37,
+        37,
+        81,
+        81,
+        81
+      ],
+      "output_status": {
+        "choice.h": 200,
+        "choice.o": 200
+      },
+      "reusable": true
+    },
+    "origin": {
+      "action_status": 200,
+      "input_hits": {
+        "Action": 200,
+        "Command": 200,
+        "Directory": 200,
+        "action.c": 200,
+        "choice.h": 200,
+        "scope.json": 200
+      },
+      "output_status": {
+        "choice.h": 200,
+        "choice.o": 200
+      },
+      "reusable": true
+    },
+    "repaired_via_ordinary_put": {
+      "action_after_blob_only": 200,
+      "action_rewrite": null,
+      "action_status": 200,
+      "blob_upload": 200,
+      "input_hits": {
+        "Action": 200,
+        "Command": 200,
+        "Directory": 200,
+        "action.c": 200,
+        "choice.h": 200,
+        "scope.json": 200
+      },
+      "native_outputs": [
+        37,
+        37,
+        81,
+        81,
+        81
+      ],
+      "output_status": {
+        "choice.h": 200,
+        "choice.o": 200
+      },
+      "reusable": true
+    }
+  },
+  "clean_compiler_outputs_match": true,
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "exact_reapi_action_hex": "0a440a4062346365363737313735356334333230636565626165633338613361643665306438366336373030643261393538653634656537616335363065343663356135107812450a406361616333663635333131333231366236396135393831653662623736353737656539663538343762386662306565313863316532396636613237306637613110fa01",
+  "exact_reapi_result_hex": "12500a0863686f6963652e6812440a4031643137363631636563346537356665396662613733306661336435643365313731663033393765333231306130623531623834356330373134346561626531101e12510a0863686f6963652e6f12450a406232376538373532613132616264356531653462623636373732643262346166613238636635383666616264353134376261363365613138633537646362353910c808",
+  "experiment": "ACTION-RESULT-BACKUP-RECOVERY-01",
+  "input_identity": {
+    "Action": {
+      "bytes": 141,
+      "sha256": "c43c32da39b13c1eeb0aec7f293b57ce43148b9c86a041860b33e129e7950b92"
+    },
+    "Command": {
+      "bytes": 120,
+      "sha256": "b4ce6771755c4320ceebaec38a3ad6e0d86c6700d2a958e64ee7ac560e46c5a5"
+    },
+    "Directory": {
+      "bytes": 250,
+      "sha256": "caac3f653113216b69a5981e6bb76577ee9f5847b8fb0ee18c1e29f6a270f7a1"
+    },
+    "action.c": {
+      "bytes": 154,
+      "sha256": "3f94c3ec3b7cadcf82ee1d13b87357cefd6a51479ac1ccac8165e4fafa0fa695"
+    },
+    "choice.h": {
+      "bytes": 30,
+      "sha256": "1d17661cec4e75fe9fba730fa3d5d3e171f0397e3210a0b51b845c07144eabe1"
+    },
+    "scope.json": {
+      "bytes": 340,
+      "sha256": "3fe3fa3f03eaa287c52c80086159a502dcb16fdf30e092f26f589870b5e62075"
+    }
+  },
+  "local_dependency_observation": "action.o: action.c choice.h",
+  "native_expected_outputs": [
+    37,
+    37,
+    81,
+    81,
+    81
+  ],
+  "origin_initial_action_status": 404,
+  "original_backup_unchanged": true,
+  "original_file_count": 8,
+  "output_identity": {
+    "choice.h": {
+      "bytes": 30,
+      "sha256": "1d17661cec4e75fe9fba730fa3d5d3e171f0397e3210a0b51b845c07144eabe1"
+    },
+    "choice.o": {
+      "bytes": 1096,
+      "sha256": "b27e8752a12abd5e1e4bb66772d2b4afa28cf586fabd5147ba63ea18c57dcb59"
+    }
+  },
+  "probe_inputs": [
+    -53,
+    -1,
+    0,
+    1,
+    61
+  ],
+  "python": "3.12.14",
+  "reapi_descriptor_sha256": "bc61888df6c46ff651e221d50b049540219722da32e4e213c1e4590d0e819b02",
+  "reapi_revision": "e0c0554bfc8a37abf336c3e78070684367738e1d",
+  "removed_blob_storage_path": "cas.v2/b2/b27e8752a12abd5e1e4bb66772d2b4afa28cf586fabd5147ba63ea18c57dcb59-1096-239551983",
+  "source_sha256": {
+    "research/research-management/RT-00/REAPI-IMPORT-CLOSURE-01/check.py": "4f77868352053dcb1d0d1a8ab62303dfa6cc961fa8cb6b7caf2e71b113d261c9",
+    "research/research-management/RT-00/REAPI-IMPORT-CLOSURE-01/evidence.json": "0c071f4acaeb132444f0737340a70428b31af5897e94c78e84b96803c3398978",
+    "research/toolchain-and-collaboration/RT-11/AUTHORIZED-ACTION-TRANSPORT-01/run.py": "95623e81a91caa1e7ed623e7b6e46a2079e163fda326180cb41a1dc650b3ae02"
+  },
+  "toolchain": {
+    "assembler_sha256": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+    "cc1_sha256": "02675980109a4a5496cddf67d5286de57942759edc830deaa525e36f9a2a0291",
+    "gcc_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+  }
+}

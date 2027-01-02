@@ -1,0 +1,20 @@
+{
+  "id": "RT03-PARSED-CLEANUP-PROCESS-BUDGET-01",
+  "study": "source-paths-and-cleanup",
+  "criterion": "c3",
+  "baseline": "489f4f227125481d5ae194185a82c8ef04a6b109",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can stock process-case admission retain an exact reachable divergent cleanup outcome on the archived parsed ownership and cancellation workload, and distinguish the authored two/three-step rebind from its own execution budget?",
+  "source": "Use all archived source bodies, the Linux x86-64 target and logical observer library name. The stock process route uses its own unoptimized compile setting, unlike the historical optimized replay. Add an ordinary argv-count process entry, moving the original entry to an identically signed bound helper. Add only explicit case-selection commands to the original C observer, retaining all event and gate semantics. Preserve exact historical source identities after ordinary authoring and budget rebinding.",
+  "finite": "Cases 0,1,2,5,6,7 with exact ordered stdout and exit, plus exact empty stderr for ordinary results and independent diagnostic content check for caught panic output. Initial fuel two with its own claim and revised fuel three with updated claim publish. Same ordinary revised source under stale fuel-two expectations refuses cases 2 and 7. No target abort case is added.",
+  "divergent": "Argv mode eight invokes exact original callback for cooperative cancellation, then the work/returned-owner arm, then existing divergent cleanup. Tag the program budget outcome between the work and divergent arms. Run same comparison under both literal revisions. Add one ordinary process requirement of normal completion; the maintained five-second runtime limit should yield TIMEOUT and fail required commit. Never treat process timeout as an analyzer verdict.",
+  "correspondence": "A forwarding rustc observer retains SHA-256 of the exact generated source and temporary ELF. Before leaving the compiler, independently start that same image with an empty environment and the exact mode-eight argv in a separate bounded process, retaining stdout prefix on one-second timeout. Stock process monitor still compiles and executes normally and does not expose partial stdout. One ELF present at a time; record its identities without retaining binaries.",
+  "matrix": {"seeds":[37,91],"finite_claims":["fuel2/expected2","fuel3/stale2","fuel3/expected3"],"timeout_claims":["fuel2/final-composed","fuel3/final-composed"]},
+  "falsifiers": [
+    "Wrong historical source identity, any admitted stale process claim, any finite control below the configured output or unexpected deadline on an ordinary terminating path.",
+    "The independent prefix fails to reach the exact original looping destructor after the cancellation and work arms, the stock monitor reports completion, or required commit accepts an observed TIMEOUT.",
+    "The experiment reports a source termination budget, proof or solver UNKNOWN from the process watchdog."
+  ],
+  "limits": "One hosted Linux x86-64 ordinary executable at a time, explicit finite fixture cases, no adopted semantics, no formal analyzer or unbounded proof. Intentional divergence stays in an isolated test child with bounded monitors."
+}

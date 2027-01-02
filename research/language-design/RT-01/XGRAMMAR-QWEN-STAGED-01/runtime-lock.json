@@ -1,0 +1,38 @@
+{
+  "tokenizer_inventory": {
+    "vocab_size": 151936,
+    "piece_sha256": "4cc002014bb43cd1de0c05a4a2617ae1ec62e4b0676d88db2614c77a8605bae2",
+    "stop_ids": [
+      128247,
+      151643,
+      151645,
+      151662,
+      151663,
+      151664
+    ],
+    "common_disallowed": 526
+  },
+  "native_libs": {
+    "libggml-base.so": "388d73b69c0ce8584ab2cfd5f71979247916a0c9789bac698d3f2be3b1937cd1",
+    "libggml-cpu.so": "1d981d07d80e5dba948b1b564d712e87c13d107fabcf5a6df9ee751c61399ac1",
+    "libggml.so": "07f39349b285f3036fa252f839b3776b96a6da4ab48053885a79e4b9a56cdb17",
+    "libllama.so": "817ee82e4f34d7b98f86942baa286fda1a3fea543beb4ee2bd306f75e271f888",
+    "libmtmd.so": "77cd3ba9bfe0ca57140debe4b117a88b7016ee918abe1bd8a4c790e912156b2a"
+  },
+  "xgrammar_libs": {
+    "libxgrammar_bindings.so": "c82dcb423c24b205c1c2a20e0e9d5d5dbb309000a9370f0455468bd18a239b60"
+  },
+  "probe": "Inventory only; no logits or sampling. Native llama.cpp byte pieces are the oracle for emitted bytes. Secondary LLGuidance vocabulary convention differs on some non-generated IDs; examples retained below but execution never uses LLGuidance pieces to construct masks.",
+  "secondary_byte_adapter_mismatch_examples": [
+    187,
+    1920,
+    2559,
+    3344,
+    3513,
+    4077,
+    4569,
+    5238,
+    5596,
+    6374
+  ]
+}

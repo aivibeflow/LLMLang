@@ -1,0 +1,261 @@
+{
+  "affinity": [
+    4
+  ],
+  "baseline": "341e984f3976185cbcd00f98bedc462025aeb7d9",
+  "calls_per_timed_sample": 4596000,
+  "host": "6.18.64",
+  "input_sha256": "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+  "llvm_library_sha256": "3523f50f635d2a1ea47518a392451f2854b92823ceaf1345fb806099dd1a3b8a",
+  "negative_controls": {
+    "aot_O0": 3661,
+    "aot_O3": 3661,
+    "orc_O3": 3661
+  },
+  "oracle_table_sha256": "2ef155739aae55d227630a3833e5d2884eb0a99aa5d641e4c69ca24846ed41df",
+  "orc_host_preparation_ns": 9529399620,
+  "reference_artifacts": {
+    "aot_O0": {
+      "files": [
+        "ae20b7ad79cdcab6d194ed6c396389c2709ba7763260fc8e74d46ff05ed706c1"
+      ],
+      "preparation_ns": 122855803
+    },
+    "aot_O3": {
+      "files": [
+        "53a39b523be86e3090819dc4def654224d60cde1a374a0b59fe6d9308cb6ef44"
+      ],
+      "preparation_ns": 85355142
+    },
+    "orc_O3": {
+      "files": [
+        "44939fe35571fb59c491730fb4e39c5afeeb277d5bb3d1511d93128f61bcda3b",
+        "673734f40cd53c263b59a554f1a8fef6546ba618e9cf5fe1502e3024a54736bc"
+      ],
+      "preparation_ns": null
+    }
+  },
+  "reference_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+  "samples": [
+    {
+      "batch": 0,
+      "materialization_ns": null,
+      "mode": "aot_O3",
+      "order": 0,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29693474,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 50380256
+    },
+    {
+      "batch": 0,
+      "materialization_ns": 8079252,
+      "mode": "orc_O3",
+      "order": 1,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 31938621,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 82684363
+    },
+    {
+      "batch": 0,
+      "materialization_ns": null,
+      "mode": "aot_O0",
+      "order": 2,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 32118905,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 51379514
+    },
+    {
+      "batch": 1,
+      "materialization_ns": null,
+      "mode": "aot_O3",
+      "order": 0,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 30673038,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 49343444
+    },
+    {
+      "batch": 1,
+      "materialization_ns": null,
+      "mode": "aot_O0",
+      "order": 1,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 32789755,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 55135687
+    },
+    {
+      "batch": 1,
+      "materialization_ns": 7720908,
+      "mode": "orc_O3",
+      "order": 2,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 33236161,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 78102445
+    },
+    {
+      "batch": 2,
+      "materialization_ns": null,
+      "mode": "aot_O0",
+      "order": 0,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29547133,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 51500387
+    },
+    {
+      "batch": 2,
+      "materialization_ns": 12435161,
+      "mode": "orc_O3",
+      "order": 1,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 31940466,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 89257953
+    },
+    {
+      "batch": 2,
+      "materialization_ns": null,
+      "mode": "aot_O3",
+      "order": 2,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 28984997,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 47410488
+    },
+    {
+      "batch": 3,
+      "materialization_ns": null,
+      "mode": "aot_O0",
+      "order": 0,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 30916658,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 51535609
+    },
+    {
+      "batch": 3,
+      "materialization_ns": null,
+      "mode": "aot_O3",
+      "order": 1,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 28151500,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 48461238
+    },
+    {
+      "batch": 3,
+      "materialization_ns": 7889888,
+      "mode": "orc_O3",
+      "order": 2,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 31205372,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 77417899
+    },
+    {
+      "batch": 4,
+      "materialization_ns": null,
+      "mode": "aot_O0",
+      "order": 0,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 31012073,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 50560629
+    },
+    {
+      "batch": 4,
+      "materialization_ns": 7545117,
+      "mode": "orc_O3",
+      "order": 1,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 33218708,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 81487127
+    },
+    {
+      "batch": 4,
+      "materialization_ns": null,
+      "mode": "aot_O3",
+      "order": 2,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29645526,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 49818492
+    },
+    {
+      "batch": 5,
+      "materialization_ns": 7319446,
+      "mode": "orc_O3",
+      "order": 0,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 31869943,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 76301377
+    },
+    {
+      "batch": 5,
+      "materialization_ns": null,
+      "mode": "aot_O0",
+      "order": 1,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 30794641,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 51333657
+    },
+    {
+      "batch": 5,
+      "materialization_ns": null,
+      "mode": "aot_O3",
+      "order": 2,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29939194,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 49431188
+    },
+    {
+      "batch": 6,
+      "materialization_ns": 7629997,
+      "mode": "orc_O3",
+      "order": 0,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29964089,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 76049259
+    },
+    {
+      "batch": 6,
+      "materialization_ns": null,
+      "mode": "aot_O3",
+      "order": 1,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 27668640,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 46867169
+    },
+    {
+      "batch": 6,
+      "materialization_ns": null,
+      "mode": "aot_O0",
+      "order": 2,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 30178224,
+      "warmup_sum": 82724185366951500,
+      "whole_process_ns": 50565486
+    }
+  ],
+  "seed": 91,
+  "shared_driver_object_sha256": "b9360f94043b07e1e7e71450659f474967193ed5f9584489bc3374774b4eff75",
+  "source_sha256": "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+  "timed_checksum": 165448370733903000,
+  "tool_versions": {
+    "c": "gcc (Debian 14.2.0-19) 14.2.0",
+    "cxx": "g++ (Debian 14.2.0-19) 14.2.0",
+    "llvm": "Debian LLVM version 19.1.7"
+  },
+  "warm_checksum": 82724185366951500
+}

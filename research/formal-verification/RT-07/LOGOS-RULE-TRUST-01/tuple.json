@@ -1,0 +1,6 @@
+{
+  "source": "d80ffbfa66a1832a9683356f409c8d0b8f9793b8ebc25760f126cd2e982f2925",
+  "module": "713edc5315bbd5acbf73ca3386b4bc956e086fc10b112e49767af76cf14358e7",
+  "private": "ab030236f9f6922dfe77f2ba3adbed17f59dac565147622b380293f79834c60d",
+  "stdout": "'tupleReduction' depends on axioms: [propext, Classical.choice, Quot.sound]\n{\"checked\":[\"propext\",\"Classical.choice\",\"Quot.sound\"],\"name\":\"_private.Cpc.Proofs.Translation.Datatypes.0.TranslationProofs.smtx_typeof_tuple_unit_translation._native.native_decide.ax_1_1\"}\n"
+}

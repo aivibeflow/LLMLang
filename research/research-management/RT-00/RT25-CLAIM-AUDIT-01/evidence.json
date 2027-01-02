@@ -1,0 +1,2157 @@
+{
+  "affected_registry_criteria": {
+    "allocator-integration/c1": {
+      "blob": "0d63aab3b5b36a38dd85728a6f7c092805cef87d",
+      "path": "research/research-management/registry/stage-7.json",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "f2e848c9b09553763f953d342be1ff93367b0afa28c79da1776f317a8dffaaf6",
+      "status": "met",
+      "test": "The replay checks symbol ownership, cross-thread transfers and wrong-component release before interpreting timings for five Linux providers.",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/research-management/registry/stage-7.json"
+    },
+    "allocator-integration/c2": {
+      "blob": "0d63aab3b5b36a38dd85728a6f7c092805cef87d",
+      "path": "research/research-management/registry/stage-7.json",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "f2e848c9b09553763f953d342be1ff93367b0afa28c79da1776f317a8dffaaf6",
+      "status": "met",
+      "test": "The study compares executable and component integration, identifies the archived macOS scope and gives ownership and link-order conditions for choosing a provider.",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/research-management/registry/stage-7.json"
+    },
+    "cross-platform-replays/c1": {
+      "blob": "c12b48602eec928027780e9e0d7f8afa5b9e168f",
+      "path": "research/research-management/registry/stage-0.json",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "f7eca15ae5fc6cea40e64f5ca9e9a3be179983f5a65d42e24e6cfadf70e658b9",
+      "status": "met",
+      "test": "Linux and macOS packet transfers checked cross-thread ownership and payload integrity. The Linux replay also checked allocation refusal and recovery with five providers.",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/research-management/registry/stage-0.json"
+    },
+    "cross-platform-replays/c2": {
+      "blob": "c12b48602eec928027780e9e0d7f8afa5b9e168f",
+      "path": "research/research-management/registry/stage-0.json",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "f7eca15ae5fc6cea40e64f5ca9e9a3be179983f5a65d42e24e6cfadf70e658b9",
+      "status": "met",
+      "test": "Lean 4.36.0 rechecked two scalar SPG subjects and LLVM 19.1.7 reproduced both memory32 modules on macOS.",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/research-management/registry/stage-0.json"
+    },
+    "cross-platform-replays/c3": {
+      "blob": "c12b48602eec928027780e9e0d7f8afa5b9e168f",
+      "path": "research/research-management/registry/stage-0.json",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "f7eca15ae5fc6cea40e64f5ca9e9a3be179983f5a65d42e24e6cfadf70e658b9",
+      "status": "met",
+      "test": "The local SQLite and Git coordinator replayed eight process exits, seven additional controls and 133 filesystem schedules.",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/research-management/registry/stage-0.json"
+    },
+    "cross-platform-replays/c4": {
+      "blob": "c12b48602eec928027780e9e0d7f8afa5b9e168f",
+      "path": "research/research-management/registry/stage-0.json",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "f7eca15ae5fc6cea40e64f5ca9e9a3be179983f5a65d42e24e6cfadf70e658b9",
+      "status": "met",
+      "test": "Replay a representative parallel LLMLang workload on the available allocator targets. Document how its allocation, transfer and release patterns relate to the application and check the resulting work independently.",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/research-management/registry/stage-0.json"
+    }
+  },
+  "independent_checks": {
+    "build": {
+      "attempts": {
+        "bazel-9.0.0-embedded-trust": "registry certificate chain rejected",
+        "bazel-9.0.0-system-trust": "resolved protobuf 35.0 and rejected the Abseil compatibility-level difference",
+        "bazel-9.3.0-gcc-attributes-demotion": "GCC class-memaccess diagnostic treated as an error",
+        "bazel-9.3.0-gcc-default": "GCC attributes diagnostic treated as an error",
+        "bazel-9.3.0-gcc-two-targeted-demotions": "shared ELF build and symbol check succeeded",
+        "bazel-9.3.0-locked-replay": "same build target and ELF SHA-256 over the retained dependency lock"
+      },
+      "runtime_artifact_sha256": "b1471ea864eebc4b21597df9a462d99e55929ea920b8a7f3aa09cbd1b3b50955",
+      "upstream_revision": "afcf25e3c76f099ca410b994c3621312d438ed10"
+    },
+    "churn": {
+      "cycles": 425721856,
+      "mixed_local_two_workers_rss_mib": {
+        "glibc": 8.04,
+        "google": 43.94,
+        "gperftools": 45.06,
+        "jemalloc": 184.96
+      },
+      "primary_processes": 392,
+      "rank_cells": {
+        "mixed/handoff/2": {
+          "glibc": 1.2140579672665253,
+          "google": 10.22796675715721,
+          "gperftools": 22.199880220372833,
+          "jemalloc": 2.813869293654553
+        },
+        "mixed/handoff/4": {
+          "glibc": 1.035007308793515,
+          "google": 7.3153813375606775,
+          "gperftools": 14.815999820497073,
+          "jemalloc": 2.8216851699960124
+        },
+        "mixed/handoff/8": {
+          "glibc": 1.2293444442399983,
+          "google": 5.440496684406779,
+          "gperftools": 9.60881315662652,
+          "jemalloc": 1.9077117618210688
+        },
+        "mixed/local/1": {
+          "glibc": 0.92389483278164,
+          "google": 10.940050406763014,
+          "gperftools": 25.7067255883729,
+          "jemalloc": 2.0047880159831797
+        },
+        "mixed/local/2": {
+          "glibc": 1.5024284160437626,
+          "google": 10.319119226580943,
+          "gperftools": 22.37420261539632,
+          "jemalloc": 2.9202252562823667
+        },
+        "mixed/local/4": {
+          "glibc": 1.2679617127065967,
+          "google": 7.507881594488874,
+          "gperftools": 15.312657122249817,
+          "jemalloc": 2.9062956813666703
+        },
+        "mixed/local/8": {
+          "glibc": 1.2023049633257177,
+          "google": 5.871355302593234,
+          "gperftools": 9.201032808421527,
+          "jemalloc": 1.9454911516699578
+        },
+        "small/handoff/2": {
+          "glibc": 35.83635582057461,
+          "google": 38.08558010467781,
+          "gperftools": 88.87508653780303,
+          "jemalloc": 41.13280598765517
+        },
+        "small/handoff/4": {
+          "glibc": 34.46519660221786,
+          "google": 30.920054260835883,
+          "gperftools": 88.98499873427271,
+          "jemalloc": 46.96291331870221
+        },
+        "small/handoff/8": {
+          "glibc": 42.48208153837434,
+          "google": 25.769257972396133,
+          "gperftools": 107.28234733746508,
+          "jemalloc": 41.50752232203604
+        },
+        "small/local/1": {
+          "glibc": 35.89379793280401,
+          "google": 30.44685012780072,
+          "gperftools": 121.85444254790619,
+          "jemalloc": 41.948751742037196
+        },
+        "small/local/2": {
+          "glibc": 41.06457993568308,
+          "google": 30.146754748035672,
+          "gperftools": 113.46265298764412,
+          "jemalloc": 56.02898740916588
+        },
+        "small/local/4": {
+          "glibc": 45.7956883809408,
+          "google": 27.386368845059366,
+          "gperftools": 103.72451341544962,
+          "jemalloc": 58.87981039436057
+        },
+        "small/local/8": {
+          "glibc": 37.24891331907367,
+          "google": 26.971422421677104,
+          "gperftools": 109.29883235926137,
+          "jemalloc": 49.75567393031038
+        }
+      },
+      "trim_controls": {
+        "default": {
+          "median_million_ops_s": 1.24,
+          "median_rss_mib": 8.04
+        },
+        "disabled": {
+          "median_million_ops_s": 17.89,
+          "median_rss_mib": 40.09
+        }
+      }
+    },
+    "component": {
+      "cases": 1080,
+      "foreign_refusals": 720,
+      "profiles": 4
+    },
+    "darwin": {
+      "million_packets_s": {
+        "1": [
+          0.1396,
+          0.1399,
+          0.1434
+        ],
+        "4": [
+          0.1195,
+          0.1235,
+          0.1244
+        ]
+      },
+      "paired_fresh_processes": 18,
+      "weighted_oracle": {
+        "1": [
+          1024,
+          15161344,
+          7861725308
+        ],
+        "4": [
+          4096,
+          60651856,
+          125339911956
+        ]
+      }
+    },
+    "ffi": {
+      "checked_projection_rows": 64,
+      "two_build_claim_has_one_saved_projection": true
+    },
+    "graph": {
+      "four_provider": {
+        "glibc": {
+          "after_drop_kib": [
+            36316,
+            36410.0,
+            36444
+          ],
+          "build_ns": [
+            54654665,
+            74573621.5,
+            114026012
+          ],
+          "impact_ns": [
+            100595061,
+            111999523.5,
+            148778971
+          ],
+          "live_kib": [
+            45308,
+            45402.0,
+            45436
+          ],
+          "peak_kib": [
+            49452,
+            49546.0,
+            49580
+          ]
+        },
+        "jemalloc": {
+          "after_drop_kib": [
+            32428,
+            36328.0,
+            44520
+          ],
+          "build_ns": [
+            52170985,
+            66299322.5,
+            71567826
+          ],
+          "impact_ns": [
+            87128499,
+            111514802.0,
+            174728387
+          ],
+          "live_kib": [
+            44344,
+            44434.0,
+            44464
+          ],
+          "peak_kib": [
+            54676,
+            54676.0,
+            54688
+          ]
+        },
+        "mimalloc": {
+          "after_drop_kib": [
+            53420,
+            53470.0,
+            53548
+          ],
+          "build_ns": [
+            51455165,
+            57148775.0,
+            101280812
+          ],
+          "impact_ns": [
+            59829372,
+            71393110.0,
+            82964738
+          ],
+          "live_kib": [
+            42632,
+            42682.0,
+            42760
+          ],
+          "peak_kib": [
+            53480,
+            53530.0,
+            53608
+          ]
+        },
+        "tcmalloc": {
+          "after_drop_kib": [
+            57660,
+            57752.0,
+            57784
+          ],
+          "build_ns": [
+            51903649,
+            62504671.0,
+            71787814
+          ],
+          "impact_ns": [
+            61134391,
+            66859144.0,
+            80302924
+          ],
+          "live_kib": [
+            47364,
+            47456.0,
+            47488
+          ],
+          "peak_kib": [
+            57656,
+            57748.0,
+            57780
+          ]
+        }
+      },
+      "modern": {
+        "glibc": {
+          "after_drop_kib": [
+            36320,
+            36370.0,
+            36440
+          ],
+          "build_ns": [
+            58430813,
+            67022463.0,
+            155517079
+          ],
+          "impact_ns": [
+            97807180,
+            103522889.5,
+            328505622
+          ],
+          "live_kib": [
+            45312,
+            45362.0,
+            45432
+          ],
+          "peak_kib": [
+            49456,
+            49506.0,
+            49576
+          ]
+        },
+        "modern-google-tcmalloc": {
+          "after_drop_kib": [
+            52084,
+            52476.0,
+            52772
+          ],
+          "build_ns": [
+            58430323,
+            64604080.0,
+            446424921
+          ],
+          "impact_ns": [
+            90575384,
+            103282786.5,
+            181551457
+          ],
+          "live_kib": [
+            46160,
+            46264.0,
+            46368
+          ],
+          "peak_kib": [
+            58424,
+            58694.0,
+            62948
+          ]
+        }
+      },
+      "original": {
+        "glibc": {
+          "after_drop_kib": [
+            36320,
+            36418.0,
+            36444
+          ],
+          "build_ns": [
+            53506318,
+            59940233.5,
+            121550116
+          ],
+          "impact_ns": [
+            103136034,
+            108101727.5,
+            118387582
+          ],
+          "live_kib": [
+            45312,
+            45410.0,
+            45436
+          ],
+          "peak_kib": [
+            49456,
+            49554.0,
+            49580
+          ]
+        },
+        "jemalloc": {
+          "after_drop_kib": [
+            36232,
+            36348.0,
+            44440
+          ],
+          "build_ns": [
+            58264279,
+            61334451.5,
+            72391794
+          ],
+          "impact_ns": [
+            97167576,
+            106385028.5,
+            115626994
+          ],
+          "live_kib": [
+            44348,
+            44366.0,
+            44472
+          ],
+          "peak_kib": [
+            54676,
+            54680.0,
+            54684
+          ]
+        }
+      }
+    },
+    "linux": {
+      "archived": {
+        "by_profile": {
+          "glibc/1": {
+            "median_hwm_mib": 1.49,
+            "median_later_rss_mib": 1.49,
+            "median_us_per_packet": 10.72,
+            "p10_us_per_packet": 9.92477666015625,
+            "p90_us_per_packet": 16.121486328125002
+          },
+          "glibc/4": {
+            "median_hwm_mib": 2.0,
+            "median_later_rss_mib": 1.97,
+            "median_us_per_packet": 16.67,
+            "p10_us_per_packet": 12.003919995117187,
+            "p90_us_per_packet": 21.580363476562503
+          },
+          "google/1": {
+            "median_hwm_mib": 5.13,
+            "median_later_rss_mib": 5.13,
+            "median_us_per_packet": 12.18,
+            "p10_us_per_packet": 9.905085156250001,
+            "p90_us_per_packet": 18.811072753906252
+          },
+          "google/4": {
+            "median_hwm_mib": 5.87,
+            "median_later_rss_mib": 5.87,
+            "median_us_per_packet": 17.37,
+            "p10_us_per_packet": 11.475996044921875,
+            "p90_us_per_packet": 19.500203979492188
+          },
+          "gperftools/1": {
+            "median_hwm_mib": 6.55,
+            "median_later_rss_mib": 6.55,
+            "median_us_per_packet": 18.12,
+            "p10_us_per_packet": 9.925422949218751,
+            "p90_us_per_packet": 18.923071874999998
+          },
+          "gperftools/4": {
+            "median_hwm_mib": 7.46,
+            "median_later_rss_mib": 7.46,
+            "median_us_per_packet": 14.54,
+            "p10_us_per_packet": 10.989471557617186,
+            "p90_us_per_packet": 20.71410451660156
+          },
+          "jemalloc/1": {
+            "median_hwm_mib": 3.78,
+            "median_later_rss_mib": 3.62,
+            "median_us_per_packet": 12.16,
+            "p10_us_per_packet": 10.42845380859375,
+            "p90_us_per_packet": 18.62478583984375
+          },
+          "jemalloc/4": {
+            "median_hwm_mib": 5.65,
+            "median_later_rss_mib": 4.78,
+            "median_us_per_packet": 15.1,
+            "p10_us_per_packet": 13.29055146484375,
+            "p90_us_per_packet": 19.535284106445314
+          },
+          "mimalloc/1": {
+            "median_hwm_mib": 1.92,
+            "median_later_rss_mib": 1.95,
+            "median_us_per_packet": 17.8,
+            "p10_us_per_packet": 10.22721689453125,
+            "p90_us_per_packet": 19.5047111328125
+          },
+          "mimalloc/4": {
+            "median_hwm_mib": 3.41,
+            "median_later_rss_mib": 3.43,
+            "median_us_per_packet": 18.3,
+            "p10_us_per_packet": 13.265973046875,
+            "p90_us_per_packet": 21.944058544921877
+          }
+        },
+        "host": "AMD EPYC 9V74 80-Core Processor",
+        "pressure": {
+          "glibc": [
+            23,
+            47
+          ],
+          "google": [
+            18,
+            42
+          ],
+          "gperftools": [
+            19,
+            43
+          ],
+          "jemalloc": [
+            15,
+            36
+          ],
+          "mimalloc": [
+            14,
+            35
+          ]
+        },
+        "processes": 100
+      },
+      "replay": {
+        "by_profile": {
+          "glibc/1": {
+            "median_hwm_mib": 1.48,
+            "median_later_rss_mib": 1.48,
+            "median_us_per_packet": 20.94,
+            "p10_us_per_packet": 15.87844111328125,
+            "p90_us_per_packet": 32.59608486328125
+          },
+          "glibc/4": {
+            "median_hwm_mib": 2.08,
+            "median_later_rss_mib": 2.02,
+            "median_us_per_packet": 23.43,
+            "p10_us_per_packet": 22.261364038085937,
+            "p90_us_per_packet": 26.74535925292969
+          },
+          "google/1": {
+            "median_hwm_mib": 5.12,
+            "median_later_rss_mib": 5.13,
+            "median_us_per_packet": 22.38,
+            "p10_us_per_packet": 20.1631533203125,
+            "p90_us_per_packet": 27.639262402343753
+          },
+          "google/4": {
+            "median_hwm_mib": 5.87,
+            "median_later_rss_mib": 5.88,
+            "median_us_per_packet": 22.42,
+            "p10_us_per_packet": 20.842976123046874,
+            "p90_us_per_packet": 30.80546545410156
+          },
+          "gperftools/1": {
+            "median_hwm_mib": 6.51,
+            "median_later_rss_mib": 6.51,
+            "median_us_per_packet": 19.02,
+            "p10_us_per_packet": 18.0527048828125,
+            "p90_us_per_packet": 20.39688564453125
+          },
+          "gperftools/4": {
+            "median_hwm_mib": 7.37,
+            "median_later_rss_mib": 7.37,
+            "median_us_per_packet": 23.76,
+            "p10_us_per_packet": 20.773539526367184,
+            "p90_us_per_packet": 29.549233911132813
+          },
+          "jemalloc/1": {
+            "median_hwm_mib": 3.78,
+            "median_later_rss_mib": 3.55,
+            "median_us_per_packet": 20.77,
+            "p10_us_per_packet": 17.7214515625,
+            "p90_us_per_packet": 31.64393212890625
+          },
+          "jemalloc/4": {
+            "median_hwm_mib": 5.72,
+            "median_later_rss_mib": 4.78,
+            "median_us_per_packet": 26.06,
+            "p10_us_per_packet": 21.38600197753906,
+            "p90_us_per_packet": 45.42405151367188
+          },
+          "mimalloc/1": {
+            "median_hwm_mib": 1.93,
+            "median_later_rss_mib": 1.95,
+            "median_us_per_packet": 18.89,
+            "p10_us_per_packet": 17.38106513671875,
+            "p90_us_per_packet": 25.333439746093752
+          },
+          "mimalloc/4": {
+            "median_hwm_mib": 3.38,
+            "median_later_rss_mib": 3.41,
+            "median_us_per_packet": 24.03,
+            "p10_us_per_packet": 22.286771826171876,
+            "p90_us_per_packet": 27.584378564453125
+          }
+        },
+        "host": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+        "pressure": {
+          "glibc": [
+            23,
+            47
+          ],
+          "google": [
+            18,
+            42
+          ],
+          "gperftools": [
+            19,
+            43
+          ],
+          "jemalloc": [
+            15,
+            36
+          ],
+          "mimalloc": [
+            14,
+            35
+          ]
+        },
+        "processes": 100
+      }
+    },
+    "llmlang": {
+      "changed_independent_release_orders": 4,
+      "five_symbol_observations_per_replay": 250,
+      "packet_checksums": [
+        7591638,
+        8513761
+      ],
+      "processes_per_replay": 50
+    },
+    "pressure": {
+      "by_provider": {
+        "glibc": 21,
+        "google": 21,
+        "mimalloc": 7
+      },
+      "post_warmup_payload_above_caps": 49,
+      "processes": 280,
+      "startup_refusals": 28
+    },
+    "rust": {
+      "original_individual_outcomes": "producer observation only",
+      "reported_sequences_per_provider": 3200
+    },
+    "static": {
+      "layout_controls_each_archive": 108,
+      "legacy_alignment_refused": 256,
+      "profiles": {
+        "named_rust_global": [
+          true,
+          false,
+          false
+        ],
+        "system_with_named_component": [
+          false,
+          false,
+          false
+        ],
+        "whole_process_override": [
+          true,
+          true,
+          true
+        ]
+      }
+    }
+  },
+  "negative_controls": {
+    "changed_packet_checksum": true,
+    "out_of_bounds_report_coordinate": true
+  },
+  "quality_screen": {
+    "blob": "28e2969b99d9c155abda3cfb7fa126f9597e6fb4",
+    "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+    "sha256": "0b43d1a147912aa99347922c1c7ce9abbca2b9b1425c3c856a96f5caba129429",
+    "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/.github/scripts/check_research_quality.py"
+  },
+  "reports": {
+    "ALLOCATOR-CONCURRENT-AND-ADDRESS-LIMIT-2026-11-25": {
+      "blob": "88ad5126d98e34f37f0afc33ca3f6cca11deb0fa",
+      "claims": [
+        {
+          "check": "linux",
+          "class": "native-observation",
+          "criterion": "cross-platform-replays/c1",
+          "falsifier": "Any process count, requested bytes or weighted checksum disagrees with the packet oracle.",
+          "id": "ALLOCATOR-CONCURRENT-AND-ADDRESS-LIMIT-2026-11-25/01",
+          "outcome_limit": "Each retained process validates its own payload. Provider-level pairing is confined to one Linux binary and its recorded startup bindings.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                3,
+                7
+              ],
+              "text": "Five Linux allocator builds completed 100 fresh Rust processes that transfer allocation ownership across threads. All delivered the expected payloads and checksums. In a separate address-space control, all ten capped processes reported a recoverable allocation refusal and could reserve another chunk after releasing the retained vectors.\n\n## Workload\n\nThe same optimized Rust executable uses `System` throughout. Each process resolves `malloc`, `calloc`, `realloc`, `free` and `posix_memalign` and checks the exact canonical provider path before measuring. One or four producers each send 1,024 vectors of seven sizes between 24 and 65,536 bytes through a single queue with eight slots. The receiver checks each ticket, vector length and payload byte before freeing the allocation. An independent Python oracle checks the aggregate count, total bytes and weighted checksum in every process. The one-producer totals were 1,024 vectors, 15,161,344 bytes and checksum 7,861,725,308. The four-producer totals were 4,096 vectors, 60,651,856 bytes and checksum 125,339,911,956.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-CONCURRENT-AND-ADDRESS-LIMIT-2026-11-25.md#L3-L7"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/ALLOCATOR-CONCURRENT-01/evidence.json"
+          ]
+        },
+        {
+          "check": "linux",
+          "class": "native-measurement",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "Per-packet units, paired cohort medians, memory ranking or quantile intersection disagree with archived values.",
+          "id": "ALLOCATOR-CONCURRENT-AND-ADDRESS-LIMIT-2026-11-25/02",
+          "outcome_limit": "Reported times cover byte validation and transfer as well as allocation. RSS and HWM have different observation times.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                20,
+                32
+              ],
+              "text": "Each of ten blocks shuffled all ten workload profiles with seed 2526. Processes ran on logical CPUs 3 and 4 on the same AMD EPYC 9V74 host with Linux 6.18.57. The containing cgroup accumulated 66 CPU quota periods and zero throttling events during churn. Its activity includes other processes in that group. Wall time includes work creation, data fills, queue waits, full byte checks, allocation, release and thread joins. The per-packet figure divides total elapsed wall time by processed packets. It measures end-to-end throughput, with the four-producer profile doing four times as many operations on two CPUs.\n\n| Provider | 1 producer, median µs/packet | 1 producer, early HWM/later RSS (MiB) | 4 producers, median µs/packet | 4 producers, early HWM/later RSS (MiB) | Retained 4 MiB chunks at 96/192 MiB |\n| --- | ---: | ---: | ---: | ---: | ---: |\n| glibc | 10.72 | 1.49/1.49 | 16.67 | 2.00/1.97 | 23/47 |\n| jemalloc | 12.16 | 3.78/3.62 | 15.10 | 5.65/4.78 | 15/36 |\n| mimalloc | 17.80 | 1.92/1.95 | 18.30 | 3.41/3.43 | 14/35 |\n| gperftools TCMalloc minimal | 18.12 | 6.55/6.55 | 14.54 | 7.46/7.46 | 19/43 |\n| Google TCMalloc | 12.18 | 5.13/5.13 | 17.37 | 5.87/5.87 | 18/42 |\n\n![Per-packet wall time and resident memory across the five allocator builds](ALLOCATOR-CONCURRENT-01/concurrent.png)\n\nAll five empirical p10–p90 intervals overlap within each producer profile. Glibc had the smallest median resident-set observations at both producer counts. `VmHWM` was sampled after workers joined and `VmRSS` was sampled at least 20 ms later. The early HWM covers the process through its observation time and later readings may exceed it. The process figures include allocator initialization, code and thread state.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-CONCURRENT-AND-ADDRESS-LIMIT-2026-11-25.md#L20-L32"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/ALLOCATOR-CONCURRENT-01/evidence.json"
+          ]
+        },
+        {
+          "check": "linux",
+          "class": "native-control",
+          "criterion": "cross-platform-replays/c1",
+          "falsifier": "Any archived case fails retry or reached an outcome other than allocation refusal.",
+          "id": "ALLOCATOR-CONCURRENT-AND-ADDRESS-LIMIT-2026-11-25/03",
+          "outcome_limit": "Single-process virtual-address ceiling and post-drop retry. A retained chunk count measures payload with process mapping overhead.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                34,
+                34
+              ],
+              "text": "The single-threaded pressure control applies a Linux process virtual-address limit before startup. Each successful reservation is touched, retained and checked at both end bytes. The number of retained chunks reflects address mappings, allocator reserves and overhead as well as the payload. All five providers honored the API's fallible allocation boundary in the observed cases and all retried successfully after release. Physical pressure, concurrent pressure, representative workloads and component allocator selection remain open.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-CONCURRENT-AND-ADDRESS-LIMIT-2026-11-25.md#L34"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/ALLOCATOR-CONCURRENT-01/evidence.json"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-CONCURRENT-AND-ADDRESS-LIMIT-2026-11-25.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "bec6260e4bf29785f21f38b26f13407c956d8728abdd4aee69cdce936396c278",
+      "structural_warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for experiments/method",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-CONCURRENT-AND-ADDRESS-LIMIT-2026-11-25.md"
+    },
+    "ALLOCATOR-HOST-LINK-REPLAY": {
+      "blob": "92251d3dded2affedb599aa13b4e2d7108164507",
+      "claims": [
+        {
+          "check": "linux",
+          "class": "native-observation",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "Library hashes, any packet signature or the paired pressure retained chunks diverge.",
+          "id": "ALLOCATOR-HOST-LINK-REPLAY/01",
+          "outcome_limit": "The retained process receipts agree at the tested host and archived ELF digest. The ELF itself is identified by receipts in this audit.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                17,
+                17
+              ],
+              "text": "Rebuilding Google TCMalloc from commit `afcf25e3c76f099ca410b994c3621312d438ed10` with the exact Bazel 9.3.0 configuration produced the archived ELF SHA-256 `b1471ea864eebc4b21597df9a462d99e55929ea920b8a7f3aa09cbd1b3b50955`. All five runtime library hashes match the original records. The 100 fresh processes reproduce the exact ordered count, payload bytes and checksum for the one- and four-producer workloads. All ten address-limited processes reached a recoverable allocation refusal and succeeded after releasing retained allocations. Retained chunk counts match the original run. Peak memory measurements vary.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md#L17"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/ALLOCATOR-HOST-LINK-REPLAY-01/concurrent.json",
+            "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/build-evidence.json"
+          ]
+        },
+        {
+          "check": "linux",
+          "class": "native-measurement",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "Raw converted medians or ordering across provider cohorts disagree.",
+          "id": "ALLOCATOR-HOST-LINK-REPLAY/02",
+          "outcome_limit": "The fresh host comparison is tied to CPU placement and the measured profiles. Some archived timing rankings differ across hosts.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                19,
+                29
+              ],
+              "text": "| Provider | Median µs per checked packet, 1 / 4 producers | Median process HWM in MiB, 1 / 4 producers |\n| --- | ---: | ---: |\n| glibc | 20.94 / 23.43 | 1.48 / 2.08 |\n| jemalloc | 20.77 / 26.06 | 3.78 / 5.72 |\n| mimalloc | 18.89 / 24.03 | 1.93 / 3.38 |\n| gperftools TCMalloc minimal | 19.02 / 23.76 | 6.51 / 7.37 |\n| Google TCMalloc | 22.38 / 22.42 | 5.12 / 5.87 |\n\n![Paired workload profiles by allocator with recorded time and memory variability](ALLOCATOR-HOST-LINK-REPLAY-01/concurrent.png)\n\nThe [raw Linux ledger](ALLOCATOR-HOST-LINK-REPLAY-01/concurrent.json) records each process, seed, duration and observed memory. The chart shows median and p10–p90 per ten-process profile. The timer includes checking every transferred byte. The values reflect an Intel Xeon Platinum 8370C with Linux 6.18.64, two allowed CPUs and other workloads sharing the host. The relative ordering of some timing medians changes from the archived AMD run. The memory observations preserve the lowest glibc median for both producer counts in both recorded systems. The timing evidence supports keeping the platform default in this mixed packet fixture pending application-specific measurements.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md#L19-L29"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/ALLOCATOR-HOST-LINK-REPLAY-01/concurrent.json"
+          ]
+        },
+        {
+          "check": "static",
+          "class": "native-observation",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "Mismatched ordered-output digest, a different refusal count, or an unexpected public C provider.",
+          "id": "ALLOCATOR-HOST-LINK-REPLAY/03",
+          "outcome_limit": "Three executable-linked profiles use dynamic glibc; exact binary and mimalloc source identity differ across the two runs.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                33,
+                35
+              ],
+              "text": "The same [static selection probe](RT-25-STATIC-ALLOCATOR-SELECTION-2026-11-25.md) was rebuilt against Debian mimalloc 3.7.2+ds when the 3.7.1 archive was unavailable at the tested mirror. Source and ELF identities change. The ordered observations match all three prior profiles and all 108 layout controls. A named Rust global allocator redirects the Rust observations and leaves direct public C allocation on glibc. The executable-linked override redirects both observed Rust and C allocation routes. Explicit component ownership handles the same 108 wrong-component release refusals. The 2.0.9 alignment refusal also reproduces exactly. [Static ledger](ALLOCATOR-HOST-LINK-REPLAY-01/static.json)\n\nFor the observed integration boundary, an explicit component allocator is suitable when the component exposes its own release path and native ownership is checked before access. Use a process-wide override only where the deployment actually controls link order and the allocator contract at all observed boundaries. This comparison covers shared-library Linux interposition, executable-linked Linux allocation with dynamic glibc, and the separate archived macOS system profile. Fully static libc, additional target/link combinations, application-level performance during concurrent pressure, and production Toolchain allocator selection remain open.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md#L33-L35"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/ALLOCATOR-HOST-LINK-REPLAY-01/static.json",
+            "research/runtime-and-systems/RT-25/STATIC-ALLOCATOR-SELECTION-01/evidence.json"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "19420a57490b675eae155fac0a76dee4b2869850dd8ed1d1c50ce8169788e6ab",
+      "structural_warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md"
+    },
+    "COMPONENT-ALLOCATOR-OWNERSHIP-2026-11-25": {
+      "blob": "849bf6f66a3a415896eb14bdec9d48025c89aeb1",
+      "claims": [
+        {
+          "check": "component",
+          "class": "source-boundary",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "Recorded scope changes the global declaration or merges the named allocator and process provider.",
+          "id": "COMPONENT-ALLOCATOR-OWNERSHIP-2026-11-25/01",
+          "outcome_limit": "Rust global declaration stays fixed while the startup provider and the named component are tested separately.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                9,
+                13
+              ],
+              "text": "| Executable build | Choose a Rust global allocator in the final linked binary and resolve linked dependencies | The global applies to ordinary Rust allocations in that executable. Native library entry points and statically linked allocator copies require their own compatibility checks. |\n| Process startup | Use the target default provider or pinned ELF interposition | In the measured profiles all five checked C allocation symbols resolve to glibc or jemalloc. `System` uses the process provider for these allocations, and provenance stays with each live allocation. |\n| Component adapter | Call named allocation and free functions through a retained adapter | The selected component allocates only its explicit buffers through that adapter. Each handle retains its creating component, allocation layout, and the lifetime of the named provider. |\n\nThe executable keeps its Rust global allocator declaration fixed across both loader profiles. It verifies the same five process symbols before opening mimalloc, after opening it with `RTLD_LOCAL`, and after completing the cases. It also checks that the named allocation and free functions both resolve to the intended mimalloc ELF. Build-time replacement in a shipping binary, static linkage and additional targets require separate evidence.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-COMPONENT-ALLOCATOR-OWNERSHIP-2026-11-25.md#L9-L13"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/evidence.json",
+            "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/run.py"
+          ]
+        },
+        {
+          "check": "component",
+          "class": "native-observation",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "The Cartesian denominator or refused-count comparison disagrees with any profile record.",
+          "id": "COMPONENT-ALLOCATOR-OWNERSHIP-2026-11-25/02",
+          "outcome_limit": "Four aggregate result records retain the checked count and checksum, with no individual case trace in the receipt.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                29,
+                36
+              ],
+              "text": "The fixture uses a System component and two separately identified components sharing one mimalloc adapter. It crosses all nine origin and requesting-component pairs, six buffer sizes from 1 to 8,192 bytes and five alignments through 4,096 bytes. All cases verify alignment and check the copied payload after release. A rejected request also checks the still-live bytes and releases through the original owner. Identity matters even when both components use the same allocator implementation.\n\n| Rust build | Process provider | Cases | Rejected foreign requests | Checksum |\n| --- | --- | ---: | ---: | ---: |\n| Debug | glibc | 270 | 180 | 85,046,823 |\n| Debug | jemalloc | 270 | 180 | 85,046,823 |\n| Optimized | glibc | 270 | 180 | 85,046,823 |\n| Optimized | jemalloc | 270 | 180 | 85,046,823 |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-COMPONENT-ALLOCATOR-OWNERSHIP-2026-11-25.md#L29-L36"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/evidence.json"
+          ]
+        },
+        {
+          "check": "source",
+          "class": "native-control",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "A retained control accepts retirement while the borrowing allocation remains live.",
+          "id": "COMPONENT-ALLOCATOR-OWNERSHIP-2026-11-25/03",
+          "outcome_limit": "The compile and runtime controls are tied to this borrowing wrapper and fixture.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                38,
+                38
+              ],
+              "text": "A compile control tries to retire an allocator library while a borrowing allocation remains live. Rust rejects the move with E0505. A startup control claims jemalloc while loading glibc and fails at the provider check before making a component allocation. The measured scope is single-threaded explicit buffers and explicit copies. A production ABI needs to specify owner token or origin-provided release, unload ordering and behavior across each target and linker mode. Representative workload cost and the supported production policy remain open. [Existing Rust–C transfer study](RT-25-FFI-BUFFER-OWNERSHIP-2026-11-25.md)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-COMPONENT-ALLOCATOR-OWNERSHIP-2026-11-25.md#L38"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/evidence.json",
+            "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/run.py"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-COMPONENT-ALLOCATOR-OWNERSHIP-2026-11-25.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "eba9173dd887e4734eb8ad883dcd0a2a476f4d0751b858ba20807bfda9654d6e",
+      "structural_warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for experiments/method",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "no recognizable evidence class; human claim-level review required"
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-COMPONENT-ALLOCATOR-OWNERSHIP-2026-11-25.md"
+    },
+    "CONCURRENT-PRESSURE-AND-SELECTION-SCOPES-2026-11-25": {
+      "blob": "07234855a95fba167a7d65d2295e930950b7c62b",
+      "claims": [
+        {
+          "check": "pressure",
+          "class": "native-measurement",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "The count or placement of above-cap payload cases disagrees with actual per-worker chunks and activation extents.",
+          "id": "CONCURRENT-PRESSURE-AND-SELECTION-SCOPES-2026-11-25/01",
+          "outcome_limit": "Fixed caps apply before workers or after warmup. Overshoot of the nominal cap can use prior virtual mappings and is distinct from physical demand.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                17,
+                27
+              ],
+              "text": "The first run retains 280 fresh processes across five providers, two thread counts, two caps and two activation points. It records 28 worker-start refusals, all in the same modern Google TCMalloc early-cap groups. Its virtual extent already exceeded the chosen cap at activation. The 252 started processes record 756 worker outcomes. Of these, 557 stop on a fallible allocation refusal and 199 reach the workload quota. The final retry succeeds for 724 workers. The second run reproduces the 28 startup refusals and the provider groups with payload above the nominal cap. Retry counts differ by one.\n\n| Four workers, 96 MiB | Median retained MiB, cap before workers | Median retained MiB, cap after warmup |\n|---|---:|---:|\n| glibc | 88 | 240 |\n| jemalloc | 44 | 44 |\n| mimalloc 2.0.9 | 28 | 112 |\n| gperftools TCMalloc minimal | 72 | 72 |\n| Modern Google TCMalloc | Worker startup refused | 256 |\n\nAll 49 processes with total retained payload above the nominal cap applied it after warmup and started above that cap in virtual extent. This behavior demonstrates that lowering a process virtual-address limit after reservation leaves earlier mappings available. A task payload quota needs explicit admission and accounting. Worker-start failures, allocation failures and quota stops are distinct. Timing depends on how many chunks a worker processes before stopping, so the distributions describe this protocol rather than a general allocator speed ranking.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-CONCURRENT-PRESSURE-AND-SELECTION-SCOPES-2026-11-25.md#L17-L27"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/CONCURRENT-ALLOCATOR-PRESSURE-01/samples.json"
+          ]
+        },
+        {
+          "check": "source",
+          "class": "recommendation",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "A target lacking the correct symbolic and owner boundaries nevertheless falls into a claimed supported configuration.",
+          "id": "CONCURRENT-PRESSURE-AND-SELECTION-SCOPES-2026-11-25/02",
+          "outcome_limit": "Recommendations apply to explicitly observed Linux public symbols and named owner APIs. They do not select a default.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                35,
+                39
+              ],
+              "text": "| Per executable or Rust runtime | A named static allocator and the system default can both be measured independently. The native link and runtime closure must identify the selected allocator. |\n| Process-wide public allocation | Shared interposition and a static override can bind public symbols in the observed Linux fixture. Hidden allocation paths and other OS/linker behavior require their own evidence. |\n| Per component | Explicit matching provider, allocation and release capabilities preserve ownership with multiple allocators. The static mimalloc study checks correct alignment with 3.7.1 and detects the separately pinned legacy control. |\n\nThe candidate can preserve system allocation as an available configuration and expose named allocator or component selection where exact provenance and ownership can be established. The experiments establish feasibility for scoped Linux configurations. Representative package and Toolchain workloads, physical pressure and selection of production defaults or supported target combinations remain human-gated. [Graph-study comparison](RT-25-FOUR-PROVIDER-ALLOCATOR-REPLAY-2026-11-25.md) · [Modern TCMalloc](RT-25-MODERN-GOOGLE-TCMALLOC-2026-11-25.md) · [Static allocator integration](RT-25-STATIC-ALLOCATOR-SELECTION-2026-11-25.md) · [Component ownership](RT-25-COMPONENT-ALLOCATOR-OWNERSHIP-2026-11-25.md) · [Rust/C allocation pairing](RT-25-FFI-BUFFER-OWNERSHIP-2026-11-25.md)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-CONCURRENT-PRESSURE-AND-SELECTION-SCOPES-2026-11-25.md#L35-L39"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/STATIC-ALLOCATOR-SELECTION-01/evidence.json",
+            "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/evidence.json"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-CONCURRENT-PRESSURE-AND-SELECTION-SCOPES-2026-11-25.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "7408fcdb699c1279decf0799f9ef1e109bf24a419caf6468040ecf26539c0aa7",
+      "structural_warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for experiments/method",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "no recognizable evidence class; human claim-level review required"
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-CONCURRENT-PRESSURE-AND-SELECTION-SCOPES-2026-11-25.md"
+    },
+    "DARWIN-CONCURRENT-REPLAY-2026-12-18": {
+      "blob": "63284fa8a966d4209e05b05e4443d2a6520b316c",
+      "claims": [
+        {
+          "check": "source",
+          "class": "source-boundary",
+          "criterion": "cross-platform-replays/c1",
+          "falsifier": "Recorded provider identity or adapter source contradicts the platform boundary.",
+          "id": "DARWIN-CONCURRENT-REPLAY-2026-12-18/01",
+          "outcome_limit": "Pinned source adaptation uses a Darwin image check and the system provider. The Linux memory instrumentation is outside this route.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                27,
+                27
+              ],
+              "text": "The adapted runner reads the original Rust sources from the pinned Git tree. It preserves the timed producer/consumer loop, count, size and checksum rules. The macOS adapter tests the image owning each of the five C symbols using `dladdr`. It compares the image name directly because macOS system libraries can be in the dyld shared cache. Linux `/proc` memory sampling, CPU affinity and process address-space pressure are outside the native replay. Both profiles use Rust `System`; the five bindings resolve to `/usr/lib/system/libsystem_malloc.dylib`.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md#L27"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/DARWIN-CONCURRENT-01/run.py",
+            "research/runtime-and-systems/RT-25/DARWIN-CONCURRENT-01/observations.json"
+          ]
+        },
+        {
+          "check": "darwin",
+          "class": "native-measurement",
+          "criterion": "cross-platform-replays/c1",
+          "falsifier": "A missing paired cell, packet oracle mismatch or median direction reversal.",
+          "id": "DARWIN-CONCURRENT-REPLAY-2026-12-18/02",
+          "outcome_limit": "Maximal comparative claim is one versus four producers with the single Darwin platform provider.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                31,
+                40
+              ],
+              "text": "Use Rust 1.85.1 (LLVM 19.1.7) with edition 2021, `-O` and warnings denied on an Apple M4 Pro with macOS 27.0.1 arm64. The runner clears inherited allocator overrides and uses nine paired trial blocks with a seeded per-block order, one fresh process per cell. Every process checks all packet bytes in one consuming thread. A separate integer oracle computes the count, payload and checksum from each packet's ordinal. The deliberately wrong expected provider is refused before spawning a producer.\n\n| Producers | Completed packets/process | Requested payload bytes/process | Weighted checksum | Median million packets/s | Observed range |\n| ---: | ---: | ---: | ---: | ---: | ---: |\n| 1 | 1,024 | 15,161,344 | 7,861,725,308 | 0.1399 | 0.1396–0.1434 |\n| 4 | 4,096 | 60,651,856 | 125,339,911,956 | 0.1235 | 0.1195–0.1244 |\n\n![RT-25 macOS throughput by producer count](DARWIN-CONCURRENT-01/throughput.png)\n\nLines connect the two fresh processes in each randomized block. Diamonds show the two sample medians. All 18 samples agree with the oracle. The single consumer validates bytes and frees packets, so the measured rates combine allocations, producer execution, bounded channel transfers, checking, release and joining. The sample does not isolate an allocator-only cost or establish why the four-producer configuration is slower. The observed ranges are descriptive and the experiment supplies no confidence interval.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md#L31-L40"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/DARWIN-CONCURRENT-01/observations.json"
+          ]
+        },
+        {
+          "check": "source",
+          "class": "evidence-limit",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "The retained ledger records matched alternative-provider or RSS cells omitted by this classification.",
+          "id": "DARWIN-CONCURRENT-REPLAY-2026-12-18/03",
+          "outcome_limit": "Single-platform default provider and no RSS or variant comparison.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                53,
+                53
+              ],
+              "text": "Q1–Q2 pin the workload and host and describe the measurement. Q3 records a bounded native result and independent packet oracle. Q4 includes refusal of the wrong provider and checks every packet. Q5 keeps selection open. This study adds a second platform for functional packet workload correspondence. It does not compare providers on macOS, rerun matched pinned-CPU Linux timing, measure resident memory, or qualify a representative end-to-end LLMLang workload. Those trade-offs need a workload whose runtime, graph processing and allocation cost can be measured separately. Mermaid source was inspected as text.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md#L53"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/DARWIN-CONCURRENT-01/observations.json"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "30165bbb1f8bf2f3abe32311cec7e85d1b2b1b3bc911c4c42736c3b6bf89fedf",
+      "structural_warnings": [
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability"
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md"
+    },
+    "DEPENDENCY-GRAPH-ALLOCATOR-BENCHMARK": {
+      "blob": "239fe558443689066a0452dc1003b6e0226ee009",
+      "claims": [
+        {
+          "check": "graph",
+          "class": "native-observation",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "Any archived graph checksum differs or the provider denominator is not eight.",
+          "id": "DEPENDENCY-GRAPH-ALLOCATOR-BENCHMARK/01",
+          "outcome_limit": "Synthetic nodes and traversal workload from a fixed source. Archived records retain per-process checksums but not every graph state.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                13,
+                13
+              ],
+              "text": "The program constructs 200,000 named nodes and 995,740 incoming edges. It retains a name map and reverse-use index, traverses from four roots, and serializes visited nodes into temporary text buffers. All 16 processes returned the same traversal checksum. The measured phases start after a small warm-up and provider verification. There are eight fresh processes per provider, alternating order. Each ran on logical CPU 0 under the same container quota. Memory is absolute process RSS, including runtime startup and allocator overhead. Post-drop RSS is sampled 50 ms after releasing the graph and is neither a fragmentation estimate nor evidence of eventual reclamation.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-DEPENDENCY-GRAPH-ALLOCATOR-BENCHMARK.md#L13"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-BENCH-01/results-linux-x86_64.json",
+            "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-BENCH-01/graph.rs"
+          ]
+        },
+        {
+          "check": "graph",
+          "class": "native-measurement",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "Raw medians or the time-range overlap and opposing live/peak rankings fail recomputation.",
+          "id": "DEPENDENCY-GRAPH-ALLOCATOR-BENCHMARK/02",
+          "outcome_limit": "Original two-provider case distinguishes live, peak and after-drop RSS. Throughput generalization is unmeasured.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                19,
+                27
+              ],
+              "text": "| Measurement | glibc | jemalloc |\n|---|---:|---:|\n| Build | 59.9 (53.5–121.6) | 61.3 (58.3–72.4) |\n| Traverse and serialize | 108.1 (103.1–118.4) | 106.4 (97.2–115.6) |\n| Live graph RSS | 45,410 (45,312–45,436) | 44,366 (44,348–44,472) |\n| Peak RSS | 49,554 (49,456–49,580) | 54,680 (54,676–54,684) |\n| RSS after drop | 36,418 (36,320–36,444) | 36,348 (36,232–44,440) |\n\nThe observed time ranges overlap. Jemalloc had lower RSS with the graph live and higher peak RSS once the traversal buffers were included. Its post-drop samples varied more. The measurements support retaining separate time, live, peak and quiescent metrics. They do not establish a portable latency advantage, derive confidence intervals from eight samples, or justify selecting either provider for production. Independent host load, other allocator versions, parallel graph workloads, non-Linux targets, TCMalloc, mimalloc, and measured workload provenance from the actual toolchain remain open.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-DEPENDENCY-GRAPH-ALLOCATOR-BENCHMARK.md#L19-L27"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-BENCH-01/results-linux-x86_64.json"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-DEPENDENCY-GRAPH-ALLOCATOR-BENCHMARK.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "0f7eeafd79904a96f7beef8a606ff64fef5041368b7008b4241e7bd2a63ee373",
+      "structural_warnings": [
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-DEPENDENCY-GRAPH-ALLOCATOR-BENCHMARK.md"
+    },
+    "FFI-BUFFER-OWNERSHIP-2026-11-25": {
+      "blob": "46c601f9eee9f37db0f7a6701a882b2547c1a078",
+      "claims": [
+        {
+          "check": "source",
+          "class": "source-boundary",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "Any tested release routes to a mismatched owner or remains live at teardown.",
+          "id": "FFI-BUFFER-OWNERSHIP-2026-11-25/01",
+          "outcome_limit": "Owner-routed synchronous borrows/copies are bounded by the coordinator and module lifetime.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                7,
+                10
+              ],
+              "text": "| Borrow | The provider keeps ownership and the allocation live throughout the synchronous call. Rust reads a pointer and length and returns a digest. |\n| Copy | The destination belongs to the caller. An insufficient capacity leaves all destination bytes unchanged. A successful copy survives modification and release of the source. |\n| Release | The original owner consumes the live allocation exactly once. A foreign owner leaves the allocation live, and a second release is refused while the closed descriptor remains in scope. |\n| Module lifetime | The C coordinator releases both domains' buffers before unloading mimalloc. |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-FFI-BUFFER-OWNERSHIP-2026-11-25.md#L7-L10"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/FFI-OWNERSHIP-01/client.c",
+            "research/runtime-and-systems/RT-25/FFI-OWNERSHIP-01/provider.rs"
+          ]
+        },
+        {
+          "check": "ffi",
+          "class": "native-observation",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "A size, pattern or transfer direction is missing, or the paired transfer digests disagree.",
+          "id": "FFI-BUFFER-OWNERSHIP-2026-11-25/02",
+          "outcome_limit": "The saved CSV is a shared per-case semantic projection. Refusal counters and two-build equality depend on producer checks and separate logs are absent.",
+          "reproduction_class": "partial_recomputation_and_producer_scope",
+          "source_ranges": [
+            {
+              "lines": [
+                21,
+                21
+              ],
+              "text": "The experiment checks eight buffer sizes from 1 to 65,536 bytes, four byte patterns and both allocator directions. All 64 scenarios pass in each of two builds, paired at `-O0` and `-O3`. They yield 128 rejected foreign releases, 128 rejected short copies, and 256 valid owner releases across both build profiles. Both profiles produce identical output digests. `dladdr` resolves the Rust libc symbol to glibc and the C allocation and release functions to the same separate mimalloc shared object. The process runs without `LD_PRELOAD`. [Per-case evidence](FFI-OWNERSHIP-01/evidence.csv)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-FFI-BUFFER-OWNERSHIP-2026-11-25.md#L21"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/FFI-OWNERSHIP-01/evidence.csv",
+            "research/runtime-and-systems/RT-25/FFI-OWNERSHIP-01/replay.sh"
+          ]
+        },
+        {
+          "check": "source",
+          "class": "evidence-limit",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "An examined route actually exercises generated LLMLang or a different ownership/lifetime boundary.",
+          "id": "FFI-BUFFER-OWNERSHIP-2026-11-25/03",
+          "outcome_limit": "Raw exports assume valid synchronous arguments. This C/Rust route does not implement a maintained LLMLang FFI integration.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                23,
+                23
+              ],
+              "text": "A process-wide allocator selection and a named component allocator have different integration points. This experiment exercises coexistence through named functions and private owner metadata. The raw Rust exports require a valid allocation, live borrow and exact length from the coordinator. Concurrent release, long-lived borrows, intentional misuse of raw pointers, unloaded providers, allocation failures after startup, static linkage, platform-specific ABI, and LLMLang runtime integration remain outside the evidence. The results support owner-routed release for the tested ABI without deciding an allocator.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-FFI-BUFFER-OWNERSHIP-2026-11-25.md#L23"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/FFI-OWNERSHIP-01/client.c",
+            "research/runtime-and-systems/RT-25/FFI-OWNERSHIP-01/provider.rs"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-FFI-BUFFER-OWNERSHIP-2026-11-25.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "121c95c1a5383fed91454a43961981bd328eebc9ba5db30e7ddd3db68fdd8b05",
+      "structural_warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for experiments/method",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "no recognizable evidence class; human claim-level review required"
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-FFI-BUFFER-OWNERSHIP-2026-11-25.md"
+    },
+    "FOUR-PROVIDER-ALLOCATOR-REPLAY-2026-11-25": {
+      "blob": "a700798d4dc04c233e577ab1b875045ba7fb6fc7",
+      "claims": [
+        {
+          "check": "graph",
+          "class": "native-observation",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "A bound provider or graph checksum differs, or the phase includes the separate compatibility runs.",
+          "id": "FOUR-PROVIDER-ALLOCATOR-REPLAY-2026-11-25/01",
+          "outcome_limit": "The compatibility probe is separate from timed graph phases. The per-process graph checksum is retained.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                9,
+                11
+              ],
+              "text": "The [existing Rust System probe](../PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs) confirms that the five dynamically resolved C allocation symbols are bound to the same provider. The replay checks the loaded library's hash. For each provider the probe exercises zeroing, alignment, pattern preservation, growth and shrinkage across four threads and 3,200 allocation sequences, plus one deliberately impossible C resize with preserved old storage. This measures a process-wide dynamic configuration. Named per-component allocation would require a separate ownership and deallocation contract across component and foreign boundaries.\n\nThe [existing graph program](../PROTOTYPES/ALLOCATOR-BENCH-01/graph.rs) builds 200,000 nodes and 995,740 reverse edges, walks from four roots and serializes visited nodes into temporary text buffers. The runner compiles once with Rust 1.85.1 and `-C opt-level=3`. It uses 12 blocks of four fresh child processes, all pinned to CPU 0, with one child per provider in each block. Four prescribed orders balance run position and immediately preceding provider within a block, repeated three times. The runner removes allocator tuning variables and checks the bound `malloc` in each graph process. All 48 observations returned the archived checksum `4c66d60dbdbdf118`. All four compatibility runs also passed.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-FOUR-PROVIDER-ALLOCATOR-REPLAY-2026-11-25.md#L9-L11"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/ALLOCATOR-REPLAY-01/evidence.json",
+            "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs"
+          ]
+        },
+        {
+          "check": "graph",
+          "class": "native-measurement",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "Recomputed median/extrema or the distinct live and peak winners disagree.",
+          "id": "FOUR-PROVIDER-ALLOCATOR-REPLAY-2026-11-25/02",
+          "outcome_limit": "12 samples per provider, one CPU and predeclared graph phases. Sample rank is workload-specific.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                26,
+                38
+              ],
+              "text": "The table reports medians with observed minima and maxima. Each cell represents 12 processes. The sampled ranges express repeat-run variation in this environment.\n\n| Measurement | glibc 2.41 | jemalloc 5.3.0 | TCMalloc minimal 2.16 | mimalloc 2.0.9 |\n| --- | ---: | ---: | ---: | ---: |\n| Build, ms | 74.6 (54.7–114.0) | 66.3 (52.2–71.6) | 62.5 (51.9–71.8) | 57.1 (51.5–101.3) |\n| Traverse and serialize, ms | 112.0 (100.6–148.8) | 111.5 (87.1–174.7) | 66.9 (61.1–80.3) | 71.4 (59.8–83.0) |\n| Live graph RSS, MiB | 44.3 (44.2–44.4) | 43.4 (43.3–43.4) | 46.3 (46.3–46.4) | 41.7 (41.6–41.8) |\n| Peak RSS, MiB | 48.4 (48.3–48.4) | 53.4 (53.4–53.4) | 56.4 (56.3–56.4) | 52.3 (52.2–52.4) |\n| RSS 50 ms after drop, MiB | 35.6 (35.5–35.6) | 35.5 (31.7–43.5) | 56.4 (56.3–56.4) | 52.2 (52.2–52.3) |\n\n![Five panels showing medians and ranges for construction, traversal, live RSS, peak RSS and RSS after drop](ALLOCATOR-REPLAY-01/allocator-comparison.svg)\n\nMimalloc has the lowest observed live RSS. Glibc has the lowest peak RSS. TCMalloc minimal and mimalloc both have lower traversal-and-serialization times in this series, with observed ranges below those of glibc and jemalloc. Their sampled post-drop RSS also remains higher. The construction ranges overlap. The earlier glibc/jemalloc live-versus-peak trade-off recurs. Equal-looking range endpoints in the table reflect rounding to one decimal. Exact values are in the [raw ledger](ALLOCATOR-REPLAY-01/evidence.json).",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-FOUR-PROVIDER-ALLOCATOR-REPLAY-2026-11-25.md#L26-L38"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/ALLOCATOR-REPLAY-01/evidence.json"
+          ]
+        },
+        {
+          "check": "source",
+          "class": "evidence-limit",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "A retained field directly measures a claimed missing property.",
+          "id": "FOUR-PROVIDER-ALLOCATOR-REPLAY-2026-11-25/03",
+          "outcome_limit": "Long-term reclamation, fragmentation and formal confidence intervals remain outside the retained series.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                40,
+                40
+              ],
+              "text": "This synthetic graph counts neither long-term reclamation nor fragmentation. There are no confidence intervals or claims of a stable performance difference across different hosts. The container had a two-CPU quota and each child was pinned to one logical CPU. The host was shared, with no control over neighboring load or frequency. The workload uses one fixed graph size and serial traversal. Representative LLMLang traces, sustained reclamation, parallel graph workloads, cross-library storage ownership, other allocator builds, other targets and independent review remain open. No allocator or integration strategy is selected.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-FOUR-PROVIDER-ALLOCATOR-REPLAY-2026-11-25.md#L40"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/ALLOCATOR-REPLAY-01/evidence.json"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-FOUR-PROVIDER-ALLOCATOR-REPLAY-2026-11-25.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "0a67ae5518b4cd012852224695a277926c377eeb5787716f01e996b4e2d68f0a",
+      "structural_warnings": [
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-FOUR-PROVIDER-ALLOCATOR-REPLAY-2026-11-25.md"
+    },
+    "LLMLANG-PARALLEL-PACKETS": {
+      "blob": "1e140c39a6063a95e88770022276c29560c983e9",
+      "claims": [
+        {
+          "check": "source",
+          "class": "native-observation",
+          "criterion": "cross-platform-replays/c4",
+          "falsifier": "An actual build request sets the process allocator or reports a stronger verdict than the saved record.",
+          "id": "LLMLANG-PARALLEL-PACKETS/01",
+          "outcome_limit": "Ordinary MCP builds supplied native archives for both optimization levels under the recorded unchecked status. Provider selection happens only in the child process.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                27,
+                27
+              ],
+              "text": "| C1 · Ordinary Toolchain and selected providers | Authored, committed, imported and built the `packets` package and its hosted-thread dependency through MCP. The requested providers matched all five public allocation symbols in each process. | Exact installed ELF files matched the previously archived provider digests. |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md#L27"
+            },
+            {
+              "lines": [
+                67,
+                67
+              ],
+              "text": "The normal native `build_package` API produces an ordinary Rust archive at default O0 and explicit O3. Both builds return `unchecked`. The standalone runner compiles its observer once per archive at O2. The glibc baseline uses native process binding. Each other candidate is selected by an exact ELF file through `LD_PRELOAD`. The server never receives these allocator settings. Each child confirms that `malloc`, `calloc`, `realloc`, `free` and `posix_memalign` resolve to the intended file before the workload starts. The trace checks release after the delegated deallocator returns. Process timeouts are bounded. No performance series was collected.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md#L67"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/evidence.json"
+          ]
+        },
+        {
+          "check": "llmlang",
+          "class": "native-observation",
+          "criterion": "cross-platform-replays/c4",
+          "falsifier": "Any semantic case, byte/formula result, release role, provider count or present independent-event order differs.",
+          "id": "LLMLANG-PARALLEL-PACKETS/02",
+          "outcome_limit": "Categorical allocation and release evidence for Linux x86-64. Recorded normalized thread labels and address-match booleans are the raw receipt boundary.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                71,
+                80
+              ],
+              "text": "| Provider | Parallel processes | Matched cross-thread releases | Serial controls | Refusal controls |\n| --- | ---: | ---: | ---: | ---: |\n| glibc | 6 | 12 | 2 | 2 |\n| jemalloc | 6 | 12 | 2 | 2 |\n| mimalloc | 6 | 12 | 2 | 2 |\n| gperftools TCMalloc Minimal | 6 | 12 | 2 | 2 |\n| Modern Google TCMalloc | 6 | 12 | 2 | 2 |\n| Total per replay | 30 | 60 | 10 | 10 |\n\nThese executable observations exercise 32,208 packet bytes per successful process and 966,240 requested packet bytes per parallel series. All 250 symbol resolutions per replay matched the requested files. The result counts show matched cases and live-to-release dispositions. A categorical table preserves the exact totals without implying a performance distribution.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md#L71-L80"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/evidence.json",
+            "research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/replay.json"
+          ]
+        },
+        {
+          "check": "llmlang",
+          "class": "native-observation",
+          "criterion": "cross-platform-replays/c4",
+          "falsifier": "Receipts disagree after canonicalizing only independent releases, or archived artifact identity changes are absent.",
+          "id": "LLMLANG-PARALLEL-PACKETS/03",
+          "outcome_limit": "Independent release order can vary. Snapshot/table semantic correspondence and binary identity must be assessed separately.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                82,
+                82
+              ],
+              "text": "The [replay comparison](LLMLANG-PARALLEL-PACKETS-01/replay-comparison.json) requires all input identities, exact packet snapshot, source and binding tables, provider bindings, scalar outcomes and per-packet caller/worker roles to agree. It canonicalizes only the ordering of the two independent releases in the parallel case. The raw receipts preserve the observed scheduler order and archive/driver hashes. Four parallel cases changed the order of independent releases. The packet snapshot and its selected table hashes match across both runs. The hosted builtin snapshots and their package and verification-run JSON changed while their checked source, contract and binding tables matched. Both archive and driver hashes changed at both levels. These measurements distinguish semantic replay from whole-artifact reproducibility.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md#L82"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/evidence.json",
+            "research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/replay.json",
+            "research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/replay-comparison.json"
+          ]
+        },
+        {
+          "check": "llmlang",
+          "class": "native-control",
+          "criterion": "cross-platform-replays/c4",
+          "falsifier": "Serial controls lose scalar equality or the refusal trace fails to record caller cleanup of the first allocation.",
+          "id": "LLMLANG-PARALLEL-PACKETS/04",
+          "outcome_limit": "Serial and pre-delegation refusal controls discriminate ownership. They do not simulate physical pressure or macOS behavior.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                86,
+                90
+              ],
+              "text": "A matching checksum does not identify release ownership. The serial control deliberately retains the result and violates the parallel worker-release rule. The targeted failure in the second allocation returns −2, and the observer verifies the first allocation's release on the caller. The latter is a test-controlled refusal before the second call would delegate to its selected provider. Actual host address-space exhaustion, provider-specific refusal thresholds, and recovery under physical pressure require a separate process profile.\n\n## Limitations and target availability\n\nThe five providers match the prepared native Linux x86-64 libraries in the historical receipts. The experiment does not generalize to separately linked, static or per-component allocators. It does not confirm measured CPU overlap, production service memory demand, present TCMalloc per-CPU mode, physical hardware results, or an LLMLang replay on macOS or another architecture. Earlier Darwin execution remains an exact Rust fixture claim.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md#L86-L90"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/evidence.json",
+            "research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/criteria.json"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "aa1883d913c7ec87785cb59c141228d3f21938ef1aabe327353a8c28dd0cd410",
+      "structural_warnings": [],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md"
+    },
+    "MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING": {
+      "blob": "adeb133a6008802bfd723838cd201081ebcc7f5b",
+      "claims": [
+        {
+          "check": "source",
+          "class": "proposal",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "A declared decision or measured claim is silently substituted for an open question.",
+          "id": "MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING/01",
+          "outcome_limit": "Defines candidate and scope questions, without endorsing a provider or integration target.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                18,
+                38
+              ],
+              "text": "1. Which allocator is used by the current Rust executable on each supported target, and how is it selected by the Rust toolchain and target runtime?\n2. Can each candidate be installed as Rust's process-wide global allocator? What crate, FFI, ABI, initialization, shutdown, and linking requirements apply?\n3. Can allocator selection be isolated per executable/process, or is there a justified need for multiple allocators within one process? What are the safety and ownership implications?\n4. Which allocations originate in Rust, C/C++ libraries, system libraries, and generated/native components? Which component frees each allocation?\n5. What happens when memory allocated by one allocator is released or reallocated through another? Define safe FFI ownership and allocator-pairing rules.\n6. Which targets, architectures, libc variants, static/dynamic linking modes, and deployment environments are supported by each candidate?\n7. How do candidates compare on allocation/deallocation throughput, tail latency, peak RSS, retained memory, fragmentation, contention, startup cost, and behavior under memory pressure?\n8. Do allocator-specific background threads, caches, tuning controls, or environment variables affect determinism, resource use, security, or operational complexity?\n9. What is the fallback behavior when an allocator is unavailable or unsupported on a target?\n10. Should allocator selection be a build-time feature, a runtime/deployment setting, or remain an implementation detail?\n\n## 3. Candidate set\n\nAt minimum compare:\n\n- Current Rust/platform default allocator on every target under evaluation (for example, the platform system allocator; identify the actual implementation rather than assuming it is always glibc malloc).\n- Google TCMalloc (distinguish modern Google TCMalloc from the older gperftools implementation).\n- jemalloc.\n- mimalloc.\n\nAdd another candidate only when it has a clear technical rationale and can be tested under the same conditions. Record exact versions, Rust toolchain, target triple, libc/runtime, build flags, and integration crate or FFI layer.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md#L18-L38"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md"
+          ]
+        },
+        {
+          "check": "source",
+          "class": "proposal",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "Recommendation is grounded only in compilation or a microbenchmark.",
+          "id": "MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING/02",
+          "outcome_limit": "Compatibility requires correctness for actual allocation/free pairs and representative workloads.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                44,
+                66
+              ],
+              "text": "- Rust `GlobalAlloc` integration path, maintenance status, safety assumptions, and known limitations.\n- Whether the allocator is process-wide or can safely be scoped; do not imply that Rust's global allocator can be changed independently for arbitrary modules after startup.\n- C/C++ and system-library interoperability, allocation ownership, cross-allocator free/realloc hazards, and the required API discipline.\n- Static/dynamic linking, symbol interposition, duplicate allocator instances, initialization order, background thread behavior, and shutdown semantics.\n- Supported operating systems, architectures, libc variants, and packaging/deployment requirements.\n- License, upstream maintenance, release cadence, and security response posture.\n- Operational controls: configuration knobs, diagnostics, profiling, statistics, and safe defaults.\n\nA candidate is not considered compatible merely because it compiles. The study must establish that all relevant allocation/free pairs and FFI ownership boundaries are safe for the tested configuration.\n\n## 5. Required workload and benchmark design\n\nUse reproducible workloads drawn from actual or planned LLMLang behavior. Include, where available:\n\n- Parsing and construction of large semantic graphs.\n- Dependency graph traversal, reverse lookup, and impact planning.\n- Canonicalization, hashing, and serialization.\n- Compilation and incremental/cold/warm cache workloads.\n- Package index/archive construction and validation.\n- Concurrent requests or jobs in the Toolchain Server.\n- Short-lived allocation bursts and long-lived retained object graphs.\n\nInclude microbenchmarks to characterize allocation-size/lifetime distributions, but do not use them as the sole basis for a recommendation.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md#L44-L66"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md"
+          ]
+        },
+        {
+          "check": "source",
+          "class": "proposal",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "A proposed gate is reported as measured coverage without an applicable receipt.",
+          "id": "MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING/03",
+          "outcome_limit": "Describes measurements, stress gates, outputs and a working default fallback. These are research requirements.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                70,
+                101
+              ],
+              "text": "- Wall-clock throughput and latency distributions, including p50/p95/p99 where meaningful.\n- Allocation and deallocation rate by size class where measurable.\n- Peak and steady-state RSS, retained/committed memory, and memory after workload quiescence.\n- Fragmentation or allocator-reported equivalent metrics, with definitions.\n- CPU utilization, contention, thread count, and background work.\n- Startup/shutdown overhead and behavior under memory pressure.\n- Run-to-run variance and confidence intervals.\n\nControl machine, OS, kernel, libc, CPU affinity where applicable, Rust/toolchain versions, build profile, optimization flags, concurrency, input corpus, and warm-up. Publish commands, fixtures, raw machine-readable results, and analysis scripts. Run candidates in isolated processes with identical workloads; do not let benchmark order or allocator-specific tuning create an unfair comparison.\n\n[The dependency-graph workload](RT-25-DEPENDENCY-GRAPH-ALLOCATOR-BENCHMARK.md) records a first comparative Rust time and RSS run on one Linux host. It distinguishes live, peak and post-drop memory and leaves selection open.\n\n[The TCMalloc churn benchmark](RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md) controls object sizes, worker count and the thread that frees each object. It compares both TCMalloc implementations with glibc and jemalloc, including throughput, peak RSS and RSS after release.\n\n## 6. Correctness and regression gates\n\n- Run the same functional and stress test suites under every candidate.\n- Include concurrent allocation/deallocation stress and repeated startup/shutdown.\n- Exercise FFI ownership paths and prove that memory is freed by the allocator that owns it.\n- Use sanitizers or allocator diagnostics where available; document unsupported combinations.\n- Test out-of-memory and allocation-failure behavior to the extent supported by the platform and Rust integration.\n- Verify that allocator choice does not alter observable LLMLang semantics or hide resource-lifecycle defects.\n- Preserve the platform default as a working fallback unless evidence justifies a narrower target policy.\n\n## 7. Required outputs\n\n1. A compatibility matrix by allocator, target, Rust integration method, FFI boundary, and deployment mode.\n2. A workload/allocation profile for LLMLang with representative input provenance.\n3. Reproducible benchmark harness, commands, raw results, and statistical analysis.\n4. Correctness/stress-test results and explicit unsupported combinations.\n5. A comparison of process-wide, per-executable, and any justified component-level selection models.\n6. A recommendation with confidence, limitations, target scope, rollback/fallback plan, and explicit reasons for rejecting alternatives.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md#L70-L101"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "1bf48e360f7f3785364750a4b09b72df0830175b7039aeb498d1fd5550a97c20",
+      "structural_warnings": [
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for experiments/method",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Baseline"
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md"
+    },
+    "MODERN-GOOGLE-TCMALLOC-2026-11-25": {
+      "blob": "67d142177210e8075f3e3237719a01b9f0de0cd4",
+      "claims": [
+        {
+          "check": "build",
+          "class": "native-control",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "Available lock, source or ELF digest is incompatible with its stated route.",
+          "id": "MODERN-GOOGLE-TCMALLOC-2026-11-25/01",
+          "outcome_limit": "Locked recorded wrapper builds, with scoped warning demotions and retained nonworking tool/compiler attempts.",
+          "reproduction_class": "partial_recomputation_and_producer_scope",
+          "source_ranges": [
+            {
+              "lines": [
+                15,
+                15
+              ],
+              "text": "The exact upstream source archive hashes to `18e05f20fa4bf1d0e5729daf4eeb477628f486445bcedfde219f2cc6c0e6c6f6`. Bazel 9.0.0 with the host trust store reaches registry resolution and rejects conflicting Abseil compatibility levels. Bazel 9.3.0 resolves that graph, but GCC 14.2.0 reports visibility-attribute diagnostics and a class-memory-access diagnostic as errors. The working profile uses local Bazel 9.3.0 with two warning demotions limited to TCMalloc translation units, an exact dependency lock and a thin shared-library wrapper. The source archive remains unchanged. The lock replay builds the same target and preserves the ELF hash on the recorded workspace. [Build attempts and digests](MODERN-TCMALLOC-01/build-evidence.json) · [Dependency lock](MODERN-TCMALLOC-01/MODULE.bazel.lock) · [Build script](MODERN-TCMALLOC-01/build.sh)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-MODERN-GOOGLE-TCMALLOC-2026-11-25.md#L15"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/build-evidence.json",
+            "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/build.sh"
+          ]
+        },
+        {
+          "check": "source",
+          "class": "native-observation",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "A timed archived graph receipt contains a measured mode contradictory to the scope.",
+          "id": "MODERN-GOOGLE-TCMALLOC-2026-11-25/02",
+          "outcome_limit": "Per-CPU mode was checked in the separate probe, not recorded inside the timed graphs.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                17,
+                17
+              ],
+              "text": "The ELF exports `malloc`, `calloc`, `realloc`, `free` and `posix_memalign`. The native Rust probe resolves all five to that exact file via `dladdr` under `LD_PRELOAD`. Both providers pass 3,200 Rust allocation sequences across four threads, including zeroing, alignment, growth, shrinking and pattern preservation. Both preserve the original C allocation after a deliberately impossible resize. A separate process calling the wrapper's property reports inactive per-CPU caches. The timed graph processes check their bound allocator, with their internal cache mode outside the recorded evidence. [Runtime evidence](MODERN-TCMALLOC-01/evidence.json)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-MODERN-GOOGLE-TCMALLOC-2026-11-25.md#L17"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/evidence.json",
+            "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs"
+          ]
+        },
+        {
+          "check": "graph",
+          "class": "native-measurement",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "Recomputed samples show a different denominator, checksum or memory ranking.",
+          "id": "MODERN-GOOGLE-TCMALLOC-2026-11-25/03",
+          "outcome_limit": "Paired 24-process synthetic graph runs distinguish timing from live, peak and retained allocation behavior.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                21,
+                33
+              ],
+              "text": "Twelve randomized pairs use fresh processes on logical CPU 4 of AMD EPYC 9V74, Linux 6.18.57, Rust 1.85.1 and glibc 2.41. No cgroup CPU period was throttled. Each of the 24 graphs has 200,000 nodes and matches checksum `4c66d60dbdbdf118`. The table reports median and p10–p90.\n\n| Quantity | glibc | Modern Google TCMalloc |\n| --- | ---: | ---: |\n| Graph construction, ms | 67.02 (60.12–74.71) | 64.60 (61.25–366.70) |\n| Traversal and serialization, ms | 103.52 (100.16–106.15) | 103.28 (95.45–119.74) |\n| Live graph RSS, MiB | 44.30 (44.25–44.36) | 45.18 (45.10–45.27) |\n| Process peak RSS, MiB | 48.35 (48.30–48.40) | 57.32 (57.10–61.05) |\n| RSS 50 ms after drop, MiB | 35.52 (35.47–35.58) | 51.25 (50.91–51.44) |\n\n![Median and p10–p90 of graph work and the process resident-memory observations](MODERN-TCMALLOC-01/comparison.png)\n\nTraversal ranges overlap. Google TCMalloc has larger peak and post-drop RSS in the recorded series, and the upper construction quantiles diverge. The data leave the cause of construction-time outliers unresolved. The compatibility result covers one process-wide shared-library route and the tested ownership pairs. Static linkage, custom Rust `GlobalAlloc`, isolated component heaps, representative service and packaging workloads, memory-pressure behavior, forced per-CPU mode and other targets remain open. [Rust workload](../PROTOTYPES/ALLOCATOR-BENCH-01/graph.rs) · [Compatibility probe](../PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-MODERN-GOOGLE-TCMALLOC-2026-11-25.md#L21-L33"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/evidence.json"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-MODERN-GOOGLE-TCMALLOC-2026-11-25.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "ae85a6e383fa362be11293c2c1379cc906b38b2b72acc2cf44bfbebbc86f8739",
+      "structural_warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline"
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-MODERN-GOOGLE-TCMALLOC-2026-11-25.md"
+    },
+    "RUST-SYSTEM-ALLOCATOR-COMPATIBILITY": {
+      "blob": "cb6bf8b9f697a454923eeafc2b49e1aab3f931d0",
+      "claims": [
+        {
+          "check": "source",
+          "class": "prior-art-boundary",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "Fixture silently uses a different allocator interface than the stated System route.",
+          "id": "RUST-SYSTEM-ALLOCATOR-COMPATIBILITY/01",
+          "outcome_limit": "Rust documentation is cited for global allocation and the native source explicitly uses System.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                15,
+                19
+              ],
+              "text": "| Rust `System` with the platform allocator | Baseline supported by the toolchain. Linux dynamic linkage determines the provider in this fixture. |\n| Rust `System` through process-wide symbol interposition | Allows a controlled provider comparison with one executable. It covers dynamically interposed symbols and depends on loader behavior, startup and library boundaries. |\n| Use a named allocator or scoped allocator API | Can make integration and isolation explicit. Requires handling ownership at every FFI boundary and evaluating static linkage, initialization and platform support. This probe does not implement this variant. |\n\n[Rust System documentation](https://doc.rust-lang.org/std/alloc/struct.System.html) · [Rust GlobalAlloc contract](https://doc.rust-lang.org/std/alloc/trait.GlobalAlloc.html) · [RT-25 requirements](RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-RUST-SYSTEM-ALLOCATOR-COMPATIBILITY.md#L15-L19"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs"
+          ]
+        },
+        {
+          "check": "rust",
+          "class": "native-observation",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "Observed configuration size, source count or verified provider differs from the report.",
+          "id": "RUST-SYSTEM-ALLOCATOR-COMPATIBILITY/02",
+          "outcome_limit": "Finite integer count and failure-preservation source are checkable. The direct original invocation logs are unretained here.",
+          "reproduction_class": "partial_recomputation_and_producer_scope",
+          "source_ranges": [
+            {
+              "lines": [
+                23,
+                30
+              ],
+              "text": "Four threads each run 16 rounds of ten allocation sizes and five alignments. Each round checks zeroing and alignment, fills a known pattern, grows the allocation, checks the preserved prefix and original alignment, shrinks it, and releases it with its matching layout through `System`. A separate ordinary C allocation checks that an impossible resize returns null and leaves the original buffer valid for reading and deallocation.\n\n| Provider verified at runtime | Rust sequences | C failure probe |\n|---|---:|---|\n| glibc 2.41 | 3,200 passed | Original storage and all 32 bytes preserved |\n| jemalloc 5.3.0 | 3,200 passed | Original storage and all 32 bytes preserved |\n\nEvery direct C symbol in the probe resolved to the expected provider. This is evidence for native allocator compatibility under one dynamic Linux configuration. It does not justify freeing storage through a different allocator API. It does not cover all native library allocations, Rust global allocator replacement, binary-only or statically linked libraries, allocator teardown, TCMalloc, mimalloc or representative runtime performance. The Linux default remains the baseline until RT-25's wider correctness, portability and benchmark gates are met.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-RUST-SYSTEM-ALLOCATOR-COMPATIBILITY.md#L23-L30"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs",
+            "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/evidence.json"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-RUST-SYSTEM-ALLOCATOR-COMPATIBILITY.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "c13686343782741c104083029e7a4dca634606e742b4b8f9c9ab0e6a8772ba20",
+      "structural_warnings": [
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "no recognizable evidence class; human claim-level review required"
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-RUST-SYSTEM-ALLOCATOR-COMPATIBILITY.md"
+    },
+    "STATIC-ALLOCATOR-SELECTION-2026-11-25": {
+      "blob": "47d5ba8f732a583fe8077c43f13ef96a217a7f35",
+      "claims": [
+        {
+          "check": "static",
+          "class": "native-observation",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "Any of the three per-route ownership flags or link dependencies contradict the table.",
+          "id": "STATIC-ALLOCATOR-SELECTION-2026-11-25/01",
+          "outcome_limit": "Rust/global and direct public C observations have different routing. Hidden calls, fully static libc and other targets are separate.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                7,
+                13
+              ],
+              "text": "| Configuration | Rust allocation observed in mimalloc region | Direct public C allocation observed in mimalloc region | Exported `malloc` provider |\n| --- | --- | --- | --- |\n| Rust System with named components | No | No | glibc |\n| Named Rust global allocator with named components | Yes | No | glibc |\n| Executable-linked public override with named components | Yes | Yes | Main executable |\n\nThe runner observes the public allocation symbol's image base and checks the allocator's own region and heap queries. It retains exact archive and ELF digests. The broad process override evidence covers the fixture's directly observed public calls. It leaves hidden allocation entry points inside other native libraries outside the checked scope.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-STATIC-ALLOCATOR-SELECTION-2026-11-25.md#L7-L13"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/STATIC-ALLOCATOR-SELECTION-01/evidence.json"
+          ]
+        },
+        {
+          "check": "static",
+          "class": "native-control",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "Aggregate cases/refusals or the observed failed alignment differ.",
+          "id": "STATIC-ALLOCATOR-SELECTION-2026-11-25/02",
+          "outcome_limit": "108 case-level aggregate layout checks across 3.7.1 profiles and a distinct legacy 2.0.9 alignment refusal.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                17,
+                21
+              ],
+              "text": "The 3.7.1 profiles each check 36 size and alignment combinations, or 108 combined rows. The largest alignment is 4,096 bytes. Rust verifies zero initialization and preserved prefixes through reallocation. C allocation preserves the expected bytes. The explicit component reallocation and release preserve the exact owner. All 108 wrong-component release attempts return a refusal before freeing. The source oracle computes a separate checksum for every initialized block.\n\nThe legacy 2.0.9 static profile reports an alignment failure for a 1,024-byte component allocation requesting 256-byte alignment. The probe checks the returned address before reading or writing the block. This is a scoped refusal for the tested old provider and build. The preserving profiles use a separately built 3.7.1 archive. Its component ownership query differs from the older version's API and is selected from the actual development header.\n\nThe experiment separates per-executable policy, Rust-only global allocation, public C interposition and explicit component ownership. It provides correctness and link-closure evidence on one Linux configuration. It leaves other libc and OS combinations, concurrency through isolated component heaps, representative workloads, tail latency, allocator selection and handling of unobserved native calls open. [Allocator exit criteria](RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-STATIC-ALLOCATOR-SELECTION-2026-11-25.md#L17-L21"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/STATIC-ALLOCATOR-SELECTION-01/evidence.json"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-STATIC-ALLOCATOR-SELECTION-2026-11-25.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "0734461d6df634d5c57be41ac2f21123503c5444031bd8be290e3751a3e5822c",
+      "structural_warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for experiments/method",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline"
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-STATIC-ALLOCATOR-SELECTION-2026-11-25.md"
+    },
+    "TCMALLOC-ALLOCATION-CHURN-2026-11-30": {
+      "blob": "76624ba2e3b9cc16ac1aa7c9086825269deb6ff7",
+      "claims": [
+        {
+          "check": "churn",
+          "class": "native-observation",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "Primary and diagnostic samples overlap or the process and operation denominators disagree.",
+          "id": "TCMALLOC-ALLOCATION-CHURN-2026-11-30/01",
+          "outcome_limit": "The primary counts, separate trim diagnostic and in-process cache flag are preserved. No allocator-only latency is inferred.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                52,
+                52
+              ],
+              "text": "The primary comparison collected 392 processes and 425,721,856 completed allocation/release cycles. The 14 diagnostic processes are separate. Every primary sample passed the binding and workload checks. All 98 measured Google TCMalloc processes reported inactive per-CPU caches. The cgroup recorded 24 additional throttled periods during the full run, so the timings include some quota contention.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md#L52"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/TCMALLOC-CHURN-01/observations.json"
+          ]
+        },
+        {
+          "check": "churn",
+          "class": "native-measurement",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "Rank, throughput unit or mixed/small cohort denominator disagrees.",
+          "id": "TCMALLOC-ALLOCATION-CHURN-2026-11-30/02",
+          "outcome_limit": "The observed rank applies to discrete same-thread/handoff size/worker cells. Observed ranges do not establish universal ordering.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                56,
+                57
+              ],
+              "text": "| CHURN-01 | Experimental result. gperftools TCMalloc Minimal had the highest median throughput in all 14 tested workload cells. Observed ranges overlap in some cells. |\n| CHURN-02 | Experimental negative result for a general modern TCMalloc speed claim. Google TCMalloc exceeded glibc's median in all seven mixed cases, but had a lower median in six of seven small cases. In the small two-worker case the medians changed order between same-thread release and handoff, with overlapping observed ranges. |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md#L56-L57"
+            },
+            {
+              "lines": [
+                63,
+                68
+              ],
+              "text": "| Size classes | Release path | glibc | jemalloc | gperftools TCMalloc | Google TCMalloc |\n| --- | --- | ---: | ---: | ---: | ---: |\n| 16–512 B | Same thread | 41.06 | 56.03 | 113.46 | 30.15 |\n| 16–512 B | Handoff | 35.84 | 41.13 | 88.88 | 38.09 |\n| 64 B–16 KiB | Same thread | 1.50 | 2.92 | 22.37 | 10.32 |\n| 64 B–16 KiB | Handoff | 1.21 | 2.81 | 22.20 | 10.23 |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md#L63-L68"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/TCMALLOC-CHURN-01/observations.json"
+          ]
+        },
+        {
+          "check": "churn",
+          "class": "native-measurement",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "Converted raw post-free medians or process sample counts disagree.",
+          "id": "TCMALLOC-ALLOCATION-CHURN-2026-11-30/03",
+          "outcome_limit": "Process RSS at 50 ms includes idle live threads and allocator/runtime overhead. It does not identify task-owned live payload.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                58,
+                58
+              ],
+              "text": "| CHURN-03 | Experimental result. Both TCMalloc variants kept about 44–45 MiB resident 50 ms after release in the two-worker mixed same-thread case, versus about 8 MiB for default glibc. |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md#L58"
+            },
+            {
+              "lines": [
+                74,
+                83
+              ],
+              "text": "For the mixed, same-thread case with two workers, both workers together held 39.06 MiB of requested live payload at the diagnostic sample. The same workload produces these median allocation timing, fault and memory observations.\n\n| Quantity | glibc | jemalloc | gperftools TCMalloc | Google TCMalloc |\n| --- | ---: | ---: | ---: | ---: |\n| Mean allocation and touch, ns/object | 1026.3 | 409.9 | 36.2 | 109.3 |\n| Minor faults per 1,000 timed cycles | 948.50 | 120.40 | 0.04 | 0.09 |\n| Live batch RSS, MiB | 40.04 | 47.58 | 44.91 | 43.54 |\n| Process peak RSS, MiB | 40.02 | 201.94 | 45.08 | 43.96 |\n| RSS after 50 ms with workers alive, MiB | 8.04 | 184.96 | 45.06 | 43.94 |\n| RSS immediately after joining workers, MiB | 1.13 | 3.92 | 45.08 | 43.96 |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md#L74-L83"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/TCMALLOC-CHURN-01/observations.json"
+          ]
+        },
+        {
+          "check": "churn",
+          "class": "native-control",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "The diagnostic ranges fail to separate, or the faults/RSS throughputs disagree.",
+          "id": "TCMALLOC-ALLOCATION-CHURN-2026-11-30/04",
+          "outcome_limit": "Independent default and tuned samples compare a composite glibc trimming policy. Causal provider internals remain unmeasured.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                59,
+                59
+              ],
+              "text": "| CHURN-04 | Experimental result. The glibc trimming diagnostic changed both throughput and resident memory. This supports a policy-sensitive explanation for much of the observed default-to-default throughput gap in that case. |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md#L59"
+            },
+            {
+              "lines": [
+                91,
+                99
+              ],
+              "text": "Each cell gives the median and observed range of the separate seven-process group. No major faults were observed in the primary or diagnostic processes.\n\n| Mixed sizes, same-thread release, two workers | glibc defaults | glibc with automatic trimming disabled |\n| --- | ---: | ---: |\n| Million completed cycles/s | 1.24 (0.84–1.44) | 17.89 (13.35–18.71) |\n| Minor faults per 1,000 cycles | 948.503 (948.503–948.503) | 0.008 (0.008–0.008) |\n| RSS after 50 ms, MiB | 8.04 (8.03–8.04) | 40.09 (40.09–40.09) |\n\nThe tuned glibc group's range exceeds the observed range for Google TCMalloc in the corresponding primary case (9.70–11.48 million/s) and stays below gperftools TCMalloc (20.65–24.17 million/s). The result connects the measured speed gap to the interaction of the workload with reuse and trimming policy. The benchmark does not trace individual system calls or attribute the remaining gap to particular allocator internals.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md#L91-L99"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/TCMALLOC-CHURN-01/observations.json"
+          ]
+        },
+        {
+          "check": "source",
+          "class": "recommendation",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "A selected default is treated as a decision without a normative record.",
+          "id": "TCMALLOC-ALLOCATION-CHURN-2026-11-30/05",
+          "outcome_limit": "Policy and provider should be measured separately before adoption. No runtime allocator choice is authorized.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                103,
+                109
+              ],
+              "text": "For LLMLang, this evidence supports comparing allocator policy alongside allocator identity. The results make short-lived, mixed-size batches a useful workload for evaluating both speed and post-release RSS. The modern wrapper should be evaluated on representative LLMLang traces with its cache mode recorded before extending this result to deployment.\n\nThis test uses deterministic batches, two size distributions and two pinned CPU cores on one Linux x86-64 guest. Four and eight workers oversubscribe those cores. The effects of provider internals, OS scheduling, page placement and shared host load are not isolated. All measured allocations are short-lived and all rounds use the same batch size. The benchmark omits mixed lifetimes, tail allocation latency, zeroed or aligned allocation, explicit trimming, sustained memory pressure, cross-process ownership, and representative Toolchain Server or compiler traces. The ranges summarize repeat-run variation and carry no statistical confidence level.\n\nThe older graph and virtual-address experiments answer separate questions. In particular, a higher process RSS after release does not imply a larger task-owned live payload or identify the cause of retention. RT-26 would need to account for logical task usage and independently characterize any process-level resident-memory control. [RT-26 hierarchical resource accounting](../RT-26/RT-26-HIERARCHICAL-RESOURCE-ACCOUNTING-AND-ENFORCEMENT.md)\n\nNo allocator default, supported per-CPU mode, or draft change is selected.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md#L103-L109"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/TCMALLOC-CHURN-01/observations.json"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "b810fad91d633e5469d23f6befb328193a514e282036f16d8c1659859e62eef3",
+      "structural_warnings": [],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md"
+    },
+    "WORKLOAD-FIT-RECHECK-2026-11-24": {
+      "blob": "4dbf01151f1cae3b20478c82db9455000af878f4",
+      "claims": [
+        {
+          "check": "graph",
+          "class": "historical-reanalysis",
+          "criterion": "allocator-integration/c1",
+          "falsifier": "The recalculated historical data differ from the underlying experiment.",
+          "id": "WORKLOAD-FIT-RECHECK-2026-11-24/01",
+          "outcome_limit": "Original glibc/jemalloc graph denominator and effect scope are preserved. A historical host result does not identify current availability.",
+          "reproduction_class": "independent_recalculation_of_retained_data",
+          "source_ranges": [
+            {
+              "lines": [
+                16,
+                28
+              ],
+              "text": "The existing compatibility experiment establishes only one bounded integration fact: Rust `System` allocation/free/resize sequences and a direct C failed-resize preservation probe passed with glibc 2.41 and jemalloc 5.3.0 under one dynamically linked Linux x86-64 configuration. It does not establish general FFI safety, static linking, other allocator APIs, Rust `GlobalAlloc` replacement, teardown, or portability.\n\nThe archived graph benchmark contains 16 fresh-process runs (eight per provider), one source SHA, one verified traversal checksum, and two candidates: glibc and jemalloc. It constructs 200,000 graph nodes / 995,740 incoming edges, then measures graph construction and dependency traversal/serialization. Observed medians/ranges were:\n\n| Metric | glibc | jemalloc | Interpretation |\n|---|---:|---:|---|\n| Build time | 59.9 ms (53.5–121.6) | 61.3 ms (58.3–72.4) | ranges overlap; one glibc outlier widens its range |\n| Traverse/serialize | 108.1 ms (103.1–118.4) | 106.4 ms (97.2–115.6) | ranges overlap |\n| Live RSS | 45,410 KiB | 44,366 KiB | jemalloc lower on this sample |\n| Peak RSS | 49,554 KiB | 54,680 KiB | jemalloc higher on this sample |\n| RSS after drop | 36,418 KiB | 36,348 KiB | jemalloc has one high outlier (44,440 KiB) |\n\nAll 16 checksums match. These observations support keeping build, traversal, live, peak, and post-drop metrics separate. They do not establish an allocator speedup or a general memory advantage. The report's eight samples per provider are too few to give reliable tail latency or confidence intervals, and `after_drop` is one 50 ms sample, not a reclamation/fragmentation measure.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md#L16-L28"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-BENCH-01/results-linux-x86_64.json"
+          ]
+        },
+        {
+          "check": "source",
+          "class": "historical-coverage",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "The cited historical evidence already covers an item labelled missing at that cutoff.",
+          "id": "WORKLOAD-FIT-RECHECK-2026-11-24/02",
+          "outcome_limit": "The dated gap table predates later macOS, TCMalloc and LLMLang receipts. Its stated evidence cutoff delimits applicability.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                34,
+                42
+              ],
+              "text": "| Large semantic graph construction and reverse-use impact | Synthetic Rust graph build/traverse/serialize | Partial | Use an actual LLMLang toolchain path once executable source and declared inputs exist; include canonicalization/hash cost distinctly |\n| Compilation and incremental/cold/warm cache | RT-01 names provider replacement and RT-11 has a C action graph, but no allocator comparison against it | Not measured | Run same pinned LLMLang or Rust toolchain workflow under each allocator, preserving clean-output/evidence equivalence |\n| Package index/archive construction and validation | Package research specifies index/archive metrics, no allocator comparison | Not measured | Reuse actual index/archive fixtures and report archive validation, peak memory and serialization costs |\n| Concurrent Toolchain requests/jobs | RT-19 has an in-memory lifecycle prototype and now a protocol comparison, no representative concurrent persistent service | Not available as allocator workload | Need durable service/workspace implementation and repeatable concurrency mix first |\n| Short-lived burst plus long-lived retained objects | Graph and traversal buffers coexist; one post-drop RSS sample | Partial | Separate lifetime classes, repeat phases, pressure/quiescence observations and allocator-level statistics |\n| Required candidates | Linux glibc and jemalloc only | Partial | Assess modern Google TCMalloc and mimalloc or record scoped exclusion; pin integration path and versions |\n| FFI and allocator-pairing safety | Direct C allocation probe and Rust `System` sequences | Partial | Exercise actual LLMLang/native library ownership boundaries, static/dynamic modes, cross-allocator rejection, startup/shutdown |\n| Portability / target support | One Linux x86-64 host | Not established | Align with supported RT-10/RT-13 targets and supported libc/link/deployment modes |\n| Memory pressure / contention / tail latency | CPU pinned, eight fresh processes; no memory pressure, concurrent allocation stress or p95/p99 | Not measured | Controlled repeated and concurrent runs under defined pressure, report distributions and failure behavior |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md#L34-L42"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md",
+            "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-BENCH-01/results-linux-x86_64.json"
+          ]
+        },
+        {
+          "check": "source",
+          "class": "historical-environment",
+          "criterion": "allocator-integration/c2",
+          "falsifier": "The present runtime is used to infer a different historical availability status.",
+          "id": "WORKLOAD-FIT-RECHECK-2026-11-24/03",
+          "outcome_limit": "Historical Rust and library availability is author-reported. This does not transfer to the current executor.",
+          "reproduction_class": "exact_source_reading_no_new_run",
+          "source_ranges": [
+            {
+              "lines": [
+                48,
+                54
+              ],
+              "text": "At the recheck environment on Debian 13 x86-64 / Linux `6.18.57`, `jemalloc` is available but `rustc` is absent; `ldconfig` reports no TCMalloc or mimalloc libraries. Therefore I could not rerun or extend the Rust benchmark here. No substitute Python/C timing result is presented as allocator evidence. Availability of Rust and the remaining candidates is an external toolchain/environment dependency for the next benchmark wave.\n\n## Decision-relevant conclusion\n\nThe current evidence allows only this bounded comparison: the same synthetic Rust graph workload produced overlapping timing ranges, slightly lower live RSS but materially higher peak RSS for jemalloc, with matching checksums on one pinned Linux configuration. This supports retaining the platform default as the baseline while widening workload and candidate coverage; it does not select or reject jemalloc.\n\nA practical next sequence is: (1) make Rust and both missing allocator candidates available on the pinned runner; (2) extend compatibility checks across required allocators before benchmarking; (3) add executable package/archive workload and actual cache/toolchain workload where source paths exist; (4) add long/short lifetime, concurrency and memory-pressure phases; (5) only then compare target support, operational controls, and results across supported RT-10/RT-13 profiles. RT-01 task prevalence/weights, full runtime target matrix, and the currently absent persistent Toolchain workload remain explicit dependencies.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md#L48-L54"
+            }
+          ],
+          "sources": [
+            "research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md"
+          ]
+        }
+      ],
+      "path": "research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "e66feef98011703ec854a5f29129063f790814ff0d0159012e3240ecd98ede40",
+      "structural_warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for formal model/assumptions",
+        "missing section for limitations",
+        "missing section for draft impact/traceability",
+        "missing metadata: Baseline"
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md"
+    }
+  },
+  "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+  "supporting_sources": {
+    "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-BENCH-01/graph.rs": {
+      "blob": "1169ae994d1af6f4bbf308e88ba945e2a986585c",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "a23123a51683160c9b35f179c3a778da07bf8326144ee84ed67544584f3e6c51",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/PROTOTYPES/ALLOCATOR-BENCH-01/graph.rs"
+    },
+    "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-BENCH-01/results-linux-x86_64.json": {
+      "blob": "9309342170cc3d4be687186c1de65fe5341210c5",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "13bda0796aca8fb94f3b2660455983e797d953236eebb6dbb3339aa2a7f51519",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/PROTOTYPES/ALLOCATOR-BENCH-01/results-linux-x86_64.json"
+    },
+    "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs": {
+      "blob": "40f3a1cc16b7d81a2796e3bf99ca9f1fe4cbb018",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "f19188d110aa54729a159812067644c939859dd47c29731c964ee96fd02774dc",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs"
+    },
+    "research/runtime-and-systems/RT-25/ALLOCATOR-CONCURRENT-01/evidence.json": {
+      "blob": "0976638eb9b6ea7affebe4049726ad2c5f997ab8",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "8a11be14863689ffd5a1acf300cbcab508e9299842595c9c436b7018bffc2eba",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/ALLOCATOR-CONCURRENT-01/evidence.json"
+    },
+    "research/runtime-and-systems/RT-25/ALLOCATOR-HOST-LINK-REPLAY-01/concurrent.json": {
+      "blob": "ec139a0d110545268e6698e8e664f65edc2e3b67",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "13f46cff08bb5ddba385f17e257ab428d57f2f6d59f48fff2ad8fddbb2f96af8",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/ALLOCATOR-HOST-LINK-REPLAY-01/concurrent.json"
+    },
+    "research/runtime-and-systems/RT-25/ALLOCATOR-HOST-LINK-REPLAY-01/static.json": {
+      "blob": "c8010d720b0c4d00d5b95093e626f31c4a9c7181",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "9857c41ca77e075313d938ca5b28b7fbf082c543d6121da7abed527c1a53db57",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/ALLOCATOR-HOST-LINK-REPLAY-01/static.json"
+    },
+    "research/runtime-and-systems/RT-25/ALLOCATOR-REPLAY-01/evidence.json": {
+      "blob": "6273c86f71ce865327cd4c93ea226d89a0e38c58",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "a486eb60f0c2dfe254f63306b1582a3f887bf585692e1284ca3f9401d4f04d49",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/ALLOCATOR-REPLAY-01/evidence.json"
+    },
+    "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/evidence.json": {
+      "blob": "726b160c4fcf6afc6583df04e12badb43b4047fd",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "fc1594590154f8f96a4b2e65848d27eeabdd5b1709c2abafc1f4dc887e8e850a",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/evidence.json"
+    },
+    "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/run.py": {
+      "blob": "adbfd4d15ee3dcac2d6cf6c906e5c4580bfd2cc7",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "25095a95097c99077b8ee8185abad98d6eb254b01623d747a9c218ed12d5f997",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/run.py"
+    },
+    "research/runtime-and-systems/RT-25/CONCURRENT-ALLOCATOR-PRESSURE-01/samples.json": {
+      "blob": "c386aff00203aaeb7b601856e33b28094f03de0a",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "72d119e4fa8a9af218d2edaea88d2c1aa596936b1bc8544766a41538243bfeba",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/CONCURRENT-ALLOCATOR-PRESSURE-01/samples.json"
+    },
+    "research/runtime-and-systems/RT-25/DARWIN-CONCURRENT-01/observations.json": {
+      "blob": "3a23a599a1640d941aa1c0c28e0954aa72ed42f4",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "bf841ee7f88a09ea3c0b3e37f2c7f753fdb6a75cda11c2ad4df74e00a0a77596",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/DARWIN-CONCURRENT-01/observations.json"
+    },
+    "research/runtime-and-systems/RT-25/DARWIN-CONCURRENT-01/run.py": {
+      "blob": "f567b3aff27b38463df54057c7f1e6a27d9f093c",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "630a13e67a4db44b32702be1bb1c9443fd4af127fef26d60adfa599ae8df5f8a",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/DARWIN-CONCURRENT-01/run.py"
+    },
+    "research/runtime-and-systems/RT-25/FFI-OWNERSHIP-01/client.c": {
+      "blob": "b95324c552b3c3bcbae1bda882d67299d4c2ae6a",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "74b8807a51c30a5bb626c4b99b829d55d4b5f64aaba084fe5b73f8d707125e72",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/FFI-OWNERSHIP-01/client.c"
+    },
+    "research/runtime-and-systems/RT-25/FFI-OWNERSHIP-01/evidence.csv": {
+      "blob": "1fe9fdbf6429307b476a4fb668c110634f2531e3",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "bd78b2f0b0026183a04dec0c40ef7f7469ff53380fa5272f25c9ad65d4ed2446",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/FFI-OWNERSHIP-01/evidence.csv"
+    },
+    "research/runtime-and-systems/RT-25/FFI-OWNERSHIP-01/provider.rs": {
+      "blob": "74704d11a70b9ad0bf615826fe9ea46e4c0729d1",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "040c6e8dcd06f8cc3487557244718233a7a2fa3e2fb0db0e65150e5fc4b551ae",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/FFI-OWNERSHIP-01/provider.rs"
+    },
+    "research/runtime-and-systems/RT-25/FFI-OWNERSHIP-01/replay.sh": {
+      "blob": "8e94eba02361995bbe39e714d1d06d24f2c82c9f",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "56a0782b7615a243a7f56035dfb067d2ba41d909830dbbbe4ae94f219f4f7827",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/FFI-OWNERSHIP-01/replay.sh"
+    },
+    "research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/criteria.json": {
+      "blob": "dd07be571858f7210e1d32d5ea29f58655099d94",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "906df1db465b5496b38eeab8a7f341f61b31284ae0538996290eea5b8a750aec",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/criteria.json"
+    },
+    "research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/evidence.json": {
+      "blob": "8bd9452d8348d04223e9f5dbc86cf815d0adea80",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "eefa3e5da98efd9ba2a312cbc589589096c2d04391c8cf8df1aa72e172ff100e",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/evidence.json"
+    },
+    "research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/replay-comparison.json": {
+      "blob": "200b59d5f64665953a9b3269162183a1769123ad",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "5ba4281d7398524674f170592fe9728a1f3876a0cb172890d35eb4c2b0216400",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/replay-comparison.json"
+    },
+    "research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/replay.json": {
+      "blob": "38297ce9034fbd03ad5a963345088986aed9178f",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "5a3319fb9c5099bfc9d60610b34acc18d26573918e6f31fd6164fe53ef9c951e",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/LLMLANG-PARALLEL-PACKETS-01/replay.json"
+    },
+    "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/build-evidence.json": {
+      "blob": "04ea6c9f8075ba68f83ae766629f30cb9b517893",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "d9ef4f6fdea2b8a56b99d0eefb5dfcfcbb7d82f84f616b0894c0bd021feb270a",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/build-evidence.json"
+    },
+    "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/build.sh": {
+      "blob": "27b4b509868c0d071d77b85f195bc2a743f8e6d5",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "56226360ecdefc603d297cdc96418b0f9b0d41bd9b85fc11fa3f146bd03b9915",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/build.sh"
+    },
+    "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/evidence.json": {
+      "blob": "ba27128fa6d9791a10eefc1106d3eab03f60ff9a",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "4b7466f88d119c2d9d15305cbc20a7ff7932a38ccbf5fe79bd43ee938e9f1ef6",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/evidence.json"
+    },
+    "research/runtime-and-systems/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md": {
+      "blob": "adeb133a6008802bfd723838cd201081ebcc7f5b",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "1bf48e360f7f3785364750a4b09b72df0830175b7039aeb498d1fd5550a97c20",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md"
+    },
+    "research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md": {
+      "blob": "4dbf01151f1cae3b20478c82db9455000af878f4",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "e66feef98011703ec854a5f29129063f790814ff0d0159012e3240ecd98ede40",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md"
+    },
+    "research/runtime-and-systems/RT-25/STATIC-ALLOCATOR-SELECTION-01/evidence.json": {
+      "blob": "27059562b029ca6998d3bf483dcc5fc3d1e8d4b2",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "4b6440949513c951b92a29c9e95f28a32f1dc6b2473aa7c9f8922b4065bd3b5a",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/STATIC-ALLOCATOR-SELECTION-01/evidence.json"
+    },
+    "research/runtime-and-systems/RT-25/TCMALLOC-CHURN-01/observations.json": {
+      "blob": "63e1c9629cea01a0914afeb68b9a41f64e87902c",
+      "revision": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+      "sha256": "4eb336d1b65671bc4308986cbe70d9e5822f6db13ef99d411c5754caef0e2d4b",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/023b7f5d98db3771dc1b29123c0821b8d3703c42/research/runtime-and-systems/RT-25/TCMALLOC-CHURN-01/observations.json"
+    }
+  }
+}

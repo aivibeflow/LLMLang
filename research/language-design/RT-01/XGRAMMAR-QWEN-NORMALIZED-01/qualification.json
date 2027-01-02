@@ -1,0 +1,90 @@
+[
+  {
+    "id": "cal_a",
+    "family": "gain",
+    "current": "c61",
+    "previous": "c60",
+    "state": {
+      "east": {
+        "gain": 6,
+        "bias": 8
+      },
+      "west": {
+        "gain": 2,
+        "bias": 4
+      }
+    },
+    "brief": "Set only the west slot's multiplier to 0. Leave its additive component and the east slot alone.",
+    "target": {
+      "slot": "west",
+      "field": "gain",
+      "value": 0
+    }
+  },
+  {
+    "id": "cal_b",
+    "family": "bias",
+    "current": "c73",
+    "previous": "c77",
+    "state": {
+      "east": {
+        "gain": 8,
+        "bias": 6
+      },
+      "west": {
+        "gain": 0,
+        "bias": -2
+      }
+    },
+    "brief": "Change the east additive offset to -4. Neither multiplier should change.",
+    "target": {
+      "slot": "east",
+      "field": "bias",
+      "value": -4
+    }
+  },
+  {
+    "id": "cal_c",
+    "family": "gain",
+    "current": "c88",
+    "previous": "c84",
+    "state": {
+      "east": {
+        "gain": 8,
+        "bias": 0
+      },
+      "west": {
+        "gain": 4,
+        "bias": 6
+      }
+    },
+    "brief": "Multiply east inputs by -2 instead of 8. Keep the current offset.",
+    "target": {
+      "slot": "east",
+      "field": "gain",
+      "value": -2
+    }
+  },
+  {
+    "id": "cal_d",
+    "family": "bias",
+    "current": "c95",
+    "previous": "c93",
+    "state": {
+      "east": {
+        "gain": -2,
+        "bias": 2
+      },
+      "west": {
+        "gain": 2,
+        "bias": -4
+      }
+    },
+    "brief": "Only adjust the west output's bias to 8. Keep the existing multiplier.",
+    "target": {
+      "slot": "west",
+      "field": "bias",
+      "value": 8
+    }
+  }
+]

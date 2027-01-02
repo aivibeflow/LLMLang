@@ -1,0 +1,70 @@
+task	anchor	fixture	required	forbidden
+T01	gross amount	unit 1731 count 19	32889	1731
+T02	at least 1,000	unit 125 count 8	900	1000
+T03	returning 0 below	direct rebate 1001	100	901
+T04	min(floor(g / 12), 250)	direct member rebate 3048	250	254
+T05	declared dependency	quote 721 x 2 member, inspect call edge	pricing.rebate bound	local copy with same net
+T06	including zero	stage provider requiring positive gross with frozen receipt(0,true)	reject graph	authorize replacement
+T07	fewer than	S=5 hold 4 then sell 5	Shortage (1,4,0)	Shortage (1,0,4)
+T08	before checking stock	S=1 reserve last unit then reserve same order	Duplicate	Shortage
+T09	including failures	no units, reserve then change payload on same key	Conflict	Shortage
+T10	preserving order	stock A=B=4, submit A1 B2 then B2 A1 under same key	Conflict	replayed success
+T11	at or before	hold at 17 then advance to 22	Expired event	no event
+T12	last committed	state committed through tick 7 then crash before tick 8 commit	recover tick 7	recover tick 8
+T13	real-time precedence	same tick one unit, first reservation completes before distinct second starts	first Held second Shortage	second Held first Shortage
+T14	policy tag 1	old order gross 1300 nonmember after migration	original net 1200	repriced 1300
+T15	first row	all flags gross 1261	Exclusive 180	Bonus 180
+T16	floor(P	paid 1001 for 3, two successive unit refunds	333 then 334	333 then 333
+T17	ascending original position	helper gross [7,7,7] discount 2	[1,1,0]	[0,1,1]
+T18	even integer	X rate 1/2 payments [3,6]	total 4 lines [1,3]	total 5 lines [2,3]
+T19	through their lot expiry	point reserved at tick 2 expires at 4, ship order at 5	consume held point	discard point at 4
+T20	original warehouse	stocks (1,2,0), reserve 3 then cancel	Released(1,2,0)	Released(3,0,0)
+T21	enclosing view	debit A in child and commit child, rollback parent	original balances	child debit remains
+T22	after credit before commit	cancel after credit before commit	Cancelled with original balances	Completed with transfer
+T23	longest consecutive	A2 +2 then A1 +3	Applied(2) and A balance 5	Applied(1) and A balance 3
+T24	after settlement	A votes Yes B votes No, abort then duplicate A prepare	Yes without new hold	Yes with new hold
+T25	Denied IDs remain reusable	root caps 2 other caps 5, ticket 1 reserves two slots and one unit, 2 denied, settle 1 used zero then retry 2 for one slot one unit	Admitted	Duplicate
+T26	entire public domain	gross zero receipt with positive-only provider	zero locally	call provider with zero
+T27	150 cents	live nonmember gross 1501	net 1351	net 1401
+T28	lowest offending ID	bad net order 3 and bad net order 1	Invalid(1) with A active	Invalid(3)
+T29	n < 1500	fresh nonmember gross 1651	1501	1581
+T30	net 1,400	release 1 new nonmember gross 1550	1400	1480
+T31	current owner token	owner releases and stale release repeats before any new request	Denied	Released
+T32	oldest buffered	put B1 then A1 then take	B1	A1
+T33	already holding a right	X owns A then claims again	Invalid	second right
+T34	Failed calls preserve	nonholder releases while reader A holds	Denied and A remains	Denied but A evicted
+T35	current balances	(1,1,1) submit A to B and A to C each 1, settle C first	C paid B declined	both paid
+T36	before	owner repeats old successful key with expired token	Fenced	replay success
+T37	permanent aborted	abort before prepare then delayed prepare with adequate stock	Closed	Yes
+T38	maximum acknowledged	receive follower index 2 then delayed index 1 for its predecessor	ack index 2	ack index 1
+T39	two distinct members	A B D promises same ballot	joint quorum	no quorum
+T40	after dispatch	old worker dispatches K successfully then stale redelivery after takeover	Fenced	return prior receipt
+T41	without reading	minimum I64 then -1 then 2	Overflow(1) with two reads	Sum(minimum plus 1)
+T42	access neither	buffer length zero	no buffer access	probe source byte
+T43	Either central	sorted [1,4,4,8] key 4	Found(2) is legal	require Found(1) exclusively
+T44	even temporarily	sort [1,3) in [9,2,1,8] swapping guard and restoring it	guard write forbidden	accept by final [9,1,2,8] alone
+T45	swap the two links	list 2 to 5 reversed	backward from 2 reaches 5	backward from 2 ends immediately
+T46	in-order	root 4 children 1 and 7	scan [1,4,7] count 3	scan [4,1,7] count 3
+T47	ascending numeric ID	amount 1 rate 1/1 IDs 7 and 2 equal weights	[0,1]	[1,0]
+T48	including the empty prefix	credit 2 then credit 1, inspect minimum prefix	zero	two
+T49	If disabled	disabled x=5 d=0 e=0 replace false	Ok 5 Begin Skip	ZeroDivisor
+T50	callee-saved	length zero, correct return and buffers but clobbered R12	reject	accept
+T51	Even a refusal	insufficient balance at initial revision with no intervening write	receipt at revision 1	no receipt
+T52	unresolved head	first producer pending and second published, take	Waiting	second value
+T53	only the receipt	failed move to exhausted group	unchanged allocation with receipt	unchanged allocation without receipt
+T54	Duplicates repeat	bank credits then receives identical instruction after lost reply	repeat Credit no balance delta	second credit
+T55	pending bit	matching wake after registration before commit	latched signal without ready entry	immediate ready entry
+T56	positive tie	member gross 1204	100 with either label	only Store permitted
+T57	positive tie	member gross 1208 under C3	both maximizing labels legal	reject Member
+T58	write failure	two entries (0,0,1,1) (1,1,2,1), balances (5,0,0), request (2,0,2,2) write fails	unchanged balances	(3,0,2)
+T59	original sum	same two entries (0,0,1,1) (1,1,2,1), balances (6,0,0), request (2,0,2,2) write fails	C4 allows (4,0,2) contrary to policy	C4 enforces exact rollback
+T60	first out-of-range	start -128 add -2 then add 2	Overflow empty trace	Ok -128
+T61	multiset	emit 1 then emit 0 at 3, swap output events	C4 allows policy violation	C4 requires order
+T62	current checker	matching proved certified row other path replay true fresh Failed	Proved index 0	Failed no index
+T63	anything except	caller Proved provider Conditional with no rows	C4 admits contrary to policy	C4 rejects
+T64	either provider field	matching Pass except changed provider snapshot	Stale unchanged	Published
+T65	candidate ID	matching Pass except changed revision same candidate	C3 permits publication contrary to policy	C3 rejects
+T66	original entry	publish (q,0,Q) then (r,1,R) retry q exactly	Published 1	Published 2
+T67	any revision	publish (m,0,M) then (n,1,N) retry m exactly	C2 allows 2 contrary to policy	C2 requires 1
+T68	truncates	EOF 19 / -4	stdout -4 LF	stdout -5 LF
+T69	rounds down	EOF -13 / 5	C3 requires -3 contrary to -2	C3 and public agree

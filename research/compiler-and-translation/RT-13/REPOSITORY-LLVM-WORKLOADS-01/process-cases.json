@@ -1,0 +1,23 @@
+{
+  "0001-hello-world": [
+    {"id": "ordinary", "args": [], "stdin": ""},
+    {"id": "ignored-extras", "args": ["go", "again"], "stdin": "ignored\n"}
+  ],
+  "0003-calculator": [
+    {"id": "sum", "args": [], "stdin": "12 + 30\n"},
+    {"id": "subtract", "args": [], "stdin": "12 - 30\n"},
+    {"id": "multiply", "args": [], "stdin": "7 * -6\n"},
+    {"id": "divide", "args": [], "stdin": "20 / 4\n"},
+    {"id": "truncates", "args": [], "stdin": "-7 / 2\n"},
+    {"id": "zero-divisor", "args": [], "stdin": "5 / 0\n"},
+    {"id": "signed-max", "args": [], "stdin": "9223372036854775807 + 0\n"},
+    {"id": "signed-min", "args": [], "stdin": "-9223372036854775808 / 1\n"},
+    {"id": "add-overflow", "args": [], "stdin": "9223372036854775807 + 1\n"},
+    {"id": "subtract-overflow", "args": [], "stdin": "-9223372036854775808 - 1\n"},
+    {"id": "multiply-overflow", "args": [], "stdin": "-9223372036854775808 * -1\n"},
+    {"id": "divide-overflow", "args": [], "stdin": "-9223372036854775808 / -1\n"},
+    {"id": "out-of-range-input", "args": [], "stdin": "9223372036854775808 + 0\n"},
+    {"id": "extra-token", "args": [], "stdin": "1 + 1 extra\n"},
+    {"id": "first-lf", "args": [], "stdin": " \t+03\t * \r-04 \nignored\n"}
+  ]
+}

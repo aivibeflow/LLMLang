@@ -1,0 +1,107 @@
+{
+  "python": "3.12.14",
+  "kernel": "6.18.64",
+  "tools": {
+    "clang": {
+      "version": "Debian clang version 19.1.7 (3+b1)",
+      "sha256": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a"
+    },
+    "linker": {
+      "version": "Debian LLD 19.1.7 (compatible with GNU linkers)",
+      "sha256": "7a2fd87d82662beac4371a1a21067b37cd4b7d43777aa61c089d85c45f772f6e"
+    },
+    "qemu": {
+      "version": "QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+      "sha256": "0dfd6c04c472cf2e6478092caf090a963a6e9ae354ffe39cfc309966430c093e"
+    }
+  },
+  "sources_sha256": {
+    "research/language-design/RT-04/PLATFORM-ISSUER-01/run.py": "eb591972e06097f30e41ec192285108bfb1474ca09f579edcdacb7cce8045ebc",
+    "research/language-design/RT-04/PLATFORM-ISSUER-01/issuer.c": "96b1bea7c6c001a3cc7c217e2cfafe5a7cdfe07190dfaf13c0fdb86286a8971a",
+    "research/language-design/RT-04/PLATFORM-ISSUER-01/start.S": "eb6f86a0b2b5d407c5cddf18a198bc6d13545d6491cabb00bb11e68f56502c32",
+    "research/runtime-and-systems/RT-37/cortex-m3-closure/run.py": "5ec43ef68d29aaf7bc88bcbf7e97e46f59abdfa18dbb567897333d8a23092477",
+    "research/runtime-and-systems/RT-37/cortex-m3-startup-retention/memory.ld": "f70f527b749b58c3ac152d4b041db7927ef35d6339b53ab01bc7b29f751b9845"
+  },
+  "cases": [
+    "unchanged",
+    "ancestor_before_check",
+    "ancestor_after_check",
+    "unrelated_after_check",
+    "ancestor_after_effect",
+    "invalid_issuer",
+    "excessive_scope",
+    "child_after_check",
+    "reissue_before_check"
+  ],
+  "linux": {
+    "possession": [
+      "E",
+      "rE",
+      "rE",
+      "uE",
+      "Er",
+      "D",
+      "D",
+      "rE",
+      "rE"
+    ],
+    "recheck": [
+      "E",
+      "rD",
+      "rE",
+      "uE",
+      "Er",
+      "D",
+      "D",
+      "rE",
+      "rD"
+    ],
+    "serialized": [
+      "E",
+      "rD",
+      "Er",
+      "Eu",
+      "Er",
+      "D",
+      "D",
+      "Er",
+      "rD"
+    ]
+  },
+  "cortex_m3": {
+    "possession": [
+      "E",
+      "rE",
+      "rE",
+      "uE",
+      "Er",
+      "D",
+      "D",
+      "rE",
+      "rE"
+    ],
+    "recheck": [
+      "E",
+      "rD",
+      "rE",
+      "uE",
+      "Er",
+      "D",
+      "D",
+      "rE",
+      "rD"
+    ],
+    "serialized": [
+      "E",
+      "rD",
+      "Er",
+      "Eu",
+      "Er",
+      "D",
+      "D",
+      "Er",
+      "rD"
+    ]
+  },
+  "cortex_image_sha256": "c394435483a10efa341dd243b5e1db5d050046c35fedaa1963744a93b8ccb3d4"
+}

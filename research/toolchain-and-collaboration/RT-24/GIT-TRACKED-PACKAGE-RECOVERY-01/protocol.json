@@ -1,0 +1,27 @@
+{
+  "experiment": "GIT-TRACKED-PACKAGE-RECOVERY-01",
+  "study": "snapshot-mapping-recovery",
+  "criterion": "c2",
+  "baseline": "d398b421bec056fb77623fd530581dceac4bc60f",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "previous": "research/toolchain-and-collaboration/RT-24/ORDINARY-WORKTREE-MAPPING-01",
+  "question": "Can the ordinary Toolchain reimport the exact source, snapshot and caller of a published package from each selected Git generation after producer state is gone?",
+  "histories": [
+    {"name": "initial", "export": "provider42", "ordinary_import": true},
+    {"name": "presentation_rename", "export": "provider42", "ordinary_import": true},
+    {"name": "body_edit", "export": "provider43", "ordinary_import": true},
+    {"name": "missing_tracked_package", "export": null, "ordinary_import": false},
+    {"name": "same_value_recreation_in_slot", "export": "provider43", "ordinary_import": true}
+  ],
+  "observables": [
+    "Reconstruct each committed Git blob independently from a fresh clone without hard links or reference to the author catalog. Compare it to the exact producer inventory before invoking the ordinary import.",
+    "Use a distinct fresh daemon/catalog for each Git generation. Compare snapshot identity, selected provider, retained caller and its required contract to producer-side and JSON-export observations.",
+    "The missing tracked payload must prevent import even though the alias survives, and inspection must fail closed for its claimed snapshot.",
+    "For recreation, identical full Git trees and semantic inputs may reappear under a different commit. Neither equality licenses lineage continuity."
+  ],
+  "falsifiers": ["Any exact bytes or SPG edge disagreement, missing package accepted, or semantic snapshot altered by presentation rename alone."],
+  "excludes": ["synchronized Git/Toolchain publication", "ordinary merge/lineage implementation", "replay of earlier process exits", "physical durability", "new repository policy"],
+  "scratch_budget_mib": 2,
+  "hash_seeds": [37, 91]
+}

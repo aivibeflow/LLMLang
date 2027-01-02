@@ -1,0 +1,14 @@
+{
+  "infix/1": [
+    "Use infix/1. Constructors: x or choose; (u + v); emit(\"label\", u); op(\"provider\", a, b); pin(\"primary\", a, b); (yes if choose else no).",
+    "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 0))) if choose else emit(\"fallback\", (x + -4)))"
+  ],
+  "json-tree/1": [
+    "Use json-tree/1. Constructors: [\"arg\",\"x\"] or [\"arg\",\"choose\"]; [\"add\",u,v]; [\"emit\",\"label\",u]; [\"op\",\"provider\",a,b]; [\"pin\",\"primary\",a,b]; [\"if\",[\"arg\",\"choose\"],yes,no].",
+    "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-4]]]"
+  ],
+  "s-expression/1": [
+    "Use s-expression/1. Constructors: (arg \"x\") or (arg \"choose\"); (add u v); (emit \"label\" u); (op \"provider\" a b); (pin \"primary\" a b); (if (arg \"choose\") yes no).",
+    "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 0))) (emit \"fallback\" (add (arg \"x\") -4)))"
+  ]
+}

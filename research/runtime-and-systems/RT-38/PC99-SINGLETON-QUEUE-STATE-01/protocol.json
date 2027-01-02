@@ -1,0 +1,53 @@
+{
+  "baseline": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+  "checkpoints": [
+    "before-dequeue",
+    "before-append",
+    "before-schedule",
+    "switch-to-thread",
+    "after-schedule"
+  ],
+  "criteria": [
+    "c2",
+    "c3"
+  ],
+  "falsifiers": {
+    "identity": "Wrong exact kernel/media, linked call destination or linked field access for selected TCB, queue and bitmap symbols.",
+    "premise": "The live root TCB is not the caller, Running, under the audited priority/domain, with its selected queue initially empty.",
+    "provider_relation": "Initial dequeue changes the sampled ready state, empty append does not produce exact singleton head/end and associated ready bits, linked switch does not consume that TCB, or the common tail retains a queued flag, queue membership or incorrect action. Read the complete selected domain queue bank so a set bitmap paired with another live head also falsifies the singleton premise.",
+    "readout_controls": "Offline alterations to singleton pointer, level-two bit, queued flag or saved current-thread identity are accepted."
+  },
+  "id": "RT38-PC99-SINGLETON-QUEUE-STATE-01",
+  "input_sha256": {
+    "PC99-SYSCALL-RETURN-FLAGS-01/check.py": "6ff6ec64fb386b5b7301dcb30bcf21456a32e79a6c4b1cba24ffd0a3c4db02d0",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "SEL4-X64-BOCHS-YIELD-01/check.py": "ac5d30fdd47a460047763c73bf58cffa7688c3791d8bcf1840dd9d413aad42f2",
+    "SEL4-X64-BOCHS-YIELD-01/evidence.json": "34da75015c3294242c33b1903a8a5dddba3225ee27e6a108eebf92466778e691",
+    "SEL4-X64-BOCHS-YIELD-01/probe.S": "8f70980015b32d2c22b47f76145a868335e7ce1c1ee22f047947f1531dfdd012",
+    "SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BOOT-QUALIFICATION-01/probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+    "SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006",
+    "SEL4-X64-YIELD-DISPATCH-01/check.py": "664ac8a0c179b7d2374199a9ed23898913f8b43f6eb3c3c6be4b114c51a98bec",
+    "SEL4-X64-YIELD-DISPATCH-01/evidence.json": "0ec7a3b6f5cc9ed8db63d70b86502eabf241f301d464177a9ffe1cab515bf885"
+  },
+  "profiles": [
+    "fastpath-disabled",
+    "upstream-default"
+  ],
+  "question": "Does the exact stock PC99 Yield execution with one runnable root thread actually embed the expected empty-to-singleton-to-empty queue state relation, including the actual TCB and both ready bitmaps?",
+  "scope": "Two pinned non-MCS single-core images and one ordinary Yield with the exact existing user probe. Read only register state and the selected domain's known kernel objects. No hardware trace, proof of abstract/haskell/C refinement, complete LLMLang provider, alternative candidates, other priorities/domains, IPC or faults. Keep c2 and c3 open.",
+  "source_git_blobs": {
+    "include/kernel/thread.h": "4a828f6bc7fdbd84d9dafc5b479aec7146bfac22",
+    "include/model/statedata.h": "e1b4830ac8b2a7ee44ca395999cc57f07d9ff85f",
+    "include/object/structures.h": "340f24e604bc6fa4ec9d25dd04f0c17b17443904",
+    "include/object/structures_64.bf": "7e3432839fe66dab9b803b1431466f3e9589270f",
+    "src/api/syscall.c": "ec88807603fe1f5b04f9a3b88aef43a4be0e1838",
+    "src/kernel/boot.c": "412e1b1dbfcb53716f571935cb6753bcc69c9642",
+    "src/kernel/thread.c": "581327f645df5530f67c176c045bfe45453d3172",
+    "src/object/tcb.c": "6bfcdd7fa1d08ed1d67ca2ede3265fa281f88170"
+  },
+  "study": "x64-m2-source-refinement",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

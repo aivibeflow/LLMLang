@@ -1,0 +1,52 @@
+{
+  "isabelle": {
+    "repository": "isabelle-prover/mirror-isabelle",
+    "commit": "832915b8f33b2f0f7f9e42da16735068a75e99dc",
+    "recipe_git_blob": "1733ee7d8c3d511023201d23574031315ff9e0b0",
+    "source_url": "https://www.verit-solver.org/download/2026.05/verit-2026.05.tar.gz",
+    "component_url": "https://isabelle.sketis.net/components/verit-2026.05.tar.gz",
+    "component_sha1": "463b5129cf11793cffb8e4bb91fd495dce898276"
+  },
+  "nixpkgs": {
+    "repository": "NixOS/nixpkgs",
+    "commit": "b6018f87da91d19d0ab4cf979885689b469cdd41",
+    "source_url": "https://verit.loria.fr/download/2021.06.2/verit-2021.06.2-rmx.tar.gz",
+    "source_sha256_nix_base32": "1yjvvxnsix0rhilc81ycx1s85dymq366c6zh1hwwd8qxp7k1zca2"
+  },
+  "gentoo": {
+    "repository": "gentoo/gentoo",
+    "commit": "8062e93446abf76ba3f568e61bbc5f77bf4be2b1",
+    "source_size": 683775,
+    "source_sha512": "4dfdbcf12fefaba13f5540a08a520e15666ca3bb923483b86eac708cf23bd5d8441d9a687487ae38f9bbdbc023beedf3e503800e99622cb71fb086329c047a4d"
+  },
+  "artifact": {
+    "repository": "cvc5/artifact-cav25-lean",
+    "commit": "9be49c01738a3c8f7c7dc51c55e7ef6c9b8eec5d",
+    "source_url": "https://www.lri.fr/~keller/Documents-recherche/Smtcoq/veriT9f48a98.tar.gz",
+    "image": "abdoo8080/lean-smt-artifact",
+    "tag": "v4",
+    "manifest_sha256": "afd072657fb877e75a434ba66d345e11f79f978fd3e97571cd3912ed90863d2a",
+    "config_sha256": "fc7c3a44898b4addb00cba1c83fd716658b7017efb8e5c722c4656e6e30a0d11",
+    "source_layer": {
+      "index": 42,
+      "size": 596280,
+      "sha256": "e45358c2836408bad2c2067f9bc894cc4c59ba43fa5a4d0021c9539ddb47ac83"
+    },
+    "build_layer": {
+      "index": 43,
+      "size": 2483649,
+      "sha256": "bdd636c440c3772ed78f07b7c7e262a75fb7dc6cdd5bb3843b08c6d065d8f93b"
+    },
+    "license": {
+      "path": "home/user/artifact/veriT9f48a98/scripts/install/LICENSE",
+      "size": 1724,
+      "sha256": "87df6125cc7b9e6731e915bdecabe0f57fed19b6b5b88d1aa213ecc2eecd5012"
+    },
+    "executable": {
+      "path": "home/user/artifact/veriT9f48a98/veriT",
+      "size": 2210888,
+      "sha256": "b4d29e0298fce0c6d971d8d133f39d3fb9e8602985ef20edd3db5104e4a2ee8d"
+    }
+  },
+  "carcara_sha256": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773"
+}

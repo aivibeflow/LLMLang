@@ -1,0 +1,80 @@
+{
+  "id": "PINNED-SOURCE-BLIND-01",
+  "study": "source-blind-reconstruction",
+  "criterion": "c2",
+  "baseline": "a24fdf26c692a16b28a4fa6db61fbf90ddb3a4e7",
+  "question": "What happens when the exact public held-out typed inputs are rendered standalone by one fully pinned local generation route and then passed to the existing independently checked hybrid fallback?",
+  "inputs": "Use the identical six typed objects from INHERITED-SOURCE-BLIND-01, one standalone call per case. A compact per-corpus instruction defines the original controlled sentence format but does not include the source request, expected outcomes, reference answers or provenance.",
+  "checkpoint": {
+    "label": "TinyStories 15M baseline",
+    "repo": "JLucGauvrit/Inference-HW",
+    "commit": "86717a2ce87aacdaff365418dff45bad4f968c17",
+    "path": "model/stories15M.bin",
+    "lfs_pointer_git_blob": "04adc9e042e7f6dbfab3a4587eebd9dba1bfe00a",
+    "bytes": 60816028,
+    "sha256": "cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a",
+    "configuration": [
+      288,
+      768,
+      6,
+      6,
+      6,
+      32000,
+      256
+    ]
+  },
+  "runner": {
+    "repo": "karpathy/llama2.c",
+    "commit": "350e04fe35433e6d2941dce5a1f53308f87058eb",
+    "source_sha256": "9c4f2d5c6ae01b71726d1cc37530d71e60bff0ec7cc012565f16a43c1ca658bd",
+    "tokenizer_sha256": "50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361",
+    "compiler": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0",
+    "options": [
+      "-O2",
+      "-std=gnu11",
+      "-fno-fast-math",
+      "-lm"
+    ],
+    "sampling": "Single CPU process per packet, greedy temperature 0, top-p 1, fixed RNG initialization 37, 64 generated tokens maximum, exact model end/BOS handling.",
+    "controls": "One 16-token budget benign narrative prompt to distinguish actual generation from adapter absence. Independent transcript accounting, no adapter repair of raw text."
+  },
+  "completion": [
+    "Check local runner, tokenizer and model bytes, then measure all six inputs under fixed settings. Preserve raw response bytes, token IDs, model call count, effective token budgets and CPU/wall duration separately from deterministic or fallback behavior.",
+    "Run identical typed inputs through the faithful controlled deterministic renderer and checked hybrid. Apply the existing source-blind fidelity and separate source-agreement gate with the sealed evaluator domain of 484 order and 3402 withdrawal observations per case.",
+    "Report unreadable, changed or correct first responses, fallback counts, exact source disagreement counts and overlap with evaluator-only material. Include planted altered-condition and unreadable controls and refuse known contamination before any model call. Repeat with a second Python hash seed without changing generation settings.",
+    "A negative result for the compact checkpoint completes the measured comparison only when actual inference and both independent corpora checks run. A model that produces no usable text cannot establish general successful reconstruction."
+  ],
+  "falsifiers": [
+    "Wrong file identities, truncated typed input due to context, protocol/argv mismatch or an incomplete independent case invalidates the corresponding result.",
+    "A model response is accepted by the hybrid even though it changes typed content, or the source verdict changes because fallback is more persuasive.",
+    "An evaluator-only canary or expected outcome is delivered to the model, or a returned source mismatch is used as a direct model-fidelity error without checking the shown clauses."
+  ],
+  "scope": "Feasible small local-language-model baseline, not an instruction-tuned representative or comparative LLM ranking. Only public synthetic packets are used.",
+  "context_preflight": {
+    "first_prompt_counts": {
+      "order": [
+        193,
+        193,
+        159
+      ],
+      "withdrawal": [
+        187,
+        188,
+        179
+      ]
+    },
+    "fixed_prompt_counts": {
+      "order": [
+        165,
+        165,
+        131
+      ],
+      "withdrawal": [
+        173,
+        174,
+        165
+      ]
+    },
+    "change": "The first draft stops at the tokenizer-only bound before any generation because the order T1 prompt is 193 tokens. Freeze the concise instructions in make_prompt before retrying. Keep the complete typed JSON packet unchanged and retain the 64 generated-token cap."
+  }
+}

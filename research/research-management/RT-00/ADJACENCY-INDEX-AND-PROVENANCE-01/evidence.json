@@ -1,0 +1,1851 @@
+{
+  "protocol": "fa5cfa80e4481671e389ee645ca9ef01445300cf",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "predecessor": "b228cc0c989f0f30416e3d91dce68b6e704a8374",
+  "selected": 48,
+  "changed": 35,
+  "counts": {
+    "navigation": 35,
+    "evidence": 7,
+    "composition": 6
+  },
+  "independent_control": {
+    "candidate_count": 189,
+    "batch_counts": [
+      61,
+      86,
+      42
+    ],
+    "unique_field_keys": 189,
+    "matched_original_keys": 189,
+    "controls": [
+      "replace identity",
+      "repeat prior field",
+      "drop field"
+    ],
+    "inputs": [
+      "RECEIPT-ALL-FILE-TYPES-01/evidence.json",
+      "RECEIPT-PRODUCER-PATHS-01/evidence.json",
+      "RECEIPT-PRODUCER-PATHS-02/evidence.json",
+      "RECEIPT-PRODUCER-PATHS-03/evidence.json"
+    ]
+  },
+  "remaining_ordinals": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    17,
+    18,
+    19,
+    20,
+    21,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    31,
+    34,
+    35,
+    36,
+    37,
+    39,
+    40,
+    42,
+    43,
+    44,
+    47,
+    49,
+    51,
+    54,
+    56,
+    58,
+    59,
+    60,
+    61,
+    62,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    73,
+    74,
+    75,
+    76,
+    77,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    100,
+    102,
+    103,
+    104,
+    105,
+    109,
+    111,
+    112,
+    114,
+    115,
+    117,
+    118,
+    123,
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    199,
+    200,
+    209,
+    211,
+    212,
+    213,
+    250,
+    260,
+    261,
+    264,
+    266,
+    270,
+    271,
+    278,
+    280,
+    284,
+    285,
+    286,
+    287,
+    290,
+    293,
+    294,
+    296,
+    297,
+    298,
+    300,
+    301,
+    304,
+    305,
+    307,
+    309,
+    310,
+    311,
+    312,
+    313,
+    323,
+    325,
+    327,
+    333,
+    334,
+    335,
+    336,
+    337,
+    338,
+    339,
+    340,
+    343,
+    344,
+    346,
+    347,
+    348,
+    350,
+    351,
+    352,
+    353,
+    354,
+    375,
+    376,
+    391,
+    398,
+    414,
+    416,
+    417,
+    445,
+    451,
+    459,
+    467,
+    472,
+    473,
+    474,
+    477,
+    486,
+    527,
+    528,
+    529,
+    530,
+    537,
+    541,
+    546,
+    547,
+    549,
+    551,
+    552,
+    553,
+    554,
+    555,
+    556,
+    563,
+    564,
+    565,
+    566,
+    568,
+    569,
+    570,
+    571,
+    572,
+    578,
+    579,
+    584,
+    585,
+    586,
+    587,
+    588,
+    589,
+    590,
+    591,
+    592,
+    594,
+    596,
+    597,
+    598,
+    599,
+    600,
+    601,
+    602,
+    603,
+    604,
+    606,
+    607,
+    608,
+    609,
+    610,
+    611,
+    612,
+    613,
+    614,
+    615,
+    624,
+    625,
+    626,
+    627,
+    628,
+    629,
+    630,
+    631,
+    632,
+    633,
+    634,
+    635,
+    636,
+    646,
+    647,
+    648,
+    649
+  ],
+  "adjudications": [
+    {
+      "ordinal": 33,
+      "classification": "N",
+      "finding": "Pinned inventory and bilingual dispositions inform the reconciliation plan; the changed stage-0 text still requires unresolved corpus effects.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+          "source_blob": "bb3b6d41e074a28d25289e5d47a3f1f66bc6f738",
+          "source_current_link_lines": [
+            3
+          ],
+          "source_frozen_lines": [
+            3,
+            3
+          ],
+          "source_frozen_blob": "bb3b6d41e074a28d25289e5d47a3f1f66bc6f738",
+          "target_path": "PLAN.md",
+          "target_blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+          "target_frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "target_evidence_lines": [
+            87,
+            95
+          ],
+          "target_first_line": "### 0.1 Reconcile the research corpus",
+          "fragment": [
+            "01-reconcile-the-research-corpus"
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 45,
+      "classification": "N",
+      "finding": "All-file-type source recovery supports quality-review requirements; its 376-field input population is not all project claims.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-RECEIPT-ALL-FILE-TYPES.md",
+          "source_blob": "a79a35ecb65607458ad62225c7eec6015b5d820d",
+          "source_current_link_lines": [
+            3
+          ],
+          "source_frozen_lines": [
+            3,
+            3
+          ],
+          "source_frozen_blob": "a79a35ecb65607458ad62225c7eec6015b5d820d",
+          "target_path": "PLAN.md",
+          "target_blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+          "target_frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "target_evidence_lines": [
+            103,
+            111
+          ],
+          "target_first_line": "### 0.2 Establish research quality and decision rules",
+          "fragment": [
+            "02-establish-research-quality-and-decision-rules"
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 46,
+      "classification": "N",
+      "finding": "Producer-role cohort partially resolves known path ambiguity; plan status does not certify original executions.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-RECEIPT-PRODUCER-MAPS.md",
+          "source_blob": "9f55239a09b75b47b23750c3ceed950964f33739",
+          "source_current_link_lines": [
+            3
+          ],
+          "source_frozen_lines": [
+            3,
+            3
+          ],
+          "source_frozen_blob": "9f55239a09b75b47b23750c3ceed950964f33739",
+          "target_path": "PLAN.md",
+          "target_blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+          "target_frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "target_evidence_lines": [
+            103,
+            111
+          ],
+          "target_first_line": "### 0.2 Establish research quality and decision rules",
+          "fragment": [
+            "02-establish-research-quality-and-decision-rules"
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 48,
+      "classification": "N",
+      "finding": "Source-resolution evidence addresses scoped receipt provenance, not all original artifacts or every referenced proposition.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+          "source_blob": "a707d6ec3ac8c26a6dc23cd16159e5b1887764cd",
+          "source_current_link_lines": [
+            3
+          ],
+          "source_frozen_lines": [
+            3,
+            3
+          ],
+          "source_frozen_blob": "a707d6ec3ac8c26a6dc23cd16159e5b1887764cd",
+          "target_path": "PLAN.md",
+          "target_blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+          "target_frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "target_evidence_lines": [
+            103,
+            111
+          ],
+          "target_first_line": "### 0.2 Establish research quality and decision rules",
+          "fragment": [
+            "02-establish-research-quality-and-decision-rules"
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 57,
+      "classification": "N",
+      "finding": "English matrix companion is a localization artifact, not adoption of its candidate backend policies.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+          "source_blob": "315f825910b0a55b1a755dc6854690c5f4a9bc05",
+          "source_current_link_lines": [
+            3
+          ],
+          "source_frozen_lines": [
+            3,
+            3
+          ],
+          "source_frozen_blob": "315f825910b0a55b1a755dc6854690c5f4a9bc05",
+          "target_path": "PLAN.md",
+          "target_blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+          "target_frozen_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "target_evidence_lines": [
+            87,
+            95
+          ],
+          "target_first_line": "### 0.1 Reconcile the research corpus",
+          "fragment": [
+            "01-reconcile-the-research-corpus"
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 133,
+      "classification": "N",
+      "finding": "Index separately points to exact checker routes and policy graph; wire syntax and policy admission are not the same result.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            216
+          ],
+          "source_frozen_lines": [
+            104,
+            104
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/formal-verification/RT-33/RT-33-VCG-CHECKER-PDG.md",
+          "target_blob": "e7bcafa62760af4b3b34f12909a26e9b111a36a0",
+          "target_frozen_blob": "e7bcafa62760af4b3b34f12909a26e9b111a36a0",
+          "target_evidence_lines": [
+            31,
+            39
+          ],
+          "target_first_line": "The exact-identity and trust checks complete the initial VCG-06 checker-route comparison. The graph records declared policy and checked evidence for this cohort. It does not prove adequacy of arbitrar",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 134,
+      "classification": "N",
+      "finding": "Index distinguishes complete artifact composition over fixed fixtures from independent SMT wire replay; general extraction is not established.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            216
+          ],
+          "source_frozen_lines": [
+            104,
+            104
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md",
+          "target_blob": "5c55744ed78c9fb73ead7a9d2fe218a145137bf4",
+          "target_frozen_blob": "5c55744ed78c9fb73ead7a9d2fe218a145137bf4",
+          "target_evidence_lines": [
+            33,
+            41
+          ],
+          "target_first_line": "The receipt records three composition theorem reports and 16 fixture theorem reports. The trusted boundary includes the Lean kernel and reported standard axioms, the fixed artifact interpretation code",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 135,
+      "classification": "N",
+      "finding": "Projected-call frame and ordering are a scoped extension of the scalar call case, not a proof of all wrappers.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            216
+          ],
+          "source_frozen_lines": [
+            104,
+            104
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/formal-verification/RT-33/RT-33-VCG-PROJECTED-CALL.md",
+          "target_blob": "306f64f7323803aa93ce77c5a1875d1d1f2ae8cf",
+          "target_frozen_blob": "306f64f7323803aa93ce77c5a1875d1d1f2ae8cf",
+          "target_evidence_lines": [
+            33,
+            41
+          ],
+          "target_first_line": "The [pinned scalar call rule](RT-33-NATIVE-VCG-CALL.md) checks required-call preconditions, result refinement and concrete provider conformance. This study adds a scoped projected frame and ordered ef",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 136,
+      "classification": "N",
+      "finding": "Cache fixture measures exact restricted regeneration and applicability. A nearby wire-audit link does not establish reuse.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            216
+          ],
+          "source_frozen_lines": [
+            104,
+            104
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/formal-verification/RT-33/RT-33-VCG-REGENERATION-CACHE.md",
+          "target_blob": "7c2cc2e3d5f3737d9fc2a4ccc895db251f36e3e7",
+          "target_frozen_blob": "7c2cc2e3d5f3737d9fc2a4ccc895db251f36e3e7",
+          "target_evidence_lines": [
+            7,
+            15
+          ],
+          "target_first_line": "The initial fragment contains checked I64 addition by a constant and a guarded return. The question is whether overflow can occur when the input satisfies the stored contract's inclusive range. The fi",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 137,
+      "classification": "N",
+      "finding": "Wire audit reconstructs exact scalar binding and SAT witnesses; archived UNSAT replies are recorded, not newly proved.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            216
+          ],
+          "source_frozen_lines": [
+            104,
+            104
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/formal-verification/RT-33/RT-33-VCG-SMT-WIRE-AUDIT.md",
+          "target_blob": "4670001737300978e4c3812ad9bf2bd242b23875",
+          "target_frozen_blob": "4670001737300978e4c3812ad9bf2bd242b23875",
+          "target_evidence_lines": [
+            27,
+            35
+          ],
+          "target_first_line": "| Archived solver replies | Both engines returned 17 SAT and 23 UNSAT replies. All 34 raw SAT projections satisfy their parsed request assertions and match the stored model values. The 46 UNSAT replie",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 138,
+      "classification": "N",
+      "finding": "Why3-to-Z3 replay finds scoped query agreement, not backend equivalence or replacement policy.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            216
+          ],
+          "source_frozen_lines": [
+            104,
+            104
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/formal-verification/RT-33/RT-33-VCG-WHY3-DIFFERENTIAL.md",
+          "target_blob": "85bcb6aa5fb5110d9b1fd66799cc156cb45b351c",
+          "target_frozen_blob": "85bcb6aa5fb5110d9b1fd66799cc156cb45b351c",
+          "target_evidence_lines": [
+            31,
+            39
+          ],
+          "target_first_line": "All six Why3-exported queries give the same SAT or UNSAT disposition when separately replayed through Z3. The scoped arithmetic oracle confirms the guarded fault at the changed cut, a wrong value or o",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 140,
+      "classification": "N",
+      "finding": "COR-13's bounded ownership policy evidence is at the caller/ownership boundary, not a release of asynchronous cleanup support.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            325
+          ],
+          "source_frozen_lines": [
+            206,
+            206
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/language-design/RT-04/RESEARCH-COR-13-TYPED-OWNERSHIP-ACROSS-CALLS.md",
+          "target_blob": "558d01c282020502216e1f824302bf4cd6b7377d",
+          "target_frozen_blob": "558d01c282020502216e1f824302bf4cd6b7377d",
+          "target_evidence_lines": [
+            236,
+            244
+          ],
+          "target_first_line": "[Scenario 40](RESEARCH-SCENARIO-40-ASYNC-CANCELLATION-AND-CLEANUP.md) extends the same obligation to asynchronous task lifetime: Rust future drop, Swift task cancellation, and Go context cancellation ",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 143,
+      "classification": "N",
+      "finding": "Directory route separates requirements/language reports from command/program proof evidence; navigation confers no proof.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            161,
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/preparation/README.md",
+          "target_blob": "b652117d949462cfee722f8ac531a3cb02dc624f",
+          "target_frozen_blob": "b652117d949462cfee722f8ac531a3cb02dc624f",
+          "target_evidence_lines": [
+            49,
+            54
+          ],
+          "target_first_line": "Scenario 34 records scope validation, typed environments, and expression-level correspondence in SCW-06–09. Use its task ledger for the command and program proof layers. [Scenario 34](../formal-verifi",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 144,
+      "classification": "N",
+      "finding": "Reference/snapshot direction points to archived document sources; the remaining served MCP anchor is not verified by this index.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            161,
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/references/README.md",
+          "target_blob": "8f9cea29938b9765ee5e933689eb9de93d9af287",
+          "target_frozen_blob": "8f9cea29938b9765ee5e933689eb9de93d9af287",
+          "target_evidence_lines": [
+            86,
+            94
+          ],
+          "target_first_line": "The [pinned route check](../research-management/RT-00/RT-00-PINNED-SNAPSHOT-ROUTES-2026-11-25.md) resolves all 82 documentation failures to exact upstream files and documents the remaining MCP fragmen",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 145,
+      "classification": "N",
+      "finding": "Historical corpus audit links an exact archived workflow, not an assertion of contemporary inventory coverage.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201,
+            418
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md",
+          "target_blob": "f973caa835ef835fbbe47d16f9387af723c60c3a",
+          "target_frozen_blob": "f973caa835ef835fbbe47d16f9387af723c60c3a",
+          "target_evidence_lines": [
+            600,
+            603
+          ],
+          "target_first_line": "The refreshed workflow run [44942627405](https://github.com/aivibeflow/LLMLang/actions/runs/44942627405) preserves the raw report in artifact [14721939022](https://github.com/aivibeflow/LLMLang/action",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 147,
+      "classification": "N",
+      "finding": "Semantic-traceability audit reports a historical independent command replay and graph notes; its index listing is not a new replay.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md",
+          "target_blob": "5c478f482f0d6f321d3407fddbe6e9ed85542199",
+          "target_frozen_blob": "5c478f482f0d6f321d3407fddbe6e9ed85542199",
+          "target_evidence_lines": [
+            349,
+            357
+          ],
+          "target_first_line": "**Status:** the corrected run [44770566744](https://github.com/aivibeflow/LLMLang/actions/runs/44770566744) passed all ten commands with zero failures/skips. It used the exact SQLite 3.46.1 distro sou",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 148,
+      "classification": "N",
+      "finding": "Option matrix synthesizes finite discriminator results without deciding implementation from the table itself.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RESEARCH-OPTION-MATRIX-01.md",
+          "target_blob": "9e51dcb94c4b64572b8ef53654d9976042862669",
+          "target_frozen_blob": "9e51dcb94c4b64572b8ef53654d9976042862669",
+          "target_evidence_lines": [
+            401,
+            404
+          ],
+          "target_first_line": "All four variants agree on the scalar increment workload. Logging and terminal rejection distinguish handlers with the same state interface. In C, cross-sender delivery choices distinguish logs even w",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 149,
+      "classification": "N",
+      "finding": "Quality rules are a proposed vocabulary based on scoped reports, not an accepted compliance regime.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RESEARCH-QUALITY-AND-DECISION-RULES-2026-11-20.md",
+          "target_blob": "880cada71c7db00855fc6799ad14c89669c616f1",
+          "target_frozen_blob": "880cada71c7db00855fc6799ad14c89669c616f1",
+          "target_evidence_lines": [
+            190,
+            191
+          ],
+          "target_first_line": "**Conclusion:** The repository already has strong reproducibility guidance, but it lacks a uniformly applied claim-level evidence vocabulary and predictable traceability/decision-boundary structure. T",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 150,
+      "classification": "N",
+      "finding": "Dated research state is tour and open-work inventory, not authority on latest acceptance.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RESEARCH-STATE-2026-11-19.md",
+          "target_blob": "ef732717fa76af832a083d2e923b252918b4aacd",
+          "target_frozen_blob": "ef732717fa76af832a083d2e923b252918b4aacd",
+          "target_evidence_lines": [
+            252,
+            260
+          ],
+          "target_first_line": "[Scenario 76](../language-design/RT-03/RESEARCH-SCENARIO-76-REGULAR-EXPRESSION-SEMANTICS-AND-RESOURCE-BOUNDS.md) fills an explicit gap left by Scenario 46: regex dialect and runtime bounds. Rust/Go us",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 151,
+      "classification": "N",
+      "finding": "Individual roles for 24 absent historical paths do not show current corpus inventory completeness.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-A-CONTENT-ROLE-TRIAGE-2026-11-22.md",
+          "target_blob": "7174f961c56599e00a3283322c6a0ef16a22e6b8",
+          "target_frozen_blob": "7174f961c56599e00a3283322c6a0ef16a22e6b8",
+          "target_evidence_lines": [
+            65,
+            66
+          ],
+          "target_first_line": "**Conclusion:** the 24 previously absent paths now have individual content-role triage. Eleven prototype paths increase the historical individually role-triaged prototype total from 242 to 253. The co",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 152,
+      "classification": "N",
+      "finding": "Refresh supersedes older counts only for the named tree, not the research history or all Stage 0 work.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-A-CURRENT-MAIN-INVENTORY-FRESHNESS-RECONCILIATION-2026-11-22.md",
+          "target_blob": "a4884363772de304d922c4cb1570b5b98abee91d",
+          "target_frozen_blob": "a4884363772de304d922c4cb1570b5b98abee91d",
+          "target_evidence_lines": [
+            103,
+            104
+          ],
+          "target_first_line": "**Conclusion:** Stage 0.1 remains open. This report supersedes older numeric snapshots only for the exact tree commit named above. It does not close RT-00 and does not establish a language or architec",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 153,
+      "classification": "N",
+      "finding": "Prototype-role index preserves historical components and measurements; it does not recreate them.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201,
+            407
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-A-PROTOTYPE-ROLE-REVIEW-2026-11-23.md",
+          "target_blob": "6031465c9ced1df8746b056470acc16cd1953d64",
+          "target_frozen_blob": "6031465c9ced1df8746b056470acc16cd1953d64",
+          "target_evidence_lines": [
+            139,
+            143
+          ],
+          "target_first_line": "- Historical results, fixtures, snapshots, and prior audit baselines are preserved. No historical finding is rewritten.",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 154,
+      "classification": "N",
+      "finding": "Newly registered RT-27/28 areas and DEP rows establish coverage in the index, not evidence that every new edge holds.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-A-RT28-INVENTORY-FRESHNESS-2026-11-23.md",
+          "target_blob": "029279ebc3f75fcb89b45440d2b268b63831324c",
+          "target_frozen_blob": "029279ebc3f75fcb89b45440d2b268b63831324c",
+          "target_evidence_lines": [
+            30,
+            33
+          ],
+          "target_first_line": "PR #251 registered RT-27 and RT-28 and added DEP-109–DEP-135; the updated registers contain 28 areas and 135 edges. Their presence does not validate the new edges. RT-27's physical storage format rema",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 155,
+      "classification": "N",
+      "finding": "Crosswalk checks differing report and ledger populations; it does not identify a missing scenario's subject from its number.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md",
+          "target_blob": "b7707c7bf21fa23ba913814723fbdd8419019655",
+          "target_frozen_blob": "b7707c7bf21fa23ba913814723fbdd8419019655",
+          "target_evidence_lines": [
+            27,
+            35
+          ],
+          "target_first_line": "assert set(broad) - set(reports) == {",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 157,
+      "classification": "N",
+      "finding": "Correspondence digest joins pin IDs, self-call and typed bytes. It does not prove correspondence for current production inputs.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            21
+          ],
+          "source_frozen_lines": [
+            17,
+            17
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md",
+          "target_blob": "08c00de0c1e48b818c1873e2ead0e4c88adfbedf",
+          "target_frozen_blob": "08c00de0c1e48b818c1873e2ead0e4c88adfbedf",
+          "target_evidence_lines": [
+            27,
+            35
+          ],
+          "target_first_line": "| The P05 flat-memory theorem instances use the exact archived recursive subjects. | Match both implementation identities and self-callee edges, the contract pins, typed-content hashes and production ",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 158,
+      "classification": "N",
+      "finding": "Hand-authored two-surface expression fixtures do not establish complete parser-to-SPG correspondence.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-DEP-005-EVIDENCE-RECHECK-2026-11-23.md",
+          "target_blob": "843ff3996bd3fa08ec99a1e60614217fa711393f",
+          "target_frozen_blob": "843ff3996bd3fa08ec99a1e60614217fa711393f",
+          "target_evidence_lines": [
+            41,
+            44
+          ],
+          "target_first_line": "The experiment uses hand-built program fixtures and two restricted expression surfaces. It is not a parser-to-graph completeness test, does not prove source-language evaluation order, and does not tes",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 159,
+      "classification": "N",
+      "finding": "Numerical/type identity conclusions remain bounded to the fixture; internal model choices not settled.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-DEP-006-TYPE-IDENTITY-EVIDENCE-RECHECK-2026-11-23.md",
+          "target_blob": "4da1df2c672cc944fece93847e1bf6ede986e15e",
+          "target_frozen_blob": "4da1df2c672cc944fece93847e1bf6ede986e15e",
+          "target_evidence_lines": [
+            81,
+            84
+          ],
+          "target_first_line": "No external service or maintainer decision was needed for these bounded rechecks. The key unresolved dependency for a full implementation choice is internal research: define the language's effect/owne",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 160,
+      "classification": "N",
+      "finding": "The referenced proof result is bound to its exact Lean blob and reproducible CI. A crosswalk is not a rerun.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-DEP-007-OBSERVATION-MODEL-RECHECK-2026-11-23.md",
+          "target_blob": "13f4359b8ad1e9c8ef702f3b88750cf7c99fe76f",
+          "target_frozen_blob": "13f4359b8ad1e9c8ef702f3b88750cf7c99fe76f",
+          "target_evidence_lines": [
+            37,
+            39
+          ],
+          "target_first_line": "- **Evidence class and version:** proof statement/checker result is bound to the exact Lean proof blob, pinned Lean version and cited CI in the section above; this crosswalk itself contains no new pro",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 161,
+      "classification": "N",
+      "finding": "Ten tests discriminate named caller and proof-scope mutations, not proof of a general effect/ownership system.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-DEP-008-TYPED-PROOF-BOUNDARY-RECHECK-2026-11-23.md",
+          "target_blob": "4f4284675053c0d30a4ea53776106db8e58c1c33",
+          "target_frozen_blob": "4f4284675053c0d30a4ea53776106db8e58c1c33",
+          "target_evidence_lines": [
+            37,
+            45
+          ],
+          "target_first_line": "CPython 3.12.14 result: **10 tests passed**. The tests include missing caller arms after an obligation contract expands, distinct retained/reconcile debts, timing-dependent feasibility of a plain `Res",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 162,
+      "classification": "N",
+      "finding": "SPG admission tests still depend on pinned schema/inventory for an implementation decision.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-DEP-009-SPG-ADMISSION-RECHECK-2026-11-23.md",
+          "target_blob": "012f4da73bdb2d18fc3bad0b0fa336e7aebeb153",
+          "target_frozen_blob": "012f4da73bdb2d18fc3bad0b0fa336e7aebeb153",
+          "target_evidence_lines": [
+            45,
+            48
+          ],
+          "target_first_line": "No external service or maintainer decision was needed for this recheck. Full implementation selection still depends on internal research: pin a versioned typed-graph schema, establish source inventory",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 163,
+      "classification": "N",
+      "finding": "Scalar provider/cache identity fixture does not measure real hit rates or deployment scale.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-DEP-012-CACHE-IDENTITY-RECHECK-2026-11-23.md",
+          "target_blob": "095d7c5116500702c5534287ce0f377b64d8684c",
+          "target_frozen_blob": "095d7c5116500702c5534287ce0f377b64d8684c",
+          "target_evidence_lines": [
+            42,
+            45
+          ],
+          "target_first_line": "The fixture has one provider binding, a closed scalar grammar, and a small selected graph. It does not measure key-construction cost, graph sizes, cache hit rates, concurrent binding changes, dynamic ",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 164,
+      "classification": "N",
+      "finding": "Exit-report registration consolidates status; even its explicit ADR-017 scope is narrower than all persisted representations.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            396,
+            417
+          ],
+          "source_frozen_lines": [
+            296,
+            296
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-G-CURRENT-STATUS-AND-EXIT-REPORT-2026-11-21.md",
+          "target_blob": "064ef55c0acbcc68bedb048ea4c95ebe8dca4ff8",
+          "target_frozen_blob": "064ef55c0acbcc68bedb048ea4c95ebe8dca4ff8",
+          "target_evidence_lines": [
+            495,
+            498
+          ],
+          "target_first_line": "ADR-017 is accepted but narrowly scoped: JSON is the default representation for independently addressable SPG objects exchanged with agents through MCP; nested structures remain inside one object valu",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 165,
+      "classification": "N",
+      "finding": "Pin records distinguish accepted ADR-082/083 from proposed ADR-084. The cited checks do not advance migration or kernel gates.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            21
+          ],
+          "source_frozen_lines": [
+            17,
+            17
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md",
+          "target_blob": "f77a088de0a08aa05a9a2d3ce24b3498d9f6428d",
+          "target_frozen_blob": "f77a088de0a08aa05a9a2d3ce24b3498d9f6428d",
+          "target_evidence_lines": [
+            41,
+            49
+          ],
+          "target_first_line": "These checks agree with the archived claims at the stated bounds. The pinned decision records mark ADR-082 and ADR-083 accepted and ADR-084 proposed. No migration or kernel gate changes. The corpus-wi",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 166,
+      "classification": "N",
+      "finding": "Qualitative diagnostic register leaves claim-level and independent review open.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            196
+          ],
+          "source_frozen_lines": [
+            84,
+            84
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-QUALITY-RULES-ADJUDICATION-2026-11-23.md",
+          "target_blob": "cfa3d85816045e67d7e232ebee61c49b8ac2c67d",
+          "target_frozen_blob": "cfa3d85816045e67d7e232ebee61c49b8ac2c67d",
+          "target_evidence_lines": [
+            93,
+            96
+          ],
+          "target_first_line": "**Open dependencies:** research-quality process adoption by maintainers; a true claim-level audit of all material reports, source/environment fidelity of selected foundational reruns, independent revi",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 167,
+      "classification": "N",
+      "finding": "Rollout choices are based on a small qualitative comparison, not process adoption.",
+      "cue": [
+        {
+          "source_path": "research/README.md",
+          "source_blob": "0ba3d18f2149cda933836760933159366fab54e8",
+          "source_current_link_lines": [
+            201
+          ],
+          "source_frozen_lines": [
+            89,
+            89
+          ],
+          "source_frozen_blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+          "target_path": "research/research-management/RT-00/RT-00-QUALITY-RULES-ROLLOUT-OPTIONS-2026-11-23.md",
+          "target_blob": "d6d1e3d8ad61933f819a15898f39c585de6d2d8b",
+          "target_frozen_blob": "d6d1e3d8ad61933f819a15898f39c585de6d2d8b",
+          "target_evidence_lines": [
+            64,
+            67
+          ],
+          "target_first_line": "The result is a qualitative document comparison against the exact baseline commit above. To inspect the evidence, open the three linked reports and compare their metadata, method, results, limitations",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 306,
+      "classification": "E",
+      "finding": "Emitted F64 observations update the dated verification coverage commentary, not the original matrix or general F64 proof.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+          "source_blob": "315f825910b0a55b1a755dc6854690c5f4a9bc05",
+          "source_current_link_lines": [
+            19
+          ],
+          "source_frozen_lines": [
+            19,
+            19
+          ],
+          "source_frozen_blob": "315f825910b0a55b1a755dc6854690c5f4a9bc05",
+          "target_path": "research/formal-verification/RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md",
+          "target_blob": "97288a2a440d6bba267d722637b67bc9e26c6d5e",
+          "target_frozen_blob": "97288a2a440d6bba267d722637b67bc9e26c6d5e",
+          "target_evidence_lines": [
+            3,
+            11
+          ],
+          "target_first_line": "[PLAN §1.3.2](../../../PLAN.md#132-contract-ir-and-controlled-natural-language-rendering) asks how a backend verdict relates to the source contract. The [Boogie replay](RT-33-SCALAR-BACKEND-CORRESPOND",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 308,
+      "classification": "E",
+      "finding": "Exact I64 call-error replay supplies scoped evidence separating abstract permitted failures from observed errors.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+          "source_blob": "315f825910b0a55b1a755dc6854690c5f4a9bc05",
+          "source_current_link_lines": [
+            19
+          ],
+          "source_frozen_lines": [
+            19,
+            19
+          ],
+          "source_frozen_blob": "315f825910b0a55b1a755dc6854690c5f4a9bc05",
+          "target_path": "research/formal-verification/RT-33/RT-33-I64-CALL-ERROR.md",
+          "target_blob": "65e9a3858089304dca0b92c59ad32ebf034e5e40",
+          "target_frozen_blob": "65e9a3858089304dca0b92c59ad32ebf034e5e40",
+          "target_evidence_lines": [
+            3,
+            11
+          ],
+          "target_first_line": "The [overflow refinement study](RT-33-I64-ERROR-REFINEMENT.md) checks one implementation and its public binding. A modular caller uses the contract required at the call and may face a backend countere",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 342,
+      "classification": "E",
+      "finding": "Scalar backend correspondence clarifies body-versus-rendering discrepancy for the tested route, not target-code correctness.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+          "source_blob": "315f825910b0a55b1a755dc6854690c5f4a9bc05",
+          "source_current_link_lines": [
+            19
+          ],
+          "source_frozen_lines": [
+            19,
+            19
+          ],
+          "source_frozen_blob": "315f825910b0a55b1a755dc6854690c5f4a9bc05",
+          "target_path": "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+          "target_blob": "d8553aee961e15fccde0a5c1bc75efbea2c451d0",
+          "target_frozen_blob": "d8553aee961e15fccde0a5c1bc75efbea2c451d0",
+          "target_evidence_lines": [
+            31,
+            39
+          ],
+          "target_first_line": "The source and public verdicts distinguish a wrongly implemented function from faulty rendering. If a concrete backend source probe fails while the native reference and independent arithmetic agree, i",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 540,
+      "classification": "C",
+      "finding": "Historical parity reads confirm named bilingual differences; later current architecture categories require their own review.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+          "source_blob": "bb3b6d41e074a28d25289e5d47a3f1f66bc6f738",
+          "source_current_link_lines": [
+            3
+          ],
+          "source_frozen_lines": [
+            3,
+            3
+          ],
+          "source_frozen_blob": "bb3b6d41e074a28d25289e5d47a3f1f66bc6f738",
+          "target_path": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+          "target_blob": "4902c6c6b38d31eba24d578df26cca7839b01296",
+          "target_frozen_blob": "4902c6c6b38d31eba24d578df26cca7839b01296",
+          "target_evidence_lines": [
+            30,
+            38
+          ],
+          "target_first_line": "The identical §3.4 content is a control showing the difference between technical parity and complete localization. The §5.1 evidence disposition is a control showing why shared headings and bibliograp",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 544,
+      "classification": "C",
+      "finding": "Companion baseline explains absent English stem and evidence wording. Translation cannot silently change severity or route.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+          "source_blob": "315f825910b0a55b1a755dc6854690c5f4a9bc05",
+          "source_current_link_lines": [
+            3
+          ],
+          "source_frozen_lines": [
+            3,
+            3
+          ],
+          "source_frozen_blob": "315f825910b0a55b1a755dc6854690c5f4a9bc05",
+          "target_path": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+          "target_blob": "4902c6c6b38d31eba24d578df26cca7839b01296",
+          "target_frozen_blob": "4902c6c6b38d31eba24d578df26cca7839b01296",
+          "target_evidence_lines": [
+            30,
+            38
+          ],
+          "target_first_line": "The identical §3.4 content is a control showing the difference between technical parity and complete localization. The §5.1 evidence disposition is a control showing why shared headings and bibliograp",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 545,
+      "classification": "C",
+      "finding": "Current inventory audit supplies exact tracked scopes; semantic assessment still separate from byte inventory.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+          "source_blob": "bb3b6d41e074a28d25289e5d47a3f1f66bc6f738",
+          "source_current_link_lines": [
+            3
+          ],
+          "source_frozen_lines": [
+            3,
+            3
+          ],
+          "source_frozen_blob": "bb3b6d41e074a28d25289e5d47a3f1f66bc6f738",
+          "target_path": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+          "target_blob": "1fc04745a35cc3ff476742561f07c13686979eb6",
+          "target_frozen_blob": "1fc04745a35cc3ff476742561f07c13686979eb6",
+          "target_evidence_lines": [
+            63,
+            66
+          ],
+          "target_first_line": "The inventory is suitable for exact revision and artifact lookups. The frozen November manifest remains a provenance record. The per-file scope and links support corpus triage. Corpus-wide semantic su",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 548,
+      "classification": "C",
+      "finding": "Relationship replay contributes the exact predecessor pair/cue coordinates, not semantic dispositions for all remaining pairs.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+          "source_blob": "bb3b6d41e074a28d25289e5d47a3f1f66bc6f738",
+          "source_current_link_lines": [
+            3
+          ],
+          "source_frozen_lines": [
+            3,
+            3
+          ],
+          "source_frozen_blob": "bb3b6d41e074a28d25289e5d47a3f1f66bc6f738",
+          "target_path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+          "target_blob": "00b280eaa4116d9ae87f7d3c3c15a4fcd60cc006",
+          "target_frozen_blob": "00b280eaa4116d9ae87f7d3c3c15a4fcd60cc006",
+          "target_evidence_lines": [
+            45,
+            53
+          ],
+          "target_first_line": "Use the [wrapper](RELATIONSHIP-DELTA-01/run.py) with CPython 3.12.14 and Git 2.56.1. The [JSON ledger](RELATIONSHIP-DELTA-01/evidence.json) retains the pair and source coordinates, old and new control",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 550,
+      "classification": "C",
+      "finding": "Source-resolution follow-up uses the exact original receipt screen and independently recovers named paths; no new proof outcomes inferred.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+          "source_blob": "a707d6ec3ac8c26a6dc23cd16159e5b1887764cd",
+          "source_current_link_lines": [
+            3
+          ],
+          "source_frozen_lines": [
+            3,
+            3
+          ],
+          "source_frozen_blob": "a707d6ec3ac8c26a6dc23cd16159e5b1887764cd",
+          "target_path": "research/research-management/RT-00/RT-00-BRANCH-RECEIPT-PROVENANCE.md",
+          "target_blob": "f654dafb872c74c1ce4503ff7a82bb3a58f7b868",
+          "target_frozen_blob": "f654dafb872c74c1ce4503ff7a82bb3a58f7b868",
+          "target_evidence_lines": [
+            31,
+            39
+          ],
+          "target_first_line": "The [audit runner](BRANCH-RECEIPT-IDENTITIES-01/run.py), [original screen](BRANCH-RECEIPT-IDENTITIES-01/evidence.json), and [path repair summary](BRANCH-RECEIPT-IDENTITIES-01/repaired-paths.json) pres",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 573,
+      "classification": "C",
+      "finding": "All-file-types ledger freezes the 189 content-only candidates; its generation examples are not universal proof identity rules.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-RECEIPT-PRODUCER-MAPS.md",
+          "source_blob": "9f55239a09b75b47b23750c3ceed950964f33739",
+          "source_current_link_lines": [
+            3
+          ],
+          "source_frozen_lines": [
+            3,
+            3
+          ],
+          "source_frozen_blob": "9f55239a09b75b47b23750c3ceed950964f33739",
+          "target_path": "research/research-management/RT-00/RT-00-RECEIPT-ALL-FILE-TYPES.md",
+          "target_blob": "a79a35ecb65607458ad62225c7eec6015b5d820d",
+          "target_frozen_blob": "a79a35ecb65607458ad62225c7eec6015b5d820d",
+          "target_evidence_lines": [
+            33,
+            41
+          ],
+          "target_first_line": "The generated-source controls recover two [LLVM dynamic-rounding inputs](../../compiler-and-translation/RT-13/RT-13-LLVM-DYNAMIC-ROUNDING-2026-11-25.md), sixteen [Lean extrema-replay modules](../../fo",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 574,
+      "classification": "E",
+      "finding": "First 61 producer-role matches extend candidate content identity with static declarations only; no original invocation recovered.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-RECEIPT-ALL-FILE-TYPES.md",
+          "source_blob": "a79a35ecb65607458ad62225c7eec6015b5d820d",
+          "source_current_link_lines": [
+            39
+          ],
+          "source_frozen_lines": [
+            39,
+            39
+          ],
+          "source_frozen_blob": "a79a35ecb65607458ad62225c7eec6015b5d820d",
+          "target_path": "research/research-management/RT-00/RT-00-RECEIPT-PRODUCER-PATHS.md",
+          "target_blob": "d72baec61c34c4937d7c4416a0114c6d7d833762",
+          "target_frozen_blob": "d72baec61c34c4937d7c4416a0114c6d7d833762",
+          "target_evidence_lines": [
+            30,
+            38
+          ],
+          "target_first_line": "This is a static source-role result. It does not locate identical content in an unarchived working directory, prove any original command ran, reproduce native or proof outcomes, or verify the material",
+          "fragment": [
+            ""
+          ]
+        },
+        {
+          "source_path": "research/research-management/RT-00/RT-00-RECEIPT-PRODUCER-PATHS.md",
+          "source_blob": "d72baec61c34c4937d7c4416a0114c6d7d833762",
+          "source_current_link_lines": [
+            3
+          ],
+          "source_frozen_lines": [
+            3,
+            3
+          ],
+          "source_frozen_blob": "d72baec61c34c4937d7c4416a0114c6d7d833762",
+          "target_path": "research/research-management/RT-00/RT-00-RECEIPT-ALL-FILE-TYPES.md",
+          "target_blob": "a79a35ecb65607458ad62225c7eec6015b5d820d",
+          "target_frozen_blob": "a79a35ecb65607458ad62225c7eec6015b5d820d",
+          "target_evidence_lines": [
+            30,
+            38
+          ],
+          "target_first_line": "",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 575,
+      "classification": "E",
+      "finding": "Earlier audit's 376 initially unresolved fields and all-file-type follow-up are different boundaries; later exact roles cannot certify the early cohort wholesale.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-RECEIPT-ALL-FILE-TYPES.md",
+          "source_blob": "a79a35ecb65607458ad62225c7eec6015b5d820d",
+          "source_current_link_lines": [
+            3
+          ],
+          "source_frozen_lines": [
+            3,
+            3
+          ],
+          "source_frozen_blob": "a79a35ecb65607458ad62225c7eec6015b5d820d",
+          "target_path": "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+          "target_blob": "a707d6ec3ac8c26a6dc23cd16159e5b1887764cd",
+          "target_frozen_blob": "a707d6ec3ac8c26a6dc23cd16159e5b1887764cd",
+          "target_evidence_lines": [
+            3,
+            11
+          ],
+          "target_first_line": "[PLAN §0.2](../../../PLAN.md#02-establish-research-quality-and-decision-rules) asks whether the sources cited by research claims support their exact scope. The [earlier receipt screen](RT-00-BRANCH-RE",
+          "fragment": [
+            ""
+          ]
+        },
+        {
+          "source_path": "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+          "source_blob": "a707d6ec3ac8c26a6dc23cd16159e5b1887764cd",
+          "source_current_link_lines": [
+            33
+          ],
+          "source_frozen_lines": [
+            33,
+            33
+          ],
+          "source_frozen_blob": "a707d6ec3ac8c26a6dc23cd16159e5b1887764cd",
+          "target_path": "research/research-management/RT-00/RT-00-RECEIPT-ALL-FILE-TYPES.md",
+          "target_blob": "a79a35ecb65607458ad62225c7eec6015b5d820d",
+          "target_frozen_blob": "a79a35ecb65607458ad62225c7eec6015b5d820d",
+          "target_evidence_lines": [
+            3,
+            11
+          ],
+          "target_first_line": "The [earlier source-resolution audit](RT-00-RECEIPT-SOURCE-RESOLUTION.md) found 376 fields outside direct path matches in 747 archived receipts. It indexed only selected file suffixes. This follow-up ",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 576,
+      "classification": "E",
+      "finding": "Historical producer receipt closes the 42 remaining screened roles, only for the enumerated original 189 content candidates.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-RECEIPT-PRODUCER-MAPS.md",
+          "source_blob": "9f55239a09b75b47b23750c3ceed950964f33739",
+          "source_current_link_lines": [
+            55
+          ],
+          "source_frozen_lines": [
+            55,
+            55
+          ],
+          "source_frozen_blob": "9f55239a09b75b47b23750c3ceed950964f33739",
+          "target_path": "research/research-management/RT-00/RT-00-RECEIPT-PRODUCER-HISTORY.md",
+          "target_blob": "76a939891eb4e51c508b5db38180ca62237df746",
+          "target_frozen_blob": "76a939891eb4e51c508b5db38180ca62237df746",
+          "target_evidence_lines": [
+            33,
+            41
+          ],
+          "target_first_line": "All 189 initial content-only fields now have a documented input role across the three cohorts. This is closure for the enumerated provenance set. The corpus-wide claim review remains open. Material ev",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    },
+    {
+      "ordinal": 577,
+      "classification": "E",
+      "finding": "Second producer-map tranche extends the first 61 static paths; exact producer role and proof outcome are separate.",
+      "cue": [
+        {
+          "source_path": "research/research-management/RT-00/RT-00-RECEIPT-PRODUCER-MAPS.md",
+          "source_blob": "9f55239a09b75b47b23750c3ceed950964f33739",
+          "source_current_link_lines": [
+            3
+          ],
+          "source_frozen_lines": [
+            3,
+            3
+          ],
+          "source_frozen_blob": "9f55239a09b75b47b23750c3ceed950964f33739",
+          "target_path": "research/research-management/RT-00/RT-00-RECEIPT-PRODUCER-PATHS.md",
+          "target_blob": "d72baec61c34c4937d7c4416a0114c6d7d833762",
+          "target_frozen_blob": "d72baec61c34c4937d7c4416a0114c6d7d833762",
+          "target_evidence_lines": [
+            30,
+            38
+          ],
+          "target_first_line": "This is a static source-role result. It does not locate identical content in an unarchived working directory, prove any original command ran, reproduce native or proof outcomes, or verify the material",
+          "fragment": [
+            ""
+          ]
+        }
+      ],
+      "scope": "Pinned report reading, not a current result or an accepted decision",
+      "falsifier": "A different scoped outcome in the exact reading or an explicit binding of the stronger conclusion to the original material."
+    }
+  ]
+}

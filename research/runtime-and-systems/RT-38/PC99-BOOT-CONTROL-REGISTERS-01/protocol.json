@@ -1,0 +1,22 @@
+{
+  "id": "RT38-PC99-BOOT-CONTROL-REGISTERS-01",
+  "study": "x64-m1-machine-model/c3/c4",
+  "base": "4d0f9605659a1007f75e8860123c98142083918d",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7",
+  "question": "Does the exact stock single-core PC99 boot set CR0.WP and bind its CR4.SMEP and CR4.SMAP writes independently to the CPUID bits on the normal boot path?",
+  "subjects": ["upstream-default", "fastpath-disabled"],
+  "cpu_rows": {
+    "baseline": {"smap": false, "smep": true},
+    "smap-enabled": {"smap": true, "smep": true},
+    "smep-absent": {"smap": false, "smep": false},
+    "smap-only": {"smap": true, "smep": false}
+  },
+  "criteria": [
+    "Pin exact unchanged kernels, the existing inert user probe and boot media and tool identities, low-level source masks and linked bytes.",
+    "Both ELFs independently show CR0.WP changing only its specified bit through the exact loaded instruction, then CPUID leaf 7 subleaf 0 returning the tested capability pair.",
+    "Every available CPU row takes the predicted linked branch and executes the exact CR4 write if its CPUID bit is present. Preserve other sampled control-register bits over each one-step write. The absent-bit control must bypass the corresponding write and still reach the existing ring-3 marker.",
+    "Reject stale linked bytes, wrong CPUID identity, swapped guard bits, wrong guarded write delta or incoherent user register state. A rejected or unsupported emulator setting remains unavailable and cannot be counted as a CPUID result."
+  ],
+  "scope": "Authorized pinned stock PC99 images with one benign inert user marker under Bochs. Only observe natural boot register and branch behavior. No protection-effect attack or forced memory access, debugger register write, page-table change, device claim or physical execution.",
+  "falsifiers": "Wrong feature response, unexpected instruction stop, other changed bits, write in the absent case, or failure to reach user marker."
+}

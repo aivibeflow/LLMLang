@@ -1,0 +1,19 @@
+{
+  "mode": "dev",
+  "revision": "development",
+  "free": 2492243968,
+  "available": 6659317760,
+  "limit": 3221225472,
+  "source": "8cb77d4b4966874c51083d120d6ad39c98d62fa684f709ec3ff478b9fb1d05ae",
+  "inputs": {
+    "audit.py": "41a424df8708c64fd9e96cec9878476bbbc43f63a14207440b1110d6684d967b",
+    "build.py": "ad9e02f42c66f5cc984a089023601f432a97511c576d503928653c0e591bcfb0",
+    "controls.py": "d026faef67640dda0bf5640f48644f672d9d815cd1fe949ab210dddfba667dc6",
+    "development.py": "8eaac9c74ca783039fc7bdb4ddb73d607fd3bc0f022f2fa161d6628cb9b5e1d3",
+    "observe.py": "9545ab8792d90de56e31ceb5e59bee630fe7449062fb6f6987416000a424ce44",
+    "pins.json": "ce6edb32778840acfd63ad8aac9ef40ea43219f90340313ccc33537a8a87d7ce",
+    "trial.py": "5ff5a5c93dafb940dd3caac2d8716cceaa8333a9b2dfe44089d36c944aa9e9b3"
+  },
+  "python": "3.13.5",
+  "kernel": "6.18.64"
+}

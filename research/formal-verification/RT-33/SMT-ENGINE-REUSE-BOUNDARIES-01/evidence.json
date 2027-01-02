@@ -1,0 +1,87 @@
+{
+  "archive": {
+    "engine_anchors": {
+      "#include \"congruence.h\"": 27,
+      "LA_conflict_proof": 831,
+      "LA_notify_formula": 300,
+      "theory reasoner and SAT solver": 67
+    },
+    "engine_sha256": "109f8356f024b24db91371e507788cb93f721c8e55753968bfe513b23b7589ba",
+    "engine_source": "home/user/artifact/veriT9f48a98/src/veriT.c",
+    "layer_sha256": "e45358c2836408bad2c2067f9bc894cc4c59ba43fa5a4d0021c9539ddb47ac83",
+    "matching_notices": [
+      "scripts/install/LICENSE",
+      "scripts/install_nla/LICENSE"
+    ],
+    "packaging_notice_sha256": "87df6125cc7b9e6731e915bdecabe0f57fed19b6b5b88d1aa213ecc2eecd5012",
+    "selected_root_license_paths_present": []
+  },
+  "checkpoint": "e6e13777ac4a6ed5af457c60e89d1abf6ae2e64c",
+  "inputs": {
+    "research/formal-verification/RT-33/SMT-PROOF-INVENTORY-01/evidence.json": "4d27bd300ba17dfb2fd44c26aa517f2ddf053cc1938c652d4399ec8ede1a8c9a",
+    "research/formal-verification/RT-33/VERIT-ARTIFACT-AVAILABILITY-01/evidence.json": "d8f49bed5509e5c76626f34eb8f7d9533a08fb75b7fa5b3afcf4ef043fbb6040",
+    "research/formal-verification/RT-33/VERIT-ARTIFACT-AVAILABILITY-01/pins.json": "d33a9039a13a8efd86d610b3c31c55112a8f17820abea474d15942a3af3119a2"
+  },
+  "reviewed_license_source_blobs": {
+    "cadical-license": "ead29d7a34956a9668d3f3e3c69a50c7017543c5",
+    "carcara-license": "1b5ec8b78e237b5c3b3d812a7c0a6589d0f7161d",
+    "cvc5-license": "efbf9a75fa89653a6f4c6617ccbf5b4b78d0897c",
+    "drat-license": "9859ca161d5c7d1e2959621b9b3860c3148b05c0",
+    "ethos-license": "eb39f62c386a84f18cf63aa2d1cfaeb9191b08c5",
+    "lfsc-license": "b220a31475726f1add2293471a48b6bc3af37a63",
+    "smtcoq-license": "3d2a819144cbf55ff0e88d6f43c9000c0c0fc747",
+    "z3-license": "cc90bed7477d0809f4309b718e920d411e1f3da8"
+  },
+  "sources": [
+    {
+      "anchors": {
+        "class context {": 80,
+        "m_th_eq_propagation_queue": 161,
+        "plugin_manager<theory>": 142
+      },
+      "blob": "715b28f23d262d0d8381521e334d150281f3e6ab",
+      "bytes": 65000,
+      "commit": "54d30f26f72ce62f5dcb5a5258f632f84858714f",
+      "path": "src/smt/smt_context.h",
+      "repo": "Z3Prover/z3",
+      "sha256": "892c3d3b1e7f8ac460f88994106f00bdf2ca28f4de3be2239c8f5953e45c04d8"
+    },
+    {
+      "anchors": {
+        "preprocessed assertions": 83,
+        "std::unique_ptr<TheoryEngine>": 143,
+        "std::unique_ptr<prop::PropEngine>": 145
+      },
+      "blob": "e3e159012868fa2338a10df370c2e8dcbc59e7b5",
+      "bytes": 5336,
+      "commit": "282d5e0c84baf49c780704c532f87ba66d8b513d",
+      "path": "src/smt/smt_solver.h",
+      "repo": "cvc5/cvc5",
+      "sha256": "8fc9b24c1e6192c82daf9e41371936eb22464f0fb623a21a23d243994414f9bb"
+    },
+    {
+      "anchors": {
+        "license = lib.licenses.bsd3;": 39,
+        "version = \"2021.06.2\";": 13
+      },
+      "blob": "72d82b4c9250f8ae31f88ee851bed5c174a51888",
+      "bytes": 813,
+      "commit": "b6018f87da91d19d0ab4cf979885689b469cdd41",
+      "path": "pkgs/by-name/ve/verit/package.nix",
+      "repo": "NixOS/nixpkgs",
+      "sha256": "9efc2e24a3042c04d8d1821c5403a02d03f58c5d68112033c8337a852ce79999"
+    },
+    {
+      "anchors": {
+        "Apache License 2.0": 1
+      },
+      "blob": "813da297567374691eaae7a88739dbbefd2afdfd",
+      "bytes": 9160,
+      "commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+      "path": "LICENSE",
+      "repo": "leanprover/lean4",
+      "sha256": "8b28515ffffc5c0fe2807d8ae3735b00b324d9b7ce807dd63ff6ac8922fbce7e"
+    }
+  ],
+  "substituted_source_control": "refused"
+}

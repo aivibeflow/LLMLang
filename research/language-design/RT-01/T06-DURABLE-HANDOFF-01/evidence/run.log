@@ -1,0 +1,26 @@
+adaf524ebfed76fce954403d7e1c3419a855d67e c41a51fa53ffd5c6379586a26c87958b22683f49
+Linux x86_64
+Python 3.12.16
+bin/boogie: OK
+z3/bin/z3: OK
+runtime/dotnet: OK
+tools/net8.0/any/BoogieDriver.dll: OK
+Z3 version 4.13.3 - 64 bit
+Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft.
+Microsoft.NETCore.App 8.0.22 [/workspace/scratch/42dda6eb8825/vcg-deps/runtime/shared/Microsoft.NETCore.App]
+ddcc7bccf4073aeea1931af1a08dff216fc774e1ef4ce1493758e62a4d5e16df  /workspace/scratch/42dda6eb8825/starter-toolchain/llmlang-server
+starter.tar.gz: OK
+../T04-NATIVE-QUALIFICATION-01/run.py: OK
+../T05-T06-PROVIDER-REPLAY-01/run.py: OK
+../../../../agent-test-tasks/examples/T04-capped-member-discount.md: OK
+../../../../agent-test-tasks/examples/T05-shared-pricing-package.md: OK
+../../../../agent-test-tasks/examples/T06-replace-the-pricing-provider.md: OK
+../../../../draft/build/server/tests/mcp_e2e.py: OK
+2026-12-26T18:18:31,704622658+00:00
+
+real	2m0.805s
+user	1m34.502s
+sys	0m25.718s
+2026-12-26T18:20:32,519703870+00:00
+1112f0c175599cd35ffec05210bc64984897a6ae0b5a6ed0816bd8fcbe985121  /workspace/scratch/42dda6eb8825/t06-registered-adaf524/events.jsonl
+39f43c8b6419bfd27b8ed8c9f72d1f04466c7537814a4d26f0f5377e70a57f19  /workspace/scratch/42dda6eb8825/t06-registered-adaf524/summary.json

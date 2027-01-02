@@ -1,0 +1,66 @@
+{
+  "baseline": "bd7f6cf381af991ed3a581e63bd2b18b12bad3f0",
+  "entries": 3,
+  "expected_calls": {
+    "baseline": [
+      "left",
+      "right",
+      "left"
+    ],
+    "rebind": [
+      "left",
+      "right",
+      "right"
+    ]
+  },
+  "expected_events": [
+    "first",
+    "last"
+  ],
+  "expected_offsets": {
+    "left": 16,
+    "right": 27
+  },
+  "git_metadata": {
+    "date": "1774000000 +0000",
+    "email": "fixture@example.invalid",
+    "name": "Replica Fixture"
+  },
+  "graph_pins": {
+    "baseline": {
+      "archive_roots": {
+        "expression": "b6be764eb105ad830732c8b5feb106b14748916f47370cac45bd608d909ff6bf",
+        "snapshot": "35ef6225cc5bd54da23c8f0394950660c9837f8b2e257caaeb9cf48716033432",
+        "value": "a70dda3ea131d7fbee3e8e058a40a0c5eb043efc2adccdd0380b371da73dfb21"
+      },
+      "commit": "c63af2b9cb28764d3f557bacecb88d60b55a543f",
+      "git_blob": "79b148defc488fa96047765c3af9acdc36fc60c1",
+      "graph_sha256": "35ef6225cc5bd54da23c8f0394950660c9837f8b2e257caaeb9cf48716033432"
+    },
+    "rebind": {
+      "archive_roots": {
+        "expression": "e1e50db783a112214b21c897fb7e4e592594d789d8f8b4d6094758880b02716c",
+        "snapshot": "38c535d71cce7958f85567c2eb2326627309b0ea60573fd88d708c4a7b168df5",
+        "value": "b0a7378eced60ec1483299c56639c96e782e9916532667a68f6bb9abace2a2d2"
+      },
+      "commit": "41b25efdd44c3471d50a0a452a80a1f1508be91b",
+      "git_blob": "06a4bd372e41e3984bb6ed222bceff4bea46c94a",
+      "graph_sha256": "38c535d71cce7958f85567c2eb2326627309b0ea60573fd88d708c4a7b168df5"
+    }
+  },
+  "inputs": [
+    -2,
+    0,
+    5
+  ],
+  "maintained_source_git_blobs": {
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/persistence.py": "61ac24b9165c0e9971ea6d3b261185df33ce750c",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py": "0e86564830d3668ee888ee7f7f5994be953a2598",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py": "fd5078b5ec91148fae8a78b783f5a0d7955ae3d4",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py": "918dfa431a066b321899fc7f1e5e0593db3104e3",
+    "research/packages-and-ecosystem/RT-12/CLOSED-GRAPH-BACKUP-01/run.py": "29d117d7f4f269709974e18edfa7f88fe0144937",
+    "research/packages-and-ecosystem/RT-12/GRAPH-REPLICA-RECOVERY-01/run.py": "e2f9c59422e5b6944ec3821dbafa540e54700628",
+    "research/semantic-representation/RT-05/SPG-GRANULARITY-01/archive.py": "074fadbd203383c438933bff33c199d3a1935ed8",
+    "research/semantic-representation/RT-05/SPG-GRANULARITY-01/verify.py": "8a02d64059505af4f3ae06314713705e6cb73909"
+  }
+}

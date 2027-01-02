@@ -1,0 +1,1126 @@
+{
+  "archived_hosted_source": "6cde2554e638bd9cd9027eb991c2488b218580ee",
+  "authoring_prefix_matched_route": {
+    "checked_suffix_write_counterexample": {
+      "bytes_read": 1,
+      "dst_len": 2,
+      "index": 1,
+      "value_after": 90,
+      "value_before": 0
+    },
+    "managed_first_status": "PARTIALLY_VERIFIED",
+    "managed_raw_sha256": "a76afa7c2ce711777b36366a4b6bd23a285ef87e3eff95bc3be171babbeb08c4",
+    "managed_refused_commits": 1,
+    "managed_successful_commits": 2,
+    "restricted_first_status": "ERROR",
+    "same_boogie_source_sha256": "f57b39b0ad9e028dfb0d8cb2f77c3c9d04584dc0a10d13c2a5d41d22383f4548",
+    "same_conditional_syscall_rows": 6
+  },
+  "composition_cross_comparison": {
+    "cases": [
+      {
+        "archived_benchmark_outer_implementation_hash": "a009da063d85638072ac309d0a551bbfab0b0a5834b72a0ceb2c70ac0daa529d",
+        "checked_full_sign_quotient": [
+          -9223372036854775808,
+          -1,
+          0,
+          1,
+          9223372036854775807
+        ],
+        "current_outer_implementation_hash": "f4888fa33ca3245386de692f8ff8072f1f5b4f534bd233cc3d35aa5799f051a3",
+        "expected_joint_status": "VERIFIED",
+        "maintained_variant": [
+          "parent",
+          "ge",
+          "static"
+        ]
+      },
+      {
+        "archived_benchmark_outer_implementation_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410",
+        "checked_full_sign_quotient": [
+          -9223372036854775808,
+          -1,
+          0,
+          1,
+          9223372036854775807
+        ],
+        "current_outer_implementation_hash": "1b6474d136c138a11fad18fbc376f43995566ec0e48d8502fed7aeb20a5e990e",
+        "expected_joint_status": "REJECTED",
+        "maintained_variant": [
+          "parent",
+          "lt",
+          "static"
+        ]
+      },
+      {
+        "archived_benchmark_outer_implementation_hash": "1eafca6a4df145f619bab4d73a8bfa5eee511e60986e11a79344ac84fa9088c0",
+        "checked_full_sign_quotient": [
+          -9223372036854775808,
+          -1,
+          0,
+          1,
+          9223372036854775807
+        ],
+        "current_outer_implementation_hash": "57d3755f090dd533b482f211c4c80a587890828c0575f7bf3d57161c5f4d038a",
+        "expected_joint_status": "VERIFIED",
+        "maintained_variant": [
+          "embedded",
+          "ge",
+          "static"
+        ]
+      },
+      {
+        "archived_benchmark_outer_implementation_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce",
+        "checked_full_sign_quotient": [
+          -9223372036854775808,
+          -1,
+          0,
+          1,
+          9223372036854775807
+        ],
+        "current_outer_implementation_hash": "0c998097f807dedd44e5b955390eb65abff029e5d09ae66509310a90c6aa3854",
+        "expected_joint_status": "REJECTED",
+        "maintained_variant": [
+          "embedded",
+          "lt",
+          "static"
+        ]
+      },
+      {
+        "archived_benchmark_outer_implementation_hash": "4905a489106a58a09a8df232cb43d8a0b5d9d1da761ffb381d5811d488c5787c",
+        "checked_full_sign_quotient": [
+          -9223372036854775808,
+          -1,
+          0,
+          1,
+          9223372036854775807
+        ],
+        "current_outer_implementation_hash": null,
+        "expected_joint_status": null,
+        "maintained_variant": [
+          "embedded",
+          "lt",
+          "runtime"
+        ]
+      }
+    ],
+    "prior_ledger_sha256": "ae19dded1d1210ff035c26dcd9e61d9e9383642095e82aad3432a3f1cd31f4bd",
+    "same_contract_and_rule_identity": true,
+    "same_structure_subject": false
+  },
+  "current": "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+  "current_predicate_replay": {
+    "linux": {
+      "accepted": 1,
+      "total": 64
+    },
+    "required": {
+      "accepted": 2,
+      "total": 98
+    }
+  },
+  "historical_hosted_runs": {
+    "main_push": 49629777508,
+    "pull_request": 50543767009
+  },
+  "legacy_ledger_sha256": "2cfefcbf3e87bbc567c62dfd75bd304323d34e61bffe4bc49b427155ce1b8272",
+  "live_sha256": "981d41f1a20580f045a845525ee302a5af8fd27c846ea2efb4b48f973b27c0e7",
+  "public_required_contexts": {
+    "ci-policy": 15368,
+    "ci-required": 15368,
+    "external-pr-approval-policy": 15368
+  },
+  "qualified_whole_managed_groups": 0,
+  "required_graph": {
+    "definition_leaf_count": 14,
+    "expanded_leaf_instances": 18,
+    "leaf_jobs": {
+      "llmlang-linux-syscalls/migrations": {
+        "boogie_versions": [
+          "3.5.5"
+        ],
+        "commands": {
+          "Check daemon upgrades and offline v11 pin conversion": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py v11-upgrade -- python -B draft/build/server/tests/mcp_upgrade_e2e.py \\\n  draft/build/server/target/debug/llmlang-server \\\n  draft/build/server/target/debug/llmlang-server draft",
+          "Check v8 catalog migration and retired I/O rejection": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py v8-baseline-build -- cargo build --locked --manifest-path llmlang-v8-baseline/draft/server/Cargo.toml\npython -B draft/build/server/run_timing.py v8-upgrade -- python -B draft/build/server/tests/mcp_offline_migration_e2e.py \\\n  llmlang-v8-baseline/draft/server/target/debug/llmlang-server \\\n  draft/build/server/target/debug/llmlang-server llmlang-v8-baseline/draft \\\n  --old-format 8",
+          "Compile archived square-root aliases after migration": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py final-sqrt-archive -- \\\n  python -B draft/build/server/tests/final_sqrt_archive.py \\\n    --server draft/build/server/target/debug/llmlang-server \\\n    --f64 draft/src/server/upgrade/f64_sqrt_archived.llm \\\n    --f80 draft/src/server/upgrade/f80_sqrt_archived.llm",
+          "Install Boogie": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"",
+          "Install Z3": "python -m pip install z3-solver==4.13.3.0",
+          "Migrate and build the v9 unsigned spelling fixtures": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py v9-baseline-build -- cargo build --locked --manifest-path llmlang-v9-ui-baseline/draft/build/server/Cargo.toml\npython -B draft/build/server/run_timing.py v9-upgrade -- python -B draft/build/server/tests/mcp_offline_migration_e2e.py \\\n  llmlang-v9-ui-baseline/draft/build/server/target/debug/llmlang-server \\\n  draft/build/server/target/debug/llmlang-server llmlang-v9-ui-baseline/draft \\\n  --old-format 9 --ui-era"
+        },
+        "count": 1,
+        "dotnet_versions": [
+          "8.0.x"
+        ],
+        "group": [],
+        "if": "${{ !cancelled() && (needs.build.result == 'success' || (inputs.use-shared-server && needs.build.result == 'skipped')) }}",
+        "needs": "build",
+        "shared_server_artifact": {
+          "download": [
+            "llmlang-server-ci-binary"
+          ],
+          "upload": []
+        },
+        "z3_versions": [
+          "4.13.3.0"
+        ]
+      },
+      "llmlang-linux-syscalls/packages": {
+        "boogie_versions": [
+          "3.5.5"
+        ],
+        "commands": {
+          "Check contracts against the full Linux syscall catalog": "python -B draft/build/server/run_timing.py syscall-coverage -- python -B draft/build/server/tests/syscall_coverage.py",
+          "Install Boogie": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"",
+          "Install Z3": "python -m pip install z3-solver==4.13.3.0",
+          "Run draft native packages through MCP": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server --suite packages"
+        },
+        "count": 1,
+        "dotnet_versions": [
+          "8.0.x"
+        ],
+        "group": [],
+        "if": "${{ !cancelled() && (needs.build.result == 'success' || (inputs.use-shared-server && needs.build.result == 'skipped')) }}",
+        "needs": "build",
+        "shared_server_artifact": {
+          "download": [
+            "llmlang-server-ci-binary"
+          ],
+          "upload": []
+        },
+        "z3_versions": [
+          "4.13.3.0"
+        ]
+      },
+      "llmlang-linux-syscalls/require-linux-checks": {
+        "boogie_versions": [],
+        "commands": {},
+        "count": 1,
+        "dotnet_versions": [],
+        "group": [],
+        "if": "${{ always() }}",
+        "needs": [
+          "rust",
+          "packages",
+          "migrations"
+        ],
+        "shared_server_artifact": {
+          "download": [],
+          "upload": []
+        },
+        "z3_versions": []
+      },
+      "llmlang-linux-syscalls/rust": {
+        "boogie_versions": [
+          "3.5.5"
+        ],
+        "commands": {
+          "Install Boogie": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"",
+          "Install Z3": "python -m pip install z3-solver==4.13.3.0",
+          "Test the draft SPG library": "python -B draft/build/server/run_timing.py spg-library-tests -- cargo +1.85.1 test --locked --manifest-path draft/build/library/Cargo.toml",
+          "Test the draft server": "python -B draft/build/server/run_timing.py server-tests -- cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml"
+        },
+        "count": 1,
+        "dotnet_versions": [
+          "8.0.x"
+        ],
+        "group": [],
+        "if": null,
+        "needs": [],
+        "shared_server_artifact": {
+          "download": [],
+          "upload": []
+        },
+        "z3_versions": [
+          "4.13.3.0"
+        ]
+      },
+      "llmlang-native-concurrency/native-concurrency": {
+        "boogie_versions": [],
+        "commands": {
+          "Build the draft server": "python -B draft/build/server/run_timing.py server-build -- cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml",
+          "Install Z3": "python -m pip install z3-solver==4.13.3.0",
+          "Run native atomics and hosted threads through MCP": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server --suite concurrency"
+        },
+        "count": 1,
+        "dotnet_versions": [],
+        "group": [],
+        "if": null,
+        "needs": [],
+        "shared_server_artifact": {
+          "download": [],
+          "upload": []
+        },
+        "z3_versions": [
+          "4.13.3.0"
+        ]
+      },
+      "llmlang-server-build/build": {
+        "boogie_versions": [],
+        "commands": {
+          "Build the shared server binary": "rustup toolchain install 1.85.1 --profile minimal\npython -B draft/build/server/run_timing.py server-build -- cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml",
+          "Replay hosted CPU interval traces": "cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test interval_trace projection::",
+          "Test attributed CPU intervals": "cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test interval_accounting",
+          "Test mediated read accounting and delivery": "cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test read_quota --test mediated_read"
+        },
+        "count": 1,
+        "dotnet_versions": [],
+        "group": [],
+        "if": null,
+        "needs": [],
+        "shared_server_artifact": {
+          "download": [],
+          "upload": [
+            "llmlang-server-ci-binary"
+          ]
+        },
+        "z3_versions": []
+      },
+      "llmlang-server/verification": {
+        "boogie_versions": [
+          "3.5.5"
+        ],
+        "commands": {
+          "Check binding versions in the draft catalogs and publishers": "python -B -m unittest -v draft.build.server.tests.test_binding_catalog\npython -B draft/build/server/tests/binding_publisher_versions.py",
+          "Exercise MCP end-to-end group": "python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite \"$MCP_SUITE\"",
+          "Exercise MCP transport and cold package certificate replay": "python -B draft/build/server/run_timing.py mcp-transport -- python -B draft/build/server/tests/mcp_transport_e2e.py draft/build/server/target/debug/llmlang-server\npython -B draft/build/server/tests/package_certificates_target.py draft/build/server/target/debug/llmlang-server",
+          "Install Boogie and Z3": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\npython -m pip install z3-solver==4.13.3.0\ncommand -v z3\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"",
+          "Test the memory model oracle and server tooling unit suites": "python -B draft/build/server/run_timing.py scalar-unit -- python -B -m unittest -v \\\n  draft.build.server.tests.test_memory_model \\\n  draft.build.server.tests.test_mcp_supervisor \\\n  draft.build.server.tests.test_run_timing\npython3 -B tools/test_ci_cache_statistics.py"
+        },
+        "count": 5,
+        "dotnet_versions": [
+          "8.0.x"
+        ],
+        "group": [
+          "authoring",
+          "numeric",
+          "abi",
+          "io",
+          "scheduling"
+        ],
+        "if": "${{ !cancelled() && (needs.build.result == 'success' || (inputs.use-shared-server && needs.build.result == 'skipped')) }}",
+        "needs": "build",
+        "shared_server_artifact": {
+          "download": [
+            "llmlang-server-ci-binary"
+          ],
+          "upload": []
+        },
+        "z3_versions": [
+          "4.13.3.0"
+        ]
+      },
+      "logos-binding/lean-build-and-test": {
+        "boogie_versions": [],
+        "commands": {
+          "Build parser-state bridge (fail fast)": "lake build --fail-fast LLMLangLogosBinding",
+          "Check observable rewrite proof": "lean -DwarningAsError=true ObservableRewrite.lean",
+          "Check scalar expression preservation and its axiom dependencies": "preservation_output=$(mktemp)\nlake env lean -DwarningAsError=true LogosScalarPreservation.lean > \"$preservation_output\"\ncmp evidence/logos-preservation/axioms.txt \"$preservation_output\"\nvaluation_output=$(mktemp)\nlake env lean -DwarningAsError=true LogosValuationBinding.lean > \"$valuation_output\"\ncmp evidence/logos-valuation/axioms.txt \"$valuation_output\"\nprogram_output=$(mktemp)\nlake env lean -DwarningAsError=true LogosProgramBridge.lean > \"$program_output\"\ncmp evidence/logos-program-bridge/axioms.txt \"$program_output\"",
+          "Check source-owned query envelope and recorded bytes": "lake env lean -DwarningAsError=true --run SourceQueryEnvelopeTests.lean\nwire_output=$(mktemp)\nlake env lean -DwarningAsError=true --run SourceQueryEnvelopeTests.lean --emit > \"$wire_output\"\ncmp evidence/typed-json/envelopes.jsonl \"$wire_output\"\ntimeout 180s lake env lean -DwarningAsError=true --run SourceWireRefutationTests.lean",
+          "Compare scalar source and rendered SMT evaluations": "denotation_output=$(mktemp)\ntimeout 180s lake env lean -DwarningAsError=true --run LogosScalarDenotation.lean > \"$denotation_output\"\ncmp evidence/logos-denotation/observations.txt \"$denotation_output\"",
+          "Resolve pinned Lake dependencies": "lake update --keep-toolchain",
+          "Run parser-state binding and semantic correspondence tests": "timeout 180s lake env lean -DwarningAsError=true --run Main.lean\ntimeout 180s lake env lean -DwarningAsError=true --run SourceCpcRefutationTests.lean\ntimeout 180s lake env lean -DwarningAsError=true --run CpcNullaryAliasesTests.lean"
+        },
+        "count": 1,
+        "dotnet_versions": [],
+        "group": [],
+        "if": null,
+        "needs": [],
+        "shared_server_artifact": {
+          "download": [],
+          "upload": []
+        },
+        "z3_versions": []
+      },
+      "package-identity/package-identity": {
+        "boogie_versions": [],
+        "commands": {},
+        "count": 1,
+        "dotnet_versions": [],
+        "group": [],
+        "if": null,
+        "needs": [],
+        "shared_server_artifact": {
+          "download": [],
+          "upload": []
+        },
+        "z3_versions": []
+      },
+      "package-index/package-index": {
+        "boogie_versions": [],
+        "commands": {},
+        "count": 1,
+        "dotnet_versions": [],
+        "group": [],
+        "if": null,
+        "needs": [],
+        "shared_server_artifact": {
+          "download": [],
+          "upload": []
+        },
+        "z3_versions": []
+      },
+      "qf-lia-profile/focused-tests": {
+        "boogie_versions": [],
+        "commands": {},
+        "count": 1,
+        "dotnet_versions": [],
+        "group": [],
+        "if": null,
+        "needs": [],
+        "shared_server_artifact": {
+          "download": [],
+          "upload": []
+        },
+        "z3_versions": []
+      },
+      "repository-structure/structure": {
+        "boogie_versions": [],
+        "commands": {
+          "Check all tracked Markdown is text": "python tools/check_markdown_text.py",
+          "Check tracked repository layout": "python tools/check_repo_structure.py"
+        },
+        "count": 1,
+        "dotnet_versions": [],
+        "group": [],
+        "if": null,
+        "needs": [],
+        "shared_server_artifact": {
+          "download": [],
+          "upload": []
+        },
+        "z3_versions": []
+      },
+      "semantic-dependency-index/semantic-dependency-index": {
+        "boogie_versions": [],
+        "commands": {
+          "Run RT-24 call-target merge tests": "python -B -m unittest -v tests.test_rt24_call_target_merge",
+          "Run closed RT-24 merge experiments": "python -B -m unittest -v tests.test_rt24_semantic_merge_core tests.test_rt24_merge_tree_gate",
+          "Run interface mapping merge experiment": "python -B -m unittest -v tests.test_rt23_interface_mapping_merge",
+          "Run negative binding read tests": "python -B -m unittest -v tests.test_rt06_negative_binding_reads",
+          "Run ordered SPG lowering tests": "python -B -m unittest -v tests.test_spg_ordered_lowering",
+          "Run semantic dependency extractor tests": "python -m unittest -v tests.test_impact_planning tests.test_semantic_dependency_index tests.test_semantic_graph tests.test_identity_lifecycle tests.test_call_site_refactor tests.test_recursive_identity tests.test_contract_model tests.test_candidate_validation tests.test_candidate_graph_audit tests.test_candidate_semantic_diff tests.test_candidate_semantic_diff_cip_v2",
+          "Run typed RT-24 tree diff tests": "python -B -m unittest -v tests.test_rt24_typed_tree_diff",
+          "Run typed SPG experiments": "python -B -m unittest -v tests.test_spg_representation tests.test_spg_admission"
+        },
+        "count": 1,
+        "dotnet_versions": [],
+        "group": [],
+        "if": null,
+        "needs": [],
+        "shared_server_artifact": {
+          "download": [],
+          "upload": []
+        },
+        "z3_versions": []
+      },
+      "toolchain-workspace/focused-tests": {
+        "boogie_versions": [],
+        "commands": {},
+        "count": 1,
+        "dotnet_versions": [],
+        "group": [],
+        "if": null,
+        "needs": [],
+        "shared_server_artifact": {
+          "download": [],
+          "upload": []
+        },
+        "z3_versions": []
+      }
+    },
+    "managed_provisioning_instances": 8,
+    "managed_provisioning_leaves": [
+      "llmlang-linux-syscalls/rust",
+      "llmlang-linux-syscalls/packages",
+      "llmlang-linux-syscalls/migrations",
+      "llmlang-server/verification"
+    ],
+    "optional_managed_examples": {
+      "llmlang-process-cases": "6507971995d08a5f3a4e542fdfb6154aa1abd88a80e8b6057656129b7f691cf4",
+      "llmlang-simd": "52d7e0145d15198412f02d2fa79b9d7582e59172807b74b311bc4d32b426a072"
+    },
+    "reusable_nested_calls": [
+      {
+        "callee": "./.github/workflows/llmlang-server-build.yml",
+        "if": "${{ !inputs.use-shared-server }}",
+        "job": "llmlang-linux-syscalls/build"
+      },
+      {
+        "callee": "./.github/workflows/llmlang-server-build.yml",
+        "if": "${{ !inputs.use-shared-server }}",
+        "job": "llmlang-server/build"
+      }
+    ],
+    "reusable_suite_count": 11,
+    "scope_and_aggregate_needs": [
+      "scope",
+      "llmlang-server-build",
+      "llmlang-linux-syscalls",
+      "llmlang-native-concurrency",
+      "llmlang-server",
+      "logos-binding",
+      "package-identity",
+      "package-index",
+      "qf-lia-profile",
+      "repository-structure",
+      "semantic-dependency-index",
+      "toolchain-workspace"
+    ],
+    "sources": {
+      ".github/workflows/ci-required.yml": "5cd508e53984f2efb2c1c2cf0549b55c7661d8b910dcc0ea6875da88d69cecaa",
+      ".github/workflows/llmlang-linux-syscalls.yml": "7c86e52b70d9ad6f5cb1ab4b748d132788ccee8160667a0b1d94a430e2cc10f0",
+      ".github/workflows/llmlang-native-concurrency.yml": "1a765ffe687496d2a532a1ad9abe061c676c416a9ffbb246d2878d4f734d3785",
+      ".github/workflows/llmlang-server-build.yml": "4eab5c8d8675c8d470fba3889a61928e8248644e29f31c64ccf1eb324da16db8",
+      ".github/workflows/llmlang-server.yml": "a3123f3d0303d8072f8c51683e374be6a87973b5ed0c77e87614fda84507d05c",
+      ".github/workflows/logos-binding.yml": "37b3a6324ff267c04e4d9c67c05f544bb70ab48c0c8f0007492566cc2f2f7f4f",
+      ".github/workflows/package-identity.yml": "c108d938dca37954b3b8e17b4693b4d5012326df04d80dc4e57700aa9ff3ea57",
+      ".github/workflows/package-index.yml": "17c1264513289b228632f686d76febf7621e8a78e1be8896fec7f3f96ce83ca3",
+      ".github/workflows/qf-lia-profile.yml": "0aca983850feca7152f873615ed9373cd175b234b8d6af1b889f8393d59083f9",
+      ".github/workflows/repository-structure.yml": "9062f00a066846384056ad154b71e151155bace96725dcd0b2d69a0c2c396fbd",
+      ".github/workflows/semantic-dependency-index.yml": "281754a4f423c661c82627c8028027740221cc85fb39f1b34b9dd7caa1568478",
+      ".github/workflows/toolchain-workspace.yml": "855ec109c59be77eb9afd6f7f5c620a64ed7ff7f9b893b2e1e9d67754f44fb8d"
+    }
+  },
+  "rows": {
+    "abi": {
+      "candidate": {
+        "detached": {},
+        "exact_subroutes": {
+          "NATIVE-VCG-ROUTE-INVENTORY-01/evidence.json": "0d5d605df194eac47f96db1d223d4cb4ceb9c4e4dd74e9e956f7f0007a867843",
+          "VCG-MANAGED-CI-COVERAGE-01/evidence.json": "e2886d2784d7bf94d4cbff986c1c4cd4bd0b215d704d9ea16794c9b01b4017db"
+        },
+        "related_or_bounded": {}
+      },
+      "defined_literal_mcp_sites": 0,
+      "defined_scenario_sites": 28,
+      "hosted_name": "llmlang-server / verification (abi)",
+      "new_live": {
+        "check_region_checked_transfer": {
+          "ordinary_refused_commits": 7,
+          "ordinary_successful_commits": 2,
+          "proof_dispositions": {
+            "REJECTED": 10,
+            "UNSUPPORTED": 4,
+            "VERIFIED": 2
+          },
+          "result": "passed",
+          "selected_oracle": {
+            "arguments": [
+              "check_region_checked_transfer",
+              "executable",
+              "root"
+            ],
+            "callee": "check_region_checked_transfer",
+            "callsite_line": 2587,
+            "definition_line": 250,
+            "guards": [],
+            "kind": "scenario",
+            "module": "draft/build/server/tests/region_static_proof_target.py",
+            "module_sha256": "b6ee9869f735f96a512ce2e24ebd151804afc6931b8e030ba3f39f19f633a974"
+          },
+          "solver_counts": {
+            "build_verification": 12,
+            "commit_workspace": 25,
+            "verify_workspace": 46
+          },
+          "successful_exec_roles": {
+            "$GENERATED_NATIVE": 4,
+            "cc": 4,
+            "collect2": 4,
+            "ld": 4,
+            "llmlang-server": 2,
+            "objcopy": 8,
+            "python3": 1,
+            "rustc": 4,
+            "z3": 2
+          }
+        },
+        "check_region_static_proof": {
+          "ordinary_refused_commits": 3,
+          "ordinary_successful_commits": 1,
+          "proof_dispositions": {
+            "REJECTED": 4,
+            "UNSUPPORTED": 2,
+            "VERIFIED": 2
+          },
+          "result": "passed",
+          "selected_oracle": {
+            "arguments": [
+              "check_region_static_proof",
+              "executable",
+              "root"
+            ],
+            "callee": "check_region_static_proof",
+            "callsite_line": 2585,
+            "definition_line": 116,
+            "guards": [],
+            "kind": "scenario",
+            "module": "draft/build/server/tests/region_static_proof_target.py",
+            "module_sha256": "b6ee9869f735f96a512ce2e24ebd151804afc6931b8e030ba3f39f19f633a974"
+          },
+          "solver_counts": {
+            "build_verification": 0,
+            "commit_workspace": 6,
+            "verify_workspace": 13
+          },
+          "successful_exec_roles": {
+            "$GENERATED_NATIVE": 2,
+            "cc": 2,
+            "collect2": 2,
+            "ld": 2,
+            "llmlang-server": 2,
+            "objcopy": 4,
+            "python3": 1,
+            "rustc": 2,
+            "z3": 1
+          }
+        },
+        "check_region_symbolic_proof": {
+          "ordinary_refused_commits": 4,
+          "ordinary_successful_commits": 1,
+          "proof_dispositions": {
+            "REJECTED": 2,
+            "UNSUPPORTED": 6,
+            "VERIFIED": 2
+          },
+          "result": "passed",
+          "selected_oracle": {
+            "arguments": [
+              "check_region_symbolic_proof",
+              "executable",
+              "root"
+            ],
+            "callee": "check_region_symbolic_proof",
+            "callsite_line": 2586,
+            "definition_line": 185,
+            "guards": [],
+            "kind": "scenario",
+            "module": "draft/build/server/tests/region_static_proof_target.py",
+            "module_sha256": "b6ee9869f735f96a512ce2e24ebd151804afc6931b8e030ba3f39f19f633a974"
+          },
+          "solver_counts": {
+            "build_verification": 0,
+            "commit_workspace": 3,
+            "verify_workspace": 11
+          },
+          "successful_exec_roles": {
+            "$GENERATED_NATIVE": 2,
+            "cc": 2,
+            "collect2": 2,
+            "ld": 2,
+            "llmlang-server": 1,
+            "objcopy": 4,
+            "python3": 1,
+            "rustc": 2,
+            "z3": 1
+          }
+        }
+      },
+      "recipes": [
+        {
+          "if": null,
+          "name": "Install Rust for generated-program checks",
+          "run": "rustup toolchain install 1.85.1 --profile minimal"
+        },
+        {
+          "if": null,
+          "name": "Restore executable permission",
+          "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+        },
+        {
+          "if": null,
+          "name": "Install Boogie and Z3",
+          "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\npython -m pip install z3-solver==4.13.3.0\ncommand -v z3\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+        },
+        {
+          "if": null,
+          "name": "Exercise MCP end-to-end group",
+          "run": "python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite \"$MCP_SUITE\"\n"
+        }
+      ],
+      "remaining": "Dependent-record movement and selected state or region receipts do not discharge the scalar layout obligation. The actual clean size fixture refused. Complete C ABI, callback, ownership, platform and cleanup rows remain.",
+      "whole_candidate_qualified": false
+    },
+    "authoring": {
+      "candidate": {
+        "detached": {
+          "VCG-MANDATORY-SCALAR-CALL-01/evidence.json": "9aa4610ba1e6360baa663ce967c3ad3bdd73a505d77975cd27288ac8cf8739b2",
+          "VCG-SCALAR-COLD-IMPORT-01/evidence.json": "4b986c2df193d36453fc1f10e23911a22295d1db3dcf1c3bc2a20ac9f5cb04cd"
+        },
+        "exact_subroutes": {
+          "VCG-MIGRATION-GATE-01/evidence.json": "ec96d771ec3a9b72b3c1fa77dcc3321bd3425a9471507ff2c1d77b9e96b9cec9"
+        },
+        "related_or_bounded": {}
+      },
+      "defined_literal_mcp_sites": 15,
+      "defined_scenario_sites": 23,
+      "hosted_name": "llmlang-server / verification (authoring)",
+      "new_live": {
+        "check_stdlib_read_prefix": {
+          "ordinary_refused_commits": 0,
+          "ordinary_successful_commits": 0,
+          "proof_dispositions": {
+            "ERROR": 1
+          },
+          "result": "fixture assertion",
+          "selected_oracle": {
+            "arguments": [
+              "check_stdlib_read_prefix",
+              "client"
+            ],
+            "callee": "check_stdlib_read_prefix",
+            "callsite_line": 2317,
+            "definition_line": 880,
+            "guards": [],
+            "kind": "scenario",
+            "module": "draft/build/server/tests/mcp_e2e.py",
+            "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+          },
+          "solver_counts": {
+            "verify_workspace": 21
+          },
+          "successful_exec_roles": {
+            "llmlang-server": 1,
+            "python3": 1,
+            "z3": 1
+          }
+        }
+      },
+      "recipes": [
+        {
+          "if": null,
+          "name": "Install Rust for generated-program checks",
+          "run": "rustup toolchain install 1.85.1 --profile minimal"
+        },
+        {
+          "if": null,
+          "name": "Restore executable permission",
+          "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+        },
+        {
+          "if": null,
+          "name": "Install Boogie and Z3",
+          "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\npython -m pip install z3-solver==4.13.3.0\ncommand -v z3\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+        },
+        {
+          "if": "matrix.group == 'authoring'",
+          "name": "Check binding versions in the draft catalogs and publishers",
+          "run": "python -B -m unittest -v draft.build.server.tests.test_binding_catalog\npython -B draft/build/server/tests/binding_publisher_versions.py\n"
+        },
+        {
+          "if": "matrix.group == 'authoring'",
+          "name": "Test the memory model oracle and server tooling unit suites",
+          "run": "python -B draft/build/server/run_timing.py scalar-unit -- python -B -m unittest -v \\\n  draft.build.server.tests.test_memory_model \\\n  draft.build.server.tests.test_mcp_supervisor \\\n  draft.build.server.tests.test_run_timing\npython3 -B tools/test_ci_cache_statistics.py\n"
+        },
+        {
+          "if": "matrix.group == 'authoring'",
+          "name": "Exercise MCP transport and cold package certificate replay",
+          "run": "python -B draft/build/server/run_timing.py mcp-transport -- python -B draft/build/server/tests/mcp_transport_e2e.py draft/build/server/target/debug/llmlang-server\npython -B draft/build/server/tests/package_certificates_target.py draft/build/server/target/debug/llmlang-server\n"
+        },
+        {
+          "if": null,
+          "name": "Exercise MCP end-to-end group",
+          "run": "python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite \"$MCP_SUITE\"\n"
+        }
+      ],
+      "remaining": "The maintained first scalar fixture had a concrete Boogie-unavailable refusal. The imported proof history and detached proof do not authorize this ordinary commit or the remainder of scalar, modular and certificate workloads.",
+      "whole_candidate_qualified": false
+    },
+    "io": {
+      "candidate": {
+        "detached": {},
+        "exact_subroutes": {
+          "VCG-INDEPENDENT-IO-DISCOVERY-01/evidence.json": "0fd80755fe6f89d42b444846e838a0957c7032a1551459d574ff1e5c07ef2fa8",
+          "VCG-MANDATORY-INDEPENDENT-IO-01/evidence.json": "35c794c5ab25c6c6efcafe6e668387bad2368113d923f32a6e3485d81f455f20",
+          "VCG-MANDATORY-MOVABLE-ERRNO-01/evidence.json": "1ab301455534bc953a403b5c6d1ccb0681e9feb0f04ae4edc6d46afaa92f942e"
+        },
+        "related_or_bounded": {}
+      },
+      "defined_literal_mcp_sites": 0,
+      "defined_scenario_sites": 2,
+      "hosted_name": "llmlang-server / verification (io)",
+      "new_live": {},
+      "recipes": [
+        {
+          "if": null,
+          "name": "Install Rust for generated-program checks",
+          "run": "rustup toolchain install 1.85.1 --profile minimal"
+        },
+        {
+          "if": null,
+          "name": "Restore executable permission",
+          "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+        },
+        {
+          "if": null,
+          "name": "Install Boogie and Z3",
+          "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\npython -m pip install z3-solver==4.13.3.0\ncommand -v z3\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+        },
+        {
+          "if": null,
+          "name": "Exercise MCP end-to-end group",
+          "run": "python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite \"$MCP_SUITE\"\n"
+        }
+      ],
+      "remaining": "The exact independent libc leaf uses explicit syscall assumptions. The exact movable errno subroute needs the checked libc dependency under limited discovery. Remaining libc and shared errno source/build/refusal cases need matched evidence.",
+      "whole_candidate_qualified": false
+    },
+    "linux_migrations": {
+      "candidate": {
+        "detached": {},
+        "exact_subroutes": {},
+        "related_or_bounded": {
+          "EXACT-LAYOUT-DUAL-ABI-01/evidence.json": "a3304ccacf1f1db3a0a247c62fc9664c5a7e375c6c4c897c93227594de7111c2",
+          "FP8-CLASSIFICATION-CORRESPONDENCE-01/evidence.json": "fed6ab05a279ac6ccde52cc84c5a1f38d703b2032220578e683bbc2fb6be1459"
+        }
+      },
+      "checkout_refs": [
+        "cdf4bf06adcc488edbf6a8a3d109a1c01b0f6c37",
+        "dbc3c97889e168701c0c4ddded431c6a2d1e3834"
+      ],
+      "defined_literal_mcp_sites": 0,
+      "defined_scenario_sites": 0,
+      "fetched_archive_refs": [
+        "dbc3c97889e168701c0c4ddded431c6a2d1e3834",
+        "08036374a51bfe46cdd141bec3043a4e41b08635",
+        "f568aaaf90714dd042fa1299bd197480c5cd6921",
+        "4eecc2979853cb449dd296367af32594b800a14a",
+        "5b34d8815285ea6dcc7f7e3cc7625abba82f75c1",
+        "0226a91a2610656f6136555cd311a8b1453ef477"
+      ],
+      "hosted_name": "llmlang-linux-syscalls / migrations",
+      "maintained_entry_sources": {
+        "draft/build/server/tests/f80_copysign_archive.py": "de259e31c74090cf9c9ae90917ed5e3e8ce37ec4847dadd6e1b73905b5f3acf5",
+        "draft/build/server/tests/final_sqrt_archive.py": "7c980b883cd57235a45db94ef5e02017986b76a5d3ec401659880a03c0f15b56",
+        "draft/build/server/tests/mcp_offline_migration_e2e.py": "56ccc70478cb4fe7c4adf32bfd00445cc63d26bb60d11f7d547afc44df6a9f44",
+        "draft/build/server/tests/mcp_upgrade_e2e.py": "dc183f79b77aae1097a1d36c925d0dfdbdddbf2b59b04371d9bdb2e5b3464433"
+      },
+      "new_live": {},
+      "recipes": [
+        {
+          "if": null,
+          "name": "Install Z3",
+          "run": "python -m pip install z3-solver==4.13.3.0"
+        },
+        {
+          "if": null,
+          "name": "Install Boogie",
+          "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+        },
+        {
+          "if": null,
+          "name": "Install Rust",
+          "run": "rustup toolchain install 1.85.1 --profile minimal"
+        },
+        {
+          "if": null,
+          "name": "Restore executable permission",
+          "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+        },
+        {
+          "if": null,
+          "name": "Check v8 catalog migration and retired I/O rejection",
+          "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py v8-baseline-build -- cargo build --locked --manifest-path llmlang-v8-baseline/draft/server/Cargo.toml\npython -B draft/build/server/run_timing.py v8-upgrade -- python -B draft/build/server/tests/mcp_offline_migration_e2e.py \\\n  llmlang-v8-baseline/draft/server/target/debug/llmlang-server \\\n  draft/build/server/target/debug/llmlang-server llmlang-v8-baseline/draft \\\n  --old-format 8\n"
+        },
+        {
+          "if": null,
+          "name": "Migrate and build the v9 unsigned spelling fixtures",
+          "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py v9-baseline-build -- cargo build --locked --manifest-path llmlang-v9-ui-baseline/draft/build/server/Cargo.toml\npython -B draft/build/server/run_timing.py v9-upgrade -- python -B draft/build/server/tests/mcp_offline_migration_e2e.py \\\n  llmlang-v9-ui-baseline/draft/build/server/target/debug/llmlang-server \\\n  draft/build/server/target/debug/llmlang-server llmlang-v9-ui-baseline/draft \\\n  --old-format 9 --ui-era\n"
+        },
+        {
+          "if": null,
+          "name": "Check daemon upgrades and offline v11 pin conversion",
+          "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py v11-upgrade -- python -B draft/build/server/tests/mcp_upgrade_e2e.py \\\n  draft/build/server/target/debug/llmlang-server \\\n  draft/build/server/target/debug/llmlang-server draft\n"
+        },
+        {
+          "if": null,
+          "name": "Fetch exact archived square-root fixtures",
+          "run": "git fetch --no-tags --no-recurse-submodules --depth=1 origin \\\n  dbc3c97889e168701c0c4ddded431c6a2d1e3834 \\\n  08036374a51bfe46cdd141bec3043a4e41b08635 \\\n  f568aaaf90714dd042fa1299bd197480c5cd6921 \\\n  4eecc2979853cb449dd296367af32594b800a14a \\\n  5b34d8815285ea6dcc7f7e3cc7625abba82f75c1 \\\n  0226a91a2610656f6136555cd311a8b1453ef477\n"
+        },
+        {
+          "if": null,
+          "name": "Compile archived square-root aliases after migration",
+          "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py final-sqrt-archive -- \\\n  python -B draft/build/server/tests/final_sqrt_archive.py \\\n    --server draft/build/server/target/debug/llmlang-server \\\n    --f64 draft/src/server/upgrade/f64_sqrt_archived.llm \\\n    --f80 draft/src/server/upgrade/f80_sqrt_archived.llm\n"
+        }
+      ],
+      "remaining": "No exact clean proof and runtime manifest matches the selected v8/v9 tool builds, v11 daemon/offline upgrade and old f64/f80 alias compilation. Platform similarities cannot replace historical subject pins.",
+      "whole_candidate_qualified": false
+    },
+    "linux_packages": {
+      "candidate": {
+        "detached": {},
+        "exact_subroutes": {
+          "NATIVE-VCG-ROUTE-INVENTORY-01/evidence.json": "0d5d605df194eac47f96db1d223d4cb4ceb9c4e4dd74e9e956f7f0007a867843",
+          "VCG-CLEAN-CI-ACCEPTANCE-01/local.json": "176cf9b8d4f58674c5792823881318fc1071abee1087268ba99ab111e3a5a1b6"
+        },
+        "related_or_bounded": {}
+      },
+      "defined_literal_mcp_sites": 6,
+      "defined_scenario_sites": 50,
+      "hosted_name": "llmlang-linux-syscalls / packages",
+      "new_live": {},
+      "recipes": [
+        {
+          "if": null,
+          "name": "Install Z3",
+          "run": "python -m pip install z3-solver==4.13.3.0"
+        },
+        {
+          "if": null,
+          "name": "Install Boogie",
+          "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+        },
+        {
+          "if": null,
+          "name": "Install Rust",
+          "run": "rustup toolchain install 1.85.1 --profile minimal"
+        },
+        {
+          "if": null,
+          "name": "Restore executable permission",
+          "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+        },
+        {
+          "if": null,
+          "name": "Check contracts against the full Linux syscall catalog",
+          "run": "python -B draft/build/server/run_timing.py syscall-coverage -- python -B draft/build/server/tests/syscall_coverage.py"
+        },
+        {
+          "if": null,
+          "name": "Run draft native packages through MCP",
+          "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server --suite packages\n"
+        }
+      ],
+      "remaining": "The 358-entry catalogue and one byte-prefix workstream retain their scopes. The complete package path, including source wrappers, managed and ownership cases, requires clean normal native proof and execution with permitted assumptions.",
+      "whole_candidate_qualified": false
+    },
+    "linux_rust": {
+      "candidate": {
+        "detached": {},
+        "exact_subroutes": {},
+        "related_or_bounded": {
+          "VCG-CLEAN-CI-ACCEPTANCE-01/local.json": "176cf9b8d4f58674c5792823881318fc1071abee1087268ba99ab111e3a5a1b6"
+        }
+      },
+      "cargo_targets": [
+        {
+          "binaries": [],
+          "library": "../../src/library/spg.rs",
+          "manifest": "draft/build/library/Cargo.toml",
+          "manifest_sha256": "ef88f59a3f165bceda5089c1e652609484dff15e26ff7cdc57a883f27326c386",
+          "root_integration_tests": [
+            "draft/build/library/tests/graph.rs",
+            "draft/build/library/tests/persistence.rs",
+            "draft/build/library/tests/utf8_constants.rs"
+          ]
+        },
+        {
+          "binaries": [
+            {
+              "name": "llmlang-server",
+              "path": "../../src/server/main.rs"
+            },
+            {
+              "name": "llmlang-bootstrap-scalar",
+              "path": "../../src/server/bootstrap_scalar_main.rs"
+            },
+            {
+              "name": "llmlang-stage0",
+              "path": "../../src/server/stage0_main.rs"
+            }
+          ],
+          "library": "../../src/server/lib.rs",
+          "manifest": "draft/build/server/Cargo.toml",
+          "manifest_sha256": "bb093f92ac36aedd08efc3cae60a7740342581176f43a1331214d0c10a468bc6",
+          "root_integration_tests": [
+            "draft/build/server/tests/exact_cleanup_order.rs",
+            "draft/build/server/tests/heavy_policy.rs",
+            "draft/build/server/tests/hosted_startup_adapter.rs",
+            "draft/build/server/tests/interval_accounting.rs",
+            "draft/build/server/tests/interval_trace.rs",
+            "draft/build/server/tests/live_lease.rs",
+            "draft/build/server/tests/mediated_read.rs",
+            "draft/build/server/tests/read_quota.rs"
+          ]
+        }
+      ],
+      "defined_literal_mcp_sites": 0,
+      "defined_scenario_sites": 0,
+      "hosted_name": "llmlang-linux-syscalls / rust",
+      "new_live": {},
+      "recipes": [
+        {
+          "if": null,
+          "name": "Install Z3",
+          "run": "python -m pip install z3-solver==4.13.3.0"
+        },
+        {
+          "if": null,
+          "name": "Install Boogie",
+          "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+        },
+        {
+          "if": null,
+          "name": "Install Rust",
+          "run": "rustup toolchain install 1.85.1 --profile minimal"
+        },
+        {
+          "if": null,
+          "name": "Test the draft SPG library",
+          "run": "python -B draft/build/server/run_timing.py spg-library-tests -- cargo +1.85.1 test --locked --manifest-path draft/build/library/Cargo.toml"
+        },
+        {
+          "if": null,
+          "name": "Test the draft server",
+          "run": "python -B draft/build/server/run_timing.py server-tests -- cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml\n"
+        }
+      ],
+      "remaining": "No complete clean locked build and run of both maintained Cargo target collections was observed.",
+      "whole_candidate_qualified": false
+    },
+    "numeric": {
+      "candidate": {
+        "detached": {},
+        "exact_subroutes": {
+          "NATIVE-VCG-ROUTE-INVENTORY-01/evidence.json": "0d5d605df194eac47f96db1d223d4cb4ceb9c4e4dd74e9e956f7f0007a867843"
+        },
+        "related_or_bounded": {
+          "VCG-COMPOSITION-PHASE-01/direct-proof.json": "11f8ff7b9c510d11e043aadda55269c95c4f96b5219e4341e5b79cab4533f587",
+          "VCG-COMPOSITION-PHASE-01/timings-37.json": "ae19dded1d1210ff035c26dcd9e61d9e9383642095e82aad3432a3f1cd31f4bd",
+          "VCG-STATE-CERTIFICATE-DEADLINE-01/evidence.json": "fb1e970b4ae5ce289ffef29118eccbcaa210fe96abdc63cbc26cacd3388f8534"
+        }
+      },
+      "defined_literal_mcp_sites": 0,
+      "defined_scenario_sites": 46,
+      "hosted_name": "llmlang-server / verification (numeric)",
+      "new_live": {
+        "check_native_records": {
+          "ordinary_refused_commits": 0,
+          "ordinary_successful_commits": 6,
+          "proof_dispositions": {},
+          "result": "passed",
+          "selected_oracle": {
+            "arguments": [
+              "check_native_records",
+              "client",
+              "executable",
+              "root"
+            ],
+            "callee": "check_native_records",
+            "callsite_line": 2530,
+            "definition_line": 3410,
+            "guards": [],
+            "kind": "scenario",
+            "module": "draft/build/server/tests/mcp_e2e.py",
+            "module_sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+          },
+          "solver_counts": {
+            "commit_workspace": 0
+          },
+          "successful_exec_roles": {
+            "$GENERATED_NATIVE": 3,
+            "cc": 3,
+            "collect2": 3,
+            "ld": 3,
+            "llmlang-server": 1,
+            "objcopy": 2,
+            "python3": 1,
+            "rustc": 9
+          }
+        },
+        "check_state_composition": {
+          "ordinary_refused_commits": 2,
+          "ordinary_successful_commits": 3,
+          "proof_dispositions": {
+            "REJECTED": 6,
+            "VERIFIED": 6
+          },
+          "result": "passed",
+          "selected_oracle": {
+            "arguments": [
+              "check_state_composition",
+              "client"
+            ],
+            "callee": "check_state_composition",
+            "callsite_line": 2527,
+            "definition_line": 31,
+            "guards": [],
+            "kind": "scenario",
+            "module": "draft/build/server/tests/state_composition_target.py",
+            "module_sha256": "908bc41f263c63706316a19b868ffdf5464a6c703da55734b84eef83b555572f"
+          },
+          "solver_counts": {
+            "commit_workspace": 2,
+            "verify_workspace": 9
+          },
+          "successful_exec_roles": {
+            "llmlang-server": 1,
+            "python3": 1,
+            "z3": 1
+          }
+        }
+      },
+      "recipes": [
+        {
+          "if": null,
+          "name": "Install Rust for generated-program checks",
+          "run": "rustup toolchain install 1.85.1 --profile minimal"
+        },
+        {
+          "if": null,
+          "name": "Restore executable permission",
+          "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+        },
+        {
+          "if": null,
+          "name": "Install Boogie and Z3",
+          "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\npython -m pip install z3-solver==4.13.3.0\ncommand -v z3\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+        },
+        {
+          "if": null,
+          "name": "Exercise MCP end-to-end group",
+          "run": "python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite \"$MCP_SUITE\"\n"
+        }
+      ],
+      "remaining": "Full proof and native build coverage for narrowing, conversion, floats and wide square-root cases, build refusal and overflow behavior require exact independent subject/oracle matching.",
+      "whole_candidate_qualified": false
+    },
+    "scheduling": {
+      "candidate": {
+        "detached": {},
+        "exact_subroutes": {},
+        "related_or_bounded": {
+          "VCG-CLEAN-CI-ACCEPTANCE-01/local.json": "176cf9b8d4f58674c5792823881318fc1071abee1087268ba99ab111e3a5a1b6"
+        }
+      },
+      "defined_literal_mcp_sites": 0,
+      "defined_scenario_sites": 9,
+      "hosted_name": "llmlang-server / verification (scheduling)",
+      "new_live": {},
+      "recipes": [
+        {
+          "if": null,
+          "name": "Install Rust for generated-program checks",
+          "run": "rustup toolchain install 1.85.1 --profile minimal"
+        },
+        {
+          "if": null,
+          "name": "Restore executable permission",
+          "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+        },
+        {
+          "if": null,
+          "name": "Install Boogie and Z3",
+          "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\npython -m pip install z3-solver==4.13.3.0\ncommand -v z3\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+        },
+        {
+          "if": null,
+          "name": "Exercise MCP end-to-end group",
+          "run": "python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite \"$MCP_SUITE\"\n"
+        }
+      ],
+      "remaining": "The required native-concurrency atomics and hosted-thread job is separate. Its partial local observation does not qualify any of the nine scheduling suite callsites as a complete supported workload.",
+      "whole_candidate_qualified": false
+    }
+  }
+}

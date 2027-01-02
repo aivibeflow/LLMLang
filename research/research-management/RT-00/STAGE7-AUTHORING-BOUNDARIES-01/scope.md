@@ -1,0 +1,8 @@
+# RT00-STAGE7-AUTHORING-BOUNDARIES-01 scope
+
+- Baseline `4f0908b796ada99484305135f31e53498825a714`. Registry `corpus-claim-evidence/c3,c4`.
+- Fixed cohort `clean-authoring-and-review/c1`, `staged-release-rollback/c1`, and `isolated-collaboration/c2`. Independently classify covered actions by maintained Toolchain operations, native review, trusted local model, and Git-only reconciliation. Determine whether evidence supports each exact historical closing claim.
+- Reconstruct edit and verifier control order, exact source witness, the independent review subject and candidate ABI result. A mismatch between accepted candidate and reviewer import or an independent-review action outside the recorded route falsifies the claim.
+- Independently recalculate validator inputs and counterexamples, distinguish rollback caused by an injected synthetic event from the native output, and reconstruct state and exact expected-route guards from the archived transitions. A mismatched receipt, accepted outcome whose checks were omitted, or a different reopened baseline falsifies the local result.
+- Derive same-parent and exact-target recovery separately from recreated Git commit and tree identities, checking the three archival collaboration outcomes. A different final file content, parent, proposal or unexplained stale acceptance falsifies the scope.
+- Query only the discovery catalog of a disposable ordinary server. Do not create a new authority grant, build, publish, deploy, or exercise bypasses. A named action absent from the frozen ordinary schema supplies a scoped API boundary, never a claim about external systems. No human or live-model performance inference.

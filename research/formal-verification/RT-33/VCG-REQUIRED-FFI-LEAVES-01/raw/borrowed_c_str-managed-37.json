@@ -1,0 +1,148 @@
+{
+  "arm": "managed",
+  "baseline": "baec4d49a0e241d896e93f73ed8f31bf38046674",
+  "case": "borrowed_c_str",
+  "managed_exec_attempts": {
+    "boogie": 0,
+    "dotnet": 0,
+    "java": 0,
+    "why3": 0
+  },
+  "observed": {
+    "authoring": [
+      {
+        "error": null,
+        "function_operations_sha256": "b95d82b00ead6c1146e7979a277b84493d075da9a801fec9128011da0826bbfd",
+        "functions": 1,
+        "label": "borrowed_c_str"
+      },
+      {
+        "error": null,
+        "function_operations_sha256": "787ca0b907bf0af90c22bf91a2c3b9debff495b05f16a6faef270e0794202c23",
+        "functions": 1,
+        "label": "borrowed_c_str_owner_moved"
+      },
+      {
+        "error": null,
+        "function_operations_sha256": "0532f106ae0e217621f47a09da66ff80dcbd4d85db30abc1215390590989febc",
+        "functions": 1,
+        "label": "borrowed_c_str_owner_mutated"
+      }
+    ],
+    "build_calls": [
+      {
+        "artifact": true,
+        "error": null,
+        "optimize": false,
+        "verification_status": "unchecked"
+      },
+      {
+        "artifact": false,
+        "diagnostics": [
+          "E0505"
+        ],
+        "error": "BuildFailed",
+        "optimize": false,
+        "verification_status": null
+      },
+      {
+        "artifact": false,
+        "diagnostics": [
+          "E0502"
+        ],
+        "error": "BuildFailed",
+        "optimize": false,
+        "verification_status": null
+      }
+    ],
+    "native_runs": [
+      {
+        "build_call": 0,
+        "exit": 0,
+        "expected_diagnostic": false,
+        "fixture": null,
+        "mode": null
+      }
+    ],
+    "proof_calls": [
+      {
+        "direct_z3_checks": 0,
+        "error": null,
+        "failure_kinds": [],
+        "method": "commit_workspace",
+        "primitive_boundaries": [],
+        "published": true,
+        "sequence_checks": [],
+        "status": null
+      },
+      {
+        "direct_z3_checks": 0,
+        "error": null,
+        "failure_kinds": [],
+        "method": "commit_workspace",
+        "primitive_boundaries": [],
+        "published": true,
+        "sequence_checks": [],
+        "status": null
+      },
+      {
+        "direct_z3_checks": 0,
+        "error": null,
+        "failure_kinds": [],
+        "method": "commit_workspace",
+        "primitive_boundaries": [],
+        "published": true,
+        "sequence_checks": [],
+        "status": null
+      }
+    ],
+    "scenario": {
+      "state": "passed"
+    }
+  },
+  "pins": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "dotnet": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "strace": "69f88291a4e47f258b8e32b089c919a247509f063ef3d6afe5389939051102b3",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "required_selector": {
+    "check_associated_operations": 2590,
+    "check_borrowed_c_str": 2567,
+    "check_c_callbacks": 2573,
+    "check_c_imports": 2561,
+    "check_c_pointers": 2564,
+    "check_classes_managed_package": 2604,
+    "check_composed_constructor": 2547,
+    "check_composed_parent_observer": 2550,
+    "check_constants": 2608,
+    "check_dependent_records": 2594,
+    "check_disjoint_parent_writes": 2548,
+    "check_owned_c_string": 2570,
+    "check_parameter_discovery": 2592,
+    "check_parent_cleanup": 2602,
+    "check_parent_path_proof_reuse": 2549,
+    "check_projected_exclusive_call": 2558,
+    "check_record_layout_size": 2596,
+    "check_region_admission": 2576,
+    "check_region_checked_transfer": 2587,
+    "check_region_factory": 2580,
+    "check_region_package_reads": 2579,
+    "check_region_static_proof": 2585,
+    "check_region_symbolic_proof": 2586,
+    "check_sockaddr_package": 2598,
+    "check_staged_projected_observation": 2554,
+    "check_state_exclusive_call": 2557,
+    "check_state_observation": 2553,
+    "check_structure_cleanup": 2601
+  },
+  "seen_native_tools": [
+    "cc",
+    "ld",
+    "llmlang-server",
+    "objcopy",
+    "rustc"
+  ]
+}

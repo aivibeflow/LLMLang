@@ -1,0 +1,108 @@
+{
+  "correctness_cases": 4596,
+  "modes": {
+    "aot_O0": {
+      "host_preparation_ms_by_seed": [
+        114.895,
+        74.266
+      ],
+      "launcher_bytes": 17112,
+      "loaded_dependencies_including_interpreter": 2,
+      "materialization_ms_min_median_max": null,
+      "process_ms_min_median_max": [
+        49.45,
+        50.174,
+        55.672
+      ],
+      "root_artifact_identity_equal": true,
+      "samples": 14,
+      "timed_calls": 64344000,
+      "warm_ns_per_call_min_median_max": [
+        6.278,
+        6.485,
+        7.699
+      ]
+    },
+    "aot_O3": {
+      "host_preparation_ms_by_seed": [
+        106.374,
+        69.562
+      ],
+      "launcher_bytes": 17104,
+      "loaded_dependencies_including_interpreter": 2,
+      "materialization_ms_min_median_max": null,
+      "process_ms_min_median_max": [
+        45.735,
+        47.464,
+        49.615
+      ],
+      "root_artifact_identity_equal": true,
+      "samples": 14,
+      "timed_calls": 64344000,
+      "warm_ns_per_call_min_median_max": [
+        5.862,
+        6.046,
+        6.371
+      ]
+    },
+    "cranelift_speed": {
+      "host_preparation_ms_by_seed": [
+        1416.785,
+        1365.74
+      ],
+      "launcher_bytes": 6875656,
+      "loaded_dependencies_including_interpreter": 4,
+      "materialization_ms_min_median_max": [
+        0.359,
+        0.39,
+        0.578
+      ],
+      "process_ms_min_median_max": [
+        45.658,
+        47.212,
+        53.828
+      ],
+      "root_artifact_identity_equal": true,
+      "samples": 14,
+      "timed_calls": 64344000,
+      "warm_ns_per_call_min_median_max": [
+        5.725,
+        5.911,
+        6.909
+      ]
+    },
+    "orc_O3": {
+      "host_preparation_ms_by_seed": [
+        10716.494,
+        10124.914
+      ],
+      "launcher_bytes": 53016,
+      "loaded_dependencies_including_interpreter": 16,
+      "materialization_ms_min_median_max": [
+        6.748,
+        7.244,
+        9.466
+      ],
+      "process_ms_min_median_max": [
+        73.405,
+        75.007,
+        83.638
+      ],
+      "root_artifact_identity_equal": true,
+      "samples": 14,
+      "timed_calls": 64344000,
+      "warm_ns_per_call_min_median_max": [
+        6.318,
+        6.616,
+        7.199
+      ]
+    }
+  },
+  "samples": 56,
+  "seeds": [
+    37,
+    91
+  ],
+  "timed_calls_per_sample": 4596000,
+  "timed_calls_total": 257376000
+}

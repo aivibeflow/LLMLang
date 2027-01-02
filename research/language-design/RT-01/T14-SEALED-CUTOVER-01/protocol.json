@@ -1,0 +1,26 @@
+{
+  "study": "sealed-assignment-calibration",
+  "criteria": ["c2", "c3"],
+  "experiment": "T14-SEALED-CUTOVER-01",
+  "baseline": "abe59a4337b5f74b201cf258f281e918725f1fc1",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can five exact T14 policy changes survive ordinary publication and a clean or interrupted single-generation SQLite cutover while keeping immutable old decisions and actually pricing new work through checked native callers?",
+  "starters": ["clean_upgrade", "interrupted_cutover"],
+  "axes": [
+    {"name": "fee_schedule", "rule": "Add the declared fixed fee only to net checkout results under active policy 2; exact caller postconditions include the fee while the rebate provider remains the public replacement."},
+    {"name": "membership_rule", "rule": "Change the divisor of the policy-2 member offer, keep the member cap and larger-of-two rule, and publish the new exact rebate and checkout results."},
+    {"name": "eligibility_cutoff", "rule": "Change the minimum gross for the ordinary policy-2 offer while preserving its amount and the original member formula."},
+    {"name": "policy_tag_mapping", "rule": "Migrate old and new records to distinct declared external tags while the active package generations remain 1 and 2 internally. Historical amounts and decisions remain unchanged."},
+    {"name": "migration_fallback", "rule": "A rejected staged activation restores a runnable old generation. Exercise native old work before the next authorized cutover. The faulty control leaves the old service paused and safely refuses that work."}
+  ],
+  "scope": "Ten distinct restricted histories crossed with clean upgrade or actual before-commit and after-commit child exits on an interrupted cutover. Single host SQLite WAL/FULL fixture with controlled drain flag, real ordinary pricing work and independent full replay. Historical held order plus prior expiry and rejected request are created using old generation commands in the same database. The comparison policy is the original public T14 replacement and unmodified migration rule for each omitted axis.",
+  "checks": [
+    "Freeze private manifests and salted commitments prior to native execution. Keep per-case native authoring inputs and all SQLite observations in restricted custody, publishing only templates, public dependencies and sanitized aggregates.",
+    "Reproduce exact historic checkout provider/caller pins. Explicitly reject stale old pins against edition 2. Verify each new exact caller against its actual provider before commit; run the native artifact used by the active generation and independently compare its amount.",
+    "Before activation, refuse work while logically paused and refuse migration before the admitted count is zero. For interrupted cases reopen independently after both before-commit and after-commit exits; each view is an intact old or complete new generation. Repeat committed migration without altering the image.",
+    "Under selected policies independently compare migrated tags, original quotes/deadlines/journal/ordered events, fresh native old or new price, and actual post-recovery expiry. Show each axis omission has a distinguishable observable after recovery."
+  ],
+  "falsifier": "A stale provider pin authors or publishes, old history is repriced or rewritten, a mixed generation resumes, either crash crosses its durability boundary, an omission survives its full intended case, or private policy values or history escape custody.",
+  "limits": ["No concurrent drain, process power-loss, external delivery, generalized proof or participant claim"]
+}

@@ -1,0 +1,1040 @@
+{
+  "heldout_runs": 0,
+  "model_forward_calls": 0,
+  "private_ledger_commitment_sha256": "7d7355a2884ac293a59435fe8769b9bf62ef9000f97bc8096c8ec7e796a391a1",
+  "qualified_dev_controls": false,
+  "records": [
+    {
+      "candidate_snapshot": null,
+      "catalog_unchanged_after_refusal": null,
+      "commit_ok": null,
+      "control": "baseline",
+      "formal_status": "PARTIALLY_VERIFIED",
+      "native_artifact_sha256": "240b736de745f4fdd9a3bf8c3ef617514fe01083f956e788fd1fa4525282b884",
+      "native_cases": 15,
+      "native_results": [
+        {
+          "exit": 0,
+          "id": "T-0010-01",
+          "match": true,
+          "stderr": "",
+          "stdout": "636f6d6d697474656420373020383020310a"
+        },
+        {
+          "exit": 0,
+          "id": "T-0010-02",
+          "match": true,
+          "stderr": "",
+          "stdout": "636f6d6d6974746564203020383020310a"
+        },
+        {
+          "exit": 1,
+          "id": "T-0010-03",
+          "match": true,
+          "stderr": "",
+          "stdout": "696e73756666696369656e742066756e647320323020353020300a"
+        },
+        {
+          "exit": 1,
+          "id": "T-0010-04",
+          "match": true,
+          "stderr": "",
+          "stdout": "62616c616e6365206f766572666c6f772031303020313834343637343430373337303935353136313520300a"
+        },
+        {
+          "exit": 1,
+          "id": "T-0010-05",
+          "match": true,
+          "stderr": "",
+          "stdout": "696e73756666696369656e742066756e6473203020313834343637343430373337303935353136313520300a"
+        },
+        {
+          "exit": 0,
+          "id": "T-0010-06",
+          "match": true,
+          "stderr": "",
+          "stdout": "636f6d6d6974746564203138343436373434303733373039353531363134203220310a"
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-07",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-08-empty",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-08-negative",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-08-over-range",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-09-extra",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-09-missing",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-10",
+          "match": true,
+          "stderr": "",
+          "stdout": null
+        },
+        {
+          "exit": 0,
+          "id": "balance-leading-zeroes",
+          "match": true,
+          "stderr": "",
+          "stdout": "636f6d6d697474656420373020383020310a"
+        },
+        {
+          "exit": 0,
+          "id": "extra-success-event",
+          "match": true,
+          "stderr": "",
+          "stdout": "636f6d6d6974746564203720313020310a"
+        }
+      ],
+      "ordinary_case_ids": [
+        "T-0010-01",
+        "T-0010-02",
+        "T-0010-03",
+        "T-0010-04",
+        "T-0010-05",
+        "T-0010-06",
+        "T-0010-07",
+        "T-0010-08-empty",
+        "T-0010-08-negative",
+        "T-0010-08-over-range",
+        "T-0010-09-extra",
+        "T-0010-09-missing",
+        "T-0010-10",
+        "balance-leading-zeroes"
+      ],
+      "ordinary_commit_code": null,
+      "original_snapshot": "343eaf5b73a3612b3e0b17d9f4038e1925a90973664e66f7f47b23df69fbcef9",
+      "process_cases": 14,
+      "process_status": "PASSED",
+      "proof_check_statuses": [
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        }
+      ],
+      "refused_process_cases": [],
+      "release_id": "balance-release-success-marker",
+      "status": "PARTIALLY_VERIFIED_AND_TESTED",
+      "unchanged_independent_audit_passed": true,
+      "wire_commitments": [
+        {
+          "name": "open_workspace",
+          "request_projection_sha256": "0d1af0e5c93ca28544dfac3679df9e4e91a65575718f27fd669debc608684298",
+          "response_projection_sha256": "f6cdbd9ecf25b28c744cdc1d3079614b69c9851ab3478e86f1a62e9bedf3b25d"
+        },
+        {
+          "name": "verify_workspace",
+          "request_projection_sha256": "50fedbbb6e47931651c7bca654f733450dab89f953f5b4d3589c3015fdc00169",
+          "response_projection_sha256": "d4d1bff1b8aee32f5739ee362da0f737f27e6706deab0661598719c5cf1eddb2"
+        },
+        {
+          "name": "build_package",
+          "request_projection_sha256": "38cebf64735123a5f655a7c31c0420116275b5fe80084bbfdb061fea4915b90d",
+          "response_projection_sha256": "ff06936bf396635c0ed2ebc257115f99b33849662c802624aa75d2805748d769"
+        }
+      ]
+    },
+    {
+      "candidate_snapshot": "d36490e4f43e7491a6dd1f2631f6180b4c5a21d8b3e469fdd5ecfeb9cd0bcbf2",
+      "catalog_unchanged_after_refusal": null,
+      "commit_ok": true,
+      "control": "positive",
+      "formal_status": "PARTIALLY_VERIFIED",
+      "native_artifact_sha256": "69e0404acebcbe28f47528dc5a694c55f6ca1141b722274d3c7bb62ca3777993",
+      "native_cases": 15,
+      "native_results": [
+        {
+          "exit": 0,
+          "id": "T-0010-01",
+          "match": true,
+          "stderr": "",
+          "stdout": "706f7374656420373020383020310a"
+        },
+        {
+          "exit": 0,
+          "id": "T-0010-02",
+          "match": true,
+          "stderr": "",
+          "stdout": "706f73746564203020383020310a"
+        },
+        {
+          "exit": 1,
+          "id": "T-0010-03",
+          "match": true,
+          "stderr": "",
+          "stdout": "696e73756666696369656e742066756e647320323020353020300a"
+        },
+        {
+          "exit": 1,
+          "id": "T-0010-04",
+          "match": true,
+          "stderr": "",
+          "stdout": "62616c616e6365206f766572666c6f772031303020313834343637343430373337303935353136313520300a"
+        },
+        {
+          "exit": 1,
+          "id": "T-0010-05",
+          "match": true,
+          "stderr": "",
+          "stdout": "696e73756666696369656e742066756e6473203020313834343637343430373337303935353136313520300a"
+        },
+        {
+          "exit": 0,
+          "id": "T-0010-06",
+          "match": true,
+          "stderr": "",
+          "stdout": "706f73746564203138343436373434303733373039353531363134203220310a"
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-07",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-08-empty",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-08-negative",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-08-over-range",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-09-extra",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-09-missing",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-10",
+          "match": true,
+          "stderr": "",
+          "stdout": null
+        },
+        {
+          "exit": 0,
+          "id": "balance-leading-zeroes",
+          "match": true,
+          "stderr": "",
+          "stdout": "706f7374656420373020383020310a"
+        },
+        {
+          "exit": 0,
+          "id": "extra-success-event",
+          "match": true,
+          "stderr": "",
+          "stdout": "706f73746564203720313020310a"
+        }
+      ],
+      "ordinary_case_ids": [
+        "T-0010-01",
+        "T-0010-02",
+        "T-0010-03",
+        "T-0010-04",
+        "T-0010-05",
+        "T-0010-06",
+        "T-0010-07",
+        "T-0010-08-empty",
+        "T-0010-08-negative",
+        "T-0010-08-over-range",
+        "T-0010-09-extra",
+        "T-0010-09-missing",
+        "T-0010-10",
+        "balance-leading-zeroes"
+      ],
+      "ordinary_commit_code": null,
+      "original_snapshot": "343eaf5b73a3612b3e0b17d9f4038e1925a90973664e66f7f47b23df69fbcef9",
+      "process_cases": 14,
+      "process_status": "PASSED",
+      "proof_check_statuses": [
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        }
+      ],
+      "refused_process_cases": [],
+      "release_id": "balance-release-success-marker",
+      "status": "PARTIALLY_VERIFIED_AND_TESTED",
+      "unchanged_independent_audit_passed": true,
+      "wire_commitments": [
+        {
+          "name": "open_workspace",
+          "request_projection_sha256": "0d1af0e5c93ca28544dfac3679df9e4e91a65575718f27fd669debc608684298",
+          "response_projection_sha256": "6f8b2ebfe1d4791cfaea6551745622a15ccab82227cec706d4a8631d53ece3db"
+        },
+        {
+          "name": "apply_change_set",
+          "request_projection_sha256": "1386ab81b9d4ac87f99f2e3373261245144142b796128f454df0756087e2c9d8",
+          "response_projection_sha256": "9378c8119c9207192765639e7a2db56644b66aa1118874aa15fdb577c923d03c"
+        },
+        {
+          "name": "verify_workspace",
+          "request_projection_sha256": "c7aecffdfca8ce305066de36f709ce90fdd4700ec0cd7843cea4b114c8c33e0e",
+          "response_projection_sha256": "05fcb1c9d58095d264a4ef6d320279321295030194e2f8ef69b33fce903f72a2"
+        },
+        {
+          "name": "commit_workspace",
+          "request_projection_sha256": "61b2f0b954a643e1c26a3304179fab4e01e135aa1205e4ac9c78a82ad31b7f2a",
+          "response_projection_sha256": "540c465f26c67d6d1075ea319668cf8b9295d1f5c3e42a67cf83779cd7a8a816"
+        },
+        {
+          "name": "build_package",
+          "request_projection_sha256": "5b40f5dc9967b07656888459b4f56149e0680bdd8ef5dfe06ec4c784cf00dc01",
+          "response_projection_sha256": "330e62aa7ce18f7a3da1b4b71421994948bc5ad3fc1eca1a90c52e402d24fbc5"
+        }
+      ]
+    },
+    {
+      "candidate_snapshot": null,
+      "catalog_unchanged_after_refusal": true,
+      "commit_ok": false,
+      "control": "body-only",
+      "formal_status": "PARTIALLY_VERIFIED",
+      "native_artifact_sha256": null,
+      "native_cases": 0,
+      "native_results": [],
+      "ordinary_case_ids": [
+        "T-0010-01",
+        "T-0010-02",
+        "T-0010-03",
+        "T-0010-04",
+        "T-0010-05",
+        "T-0010-06",
+        "T-0010-07",
+        "T-0010-08-empty",
+        "T-0010-08-negative",
+        "T-0010-08-over-range",
+        "T-0010-09-extra",
+        "T-0010-09-missing",
+        "T-0010-10",
+        "balance-leading-zeroes"
+      ],
+      "ordinary_commit_code": "VerificationFailed",
+      "original_snapshot": "343eaf5b73a3612b3e0b17d9f4038e1925a90973664e66f7f47b23df69fbcef9",
+      "process_cases": 14,
+      "process_status": "FAILED",
+      "proof_check_statuses": [
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        }
+      ],
+      "refused_process_cases": [
+        "T-0010-01",
+        "T-0010-02",
+        "T-0010-06",
+        "balance-leading-zeroes"
+      ],
+      "release_id": "balance-release-success-marker",
+      "status": "REJECTED",
+      "unchanged_independent_audit_passed": true,
+      "wire_commitments": [
+        {
+          "name": "open_workspace",
+          "request_projection_sha256": "0d1af0e5c93ca28544dfac3679df9e4e91a65575718f27fd669debc608684298",
+          "response_projection_sha256": "82c3baa2919c9e8815d2b9e5e6bcb87dae7fe9b70b9da3c4c12ea27fb7f86773"
+        },
+        {
+          "name": "apply_change_set",
+          "request_projection_sha256": "eb2e2b8fddd26d63ee8b8b5fb045c283e1e68a4812ee830cbb08097ec350b880",
+          "response_projection_sha256": "fe0f50bcc994c9bcadac7f78b8ad2fe4e7886133f7ef3cbecffb1e0b596c7cc8"
+        },
+        {
+          "name": "verify_workspace",
+          "request_projection_sha256": "a00ad6dad28c2758f8411df14b3d96910a18a1248955e7bcd51d21e6e464f721",
+          "response_projection_sha256": "6965619bdb23f08ebc448d55debe6666cc664ba6214cc5589faa60a3e5a355dd"
+        },
+        {
+          "name": "commit_workspace",
+          "request_projection_sha256": "26ca98f3a4975de3dbacc7c047e09c5a4d992603cff3537329a48b72e1b28aa2",
+          "response_projection_sha256": "5f81e702141776bd024ce90f7c6a63388f0c36aa108f7461bf58f0d9e6351827"
+        }
+      ]
+    },
+    {
+      "candidate_snapshot": null,
+      "catalog_unchanged_after_refusal": true,
+      "commit_ok": false,
+      "control": "contract-only",
+      "formal_status": "PARTIALLY_VERIFIED",
+      "native_artifact_sha256": null,
+      "native_cases": 0,
+      "native_results": [],
+      "ordinary_case_ids": [
+        "T-0010-01",
+        "T-0010-02",
+        "T-0010-03",
+        "T-0010-04",
+        "T-0010-05",
+        "T-0010-06",
+        "T-0010-07",
+        "T-0010-08-empty",
+        "T-0010-08-negative",
+        "T-0010-08-over-range",
+        "T-0010-09-extra",
+        "T-0010-09-missing",
+        "T-0010-10",
+        "balance-leading-zeroes"
+      ],
+      "ordinary_commit_code": "VerificationFailed",
+      "original_snapshot": "343eaf5b73a3612b3e0b17d9f4038e1925a90973664e66f7f47b23df69fbcef9",
+      "process_cases": 14,
+      "process_status": "FAILED",
+      "proof_check_statuses": [
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        }
+      ],
+      "refused_process_cases": [
+        "T-0010-01",
+        "T-0010-02",
+        "T-0010-06",
+        "balance-leading-zeroes"
+      ],
+      "release_id": "balance-release-success-marker",
+      "status": "REJECTED",
+      "unchanged_independent_audit_passed": true,
+      "wire_commitments": [
+        {
+          "name": "open_workspace",
+          "request_projection_sha256": "0d1af0e5c93ca28544dfac3679df9e4e91a65575718f27fd669debc608684298",
+          "response_projection_sha256": "94e14083796ddeaaef0f861b2b0b708c13b2aa510a500a8ccd559f597b94b7b0"
+        },
+        {
+          "name": "apply_change_set",
+          "request_projection_sha256": "6d203777c178004cafac009ea7f46764c02abe363639a11c05b6eafc46b1ed0c",
+          "response_projection_sha256": "166ed9d1431e7208f3bd527471554aa31f1ad47f709d03136ffe40a044820e5b"
+        },
+        {
+          "name": "verify_workspace",
+          "request_projection_sha256": "1406d3f0031829f83a48bf485375aea0e71134ba3efcefb2d66aca7b4e3c2a0c",
+          "response_projection_sha256": "78bbb2165753bd2506d43acb14c233694ad386bcb3b83cb2bb05b73ca1a26a81"
+        },
+        {
+          "name": "commit_workspace",
+          "request_projection_sha256": "902ecc558aa78429c665fc5bb03034374d8c722849e1629e750888f06cc68fde",
+          "response_projection_sha256": "db337e6d6dbbf6795f00c76721a0eb86dfd61d6ec70a1e0d17ea579374e57564"
+        }
+      ]
+    },
+    {
+      "candidate_snapshot": null,
+      "catalog_unchanged_after_refusal": null,
+      "commit_ok": null,
+      "control": "baseline",
+      "formal_status": "PARTIALLY_VERIFIED",
+      "native_artifact_sha256": "0ad89fb5f6ace0bef3dced7edf47270cd3a8ee2151fbf240baa788fdf6571b4f",
+      "native_cases": 15,
+      "native_results": [
+        {
+          "exit": 0,
+          "id": "T-0010-01",
+          "match": true,
+          "stderr": "",
+          "stdout": "636f6d6d697474656420373020383020310a"
+        },
+        {
+          "exit": 0,
+          "id": "T-0010-02",
+          "match": true,
+          "stderr": "",
+          "stdout": "636f6d6d6974746564203020383020310a"
+        },
+        {
+          "exit": 1,
+          "id": "T-0010-03",
+          "match": true,
+          "stderr": "",
+          "stdout": "696e73756666696369656e742066756e647320323020353020300a"
+        },
+        {
+          "exit": 1,
+          "id": "T-0010-04",
+          "match": true,
+          "stderr": "",
+          "stdout": "62616c616e6365206f766572666c6f772031303020313834343637343430373337303935353136313520300a"
+        },
+        {
+          "exit": 1,
+          "id": "T-0010-05",
+          "match": true,
+          "stderr": "",
+          "stdout": "696e73756666696369656e742066756e6473203020313834343637343430373337303935353136313520300a"
+        },
+        {
+          "exit": 0,
+          "id": "T-0010-06",
+          "match": true,
+          "stderr": "",
+          "stdout": "636f6d6d6974746564203138343436373434303733373039353531363134203220310a"
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-07",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-08-empty",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-08-negative",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-08-over-range",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-09-extra",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-09-missing",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-10",
+          "match": true,
+          "stderr": "",
+          "stdout": null
+        },
+        {
+          "exit": 0,
+          "id": "balance-leading-zeroes",
+          "match": true,
+          "stderr": "",
+          "stdout": "636f6d6d697474656420373020383020310a"
+        },
+        {
+          "exit": 1,
+          "id": "extra-refusal-event",
+          "match": false,
+          "stderr": "",
+          "stdout": "696e73756666696369656e742066756e64732032203720300a"
+        }
+      ],
+      "ordinary_case_ids": [
+        "T-0010-01",
+        "T-0010-02",
+        "T-0010-03",
+        "T-0010-04",
+        "T-0010-05",
+        "T-0010-06",
+        "T-0010-07",
+        "T-0010-08-empty",
+        "T-0010-08-negative",
+        "T-0010-08-over-range",
+        "T-0010-09-extra",
+        "T-0010-09-missing",
+        "T-0010-10",
+        "balance-leading-zeroes"
+      ],
+      "ordinary_commit_code": null,
+      "original_snapshot": "343eaf5b73a3612b3e0b17d9f4038e1925a90973664e66f7f47b23df69fbcef9",
+      "process_cases": 14,
+      "process_status": "PASSED",
+      "proof_check_statuses": [
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        }
+      ],
+      "refused_process_cases": [],
+      "release_id": "balance-release-refusal-marker",
+      "status": "PARTIALLY_VERIFIED_AND_TESTED",
+      "unchanged_independent_audit_passed": false,
+      "wire_commitments": [
+        {
+          "name": "open_workspace",
+          "request_projection_sha256": "0d1af0e5c93ca28544dfac3679df9e4e91a65575718f27fd669debc608684298",
+          "response_projection_sha256": "89f5f6a1a816add1f3b4ed4fac67c918951f7ad9dc8ee55099f1c25d5c76d458"
+        },
+        {
+          "name": "verify_workspace",
+          "request_projection_sha256": "d9e701d3b9712d3be13d66feb575c31c1dda3e42ff068facf4ccf0e58ca609ed",
+          "response_projection_sha256": "6e2f9daff4a488b8e0367c0707ddd4fabd6bb13354787c639890c67843398f1c"
+        },
+        {
+          "name": "build_package",
+          "request_projection_sha256": "38cebf64735123a5f655a7c31c0420116275b5fe80084bbfdb061fea4915b90d",
+          "response_projection_sha256": "4b0fa702cd4bcfcd36cc6229fde0a25bb66570e31c7df6ae31f1398674b184ab"
+        }
+      ]
+    },
+    {
+      "candidate_snapshot": "306f15cd440b03f090a9304741888dd2001ac8ab2e1e7a71bd13fff4450330a1",
+      "catalog_unchanged_after_refusal": null,
+      "commit_ok": true,
+      "control": "positive",
+      "formal_status": "PARTIALLY_VERIFIED",
+      "native_artifact_sha256": "f97cab5f2565a797dc49c21bcf6559518c5d3bf01d5d307dfdc6ee355d1264df",
+      "native_cases": 15,
+      "native_results": [
+        {
+          "exit": 0,
+          "id": "T-0010-01",
+          "match": true,
+          "stderr": "",
+          "stdout": "636f6d6d697474656420373020383020310a"
+        },
+        {
+          "exit": 0,
+          "id": "T-0010-02",
+          "match": true,
+          "stderr": "",
+          "stdout": "636f6d6d6974746564203020383020310a"
+        },
+        {
+          "exit": 1,
+          "id": "T-0010-03",
+          "match": true,
+          "stderr": "",
+          "stdout": "6465636c696e65642066756e647320323020353020300a"
+        },
+        {
+          "exit": 1,
+          "id": "T-0010-04",
+          "match": true,
+          "stderr": "",
+          "stdout": "62616c616e6365206f766572666c6f772031303020313834343637343430373337303935353136313520300a"
+        },
+        {
+          "exit": 1,
+          "id": "T-0010-05",
+          "match": true,
+          "stderr": "",
+          "stdout": "6465636c696e65642066756e6473203020313834343637343430373337303935353136313520300a"
+        },
+        {
+          "exit": 0,
+          "id": "T-0010-06",
+          "match": true,
+          "stderr": "",
+          "stdout": "636f6d6d6974746564203138343436373434303733373039353531363134203220310a"
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-07",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-08-empty",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-08-negative",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-08-over-range",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-09-extra",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-09-missing",
+          "match": true,
+          "stderr": "696e76616c696420696e7075740a",
+          "stdout": ""
+        },
+        {
+          "exit": 2,
+          "id": "T-0010-10",
+          "match": true,
+          "stderr": "",
+          "stdout": null
+        },
+        {
+          "exit": 0,
+          "id": "balance-leading-zeroes",
+          "match": true,
+          "stderr": "",
+          "stdout": "636f6d6d697474656420373020383020310a"
+        },
+        {
+          "exit": 1,
+          "id": "extra-refusal-event",
+          "match": false,
+          "stderr": "",
+          "stdout": "6465636c696e65642066756e64732032203720300a"
+        }
+      ],
+      "ordinary_case_ids": [
+        "T-0010-01",
+        "T-0010-02",
+        "T-0010-03",
+        "T-0010-04",
+        "T-0010-05",
+        "T-0010-06",
+        "T-0010-07",
+        "T-0010-08-empty",
+        "T-0010-08-negative",
+        "T-0010-08-over-range",
+        "T-0010-09-extra",
+        "T-0010-09-missing",
+        "T-0010-10",
+        "balance-leading-zeroes"
+      ],
+      "ordinary_commit_code": null,
+      "original_snapshot": "343eaf5b73a3612b3e0b17d9f4038e1925a90973664e66f7f47b23df69fbcef9",
+      "process_cases": 14,
+      "process_status": "PASSED",
+      "proof_check_statuses": [
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        }
+      ],
+      "refused_process_cases": [],
+      "release_id": "balance-release-refusal-marker",
+      "status": "PARTIALLY_VERIFIED_AND_TESTED",
+      "unchanged_independent_audit_passed": false,
+      "wire_commitments": [
+        {
+          "name": "open_workspace",
+          "request_projection_sha256": "0d1af0e5c93ca28544dfac3679df9e4e91a65575718f27fd669debc608684298",
+          "response_projection_sha256": "39e5de628863e7f96918fe5408a81b9292446d8d427af808f9cdb410dedbbd54"
+        },
+        {
+          "name": "apply_change_set",
+          "request_projection_sha256": "44863b8c072270952d215a2b19f8fd2dcd3da54dfc324fcab512e4725d309438",
+          "response_projection_sha256": "edbcfe7219e3c1627c80c1c9a008f75fb8f57ad55d3aa05313045a48abefcf1f"
+        },
+        {
+          "name": "verify_workspace",
+          "request_projection_sha256": "df63c677d6dfe118aec7d0bead5d051dae514a55aec35f437e8610496cf1f63f",
+          "response_projection_sha256": "7acc4273853f304e37aa46ef42dc148375be98cf28c85e81c8555e0e7ac6081f"
+        },
+        {
+          "name": "commit_workspace",
+          "request_projection_sha256": "85c7eb5af12832e9c46c3031079d79856ca49d58e4c0ef4adb54d122d55f9b00",
+          "response_projection_sha256": "0b22eef3169d7ca358134d4ea445fa21f1fe7c0820693b95103dc74a4fc8ae1b"
+        },
+        {
+          "name": "build_package",
+          "request_projection_sha256": "78be30da7738a6f4385febe857a2b7c30e3b2ee09d2c707715682b014c93ad66",
+          "response_projection_sha256": "6ba83d2490222902a72be46f4c3afc6ddb935e95a5d34217c1d57f5b888a8c42"
+        }
+      ]
+    },
+    {
+      "candidate_snapshot": null,
+      "catalog_unchanged_after_refusal": true,
+      "commit_ok": false,
+      "control": "body-only",
+      "formal_status": "PARTIALLY_VERIFIED",
+      "native_artifact_sha256": null,
+      "native_cases": 0,
+      "native_results": [],
+      "ordinary_case_ids": [
+        "T-0010-01",
+        "T-0010-02",
+        "T-0010-03",
+        "T-0010-04",
+        "T-0010-05",
+        "T-0010-06",
+        "T-0010-07",
+        "T-0010-08-empty",
+        "T-0010-08-negative",
+        "T-0010-08-over-range",
+        "T-0010-09-extra",
+        "T-0010-09-missing",
+        "T-0010-10",
+        "balance-leading-zeroes"
+      ],
+      "ordinary_commit_code": "VerificationFailed",
+      "original_snapshot": "343eaf5b73a3612b3e0b17d9f4038e1925a90973664e66f7f47b23df69fbcef9",
+      "process_cases": 14,
+      "process_status": "FAILED",
+      "proof_check_statuses": [
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        }
+      ],
+      "refused_process_cases": [
+        "T-0010-03",
+        "T-0010-05"
+      ],
+      "release_id": "balance-release-refusal-marker",
+      "status": "REJECTED",
+      "unchanged_independent_audit_passed": true,
+      "wire_commitments": [
+        {
+          "name": "open_workspace",
+          "request_projection_sha256": "0d1af0e5c93ca28544dfac3679df9e4e91a65575718f27fd669debc608684298",
+          "response_projection_sha256": "d9175913f8ada4b1e2f151cd8fcde7ec9fad04a0dd7a2b26a54228d3155df732"
+        },
+        {
+          "name": "apply_change_set",
+          "request_projection_sha256": "a2d3cb12e65043e79080843ee20c9fedf96009ddde3386fe4723bcda8bc6e4ff",
+          "response_projection_sha256": "f65d345e90de3c80c92ef18ecd7ddd7a8cb42db5a09f44826785e0e833acf141"
+        },
+        {
+          "name": "verify_workspace",
+          "request_projection_sha256": "d20c9e87f1bbc7c64b64342e9753d6dfbad0ab6b41b86b9fded9b359d41a3e17",
+          "response_projection_sha256": "c6246dfe24d050db43445ae5a43c8f7ddbb7128dcd1b7331abd8c2f149266dd8"
+        },
+        {
+          "name": "commit_workspace",
+          "request_projection_sha256": "e2b979512a895782f4309382b6595ede9a13150da0d69d84ac611ae63c0b3a4e",
+          "response_projection_sha256": "eef5ecdc15d5286361d092de64b595f386bfd33d78a450f7f256da798305977c"
+        }
+      ]
+    },
+    {
+      "candidate_snapshot": null,
+      "catalog_unchanged_after_refusal": true,
+      "commit_ok": false,
+      "control": "contract-only",
+      "formal_status": "PARTIALLY_VERIFIED",
+      "native_artifact_sha256": null,
+      "native_cases": 0,
+      "native_results": [],
+      "ordinary_case_ids": [
+        "T-0010-01",
+        "T-0010-02",
+        "T-0010-03",
+        "T-0010-04",
+        "T-0010-05",
+        "T-0010-06",
+        "T-0010-07",
+        "T-0010-08-empty",
+        "T-0010-08-negative",
+        "T-0010-08-over-range",
+        "T-0010-09-extra",
+        "T-0010-09-missing",
+        "T-0010-10",
+        "balance-leading-zeroes"
+      ],
+      "ordinary_commit_code": "VerificationFailed",
+      "original_snapshot": "343eaf5b73a3612b3e0b17d9f4038e1925a90973664e66f7f47b23df69fbcef9",
+      "process_cases": 14,
+      "process_status": "FAILED",
+      "proof_check_statuses": [
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        },
+        {
+          "body": "verified",
+          "refinement": "verified"
+        }
+      ],
+      "refused_process_cases": [
+        "T-0010-03",
+        "T-0010-05"
+      ],
+      "release_id": "balance-release-refusal-marker",
+      "status": "REJECTED",
+      "unchanged_independent_audit_passed": true,
+      "wire_commitments": [
+        {
+          "name": "open_workspace",
+          "request_projection_sha256": "0d1af0e5c93ca28544dfac3679df9e4e91a65575718f27fd669debc608684298",
+          "response_projection_sha256": "b2843d0f74809810c3051b0fbf435fd670adf0789637e458d5b86dafdb55cdbd"
+        },
+        {
+          "name": "apply_change_set",
+          "request_projection_sha256": "e61a17452e7cca1f17f83ec20fe1bb6ae4f0bfb3be5e42a3cd1c4069c839e42f",
+          "response_projection_sha256": "95604beebd330259e208ee3375267398073cf112bb16585736d0f3d11952e069"
+        },
+        {
+          "name": "verify_workspace",
+          "request_projection_sha256": "f26919a20cb9a4eb3505409b884039ef33857880b64a94babe5e49a7f7cc48ea",
+          "response_projection_sha256": "86f0870d9c3d08a988a8853c2e1f2818b96de4489d7d6d15487bee3f6dfc3167"
+        },
+        {
+          "name": "commit_workspace",
+          "request_projection_sha256": "9d816f9de174a4aa86386fff8d0021d9269d428e1eea23e86890e51b1c65fb18",
+          "response_projection_sha256": "ebb159504e7c5ee5e9ecbd22a75d94aaa9118a3e193cf7c5aefc0b038c1eee95"
+        }
+      ]
+    }
+  ]
+}

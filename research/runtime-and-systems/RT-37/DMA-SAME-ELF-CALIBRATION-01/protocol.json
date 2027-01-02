@@ -1,0 +1,46 @@
+{
+  "baseline": "d398b421bec056fb77623fd530581dceac4bc60f",
+  "bounded_virtual_seconds": [
+    0.65,
+    3
+  ],
+  "criterion": "c3",
+  "dispositions": {
+    "other": "Preserve observed data and narrow to the shown stage when the program does not complete or fails after successful calibration.",
+    "prestart-refusal": "Done is 1, count is 1, measured calibration is below the compiled threshold, device-error result records no captured bytes, no started transfer and no reuse. Prepared source, old destination and guards match independent expected bytes.",
+    "target-completion": "Done is 1, count is 2, calibration meets threshold, both results record 32 exact bytes, expected guards, transfer completion and the declared early reuse refusal only in the second case."
+  },
+  "exact_elf_sha256": {
+    "f1": "70b7e50a2a52a7c0b21b48cea904c7dcad5b3891198f26df4db8d17dc7d04665",
+    "f4": "dac3761a6dd9330770bbc3e5a98dadeeff49d099e286d11047977746890affc7"
+  },
+  "id": "RT37-DMA-SAME-ELF-CALIBRATION-01",
+  "inputs": {
+    "MCU-DMA-REPLAY-01/cases.json": "bbcdb8e5c3518a026a18963b555eba3f5ea3bbb95f036ca8b66c47d05c205d85",
+    "MCU-DMA-REPLAY-01/dma_case.c": "30137e338641f04532a02d42d2c3fcae41a580aec16d33b74a57ece5a477750f",
+    "MCU-DMA-REPLAY-01/dma_case.h": "a91390f54d3737c9eab42c2fdfb734850bc2bd25d61e55989fbbb510e5ddd51b",
+    "MCU-DMA-REPLAY-01/stm32.c": "9135f1bf6af1b0faed8abc01ac590fb35a8c205251ebf1ca53068d7ba0fd8b0b",
+    "MCU-DMA-REPLAY-01/target-evidence.json": "7404305617a4d1594b08f8529bbe15f6db174d8dbed1976c310dace1a179b4a4",
+    "MCU-GPIO-TIMER-UART-01/arm-emulator-evidence.json": "6068d23f60929186fb1058a49a5ee04604d5512ab687253272aaf697a4923321"
+  },
+  "limitation": "No physical board, electrical/timing authority, active-system DMA, ESP-IDF build, or closure of c3.",
+  "model_sha256": {
+    "f1": "6fc49804f4483cc6b9d97120736809cee42b5a005c5ce537559d99e2dd008e41",
+    "f4": "f3886f83c35e352fe3fedfb59863b05320cb668b9499f3068651e0c3703781b4"
+  },
+  "negative_control": "Ordinary boot observation of a missing required device capability if present. Detached independent byte and status oracle. No patches, register override, calibration bypass or target firmware changes.",
+  "peers": "Only the existing local emulated STM32F103/F407 models and their normal loaded toy firmware. Read local test result records only, retain observed warnings and unchanged ELF hashes.",
+  "profiles": {
+    "f1": {
+      "board_clock_hz": 8000000,
+      "model": "stm32f103.repl"
+    },
+    "f4": {
+      "board_clock_hz": 16000000,
+      "model": "stm32f4.repl"
+    }
+  },
+  "question": "Do the two already qualified stock STM32 DMA ELFs pass their own DWT calibration gate in the pinned Renode models and reach an interpretable completion or safe recorded refusal without changing firmware, modeled registers, or transfer configuration?",
+  "renode_sha256": "16d52d69b9d04036fc013abd23ae37ee0ee6f9581e4daeaae1b829b2506fbfd1",
+  "study": "firmware-target-replay"
+}

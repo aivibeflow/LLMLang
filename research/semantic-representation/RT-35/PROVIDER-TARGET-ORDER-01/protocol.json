@@ -1,0 +1,18 @@
+{
+  "experiment": "PROVIDER-TARGET-ORDER-01",
+  "study": "provider-selection-races",
+  "criterion": "c2",
+  "baseline": "a2bdd53425e67d6108182174f5cc1df7461d1a8b",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Does active provider discovery agree with exhaustive target resolution when a binding and a contract edit occur in two different orders?",
+  "targets": ["linux-x86_64", "linux-aarch64", "windows-x86_64", "windows-aarch64"],
+  "schedules": ["edit-first", "bind-first"],
+  "policies": ["current workspace revision", "retained immutable snapshot", "candidate-only reference"],
+  "criteria": [
+    "Evaluate all four points of the architecture/OS grid through ordinary MCP discovery. Independently enumerate all authoritative rows and derive every exact and wildcard match. A differing provider or contract identity, an incorrectly visible tie, or a stale accepted command falsifies the result.",
+    "Compare edit-first with bind-first. The second requester must refresh before its otherwise valid edit; the exact row added before the contract edit changes the Linux x86-64 resolution after refresh. Record behavior of obsolete discovery and change-set requests and preserve exact retained snapshot selection.",
+    "Compare the candidate-only refresh rule against the exhaustive reference in both schedules. Keep the earlier native incompatible publication and rebind replay distinct from these new four-target discovery checks."
+  ],
+  "bounds": "Two serialized two-client histories; one scalar nullary public operation; four registered discovery targets. The existing Linux x86-64 artifact replay supplies separate build evidence. No cross-target native build, similar-candidate auto-binding, distributed index, or arbitrary scheduling."
+}

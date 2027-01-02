@@ -1,0 +1,11 @@
+{
+  "release": "Bochs 3.0",
+  "source_url": "https://raw.githubusercontent.com/bochs-emu/Bochs/02c851a93572071578d15f68c5701676a109dd19/bochs/bx_debug/bx_parser.y",
+  "source_sha256": "9aa36f68462496790db1203d0b170fd92201693de5d2fb493717151e6c45a6cf",
+  "syntax": "show \"cpu0.MSR.pat\"",
+  "grammar_lines": [
+    299,
+    301
+  ],
+  "observation": "read-only saved CPU parameter; no restore or write command"
+}

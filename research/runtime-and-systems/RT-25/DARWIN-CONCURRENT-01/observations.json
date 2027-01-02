@@ -1,0 +1,202 @@
+{
+  "baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "sha256": {
+    "research/runtime-and-systems/RT-25/ALLOCATOR-CONCURRENT-01/probe.rs": "e07be3a7d65c7956cdf27ddf9fa4dd38deab1ea8d67b5615edf6024ea2ec8fcc",
+    "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs": "f19188d110aa54729a159812067644c939859dd47c29731c964ee96fd02774dc",
+    "adapted_probe.rs": "b8b3899bf0f0a6da6abb96768932b8fb7ec1b48b201a52144003bf8b83d9d40d"
+  },
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "cpu": "Apple M4 Pro",
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: aarch64-apple-darwin\nrelease: 1.85.1\nLLVM version: 19.1.7",
+  "rustc_flags": [
+    "--edition",
+    "2021",
+    "-O",
+    "-D",
+    "warnings"
+  ],
+  "seed": 251218,
+  "trials": 9,
+  "provider": "/usr/lib/system/libsystem_malloc.dylib",
+  "negative_status": 101,
+  "negative_stderr": "\nthread 'main' panicked at /var/folders/p4/m5dv_4d94nx8kz_5tyrkxl5m0000gp/T/rt25-darwin-qy_46p63/probe.rs:19:13:\nassertion `left == right` failed\n  left: \"/usr/lib/system/libsystem_malloc.dylib\"\n right: \"wrong-provider.dylib\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
+  "samples": [
+    {
+      "block": 0,
+      "position": 0,
+      "producers": 4,
+      "count": 4096,
+      "payload_bytes": 60651856,
+      "checksum": 125339911956,
+      "elapsed_ns": 34264208
+    },
+    {
+      "block": 0,
+      "position": 1,
+      "producers": 1,
+      "count": 1024,
+      "payload_bytes": 15161344,
+      "checksum": 7861725308,
+      "elapsed_ns": 7332208
+    },
+    {
+      "block": 1,
+      "position": 0,
+      "producers": 4,
+      "count": 4096,
+      "payload_bytes": 60651856,
+      "checksum": 125339911956,
+      "elapsed_ns": 33229417
+    },
+    {
+      "block": 1,
+      "position": 1,
+      "producers": 1,
+      "count": 1024,
+      "payload_bytes": 15161344,
+      "checksum": 7861725308,
+      "elapsed_ns": 7318208
+    },
+    {
+      "block": 2,
+      "position": 0,
+      "producers": 4,
+      "count": 4096,
+      "payload_bytes": 60651856,
+      "checksum": 125339911956,
+      "elapsed_ns": 33150083
+    },
+    {
+      "block": 2,
+      "position": 1,
+      "producers": 1,
+      "count": 1024,
+      "payload_bytes": 15161344,
+      "checksum": 7861725308,
+      "elapsed_ns": 7172125
+    },
+    {
+      "block": 3,
+      "position": 0,
+      "producers": 4,
+      "count": 4096,
+      "payload_bytes": 60651856,
+      "checksum": 125339911956,
+      "elapsed_ns": 32912916
+    },
+    {
+      "block": 3,
+      "position": 1,
+      "producers": 1,
+      "count": 1024,
+      "payload_bytes": 15161344,
+      "checksum": 7861725308,
+      "elapsed_ns": 7319209
+    },
+    {
+      "block": 4,
+      "position": 0,
+      "producers": 1,
+      "count": 1024,
+      "payload_bytes": 15161344,
+      "checksum": 7861725308,
+      "elapsed_ns": 7139083
+    },
+    {
+      "block": 4,
+      "position": 1,
+      "producers": 4,
+      "count": 4096,
+      "payload_bytes": 60651856,
+      "checksum": 125339911956,
+      "elapsed_ns": 32996250
+    },
+    {
+      "block": 5,
+      "position": 0,
+      "producers": 1,
+      "count": 1024,
+      "payload_bytes": 15161344,
+      "checksum": 7861725308,
+      "elapsed_ns": 7207042
+    },
+    {
+      "block": 5,
+      "position": 1,
+      "producers": 4,
+      "count": 4096,
+      "payload_bytes": 60651856,
+      "checksum": 125339911956,
+      "elapsed_ns": 33279833
+    },
+    {
+      "block": 6,
+      "position": 0,
+      "producers": 4,
+      "count": 4096,
+      "payload_bytes": 60651856,
+      "checksum": 125339911956,
+      "elapsed_ns": 33135125
+    },
+    {
+      "block": 6,
+      "position": 1,
+      "producers": 1,
+      "count": 1024,
+      "payload_bytes": 15161344,
+      "checksum": 7861725308,
+      "elapsed_ns": 7334917
+    },
+    {
+      "block": 7,
+      "position": 0,
+      "producers": 4,
+      "count": 4096,
+      "payload_bytes": 60651856,
+      "checksum": 125339911956,
+      "elapsed_ns": 33157209
+    },
+    {
+      "block": 7,
+      "position": 1,
+      "producers": 1,
+      "count": 1024,
+      "payload_bytes": 15161344,
+      "checksum": 7861725308,
+      "elapsed_ns": 7306958
+    },
+    {
+      "block": 8,
+      "position": 0,
+      "producers": 1,
+      "count": 1024,
+      "payload_bytes": 15161344,
+      "checksum": 7861725308,
+      "elapsed_ns": 7323417
+    },
+    {
+      "block": 8,
+      "position": 1,
+      "producers": 4,
+      "count": 4096,
+      "payload_bytes": 60651856,
+      "checksum": 125339911956,
+      "elapsed_ns": 33357542
+    }
+  ],
+  "summary": {
+    "1": {
+      "n": 9,
+      "median_million_per_second": 0.13992496523739145,
+      "min_million_per_second": 0.13960621503965212,
+      "max_million_per_second": 0.14343578860198153
+    },
+    "4": {
+      "n": 9,
+      "median_million_per_second": 0.12353271350432421,
+      "min_million_per_second": 0.11954165115971745,
+      "max_million_per_second": 0.12444962336366672
+    }
+  }
+}

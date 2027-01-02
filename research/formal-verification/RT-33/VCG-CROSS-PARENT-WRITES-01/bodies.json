@@ -1,0 +1,17 @@
+{
+  "make": {
+    "canonicalBody": "{ record::vcg_cross_parent::Owner { left: record::vcg_cross_parent::Parent { amount: 0i64 }, right: record::vcg_cross_parent::Parent { amount: 0i64 }, spare: record::vcg_cross_parent::Parent { amount: 0i64 }, stamp: 7i64 } }"
+  },
+  "reference": {
+    "canonicalBody": "{ let left = &mut self.left.amount; let first = &mut self.right.amount; *first = 2i64; *left = 1i64; }"
+  },
+  "reordered": {
+    "canonicalBody": "{ let left = &mut self.left.amount; let first = &mut self.right.amount; *left = 1i64; *first = 2i64; }"
+  },
+  "redirected": {
+    "canonicalBody": "{ let left = &mut self.left.amount; let first = &mut self.spare.amount; *first = 2i64; *left = 1i64; }"
+  },
+  "negative_parent": {
+    "canonicalBody": "{ let left = &mut self.left.amount; let first = &mut self.right.amount; *first = 2i64; *left = -1i64; }"
+  }
+}

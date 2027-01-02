@@ -1,0 +1,14 @@
+{
+  "study":"smt-38-40-bootstrap",
+  "experiment":"SMT-CNF-COMPILER-01",
+  "base":"818f043a628458b0b78556db760c12992076d0bd",
+  "question":"Can a compiler theorem tie finite SAT model acceptance to exact executable bytes and recover them from a separate assembly seed?",
+  "inputs":["../SAT-EXECUTABLE-01/Search.lean","../SAT-CDCL-01/CDCL.lean","../SMT-BOOLEAN-ARTIFACT-QUALIFICATION-01/profile-crosswalk.json"],
+  "profiles":"Typed Sat.DB 2 only. Linux x86-64 SysV canonical unsigned 0/1 EDI,ESI; return EAX. Direct Lean emission and independent GNU as plus objcopy flat text. Lean 4.36.0. No product change.",
+  "cases":{"empty":[],"bottom":[[]],"pair":[[1,2],[1,-2]],"four":[[1,2],[1,-2],[-1,2],[-1,-2]],"reverse":[[1,-2],[1,2]],"other":[[-1,2],[-1,-2]]},
+  "c2":"Prove compositional compilation into decoded instruction bytes for all typed rows and CNFs, relate to accept and CDCL, kernel check exact bytes for every fixture. Replay serialized declarations. Attempt independent Nanoda recheck. Compare assembler and Lean bytes, execute every canonical input against independent signed evaluation. Reject a changed operand even with identical truth table.",
+  "c3":"Review inherited mandatory families and profiles for incremental evidence, preserve all gates. Refuse reordered source even with identical answers, changed profile, missing, duplicate, stale or relabelled evidence, flipped result and unsupported variable.",
+  "c4":"Clean builds A,A,B,A with pair retained, other alternate. Use independent assembler without Lean to recover retained executable and re-execute after alternate. Compare source, dependency, proof and executable identities. Enumerate trusted gaps.",
+  "budget":"Four fresh build directories per run, 180 s per subprocess, four inputs per function. Two clean replays with Python hash seeds 37,91. Record failed checks or repairs. Deterministic finite census, no sampling.",
+  "decision":"Reject correspondence on theorem, byte or execution disagreement; reject recovery on identity drift. Missing second kernel limits trust. No closure or promotion from this fragment."
+}

@@ -1,0 +1,17 @@
+{
+  "id": "RT38-PC99-PAT-INITIALIZATION-01",
+  "study": "x64-m3-binary-refinement/c3 and x64-m1-machine-model/c3",
+  "base": "af25f0f7136a99a19400e43dcc5e7dd8769111d4",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7",
+  "question": "Does the linked stock PC99 Page Attribute Table initializer implement the source slot transformation while preserving the remaining bits, and does the selected feature-absent profile return before accessing the PAT MSR?",
+  "subjects": ["upstream-default", "fastpath-disabled"],
+  "cpu_rows": ["baseline", "pat-absent"],
+  "criteria": [
+    "Bind the exact stock kernel, normal inert marker and boot media, C field layout and enum values and linked code, with independent exact ELF-byte extraction.",
+    "At CPUID leaf 1 subleaf 0 record EDX bit 16 and normal conditional control flow. For the positive case record both reads from IA32_PAT, the exact write operands, the instruction completing and the success return. Prefer a separate read-only emulator observation of the saved PAT value, if the pinned tool exposes it.",
+    "Derive the source slot transformation independently of the compiler instruction interpretation. Check the linked pure operation for arbitrary input bits after the agreed two-read value, including preservation of slots 5 to 7 and reserved fields. Refuse control inputs that deliberately change a slot constant, preserve the wrong bit or use the wrong MSR.",
+    "For the same CPU model with the PAT feature absent, distinguish earlier emulator or loader refusal from reaching the exact kernel CPUID and returning false without either RDMSR or WRMSR. An unreachable setup case remains unavailable."
+  ],
+  "falsifiers": "A changed kernel or runtime address, wrong source mask, unexpected transformed bits, different PAT register and operand observations, or a PAT instruction on the observed absence path falsifies the corresponding claim.",
+  "scope": "Authorized, unchanged stock PC99 images under the pinned Bochs interpreter. Use read-only observation, an ordinary inert probe, and exact model feature controls. No device access, privileged test payload, cache-performance measurement, memory-protection bypass or physical claim."
+}

@@ -1,0 +1,271 @@
+{
+  "protocol": "98198622d6bec6c0ad212fa68d120c0efd6d1190",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "external_observed_day": "2026-12-20 UTC",
+  "relation_advance": {
+    "previously_open": [
+      88,
+      89
+    ],
+    "status": "public pointer verified only; roster/fragment withheld",
+    "organizer": {
+      "reports": {
+        "research/language-design/RT-01/RT-01-T50-ORGANIZER-CONTROLS.md": {
+          "blob": "84c31fb0023302f1b9f392b18dc6398bd51d22fc",
+          "links": [
+            [
+              5,
+              "../../../agent-test-tasks/secret.md#t50-linked-range-copy"
+            ]
+          ]
+        },
+        "research/language-design/RT-01/RT-01-T55-ORGANIZER-CONTROLS.md": {
+          "blob": "a3e0e9a940186cdc48222143125ab815c67e2a27",
+          "links": [
+            [
+              7,
+              "../../../agent-test-tasks/secret.md#t55-scheduler-refinement"
+            ]
+          ]
+        }
+      },
+      "target": {
+        "path": "agent-test-tasks/secret.md",
+        "blob": "c91e4eea1786c3778012951889cdb1cb1bba1ad0",
+        "first_heading": "# Organizer answer key"
+      }
+    }
+  },
+  "binary_boundaries": {
+    "common_headings": 85,
+    "englishOnly": [
+      "18A.9"
+    ],
+    "russianOnly": [],
+    "changed_bodies": {
+      "en": [
+        "12.4"
+      ],
+      "ru": []
+    },
+    "sectionCoords": {
+      "3.4": {
+        "english": [
+          135,
+          171
+        ],
+        "russian": [
+          138,
+          174
+        ]
+      },
+      "5.1": {
+        "english": [
+          281,
+          292
+        ],
+        "russian": [
+          286,
+          297
+        ]
+      },
+      "15.1": {
+        "english": [
+          761,
+          770
+        ],
+        "russian": [
+          762,
+          771
+        ]
+      },
+      "15.2": {
+        "english": [
+          771,
+          798
+        ],
+        "russian": [
+          772,
+          799
+        ]
+      },
+      "18A.1": {
+        "english": [
+          864,
+          869
+        ],
+        "russian": [
+          865,
+          870
+        ]
+      },
+      "18A.4": {
+        "english": [
+          884,
+          910
+        ],
+        "russian": [
+          885,
+          912
+        ]
+      },
+      "18A.9": {
+        "english": [
+          947,
+          950
+        ],
+        "russian": null
+      }
+    },
+    "nonArrival": 726,
+    "upstream_omitted": 38,
+    "distinct_upstream_blobs": 13,
+    "omissions_by_family": {
+      "OCI": 32,
+      "Alive2": 6
+    },
+    "checked_jobs": [
+      134382013245,
+      134399556362
+    ],
+    "controls": [
+      "duplicate concept heading",
+      "missing citation row",
+      "swapped decoder schema"
+    ]
+  },
+  "concept": {
+    "old_revision": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+    "sources": {
+      "research/language-design/RT-01/LLMLang-CONCEPT.md": {
+        "prior": "2f592de203f5ae38529b8e539f79bf9279b5f1dd",
+        "current": "092fc8574c03d9c6aead43214df27c0e5034fecc"
+      },
+      "research/language-design/RT-01/LLMLang-CONCEPT.ru.md": {
+        "prior": "afa27041670e0d295bd7e0d9d0a3c96c2c584d62",
+        "current": "058cd53c23adf68e517ddb247c6d9197b0c74d0c"
+      }
+    },
+    "identified": [
+      [
+        "3.4",
+        "Identical English prose under both headings. Localization gap, not a different model."
+      ],
+      [
+        "5.1",
+        "Russian does not state explicit Unverified for missing/unsupported evidence; public revision language stronger. Shared two obligations remain."
+      ],
+      [
+        "15.1",
+        "TCB size recommendation is stronger in Russian. Same four candidate mechanisms and both exclude LLM."
+      ],
+      [
+        "15.2",
+        "Russian obligation wording stronger; feasibility qualifier is present both sides."
+      ],
+      [
+        "18A.1",
+        "English developers should not have to restate algorithm; Russian prohibition/requirement reading stronger. Canonical-source and attachment boundary match."
+      ],
+      [
+        "18A.4",
+        "Russian compositional wording stronger. Conditional assumptions and distinction from unconditional proof are shared."
+      ],
+      [
+        "18A.9",
+        "Absent from RU concept; separate RU formal overview cross-reference does not fill the gap in that document."
+      ],
+      [
+        "12.4",
+        "Two English architecture notes add ADR-082/083; Russian preamble has analogous scope summary but not the same clause location or detailed text. No new authority inferred."
+      ]
+    ],
+    "other_companions": {
+      "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md": "7a7100f1fd4227fd72c3f839077cc63f60274957",
+      "research/research-management/LLMLANG-FEASIBILITY-SUMMARY.md": "53d4fcbdc1087c340ca922159be0a57b56a8e2f3",
+      "research/research-management/LLMLANG-FEASIBILITY-SUMMARY.ru.md": "97e411efe371d227d014ad1d71470275c233c88e",
+      "research/formal-verification/VERIFICATION-COVERAGE.md": "1452d0bdc60cca3421daa9fb37468c37461d2885",
+      "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md": "8c1cba9c15dea029bc01cd9ebce8ae4830c55929",
+      "research/formal-verification/VERIFICATION-COVERAGE.ru.md": "fa4f79790ae75bdc836a7e6f3e3384a288031322"
+    }
+  },
+  "public_routes": [
+    {
+      "id": "zenodo-route",
+      "url": "https://zenodo.org/communities/smt-lib",
+      "readable_primary_substitute": "https://zenodo.org/records/11061097",
+      "observation": "2024.04.23 non-incremental archive record readable; SMT-LIB benchmarks.shtml confirms Zenodo release route.",
+      "unresolved": "Community direct URL unreadable through search tool; exact file membership of the three Git-pinned submission subjects not observed.",
+      "affected": {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md",
+        "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+        "line": 7
+      }
+    },
+    {
+      "id": "starexec-history",
+      "url": "https://www.starexec.org/starexec/secure/explore/spaces.jsp?id=239",
+      "readable_primary_substitute": "https://smt-lib.org/benchmarks.shtml",
+      "observation": "Publisher identifies 2013–2023 route; direct exact listing unavailable through search tool.",
+      "unresolved": "Historical release membership and exact bytes not observed; retain independent Git submission identities.",
+      "affected": {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md",
+        "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+        "line": 7
+      }
+    },
+    {
+      "id": "cc-by-4",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "observation": "Official Attribution 4.0 International deed readable today; licence notices remain a separate property of the three pinned files.",
+      "unresolved": null,
+      "affected": {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-LIB-SUBMISSIONS-SUDOKU.md",
+        "blob": "19fe5c3b217a93f5d2323a783e462c388dd0c6b4",
+        "line": 9
+      }
+    },
+    {
+      "id": "nanoda-api",
+      "url": "https://docs.rs/nanoda_lib/0.4.17/nanoda_lib/",
+      "readable_primary_substitute": "https://github.com/ammkrn/nanoda_lib/blob/4c544ed4099c8227f07d5de77ad1e69fb0740a27/Cargo.toml",
+      "observation": "Pinned source manifest is nanoda_lib version 0.4.17; contemporary arena source is 0.4.33 and not a replacement.",
+      "unresolved": "Served exact API documentation and evidence that this source commit built the archived binary remain unavailable.",
+      "affected": {
+        "path": "research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md",
+        "blob": "059e6c37058310b2020dbdb7b25d287fb20b9588",
+        "line": 31
+      }
+    },
+    {
+      "id": "mcp-transport-fragment",
+      "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports.md",
+      "target": "https://modelcontextprotocol.io/specification/2026-07-28/basic/index.md",
+      "observation": "Current transport Markdown line 42 names #_meta; Overview Markdown lines 175 and 289 carry #_meta and the _meta heading. This differs from the pinned source reference #meta.",
+      "unresolved": "No test of HTML DOM historical deployment or old #meta alias; the current Markdown is not the historical revision.",
+      "affected": {
+        "path": "research/research-management/RT-00/RT-00-PINNED-SNAPSHOT-ROUTES-2026-11-25.md",
+        "blob": "7a7fbc91225383e89bcf176b656f8fc7a2d5fed7"
+      }
+    }
+  ],
+  "retained_receipts": {
+    "E-EXACT-SCAN-RECOVERY-01/provenance.json": "e7faab2cd71409c0fb48588a936dbc22497fc170",
+    "SNAPSHOT-ROUTES-01/renderer-evidence.json": "d1df90ee3dabc84d2775c38e04fa37766bf17944",
+    "OMITTED-SNAPSHOT-TARGETS-01/evidence.json": "b2b77993d2772455d7812938649ff84d31d7683d",
+    "CORPUS-C5-LEDGER-01/citations-summary.json": "bbd7299d9cf65e4a70853510cf6cef3298b82123",
+    "ATTRIBUTION-DISCREPANCY-01/evidence.json": "b3ca608a4722570c2c78f9db68b1e90a03f7c7d8",
+    "CORPUS-C5-LEDGER-01/ledger.json": "3bd3255fc50638d4746340e6272586cda2bb0c80"
+  },
+  "citation_gap_coordinates": {
+    "sha": "d9ae0918b230a5ad5f573ef57088994f14071a04",
+    "sizeEncoded": 83302
+  },
+  "scenario32": {
+    "source": "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md",
+    "source_blob": "1c1a2de559a9baed8c0c595937e6ffa84a499863",
+    "source_line_original_python": 75,
+    "original_python": "external compatibility fixture and original 27-test raw transcript not recovered; no exact public custody route known from the cited attribution packet",
+    "original_lean": "two original successful Actions job logs retrieved and excerpted; not new runs"
+  }
+}

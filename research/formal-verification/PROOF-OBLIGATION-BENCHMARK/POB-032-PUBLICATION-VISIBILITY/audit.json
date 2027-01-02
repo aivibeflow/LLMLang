@@ -1,0 +1,216 @@
+{
+  "finite_rows": {
+    "alternative": [
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "contract_failure": false,
+        "edge": false,
+        "label": "outside_assumption",
+        "result": 1,
+        "stale": false
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "contract_failure": false,
+        "edge": false,
+        "label": "outside_assumption",
+        "result": 0,
+        "stale": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "contract_failure": false,
+        "edge": true,
+        "label": "admitted_normal",
+        "result": 1,
+        "stale": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "contract_failure": false,
+        "edge": true,
+        "label": "admitted_boundary",
+        "result": 1,
+        "stale": true
+      }
+    ],
+    "mutation": [
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "contract_failure": false,
+        "edge": false,
+        "label": "outside_assumption",
+        "result": 1,
+        "stale": false
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "contract_failure": false,
+        "edge": false,
+        "label": "outside_assumption",
+        "result": 0,
+        "stale": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "contract_failure": false,
+        "edge": true,
+        "label": "admitted_normal",
+        "result": 1,
+        "stale": false
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": true,
+        "contract_failure": true,
+        "edge": true,
+        "label": "admitted_negative",
+        "result": 0,
+        "stale": true
+      }
+    ],
+    "reference": [
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "contract_failure": false,
+        "edge": false,
+        "label": "outside_assumption",
+        "result": 1,
+        "stale": false
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "contract_failure": false,
+        "edge": false,
+        "label": "outside_assumption",
+        "result": 0,
+        "stale": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "contract_failure": false,
+        "edge": true,
+        "label": "admitted_normal",
+        "result": 1,
+        "stale": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "contract_failure": false,
+        "edge": true,
+        "label": "admitted_boundary",
+        "result": 1,
+        "stale": true
+      }
+    ]
+  },
+  "hosted_gate": "VerificationFailed",
+  "hosted_proof": "UNSUPPORTED",
+  "native": {
+    "O0": {
+      "edge_absent": {
+        "executions_per_replay": 8,
+        "flag": 0,
+        "payload": 0,
+        "stipulated_premise": false
+      },
+      "initialization_after_release": {
+        "executions_per_replay": 8,
+        "flag": 1,
+        "payload": 0,
+        "stipulated_premise": false
+      },
+      "ordered": {
+        "executions_per_replay": 8,
+        "flag": 1,
+        "payload": 1,
+        "stipulated_premise": true
+      }
+    },
+    "O3": {
+      "edge_absent": {
+        "executions_per_replay": 8,
+        "flag": 0,
+        "payload": 0,
+        "stipulated_premise": false
+      },
+      "initialization_after_release": {
+        "executions_per_replay": 8,
+        "flag": 1,
+        "payload": 0,
+        "stipulated_premise": false
+      },
+      "ordered": {
+        "executions_per_replay": 8,
+        "flag": 1,
+        "payload": 1,
+        "stipulated_premise": true
+      }
+    }
+  },
+  "scalar_proofs": {
+    "O1": {
+      "alternative": {
+        "body": "VERIFIED",
+        "gate": "published",
+        "refinement": "VERIFIED",
+        "wire_inputs": 4
+      },
+      "mutation": {
+        "body": "REJECTED",
+        "gate": "VerificationFailed",
+        "refinement": "VERIFIED",
+        "wire_inputs": 4
+      },
+      "reference": {
+        "body": "VERIFIED",
+        "gate": "published",
+        "refinement": "VERIFIED",
+        "wire_inputs": 4
+      }
+    },
+    "O2": {
+      "alternative": {
+        "body": "VERIFIED",
+        "gate": "published",
+        "refinement": "VERIFIED",
+        "wire_inputs": 2
+      },
+      "mutation": {
+        "body": "REJECTED",
+        "gate": "VerificationFailed",
+        "refinement": "VERIFIED",
+        "wire_inputs": 2
+      },
+      "reference": {
+        "body": "VERIFIED",
+        "gate": "published",
+        "refinement": "VERIFIED",
+        "wire_inputs": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "reference": {
+    "canonicalBody": "{ if enq_ret < deq_ret { if atomic == 1 { return 3; } return 2; } return 0; }"
+  },
+  "alternative": {
+    "canonicalBody": "{ if atomic == 1 { if enq_inv < deq_inv { return 3; } return 0; } if enq_ret < deq_ret { return 2; } return 0; }"
+  },
+  "mutation": {
+    "canonicalBody": "{ if enq_ret < deq_ret { return 2; } return 0; }"
+  },
+  "reversed_proposal": {
+    "canonicalBody": "{ if enq_ret < deq_ret { if atomic == 1 { return 1; } return 0; } return 2; }"
+  }
+}

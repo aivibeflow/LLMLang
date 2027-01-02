@@ -1,0 +1,75 @@
+{
+  "checkout": "fdf47ad8a698af20c11f6d75985d2b29e3d74c6a",
+  "checkout_clean": true,
+  "python": "3.12.14",
+  "target": "linux-x86_64",
+  "runner_sha256": "455b60c2142ef40bdfc2e9f8ad0f01f2d182232637916ef92786d4cd63ec2c08",
+  "server_sha256": "b2a8f359f7068d6e40f9dfc88b22ef29172a359f77ef2d81d8a2bcb435c32fb4",
+  "snapshot": "0cc757111ec5c3ce4778f692a46138a5f8e7d681c6a77aa46d42d2f2c17cc6d7",
+  "operations": [
+    {
+      "operation": "create_package",
+      "status": "ok"
+    },
+    {
+      "operation": "apply_change_set",
+      "status": "ValidationFailed"
+    },
+    {
+      "operation": "create_package",
+      "status": "ok"
+    },
+    {
+      "operation": "apply_change_set",
+      "status": "ok"
+    },
+    {
+      "operation": "verify_workspace",
+      "status": "REJECTED"
+    },
+    {
+      "operation": "commit_workspace",
+      "status": "VerificationFailed"
+    },
+    {
+      "operation": "read_function_review_subject",
+      "status": "ok"
+    },
+    {
+      "operation": "apply_change_set",
+      "status": "ok"
+    },
+    {
+      "operation": "verify_workspace",
+      "status": "VERIFIED"
+    },
+    {
+      "operation": "commit_workspace",
+      "status": "ok"
+    },
+    {
+      "operation": "reviewer_import_package",
+      "status": "ok"
+    },
+    {
+      "operation": "reviewer_build_package",
+      "status": "ok"
+    },
+    {
+      "operation": "independent_native_observation",
+      "status": "equals-42"
+    }
+  ],
+  "verification_witness": {
+    "status": "confirmed-source",
+    "observed": 41
+  },
+  "rollout": {
+    "wrong_candidate_evidence": "refused",
+    "failed_preflight": "refused",
+    "matched_canary": "selected",
+    "stale_activation": "refused",
+    "seeded_unhealthy_value": 41,
+    "reopened_route": "baseline"
+  }
+}

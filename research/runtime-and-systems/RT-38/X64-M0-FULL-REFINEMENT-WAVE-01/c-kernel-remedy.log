@@ -1,0 +1,7 @@
+/workspace/scratch/x64-m0-full-refinement-wave/python-venv/bin/python3
+/workspace/scratch/x64-m0-full-refinement-wave/native-tools/usr/bin/xmllint
+/workspace/scratch/x64-m0-full-refinement-wave/python-venv/bin/python3 3.1.6
+xmllint: using libxml version 20914
+   compiled with: Threads Tree Output Push Reader Patterns Writer SAXv1 FTP HTTP DTDValid HTML Legacy C14N Catalog XPath XPointer XInclude Iconv ISO8859X Unicode Regexps Automata Schemas Schematron Modules Debug Zlib Lzma 
+upstream xmllint wrapper selected-schema exit=0
+cfa40541f9b314491c53b6c63e23ee1a2afa2ac309e6ca379c1081ef2b62e773  libxml2-utils_2.12.7+dfsg+really2.9.14-2.1+deb13u3_amd64.deb

@@ -1,0 +1,419 @@
+{
+  "after": "b6bf16f6a92e6733df3c4810fc0526aad86b2321",
+  "after_navigation": {
+    "documents": 1495,
+    "explicitly_reachable": 1495,
+    "zero_inbound": []
+  },
+  "before": "1daecb1e13b8f0c65ee4e7af38adadabc22bb1ad",
+  "before_navigation": {
+    "documents": 1495,
+    "explicitly_reachable": 1419,
+    "zero_inbound": [
+      "research/compiler-and-translation/RT-09/RT-09-SELECTIVE-TRANSLATION-2026-11-25.md",
+      "research/compiler-and-translation/RT-13/RT-13-COMMON-SCALAR-SUBSET-2026-11-25.md",
+      "research/compiler-and-translation/RT-13/RT-13-DISPATCH-TIMING-2026-11-25.md",
+      "research/compiler-and-translation/RT-13/RT-13-FFI-CROSS-BUILD-CACHE-2026-11-25.md",
+      "research/compiler-and-translation/RT-13/RT-13-FFI-EMBEDDED-CPYTHON-2026-11-25.md",
+      "research/compiler-and-translation/RT-13/RT-13-FFI-LINK-LOAD-AND-SIGNATURE-BOUNDARIES-2026-11-25.md",
+      "research/compiler-and-translation/RT-13/RT-13-GENERATED-GO-OWNED-OUTCOMES-2026-11-24.md",
+      "research/compiler-and-translation/RT-13/RT-13-GENERATED-PYTHON-INTEGER-LOWERING-2026-11-25.md",
+      "research/compiler-and-translation/RT-13/RT-13-LLVM-INBOUNDS-LOAD-2026-11-25.md",
+      "research/compiler-and-translation/RT-13/RT-13-NATIVE-AOT-BUILD-COST-2026-11-25.md",
+      "research/compiler-and-translation/RT-28/RT-28-LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25.md",
+      "research/compiler-and-translation/RT-30/RT-30-PLAIN-CHAR-TRANSLATION-2026-11-25.md",
+      "research/compiler-and-translation/RT-30/RT-30-PROVENANCE-ROUTES-2026-11-25.md",
+      "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/TLC-TRANSITION-STATE.md",
+      "research/formal-verification/RT-07/RT-07-BOUND-CPC-VERDICT.md",
+      "research/formal-verification/RT-07/RT-07-CPC-NULLARY-ALIAS-BINDING.md",
+      "research/formal-verification/RT-32/RT-32-DEEP-RECURSION-FUEL-2026-11-24.md",
+      "research/formal-verification/RT-32/RT-32-PDG-PERSISTENCE-2026-11-25.md",
+      "research/formal-verification/RT-33/RT-33-BUILD-GRAPH-CACHE-OPTIONS-RECHECK-2026-11-23.md",
+      "research/formal-verification/RT-33/RT-33-CHECKED-TRANSFER-2026-11-25.md",
+      "research/formal-verification/RT-33/RT-33-PROOF-CACHE-BENCHMARK-2026-11-25.md",
+      "research/formal-verification/RT-33/RT-33-REMOTE-PROOF-CAS-2026-11-25.md",
+      "research/language-design/RT-02/RT-02-PROOF-REQUIRED-RELEASE-2026-11-25.md",
+      "research/language-design/RT-04/RT-04-CONTRACT-VS-IMPLEMENTATION-IDENTITY-RECHECK-2026-11-23.md",
+      "research/language-design/RT-04/RT-04-EQUALITY-KEY-LAWS-2026-11-25.md",
+      "research/language-design/RT-04/RT-04-GENERIC-OUTPUT-KEYS-2026-11-25.md",
+      "research/language-design/RT-31/RT-31-FRONTEND-CONTRACT-2026-11-25.md",
+      "research/language-design/RT-31/RT-31-HELDOUT-REGRESSION-2026-11-25.md",
+      "research/language-design/RT-31/RT-31-MCP-SESSION-DAG-2026-11-25.md",
+      "research/packages-and-ecosystem/RT-12/RT-12-DYNAMIC-REQUEST-2026-11-25.md",
+      "research/packages-and-ecosystem/RT-12/RT-12-HIERARCHICAL-DIRECTORY-2026-11-25.md",
+      "research/packages-and-ecosystem/RT-12/RT-12-OPTIONAL-ACTION-CACHE-2026-11-25.md",
+      "research/packages-and-ecosystem/RT-12/RT-12-STATIC-INDEX-2026-11-25.md",
+      "research/references/snapshots/MCP/LICENSE.md",
+      "research/references/snapshots/MCP/authorization.mdx",
+      "research/references/snapshots/MCP/basic-index.mdx",
+      "research/references/snapshots/MCP/transports.mdx",
+      "research/references/snapshots/OCI/image-layout.md",
+      "research/research-management/RT-00/RT-00-B-07-CURRENT-MAIN-EXACT-CONTENT-AND-INDEX-RECHECK-2026-11-23.md",
+      "research/research-management/RT-00/RT-00-B-14-DAFNY-RELATIONSHIP-REVIEW-2026-11-25.md",
+      "research/research-management/RT-00/RT-00-C-LLVM-FP-FLAGS-REPLAY-2026-11-25.md",
+      "research/research-management/RT-00/RT-00-C-NESTED-SOURCE-IDENTITIES-2026-11-25.md",
+      "research/research-management/RT-00/RT-00-CORPUS-SYNTHESIS-2026-11-25.md",
+      "research/research-management/RT-00/RT-00-DEPENDENCY-INTEGRATION-CROSSWALK-2026-11-25.md",
+      "research/research-management/RT-00/RT-00-PRODUCER-ALIAS-PROVENANCE-2026-11-25.md",
+      "research/research-management/RT-00/RT-00-RESIDUAL-TOOL-PROVENANCE-2026-11-25.md",
+      "research/research-management/RT-00/RT-00-RT37-CROSSWALK-RECHECK-2026-11-25.md",
+      "research/runtime-and-systems/RT-10/RT-10-PRIMITIVE-ERROR-DOMAINS-2026-11-25.md",
+      "research/runtime-and-systems/RT-38/RT-38-COMPOSED-WAKEUP-AND-REUSE-2026-11-25.md",
+      "research/semantic-representation/RT-05/RT-05-CROSS-SYNTAX-SPG-VALIDATION-2026-11-25.md",
+      "research/semantic-representation/RT-05/RT-05-NATIVE-TYPE-IDENTITY-2026-11-25.md",
+      "research/semantic-representation/RT-05/RT-05-NATIVE-TYPESTATE-2026-11-25.md",
+      "research/semantic-representation/RT-05/RT-05-SUM-EXTENSION-2026-11-25.md",
+      "research/semantic-representation/RT-35/MVP-RELATIONAL-SCHEMA-DIAGRAM.md",
+      "research/toolchain-and-collaboration/RT-11/RT-11-BENCHMARK-MEASUREMENT-BOUNDARY-RECHECK-2026-11-23.md",
+      "research/toolchain-and-collaboration/RT-11/RT-11-OBSERVATIONAL-IMPACT-AND-EVIDENCE-APPLICABILITY-2026-11-25.md",
+      "research/toolchain-and-collaboration/RT-11/RT-11-PACKAGE-ACTION-DETERMINISM-2026-11-25.md",
+      "research/toolchain-and-collaboration/RT-14/RT-14-CONTEXT-BOUNDARIES-2026-11-25.md",
+      "research/toolchain-and-collaboration/RT-14/RT-14-CONTEXT-PROJECTIONS-2026-11-25.md",
+      "research/toolchain-and-collaboration/RT-14/RT-14-KNOWLEDGE-CONTEXT-MCP-2026-11-25.md",
+      "research/toolchain-and-collaboration/RT-14/RT-14-SOURCE-INVENTORY-2026-11-25.md",
+      "research/toolchain-and-collaboration/RT-24/RT-24-NATIVE-REF-TRANSPORT-2026-11-25.md",
+      "research/toolchain-and-collaboration/RT-24/RT-24-TYPED-SEMANTIC-DIFF-2026-11-25.md",
+      "research/toolchain-and-collaboration/RT-27/RT-27-CHUNK-BOUNDARIES-2026-11-25.md",
+      "research/toolchain-and-collaboration/RT-27/RT-27-METADATA-FIRST-CACHE-READS-2026-11-24.md"
+    ]
+  },
+  "links": {
+    "research/compiler-and-translation/RT-09/RT-09-SELECTIVE-TRANSLATION-2026-11-25.md": {
+      "index": "research/compiler-and-translation/README.md",
+      "link": "RT-09/RT-09-SELECTIVE-TRANSLATION-2026-11-25.md",
+      "sha256": "04dd95f0d7831b9828a0c0f8466a9c6523a49a3e1e31aa21cbf6239b2211bfcc"
+    },
+    "research/compiler-and-translation/RT-13/RT-13-COMMON-SCALAR-SUBSET-2026-11-25.md": {
+      "index": "research/compiler-and-translation/README.md",
+      "link": "RT-13/RT-13-COMMON-SCALAR-SUBSET-2026-11-25.md",
+      "sha256": "e6876ddca3ecdf55deaf9777c6d29bd22ce3b45eebafc871ebd7de96136d21d1"
+    },
+    "research/compiler-and-translation/RT-13/RT-13-DISPATCH-TIMING-2026-11-25.md": {
+      "index": "research/compiler-and-translation/README.md",
+      "link": "RT-13/RT-13-DISPATCH-TIMING-2026-11-25.md",
+      "sha256": "5883c9aa0e2df285aca8894bda348e563df73779b25006daba9c13d7f040bf5e"
+    },
+    "research/compiler-and-translation/RT-13/RT-13-FFI-CROSS-BUILD-CACHE-2026-11-25.md": {
+      "index": "research/compiler-and-translation/README.md",
+      "link": "RT-13/RT-13-FFI-CROSS-BUILD-CACHE-2026-11-25.md",
+      "sha256": "ec45490dcabc9895c7802125b775c117d395a95ecdf1709339c5405a625ef42b"
+    },
+    "research/compiler-and-translation/RT-13/RT-13-FFI-EMBEDDED-CPYTHON-2026-11-25.md": {
+      "index": "research/compiler-and-translation/README.md",
+      "link": "RT-13/RT-13-FFI-EMBEDDED-CPYTHON-2026-11-25.md",
+      "sha256": "1b125d6723f4b44cd8e11d78ea77e99d10284f37ca5493bdcd82732c1ab205fa"
+    },
+    "research/compiler-and-translation/RT-13/RT-13-FFI-LINK-LOAD-AND-SIGNATURE-BOUNDARIES-2026-11-25.md": {
+      "index": "research/compiler-and-translation/README.md",
+      "link": "RT-13/RT-13-FFI-LINK-LOAD-AND-SIGNATURE-BOUNDARIES-2026-11-25.md",
+      "sha256": "463d5e5ab6349b191d8c8a77de6a12eef314f6e087ea1cd4dd3519a48943b090"
+    },
+    "research/compiler-and-translation/RT-13/RT-13-GENERATED-GO-OWNED-OUTCOMES-2026-11-24.md": {
+      "index": "research/compiler-and-translation/README.md",
+      "link": "RT-13/RT-13-GENERATED-GO-OWNED-OUTCOMES-2026-11-24.md",
+      "sha256": "5600a3931cdc1e8ca37866157fb07485c8c89013943b66aa66f19d68e5ff182b"
+    },
+    "research/compiler-and-translation/RT-13/RT-13-GENERATED-PYTHON-INTEGER-LOWERING-2026-11-25.md": {
+      "index": "research/compiler-and-translation/README.md",
+      "link": "RT-13/RT-13-GENERATED-PYTHON-INTEGER-LOWERING-2026-11-25.md",
+      "sha256": "7f5c146a38e6df355e8ab9c606187fcb6d31172b610308a3fe530bc5c0168ce1"
+    },
+    "research/compiler-and-translation/RT-13/RT-13-LLVM-INBOUNDS-LOAD-2026-11-25.md": {
+      "index": "research/compiler-and-translation/README.md",
+      "link": "RT-13/RT-13-LLVM-INBOUNDS-LOAD-2026-11-25.md",
+      "sha256": "28df0367c6850d501b0b548563e01589084b47011f34bf265fcf8a6abb90323b"
+    },
+    "research/compiler-and-translation/RT-13/RT-13-NATIVE-AOT-BUILD-COST-2026-11-25.md": {
+      "index": "research/compiler-and-translation/README.md",
+      "link": "RT-13/RT-13-NATIVE-AOT-BUILD-COST-2026-11-25.md",
+      "sha256": "24212648340f6c4f58f79c575bb771ecf1c054497787478e43500b3893aea763"
+    },
+    "research/compiler-and-translation/RT-28/RT-28-LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25.md": {
+      "index": "research/compiler-and-translation/README.md",
+      "link": "RT-28/RT-28-LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25.md",
+      "sha256": "ccd6143ccac90668b50ecbe0fa3c2fb16c0680c0d63d7a5c3b0ebecab6728c8d"
+    },
+    "research/compiler-and-translation/RT-30/RT-30-PLAIN-CHAR-TRANSLATION-2026-11-25.md": {
+      "index": "research/compiler-and-translation/README.md",
+      "link": "RT-30/RT-30-PLAIN-CHAR-TRANSLATION-2026-11-25.md",
+      "sha256": "7ab830bf5b9a5b0b5dd7716bb36a55b32347e3c2d1663b6510f552c977b8ebff"
+    },
+    "research/compiler-and-translation/RT-30/RT-30-PROVENANCE-ROUTES-2026-11-25.md": {
+      "index": "research/compiler-and-translation/README.md",
+      "link": "RT-30/RT-30-PROVENANCE-ROUTES-2026-11-25.md",
+      "sha256": "0fbfc0c40b9934daf76d65a2b4b4959e5bfe14cb0d78843fd7edd9419d845f44"
+    },
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/TLC-TRANSITION-STATE.md": {
+      "index": "research/formal-verification/README.md",
+      "link": "PROOF-OBLIGATION-BENCHMARK/TLC-TRANSITION-STATE.md",
+      "sha256": "03165593e1aeea183913ca2d9001c5d940c17bf650e7871c179aba18498b7592"
+    },
+    "research/formal-verification/RT-07/RT-07-BOUND-CPC-VERDICT.md": {
+      "index": "research/formal-verification/README.md",
+      "link": "RT-07/RT-07-BOUND-CPC-VERDICT.md",
+      "sha256": "9c4fa68189b51d7f08ecfde4eff3bc4682abc7324f583e662019b5e4b06bbeba"
+    },
+    "research/formal-verification/RT-07/RT-07-CPC-NULLARY-ALIAS-BINDING.md": {
+      "index": "research/formal-verification/README.md",
+      "link": "RT-07/RT-07-CPC-NULLARY-ALIAS-BINDING.md",
+      "sha256": "15d5b3b1243eb540ddf5d65ba17b90e61947145ed465325d78389dedb77664df"
+    },
+    "research/formal-verification/RT-32/RT-32-DEEP-RECURSION-FUEL-2026-11-24.md": {
+      "index": "research/formal-verification/README.md",
+      "link": "RT-32/RT-32-DEEP-RECURSION-FUEL-2026-11-24.md",
+      "sha256": "0f72e94bc4a9043c2e55f1318ff4b1f7bcec3754b285f0255c3ea802314aa6f7"
+    },
+    "research/formal-verification/RT-32/RT-32-PDG-PERSISTENCE-2026-11-25.md": {
+      "index": "research/formal-verification/README.md",
+      "link": "RT-32/RT-32-PDG-PERSISTENCE-2026-11-25.md",
+      "sha256": "abe56a4b63a4c52688c9fef7ab11b8fda49ed8d342972c9301fe2242207eabfc"
+    },
+    "research/formal-verification/RT-33/RT-33-BUILD-GRAPH-CACHE-OPTIONS-RECHECK-2026-11-23.md": {
+      "index": "research/formal-verification/README.md",
+      "link": "RT-33/RT-33-BUILD-GRAPH-CACHE-OPTIONS-RECHECK-2026-11-23.md",
+      "sha256": "e279e7e04c95603f6adce40bf2f86199ba2b5535e1afaccdae4bb5c14bd6de17"
+    },
+    "research/formal-verification/RT-33/RT-33-CHECKED-TRANSFER-2026-11-25.md": {
+      "index": "research/formal-verification/README.md",
+      "link": "RT-33/RT-33-CHECKED-TRANSFER-2026-11-25.md",
+      "sha256": "d32510655f80917675fb260290260d7e715ed00d359cea1ffceb2f10885e2d8f"
+    },
+    "research/formal-verification/RT-33/RT-33-PROOF-CACHE-BENCHMARK-2026-11-25.md": {
+      "index": "research/formal-verification/README.md",
+      "link": "RT-33/RT-33-PROOF-CACHE-BENCHMARK-2026-11-25.md",
+      "sha256": "ec7182d61b7c04f76291ff4c6e72a76bbe773974ad809a09e60e65ca528f699c"
+    },
+    "research/formal-verification/RT-33/RT-33-REMOTE-PROOF-CAS-2026-11-25.md": {
+      "index": "research/formal-verification/README.md",
+      "link": "RT-33/RT-33-REMOTE-PROOF-CAS-2026-11-25.md",
+      "sha256": "cf17053ae0308ea60f37f0cd0f7bbc3b33d2178f236b0626dd9d67d1d3a66017"
+    },
+    "research/language-design/RT-02/RT-02-PROOF-REQUIRED-RELEASE-2026-11-25.md": {
+      "index": "research/language-design/README.md",
+      "link": "RT-02/RT-02-PROOF-REQUIRED-RELEASE-2026-11-25.md",
+      "sha256": "ac78edca6607773c9f69c965f0d5ca7f6f45421846bf3ebb649de28edfaaf3f5"
+    },
+    "research/language-design/RT-04/RT-04-CONTRACT-VS-IMPLEMENTATION-IDENTITY-RECHECK-2026-11-23.md": {
+      "index": "research/language-design/README.md",
+      "link": "RT-04/RT-04-CONTRACT-VS-IMPLEMENTATION-IDENTITY-RECHECK-2026-11-23.md",
+      "sha256": "e42e464a35391f80d3a9842fb992167ac428d93e608d2b5b18eba1bbfac1b3ce"
+    },
+    "research/language-design/RT-04/RT-04-EQUALITY-KEY-LAWS-2026-11-25.md": {
+      "index": "research/language-design/README.md",
+      "link": "RT-04/RT-04-EQUALITY-KEY-LAWS-2026-11-25.md",
+      "sha256": "850ef9817bfe3550e65b69c45e244635d33600275ce35e3e68599f7fe44f7de7"
+    },
+    "research/language-design/RT-04/RT-04-GENERIC-OUTPUT-KEYS-2026-11-25.md": {
+      "index": "research/language-design/README.md",
+      "link": "RT-04/RT-04-GENERIC-OUTPUT-KEYS-2026-11-25.md",
+      "sha256": "ddd73cc89ce99dd77e3edaabdea3feadb6f3ea9cb5523a7ae811390565deb395"
+    },
+    "research/language-design/RT-31/RT-31-FRONTEND-CONTRACT-2026-11-25.md": {
+      "index": "research/language-design/README.md",
+      "link": "RT-31/RT-31-FRONTEND-CONTRACT-2026-11-25.md",
+      "sha256": "5fd6a4617cca1f21857f449180a53ba82daec76be665f00b3ef3a6d8e7c5ffd0"
+    },
+    "research/language-design/RT-31/RT-31-HELDOUT-REGRESSION-2026-11-25.md": {
+      "index": "research/language-design/README.md",
+      "link": "RT-31/RT-31-HELDOUT-REGRESSION-2026-11-25.md",
+      "sha256": "458efaca0a14981851a1817c9cad0e8b19420218ad35f77209447eda68df6d1a"
+    },
+    "research/language-design/RT-31/RT-31-MCP-SESSION-DAG-2026-11-25.md": {
+      "index": "research/language-design/README.md",
+      "link": "RT-31/RT-31-MCP-SESSION-DAG-2026-11-25.md",
+      "sha256": "b6dc85f725f97d96806d14bf7a8d4ab8f73c107eeb7340906f45538daa65e3dc"
+    },
+    "research/packages-and-ecosystem/RT-12/RT-12-DYNAMIC-REQUEST-2026-11-25.md": {
+      "index": "research/packages-and-ecosystem/README.md",
+      "link": "RT-12/RT-12-DYNAMIC-REQUEST-2026-11-25.md",
+      "sha256": "e3b6b9d171d59eaccc0d6247a71f8fecc5414ebbf4f016087e6a9ce30cf70054"
+    },
+    "research/packages-and-ecosystem/RT-12/RT-12-HIERARCHICAL-DIRECTORY-2026-11-25.md": {
+      "index": "research/packages-and-ecosystem/README.md",
+      "link": "RT-12/RT-12-HIERARCHICAL-DIRECTORY-2026-11-25.md",
+      "sha256": "a2756f282e6ff43fd4a8ecac8a5570ae4a289f998f7f0c66d9cbf9d690c70bab"
+    },
+    "research/packages-and-ecosystem/RT-12/RT-12-OPTIONAL-ACTION-CACHE-2026-11-25.md": {
+      "index": "research/packages-and-ecosystem/README.md",
+      "link": "RT-12/RT-12-OPTIONAL-ACTION-CACHE-2026-11-25.md",
+      "sha256": "efe3503c6dceea5ee351f5380ca01358370b8f2fef7d780e4bc334b25c7414af"
+    },
+    "research/packages-and-ecosystem/RT-12/RT-12-STATIC-INDEX-2026-11-25.md": {
+      "index": "research/packages-and-ecosystem/README.md",
+      "link": "RT-12/RT-12-STATIC-INDEX-2026-11-25.md",
+      "sha256": "707ee7ccbbff1c76369036fca295621b714be56a82751c5b45d9c394e23759f6"
+    },
+    "research/references/snapshots/MCP/LICENSE.md": {
+      "index": "research/references/README.md",
+      "link": "snapshots/MCP/LICENSE.md",
+      "sha256": "0382b0057770ca05e9c350a50aa3b1c1fea84da0bc81d723bf00b9aa841be58a"
+    },
+    "research/references/snapshots/MCP/authorization.mdx": {
+      "index": "research/references/README.md",
+      "link": "snapshots/MCP/authorization.mdx",
+      "sha256": "e31841f18b21f83f984689c0b0409577139cc50b698ce7c8fbd09a8c920a5241"
+    },
+    "research/references/snapshots/MCP/basic-index.mdx": {
+      "index": "research/references/README.md",
+      "link": "snapshots/MCP/basic-index.mdx",
+      "sha256": "ce6b16e0b22544bb7efc201b09906b5f3efb6d55a83881766b36b8a71cfbeb95"
+    },
+    "research/references/snapshots/MCP/transports.mdx": {
+      "index": "research/references/README.md",
+      "link": "snapshots/MCP/transports.mdx",
+      "sha256": "59cc01897f5efadc1d412007a47df4f19b30725cdeaf264bbaf25e6b6b0aeb51"
+    },
+    "research/references/snapshots/OCI/image-layout.md": {
+      "index": "research/references/README.md",
+      "link": "snapshots/OCI/image-layout.md",
+      "sha256": "2036bb3a1ae6822a62e3dc4374b6d404b75688151a61513033a65d95b926b9bb"
+    },
+    "research/research-management/RT-00/RT-00-B-07-CURRENT-MAIN-EXACT-CONTENT-AND-INDEX-RECHECK-2026-11-23.md": {
+      "index": "research/research-management/README.md",
+      "link": "RT-00/RT-00-B-07-CURRENT-MAIN-EXACT-CONTENT-AND-INDEX-RECHECK-2026-11-23.md",
+      "sha256": "42b7514b2e18df9b1a61f0b1e879054b7644c731830feec4a77a712de043882c"
+    },
+    "research/research-management/RT-00/RT-00-B-14-DAFNY-RELATIONSHIP-REVIEW-2026-11-25.md": {
+      "index": "research/research-management/README.md",
+      "link": "RT-00/RT-00-B-14-DAFNY-RELATIONSHIP-REVIEW-2026-11-25.md",
+      "sha256": "5d500306437a12a81def73caaf92c2c61f7dabc1eb9205c1d5ab974981e5dd14"
+    },
+    "research/research-management/RT-00/RT-00-C-LLVM-FP-FLAGS-REPLAY-2026-11-25.md": {
+      "index": "research/research-management/README.md",
+      "link": "RT-00/RT-00-C-LLVM-FP-FLAGS-REPLAY-2026-11-25.md",
+      "sha256": "1fc060a7574f9dff1f92ffebffd1f4bf46d98313c164f85014886d00e48927fd"
+    },
+    "research/research-management/RT-00/RT-00-C-NESTED-SOURCE-IDENTITIES-2026-11-25.md": {
+      "index": "research/research-management/README.md",
+      "link": "RT-00/RT-00-C-NESTED-SOURCE-IDENTITIES-2026-11-25.md",
+      "sha256": "2e7ff28c37c9ab8ee0fb0b5fd4796929b087fbe4d9e7bbb188163c4ad7606931"
+    },
+    "research/research-management/RT-00/RT-00-CORPUS-SYNTHESIS-2026-11-25.md": {
+      "index": "research/research-management/README.md",
+      "link": "RT-00/RT-00-CORPUS-SYNTHESIS-2026-11-25.md",
+      "sha256": "438574d74744e78edaf57eb5b10b088935514e0dc4486855853c68f3b4b33f74"
+    },
+    "research/research-management/RT-00/RT-00-DEPENDENCY-INTEGRATION-CROSSWALK-2026-11-25.md": {
+      "index": "research/research-management/README.md",
+      "link": "RT-00/RT-00-DEPENDENCY-INTEGRATION-CROSSWALK-2026-11-25.md",
+      "sha256": "1c47dc7b50d7da61ce82671afad325ac01869dc0ae72d1074e53b41072eb6c43"
+    },
+    "research/research-management/RT-00/RT-00-PRODUCER-ALIAS-PROVENANCE-2026-11-25.md": {
+      "index": "research/research-management/README.md",
+      "link": "RT-00/RT-00-PRODUCER-ALIAS-PROVENANCE-2026-11-25.md",
+      "sha256": "d14c25410f4673ba22ec5aa295f2c7bdf660130594456b7a7ef91d2d3a1b0d5c"
+    },
+    "research/research-management/RT-00/RT-00-RESIDUAL-TOOL-PROVENANCE-2026-11-25.md": {
+      "index": "research/research-management/README.md",
+      "link": "RT-00/RT-00-RESIDUAL-TOOL-PROVENANCE-2026-11-25.md",
+      "sha256": "e1ce11da5e5aa2a0a9407f79b0c2a9364e3ff41108d6935dc30cdd3723b9c831"
+    },
+    "research/research-management/RT-00/RT-00-RT37-CROSSWALK-RECHECK-2026-11-25.md": {
+      "index": "research/research-management/README.md",
+      "link": "RT-00/RT-00-RT37-CROSSWALK-RECHECK-2026-11-25.md",
+      "sha256": "aa7741decae3077ea4d9a5bfb56ce0e58e3c4aada8d73a167f53683c48dceae4"
+    },
+    "research/runtime-and-systems/RT-10/RT-10-PRIMITIVE-ERROR-DOMAINS-2026-11-25.md": {
+      "index": "research/runtime-and-systems/README.md",
+      "link": "RT-10/RT-10-PRIMITIVE-ERROR-DOMAINS-2026-11-25.md",
+      "sha256": "b357879f999f8d9e28d6f16dc42bf1e1a74da7ae95717e481c5c5a631dc69bdf"
+    },
+    "research/runtime-and-systems/RT-38/RT-38-COMPOSED-WAKEUP-AND-REUSE-2026-11-25.md": {
+      "index": "research/runtime-and-systems/README.md",
+      "link": "RT-38/RT-38-COMPOSED-WAKEUP-AND-REUSE-2026-11-25.md",
+      "sha256": "15f38d7f55c4e05936713c43e1ac81000933ad6579bf17ee288da8b9cf83b07a"
+    },
+    "research/semantic-representation/RT-05/RT-05-CROSS-SYNTAX-SPG-VALIDATION-2026-11-25.md": {
+      "index": "research/semantic-representation/README.md",
+      "link": "RT-05/RT-05-CROSS-SYNTAX-SPG-VALIDATION-2026-11-25.md",
+      "sha256": "6ce10019cb032b8b15c88ac3269b4e5363b2309c8701c1443170953dff5c1240"
+    },
+    "research/semantic-representation/RT-05/RT-05-NATIVE-TYPE-IDENTITY-2026-11-25.md": {
+      "index": "research/semantic-representation/README.md",
+      "link": "RT-05/RT-05-NATIVE-TYPE-IDENTITY-2026-11-25.md",
+      "sha256": "f8595e881933e92cccde88e6ca7e1eb5e416fea8795379ca3cb6186a2a01e755"
+    },
+    "research/semantic-representation/RT-05/RT-05-NATIVE-TYPESTATE-2026-11-25.md": {
+      "index": "research/semantic-representation/README.md",
+      "link": "RT-05/RT-05-NATIVE-TYPESTATE-2026-11-25.md",
+      "sha256": "4d72de9cce825b1d9cfb4dc7712fd003b6d78fff24788595c20989bfcf3196e5"
+    },
+    "research/semantic-representation/RT-05/RT-05-SUM-EXTENSION-2026-11-25.md": {
+      "index": "research/semantic-representation/README.md",
+      "link": "RT-05/RT-05-SUM-EXTENSION-2026-11-25.md",
+      "sha256": "a11b2721e79d53326253af7f296456c0e0bbec708516632ecb7dcaa136bfe37d"
+    },
+    "research/semantic-representation/RT-35/MVP-RELATIONAL-SCHEMA-DIAGRAM.md": {
+      "index": "research/semantic-representation/README.md",
+      "link": "RT-35/MVP-RELATIONAL-SCHEMA-DIAGRAM.md",
+      "sha256": "8b40e1170c10aff4e9d8ee9fb9c874f101e6c9e8ad59488d7d8f91b8fdab5d20"
+    },
+    "research/toolchain-and-collaboration/RT-11/RT-11-BENCHMARK-MEASUREMENT-BOUNDARY-RECHECK-2026-11-23.md": {
+      "index": "research/toolchain-and-collaboration/README.md",
+      "link": "RT-11/RT-11-BENCHMARK-MEASUREMENT-BOUNDARY-RECHECK-2026-11-23.md",
+      "sha256": "9d667459d86c98ff4c6f528285500777baec05d5acf699a351f8b93233061584"
+    },
+    "research/toolchain-and-collaboration/RT-11/RT-11-OBSERVATIONAL-IMPACT-AND-EVIDENCE-APPLICABILITY-2026-11-25.md": {
+      "index": "research/toolchain-and-collaboration/README.md",
+      "link": "RT-11/RT-11-OBSERVATIONAL-IMPACT-AND-EVIDENCE-APPLICABILITY-2026-11-25.md",
+      "sha256": "17bb23cedb66fd8c37c884b15642688b5f946e4e8f47e001ff23d4ac0485d93d"
+    },
+    "research/toolchain-and-collaboration/RT-11/RT-11-PACKAGE-ACTION-DETERMINISM-2026-11-25.md": {
+      "index": "research/toolchain-and-collaboration/README.md",
+      "link": "RT-11/RT-11-PACKAGE-ACTION-DETERMINISM-2026-11-25.md",
+      "sha256": "78a490c79e3d83544ec0cbfee0ff4a596a18c5db77bc99fee219e4f12f348984"
+    },
+    "research/toolchain-and-collaboration/RT-14/RT-14-CONTEXT-BOUNDARIES-2026-11-25.md": {
+      "index": "research/toolchain-and-collaboration/README.md",
+      "link": "RT-14/RT-14-CONTEXT-BOUNDARIES-2026-11-25.md",
+      "sha256": "0657ceb65469eb26899e050abca0476da49131cb8fe0b3935265ca6263b2395c"
+    },
+    "research/toolchain-and-collaboration/RT-14/RT-14-CONTEXT-PROJECTIONS-2026-11-25.md": {
+      "index": "research/toolchain-and-collaboration/README.md",
+      "link": "RT-14/RT-14-CONTEXT-PROJECTIONS-2026-11-25.md",
+      "sha256": "b4fad23df99f97c96f17f2682f29e10123bb18fdd8318e5c139cec6ba0d67f75"
+    },
+    "research/toolchain-and-collaboration/RT-14/RT-14-KNOWLEDGE-CONTEXT-MCP-2026-11-25.md": {
+      "index": "research/toolchain-and-collaboration/README.md",
+      "link": "RT-14/RT-14-KNOWLEDGE-CONTEXT-MCP-2026-11-25.md",
+      "sha256": "fb8185ed32216b538e496b9a8234f7d26ce570d17900108fe9353a79f3926619"
+    },
+    "research/toolchain-and-collaboration/RT-14/RT-14-SOURCE-INVENTORY-2026-11-25.md": {
+      "index": "research/toolchain-and-collaboration/README.md",
+      "link": "RT-14/RT-14-SOURCE-INVENTORY-2026-11-25.md",
+      "sha256": "c025628cfd5f5c5e6c6519ac54c76cce5cde437292eabb6413776e3e3349d23d"
+    },
+    "research/toolchain-and-collaboration/RT-24/RT-24-NATIVE-REF-TRANSPORT-2026-11-25.md": {
+      "index": "research/toolchain-and-collaboration/README.md",
+      "link": "RT-24/RT-24-NATIVE-REF-TRANSPORT-2026-11-25.md",
+      "sha256": "1100077c95097c515f3e32e9e47dad91b03edb585a730e74a4884c83be9b2ce6"
+    },
+    "research/toolchain-and-collaboration/RT-24/RT-24-TYPED-SEMANTIC-DIFF-2026-11-25.md": {
+      "index": "research/toolchain-and-collaboration/README.md",
+      "link": "RT-24/RT-24-TYPED-SEMANTIC-DIFF-2026-11-25.md",
+      "sha256": "34196a3aacc54a0f16e5e2469601312e954e99c2392ec8de803f7d8cc5aa8736"
+    },
+    "research/toolchain-and-collaboration/RT-27/RT-27-CHUNK-BOUNDARIES-2026-11-25.md": {
+      "index": "research/toolchain-and-collaboration/README.md",
+      "link": "RT-27/RT-27-CHUNK-BOUNDARIES-2026-11-25.md",
+      "sha256": "027ffad0f2ccc717cbcec38731447ede95480f2862a98b68236c27b40e8bbfab"
+    },
+    "research/toolchain-and-collaboration/RT-27/RT-27-METADATA-FIRST-CACHE-READS-2026-11-24.md": {
+      "index": "research/toolchain-and-collaboration/README.md",
+      "link": "RT-27/RT-27-METADATA-FIRST-CACHE-READS-2026-11-24.md",
+      "sha256": "4054893e912d0d7617037fa41834da3fea690e36ec7366280bd9d714fb6fb80e"
+    }
+  },
+  "links_by_index": {
+    "research/compiler-and-translation/README.md": 13,
+    "research/formal-verification/README.md": 9,
+    "research/language-design/README.md": 7,
+    "research/packages-and-ecosystem/README.md": 4,
+    "research/references/README.md": 5,
+    "research/research-management/README.md": 9,
+    "research/runtime-and-systems/README.md": 2,
+    "research/semantic-representation/README.md": 5,
+    "research/toolchain-and-collaboration/README.md": 11
+  },
+  "python": "3.12.14"
+}

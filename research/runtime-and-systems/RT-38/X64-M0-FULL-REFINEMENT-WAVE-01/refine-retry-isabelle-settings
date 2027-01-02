@@ -1,0 +1,2 @@
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ML_OPTIONS="--minheap 500 --maxheap 12200"

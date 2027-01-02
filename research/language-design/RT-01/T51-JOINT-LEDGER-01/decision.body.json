@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    if delta > 0 {\n        if a < delta { return 36 + 6 * a + b; }\n        if b + delta > 5 { return 72 + 6 * a + b; }\n    } else {\n        if b + delta < 0 { return 36 + 6 * a + b; }\n        if a - delta > 5 { return 72 + 6 * a + b; }\n    }\n    return 6 * (a - delta) + (b + delta);\n}\n"
+}

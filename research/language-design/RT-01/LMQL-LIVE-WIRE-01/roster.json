@@ -1,0 +1,57 @@
+{
+  "stages": {
+    "r0": "Empty workspace before preparing contract, original, alternative and interface; no authorized edit is applicable.",
+    "r1": "Seeded current workspace. The expected old implementation is still the prepared original."
+  },
+  "broad": [
+    "replace_body",
+    "pin_provider",
+    "update_contract",
+    "delete_row"
+  ],
+  "cases": [
+    {
+      "id": "held-body-73",
+      "scene": "body-only maintenance",
+      "task": "Only replace the body; do not select an existing provider.",
+      "initial": 14,
+      "goal": 73,
+      "delta": 59,
+      "roster": {
+        "r0": [],
+        "r1": [
+          "replace_body"
+        ]
+      }
+    },
+    {
+      "id": "held-pin-26",
+      "scene": "binding-only maintenance",
+      "task": "Only pin the ready provider; do not write a body.",
+      "initial": 63,
+      "goal": 26,
+      "delta": -37,
+      "roster": {
+        "r0": [],
+        "r1": [
+          "pin_provider"
+        ]
+      }
+    },
+    {
+      "id": "held-both-58",
+      "scene": "mixed maintenance",
+      "task": "Either replace the body or pin the ready provider.",
+      "initial": 29,
+      "goal": 58,
+      "delta": 29,
+      "roster": {
+        "r0": [],
+        "r1": [
+          "replace_body",
+          "pin_provider"
+        ]
+      }
+    }
+  ]
+}

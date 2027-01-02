@@ -1,0 +1,1882 @@
+{
+  "artifact_targets": [
+    "x86_64-unknown-linux-gnu",
+    "linux-x86_64-sysv"
+  ],
+  "changed_authored_identities": [
+    "construct_packet",
+    "read_counter",
+    "read_port",
+    "replace_port"
+  ],
+  "edition": "2.5.9.1.1",
+  "machine": "x86_64",
+  "profiles": {
+    "wire_counter": {
+      "authoring": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "tag",
+              "type": "U16"
+            },
+            {
+              "name": "port",
+              "type": "U16"
+            },
+            {
+              "name": "counter",
+              "type": "U32"
+            }
+          ],
+          "id": "packet",
+          "name": "exact_dual_abi.Packet",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "fields": [
+            {
+              "name": "port",
+              "options": [
+                {
+                  "byte_order": "be"
+                }
+              ]
+            },
+            {
+              "name": "counter",
+              "options": [
+                {
+                  "byte_order": "le"
+                }
+              ]
+            }
+          ],
+          "id": "wire_port_layout",
+          "op": "put_structure_layout",
+          "structure": {
+            "local": "packet"
+          },
+          "target_abi_profile": {
+            "abi": "linux-x86_64-sysv",
+            "version": 1
+          }
+        },
+        {
+          "id": "wire_port_type",
+          "layout": {
+            "local": "wire_port_layout"
+          },
+          "op": "put_structure_type"
+        },
+        {
+          "fields": [
+            {
+              "name": "port",
+              "options": [
+                {
+                  "byte_order": "le"
+                }
+              ]
+            },
+            {
+              "name": "counter",
+              "options": [
+                {
+                  "byte_order": "be"
+                }
+              ]
+            }
+          ],
+          "id": "wire_counter_layout",
+          "op": "put_structure_layout",
+          "structure": {
+            "local": "packet"
+          },
+          "target_abi_profile": {
+            "abi": "linux-x86_64-sysv",
+            "version": 1
+          }
+        },
+        {
+          "id": "wire_counter_type",
+          "layout": {
+            "local": "wire_counter_layout"
+          },
+          "op": "put_structure_type"
+        },
+        {
+          "chosen_type": {
+            "local": "wire_counter_type"
+          },
+          "expected_type": null,
+          "name": "exact_dual_abi.Packet",
+          "op": "bind_structure_type",
+          "target_abi_profile": {
+            "abi": "linux-x86_64-sysv",
+            "version": 1
+          }
+        },
+        {
+          "arch": "x86_64",
+          "canonical_body": "{ record::exact_dual_abi::Packet { counter: counter, tag: tag, port: port } }",
+          "id": "construct_packet",
+          "op": "put_function",
+          "os": "linux",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(tag: U16, port: U16, counter: U32) -> Structure<exact_dual_abi.Packet>"
+        },
+        {
+          "id": "construct_packet_api",
+          "name": "exact_dual_abi.construct_packet",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "arch": "x86_64",
+          "expected_implementation": null,
+          "implementation": {
+            "local": "construct_packet"
+          },
+          "interface": {
+            "local": "construct_packet_api"
+          },
+          "op": "bind",
+          "os": "linux"
+        },
+        {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_exact_construct_packet"
+          },
+          "interface": {
+            "local": "construct_packet_api"
+          },
+          "op": "put_export"
+        },
+        {
+          "arch": "x86_64",
+          "canonical_body": "{ packet.port }",
+          "id": "read_port",
+          "op": "put_function",
+          "os": "linux",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(packet: {\"borrow\":\"shared\",\"type\":\"Structure<exact_dual_abi.Packet>\"}) -> U16"
+        },
+        {
+          "id": "read_port_api",
+          "name": "exact_dual_abi.read_port",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "arch": "x86_64",
+          "expected_implementation": null,
+          "implementation": {
+            "local": "read_port"
+          },
+          "interface": {
+            "local": "read_port_api"
+          },
+          "op": "bind",
+          "os": "linux"
+        },
+        {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_exact_read_port"
+          },
+          "interface": {
+            "local": "read_port_api"
+          },
+          "op": "put_export"
+        },
+        {
+          "arch": "x86_64",
+          "canonical_body": "{ packet.counter }",
+          "id": "read_counter",
+          "op": "put_function",
+          "os": "linux",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(packet: {\"borrow\":\"shared\",\"type\":\"Structure<exact_dual_abi.Packet>\"}) -> U32"
+        },
+        {
+          "id": "read_counter_api",
+          "name": "exact_dual_abi.read_counter",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "arch": "x86_64",
+          "expected_implementation": null,
+          "implementation": {
+            "local": "read_counter"
+          },
+          "interface": {
+            "local": "read_counter_api"
+          },
+          "op": "bind",
+          "os": "linux"
+        },
+        {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_exact_read_counter"
+          },
+          "interface": {
+            "local": "read_counter_api"
+          },
+          "op": "put_export"
+        },
+        {
+          "arch": "x86_64",
+          "canonical_body": "{ let previous = packet.port; packet.port = next; previous }",
+          "id": "replace_port",
+          "op": "put_function",
+          "os": "linux",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(packet: {\"borrow\":\"exclusive\",\"type\":\"Structure<exact_dual_abi.Packet>\"}, next: U16) -> U16"
+        },
+        {
+          "id": "replace_port_api",
+          "name": "exact_dual_abi.replace_port",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "arch": "x86_64",
+          "expected_implementation": null,
+          "implementation": {
+            "local": "replace_port"
+          },
+          "interface": {
+            "local": "replace_port_api"
+          },
+          "op": "bind",
+          "os": "linux"
+        },
+        {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_exact_replace_port"
+          },
+          "interface": {
+            "local": "replace_port_api"
+          },
+          "op": "put_export"
+        }
+      ],
+      "bindings": [
+        {
+          "arch": "x86_64",
+          "implHash": "b133e3d62047aadb5056e0d46e0f856eef65096d7303a1e1536b7fc469105809",
+          "interfaceHash": "6f050fc12d0ecbc7b8b6f63590a59c2e2a70ede73bbbc6263e2eecdf2a6cf352",
+          "os": "linux",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        {
+          "arch": "x86_64",
+          "implHash": "89597ff41d8d23b601325a0f8a03698f941ea1dad430a1a33bd3eacd55155cb8",
+          "interfaceHash": "9edc35c71b0b461c4dab05a5b734fdbb56a464c2d7ce981c42f739c3f31e6147",
+          "os": "linux",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        {
+          "arch": "x86_64",
+          "implHash": "66ed45ed370ea98e9d69229718d82934b86ca9f28b0cafad91172658263f02c8",
+          "interfaceHash": "b6132b2830cf81d4e925f74e4bfd566543118b3a3090e38f5c67f41f26baee52",
+          "os": "linux",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        {
+          "arch": "x86_64",
+          "implHash": "cbe1338fbeb438f027dce7ac73a5496c8200bad5edf5643fe44826e3be9544fe",
+          "interfaceHash": "f18aa501e7fec8bf6acf87334b7646444f3f76ccb9ff408b6f8c2a91ddf09843",
+          "os": "linux",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        }
+      ],
+      "identities": {
+        "construct_packet": "89597ff41d8d23b601325a0f8a03698f941ea1dad430a1a33bd3eacd55155cb8",
+        "construct_packet_api": "9edc35c71b0b461c4dab05a5b734fdbb56a464c2d7ce981c42f739c3f31e6147",
+        "packet": "22b6af14ba647f836d7b5584f599d25f4781d37bf08993d65307a9bea3fbb114",
+        "plain": "a00aeda4b2c2b8c81d4a136dc2a38b14d417cf6d18040db520ba6e0e462fdc84",
+        "read_counter": "b133e3d62047aadb5056e0d46e0f856eef65096d7303a1e1536b7fc469105809",
+        "read_counter_api": "6f050fc12d0ecbc7b8b6f63590a59c2e2a70ede73bbbc6263e2eecdf2a6cf352",
+        "read_port": "cbe1338fbeb438f027dce7ac73a5496c8200bad5edf5643fe44826e3be9544fe",
+        "read_port_api": "f18aa501e7fec8bf6acf87334b7646444f3f76ccb9ff408b6f8c2a91ddf09843",
+        "replace_port": "66ed45ed370ea98e9d69229718d82934b86ca9f28b0cafad91172658263f02c8",
+        "replace_port_api": "b6132b2830cf81d4e925f74e4bfd566543118b3a3090e38f5c67f41f26baee52",
+        "wire_counter_layout": "d5205c5631c7067ed25bcd31ffaa9fdc31bbab1fa3aedbcd763d33b3e9b7d3f6",
+        "wire_counter_type": "5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf",
+        "wire_port_layout": "aca8eab943b9a4b10f83f825106ccbaf36351bb544328a51cd8714ee0ec55f56",
+        "wire_port_type": "e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc"
+      },
+      "published_snapshot": "2ede7bdff44fc0314205c4957c3f7397cfa2ddef788c273f63c19ddfb183aa4f",
+      "selected_pins": {
+        "construct_packet": {
+          "canonical_body": "{ Record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf { counter : counter , tag : tag , port : port } }",
+          "function_content_hash": "a9010c4586ed6b208a5125356e34483a7fa133ecf052726f2c2f65037c54d58d",
+          "signature_hash": "52180ce363f6babf3e8e668a2d94e037f712f7ec9cd02b0f19753ee26ff41958",
+          "type_pin": "5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf"
+        },
+        "read_counter": {
+          "canonical_body": "{ packet.counter }",
+          "function_content_hash": "9232ebda69ed597be67919e39eac69f70e8e57e59dc837f1941463e005b55eba",
+          "signature_hash": "0e0a0aa6129a1adc32633d39fe9f20743594189eed7932a4050bbd326208f07b",
+          "type_pin": "5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf"
+        },
+        "read_port": {
+          "canonical_body": "{ packet.port }",
+          "function_content_hash": "7803ae6a1780f2ec06918fe70a85aad372bfb01a03cadb4cd53cbf2f49267cdf",
+          "signature_hash": "fd0983aeb0adec09f160fde6c99644580ab7d63ceb01a20de4e434c0a502bf9e",
+          "type_pin": "5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf"
+        },
+        "replace_port": {
+          "canonical_body": "{ let previous = packet.port; packet.port = next; previous }",
+          "function_content_hash": "41b97048157c7847d368e793e78053228da41f2d795fd343e799bbc80a1c24f1",
+          "signature_hash": "24510f1854bf6a48951b4f0f26e1d30a0edccd398eb2d992e8171604183bf473",
+          "type_pin": "5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf"
+        }
+      },
+      "stale_type_refusal": {
+        "code": "ValidationFailed",
+        "message": "conflicting layouts for declaration 22b6af14ba647f836d7b5584f599d25f4781d37bf08993d65307a9bea3fbb114 and ABI linux-x86_64-sysv v1: aca8eab943b9a4b10f83f825106ccbaf36351bb544328a51cd8714ee0ec55f56 via exact_dual_abi.stale_read -> signature, d5205c5631c7067ed25bcd31ffaa9fdc31bbab1fa3aedbcd763d33b3e9b7d3f6 via exact_dual_abi.read_port -> signature"
+      },
+      "targets": {
+        "independent_shared_refusal": {
+          "code": "UnsupportedProfile",
+          "message": "independent Linux runtime profile requires a native executable"
+        },
+        "observations": {
+          "c_shared_O0": {
+            "artifact_bytes": 3940392,
+            "artifact_sha256": "a0ec2e08603fd7c6c6bde14d4dac6a7e4a33cd4e2df4ce3f24a5c113cc16140a",
+            "consumer_source_sha256": "6e70aa9d03d9029097ccef2f383514bd5b1d1a5b4577a9a120e3e5ed666669df",
+            "exports": {
+              "exact_dual_abi.construct_packet": "llmlang_c_exact_construct_packet",
+              "exact_dual_abi.read_counter": "llmlang_c_exact_read_counter",
+              "exact_dual_abi.read_port": "llmlang_c_exact_read_port",
+              "exact_dual_abi.replace_port": "llmlang_c_exact_replace_port"
+            },
+            "header": "#if !defined(__linux__) || !defined(__ELF__) || !defined(__x86_64__) || !defined(__LP64__)\n#error \"LLMLang C exports require the Linux x86-64 System V LP64 target\"\n#endif\n#if !defined(__has_attribute)\n#error \"LLMLang C exports require a compiler with the sysv_abi attribute\"\n#elif !__has_attribute(__sysv_abi__)\n#error \"LLMLang C exports require a compiler with the sysv_abi attribute\"\n#endif\n\n/* A checked LLMLang error terminates the process. */\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\n_Static_assert(sizeof(void *) == 8 && _Alignof(void *) == 8, \"LLMLang C pointer ABI mismatch\");\n\n/* Record pointers must be aligned, non-null, and valid for the call.\nMutable record pointers must not alias other arguments during the call. */\n\n#ifndef LLMLANG_RECORD_5379796CE054A29E5729F1078999650CA51C8E17F595D828CCAB59F4BD161DBF\n#define LLMLANG_RECORD_5379796CE054A29E5729F1078999650CA51C8E17F595D828CCAB59F4BD161DBF\nstruct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf {\n    uint16_t llmlang_field_tag;\n    uint16_t llmlang_field_port; /* little-endian bytes */\n    uint32_t llmlang_field_counter; /* big-endian bytes */\n};\n_Static_assert(sizeof(struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf) == 8, \"LLMLang llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf layout mismatch\");\n_Static_assert(_Alignof(struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf) == 4, \"LLMLang llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf layout mismatch\");\n_Static_assert(offsetof(struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf, llmlang_field_tag) == 0, \"LLMLang llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf.tag layout mismatch\");\n_Static_assert(offsetof(struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf, llmlang_field_port) == 2, \"LLMLang llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf.port layout mismatch\");\n_Static_assert(offsetof(struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf, llmlang_field_counter) == 4, \"LLMLang llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf.counter layout mismatch\");\n#endif\n\n__attribute__((__sysv_abi__)) struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf llmlang_c_exact_construct_packet(uint16_t arg_0, uint16_t arg_1, uint32_t arg_2);\n__attribute__((__sysv_abi__)) uint32_t llmlang_c_exact_read_counter(const struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf * arg_0);\n__attribute__((__sysv_abi__)) uint16_t llmlang_c_exact_read_port(const struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf * arg_0);\n__attribute__((__sysv_abi__)) uint16_t llmlang_c_exact_replace_port(struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf * arg_0, uint16_t arg_1);\n",
+            "header_sha256": "ba85318dc6b08adc8db81d64c227b2a8da54a05f02f1f7ed2dd270a002a04cd7",
+            "observations": [
+              {
+                "changed_bytes": "0000ffff00000000",
+                "changed_counter": 0,
+                "changed_port": 65535,
+                "original_bytes": "0000000000000000",
+                "original_counter": 0,
+                "original_port": 0,
+                "previous_port": 0
+              },
+              {
+                "changed_bytes": "ffff0000ffffffff",
+                "changed_counter": 4294967295,
+                "changed_port": 0,
+                "original_bytes": "ffffffffffffffff",
+                "original_counter": 4294967295,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "0100000100010000",
+                "changed_counter": 65536,
+                "changed_port": 256,
+                "original_bytes": "0100ff0000010000",
+                "original_counter": 65536,
+                "original_port": 255,
+                "previous_port": 255
+              },
+              {
+                "changed_bytes": "0001ff00000000ff",
+                "changed_counter": 255,
+                "changed_port": 255,
+                "original_bytes": "00010001000000ff",
+                "original_counter": 255,
+                "original_port": 256,
+                "previous_port": 256
+              },
+              {
+                "changed_bytes": "3412201089abcdef",
+                "changed_counter": 2309737967,
+                "changed_port": 4128,
+                "original_bytes": "3412dcfe89abcdef",
+                "original_counter": 2309737967,
+                "original_port": 65244,
+                "previous_port": 65244
+              },
+              {
+                "changed_bytes": "12341020efcdab89",
+                "changed_counter": 4023233417,
+                "changed_port": 8208,
+                "original_bytes": "1234fedcefcdab89",
+                "original_counter": 4023233417,
+                "original_port": 56574,
+                "previous_port": 56574
+              },
+              {
+                "changed_bytes": "0080008080000000",
+                "changed_counter": 2147483648,
+                "changed_port": 32768,
+                "original_bytes": "0080ff7f80000000",
+                "original_counter": 2147483648,
+                "original_port": 32767,
+                "previous_port": 32767
+              },
+              {
+                "changed_bytes": "ff7fff7f7fffffff",
+                "changed_counter": 2147483647,
+                "changed_port": 32767,
+                "original_bytes": "ff7f00807fffffff",
+                "original_counter": 2147483647,
+                "original_port": 32768,
+                "previous_port": 32768
+              },
+              {
+                "changed_bytes": "ff0011110000ffff",
+                "changed_counter": 65535,
+                "changed_port": 4369,
+                "original_bytes": "ff00ffff0000ffff",
+                "original_counter": 65535,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "00ff818181818181",
+                "changed_counter": 2172748161,
+                "changed_port": 33153,
+                "original_bytes": "00ff818181818181",
+                "original_counter": 2172748161,
+                "original_port": 33153,
+                "previous_port": 33153
+              },
+              {
+                "changed_bytes": "5a5a515111223344",
+                "changed_counter": 287454020,
+                "changed_port": 20817,
+                "original_bytes": "5a5a404011223344",
+                "original_counter": 287454020,
+                "original_port": 16448,
+                "previous_port": 16448
+              },
+              {
+                "changed_bytes": "0000010001000000",
+                "changed_counter": 16777216,
+                "changed_port": 1,
+                "original_bytes": "0000000001000000",
+                "original_counter": 16777216,
+                "original_port": 0,
+                "previous_port": 0
+              }
+            ],
+            "verification_status": "unchecked"
+          },
+          "c_shared_O3": {
+            "artifact_bytes": 3550616,
+            "artifact_sha256": "0bea614a7782e61ec0f75a19d3587d8d28def5f96c663667c58f1b5ed32e8fad",
+            "consumer_source_sha256": "6e70aa9d03d9029097ccef2f383514bd5b1d1a5b4577a9a120e3e5ed666669df",
+            "exports": {
+              "exact_dual_abi.construct_packet": "llmlang_c_exact_construct_packet",
+              "exact_dual_abi.read_counter": "llmlang_c_exact_read_counter",
+              "exact_dual_abi.read_port": "llmlang_c_exact_read_port",
+              "exact_dual_abi.replace_port": "llmlang_c_exact_replace_port"
+            },
+            "header": "#if !defined(__linux__) || !defined(__ELF__) || !defined(__x86_64__) || !defined(__LP64__)\n#error \"LLMLang C exports require the Linux x86-64 System V LP64 target\"\n#endif\n#if !defined(__has_attribute)\n#error \"LLMLang C exports require a compiler with the sysv_abi attribute\"\n#elif !__has_attribute(__sysv_abi__)\n#error \"LLMLang C exports require a compiler with the sysv_abi attribute\"\n#endif\n\n/* A checked LLMLang error terminates the process. */\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\n_Static_assert(sizeof(void *) == 8 && _Alignof(void *) == 8, \"LLMLang C pointer ABI mismatch\");\n\n/* Record pointers must be aligned, non-null, and valid for the call.\nMutable record pointers must not alias other arguments during the call. */\n\n#ifndef LLMLANG_RECORD_5379796CE054A29E5729F1078999650CA51C8E17F595D828CCAB59F4BD161DBF\n#define LLMLANG_RECORD_5379796CE054A29E5729F1078999650CA51C8E17F595D828CCAB59F4BD161DBF\nstruct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf {\n    uint16_t llmlang_field_tag;\n    uint16_t llmlang_field_port; /* little-endian bytes */\n    uint32_t llmlang_field_counter; /* big-endian bytes */\n};\n_Static_assert(sizeof(struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf) == 8, \"LLMLang llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf layout mismatch\");\n_Static_assert(_Alignof(struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf) == 4, \"LLMLang llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf layout mismatch\");\n_Static_assert(offsetof(struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf, llmlang_field_tag) == 0, \"LLMLang llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf.tag layout mismatch\");\n_Static_assert(offsetof(struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf, llmlang_field_port) == 2, \"LLMLang llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf.port layout mismatch\");\n_Static_assert(offsetof(struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf, llmlang_field_counter) == 4, \"LLMLang llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf.counter layout mismatch\");\n#endif\n\n__attribute__((__sysv_abi__)) struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf llmlang_c_exact_construct_packet(uint16_t arg_0, uint16_t arg_1, uint32_t arg_2);\n__attribute__((__sysv_abi__)) uint32_t llmlang_c_exact_read_counter(const struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf * arg_0);\n__attribute__((__sysv_abi__)) uint16_t llmlang_c_exact_read_port(const struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf * arg_0);\n__attribute__((__sysv_abi__)) uint16_t llmlang_c_exact_replace_port(struct llmlang_record_5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf * arg_0, uint16_t arg_1);\n",
+            "header_sha256": "ba85318dc6b08adc8db81d64c227b2a8da54a05f02f1f7ed2dd270a002a04cd7",
+            "observations": [
+              {
+                "changed_bytes": "0000ffff00000000",
+                "changed_counter": 0,
+                "changed_port": 65535,
+                "original_bytes": "0000000000000000",
+                "original_counter": 0,
+                "original_port": 0,
+                "previous_port": 0
+              },
+              {
+                "changed_bytes": "ffff0000ffffffff",
+                "changed_counter": 4294967295,
+                "changed_port": 0,
+                "original_bytes": "ffffffffffffffff",
+                "original_counter": 4294967295,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "0100000100010000",
+                "changed_counter": 65536,
+                "changed_port": 256,
+                "original_bytes": "0100ff0000010000",
+                "original_counter": 65536,
+                "original_port": 255,
+                "previous_port": 255
+              },
+              {
+                "changed_bytes": "0001ff00000000ff",
+                "changed_counter": 255,
+                "changed_port": 255,
+                "original_bytes": "00010001000000ff",
+                "original_counter": 255,
+                "original_port": 256,
+                "previous_port": 256
+              },
+              {
+                "changed_bytes": "3412201089abcdef",
+                "changed_counter": 2309737967,
+                "changed_port": 4128,
+                "original_bytes": "3412dcfe89abcdef",
+                "original_counter": 2309737967,
+                "original_port": 65244,
+                "previous_port": 65244
+              },
+              {
+                "changed_bytes": "12341020efcdab89",
+                "changed_counter": 4023233417,
+                "changed_port": 8208,
+                "original_bytes": "1234fedcefcdab89",
+                "original_counter": 4023233417,
+                "original_port": 56574,
+                "previous_port": 56574
+              },
+              {
+                "changed_bytes": "0080008080000000",
+                "changed_counter": 2147483648,
+                "changed_port": 32768,
+                "original_bytes": "0080ff7f80000000",
+                "original_counter": 2147483648,
+                "original_port": 32767,
+                "previous_port": 32767
+              },
+              {
+                "changed_bytes": "ff7fff7f7fffffff",
+                "changed_counter": 2147483647,
+                "changed_port": 32767,
+                "original_bytes": "ff7f00807fffffff",
+                "original_counter": 2147483647,
+                "original_port": 32768,
+                "previous_port": 32768
+              },
+              {
+                "changed_bytes": "ff0011110000ffff",
+                "changed_counter": 65535,
+                "changed_port": 4369,
+                "original_bytes": "ff00ffff0000ffff",
+                "original_counter": 65535,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "00ff818181818181",
+                "changed_counter": 2172748161,
+                "changed_port": 33153,
+                "original_bytes": "00ff818181818181",
+                "original_counter": 2172748161,
+                "original_port": 33153,
+                "previous_port": 33153
+              },
+              {
+                "changed_bytes": "5a5a515111223344",
+                "changed_counter": 287454020,
+                "changed_port": 20817,
+                "original_bytes": "5a5a404011223344",
+                "original_counter": 287454020,
+                "original_port": 16448,
+                "previous_port": 16448
+              },
+              {
+                "changed_bytes": "0000010001000000",
+                "changed_counter": 16777216,
+                "changed_port": 1,
+                "original_bytes": "0000000001000000",
+                "original_counter": 16777216,
+                "original_port": 0,
+                "previous_port": 0
+              }
+            ],
+            "verification_status": "unchecked"
+          },
+          "native_O0": {
+            "archive_code_members": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "f0df0a242ed6b1c6ff7b9caaa156f882c8973c5e2a3fd1d08cb32176d8601c96"
+            },
+            "artifact_bytes": 95326,
+            "consumer_source_sha256": "7fd4eba2e629952709ee222d5b2c9d1088705ea2eceacaa944c9d8509eb9be7c",
+            "exports": {
+              "exact_dual_abi.construct_packet": "llmlang_source_89597ff41d8d23b601325a0f8a03698f941ea1dad430a1a33bd3eacd55155cb8",
+              "exact_dual_abi.read_counter": "llmlang_source_b133e3d62047aadb5056e0d46e0f856eef65096d7303a1e1536b7fc469105809",
+              "exact_dual_abi.read_port": "llmlang_source_cbe1338fbeb438f027dce7ac73a5496c8200bad5edf5643fe44826e3be9544fe",
+              "exact_dual_abi.replace_port": "llmlang_source_66ed45ed370ea98e9d69229718d82934b86ca9f28b0cafad91172658263f02c8"
+            },
+            "observations": [
+              {
+                "changed_bytes": "0000ffff00000000",
+                "changed_counter": 0,
+                "changed_port": 65535,
+                "original_bytes": "0000000000000000",
+                "original_counter": 0,
+                "original_port": 0,
+                "previous_port": 0
+              },
+              {
+                "changed_bytes": "ffff0000ffffffff",
+                "changed_counter": 4294967295,
+                "changed_port": 0,
+                "original_bytes": "ffffffffffffffff",
+                "original_counter": 4294967295,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "0100000100010000",
+                "changed_counter": 65536,
+                "changed_port": 256,
+                "original_bytes": "0100ff0000010000",
+                "original_counter": 65536,
+                "original_port": 255,
+                "previous_port": 255
+              },
+              {
+                "changed_bytes": "0001ff00000000ff",
+                "changed_counter": 255,
+                "changed_port": 255,
+                "original_bytes": "00010001000000ff",
+                "original_counter": 255,
+                "original_port": 256,
+                "previous_port": 256
+              },
+              {
+                "changed_bytes": "3412201089abcdef",
+                "changed_counter": 2309737967,
+                "changed_port": 4128,
+                "original_bytes": "3412dcfe89abcdef",
+                "original_counter": 2309737967,
+                "original_port": 65244,
+                "previous_port": 65244
+              },
+              {
+                "changed_bytes": "12341020efcdab89",
+                "changed_counter": 4023233417,
+                "changed_port": 8208,
+                "original_bytes": "1234fedcefcdab89",
+                "original_counter": 4023233417,
+                "original_port": 56574,
+                "previous_port": 56574
+              },
+              {
+                "changed_bytes": "0080008080000000",
+                "changed_counter": 2147483648,
+                "changed_port": 32768,
+                "original_bytes": "0080ff7f80000000",
+                "original_counter": 2147483648,
+                "original_port": 32767,
+                "previous_port": 32767
+              },
+              {
+                "changed_bytes": "ff7fff7f7fffffff",
+                "changed_counter": 2147483647,
+                "changed_port": 32767,
+                "original_bytes": "ff7f00807fffffff",
+                "original_counter": 2147483647,
+                "original_port": 32768,
+                "previous_port": 32768
+              },
+              {
+                "changed_bytes": "ff0011110000ffff",
+                "changed_counter": 65535,
+                "changed_port": 4369,
+                "original_bytes": "ff00ffff0000ffff",
+                "original_counter": 65535,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "00ff818181818181",
+                "changed_counter": 2172748161,
+                "changed_port": 33153,
+                "original_bytes": "00ff818181818181",
+                "original_counter": 2172748161,
+                "original_port": 33153,
+                "previous_port": 33153
+              },
+              {
+                "changed_bytes": "5a5a515111223344",
+                "changed_counter": 287454020,
+                "changed_port": 20817,
+                "original_bytes": "5a5a404011223344",
+                "original_counter": 287454020,
+                "original_port": 16448,
+                "previous_port": 16448
+              },
+              {
+                "changed_bytes": "0000010001000000",
+                "changed_counter": 16777216,
+                "changed_port": 1,
+                "original_bytes": "0000000001000000",
+                "original_counter": 16777216,
+                "original_port": 0,
+                "previous_port": 0
+              }
+            ],
+            "verification_status": "unchecked"
+          },
+          "native_O3": {
+            "archive_code_members": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "7f10b51aa3e6424dbb24e745462e66953106b6ad48dd01d38213b56b19479c85"
+            },
+            "artifact_bytes": 67916,
+            "consumer_source_sha256": "7fd4eba2e629952709ee222d5b2c9d1088705ea2eceacaa944c9d8509eb9be7c",
+            "exports": {
+              "exact_dual_abi.construct_packet": "llmlang_source_89597ff41d8d23b601325a0f8a03698f941ea1dad430a1a33bd3eacd55155cb8",
+              "exact_dual_abi.read_counter": "llmlang_source_b133e3d62047aadb5056e0d46e0f856eef65096d7303a1e1536b7fc469105809",
+              "exact_dual_abi.read_port": "llmlang_source_cbe1338fbeb438f027dce7ac73a5496c8200bad5edf5643fe44826e3be9544fe",
+              "exact_dual_abi.replace_port": "llmlang_source_66ed45ed370ea98e9d69229718d82934b86ca9f28b0cafad91172658263f02c8"
+            },
+            "observations": [
+              {
+                "changed_bytes": "0000ffff00000000",
+                "changed_counter": 0,
+                "changed_port": 65535,
+                "original_bytes": "0000000000000000",
+                "original_counter": 0,
+                "original_port": 0,
+                "previous_port": 0
+              },
+              {
+                "changed_bytes": "ffff0000ffffffff",
+                "changed_counter": 4294967295,
+                "changed_port": 0,
+                "original_bytes": "ffffffffffffffff",
+                "original_counter": 4294967295,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "0100000100010000",
+                "changed_counter": 65536,
+                "changed_port": 256,
+                "original_bytes": "0100ff0000010000",
+                "original_counter": 65536,
+                "original_port": 255,
+                "previous_port": 255
+              },
+              {
+                "changed_bytes": "0001ff00000000ff",
+                "changed_counter": 255,
+                "changed_port": 255,
+                "original_bytes": "00010001000000ff",
+                "original_counter": 255,
+                "original_port": 256,
+                "previous_port": 256
+              },
+              {
+                "changed_bytes": "3412201089abcdef",
+                "changed_counter": 2309737967,
+                "changed_port": 4128,
+                "original_bytes": "3412dcfe89abcdef",
+                "original_counter": 2309737967,
+                "original_port": 65244,
+                "previous_port": 65244
+              },
+              {
+                "changed_bytes": "12341020efcdab89",
+                "changed_counter": 4023233417,
+                "changed_port": 8208,
+                "original_bytes": "1234fedcefcdab89",
+                "original_counter": 4023233417,
+                "original_port": 56574,
+                "previous_port": 56574
+              },
+              {
+                "changed_bytes": "0080008080000000",
+                "changed_counter": 2147483648,
+                "changed_port": 32768,
+                "original_bytes": "0080ff7f80000000",
+                "original_counter": 2147483648,
+                "original_port": 32767,
+                "previous_port": 32767
+              },
+              {
+                "changed_bytes": "ff7fff7f7fffffff",
+                "changed_counter": 2147483647,
+                "changed_port": 32767,
+                "original_bytes": "ff7f00807fffffff",
+                "original_counter": 2147483647,
+                "original_port": 32768,
+                "previous_port": 32768
+              },
+              {
+                "changed_bytes": "ff0011110000ffff",
+                "changed_counter": 65535,
+                "changed_port": 4369,
+                "original_bytes": "ff00ffff0000ffff",
+                "original_counter": 65535,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "00ff818181818181",
+                "changed_counter": 2172748161,
+                "changed_port": 33153,
+                "original_bytes": "00ff818181818181",
+                "original_counter": 2172748161,
+                "original_port": 33153,
+                "previous_port": 33153
+              },
+              {
+                "changed_bytes": "5a5a515111223344",
+                "changed_counter": 287454020,
+                "changed_port": 20817,
+                "original_bytes": "5a5a404011223344",
+                "original_counter": 287454020,
+                "original_port": 16448,
+                "previous_port": 16448
+              },
+              {
+                "changed_bytes": "0000010001000000",
+                "changed_counter": 16777216,
+                "changed_port": 1,
+                "original_bytes": "0000000001000000",
+                "original_counter": 16777216,
+                "original_port": 0,
+                "previous_port": 0
+              }
+            ],
+            "verification_status": "unchecked"
+          }
+        },
+        "substituted_layout_discriminator_indices": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          10,
+          11
+        ]
+      },
+      "verification": {
+        "checks": [],
+        "no_behavioral_obligations": [
+          "66ed45ed370ea98e9d69229718d82934b86ca9f28b0cafad91172658263f02c8",
+          "89597ff41d8d23b601325a0f8a03698f941ea1dad430a1a33bd3eacd55155cb8",
+          "b133e3d62047aadb5056e0d46e0f856eef65096d7303a1e1536b7fc469105809",
+          "cbe1338fbeb438f027dce7ac73a5496c8200bad5edf5643fe44826e3be9544fe"
+        ],
+        "primitive_boundaries": [],
+        "status": "NO_OBLIGATIONS"
+      }
+    },
+    "wire_port": {
+      "authoring": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "tag",
+              "type": "U16"
+            },
+            {
+              "name": "port",
+              "type": "U16"
+            },
+            {
+              "name": "counter",
+              "type": "U32"
+            }
+          ],
+          "id": "packet",
+          "name": "exact_dual_abi.Packet",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "fields": [
+            {
+              "name": "port",
+              "options": [
+                {
+                  "byte_order": "be"
+                }
+              ]
+            },
+            {
+              "name": "counter",
+              "options": [
+                {
+                  "byte_order": "le"
+                }
+              ]
+            }
+          ],
+          "id": "wire_port_layout",
+          "op": "put_structure_layout",
+          "structure": {
+            "local": "packet"
+          },
+          "target_abi_profile": {
+            "abi": "linux-x86_64-sysv",
+            "version": 1
+          }
+        },
+        {
+          "id": "wire_port_type",
+          "layout": {
+            "local": "wire_port_layout"
+          },
+          "op": "put_structure_type"
+        },
+        {
+          "fields": [
+            {
+              "name": "port",
+              "options": [
+                {
+                  "byte_order": "le"
+                }
+              ]
+            },
+            {
+              "name": "counter",
+              "options": [
+                {
+                  "byte_order": "be"
+                }
+              ]
+            }
+          ],
+          "id": "wire_counter_layout",
+          "op": "put_structure_layout",
+          "structure": {
+            "local": "packet"
+          },
+          "target_abi_profile": {
+            "abi": "linux-x86_64-sysv",
+            "version": 1
+          }
+        },
+        {
+          "id": "wire_counter_type",
+          "layout": {
+            "local": "wire_counter_layout"
+          },
+          "op": "put_structure_type"
+        },
+        {
+          "chosen_type": {
+            "local": "wire_port_type"
+          },
+          "expected_type": null,
+          "name": "exact_dual_abi.Packet",
+          "op": "bind_structure_type",
+          "target_abi_profile": {
+            "abi": "linux-x86_64-sysv",
+            "version": 1
+          }
+        },
+        {
+          "arch": "x86_64",
+          "canonical_body": "{ record::exact_dual_abi::Packet { counter: counter, tag: tag, port: port } }",
+          "id": "construct_packet",
+          "op": "put_function",
+          "os": "linux",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(tag: U16, port: U16, counter: U32) -> Structure<exact_dual_abi.Packet>"
+        },
+        {
+          "id": "construct_packet_api",
+          "name": "exact_dual_abi.construct_packet",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "arch": "x86_64",
+          "expected_implementation": null,
+          "implementation": {
+            "local": "construct_packet"
+          },
+          "interface": {
+            "local": "construct_packet_api"
+          },
+          "op": "bind",
+          "os": "linux"
+        },
+        {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_exact_construct_packet"
+          },
+          "interface": {
+            "local": "construct_packet_api"
+          },
+          "op": "put_export"
+        },
+        {
+          "arch": "x86_64",
+          "canonical_body": "{ packet.port }",
+          "id": "read_port",
+          "op": "put_function",
+          "os": "linux",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(packet: {\"borrow\":\"shared\",\"type\":\"Structure<exact_dual_abi.Packet>\"}) -> U16"
+        },
+        {
+          "id": "read_port_api",
+          "name": "exact_dual_abi.read_port",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "arch": "x86_64",
+          "expected_implementation": null,
+          "implementation": {
+            "local": "read_port"
+          },
+          "interface": {
+            "local": "read_port_api"
+          },
+          "op": "bind",
+          "os": "linux"
+        },
+        {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_exact_read_port"
+          },
+          "interface": {
+            "local": "read_port_api"
+          },
+          "op": "put_export"
+        },
+        {
+          "arch": "x86_64",
+          "canonical_body": "{ packet.counter }",
+          "id": "read_counter",
+          "op": "put_function",
+          "os": "linux",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(packet: {\"borrow\":\"shared\",\"type\":\"Structure<exact_dual_abi.Packet>\"}) -> U32"
+        },
+        {
+          "id": "read_counter_api",
+          "name": "exact_dual_abi.read_counter",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "arch": "x86_64",
+          "expected_implementation": null,
+          "implementation": {
+            "local": "read_counter"
+          },
+          "interface": {
+            "local": "read_counter_api"
+          },
+          "op": "bind",
+          "os": "linux"
+        },
+        {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_exact_read_counter"
+          },
+          "interface": {
+            "local": "read_counter_api"
+          },
+          "op": "put_export"
+        },
+        {
+          "arch": "x86_64",
+          "canonical_body": "{ let previous = packet.port; packet.port = next; previous }",
+          "id": "replace_port",
+          "op": "put_function",
+          "os": "linux",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(packet: {\"borrow\":\"exclusive\",\"type\":\"Structure<exact_dual_abi.Packet>\"}, next: U16) -> U16"
+        },
+        {
+          "id": "replace_port_api",
+          "name": "exact_dual_abi.replace_port",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "arch": "x86_64",
+          "expected_implementation": null,
+          "implementation": {
+            "local": "replace_port"
+          },
+          "interface": {
+            "local": "replace_port_api"
+          },
+          "op": "bind",
+          "os": "linux"
+        },
+        {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_exact_replace_port"
+          },
+          "interface": {
+            "local": "replace_port_api"
+          },
+          "op": "put_export"
+        }
+      ],
+      "bindings": [
+        {
+          "arch": "x86_64",
+          "implHash": "2eab4b0bc237bf4d3767a29a5c8a348f3759604ddedb73e6ffd8397cd436a191",
+          "interfaceHash": "6f050fc12d0ecbc7b8b6f63590a59c2e2a70ede73bbbc6263e2eecdf2a6cf352",
+          "os": "linux",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        {
+          "arch": "x86_64",
+          "implHash": "4d049fa09fe782f885c15101386a3def9b0bf9b264eae686be7a2d5e21c4db48",
+          "interfaceHash": "9edc35c71b0b461c4dab05a5b734fdbb56a464c2d7ce981c42f739c3f31e6147",
+          "os": "linux",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        {
+          "arch": "x86_64",
+          "implHash": "26ad41e7140aa793ddfdfc7f40a44bc1eb25a4df9ed0b3025029d7964794a3e3",
+          "interfaceHash": "b6132b2830cf81d4e925f74e4bfd566543118b3a3090e38f5c67f41f26baee52",
+          "os": "linux",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        {
+          "arch": "x86_64",
+          "implHash": "6c6ec74279bbc3c4a33a6a1278fc8be3a612df686bba1012f8dcaf300833da34",
+          "interfaceHash": "f18aa501e7fec8bf6acf87334b7646444f3f76ccb9ff408b6f8c2a91ddf09843",
+          "os": "linux",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        }
+      ],
+      "identities": {
+        "construct_packet": "4d049fa09fe782f885c15101386a3def9b0bf9b264eae686be7a2d5e21c4db48",
+        "construct_packet_api": "9edc35c71b0b461c4dab05a5b734fdbb56a464c2d7ce981c42f739c3f31e6147",
+        "packet": "22b6af14ba647f836d7b5584f599d25f4781d37bf08993d65307a9bea3fbb114",
+        "plain": "a00aeda4b2c2b8c81d4a136dc2a38b14d417cf6d18040db520ba6e0e462fdc84",
+        "read_counter": "2eab4b0bc237bf4d3767a29a5c8a348f3759604ddedb73e6ffd8397cd436a191",
+        "read_counter_api": "6f050fc12d0ecbc7b8b6f63590a59c2e2a70ede73bbbc6263e2eecdf2a6cf352",
+        "read_port": "6c6ec74279bbc3c4a33a6a1278fc8be3a612df686bba1012f8dcaf300833da34",
+        "read_port_api": "f18aa501e7fec8bf6acf87334b7646444f3f76ccb9ff408b6f8c2a91ddf09843",
+        "replace_port": "26ad41e7140aa793ddfdfc7f40a44bc1eb25a4df9ed0b3025029d7964794a3e3",
+        "replace_port_api": "b6132b2830cf81d4e925f74e4bfd566543118b3a3090e38f5c67f41f26baee52",
+        "wire_counter_layout": "d5205c5631c7067ed25bcd31ffaa9fdc31bbab1fa3aedbcd763d33b3e9b7d3f6",
+        "wire_counter_type": "5379796ce054a29e5729f1078999650ca51c8e17f595d828ccab59f4bd161dbf",
+        "wire_port_layout": "aca8eab943b9a4b10f83f825106ccbaf36351bb544328a51cd8714ee0ec55f56",
+        "wire_port_type": "e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc"
+      },
+      "published_snapshot": "bb4c98ab6665d0973a9deb0f0cb49a26c0afa3d208ddf1684836b32fca3d7856",
+      "selected_pins": {
+        "construct_packet": {
+          "canonical_body": "{ Record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc { counter : counter , tag : tag , port : port } }",
+          "function_content_hash": "54271ac8dbcaf5ba30e23a722d2211c9e2e8b4950c3dffd7f9b37e17575a11e4",
+          "signature_hash": "73972bf1bb44086ef4f84fc31c2322d4f209a76865b337c2cdb67fc593ef3583",
+          "type_pin": "e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc"
+        },
+        "read_counter": {
+          "canonical_body": "{ packet.counter }",
+          "function_content_hash": "a64ba4028a3d03a62050b2f9d6c1b7404ef838cb8e697cfb0aac3611c0975dbb",
+          "signature_hash": "f5f9789650f769cb41d5d59882e623c57ba0765a492638fafcff9128dbd9fce8",
+          "type_pin": "e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc"
+        },
+        "read_port": {
+          "canonical_body": "{ packet.port }",
+          "function_content_hash": "4d43e1f11199a9fc271db195aaf890ff8b8869a0c6d944ba4c48a250edcc7766",
+          "signature_hash": "7e8ab2c3cc47cc0932e574f989c34f7396f4dd49bfe13e826f1b98d492ca9022",
+          "type_pin": "e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc"
+        },
+        "replace_port": {
+          "canonical_body": "{ let previous = packet.port; packet.port = next; previous }",
+          "function_content_hash": "ec5f0a0b66ecec4f1ae577b124dff345f6f572d231a656a8cc33ba5b5c967ebc",
+          "signature_hash": "cfbf138b0a636317ac39281a17c9e8178e090bae7159cf9a40f6d8b8d7ed2995",
+          "type_pin": "e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc"
+        }
+      },
+      "stale_type_refusal": {
+        "code": "ValidationFailed",
+        "message": "conflicting layouts for declaration 22b6af14ba647f836d7b5584f599d25f4781d37bf08993d65307a9bea3fbb114 and ABI linux-x86_64-sysv v1: aca8eab943b9a4b10f83f825106ccbaf36351bb544328a51cd8714ee0ec55f56 via exact_dual_abi.read_port -> signature, d5205c5631c7067ed25bcd31ffaa9fdc31bbab1fa3aedbcd763d33b3e9b7d3f6 via exact_dual_abi.stale_read -> signature"
+      },
+      "targets": {
+        "independent_shared_refusal": {
+          "code": "UnsupportedProfile",
+          "message": "independent Linux runtime profile requires a native executable"
+        },
+        "observations": {
+          "c_shared_O0": {
+            "artifact_bytes": 3940392,
+            "artifact_sha256": "aaf704099ae67d1e2abab4df0219a7f6fdd2b53c46e959e9faa695c51c635fcb",
+            "consumer_source_sha256": "3222046e3e8ce19c612709bf73c4d3d931245cb4c47135a07dd4b849dde6c02e",
+            "exports": {
+              "exact_dual_abi.construct_packet": "llmlang_c_exact_construct_packet",
+              "exact_dual_abi.read_counter": "llmlang_c_exact_read_counter",
+              "exact_dual_abi.read_port": "llmlang_c_exact_read_port",
+              "exact_dual_abi.replace_port": "llmlang_c_exact_replace_port"
+            },
+            "header": "#if !defined(__linux__) || !defined(__ELF__) || !defined(__x86_64__) || !defined(__LP64__)\n#error \"LLMLang C exports require the Linux x86-64 System V LP64 target\"\n#endif\n#if !defined(__has_attribute)\n#error \"LLMLang C exports require a compiler with the sysv_abi attribute\"\n#elif !__has_attribute(__sysv_abi__)\n#error \"LLMLang C exports require a compiler with the sysv_abi attribute\"\n#endif\n\n/* A checked LLMLang error terminates the process. */\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\n_Static_assert(sizeof(void *) == 8 && _Alignof(void *) == 8, \"LLMLang C pointer ABI mismatch\");\n\n/* Record pointers must be aligned, non-null, and valid for the call.\nMutable record pointers must not alias other arguments during the call. */\n\n#ifndef LLMLANG_RECORD_E40D00033303FF53D76188A75939D171ABF2F853392D401F47965CCD9A1A65FC\n#define LLMLANG_RECORD_E40D00033303FF53D76188A75939D171ABF2F853392D401F47965CCD9A1A65FC\nstruct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc {\n    uint16_t llmlang_field_tag;\n    uint16_t llmlang_field_port; /* big-endian bytes */\n    uint32_t llmlang_field_counter; /* little-endian bytes */\n};\n_Static_assert(sizeof(struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc) == 8, \"LLMLang llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc layout mismatch\");\n_Static_assert(_Alignof(struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc) == 4, \"LLMLang llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc layout mismatch\");\n_Static_assert(offsetof(struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc, llmlang_field_tag) == 0, \"LLMLang llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc.tag layout mismatch\");\n_Static_assert(offsetof(struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc, llmlang_field_port) == 2, \"LLMLang llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc.port layout mismatch\");\n_Static_assert(offsetof(struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc, llmlang_field_counter) == 4, \"LLMLang llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc.counter layout mismatch\");\n#endif\n\n__attribute__((__sysv_abi__)) struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc llmlang_c_exact_construct_packet(uint16_t arg_0, uint16_t arg_1, uint32_t arg_2);\n__attribute__((__sysv_abi__)) uint32_t llmlang_c_exact_read_counter(const struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc * arg_0);\n__attribute__((__sysv_abi__)) uint16_t llmlang_c_exact_read_port(const struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc * arg_0);\n__attribute__((__sysv_abi__)) uint16_t llmlang_c_exact_replace_port(struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc * arg_0, uint16_t arg_1);\n",
+            "header_sha256": "c9575f17c11c76a5ad3669d36059c2d5c1426f898c69763d89a9cd62a76c9fb9",
+            "observations": [
+              {
+                "changed_bytes": "0000ffff00000000",
+                "changed_counter": 0,
+                "changed_port": 65535,
+                "original_bytes": "0000000000000000",
+                "original_counter": 0,
+                "original_port": 0,
+                "previous_port": 0
+              },
+              {
+                "changed_bytes": "ffff0000ffffffff",
+                "changed_counter": 4294967295,
+                "changed_port": 0,
+                "original_bytes": "ffffffffffffffff",
+                "original_counter": 4294967295,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "0100010000000100",
+                "changed_counter": 65536,
+                "changed_port": 256,
+                "original_bytes": "010000ff00000100",
+                "original_counter": 65536,
+                "original_port": 255,
+                "previous_port": 255
+              },
+              {
+                "changed_bytes": "000100ffff000000",
+                "changed_counter": 255,
+                "changed_port": 255,
+                "original_bytes": "00010100ff000000",
+                "original_counter": 255,
+                "original_port": 256,
+                "previous_port": 256
+              },
+              {
+                "changed_bytes": "34121020efcdab89",
+                "changed_counter": 2309737967,
+                "changed_port": 4128,
+                "original_bytes": "3412fedcefcdab89",
+                "original_counter": 2309737967,
+                "original_port": 65244,
+                "previous_port": 65244
+              },
+              {
+                "changed_bytes": "1234201089abcdef",
+                "changed_counter": 4023233417,
+                "changed_port": 8208,
+                "original_bytes": "1234dcfe89abcdef",
+                "original_counter": 4023233417,
+                "original_port": 56574,
+                "previous_port": 56574
+              },
+              {
+                "changed_bytes": "0080800000000080",
+                "changed_counter": 2147483648,
+                "changed_port": 32768,
+                "original_bytes": "00807fff00000080",
+                "original_counter": 2147483648,
+                "original_port": 32767,
+                "previous_port": 32767
+              },
+              {
+                "changed_bytes": "ff7f7fffffffff7f",
+                "changed_counter": 2147483647,
+                "changed_port": 32767,
+                "original_bytes": "ff7f8000ffffff7f",
+                "original_counter": 2147483647,
+                "original_port": 32768,
+                "previous_port": 32768
+              },
+              {
+                "changed_bytes": "ff001111ffff0000",
+                "changed_counter": 65535,
+                "changed_port": 4369,
+                "original_bytes": "ff00ffffffff0000",
+                "original_counter": 65535,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "00ff818181818181",
+                "changed_counter": 2172748161,
+                "changed_port": 33153,
+                "original_bytes": "00ff818181818181",
+                "original_counter": 2172748161,
+                "original_port": 33153,
+                "previous_port": 33153
+              },
+              {
+                "changed_bytes": "5a5a515144332211",
+                "changed_counter": 287454020,
+                "changed_port": 20817,
+                "original_bytes": "5a5a404044332211",
+                "original_counter": 287454020,
+                "original_port": 16448,
+                "previous_port": 16448
+              },
+              {
+                "changed_bytes": "0000000100000001",
+                "changed_counter": 16777216,
+                "changed_port": 1,
+                "original_bytes": "0000000000000001",
+                "original_counter": 16777216,
+                "original_port": 0,
+                "previous_port": 0
+              }
+            ],
+            "verification_status": "unchecked"
+          },
+          "c_shared_O3": {
+            "artifact_bytes": 3550616,
+            "artifact_sha256": "3e3d66fbcaed299e45ef91d084803ef5f414c4219c4fcf252e494ee186342d0a",
+            "consumer_source_sha256": "3222046e3e8ce19c612709bf73c4d3d931245cb4c47135a07dd4b849dde6c02e",
+            "exports": {
+              "exact_dual_abi.construct_packet": "llmlang_c_exact_construct_packet",
+              "exact_dual_abi.read_counter": "llmlang_c_exact_read_counter",
+              "exact_dual_abi.read_port": "llmlang_c_exact_read_port",
+              "exact_dual_abi.replace_port": "llmlang_c_exact_replace_port"
+            },
+            "header": "#if !defined(__linux__) || !defined(__ELF__) || !defined(__x86_64__) || !defined(__LP64__)\n#error \"LLMLang C exports require the Linux x86-64 System V LP64 target\"\n#endif\n#if !defined(__has_attribute)\n#error \"LLMLang C exports require a compiler with the sysv_abi attribute\"\n#elif !__has_attribute(__sysv_abi__)\n#error \"LLMLang C exports require a compiler with the sysv_abi attribute\"\n#endif\n\n/* A checked LLMLang error terminates the process. */\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\n_Static_assert(sizeof(void *) == 8 && _Alignof(void *) == 8, \"LLMLang C pointer ABI mismatch\");\n\n/* Record pointers must be aligned, non-null, and valid for the call.\nMutable record pointers must not alias other arguments during the call. */\n\n#ifndef LLMLANG_RECORD_E40D00033303FF53D76188A75939D171ABF2F853392D401F47965CCD9A1A65FC\n#define LLMLANG_RECORD_E40D00033303FF53D76188A75939D171ABF2F853392D401F47965CCD9A1A65FC\nstruct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc {\n    uint16_t llmlang_field_tag;\n    uint16_t llmlang_field_port; /* big-endian bytes */\n    uint32_t llmlang_field_counter; /* little-endian bytes */\n};\n_Static_assert(sizeof(struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc) == 8, \"LLMLang llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc layout mismatch\");\n_Static_assert(_Alignof(struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc) == 4, \"LLMLang llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc layout mismatch\");\n_Static_assert(offsetof(struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc, llmlang_field_tag) == 0, \"LLMLang llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc.tag layout mismatch\");\n_Static_assert(offsetof(struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc, llmlang_field_port) == 2, \"LLMLang llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc.port layout mismatch\");\n_Static_assert(offsetof(struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc, llmlang_field_counter) == 4, \"LLMLang llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc.counter layout mismatch\");\n#endif\n\n__attribute__((__sysv_abi__)) struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc llmlang_c_exact_construct_packet(uint16_t arg_0, uint16_t arg_1, uint32_t arg_2);\n__attribute__((__sysv_abi__)) uint32_t llmlang_c_exact_read_counter(const struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc * arg_0);\n__attribute__((__sysv_abi__)) uint16_t llmlang_c_exact_read_port(const struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc * arg_0);\n__attribute__((__sysv_abi__)) uint16_t llmlang_c_exact_replace_port(struct llmlang_record_e40d00033303ff53d76188a75939d171abf2f853392d401f47965ccd9a1a65fc * arg_0, uint16_t arg_1);\n",
+            "header_sha256": "c9575f17c11c76a5ad3669d36059c2d5c1426f898c69763d89a9cd62a76c9fb9",
+            "observations": [
+              {
+                "changed_bytes": "0000ffff00000000",
+                "changed_counter": 0,
+                "changed_port": 65535,
+                "original_bytes": "0000000000000000",
+                "original_counter": 0,
+                "original_port": 0,
+                "previous_port": 0
+              },
+              {
+                "changed_bytes": "ffff0000ffffffff",
+                "changed_counter": 4294967295,
+                "changed_port": 0,
+                "original_bytes": "ffffffffffffffff",
+                "original_counter": 4294967295,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "0100010000000100",
+                "changed_counter": 65536,
+                "changed_port": 256,
+                "original_bytes": "010000ff00000100",
+                "original_counter": 65536,
+                "original_port": 255,
+                "previous_port": 255
+              },
+              {
+                "changed_bytes": "000100ffff000000",
+                "changed_counter": 255,
+                "changed_port": 255,
+                "original_bytes": "00010100ff000000",
+                "original_counter": 255,
+                "original_port": 256,
+                "previous_port": 256
+              },
+              {
+                "changed_bytes": "34121020efcdab89",
+                "changed_counter": 2309737967,
+                "changed_port": 4128,
+                "original_bytes": "3412fedcefcdab89",
+                "original_counter": 2309737967,
+                "original_port": 65244,
+                "previous_port": 65244
+              },
+              {
+                "changed_bytes": "1234201089abcdef",
+                "changed_counter": 4023233417,
+                "changed_port": 8208,
+                "original_bytes": "1234dcfe89abcdef",
+                "original_counter": 4023233417,
+                "original_port": 56574,
+                "previous_port": 56574
+              },
+              {
+                "changed_bytes": "0080800000000080",
+                "changed_counter": 2147483648,
+                "changed_port": 32768,
+                "original_bytes": "00807fff00000080",
+                "original_counter": 2147483648,
+                "original_port": 32767,
+                "previous_port": 32767
+              },
+              {
+                "changed_bytes": "ff7f7fffffffff7f",
+                "changed_counter": 2147483647,
+                "changed_port": 32767,
+                "original_bytes": "ff7f8000ffffff7f",
+                "original_counter": 2147483647,
+                "original_port": 32768,
+                "previous_port": 32768
+              },
+              {
+                "changed_bytes": "ff001111ffff0000",
+                "changed_counter": 65535,
+                "changed_port": 4369,
+                "original_bytes": "ff00ffffffff0000",
+                "original_counter": 65535,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "00ff818181818181",
+                "changed_counter": 2172748161,
+                "changed_port": 33153,
+                "original_bytes": "00ff818181818181",
+                "original_counter": 2172748161,
+                "original_port": 33153,
+                "previous_port": 33153
+              },
+              {
+                "changed_bytes": "5a5a515144332211",
+                "changed_counter": 287454020,
+                "changed_port": 20817,
+                "original_bytes": "5a5a404044332211",
+                "original_counter": 287454020,
+                "original_port": 16448,
+                "previous_port": 16448
+              },
+              {
+                "changed_bytes": "0000000100000001",
+                "changed_counter": 16777216,
+                "changed_port": 1,
+                "original_bytes": "0000000000000001",
+                "original_counter": 16777216,
+                "original_port": 0,
+                "previous_port": 0
+              }
+            ],
+            "verification_status": "unchecked"
+          },
+          "native_O0": {
+            "archive_code_members": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "420a347c4b826fab4ec7fe00d8f43c675e5e690768a3bf2286f90a71c166c042"
+            },
+            "artifact_bytes": 95382,
+            "consumer_source_sha256": "8b6823fd3ec403a477a087da0f93a5f1b0045ea7d4b26054608b088575a7ddb1",
+            "exports": {
+              "exact_dual_abi.construct_packet": "llmlang_source_4d049fa09fe782f885c15101386a3def9b0bf9b264eae686be7a2d5e21c4db48",
+              "exact_dual_abi.read_counter": "llmlang_source_2eab4b0bc237bf4d3767a29a5c8a348f3759604ddedb73e6ffd8397cd436a191",
+              "exact_dual_abi.read_port": "llmlang_source_6c6ec74279bbc3c4a33a6a1278fc8be3a612df686bba1012f8dcaf300833da34",
+              "exact_dual_abi.replace_port": "llmlang_source_26ad41e7140aa793ddfdfc7f40a44bc1eb25a4df9ed0b3025029d7964794a3e3"
+            },
+            "observations": [
+              {
+                "changed_bytes": "0000ffff00000000",
+                "changed_counter": 0,
+                "changed_port": 65535,
+                "original_bytes": "0000000000000000",
+                "original_counter": 0,
+                "original_port": 0,
+                "previous_port": 0
+              },
+              {
+                "changed_bytes": "ffff0000ffffffff",
+                "changed_counter": 4294967295,
+                "changed_port": 0,
+                "original_bytes": "ffffffffffffffff",
+                "original_counter": 4294967295,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "0100010000000100",
+                "changed_counter": 65536,
+                "changed_port": 256,
+                "original_bytes": "010000ff00000100",
+                "original_counter": 65536,
+                "original_port": 255,
+                "previous_port": 255
+              },
+              {
+                "changed_bytes": "000100ffff000000",
+                "changed_counter": 255,
+                "changed_port": 255,
+                "original_bytes": "00010100ff000000",
+                "original_counter": 255,
+                "original_port": 256,
+                "previous_port": 256
+              },
+              {
+                "changed_bytes": "34121020efcdab89",
+                "changed_counter": 2309737967,
+                "changed_port": 4128,
+                "original_bytes": "3412fedcefcdab89",
+                "original_counter": 2309737967,
+                "original_port": 65244,
+                "previous_port": 65244
+              },
+              {
+                "changed_bytes": "1234201089abcdef",
+                "changed_counter": 4023233417,
+                "changed_port": 8208,
+                "original_bytes": "1234dcfe89abcdef",
+                "original_counter": 4023233417,
+                "original_port": 56574,
+                "previous_port": 56574
+              },
+              {
+                "changed_bytes": "0080800000000080",
+                "changed_counter": 2147483648,
+                "changed_port": 32768,
+                "original_bytes": "00807fff00000080",
+                "original_counter": 2147483648,
+                "original_port": 32767,
+                "previous_port": 32767
+              },
+              {
+                "changed_bytes": "ff7f7fffffffff7f",
+                "changed_counter": 2147483647,
+                "changed_port": 32767,
+                "original_bytes": "ff7f8000ffffff7f",
+                "original_counter": 2147483647,
+                "original_port": 32768,
+                "previous_port": 32768
+              },
+              {
+                "changed_bytes": "ff001111ffff0000",
+                "changed_counter": 65535,
+                "changed_port": 4369,
+                "original_bytes": "ff00ffffffff0000",
+                "original_counter": 65535,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "00ff818181818181",
+                "changed_counter": 2172748161,
+                "changed_port": 33153,
+                "original_bytes": "00ff818181818181",
+                "original_counter": 2172748161,
+                "original_port": 33153,
+                "previous_port": 33153
+              },
+              {
+                "changed_bytes": "5a5a515144332211",
+                "changed_counter": 287454020,
+                "changed_port": 20817,
+                "original_bytes": "5a5a404044332211",
+                "original_counter": 287454020,
+                "original_port": 16448,
+                "previous_port": 16448
+              },
+              {
+                "changed_bytes": "0000000100000001",
+                "changed_counter": 16777216,
+                "changed_port": 1,
+                "original_bytes": "0000000000000001",
+                "original_counter": 16777216,
+                "original_port": 0,
+                "previous_port": 0
+              }
+            ],
+            "verification_status": "unchecked"
+          },
+          "native_O3": {
+            "archive_code_members": {
+              "program.llmlang_native.912a579f6a84a732-cgu.0.rcgu.o": "6316d3cc9ec6ac969e3630aa4b3ca4fd96ad1c224b67b04e189910dfff5fde9e"
+            },
+            "artifact_bytes": 68792,
+            "consumer_source_sha256": "8b6823fd3ec403a477a087da0f93a5f1b0045ea7d4b26054608b088575a7ddb1",
+            "exports": {
+              "exact_dual_abi.construct_packet": "llmlang_source_4d049fa09fe782f885c15101386a3def9b0bf9b264eae686be7a2d5e21c4db48",
+              "exact_dual_abi.read_counter": "llmlang_source_2eab4b0bc237bf4d3767a29a5c8a348f3759604ddedb73e6ffd8397cd436a191",
+              "exact_dual_abi.read_port": "llmlang_source_6c6ec74279bbc3c4a33a6a1278fc8be3a612df686bba1012f8dcaf300833da34",
+              "exact_dual_abi.replace_port": "llmlang_source_26ad41e7140aa793ddfdfc7f40a44bc1eb25a4df9ed0b3025029d7964794a3e3"
+            },
+            "observations": [
+              {
+                "changed_bytes": "0000ffff00000000",
+                "changed_counter": 0,
+                "changed_port": 65535,
+                "original_bytes": "0000000000000000",
+                "original_counter": 0,
+                "original_port": 0,
+                "previous_port": 0
+              },
+              {
+                "changed_bytes": "ffff0000ffffffff",
+                "changed_counter": 4294967295,
+                "changed_port": 0,
+                "original_bytes": "ffffffffffffffff",
+                "original_counter": 4294967295,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "0100010000000100",
+                "changed_counter": 65536,
+                "changed_port": 256,
+                "original_bytes": "010000ff00000100",
+                "original_counter": 65536,
+                "original_port": 255,
+                "previous_port": 255
+              },
+              {
+                "changed_bytes": "000100ffff000000",
+                "changed_counter": 255,
+                "changed_port": 255,
+                "original_bytes": "00010100ff000000",
+                "original_counter": 255,
+                "original_port": 256,
+                "previous_port": 256
+              },
+              {
+                "changed_bytes": "34121020efcdab89",
+                "changed_counter": 2309737967,
+                "changed_port": 4128,
+                "original_bytes": "3412fedcefcdab89",
+                "original_counter": 2309737967,
+                "original_port": 65244,
+                "previous_port": 65244
+              },
+              {
+                "changed_bytes": "1234201089abcdef",
+                "changed_counter": 4023233417,
+                "changed_port": 8208,
+                "original_bytes": "1234dcfe89abcdef",
+                "original_counter": 4023233417,
+                "original_port": 56574,
+                "previous_port": 56574
+              },
+              {
+                "changed_bytes": "0080800000000080",
+                "changed_counter": 2147483648,
+                "changed_port": 32768,
+                "original_bytes": "00807fff00000080",
+                "original_counter": 2147483648,
+                "original_port": 32767,
+                "previous_port": 32767
+              },
+              {
+                "changed_bytes": "ff7f7fffffffff7f",
+                "changed_counter": 2147483647,
+                "changed_port": 32767,
+                "original_bytes": "ff7f8000ffffff7f",
+                "original_counter": 2147483647,
+                "original_port": 32768,
+                "previous_port": 32768
+              },
+              {
+                "changed_bytes": "ff001111ffff0000",
+                "changed_counter": 65535,
+                "changed_port": 4369,
+                "original_bytes": "ff00ffffffff0000",
+                "original_counter": 65535,
+                "original_port": 65535,
+                "previous_port": 65535
+              },
+              {
+                "changed_bytes": "00ff818181818181",
+                "changed_counter": 2172748161,
+                "changed_port": 33153,
+                "original_bytes": "00ff818181818181",
+                "original_counter": 2172748161,
+                "original_port": 33153,
+                "previous_port": 33153
+              },
+              {
+                "changed_bytes": "5a5a515144332211",
+                "changed_counter": 287454020,
+                "changed_port": 20817,
+                "original_bytes": "5a5a404044332211",
+                "original_counter": 287454020,
+                "original_port": 16448,
+                "previous_port": 16448
+              },
+              {
+                "changed_bytes": "0000000100000001",
+                "changed_counter": 16777216,
+                "changed_port": 1,
+                "original_bytes": "0000000000000001",
+                "original_counter": 16777216,
+                "original_port": 0,
+                "previous_port": 0
+              }
+            ],
+            "verification_status": "unchecked"
+          }
+        },
+        "substituted_layout_discriminator_indices": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          10,
+          11
+        ]
+      },
+      "verification": {
+        "checks": [],
+        "no_behavioral_obligations": [
+          "26ad41e7140aa793ddfdfc7f40a44bc1eb25a4df9ed0b3025029d7964794a3e3",
+          "2eab4b0bc237bf4d3767a29a5c8a348f3759604ddedb73e6ffd8397cd436a191",
+          "4d049fa09fe782f885c15101386a3def9b0bf9b264eae686be7a2d5e21c4db48",
+          "6c6ec74279bbc3c4a33a6a1278fc8be3a612df686bba1012f8dcaf300833da34"
+        ],
+        "primitive_boundaries": [],
+        "status": "NO_OBLIGATIONS"
+      }
+    }
+  },
+  "python": "3.12.14",
+  "server_source_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "source_sha256": {
+    "draft/build/server/tests/exact_layout_target.py": "928504fcd36a4b5c310ced1b31b5c9ed556ca5e239a59602196d20ba9342d1bd",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/src/server/c_abi.rs": "7ab7744d90ceb2326106db1c1ce4907499cbfae090bcfb1c23acf75f575cd2ba",
+    "draft/src/server/lib.rs": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead",
+    "draft/src/server/native.rs": "7d242999092766c1c88e2270b6b981685ff9b477a619a246473491263c4de579",
+    "research/formal-verification/RT-33/EXACT-LAYOUT-DUAL-ABI-01/run.py": "96d6312bf29a5397a7a3f52c0f19c0b4a10ff80f34c72c4a3a4015358c821e92"
+  },
+  "tools": {
+    "ar": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb",
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  },
+  "vectors": [
+    [
+      0,
+      0,
+      0,
+      65535
+    ],
+    [
+      65535,
+      65535,
+      4294967295,
+      0
+    ],
+    [
+      1,
+      255,
+      65536,
+      256
+    ],
+    [
+      256,
+      256,
+      255,
+      255
+    ],
+    [
+      4660,
+      65244,
+      2309737967,
+      4128
+    ],
+    [
+      13330,
+      56574,
+      4023233417,
+      8208
+    ],
+    [
+      32768,
+      32767,
+      2147483648,
+      32768
+    ],
+    [
+      32767,
+      32768,
+      2147483647,
+      32767
+    ],
+    [
+      255,
+      65535,
+      65535,
+      4369
+    ],
+    [
+      65280,
+      33153,
+      2172748161,
+      33153
+    ],
+    [
+      23130,
+      16448,
+      287454020,
+      20817
+    ],
+    [
+      0,
+      0,
+      16777216,
+      1
+    ]
+  ],
+  "versions": {
+    "cc": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)"
+  }
+}

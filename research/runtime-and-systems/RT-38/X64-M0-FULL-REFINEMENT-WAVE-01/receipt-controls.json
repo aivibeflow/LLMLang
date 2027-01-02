@@ -1,0 +1,7 @@
+{
+  "changed session result": "rejected",
+  "duplicate regression row": "rejected",
+  "omitted session": "rejected",
+  "wrong architecture": "rejected",
+  "wrong proof revision": "rejected"
+}

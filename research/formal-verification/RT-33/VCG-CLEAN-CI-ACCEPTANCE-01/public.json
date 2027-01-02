@@ -1,0 +1,1200 @@
+{
+  "archive_download_probe": {
+    "artifact_id": 17332691410,
+    "direct_zip_sha256": null,
+    "download_api_status": 302,
+    "follow_curl_exit": 22,
+    "follow_reported_http_status": 0,
+    "status_in_follow_diagnostic": 403
+  },
+  "branch_is_protected": true,
+  "hosted_runs": {
+    "main_push": {
+      "artifacts_api_metadata": {
+        "llmlang-cache-statistics-llmlang-native-concurrency": {
+          "digest": "sha256:37f09c35e7a2e42c0adf58e367b6cc93543aaef48b3bcace48d8e0490593d8f9",
+          "id": 16922137411,
+          "size_in_bytes": 1532
+        },
+        "llmlang-ci-cache-summary": {
+          "digest": "sha256:a135ddd567376f1c641f4032ffde8789b048d4e27a01f6198af45444aeaf9d68",
+          "id": 16922771712,
+          "size_in_bytes": 1684
+        },
+        "llmlang-server-ci-binary": {
+          "digest": "sha256:30bd5163959786545fc5e065efc37a83df25eaa82b8436841915fd9a45e2ba61",
+          "id": 16921922915,
+          "size_in_bytes": 212381638
+        }
+      },
+      "conclusion": "success",
+      "event": "push",
+      "head_sha": "3030a53f7cd86107e3a18ad0d0c2389dc8677c92",
+      "id": 49629777508,
+      "jobs": {
+        "ci-required": {
+          "conclusion": "success",
+          "job_id": 152852889029,
+          "steps": {
+            "Check out verification statistics summarizer": "success",
+            "Complete job": "success",
+            "Download verification cache counters": "success",
+            "Post Check out verification statistics summarizer": "success",
+            "Require the CI suites for the selected mode": "success",
+            "Save whole-CI verification cache summary": "success",
+            "Set up job": "success",
+            "Summarize verification cache across required CI": "success"
+          }
+        },
+        "llmlang-linux-syscalls / build": {
+          "conclusion": "skipped",
+          "job_id": 152848632192,
+          "steps": {}
+        },
+        "llmlang-linux-syscalls / migrations": {
+          "conclusion": "success",
+          "job_id": 152848629516,
+          "steps": {
+            "Check daemon upgrades and offline v11 pin conversion": "success",
+            "Check v8 catalog migration and retired I/O rejection": "success",
+            "Compile archived square-root aliases after migration": "success",
+            "Complete job": "success",
+            "Download the server binary built for this commit": "success",
+            "Fetch exact archived square-root fixtures": "success",
+            "Install Boogie": "success",
+            "Install Rust": "success",
+            "Install Z3": "success",
+            "Migrate and build the v9 unsigned spelling fixtures": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Restore executable permission": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save native verification timings": "success",
+            "Save verification cache counters": "success",
+            "Set up job": "success"
+          }
+        },
+        "llmlang-linux-syscalls / packages": {
+          "conclusion": "success",
+          "job_id": 152848629572,
+          "steps": {
+            "Check contracts against the full Linux syscall catalog": "success",
+            "Complete job": "success",
+            "Download the server binary built for this commit": "success",
+            "Install Boogie": "success",
+            "Install Rust": "success",
+            "Install Z3": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Restore executable permission": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Run draft native packages through MCP": "success",
+            "Save native verification timings": "success",
+            "Save verification cache counters": "success",
+            "Set up job": "success"
+          }
+        },
+        "llmlang-linux-syscalls / require-linux-checks": {
+          "conclusion": "success",
+          "job_id": 152852797802,
+          "steps": {
+            "Complete job": "success",
+            "Require all three Linux checks to run and pass": "success",
+            "Set up job": "success"
+          }
+        },
+        "llmlang-linux-syscalls / rust": {
+          "conclusion": "success",
+          "job_id": 152848626521,
+          "steps": {
+            "Complete job": "success",
+            "Install Boogie": "success",
+            "Install Rust": "success",
+            "Install Z3": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save native verification timings": "success",
+            "Save verification cache counters": "success",
+            "Set up job": "success",
+            "Test the draft SPG library": "success",
+            "Test the draft server": "success"
+          }
+        },
+        "llmlang-native-concurrency / native-concurrency": {
+          "conclusion": "success",
+          "job_id": 152847501904,
+          "steps": {
+            "Build the draft server": "success",
+            "Complete job": "success",
+            "Install Rust": "success",
+            "Install Z3": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Run native atomics and hosted threads through MCP": "success",
+            "Save native concurrency timings": "success",
+            "Save verification cache counters": "success",
+            "Set up job": "success"
+          }
+        },
+        "llmlang-server / build": {
+          "conclusion": "skipped",
+          "job_id": 152848629734,
+          "steps": {}
+        },
+        "llmlang-server / verification (abi)": {
+          "conclusion": "success",
+          "job_id": 152848629321,
+          "steps": {
+            "Check binding versions in the draft catalogs and publishers": "skipped",
+            "Complete job": "success",
+            "Download the server binary built for this commit": "success",
+            "Exercise MCP end-to-end group": "success",
+            "Exercise MCP transport and cold package certificate replay": "skipped",
+            "Install Boogie and Z3": "success",
+            "Install Rust for generated-program checks": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Restore executable permission": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save verification cache counters": "success",
+            "Save verification timings": "success",
+            "Set up job": "success",
+            "Test the memory model oracle and server tooling unit suites": "skipped"
+          }
+        },
+        "llmlang-server / verification (authoring)": {
+          "conclusion": "success",
+          "job_id": 152848629386,
+          "steps": {
+            "Check binding versions in the draft catalogs and publishers": "success",
+            "Complete job": "success",
+            "Download the server binary built for this commit": "success",
+            "Exercise MCP end-to-end group": "success",
+            "Exercise MCP transport and cold package certificate replay": "success",
+            "Install Boogie and Z3": "success",
+            "Install Rust for generated-program checks": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Restore executable permission": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save verification cache counters": "success",
+            "Save verification timings": "success",
+            "Set up job": "success",
+            "Test the memory model oracle and server tooling unit suites": "success"
+          }
+        },
+        "llmlang-server / verification (io)": {
+          "conclusion": "success",
+          "job_id": 152848629454,
+          "steps": {
+            "Check binding versions in the draft catalogs and publishers": "skipped",
+            "Complete job": "success",
+            "Download the server binary built for this commit": "success",
+            "Exercise MCP end-to-end group": "success",
+            "Exercise MCP transport and cold package certificate replay": "skipped",
+            "Install Boogie and Z3": "success",
+            "Install Rust for generated-program checks": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Restore executable permission": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save verification cache counters": "success",
+            "Save verification timings": "success",
+            "Set up job": "success",
+            "Test the memory model oracle and server tooling unit suites": "skipped"
+          }
+        },
+        "llmlang-server / verification (numeric)": {
+          "conclusion": "success",
+          "job_id": 152848629372,
+          "steps": {
+            "Check binding versions in the draft catalogs and publishers": "skipped",
+            "Complete job": "success",
+            "Download the server binary built for this commit": "success",
+            "Exercise MCP end-to-end group": "success",
+            "Exercise MCP transport and cold package certificate replay": "skipped",
+            "Install Boogie and Z3": "success",
+            "Install Rust for generated-program checks": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Restore executable permission": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save verification cache counters": "success",
+            "Save verification timings": "success",
+            "Set up job": "success",
+            "Test the memory model oracle and server tooling unit suites": "skipped"
+          }
+        },
+        "llmlang-server / verification (scheduling)": {
+          "conclusion": "success",
+          "job_id": 152848629389,
+          "steps": {
+            "Check binding versions in the draft catalogs and publishers": "skipped",
+            "Complete job": "success",
+            "Download the server binary built for this commit": "success",
+            "Exercise MCP end-to-end group": "success",
+            "Exercise MCP transport and cold package certificate replay": "skipped",
+            "Install Boogie and Z3": "success",
+            "Install Rust for generated-program checks": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Restore executable permission": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save verification cache counters": "success",
+            "Save verification timings": "success",
+            "Set up job": "success",
+            "Test the memory model oracle and server tooling unit suites": "skipped"
+          }
+        },
+        "llmlang-server-build / build": {
+          "conclusion": "success",
+          "job_id": 152847501987,
+          "steps": {
+            "Build the shared server binary": "success",
+            "Complete job": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Replay hosted CPU interval traces": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save the server binary for this workflow run": "success",
+            "Save verification timings": "success",
+            "Set up job": "success",
+            "Test attributed CPU intervals": "success",
+            "Test mediated read accounting and delivery": "success"
+          }
+        },
+        "logos-binding / lean-build-and-test": {
+          "conclusion": "success",
+          "job_id": 152847502569,
+          "steps": {
+            "Build parser-state bridge (fail fast)": "success",
+            "Check observable rewrite proof": "success",
+            "Check scalar expression preservation and its axiom dependencies": "success",
+            "Check source-owned query envelope and recorded bytes": "success",
+            "Compare scalar source and rendered SMT evaluations": "success",
+            "Complete job": "success",
+            "Install pinned Lean toolchain": "success",
+            "Post Restore Lake cache": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Resolve pinned Lake dependencies": "success",
+            "Restore Lake cache": "success",
+            "Run actions/checkout@v4": "success",
+            "Run parser-state binding and semantic correspondence tests": "success",
+            "Set up job": "success"
+          }
+        },
+        "package-identity / package-identity": {
+          "conclusion": "success",
+          "job_id": 152847501924,
+          "steps": {
+            "Compile prototype and tests": "success",
+            "Complete job": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Run package identity tests": "success",
+            "Set up job": "success"
+          }
+        },
+        "package-index / package-index": {
+          "conclusion": "success",
+          "job_id": 152847501906,
+          "steps": {
+            "Compile prototype and tests": "success",
+            "Complete job": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Profile many-dependencies Provider build": "skipped",
+            "Record exploratory Provider resource benchmarks": "skipped",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Run logical index and archive tests": "success",
+            "Set up job": "success"
+          }
+        },
+        "qf-lia-profile / focused-tests": {
+          "conclusion": "success",
+          "job_id": 152847502047,
+          "steps": {
+            "Compile prototype modules": "success",
+            "Complete job": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Run strict QF_LIA profile tests": "success",
+            "Set up job": "success"
+          }
+        },
+        "repository-structure / structure": {
+          "conclusion": "success",
+          "job_id": 152847502100,
+          "steps": {
+            "Check all tracked Markdown is text": "success",
+            "Check tracked repository layout": "success",
+            "Complete job": "success",
+            "Install pinned finite path solver dependency": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Set up job": "success",
+            "Test RT-04 prototype 01": "success",
+            "Test repository structure checker": "success"
+          }
+        },
+        "scope": {
+          "conclusion": "success",
+          "job_id": 152847388103,
+          "steps": {
+            "Check architecture decisions and native format documentation": "success",
+            "Check tracked Markdown in the documentation fast path": "skipped",
+            "Classify the checked-out merge candidate": "success",
+            "Complete job": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Run actions/checkout@v4": "success",
+            "Set up job": "success",
+            "Test agent assignments, contract controls and trial accounting": "success"
+          }
+        },
+        "semantic-dependency-index / semantic-dependency-index": {
+          "conclusion": "success",
+          "job_id": 152847502323,
+          "steps": {
+            "Compile semantic dependency extractor": "success",
+            "Complete job": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Post Set up Node.js for portable identity byte tests": "success",
+            "Run RT-24 call-target merge tests": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Run closed RT-24 merge experiments": "success",
+            "Run interface mapping merge experiment": "success",
+            "Run negative binding read tests": "success",
+            "Run ordered SPG lowering tests": "success",
+            "Run ordered interprocedural effect tests": "success",
+            "Run portable identity byte tests": "success",
+            "Run semantic dependency extractor tests": "success",
+            "Run typed RT-24 tree diff tests": "success",
+            "Run typed SPG experiments": "success",
+            "Set up Node.js for portable identity byte tests": "success",
+            "Set up job": "success"
+          }
+        },
+        "toolchain-workspace / focused-tests": {
+          "conclusion": "success",
+          "job_id": 152847502042,
+          "steps": {
+            "Compile prototype": "success",
+            "Complete job": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Run workspace lifecycle tests": "success",
+            "Set up job": "success"
+          }
+        }
+      },
+      "jobs_with_managed_install_steps": [
+        "llmlang-linux-syscalls / migrations",
+        "llmlang-linux-syscalls / packages",
+        "llmlang-linux-syscalls / rust",
+        "llmlang-server / verification (abi)",
+        "llmlang-server / verification (authoring)",
+        "llmlang-server / verification (io)",
+        "llmlang-server / verification (numeric)",
+        "llmlang-server / verification (scheduling)"
+      ],
+      "reusable_workflow_source": "3030a53f7cd86107e3a18ad0d0c2389dc8677c92",
+      "run_attempt": 1,
+      "shared_server_consumers": [
+        "llmlang-linux-syscalls / migrations",
+        "llmlang-linux-syscalls / packages",
+        "llmlang-server / verification (abi)",
+        "llmlang-server / verification (authoring)",
+        "llmlang-server / verification (io)",
+        "llmlang-server / verification (numeric)",
+        "llmlang-server / verification (scheduling)"
+      ],
+      "started": "2026-12-15T19:39:01Z"
+    },
+    "pull_request": {
+      "artifacts_api_metadata": {
+        "llmlang-cache-statistics-llmlang-native-concurrency": {
+          "digest": "sha256:daa3c6048c7096c874e58d6c037582d9aa9e9ad38e63fa5b7ec7ea5890b3774c",
+          "id": 17331943146,
+          "size_in_bytes": 1532
+        },
+        "llmlang-ci-cache-summary": {
+          "digest": "sha256:fba2ccc05ec902d1a19849a796e7e21dcb83dce5fa360367a47d617f7819d415",
+          "id": 17332691410,
+          "size_in_bytes": 1684
+        },
+        "llmlang-server-ci-binary": {
+          "digest": "sha256:b5147f7d11efbecffdad0c5534cf40066983228eb6f1dcd9aafbd61739f26340",
+          "id": 17331843562,
+          "size_in_bytes": 212393926
+        }
+      },
+      "conclusion": "failure",
+      "event": "pull_request",
+      "head_sha": "f7848a551848d90c0a0545075fd34c8a88347fbc",
+      "id": 50543767009,
+      "jobs": {
+        "ci-required": {
+          "conclusion": "failure",
+          "job_id": 155959484305,
+          "steps": {
+            "Check out verification statistics summarizer": "success",
+            "Complete job": "success",
+            "Download verification cache counters": "success",
+            "Post Check out verification statistics summarizer": "success",
+            "Require the CI suites for the selected mode": "failure",
+            "Save whole-CI verification cache summary": "success",
+            "Set up job": "success",
+            "Summarize verification cache across required CI": "success"
+          }
+        },
+        "llmlang-linux-syscalls / build": {
+          "conclusion": "skipped",
+          "job_id": 155957806248,
+          "steps": {}
+        },
+        "llmlang-linux-syscalls / migrations": {
+          "conclusion": "success",
+          "job_id": 155957804839,
+          "steps": {
+            "Check daemon upgrades and offline v11 pin conversion": "success",
+            "Check v8 catalog migration and retired I/O rejection": "success",
+            "Compile archived square-root aliases after migration": "success",
+            "Complete job": "success",
+            "Download the server binary built for this commit": "success",
+            "Fetch exact archived square-root fixtures": "success",
+            "Install Boogie": "success",
+            "Install Rust": "success",
+            "Install Z3": "success",
+            "Migrate and build the v9 unsigned spelling fixtures": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Restore executable permission": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save native verification timings": "success",
+            "Save verification cache counters": "success",
+            "Set up job": "success"
+          }
+        },
+        "llmlang-linux-syscalls / packages": {
+          "conclusion": "success",
+          "job_id": 155957804830,
+          "steps": {
+            "Check contracts against the full Linux syscall catalog": "success",
+            "Complete job": "success",
+            "Download the server binary built for this commit": "success",
+            "Install Boogie": "success",
+            "Install Rust": "success",
+            "Install Z3": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Restore executable permission": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Run draft native packages through MCP": "success",
+            "Save native verification timings": "success",
+            "Save verification cache counters": "success",
+            "Set up job": "success"
+          }
+        },
+        "llmlang-linux-syscalls / require-linux-checks": {
+          "conclusion": "success",
+          "job_id": 155959442427,
+          "steps": {
+            "Complete job": "success",
+            "Require all three Linux checks to run and pass": "success",
+            "Set up job": "success"
+          }
+        },
+        "llmlang-linux-syscalls / rust": {
+          "conclusion": "success",
+          "job_id": 155957804119,
+          "steps": {
+            "Complete job": "success",
+            "Install Boogie": "success",
+            "Install Rust": "success",
+            "Install Z3": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save native verification timings": "success",
+            "Save verification cache counters": "success",
+            "Set up job": "success",
+            "Test the draft SPG library": "success",
+            "Test the draft server": "success"
+          }
+        },
+        "llmlang-native-concurrency / native-concurrency": {
+          "conclusion": "success",
+          "job_id": 155957320005,
+          "steps": {
+            "Build the draft server": "success",
+            "Complete job": "success",
+            "Install Rust": "success",
+            "Install Z3": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Run native atomics and hosted threads through MCP": "success",
+            "Save native concurrency timings": "success",
+            "Save verification cache counters": "success",
+            "Set up job": "success"
+          }
+        },
+        "llmlang-server / build": {
+          "conclusion": "skipped",
+          "job_id": 155957806153,
+          "steps": {}
+        },
+        "llmlang-server / verification (abi)": {
+          "conclusion": "success",
+          "job_id": 155957804789,
+          "steps": {
+            "Check binding versions in the draft catalogs and publishers": "skipped",
+            "Complete job": "success",
+            "Download the server binary built for this commit": "success",
+            "Exercise MCP end-to-end group": "success",
+            "Exercise MCP transport and cold package certificate replay": "skipped",
+            "Install Boogie and Z3": "success",
+            "Install Rust for generated-program checks": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Restore executable permission": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save verification cache counters": "success",
+            "Save verification timings": "success",
+            "Set up job": "success",
+            "Test the memory model oracle and server tooling unit suites": "skipped"
+          }
+        },
+        "llmlang-server / verification (authoring)": {
+          "conclusion": "success",
+          "job_id": 155957804774,
+          "steps": {
+            "Check binding versions in the draft catalogs and publishers": "success",
+            "Complete job": "success",
+            "Download the server binary built for this commit": "success",
+            "Exercise MCP end-to-end group": "success",
+            "Exercise MCP transport and cold package certificate replay": "success",
+            "Install Boogie and Z3": "success",
+            "Install Rust for generated-program checks": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Restore executable permission": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save verification cache counters": "success",
+            "Save verification timings": "success",
+            "Set up job": "success",
+            "Test the memory model oracle and server tooling unit suites": "success"
+          }
+        },
+        "llmlang-server / verification (io)": {
+          "conclusion": "success",
+          "job_id": 155957804714,
+          "steps": {
+            "Check binding versions in the draft catalogs and publishers": "skipped",
+            "Complete job": "success",
+            "Download the server binary built for this commit": "success",
+            "Exercise MCP end-to-end group": "success",
+            "Exercise MCP transport and cold package certificate replay": "skipped",
+            "Install Boogie and Z3": "success",
+            "Install Rust for generated-program checks": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Restore executable permission": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save verification cache counters": "success",
+            "Save verification timings": "success",
+            "Set up job": "success",
+            "Test the memory model oracle and server tooling unit suites": "skipped"
+          }
+        },
+        "llmlang-server / verification (numeric)": {
+          "conclusion": "success",
+          "job_id": 155957804726,
+          "steps": {
+            "Check binding versions in the draft catalogs and publishers": "skipped",
+            "Complete job": "success",
+            "Download the server binary built for this commit": "success",
+            "Exercise MCP end-to-end group": "success",
+            "Exercise MCP transport and cold package certificate replay": "skipped",
+            "Install Boogie and Z3": "success",
+            "Install Rust for generated-program checks": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Restore executable permission": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save verification cache counters": "success",
+            "Save verification timings": "success",
+            "Set up job": "success",
+            "Test the memory model oracle and server tooling unit suites": "skipped"
+          }
+        },
+        "llmlang-server / verification (scheduling)": {
+          "conclusion": "success",
+          "job_id": 155957804748,
+          "steps": {
+            "Check binding versions in the draft catalogs and publishers": "skipped",
+            "Complete job": "success",
+            "Download the server binary built for this commit": "success",
+            "Exercise MCP end-to-end group": "success",
+            "Exercise MCP transport and cold package certificate replay": "skipped",
+            "Install Boogie and Z3": "success",
+            "Install Rust for generated-program checks": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-dotnet@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Restore executable permission": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-dotnet@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save verification cache counters": "success",
+            "Save verification timings": "success",
+            "Set up job": "success",
+            "Test the memory model oracle and server tooling unit suites": "skipped"
+          }
+        },
+        "llmlang-server-build / build": {
+          "conclusion": "success",
+          "job_id": 155957320186,
+          "steps": {
+            "Build the shared server binary": "success",
+            "Complete job": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Replay hosted CPU interval traces": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Save the server binary for this workflow run": "success",
+            "Save verification timings": "success",
+            "Set up job": "success",
+            "Test attributed CPU intervals": "success",
+            "Test mediated read accounting and delivery": "success"
+          }
+        },
+        "logos-binding / lean-build-and-test": {
+          "conclusion": "success",
+          "job_id": 155957320445,
+          "steps": {
+            "Build parser-state bridge (fail fast)": "success",
+            "Check observable rewrite proof": "success",
+            "Check scalar expression preservation and its axiom dependencies": "success",
+            "Check source-owned query envelope and recorded bytes": "success",
+            "Compare scalar source and rendered SMT evaluations": "success",
+            "Complete job": "success",
+            "Install pinned Lean toolchain": "success",
+            "Post Restore Lake cache": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Resolve pinned Lake dependencies": "success",
+            "Restore Lake cache": "success",
+            "Run actions/checkout@v4": "success",
+            "Run parser-state binding and semantic correspondence tests": "success",
+            "Set up job": "success"
+          }
+        },
+        "package-identity / package-identity": {
+          "conclusion": "success",
+          "job_id": 155957320008,
+          "steps": {
+            "Compile prototype and tests": "success",
+            "Complete job": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Run package identity tests": "success",
+            "Set up job": "success"
+          }
+        },
+        "package-index / package-index": {
+          "conclusion": "success",
+          "job_id": 155957320031,
+          "steps": {
+            "Compile prototype and tests": "success",
+            "Complete job": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Profile many-dependencies Provider build": "skipped",
+            "Record exploratory Provider resource benchmarks": "skipped",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Run logical index and archive tests": "success",
+            "Set up job": "success"
+          }
+        },
+        "qf-lia-profile / focused-tests": {
+          "conclusion": "success",
+          "job_id": 155957320111,
+          "steps": {
+            "Compile prototype modules": "success",
+            "Complete job": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Run strict QF_LIA profile tests": "success",
+            "Set up job": "success"
+          }
+        },
+        "repository-structure / structure": {
+          "conclusion": "failure",
+          "job_id": 155957320089,
+          "steps": {
+            "Check all tracked Markdown is text": "success",
+            "Check tracked repository layout": "failure",
+            "Complete job": "success",
+            "Install pinned finite path solver dependency": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "skipped",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Set up job": "success",
+            "Test RT-04 prototype 01": "success",
+            "Test repository structure checker": "success"
+          }
+        },
+        "scope": {
+          "conclusion": "success",
+          "job_id": 155957231557,
+          "steps": {
+            "Check architecture decisions and native format documentation": "success",
+            "Check tracked Markdown in the documentation fast path": "skipped",
+            "Classify the checked-out merge candidate": "success",
+            "Complete job": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Run actions/checkout@v4": "success",
+            "Set up job": "success",
+            "Test agent assignments, contract controls and trial accounting": "success"
+          }
+        },
+        "semantic-dependency-index / semantic-dependency-index": {
+          "conclusion": "success",
+          "job_id": 155957320163,
+          "steps": {
+            "Compile semantic dependency extractor": "success",
+            "Complete job": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Post Set up Node.js for portable identity byte tests": "success",
+            "Run RT-24 call-target merge tests": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Run closed RT-24 merge experiments": "success",
+            "Run interface mapping merge experiment": "success",
+            "Run negative binding read tests": "success",
+            "Run ordered SPG lowering tests": "success",
+            "Run ordered interprocedural effect tests": "success",
+            "Run portable identity byte tests": "success",
+            "Run semantic dependency extractor tests": "success",
+            "Run typed RT-24 tree diff tests": "success",
+            "Run typed SPG experiments": "success",
+            "Set up Node.js for portable identity byte tests": "success",
+            "Set up job": "success"
+          }
+        },
+        "toolchain-workspace / focused-tests": {
+          "conclusion": "success",
+          "job_id": 155957320110,
+          "steps": {
+            "Compile prototype": "success",
+            "Complete job": "success",
+            "Post Run actions/checkout@v4": "success",
+            "Post Run actions/setup-python@v5": "success",
+            "Run actions/checkout@v4": "success",
+            "Run actions/setup-python@v5": "success",
+            "Run workspace lifecycle tests": "success",
+            "Set up job": "success"
+          }
+        }
+      },
+      "jobs_with_managed_install_steps": [
+        "llmlang-linux-syscalls / migrations",
+        "llmlang-linux-syscalls / packages",
+        "llmlang-linux-syscalls / rust",
+        "llmlang-server / verification (abi)",
+        "llmlang-server / verification (authoring)",
+        "llmlang-server / verification (io)",
+        "llmlang-server / verification (numeric)",
+        "llmlang-server / verification (scheduling)"
+      ],
+      "reusable_workflow_source": "c812e784c70cef0a5109de05ac677529db0a6c01",
+      "run_attempt": 1,
+      "shared_server_consumers": [
+        "llmlang-linux-syscalls / migrations",
+        "llmlang-linux-syscalls / packages",
+        "llmlang-server / verification (abi)",
+        "llmlang-server / verification (authoring)",
+        "llmlang-server / verification (io)",
+        "llmlang-server / verification (numeric)",
+        "llmlang-server / verification (scheduling)"
+      ],
+      "started": "2026-12-19T21:46:39Z"
+    }
+  },
+  "main_revision_at_observation": "6cde2554e638bd9cd9027eb991c2488b218580ee",
+  "pr_merge_workflows_confirmed_against_main": [
+    ".github/workflows/ci-required.yml",
+    ".github/workflows/llmlang-linux-syscalls.yml",
+    ".github/workflows/llmlang-native-concurrency.yml",
+    ".github/workflows/llmlang-server-build.yml",
+    ".github/workflows/llmlang-server.yml",
+    ".github/workflows/logos-binding.yml",
+    ".github/workflows/package-identity.yml",
+    ".github/workflows/package-index.yml",
+    ".github/workflows/qf-lia-profile.yml",
+    ".github/workflows/repository-structure.yml",
+    ".github/workflows/semantic-dependency-index.yml",
+    ".github/workflows/toolchain-workspace.yml"
+  ],
+  "required_check_outcomes_at_selected_pr_head": {
+    "ci-policy": {
+      "155957230659": "success"
+    },
+    "ci-required": {
+      "155959484305": "failure"
+    },
+    "external-pr-approval-policy": {
+      "155957224086": "skipped"
+    }
+  },
+  "required_status_checks": {
+    "ci-policy": 15368,
+    "ci-required": 15368,
+    "external-pr-approval-policy": 15368
+  },
+  "ruleset_id": 27574573,
+  "static_workflow_run_recipes": {
+    "llmlang-linux-syscalls/build": {
+      "needs": null,
+      "steps": [],
+      "strategy": null,
+      "uses": "./.github/workflows/llmlang-server-build.yml"
+    },
+    "llmlang-linux-syscalls/migrations": {
+      "needs": "build",
+      "steps": [
+        {
+          "if": null,
+          "name": "Install Z3",
+          "run": "python -m pip install z3-solver==4.13.3.0"
+        },
+        {
+          "if": null,
+          "name": "Install Boogie",
+          "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+        },
+        {
+          "if": null,
+          "name": "Install Rust",
+          "run": "rustup toolchain install 1.85.1 --profile minimal"
+        },
+        {
+          "if": null,
+          "name": "Restore executable permission",
+          "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+        },
+        {
+          "if": null,
+          "name": "Check v8 catalog migration and retired I/O rejection",
+          "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py v8-baseline-build -- cargo build --locked --manifest-path llmlang-v8-baseline/draft/server/Cargo.toml\npython -B draft/build/server/run_timing.py v8-upgrade -- python -B draft/build/server/tests/mcp_offline_migration_e2e.py \\\n  llmlang-v8-baseline/draft/server/target/debug/llmlang-server \\\n  draft/build/server/target/debug/llmlang-server llmlang-v8-baseline/draft \\\n  --old-format 8\n"
+        },
+        {
+          "if": null,
+          "name": "Migrate and build the v9 unsigned spelling fixtures",
+          "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py v9-baseline-build -- cargo build --locked --manifest-path llmlang-v9-ui-baseline/draft/build/server/Cargo.toml\npython -B draft/build/server/run_timing.py v9-upgrade -- python -B draft/build/server/tests/mcp_offline_migration_e2e.py \\\n  llmlang-v9-ui-baseline/draft/build/server/target/debug/llmlang-server \\\n  draft/build/server/target/debug/llmlang-server llmlang-v9-ui-baseline/draft \\\n  --old-format 9 --ui-era\n"
+        },
+        {
+          "if": null,
+          "name": "Check daemon upgrades and offline v11 pin conversion",
+          "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py v11-upgrade -- python -B draft/build/server/tests/mcp_upgrade_e2e.py \\\n  draft/build/server/target/debug/llmlang-server \\\n  draft/build/server/target/debug/llmlang-server draft\n"
+        },
+        {
+          "if": null,
+          "name": "Fetch exact archived square-root fixtures",
+          "run": "git fetch --no-tags --no-recurse-submodules --depth=1 origin \\\n  dbc3c97889e168701c0c4ddded431c6a2d1e3834 \\\n  08036374a51bfe46cdd141bec3043a4e41b08635 \\\n  f568aaaf90714dd042fa1299bd197480c5cd6921 \\\n  4eecc2979853cb449dd296367af32594b800a14a \\\n  5b34d8815285ea6dcc7f7e3cc7625abba82f75c1 \\\n  0226a91a2610656f6136555cd311a8b1453ef477\n"
+        },
+        {
+          "if": null,
+          "name": "Compile archived square-root aliases after migration",
+          "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/run_timing.py final-sqrt-archive -- \\\n  python -B draft/build/server/tests/final_sqrt_archive.py \\\n    --server draft/build/server/target/debug/llmlang-server \\\n    --f64 draft/src/server/upgrade/f64_sqrt_archived.llm \\\n    --f80 draft/src/server/upgrade/f80_sqrt_archived.llm\n"
+        }
+      ],
+      "strategy": null,
+      "uses": null
+    },
+    "llmlang-linux-syscalls/packages": {
+      "needs": "build",
+      "steps": [
+        {
+          "if": null,
+          "name": "Install Z3",
+          "run": "python -m pip install z3-solver==4.13.3.0"
+        },
+        {
+          "if": null,
+          "name": "Install Boogie",
+          "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+        },
+        {
+          "if": null,
+          "name": "Install Rust",
+          "run": "rustup toolchain install 1.85.1 --profile minimal"
+        },
+        {
+          "if": null,
+          "name": "Restore executable permission",
+          "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+        },
+        {
+          "if": null,
+          "name": "Check contracts against the full Linux syscall catalog",
+          "run": "python -B draft/build/server/run_timing.py syscall-coverage -- python -B draft/build/server/tests/syscall_coverage.py"
+        },
+        {
+          "if": null,
+          "name": "Run draft native packages through MCP",
+          "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server --suite packages\n"
+        }
+      ],
+      "strategy": null,
+      "uses": null
+    },
+    "llmlang-linux-syscalls/require-linux-checks": {
+      "needs": [
+        "rust",
+        "packages",
+        "migrations"
+      ],
+      "steps": [
+        {
+          "if": null,
+          "name": "Require all three Linux checks to run and pass",
+          "run": "printf 'Rust: %s\\nNative packages: %s\\nMigrations: %s\\n' \\\n  \"$RUST_RESULT\" \"$PACKAGE_RESULT\" \"$MIGRATION_RESULT\"\ntest \"$RUST_RESULT/$PACKAGE_RESULT/$MIGRATION_RESULT\" = success/success/success\n"
+        }
+      ],
+      "strategy": null,
+      "uses": null
+    },
+    "llmlang-linux-syscalls/rust": {
+      "needs": null,
+      "steps": [
+        {
+          "if": null,
+          "name": "Install Z3",
+          "run": "python -m pip install z3-solver==4.13.3.0"
+        },
+        {
+          "if": null,
+          "name": "Install Boogie",
+          "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+        },
+        {
+          "if": null,
+          "name": "Install Rust",
+          "run": "rustup toolchain install 1.85.1 --profile minimal"
+        },
+        {
+          "if": null,
+          "name": "Test the draft SPG library",
+          "run": "python -B draft/build/server/run_timing.py spg-library-tests -- cargo +1.85.1 test --locked --manifest-path draft/build/library/Cargo.toml"
+        },
+        {
+          "if": null,
+          "name": "Test the draft server",
+          "run": "python -B draft/build/server/run_timing.py server-tests -- cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml\n"
+        }
+      ],
+      "strategy": null,
+      "uses": null
+    },
+    "llmlang-native-concurrency/native-concurrency": {
+      "needs": null,
+      "steps": [
+        {
+          "if": null,
+          "name": "Install Z3",
+          "run": "python -m pip install z3-solver==4.13.3.0"
+        },
+        {
+          "if": null,
+          "name": "Install Rust",
+          "run": "rustup toolchain install 1.85.1 --profile minimal"
+        },
+        {
+          "if": null,
+          "name": "Build the draft server",
+          "run": "python -B draft/build/server/run_timing.py server-build -- cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml"
+        },
+        {
+          "if": null,
+          "name": "Run native atomics and hosted threads through MCP",
+          "run": "export RUSTUP_TOOLCHAIN=1.85.1\npython -B draft/build/server/tests/native_build_e2e.py draft/build/server/target/debug/llmlang-server --suite concurrency\n"
+        }
+      ],
+      "strategy": null,
+      "uses": null
+    },
+    "llmlang-server-build/build": {
+      "needs": null,
+      "steps": [
+        {
+          "if": null,
+          "name": "Build the shared server binary",
+          "run": "rustup toolchain install 1.85.1 --profile minimal\npython -B draft/build/server/run_timing.py server-build -- cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml\n"
+        },
+        {
+          "if": null,
+          "name": "Test mediated read accounting and delivery",
+          "run": "cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test read_quota --test mediated_read"
+        },
+        {
+          "if": null,
+          "name": "Test attributed CPU intervals",
+          "run": "cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test interval_accounting"
+        },
+        {
+          "if": null,
+          "name": "Replay hosted CPU interval traces",
+          "run": "cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test interval_trace projection::"
+        }
+      ],
+      "strategy": null,
+      "uses": null
+    },
+    "llmlang-server/build": {
+      "needs": null,
+      "steps": [],
+      "strategy": null,
+      "uses": "./.github/workflows/llmlang-server-build.yml"
+    },
+    "llmlang-server/verification": {
+      "needs": "build",
+      "steps": [
+        {
+          "if": null,
+          "name": "Install Rust for generated-program checks",
+          "run": "rustup toolchain install 1.85.1 --profile minimal"
+        },
+        {
+          "if": null,
+          "name": "Restore executable permission",
+          "run": "chmod +x draft/build/server/target/debug/llmlang-server"
+        },
+        {
+          "if": null,
+          "name": "Install Boogie and Z3",
+          "run": "dotnet tool install Boogie --version 3.5.5 --tool-path \"$RUNNER_TEMP/boogie\"\npython -m pip install z3-solver==4.13.3.0\ncommand -v z3\necho \"$RUNNER_TEMP/boogie\" >> \"$GITHUB_PATH\"\n"
+        },
+        {
+          "if": "matrix.group == 'authoring'",
+          "name": "Check binding versions in the draft catalogs and publishers",
+          "run": "python -B -m unittest -v draft.build.server.tests.test_binding_catalog\npython -B draft/build/server/tests/binding_publisher_versions.py\n"
+        },
+        {
+          "if": "matrix.group == 'authoring'",
+          "name": "Test the memory model oracle and server tooling unit suites",
+          "run": "python -B draft/build/server/run_timing.py scalar-unit -- python -B -m unittest -v \\\n  draft.build.server.tests.test_memory_model \\\n  draft.build.server.tests.test_mcp_supervisor \\\n  draft.build.server.tests.test_run_timing\npython3 -B tools/test_ci_cache_statistics.py\n"
+        },
+        {
+          "if": "matrix.group == 'authoring'",
+          "name": "Exercise MCP transport and cold package certificate replay",
+          "run": "python -B draft/build/server/run_timing.py mcp-transport -- python -B draft/build/server/tests/mcp_transport_e2e.py draft/build/server/target/debug/llmlang-server\npython -B draft/build/server/tests/package_certificates_target.py draft/build/server/target/debug/llmlang-server\n"
+        },
+        {
+          "if": null,
+          "name": "Exercise MCP end-to-end group",
+          "run": "python -B draft/build/server/tests/mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite \"$MCP_SUITE\"\n"
+        }
+      ],
+      "strategy": {
+        "fail-fast": "false",
+        "matrix": {
+          "group": [
+            "authoring",
+            "numeric",
+            "abi",
+            "io",
+            "scheduling"
+          ]
+        }
+      },
+      "uses": null
+    }
+  },
+  "strict_required_status_checks_policy": true,
+  "workflow_sha256": {
+    ".github/workflows/ci-policy.yml": "5cf20e889d4869784331e21a3699e5a426e3a62f851cd7992aae1b7039528dfc",
+    ".github/workflows/ci-required.yml": "c6ff1e2068a991eea27ed0e333a57df6294f582f44e6b5dc136063c9e530a595",
+    ".github/workflows/external-pr-approval-policy.yml": "f06788ddd05f7d5898ca690787d91310ea05ce1f9ec9f03d79b7dee257255161",
+    ".github/workflows/llmlang-linux-syscalls.yml": "7c86e52b70d9ad6f5cb1ab4b748d132788ccee8160667a0b1d94a430e2cc10f0",
+    ".github/workflows/llmlang-native-concurrency.yml": "1a765ffe687496d2a532a1ad9abe061c676c416a9ffbb246d2878d4f734d3785",
+    ".github/workflows/llmlang-server-build.yml": "4eab5c8d8675c8d470fba3889a61928e8248644e29f31c64ccf1eb324da16db8",
+    ".github/workflows/llmlang-server.yml": "a3123f3d0303d8072f8c51683e374be6a87973b5ed0c77e87614fda84507d05c",
+    ".github/workflows/logos-binding.yml": "37b3a6324ff267c04e4d9c67c05f544bb70ab48c0c8f0007492566cc2f2f7f4f",
+    ".github/workflows/package-identity.yml": "c108d938dca37954b3b8e17b4693b4d5012326df04d80dc4e57700aa9ff3ea57",
+    ".github/workflows/package-index.yml": "17c1264513289b228632f686d76febf7621e8a78e1be8896fec7f3f96ce83ca3",
+    ".github/workflows/qf-lia-profile.yml": "0aca983850feca7152f873615ed9373cd175b234b8d6af1b889f8393d59083f9",
+    ".github/workflows/repository-structure.yml": "9062f00a066846384056ad154b71e151155bace96725dcd0b2d69a0c2c396fbd",
+    ".github/workflows/semantic-dependency-index.yml": "281754a4f423c661c82627c8028027740221cc85fb39f1b34b9dd7caa1568478",
+    ".github/workflows/toolchain-workspace.yml": "855ec109c59be77eb9afd6f7f5c620a64ed7ff7f9b893b2e1e9d67754f44fb8d"
+  }
+}

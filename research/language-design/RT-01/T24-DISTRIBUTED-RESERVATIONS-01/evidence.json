@@ -1,0 +1,862 @@
+{
+  "capacity_matrix": 900,
+  "drain_limit": 48,
+  "fault_histories": 116,
+  "python": "3.12.14",
+  "random_seed": 19,
+  "results": {
+    "duplicate_votes": {
+      "Abort": 48,
+      "Commit": 48,
+      "actions": 3756,
+      "divergent": 20,
+      "first_divergence": {
+        "demand": [
+          2,
+          2
+        ],
+        "failure": {
+          "action": [
+            "deliver",
+            22
+          ],
+          "after": {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                3,
+                0,
+                0,
+                null,
+                null,
+                null
+              ],
+              [
+                1,
+                0,
+                0,
+                2,
+                0,
+                null
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                1,
+                "Abort"
+              ],
+              [
+                "decision",
+                2,
+                "Abort"
+              ]
+            ],
+            "result": "Pending",
+            "votes": [
+              [
+                2,
+                0
+              ]
+            ]
+          },
+          "before": {
+            "acks": [],
+            "decision": null,
+            "local": [
+              [
+                3,
+                0,
+                0,
+                null,
+                null,
+                null
+              ],
+              [
+                1,
+                0,
+                0,
+                2,
+                0,
+                null
+              ]
+            ],
+            "pending": [
+              [
+                "vote",
+                2,
+                0
+              ]
+            ],
+            "result": "Pending",
+            "votes": [
+              [
+                2,
+                0
+              ]
+            ]
+          },
+          "step": 17,
+          "violations": [
+            "decision_without_distinct_votes"
+          ]
+        },
+        "initial_stock": [
+          3,
+          1
+        ],
+        "prefix": [
+          [
+            "resend",
+            29
+          ],
+          [
+            "drop",
+            58
+          ],
+          [
+            "drop",
+            91
+          ],
+          [
+            "resend",
+            61
+          ],
+          [
+            "deliver",
+            35
+          ],
+          [
+            "restart",
+            56
+          ],
+          [
+            "resend",
+            8
+          ],
+          [
+            "resend",
+            86
+          ],
+          [
+            "deliver",
+            94
+          ],
+          [
+            "drop",
+            10
+          ],
+          [
+            "cut",
+            31
+          ],
+          [
+            "restart",
+            20
+          ],
+          [
+            "duplicate",
+            66
+          ],
+          [
+            "restart",
+            33
+          ],
+          [
+            "restart",
+            54
+          ],
+          [
+            "deliver",
+            17
+          ],
+          [
+            "deliver",
+            22
+          ],
+          [
+            "restart",
+            2
+          ],
+          [
+            "cut",
+            78
+          ],
+          [
+            "restart",
+            76
+          ],
+          [
+            "cut",
+            31
+          ],
+          [
+            "cut",
+            23
+          ],
+          [
+            "deliver",
+            69
+          ],
+          [
+            "cut",
+            3
+          ],
+          [
+            "deliver",
+            9
+          ],
+          [
+            "deliver",
+            85
+          ],
+          [
+            "deliver",
+            68
+          ],
+          [
+            "restart",
+            8
+          ],
+          [
+            "deliver",
+            11
+          ],
+          [
+            "restart",
+            88
+          ],
+          [
+            "restart",
+            39
+          ],
+          [
+            "cut",
+            43
+          ]
+        ]
+      },
+      "histories": 116,
+      "maximum_drain_steps": 13,
+      "schedule_coverage": {
+        "cut:ack": 4,
+        "cut:decision": 20,
+        "cut:prepare": 276,
+        "cut:vote": 92,
+        "cut_before_send:ack": 20,
+        "cut_before_send:decision": 40,
+        "cut_before_send:vote": 276,
+        "deliver:ack": 288,
+        "deliver:decision": 300,
+        "deliver:prepare": 344,
+        "deliver:vote": 204,
+        "drop:ack": 4,
+        "drop:decision": 24,
+        "drop:prepare": 192,
+        "drop:vote": 52,
+        "duplicate:ack": 4,
+        "duplicate:decision": 8,
+        "duplicate:prepare": 328,
+        "duplicate:vote": 60,
+        "restart:0": 264,
+        "restart:1": 332,
+        "restart:2": 292,
+        "sent:ack": 300,
+        "sent:decision": 492,
+        "sent:prepare": 868,
+        "sent:vote": 344,
+        "stale_prepare_after_settlement": 24
+      },
+      "sha256": "bd3066d72947abfa6e80eb267c899a96d10571e10774b2c8b0aa092c20203858"
+    },
+    "early_reply": {
+      "actions": 2896,
+      "divergent": 116,
+      "first_divergence": {
+        "demand": [
+          2,
+          2
+        ],
+        "failure": {
+          "action": [
+            "deliver",
+            69
+          ],
+          "after": {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                2,
+                0,
+                2,
+                1,
+                null
+              ],
+              [
+                1,
+                0,
+                0,
+                2,
+                0,
+                null
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                1,
+                "Abort"
+              ],
+              [
+                "decision",
+                2,
+                "Abort"
+              ]
+            ],
+            "result": "Abort",
+            "votes": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          },
+          "before": {
+            "acks": [],
+            "decision": null,
+            "local": [
+              [
+                1,
+                2,
+                0,
+                2,
+                1,
+                null
+              ],
+              [
+                1,
+                0,
+                0,
+                2,
+                0,
+                null
+              ]
+            ],
+            "pending": [
+              [
+                "vote",
+                1,
+                1
+              ]
+            ],
+            "result": "Pending",
+            "votes": [
+              [
+                2,
+                0
+              ]
+            ]
+          },
+          "step": 15,
+          "violations": [
+            "result_before_distinct_acknowledgements"
+          ]
+        },
+        "initial_stock": [
+          3,
+          1
+        ],
+        "prefix": [
+          [
+            "duplicate",
+            5
+          ],
+          [
+            "resend",
+            15
+          ],
+          [
+            "resend",
+            25
+          ],
+          [
+            "restart",
+            44
+          ],
+          [
+            "resend",
+            37
+          ],
+          [
+            "resend",
+            18
+          ],
+          [
+            "resend",
+            33
+          ],
+          [
+            "deliver",
+            33
+          ],
+          [
+            "restart",
+            41
+          ],
+          [
+            "cut",
+            13
+          ],
+          [
+            "cut",
+            39
+          ],
+          [
+            "deliver",
+            72
+          ],
+          [
+            "resend",
+            25
+          ],
+          [
+            "deliver",
+            25
+          ],
+          [
+            "deliver",
+            69
+          ],
+          [
+            "restart",
+            49
+          ],
+          [
+            "duplicate",
+            9
+          ],
+          [
+            "deliver",
+            53
+          ],
+          [
+            "deliver",
+            12
+          ],
+          [
+            "resend",
+            93
+          ],
+          [
+            "restart",
+            50
+          ],
+          [
+            "restart",
+            84
+          ],
+          [
+            "cut",
+            73
+          ],
+          [
+            "resend",
+            20
+          ],
+          [
+            "duplicate",
+            52
+          ],
+          [
+            "drop",
+            69
+          ],
+          [
+            "resend",
+            93
+          ],
+          [
+            "deliver",
+            26
+          ],
+          [
+            "restart",
+            24
+          ],
+          [
+            "drop",
+            17
+          ],
+          [
+            "duplicate",
+            63
+          ],
+          [
+            "deliver",
+            70
+          ]
+        ]
+      },
+      "histories": 116,
+      "maximum_drain_steps": 5,
+      "schedule_coverage": {
+        "cut:prepare": 276,
+        "cut:vote": 88,
+        "cut_before_send:decision": 28,
+        "cut_before_send:vote": 276,
+        "deliver:prepare": 300,
+        "deliver:vote": 164,
+        "drop:prepare": 192,
+        "drop:vote": 48,
+        "duplicate:prepare": 296,
+        "duplicate:vote": 44,
+        "restart:0": 224,
+        "restart:1": 304,
+        "restart:2": 280,
+        "sent:decision": 176,
+        "sent:prepare": 884,
+        "sent:vote": 300
+      },
+      "sha256": "13c0343463237ab730bd8d35c3823543711a9e006dcf1f9c103e6115dbd85ad5"
+    },
+    "reference": {
+      "Abort": 733,
+      "Commit": 283,
+      "actions": 14036,
+      "divergent": 0,
+      "first_divergence": null,
+      "histories": 1016,
+      "maximum_drain_steps": 13,
+      "schedule_coverage": {
+        "cut:ack": 4,
+        "cut:decision": 20,
+        "cut:prepare": 284,
+        "cut:vote": 96,
+        "cut_before_send:ack": 20,
+        "cut_before_send:decision": 40,
+        "cut_before_send:vote": 284,
+        "deliver:ack": 3048,
+        "deliver:decision": 3060,
+        "deliver:prepare": 2164,
+        "deliver:vote": 2028,
+        "drop:ack": 4,
+        "drop:decision": 24,
+        "drop:prepare": 204,
+        "drop:vote": 60,
+        "duplicate:ack": 4,
+        "duplicate:decision": 8,
+        "duplicate:prepare": 340,
+        "duplicate:vote": 72,
+        "restart:0": 288,
+        "restart:1": 352,
+        "restart:2": 312,
+        "sent:ack": 3060,
+        "sent:decision": 3244,
+        "sent:prepare": 2684,
+        "sent:vote": 2164,
+        "stale_prepare_after_settlement": 28
+      },
+      "sha256": "a42db58f21a2720d66c0bb191067a7220781ae364b666293c3a5bbb937d4abb4"
+    },
+    "stranded_hold": {
+      "Abort": 29,
+      "Commit": 58,
+      "actions": 3943,
+      "divergent": 29,
+      "first_divergence": {
+        "demand": [
+          2,
+          2
+        ],
+        "failure": {
+          "action": [
+            "deliver",
+            12
+          ],
+          "after": {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                2,
+                0,
+                2,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                2,
+                0,
+                null
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                2,
+                "Abort"
+              ],
+              [
+                "vote",
+                2,
+                0
+              ],
+              [
+                "ack",
+                1,
+                "Abort"
+              ]
+            ],
+            "result": "Pending",
+            "votes": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          },
+          "before": {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                2,
+                0,
+                2,
+                1,
+                null
+              ],
+              [
+                1,
+                0,
+                0,
+                2,
+                0,
+                null
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                1,
+                "Abort"
+              ],
+              [
+                "decision",
+                2,
+                "Abort"
+              ],
+              [
+                "vote",
+                2,
+                0
+              ]
+            ],
+            "result": "Pending",
+            "votes": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          },
+          "step": 19,
+          "violations": [
+            "wrong_local_stock_effect"
+          ]
+        },
+        "initial_stock": [
+          3,
+          1
+        ],
+        "prefix": [
+          [
+            "duplicate",
+            5
+          ],
+          [
+            "resend",
+            15
+          ],
+          [
+            "resend",
+            25
+          ],
+          [
+            "restart",
+            44
+          ],
+          [
+            "resend",
+            37
+          ],
+          [
+            "resend",
+            18
+          ],
+          [
+            "resend",
+            33
+          ],
+          [
+            "deliver",
+            33
+          ],
+          [
+            "restart",
+            41
+          ],
+          [
+            "cut",
+            13
+          ],
+          [
+            "cut",
+            39
+          ],
+          [
+            "deliver",
+            72
+          ],
+          [
+            "resend",
+            25
+          ],
+          [
+            "deliver",
+            25
+          ],
+          [
+            "deliver",
+            69
+          ],
+          [
+            "restart",
+            49
+          ],
+          [
+            "duplicate",
+            9
+          ],
+          [
+            "deliver",
+            53
+          ],
+          [
+            "deliver",
+            12
+          ],
+          [
+            "resend",
+            93
+          ],
+          [
+            "restart",
+            50
+          ],
+          [
+            "restart",
+            84
+          ],
+          [
+            "cut",
+            73
+          ],
+          [
+            "resend",
+            20
+          ],
+          [
+            "duplicate",
+            52
+          ],
+          [
+            "drop",
+            69
+          ],
+          [
+            "resend",
+            93
+          ],
+          [
+            "deliver",
+            26
+          ],
+          [
+            "restart",
+            24
+          ],
+          [
+            "drop",
+            17
+          ],
+          [
+            "duplicate",
+            63
+          ],
+          [
+            "deliver",
+            70
+          ]
+        ]
+      },
+      "histories": 116,
+      "maximum_drain_steps": 13,
+      "schedule_coverage": {
+        "cut:ack": 3,
+        "cut:decision": 20,
+        "cut:prepare": 283,
+        "cut:vote": 95,
+        "cut_before_send:ack": 20,
+        "cut_before_send:decision": 38,
+        "cut_before_send:vote": 283,
+        "deliver:ack": 262,
+        "deliver:decision": 297,
+        "deliver:prepare": 358,
+        "deliver:vote": 218,
+        "drop:ack": 3,
+        "drop:decision": 22,
+        "drop:prepare": 204,
+        "drop:vote": 60,
+        "duplicate:ack": 3,
+        "duplicate:decision": 6,
+        "duplicate:prepare": 337,
+        "duplicate:vote": 70,
+        "restart:0": 283,
+        "restart:1": 351,
+        "restart:2": 309,
+        "sent:ack": 297,
+        "sent:decision": 491,
+        "sent:prepare": 884,
+        "sent:vote": 358,
+        "stale_prepare_after_settlement": 21
+      },
+      "sha256": "6077ec26dbbfcd932b8782721d8b958fa49457bee0363f4bb2c72e4fbdb00d11"
+    }
+  },
+  "sources_sha256": {
+    "agent-test-tasks/examples/T24-distributed-reservations.md": "f9a027c8dee5e6e6323c9778cd711303689a3421d3a0b703a646c0a436a115bf",
+    "research/language-design/RT-01/T24-DISTRIBUTED-RESERVATIONS-01/run.py": "7984320754b97484e5a0fc45f7e561633926a1aa0aaed29453a498746939bfdc"
+  },
+  "sqlite": "3.53.1"
+}

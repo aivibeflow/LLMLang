@@ -1,0 +1,23 @@
+{
+  "experiment": "CURRENT-BUILD-ROUTE-BOUNDARY-01",
+  "study": "build-action-authority/c2",
+  "scope": "Retrospective source delta and live read-back of pinned Git blob identities. This is not runtime or remote cache evidence.",
+  "subjects": {
+    "r9": "0bbb18f085bb698f70aa097c48a192b5d7f0ee54",
+    "main": "153976c60f209f761da543f3a8b7e3e3760287f9",
+    "tranche": "92b6a902e0b8005b3ae7ff07ba16d696de6dd718"
+  },
+  "roster": [
+    "draft/src/server/main.rs",
+    "draft/src/server/lib.rs",
+    "draft/src/server/http.rs",
+    "draft/src/server/native.rs",
+    "draft/src/server/c_abi.rs"
+  ],
+  "criteria": [
+    "Identify the public ordinary native build request, authentication boundary and request-to-compiler call chain; compare the public Build request fields between historical and new revisions.",
+    "Follow the new native entry through local source staging, rustc, optional runtime and split debug companion, C FFI imports, and publication. Separate path naming, manifest validation and proof reuse from authorized build-result reuse.",
+    "Use independent textual extraction of the request fields and ordering of the compiler/output operations, cross-checked against manually selected pinned source locations. Scope is this exact maintained entry point, not all repository code."
+  ],
+  "decision": "If the route has a documented result offer, remote lookup or independent remote builder authority then do not report it missing; identify the maintained test surface and report source result. If public schema and reachable build/compile path instead provide only ordinary principal authentication and local compilation, mark the requested maintained remote experiment unsupported; distinguish existing external cache evidence and keep c2 open."
+}

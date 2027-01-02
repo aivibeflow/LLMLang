@@ -1,0 +1,25 @@
+{
+  "study": "corpus-reconciliation",
+  "criterion": "c5",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "predecessor": "6308ef41f2949bfdc1b713d07e4f4e03617fa63c",
+  "cohort": [
+    "the four originally inaccessible authoritative citation subjects identified by r39 and the c5 ledger",
+    "all known concept parity discrepancies and structural coverage of current named companions since the latest existing concept review",
+    "omitted upstream boundaries named in the c5 ledger (MCP hosted fragment, OCI and Alive2 snapshots, REAPI fixture, Scenario 32 original execution custody)",
+    "two unresolved public organizer anchors from final handoff"
+  ],
+  "method": [
+    "Read exact public repositories and first-party sites; record full source path, upstream pin or retrieval outcome and affected claim, not success from response existence alone.",
+    "Reuse existing 726 unresolved request URL occurrence ledger and do not drain that list only by treating HTTP as evidence; distinguish new scopes and unchanged archival dispositions.",
+    "Recompute named technical comparisons at exact current anchors. Structural coverage is not semantic equivalence, and independent language acceptance remains separate.",
+    "Do not read protected material. For organizer anchors use public reports and public line/heading metadata only if safe; no copied fixture content.",
+    "Keep historic/log custody limits distinct from fresh reproductions; do not redownload recovered E archive."
+  ],
+  "negative_controls": [
+    "Changed source version cannot validate historical publication",
+    "Archived packet with matching headings does not establish matching promise strength",
+    "Public fixture pointer/commitment does not recreate hidden test",
+    "All bounds and remaining rows must be explicit; no closure by necessary-but-insufficient controls"
+  ]
+}

@@ -1,0 +1,2847 @@
+{
+  "histories": {
+    "alternative": {
+      "base": [
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 1,
+            "worker:0": 0
+          },
+          "order": [
+            "worker:0",
+            "worker:1",
+            "parent:0",
+            "parent:1"
+          ],
+          "rf": {
+            "parent:0": "worker:0",
+            "worker:0": "init:counter"
+          },
+          "writes": [
+            "init:counter",
+            "worker:0",
+            "parent:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 1,
+            "worker:0": 0
+          },
+          "order": [
+            "worker:0",
+            "parent:0",
+            "worker:1",
+            "parent:1"
+          ],
+          "rf": {
+            "parent:0": "worker:0",
+            "worker:0": "init:counter"
+          },
+          "writes": [
+            "init:counter",
+            "worker:0",
+            "parent:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 1,
+            "worker:0": 0
+          },
+          "order": [
+            "worker:0",
+            "parent:0",
+            "parent:1",
+            "worker:1"
+          ],
+          "rf": {
+            "parent:0": "worker:0",
+            "worker:0": "init:counter"
+          },
+          "writes": [
+            "init:counter",
+            "worker:0",
+            "parent:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 0,
+            "worker:0": 1
+          },
+          "order": [
+            "parent:0",
+            "worker:0",
+            "worker:1",
+            "parent:1"
+          ],
+          "rf": {
+            "parent:0": "init:counter",
+            "worker:0": "parent:0"
+          },
+          "writes": [
+            "init:counter",
+            "parent:0",
+            "worker:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 0,
+            "worker:0": 1
+          },
+          "order": [
+            "parent:0",
+            "worker:0",
+            "parent:1",
+            "worker:1"
+          ],
+          "rf": {
+            "parent:0": "init:counter",
+            "worker:0": "parent:0"
+          },
+          "writes": [
+            "init:counter",
+            "parent:0",
+            "worker:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 0,
+            "worker:0": 1
+          },
+          "order": [
+            "parent:0",
+            "parent:1",
+            "worker:0",
+            "worker:1"
+          ],
+          "rf": {
+            "parent:0": "init:counter",
+            "worker:0": "parent:0"
+          },
+          "writes": [
+            "init:counter",
+            "parent:0",
+            "worker:0"
+          ]
+        }
+      ],
+      "base_lost": 0,
+      "extended": [
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 1,
+            "parent:after": 2,
+            "worker:0": 0,
+            "worker:after": 1
+          },
+          "order": [
+            "worker:0",
+            "worker:1",
+            "worker:after",
+            "parent:0",
+            "parent:1",
+            "parent:after"
+          ],
+          "packet": 6,
+          "rf": {
+            "parent:0": "worker:0",
+            "parent:after": "parent:0",
+            "worker:0": "init:counter",
+            "worker:after": "worker:0"
+          },
+          "unobserved_schedule": [
+            "worker:0",
+            "worker:1",
+            "parent:0",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:0",
+            "parent:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 1,
+            "parent:after": 2,
+            "worker:0": 0,
+            "worker:after": 2
+          },
+          "order": [
+            "worker:0",
+            "worker:1",
+            "parent:0",
+            "worker:after",
+            "parent:1",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "worker:0",
+            "parent:after": "parent:0",
+            "worker:0": "init:counter",
+            "worker:after": "parent:0"
+          },
+          "unobserved_schedule": [
+            "worker:0",
+            "worker:1",
+            "parent:0",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:0",
+            "parent:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 1,
+            "parent:after": 2,
+            "worker:0": 0,
+            "worker:after": 2
+          },
+          "order": [
+            "worker:0",
+            "worker:1",
+            "parent:0",
+            "parent:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "worker:0",
+            "parent:after": "parent:0",
+            "worker:0": "init:counter",
+            "worker:after": "parent:0"
+          },
+          "unobserved_schedule": [
+            "worker:0",
+            "worker:1",
+            "parent:0",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:0",
+            "parent:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 1,
+            "parent:after": 2,
+            "worker:0": 0,
+            "worker:after": 2
+          },
+          "order": [
+            "worker:0",
+            "worker:1",
+            "parent:0",
+            "parent:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "worker:0",
+            "parent:after": "parent:0",
+            "worker:0": "init:counter",
+            "worker:after": "parent:0"
+          },
+          "unobserved_schedule": [
+            "worker:0",
+            "worker:1",
+            "parent:0",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:0",
+            "parent:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 1,
+            "parent:after": 2,
+            "worker:0": 0,
+            "worker:after": 2
+          },
+          "order": [
+            "worker:0",
+            "parent:0",
+            "worker:1",
+            "worker:after",
+            "parent:1",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "worker:0",
+            "parent:after": "parent:0",
+            "worker:0": "init:counter",
+            "worker:after": "parent:0"
+          },
+          "unobserved_schedule": [
+            "worker:0",
+            "parent:0",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:0",
+            "parent:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 1,
+            "parent:after": 2,
+            "worker:0": 0,
+            "worker:after": 2
+          },
+          "order": [
+            "worker:0",
+            "parent:0",
+            "worker:1",
+            "parent:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "worker:0",
+            "parent:after": "parent:0",
+            "worker:0": "init:counter",
+            "worker:after": "parent:0"
+          },
+          "unobserved_schedule": [
+            "worker:0",
+            "parent:0",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:0",
+            "parent:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 1,
+            "parent:after": 2,
+            "worker:0": 0,
+            "worker:after": 2
+          },
+          "order": [
+            "worker:0",
+            "parent:0",
+            "worker:1",
+            "parent:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "worker:0",
+            "parent:after": "parent:0",
+            "worker:0": "init:counter",
+            "worker:after": "parent:0"
+          },
+          "unobserved_schedule": [
+            "worker:0",
+            "parent:0",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:0",
+            "parent:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 1,
+            "parent:after": 2,
+            "worker:0": 0,
+            "worker:after": 2
+          },
+          "order": [
+            "worker:0",
+            "parent:0",
+            "parent:1",
+            "worker:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "worker:0",
+            "parent:after": "parent:0",
+            "worker:0": "init:counter",
+            "worker:after": "parent:0"
+          },
+          "unobserved_schedule": [
+            "worker:0",
+            "parent:0",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:0",
+            "parent:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 1,
+            "parent:after": 2,
+            "worker:0": 0,
+            "worker:after": 2
+          },
+          "order": [
+            "worker:0",
+            "parent:0",
+            "parent:1",
+            "worker:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "worker:0",
+            "parent:after": "parent:0",
+            "worker:0": "init:counter",
+            "worker:after": "parent:0"
+          },
+          "unobserved_schedule": [
+            "worker:0",
+            "parent:0",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:0",
+            "parent:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 1,
+            "parent:after": 2,
+            "worker:0": 0,
+            "worker:after": 2
+          },
+          "order": [
+            "worker:0",
+            "parent:0",
+            "parent:1",
+            "parent:after",
+            "worker:1",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "worker:0",
+            "parent:after": "parent:0",
+            "worker:0": "init:counter",
+            "worker:after": "parent:0"
+          },
+          "unobserved_schedule": [
+            "worker:0",
+            "parent:0",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:0",
+            "parent:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 0,
+            "parent:after": 2,
+            "worker:0": 1,
+            "worker:after": 2
+          },
+          "order": [
+            "parent:0",
+            "worker:0",
+            "worker:1",
+            "worker:after",
+            "parent:1",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "init:counter",
+            "parent:after": "worker:0",
+            "worker:0": "parent:0",
+            "worker:after": "worker:0"
+          },
+          "unobserved_schedule": [
+            "parent:0",
+            "worker:0",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:0",
+            "worker:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 0,
+            "parent:after": 2,
+            "worker:0": 1,
+            "worker:after": 2
+          },
+          "order": [
+            "parent:0",
+            "worker:0",
+            "worker:1",
+            "parent:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "init:counter",
+            "parent:after": "worker:0",
+            "worker:0": "parent:0",
+            "worker:after": "worker:0"
+          },
+          "unobserved_schedule": [
+            "parent:0",
+            "worker:0",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:0",
+            "worker:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 0,
+            "parent:after": 2,
+            "worker:0": 1,
+            "worker:after": 2
+          },
+          "order": [
+            "parent:0",
+            "worker:0",
+            "worker:1",
+            "parent:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "init:counter",
+            "parent:after": "worker:0",
+            "worker:0": "parent:0",
+            "worker:after": "worker:0"
+          },
+          "unobserved_schedule": [
+            "parent:0",
+            "worker:0",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:0",
+            "worker:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 0,
+            "parent:after": 2,
+            "worker:0": 1,
+            "worker:after": 2
+          },
+          "order": [
+            "parent:0",
+            "worker:0",
+            "parent:1",
+            "worker:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "init:counter",
+            "parent:after": "worker:0",
+            "worker:0": "parent:0",
+            "worker:after": "worker:0"
+          },
+          "unobserved_schedule": [
+            "parent:0",
+            "worker:0",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:0",
+            "worker:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 0,
+            "parent:after": 2,
+            "worker:0": 1,
+            "worker:after": 2
+          },
+          "order": [
+            "parent:0",
+            "worker:0",
+            "parent:1",
+            "worker:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "init:counter",
+            "parent:after": "worker:0",
+            "worker:0": "parent:0",
+            "worker:after": "worker:0"
+          },
+          "unobserved_schedule": [
+            "parent:0",
+            "worker:0",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:0",
+            "worker:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 0,
+            "parent:after": 2,
+            "worker:0": 1,
+            "worker:after": 2
+          },
+          "order": [
+            "parent:0",
+            "worker:0",
+            "parent:1",
+            "parent:after",
+            "worker:1",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "init:counter",
+            "parent:after": "worker:0",
+            "worker:0": "parent:0",
+            "worker:after": "worker:0"
+          },
+          "unobserved_schedule": [
+            "parent:0",
+            "worker:0",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:0",
+            "worker:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 0,
+            "parent:after": 2,
+            "worker:0": 1,
+            "worker:after": 2
+          },
+          "order": [
+            "parent:0",
+            "parent:1",
+            "worker:0",
+            "worker:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "init:counter",
+            "parent:after": "worker:0",
+            "worker:0": "parent:0",
+            "worker:after": "worker:0"
+          },
+          "unobserved_schedule": [
+            "parent:0",
+            "parent:1",
+            "worker:0",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:0",
+            "worker:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 0,
+            "parent:after": 2,
+            "worker:0": 1,
+            "worker:after": 2
+          },
+          "order": [
+            "parent:0",
+            "parent:1",
+            "worker:0",
+            "worker:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "init:counter",
+            "parent:after": "worker:0",
+            "worker:0": "parent:0",
+            "worker:after": "worker:0"
+          },
+          "unobserved_schedule": [
+            "parent:0",
+            "parent:1",
+            "worker:0",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:0",
+            "worker:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 0,
+            "parent:after": 2,
+            "worker:0": 1,
+            "worker:after": 2
+          },
+          "order": [
+            "parent:0",
+            "parent:1",
+            "worker:0",
+            "parent:after",
+            "worker:1",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:0": "init:counter",
+            "parent:after": "worker:0",
+            "worker:0": "parent:0",
+            "worker:after": "worker:0"
+          },
+          "unobserved_schedule": [
+            "parent:0",
+            "parent:1",
+            "worker:0",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:0",
+            "worker:0"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:0": 0,
+            "parent:after": 1,
+            "worker:0": 1,
+            "worker:after": 2
+          },
+          "order": [
+            "parent:0",
+            "parent:1",
+            "parent:after",
+            "worker:0",
+            "worker:1",
+            "worker:after"
+          ],
+          "packet": 9,
+          "rf": {
+            "parent:0": "init:counter",
+            "parent:after": "parent:0",
+            "worker:0": "parent:0",
+            "worker:after": "worker:0"
+          },
+          "unobserved_schedule": [
+            "parent:0",
+            "parent:1",
+            "worker:0",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:0",
+            "worker:0"
+          ]
+        }
+      ],
+      "extended_lost": 0
+    },
+    "mutation": {
+      "base": [
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:before": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "parent:1"
+          ],
+          "rf": {
+            "parent:before": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:before": 0,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "rf": {
+            "parent:before": "init:counter",
+            "worker:before": "init:counter"
+          },
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:before": 0,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "rf": {
+            "parent:before": "init:counter",
+            "worker:before": "init:counter"
+          },
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:before": 0,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "rf": {
+            "parent:before": "init:counter",
+            "worker:before": "init:counter"
+          },
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:before": 0,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "rf": {
+            "parent:before": "init:counter",
+            "worker:before": "init:counter"
+          },
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:before": 0,
+            "worker:before": 1
+          },
+          "order": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "worker:1"
+          ],
+          "rf": {
+            "parent:before": "init:counter",
+            "worker:before": "parent:1"
+          },
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        }
+      ],
+      "base_lost": 4,
+      "extended": [
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:after": 2,
+            "parent:before": 1,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "worker:1",
+            "worker:after",
+            "parent:before",
+            "parent:1",
+            "parent:after"
+          ],
+          "packet": 6,
+          "rf": {
+            "parent:after": "parent:1",
+            "parent:before": "worker:1",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:after": 2,
+            "parent:before": 1,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "worker:after",
+            "parent:1",
+            "parent:after"
+          ],
+          "packet": 6,
+          "rf": {
+            "parent:after": "parent:1",
+            "parent:before": "worker:1",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:after": 2,
+            "parent:before": 1,
+            "worker:after": 2,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "parent:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:after": "parent:1",
+            "parent:before": "worker:1",
+            "worker:after": "parent:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:after": 2,
+            "parent:before": 1,
+            "worker:after": 2,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "parent:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:after": "parent:1",
+            "parent:before": "worker:1",
+            "worker:after": "parent:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "worker:1",
+            "worker:after",
+            "parent:1",
+            "parent:after"
+          ],
+          "packet": 5,
+          "rf": {
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "parent:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "worker:1",
+            "parent:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 5,
+          "rf": {
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:after": "parent:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "parent:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "worker:1",
+            "parent:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 5,
+          "rf": {
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:after": "parent:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "parent:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "parent:1",
+            "worker:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 5,
+          "rf": {
+            "parent:after": "worker:1",
+            "parent:before": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "parent:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "parent:1",
+            "worker:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 5,
+          "rf": {
+            "parent:after": "worker:1",
+            "parent:before": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "parent:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "parent:1",
+            "parent:after",
+            "worker:1",
+            "worker:after"
+          ],
+          "packet": 5,
+          "rf": {
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "parent:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "worker:1",
+            "worker:after",
+            "parent:1",
+            "parent:after"
+          ],
+          "packet": 5,
+          "rf": {
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "worker:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "worker:1",
+            "parent:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 5,
+          "rf": {
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:after": "parent:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "worker:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "worker:1",
+            "parent:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 5,
+          "rf": {
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:after": "parent:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "worker:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "parent:1",
+            "worker:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 5,
+          "rf": {
+            "parent:after": "worker:1",
+            "parent:before": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "worker:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "parent:1",
+            "worker:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 5,
+          "rf": {
+            "parent:after": "worker:1",
+            "parent:before": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "worker:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 1,
+          "observations": {
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "parent:1",
+            "parent:after",
+            "worker:1",
+            "worker:after"
+          ],
+          "packet": 5,
+          "rf": {
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "worker:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:after": 2,
+            "parent:before": 0,
+            "worker:after": 2,
+            "worker:before": 1
+          },
+          "order": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "worker:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:after": "worker:1",
+            "parent:before": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "parent:1"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:after": 2,
+            "parent:before": 0,
+            "worker:after": 2,
+            "worker:before": 1
+          },
+          "order": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "worker:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:after": "worker:1",
+            "parent:before": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "parent:1"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:after": 2,
+            "worker:before": 1
+          },
+          "order": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "parent:after",
+            "worker:1",
+            "worker:after"
+          ],
+          "packet": 9,
+          "rf": {
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "parent:1"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:after": 2,
+            "worker:before": 1
+          },
+          "order": [
+            "parent:before",
+            "parent:1",
+            "parent:after",
+            "worker:before",
+            "worker:1",
+            "worker:after"
+          ],
+          "packet": 9,
+          "rf": {
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "parent:1"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        }
+      ],
+      "extended_lost": 12
+    },
+    "reference": {
+      "base": [
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 1,
+            "parent:before": 1,
+            "worker:1": 0,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "parent:1"
+          ],
+          "rf": {
+            "parent:1": "worker:1",
+            "parent:before": "worker:1",
+            "worker:1": "init:counter",
+            "worker:before": "init:counter"
+          },
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 1,
+            "parent:before": 0,
+            "worker:1": 0,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "rf": {
+            "parent:1": "worker:1",
+            "parent:before": "init:counter",
+            "worker:1": "init:counter",
+            "worker:before": "init:counter"
+          },
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 0,
+            "parent:before": 0,
+            "worker:1": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "rf": {
+            "parent:1": "init:counter",
+            "parent:before": "init:counter",
+            "worker:1": "parent:1",
+            "worker:before": "init:counter"
+          },
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 1,
+            "parent:before": 0,
+            "worker:1": 0,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "rf": {
+            "parent:1": "worker:1",
+            "parent:before": "init:counter",
+            "worker:1": "init:counter",
+            "worker:before": "init:counter"
+          },
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 0,
+            "parent:before": 0,
+            "worker:1": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "rf": {
+            "parent:1": "init:counter",
+            "parent:before": "init:counter",
+            "worker:1": "parent:1",
+            "worker:before": "init:counter"
+          },
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 0,
+            "parent:before": 0,
+            "worker:1": 1,
+            "worker:before": 1
+          },
+          "order": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "worker:1"
+          ],
+          "rf": {
+            "parent:1": "init:counter",
+            "parent:before": "init:counter",
+            "worker:1": "parent:1",
+            "worker:before": "parent:1"
+          },
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        }
+      ],
+      "base_lost": 0,
+      "extended": [
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 1,
+            "parent:after": 2,
+            "parent:before": 1,
+            "worker:1": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "worker:1",
+            "worker:after",
+            "parent:before",
+            "parent:1",
+            "parent:after"
+          ],
+          "packet": 6,
+          "rf": {
+            "parent:1": "worker:1",
+            "parent:after": "parent:1",
+            "parent:before": "worker:1",
+            "worker:1": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 1,
+            "parent:after": 2,
+            "parent:before": 1,
+            "worker:1": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "worker:after",
+            "parent:1",
+            "parent:after"
+          ],
+          "packet": 6,
+          "rf": {
+            "parent:1": "worker:1",
+            "parent:after": "parent:1",
+            "parent:before": "worker:1",
+            "worker:1": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 1,
+            "parent:after": 2,
+            "parent:before": 1,
+            "worker:1": 0,
+            "worker:after": 2,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "parent:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:1": "worker:1",
+            "parent:after": "parent:1",
+            "parent:before": "worker:1",
+            "worker:1": "init:counter",
+            "worker:after": "parent:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 1,
+            "parent:after": 2,
+            "parent:before": 1,
+            "worker:1": 0,
+            "worker:after": 2,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "parent:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:1": "worker:1",
+            "parent:after": "parent:1",
+            "parent:before": "worker:1",
+            "worker:1": "init:counter",
+            "worker:after": "parent:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "worker:1",
+            "parent:before",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 1,
+            "parent:after": 2,
+            "parent:before": 0,
+            "worker:1": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "worker:1",
+            "worker:after",
+            "parent:1",
+            "parent:after"
+          ],
+          "packet": 6,
+          "rf": {
+            "parent:1": "worker:1",
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:1": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "parent:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 1,
+            "parent:after": 2,
+            "parent:before": 0,
+            "worker:1": 0,
+            "worker:after": 2,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "worker:1",
+            "parent:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:1": "worker:1",
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:1": "init:counter",
+            "worker:after": "parent:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "parent:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 1,
+            "parent:after": 2,
+            "parent:before": 0,
+            "worker:1": 0,
+            "worker:after": 2,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "worker:1",
+            "parent:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:1": "worker:1",
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:1": "init:counter",
+            "worker:after": "parent:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "parent:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 0,
+            "parent:after": 2,
+            "parent:before": 0,
+            "worker:1": 1,
+            "worker:after": 2,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "parent:1",
+            "worker:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:1": "init:counter",
+            "parent:after": "worker:1",
+            "parent:before": "init:counter",
+            "worker:1": "parent:1",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "parent:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 0,
+            "parent:after": 2,
+            "parent:before": 0,
+            "worker:1": 1,
+            "worker:after": 2,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "parent:1",
+            "worker:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:1": "init:counter",
+            "parent:after": "worker:1",
+            "parent:before": "init:counter",
+            "worker:1": "parent:1",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "parent:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 0,
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:1": 1,
+            "worker:after": 2,
+            "worker:before": 0
+          },
+          "order": [
+            "worker:before",
+            "parent:before",
+            "parent:1",
+            "parent:after",
+            "worker:1",
+            "worker:after"
+          ],
+          "packet": 9,
+          "rf": {
+            "parent:1": "init:counter",
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:1": "parent:1",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "worker:before",
+            "parent:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 1,
+            "parent:after": 2,
+            "parent:before": 0,
+            "worker:1": 0,
+            "worker:after": 1,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "worker:1",
+            "worker:after",
+            "parent:1",
+            "parent:after"
+          ],
+          "packet": 6,
+          "rf": {
+            "parent:1": "worker:1",
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:1": "init:counter",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "worker:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 1,
+            "parent:after": 2,
+            "parent:before": 0,
+            "worker:1": 0,
+            "worker:after": 2,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "worker:1",
+            "parent:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:1": "worker:1",
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:1": "init:counter",
+            "worker:after": "parent:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "worker:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 1,
+            "parent:after": 2,
+            "parent:before": 0,
+            "worker:1": 0,
+            "worker:after": 2,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "worker:1",
+            "parent:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:1": "worker:1",
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:1": "init:counter",
+            "worker:after": "parent:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "worker:before",
+            "worker:1",
+            "parent:1"
+          ],
+          "writes": [
+            "init:counter",
+            "worker:1",
+            "parent:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 0,
+            "parent:after": 2,
+            "parent:before": 0,
+            "worker:1": 1,
+            "worker:after": 2,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "parent:1",
+            "worker:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:1": "init:counter",
+            "parent:after": "worker:1",
+            "parent:before": "init:counter",
+            "worker:1": "parent:1",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "worker:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 0,
+            "parent:after": 2,
+            "parent:before": 0,
+            "worker:1": 1,
+            "worker:after": 2,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "parent:1",
+            "worker:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:1": "init:counter",
+            "parent:after": "worker:1",
+            "parent:before": "init:counter",
+            "worker:1": "parent:1",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "worker:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 0,
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:1": 1,
+            "worker:after": 2,
+            "worker:before": 0
+          },
+          "order": [
+            "parent:before",
+            "worker:before",
+            "parent:1",
+            "parent:after",
+            "worker:1",
+            "worker:after"
+          ],
+          "packet": 9,
+          "rf": {
+            "parent:1": "init:counter",
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:1": "parent:1",
+            "worker:after": "worker:1",
+            "worker:before": "init:counter"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "worker:before",
+            "parent:1",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 0,
+            "parent:after": 2,
+            "parent:before": 0,
+            "worker:1": 1,
+            "worker:after": 2,
+            "worker:before": 1
+          },
+          "order": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "worker:1",
+            "worker:after",
+            "parent:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:1": "init:counter",
+            "parent:after": "worker:1",
+            "parent:before": "init:counter",
+            "worker:1": "parent:1",
+            "worker:after": "worker:1",
+            "worker:before": "parent:1"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 0,
+            "parent:after": 2,
+            "parent:before": 0,
+            "worker:1": 1,
+            "worker:after": 2,
+            "worker:before": 1
+          },
+          "order": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "worker:1",
+            "parent:after",
+            "worker:after"
+          ],
+          "packet": 10,
+          "rf": {
+            "parent:1": "init:counter",
+            "parent:after": "worker:1",
+            "parent:before": "init:counter",
+            "worker:1": "parent:1",
+            "worker:after": "worker:1",
+            "worker:before": "parent:1"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 0,
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:1": 1,
+            "worker:after": 2,
+            "worker:before": 1
+          },
+          "order": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "parent:after",
+            "worker:1",
+            "worker:after"
+          ],
+          "packet": 9,
+          "rf": {
+            "parent:1": "init:counter",
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:1": "parent:1",
+            "worker:after": "worker:1",
+            "worker:before": "parent:1"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        },
+        {
+          "completed": 2,
+          "counter": 2,
+          "observations": {
+            "parent:1": 0,
+            "parent:after": 1,
+            "parent:before": 0,
+            "worker:1": 1,
+            "worker:after": 2,
+            "worker:before": 1
+          },
+          "order": [
+            "parent:before",
+            "parent:1",
+            "parent:after",
+            "worker:before",
+            "worker:1",
+            "worker:after"
+          ],
+          "packet": 9,
+          "rf": {
+            "parent:1": "init:counter",
+            "parent:after": "parent:1",
+            "parent:before": "init:counter",
+            "worker:1": "parent:1",
+            "worker:after": "worker:1",
+            "worker:before": "parent:1"
+          },
+          "unobserved_schedule": [
+            "parent:before",
+            "parent:1",
+            "worker:before",
+            "worker:1"
+          ],
+          "writes": [
+            "init:counter",
+            "parent:1",
+            "worker:1"
+          ]
+        }
+      ],
+      "extended_lost": 0
+    }
+  },
+  "native": {
+    "alternative": {
+      "O0": {
+        "count": 64,
+        "packets": {
+          "9": 64
+        }
+      },
+      "O3": {
+        "count": 64,
+        "packets": {
+          "9": 64
+        }
+      }
+    },
+    "reference": {
+      "O0": {
+        "count": 64,
+        "packets": {
+          "9": 64
+        }
+      },
+      "O3": {
+        "count": 64,
+        "packets": {
+          "9": 64
+        }
+      }
+    },
+    "truthful_mutation": {
+      "O0": {
+        "count": 64,
+        "packets": {
+          "9": 64
+        }
+      },
+      "O3": {
+        "count": 64,
+        "packets": {
+          "9": 64
+        }
+      }
+    }
+  },
+  "primitives": {
+    "builtin__atomic_fence": {
+      "contract_hash": "sha256:9cdc97487891b85d02efca5d07f322e3be277b309015a275b82fa181ad699c92",
+      "implementation_hash": "d41150586cf5d8320c299c9ac8a1f9e0c387080c6a42974d053435748754de35",
+      "primitive": "builtin__atomic_fence",
+      "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+    },
+    "builtin__atomic_fetch_add_i64": {
+      "contract_hash": "sha256:a8c458c58214097f9c997692655d2f6a714ee88dab13d359756533c66c909d1c",
+      "implementation_hash": "531d3110fc11d6f6e2e3979cbc0355945ade4c7126f94704838c7c381f723e33",
+      "primitive": "builtin__atomic_fetch_add_i64",
+      "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+    },
+    "builtin__atomic_load_i64": {
+      "contract_hash": "sha256:69794d612c03c318c510ed01f6a1bb7a7ac6e4e0d73d08275f7b943d7718bcaa",
+      "implementation_hash": "5c93123588efe5f18f18e8da88de8918cd9aee4a3b8f5377012a6a96aa6c09df",
+      "primitive": "builtin__atomic_load_i64",
+      "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+    },
+    "builtin__atomic_new_i64": {
+      "contract_hash": "sha256:efd28caaf6e056ab429ac5788e6c888c427e94aaa014d004f5a972dddaa4ec00",
+      "implementation_hash": "2578a873db76a261bc8f40d876ade1d612790a876fc9130f6f9c59b986e0e973",
+      "primitive": "builtin__atomic_new_i64",
+      "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+    },
+    "builtin__atomic_store_i64": {
+      "contract_hash": "sha256:07608600fd82f6650fb9d662f72abadd8791e4f2084d497873b2c592c5adc9bb",
+      "implementation_hash": "217d724f311730a2f703deebc8e699b57dba3bc9465e628155ff0da2d8897206",
+      "primitive": "builtin__atomic_store_i64",
+      "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+    },
+    "builtin__thread_run_scoped_i64": {
+      "contract_hash": "sha256:691cc41d5e903e9ec0608b79ddee96612d0a66b7ad04a3541bd4d99706f9467b",
+      "implementation_hash": "45b3e75146acff3f112e57d0761221c18cc924884f602e332043668c5dcc6c07",
+      "primitive": "builtin__thread_run_scoped_i64",
+      "runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97"
+    }
+  },
+  "proof": {
+    "alternative": {
+      "gate": "published",
+      "ordinary_status": "PARTIALLY_VERIFIED",
+      "persisted_status": "PROVED_UNDER_ASSUMPTION",
+      "result_domain": [
+        -1,
+        6,
+        9,
+        10
+      ]
+    },
+    "mutation": {
+      "gate": "VerificationFailed",
+      "ordinary_status": "REJECTED",
+      "persisted_status": "REJECTED",
+      "result_domain": [
+        -1,
+        5,
+        6,
+        9,
+        10
+      ]
+    },
+    "no_start_failure": {
+      "gate": "VerificationFailed",
+      "ordinary_status": "REJECTED",
+      "persisted_status": "REJECTED",
+      "result_domain": [
+        -1,
+        6,
+        9,
+        10
+      ]
+    },
+    "reference": {
+      "gate": "published",
+      "ordinary_status": "PARTIALLY_VERIFIED",
+      "persisted_status": "PROVED_UNDER_ASSUMPTION",
+      "result_domain": [
+        -1,
+        6,
+        9,
+        10
+      ]
+    },
+    "truthful_mutation": {
+      "gate": "published",
+      "ordinary_status": "PARTIALLY_VERIFIED",
+      "persisted_status": "PROVED_UNDER_ASSUMPTION",
+      "result_domain": [
+        -1,
+        5,
+        6,
+        9,
+        10
+      ]
+    }
+  }
+}

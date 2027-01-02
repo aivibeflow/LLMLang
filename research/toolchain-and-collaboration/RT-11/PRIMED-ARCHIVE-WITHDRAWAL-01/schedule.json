@@ -1,0 +1,20 @@
+{
+  "experiment": "PRIMED-ARCHIVE-WITHDRAWAL-01",
+  "study": "compiler-invalidation",
+  "criterion": "c2",
+  "baseline": "de213aca0a2153ff96ad30ad2f81c1f3f19372d3",
+  "fixture": "../STATIC-IMPORT-CONTRACT-01/fixture.json",
+  "installed": "native-libraries/linux-x86_64/librtprobe.a",
+  "sources": {
+    "A": "int transform(int x){return x+1;}\n",
+    "B": "int transform(int x){return x+9;}\n"
+  },
+  "probe_argument": 7,
+  "pairs": [
+    {"phase": "prime", "version": "1", "warm": "install", "input": "A"},
+    {"phase": "edit", "version": "2", "warm": "retain", "input": "A"},
+    {"phase": "repeat", "version": "2", "warm": "retain", "input": "A"},
+    {"phase": "withdraw", "version": "2", "warm": "unlink", "input": null},
+    {"phase": "recover", "version": "2", "warm": "install", "input": "B"}
+  ]
+}

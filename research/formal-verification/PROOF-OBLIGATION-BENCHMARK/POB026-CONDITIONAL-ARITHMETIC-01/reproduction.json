@@ -1,0 +1,33 @@
+{
+  "artifact": {
+    "bytes": 3550496,
+    "sha256": "5af74459379eed80b9b791b9c874de615749d3ba9bf4f645e52606cb26858689"
+  },
+  "byte_identical_materials": {
+    "captured/accepted.bpl": {
+      "bytes": 7782,
+      "sha256": "ef06c9ff981517c663208f7bb576ab16435b4cdfd7bd017d69f09fe66c9167ec"
+    },
+    "captured/drop_operand.bpl": {
+      "bytes": 2641,
+      "sha256": "4f0b968cf4290dd98ad8d55dc38f394f947bf05594440c59d7606fb2c4409041"
+    },
+    "captured/range_only.bpl": {
+      "bytes": 2493,
+      "sha256": "c625060103e18445d17014a9528528e26a74fe3eb1ac4ffa36cd44760247ae6e"
+    },
+    "captured/wider_public.bpl": {
+      "bytes": 5790,
+      "sha256": "f5fde8b260fcfec005844ed6bb5938f1157632a727d7022afa5013e4e9673a50"
+    },
+    "evidence.json": {
+      "bytes": 24216,
+      "sha256": "fc7eaa4ca2ce63929e7278bbdb81d3c683f8e9c5753b536e2ac37f9cfec5ed37"
+    }
+  },
+  "observations_and_queries_match": true,
+  "python_hash_seeds": [
+    37,
+    91
+  ]
+}

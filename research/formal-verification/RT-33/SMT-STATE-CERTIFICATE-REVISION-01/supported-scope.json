@@ -1,0 +1,6 @@
+{
+  "initial_observation": "The initially preregistered I64 literal-zero constructor emitted a valid mathematical query and was VERIFIED by Z3. The actual Carcara command returned holey with exit zero after cvc5 production, and the ordinary route retained no certificate.",
+  "new_comparison": "Keep one exact literal-free body assigning balance = amount for both scenarios. A assumes only the signed I64 domain and requires balance >= I64_MIN; B selects a different genuine typed Account binding whose exit invariant is balance >= 0. Hold the valid real A certificate recheck, queue the B binding edit in the same workspace, observe positive A on a second daemon, and compare B and restored exact A as already preregistered.",
+  "independent_test": "The whole signed I64 carrier satisfies A and admits a B violation at -1. Reconstruct both exact wires with the same declaration and domain bounds and differing conclusion. Require the actual installed checker to return valid for the retained A artifact and never alter its bytes or outcome.",
+  "falsifier": "Proof/history from A appears for the B structure and rule, or the old optimistic revision reaches proof work after the committed rebinding. New positive warm publication and the exact original literal-zero outcome are separate."
+}

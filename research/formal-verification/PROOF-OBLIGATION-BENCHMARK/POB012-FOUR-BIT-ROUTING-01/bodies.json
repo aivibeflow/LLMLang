@@ -1,0 +1,4 @@
+{
+  "reference": {"canonicalBody":"{ let total = a + b; if total < -8 { return 8; } else { if total > 7 { return 8; } else { return total; } } }"},
+  "mutant": {"canonicalBody":"{ let total = a + b; if total < -8 { return total + 16; } else { if total > 7 { return total - 16; } else { return total; } } }"}
+}

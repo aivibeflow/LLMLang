@@ -1,0 +1,18 @@
+{
+  "id": "RT38-X64-OFFICIAL-JOB-LOGS-01",
+  "study": "x64-m0-upstream-refinement",
+  "criterion": "c3",
+  "baseline": "b4e986e7e8e70698edc0621506a633986cccb67a",
+  "scope": "Use public GitHub Actions records from seL4/l4v push workflow 40997518952 at exact head 12c300e75bb0ca0c82f76496fafacd7e614c0aba. The preselected two X64 jobs are 123874148090 default domains and 123874148167 one domain. Do not treat official CI as a fresh independent Isabelle execution.",
+  "question": "Can available decoded public job logs supplement the already checked status metadata with actual upstream source selection, proof environment or per-session execution details?",
+  "evidence": [
+    "Query the exact public job IDs through the configured logs connector. Establish retrieval, content size/hash and provenance, then retain narrow verbatim excerpts for setup and release inputs, explicit proof settings, and named session results if present.",
+    "Compare the exact head, actual checked revisions when present, domain value and named session identities with the prior official metadata and release scope. Keep cached/unsupported or unavailable evidence separate.",
+    "Keep numeric claims recomputable from retained excerpts and the public acquisition outcome. Do not publish ambient environment values, URLs with access tokens or irrelevant input logs."
+  ],
+  "falsifiers": [
+    "A retrieved job belongs to a different head, incorrectly implies default domain configuration, or does not report the claimed session/mode.",
+    "A source declaration, cached job or reported step success is counted as a fresh independently checked proof.",
+    "The selected public jobs return no accessible text; record that route outcome without inferring any session proof."
+  ]
+}

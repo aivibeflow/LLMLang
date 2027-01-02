@@ -1,0 +1,24 @@
+{
+  "checkpoint": "9048fc90632ccc58660bcb3f3eebf4dd26ed01c6",
+  "criterion": "baml-client-parsing/c2 deterministic binding, scope and effect-order comparison only",
+  "generator": "baml-py 0.226.3",
+  "entry": "generated synchronous client's parse.Propose",
+  "public_semantic_oracle": "RT-31 two-stage public corpus with separately stated arithmetic, trace and scope expectations",
+  "scope": [
+    "12 canonical public reference envelopes across all three tasks and four profiles",
+    "24 archived public semantic negative-control envelopes across all four profiles",
+    "12 reordered reference stage arrays across all three tasks and four profiles",
+    "four Markdown-fenced correct rebind envelopes across the four profiles",
+    "eight rebind envelopes with ambiguous duplicate nested bindings, using both value orders across the four profiles",
+    "four ordered-effect envelopes with ambiguous duplicate nested source bodies across all profiles",
+    "four correct envelopes with a neighboring task identity substituted across all profiles"
+  ],
+  "falsifiers": [
+    "A canonical envelope must be admitted by both parsers and produce exactly the same task, profile, number of stages, binding, body bytes and stage order.",
+    "The prior stage-specific outcome must be reproduced for every strictly well-formed archived semantic control.",
+    "The independently computed value or trace gate must reject reordered stage arrays despite the same stage membership.",
+    "The scope gate must refuse a neighboring task identity even when both parsers agree.",
+    "The strict parser must reject fenced and duplicate-key replies; tolerant-parser outcomes are exploratory and must be classified from its actual returned values."
+  ],
+  "limits": "Fixed public data. No inference, transport, model endpoints, private variants, live costs, production publication or registry status change."
+}

@@ -1,0 +1,320 @@
+{
+  "fixture_sha256": {
+    "bodies.json": "1dabe701d4c3e75afa3ae01a6e8c94c2d3588395ac108f6ad521a2db3b409cf2",
+    "probe.c": "437189d0f3ba3acdf3b1e5016448d21729ebed595a186a66807ecea87ff3cb33"
+  },
+  "identity": {
+    "archive_sha256": "68792029b00d414c62f93e92953ccb6e86899e9a4c6abd39c01fe0b6c13b9c36",
+    "body_identities": {
+      "a": {
+        "implementation": "c128da2baf57e2db51dcc5784d652824c16b818d6b322f71c97f07eec991df56",
+        "stored_sha256": "0629e6cbf359963899a0c6137e74358671ec2b59f3e0776c7b7393f5ea9d782b",
+        "template_sha256": "0629e6cbf359963899a0c6137e74358671ec2b59f3e0776c7b7393f5ea9d782b"
+      },
+      "b": {
+        "implementation": "52c098b139ac6713adee99a8de0bbd6ea40a815f63639ae921fa882dbbe33dd6",
+        "stored_sha256": "97c411600ccded4331550c6144250b375fa371741e0ffde4404a9625217b2063",
+        "template_sha256": "97c411600ccded4331550c6144250b375fa371741e0ffde4404a9625217b2063"
+      },
+      "event": {
+        "implementation": "686c0c5c71dedc1c6e840fa5b0814f3e745e815c1c0507b8eb84731da0183cd4",
+        "stored_sha256": "4cff64625552015d9a1a06986a5962de0d22a0e3cf954a8eb1e5ffcb47d872b6",
+        "template_sha256": "4cff64625552015d9a1a06986a5962de0d22a0e3cf954a8eb1e5ffcb47d872b6"
+      },
+      "main": {
+        "implementation": "4ede7407c8610df29618ba4460dd257238879cbca027645ca42d690e69a73615",
+        "stored_sha256": "bfbac50da50079514a0d5aaad1c99a1d1d071c171763f8de1f000fb3a7af2d86",
+        "template_sha256": "bfbac50da50079514a0d5aaad1c99a1d1d071c171763f8de1f000fb3a7af2d86"
+      }
+    },
+    "byte_argument_refusal": {
+      "code": "ValidationFailed",
+      "message": "task_submit_movable_child_i64: wrong thread argument count"
+    },
+    "verify_status": "ASSUMPTIONS_RECORDED"
+  },
+  "native": {
+    "artifact_bytes": 478000,
+    "artifact_sha256": "50047a0184dac3d1dd921df34aa03c4e08029483c5ddf72a966aa96cfd7522fb",
+    "cases": {
+      "closed-after-ack": {
+        "exit": 0,
+        "rows": [
+          [
+            "fixture_limit_reference",
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            "a_migrated_holding_reference",
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            "cancel_acknowledged",
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            "admission_closed",
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            "b_admitted",
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            "release_a",
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            "a_observed_cancel",
+            1,
+            2,
+            0,
+            0
+          ],
+          [
+            "a_read",
+            2,
+            2,
+            1,
+            0
+          ],
+          [
+            "a_taken",
+            2,
+            2,
+            1,
+            0
+          ],
+          [
+            "a_duplicate_refused",
+            1,
+            2,
+            1,
+            0
+          ]
+        ]
+      },
+      "open-after-ack": {
+        "exit": 0,
+        "rows": [
+          [
+            "fixture_limit_reference",
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            "a_migrated_holding_reference",
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            "cancel_acknowledged",
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            "b_admitted",
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            "b_polled_on_source",
+            3,
+            1,
+            0,
+            0
+          ],
+          [
+            "b_read",
+            3,
+            1,
+            0,
+            1
+          ],
+          [
+            "b_taken",
+            3,
+            1,
+            0,
+            1
+          ],
+          [
+            "release_a",
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            "a_observed_cancel",
+            1,
+            2,
+            0,
+            1
+          ],
+          [
+            "a_read",
+            2,
+            2,
+            1,
+            1
+          ],
+          [
+            "a_taken",
+            2,
+            2,
+            1,
+            1
+          ],
+          [
+            "a_duplicate_refused",
+            1,
+            2,
+            1,
+            1
+          ]
+        ]
+      },
+      "open-before-ack": {
+        "exit": 0,
+        "rows": [
+          [
+            "fixture_limit_reference",
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            "a_migrated_holding_reference",
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            "b_admitted",
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            "b_polled_on_source",
+            3,
+            1,
+            0,
+            0
+          ],
+          [
+            "b_read",
+            3,
+            1,
+            0,
+            1
+          ],
+          [
+            "b_taken",
+            3,
+            1,
+            0,
+            1
+          ],
+          [
+            "cancel_acknowledged",
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            "release_a",
+            1,
+            1,
+            0,
+            1
+          ],
+          [
+            "a_observed_cancel",
+            1,
+            2,
+            0,
+            1
+          ],
+          [
+            "a_read",
+            2,
+            2,
+            1,
+            1
+          ],
+          [
+            "a_taken",
+            2,
+            2,
+            1,
+            1
+          ],
+          [
+            "a_duplicate_refused",
+            1,
+            2,
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    "target": {
+      "optimize": true,
+      "snapshot_id": "070ab67b089b5987dea734b60e2a0b95d08926c6e1953df2c673902911ae9a61",
+      "target": "linux-x86_64"
+    }
+  },
+  "protocol_sha256": "7884538d7daa7f012df35058ed5faa0edd52428829f43c6ada6ffb286dd9b126",
+  "reimport_status": "unchecked",
+  "snapshot": "070ab67b089b5987dea734b60e2a0b95d08926c6e1953df2c673902911ae9a61",
+  "source_scope": {
+    "builtin_line": 1357,
+    "builtin_parameters": [
+      "scope",
+      "task"
+    ],
+    "native_gate_line": 5277
+  },
+  "tools": {
+    "ar": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb",
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "dotnet": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

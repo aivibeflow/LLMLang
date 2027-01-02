@@ -1,0 +1,14 @@
+{
+  "experiment": "PRODUCTION-ACYCLIC-RANK-01",
+  "study": "spg-lean-translation",
+  "criterion": "c2",
+  "baseline": "2c4fecc94ca989f2fc2994f4e8e3df7f38f589f0",
+  "question": "Can the ordinary verified and published direct-call scalar profile supply checked exact functional and termination obligations from the same stored source and call graph?",
+  "cases": ["two exact bounded increment calls", "rebind the second call to a +2 body without changing the invoked contract", "assign an equal caller and callee rank to one otherwise exact selected edge"],
+  "criteria": [
+    "Read the admitted source, public contract, exact body, exact providers and call sites from an ordinary published SPG and match the exact exported source after import. Use the reference and body-mutated workspaces through ordinary authoring.",
+    "Generate Lean definitions from separately recognized body text, and produce general I64-bounded profile obligations from exact contract ranges and all selected distinct occurrence edges. For this acyclic grammar every accepted noncall expression is total within the constrained ranges; prove strict edge rank for both calls and obtain well-founded call descent. A changed +2 provider must fail the unchanged caller contract; equal-rank edge must fail.",
+    "Compile and invoke the normal admitted export for every stated input. The public contract and theorem must match all observations. A separate real ordinary publication refusal remains visible and is never bypassed."
+  ],
+  "scope": "Finite exact profile containing literal bounded integer additions and an acyclic two-call chain. No recursive, indirect or foreign call, heap effect, general production correspondence theorem, issuer admission or runtime stack/time bound."
+}

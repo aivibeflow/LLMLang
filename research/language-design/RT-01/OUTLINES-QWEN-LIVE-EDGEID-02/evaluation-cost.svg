@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 790 181" role="img" aria-labelledby="title desc">
+<title id="title">Native Qwen inference and nested constraint time</title>
+<desc id="desc">The Outlines constraint implementation runs inside the full inference timer, not in addition to it.</desc>
+<rect width="790" height="181" fill="white"/>
+<g font-family="system-ui" font-size="15" fill="#172554">
+<text x="15" y="54">Typed schema</text>
+<rect x="129" y="39" width="396.17" height="22" fill="#cbd5e1"/>
+<rect x="129" y="39" width="350.20" height="22" fill="#1d4ed8"/>
+<rect x="479.20" y="39" width="45.13" height="22" fill="#b45309"/>
+<text x="536.17" y="54">48.92 s</text>
+<text x="15" y="100">Handwritten</text>
+<rect x="129" y="85" width="430.00" height="22" fill="#cbd5e1"/>
+<rect x="129" y="85" width="375.84" height="22" fill="#1d4ed8"/>
+<rect x="504.84" y="85" width="53.20" height="22" fill="#b45309"/>
+<text x="570.00" y="100">53.09 s</text>
+<text x="15" y="152">Blue: native forward. Orange: index and restricted argmax. Gray: remaining wall.</text>
+</g>
+</svg>

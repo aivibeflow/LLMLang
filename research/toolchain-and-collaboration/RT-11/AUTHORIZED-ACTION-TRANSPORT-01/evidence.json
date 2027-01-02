@@ -1,0 +1,135 @@
+{
+  "alternative_installed_server_sha256": "b2a8f359f7068d6e40f9dfc88b22ef29172a359f77ef2d81d8a2bcb435c32fb4",
+  "baseline": "3794e115ab7bd27d3b887c9633e86ebd3e6139c8",
+  "candidate_action_comparisons": {
+    "consumed_dependency_and_source": {
+      "declared_files": {
+        "action-scope.json": {
+          "bytes": 796,
+          "hash": "74b452f9c2a733d902620042c0ac375daee8be0b0eddc7689054850b51429752"
+        },
+        "package.rs": {
+          "bytes": 26282,
+          "hash": "d5eab289308c3c068a7d33ae9ed1d164ea3d77f100effd3b89d9a59a859db283"
+        }
+      },
+      "named_encoding_sha256": "0c77cb010b54fdca311c1c125aeb8b76776bc594b7eb21777769e3d1ff1abe04",
+      "reapi_action_digest": "5a49d11d29de3085e7723660cb63b23ed1d777def7071e875d2f1d3cd01bd4c4",
+      "reapi_action_hex": "0a450a406366353338343430656630363864346437613036386563343565366430636662333033323131633465366135333864326636396235393664386566386135643610a70212450a403265396138333233393732356566633562383263666565303231383634613438373031303837356333633562353331643438656331656564343438616465666610b201",
+      "reapi_command_digest": "cf538440ef068d4d7a068ec45e6d0cfb303211c4e6a538d2f69b596d8ef8a5d6",
+      "reapi_input_root_digest": "2e9a83239725efc5b82cfee021864a487010875c3c5b531d48ec1eed448adeff"
+    },
+    "exact": {
+      "declared_files": {
+        "action-scope.json": {
+          "bytes": 796,
+          "hash": "1d0d767f72e07106079f16c60bac57324dc1467da1641e594dd092f3e4f3daf1"
+        },
+        "package.rs": {
+          "bytes": 26282,
+          "hash": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+        }
+      },
+      "named_encoding_sha256": "c86074faed9f63a43e7e92aaf715c1d5b8c485c3ef4d3b8ebaba2b01ca59c11c",
+      "reapi_action_digest": "59fddbcbefd0eaeb29a7662b889751f19e91884d80700d65dc8af59a47d93244",
+      "reapi_action_hex": "0a450a406366353338343430656630363864346437613036386563343565366430636662333033323131633465366135333864326636396235393664386566386135643610a70212450a403361366663343265383535396338653536636330376633616533623162663936343232666566376461343965323661303735373030363336313432343034326510b201",
+      "reapi_command_digest": "cf538440ef068d4d7a068ec45e6d0cfb303211c4e6a538d2f69b596d8ef8a5d6",
+      "reapi_input_root_digest": "3a6fc42e8559c8e56cc07f3ae3b1bf96422fef7da49e26a0757006361424042e"
+    },
+    "producer_tool_identity": {
+      "declared_files": {
+        "action-scope.json": {
+          "bytes": 796,
+          "hash": "6a28f27af790e63568e522e57e0119e7fb761bebdbd9ad4fb042df3abf829969"
+        },
+        "package.rs": {
+          "bytes": 26282,
+          "hash": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+        }
+      },
+      "named_encoding_sha256": "4c1465572e9674aac8051ae69c221ce9abaa16a7d0cc84baefd85065e16e5312",
+      "reapi_action_digest": "668c84a371d8570131b06a296a5e41d7350878c14689711aa5636cf88036aed8",
+      "reapi_action_hex": "0a450a406366353338343430656630363864346437613036386563343565366430636662333033323131633465366135333864326636396235393664386566386135643610a70212450a403865636464383662666562633032613761656634393061363938316236663430343462393534326331646439666636336136386536366436363065653537356510b201",
+      "reapi_command_digest": "cf538440ef068d4d7a068ec45e6d0cfb303211c4e6a538d2f69b596d8ef8a5d6",
+      "reapi_input_root_digest": "8ecdd86bfebc02a7aef490a6981b6f4044b9542c1dd9ff63a68e66d660ee575e"
+    },
+    "registry_order": {
+      "declared_files": {
+        "action-scope.json": {
+          "bytes": 796,
+          "hash": "f7206551e0e5f4b1ab382dd4c0ee0471e48ad46633559c019a0c4150e565442f"
+        },
+        "package.rs": {
+          "bytes": 26282,
+          "hash": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+        }
+      },
+      "named_encoding_sha256": "139a4c8b7af8dcd0f1008075e25f21067a91c468a2338d5be0b4f1a8ef3d5b66",
+      "reapi_action_digest": "efac8d1ecd43c748cf70e49023536977bc886e48ca30befbefe37668658e1ce8",
+      "reapi_action_hex": "0a450a406366353338343430656630363864346437613036386563343565366430636662333033323131633465366135333864326636396235393664386566386135643610a70212450a403363333137336664393330616663323266313865333561353937393230303430623230363336633062373437393633363136616638363832666138313766373110b201",
+      "reapi_command_digest": "cf538440ef068d4d7a068ec45e6d0cfb303211c4e6a538d2f69b596d8ef8a5d6",
+      "reapi_input_root_digest": "3c3173fd930afc22f18e35a597920040b20636c0b747963616af8682fa817f71"
+    }
+  },
+  "compile_tool_digests": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "normal_clean_artifacts": {
+    "artifact": {
+      "bytes": 3550272,
+      "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+    },
+    "header": {
+      "bytes": 162,
+      "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+    }
+  },
+  "normal_native_return": 41,
+  "normal_source_after": {
+    "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+    "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+    "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+  },
+  "normal_source_before": {
+    "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+    "caller_impl_hash": "5efbe76680ab9788813dd6f7e28cd3697ad6d89f4116cf5578741cd772cdead7",
+    "required_contract_hash": "b763adb363ba17d791221da707b4e7d2b78e2a6bf3695ac77ed4877131eeb32d"
+  },
+  "observed_transport": {
+    "clean_library_and_header_match_received_bytes": true,
+    "pinned_http_source_sha256": "f17e4a87931a47d5460fd95317668a4a4a0a602c49d0f2c2366d9070e5a24891",
+    "protocol": "bazel-remote HTTP CAS and Action Cache, no remote execution",
+    "release_commit": "7586516bfab045373eeece55048e441976fc8a27",
+    "release_sha256": "6a6b64666c2238ec6b49b7b29f5e41e4149de09417a0028897c9bffe40376876",
+    "result_sha256": "85ae5cf062e3174156e1a44467662eb23388441d9cc75a9bd50a991fa4952e60",
+    "server_added_execution_metadata_worker": "loopback socket address",
+    "statuses": {
+      "after_restart_authenticated_action_lookup": 200,
+      "after_restart_retrieve_library.h": 200,
+      "after_restart_retrieve_library.so": 200,
+      "authenticated_action_lookup": 200,
+      "different_action_namespace": 404,
+      "initial_action_lookup": 404,
+      "missing_credential_action_lookup": 401,
+      "removed_writer_after_provider_restart": 401,
+      "retrieve_library.h": 200,
+      "retrieve_library.so": 200,
+      "store_library.h": 200,
+      "store_library.so": 200,
+      "store_result": 200,
+      "variant_consumed_dependency_and_source": 404,
+      "variant_producer_tool_identity": 404,
+      "variant_registry_order": 404
+    }
+  },
+  "ordinary_elf_dynamic_libraries": [
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "ld-linux-x86-64.so.2"
+  ],
+  "reapi_descriptor_sha256": "bc61888df6c46ff651e221d50b049540219722da32e4e213c1e4590d0e819b02",
+  "reapi_revision": "e0c0554bfc8a37abf336c3e78070684367738e1d"
+}

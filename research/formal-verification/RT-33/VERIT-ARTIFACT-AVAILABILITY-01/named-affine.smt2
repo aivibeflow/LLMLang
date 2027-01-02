@@ -1,0 +1,7 @@
+(set-option :produce-proofs true)
+(set-logic QF_LRA)
+(declare-fun amount () Real)
+(assert (! (<= amount 1.0) :named upper))
+(assert (! (>= amount 2.0) :named lower))
+(check-sat)
+(exit)

@@ -1,0 +1,13 @@
+{
+  "command": [
+    "timeout",
+    "60",
+    "python3",
+    "-B",
+    "research/formal-verification/RT-36/LOCAL-CLAIM-LEDGER-01/audit.py",
+    "f39a53009429b1346b453f3884873a2be4c6ee68",
+    "/workspace/scratch/42dda6eb8825/vcg-ledger-out/receipt/raw.json"
+  ],
+  "seconds": 2.0558334690003903,
+  "exit": 0
+}

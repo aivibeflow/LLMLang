@@ -1,0 +1,7 @@
+{
+ "study":"contract-corpus-routing/c3",
+ "subject":"POB-006 O1, unchanged reference and deferred source templates",
+ "expected":"Mirror ordinary rustc input with a separate MIR artifact, then independently follow normal CFG edges and exact moved/dropped owner identities for all registered counts and both failure choices. Compare against actual ordinary descriptor process cases. Reject loss/duplicate mutations and detect order mutation separately from original O1 when still legal under O1.",
+ "falsifier":"Different generated source or changed subject, missing or unsupported normal MIR statement counted as checked, a mismatch with native trace, or failure to identify injected audit mutations.",
+ "limits":"Compiler intermediate representation emitted for identical generated Rust source (not MIR-to-ELF proof), fixed n/fail inputs, ordinary successful descriptor operations, no new ordinary formal cleanup role or change to disposition if it remains absent."
+}

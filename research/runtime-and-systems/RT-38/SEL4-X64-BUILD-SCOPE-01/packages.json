@@ -1,0 +1,30 @@
+{
+  "cmake-data_3.31.6-2_all.deb": {
+    "sha256": "d9060145be892f43cd1888024114ceab019c81479d4b0a3383fe14cebe2295cb",
+    "url": "https://deb.debian.org/debian/pool/main/c/cmake/cmake-data_3.31.6-2_all.deb"
+  },
+  "cmake_3.31.6-2_amd64.deb": {
+    "sha256": "dee2fc94973325240604ffbca677a3f16b462fb6520946bd81be1ecbac770a02",
+    "url": "https://deb.debian.org/debian/pool/main/c/cmake/cmake_3.31.6-2_amd64.deb"
+  },
+  "librhash1_1.4.5-1_amd64.deb": {
+    "sha256": "9bf56d7d8ce3e7680a0dd8e3cfe8acdf50e0aa3b98b0a907cf744a4d1711af72",
+    "url": "https://deb.debian.org/debian/pool/main/r/rhash/librhash1_1.4.5-1_amd64.deb"
+  },
+  "libuv1t64_1.50.0-2_amd64.deb": {
+    "sha256": "5fec8035002e0c745b64d1c5b3e1dc42790d1a77574315b976cf3e4aab9ddc0a",
+    "url": "https://deb.debian.org/debian/pool/main/libu/libuv1/libuv1t64_1.50.0-2_amd64.deb"
+  },
+  "libxml2-utils_2.12.7+dfsg+really2.9.14-2.1+deb13u3_amd64.deb": {
+    "sha256": "cfa40541f9b314491c53b6c63e23ee1a2afa2ac309e6ca379c1081ef2b62e773",
+    "url": "https://deb.debian.org/debian/pool/main/libx/libxml2/libxml2-utils_2.12.7+dfsg+really2.9.14-2.1+deb13u3_amd64.deb"
+  },
+  "ninja-build_1.12.1-1_amd64.deb": {
+    "sha256": "bc172ce9270bd6fcd6d5335a83ff9d3c7ba0d13ec624cfdfa1b5aa06901dc453",
+    "url": "https://deb.debian.org/debian/pool/main/n/ninja-build/ninja-build_1.12.1-1_amd64.deb"
+  },
+  "python3-typing-extensions_4.13.2-1_all.deb": {
+    "sha256": "b67662f211c35c17c74a0725bc7c8ffc3b126c650e2a2525593adee06f2bbf69",
+    "url": "https://deb.debian.org/debian/pool/main/p/python-typing-extensions/python3-typing-extensions_4.13.2-1_all.deb"
+  }
+}

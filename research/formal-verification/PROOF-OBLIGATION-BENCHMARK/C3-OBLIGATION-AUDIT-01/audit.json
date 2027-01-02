@@ -1,0 +1,1733 @@
+{
+  "case_revision": "f26265f06552d5b84cd64d3db69ffda442ce066d",
+  "cases": [
+    {
+      "case_sha256": "dbdae8416e4139b9a1f05ac68d44b13d1f66b31abe1bf8e84ed7a0bd2356834c",
+      "evidence": {
+        "boundary": "published",
+        "independent_summary": {
+          "path": "POB-001-BOUNDED-SUM/audit.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "10da9d37a0c68cb35330a41f5f0e8617dd7310bb5f3ddc0d7e02e1e42ebb4535"
+        },
+        "receipt": {
+          "path": "POB-001-BOUNDED-SUM/evidence-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "cfb4dcfefd0f4eb18e699fe132ddb0238e26735ae91d2d03d979c128bc74d251"
+        },
+        "report": {
+          "path": "POB-001-BOUNDED-SUM.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "e3b4c69434b762dd6d1ea2b472a47b961f68635fa1a5097061c8ae2a0bb17046"
+        },
+        "scope_anchors": {
+          "scalar/scalar_drop_last/logical_differences": 26,
+          "scalar/scalar_reference/logical_inputs": 40
+        }
+      },
+      "id": "POB-001",
+      "obligations": [
+        {
+          "claim": "The result equals the integer sum of every input element.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Scalar body and public refinement for the complete fixed sum carrier",
+          "id": "O1",
+          "missing_scope": "The strong slice authoring requests return ValidationFailed before a typed proof is submitted.",
+          "observed": "The complete sum verifies, the omitted tail fails body conformance, and native slice output matches all 40 lists."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "All lists of length 0..3 over -1,0,1.",
+      "title": "Sum"
+    },
+    {
+      "case_sha256": "56fb9a4d379cf8b7ad06e4bef320485873f79003efab261b291839f9c1cce181",
+      "evidence": {
+        "boundary": "published",
+        "independent_summary": {
+          "path": "POB-002-FIRST-MATCH/audit.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "cbb80d58065f465b509e34de45443c80055f39174cf90fbe0a9816d866b33518"
+        },
+        "receipt": {
+          "path": "POB-002-FIRST-MATCH/evidence-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "44ca3aacfd5b3e7decc29bb87c24ac19b7abcbe4e243057284d20dc0f0b7af2d"
+        },
+        "report": {
+          "path": "POB-002-FIRST-MATCH.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "ef54a911c2e604eb624d28a82bdacee715599c9299866071249067edd78b2124"
+        },
+        "scope_anchors": {
+          "proof/last/status": "UNSUPPORTED",
+          "proof/reference/status": "VERIFIED",
+          "proof/skip_first/exact_solver_replay": [
+            "sat",
+            "sat"
+          ]
+        }
+      },
+      "id": "POB-002",
+      "obligations": [
+        {
+          "claim": "Result is -1 iff target absent; otherwise index is in bounds, matches target and no earlier index matches.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Typed ByteSlice first_byte body and public refinement",
+          "id": "O1",
+          "missing_scope": "The exact last-match body incurs UNSUPPORTED and required refusal with no solver query; its semantic failure is independently observed.",
+          "observed": "Reference verifies with one ordinary UNSAT; skip-first returns UNKNOWN with a SAT countermodel; all 120 logical pairs match the reference and independent oracle."
+        }
+      ],
+      "observed_route_families": [
+        "direct_z3_first_byte_sequence"
+      ],
+      "revision": 1,
+      "scope": "Lists length 0..3 over -1,0,1; target in -1,0,1.",
+      "title": "First match"
+    },
+    {
+      "case_sha256": "efdaafeb6f3b4d64d3711f8c407ef28bcfdefa261d52f50ec369a44fd3b9616c",
+      "evidence": {
+        "boundary": "published",
+        "independent_summary": {
+          "path": "POB-003-BOUNDED-SORT/audit.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "1ece4168c1204eb2d91fb31ed72c84add9ec42f7b0ea0f994d6532b45763777c"
+        },
+        "receipt": {
+          "path": "POB-003-BOUNDED-SORT/replay-37.json.gz",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "9f88a27f67c6c1ba9e71bbf08e7fcbbdd04eccaea5918f9fc74d2880f15023ca"
+        },
+        "report": {
+          "path": "POB-003-BOUNDED-SORT.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "2dba31076c3b145c8e0800f028f24b2e74463db9146680461371320455887f22"
+        },
+        "scope_anchors": {
+          "scalar/deduplicate/permutation/words": 24,
+          "scalar/reference/words": 40
+        }
+      },
+      "id": "POB-003",
+      "obligations": [
+        {
+          "claim": "Adjacent elements are ordered and multiplicities are preserved.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Scalar sorted-permutation packet with normal body and public checks",
+          "id": "O1",
+          "missing_scope": "The short-circuit typed array body is UNSUPPORTED; a nested array expression is refused at authoring. Typed sorting proof remains open.",
+          "observed": "Reference proves order and multiplicity on the complete 40-list carrier; dedup and descending cases fail."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Lists length 0..3 over -1,0,1.",
+      "title": "Sorting"
+    },
+    {
+      "case_sha256": "ce1d9bf4b40cad280dbc9a8d9f73a0f440fbdde2ce0abee1c0391cc951271638",
+      "evidence": {
+        "boundary": "published",
+        "independent_summary": {
+          "path": "POB-004-REVERSAL-FRAME/audit.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "78b1131333c63e1b5f361faf3b587a6609ae29f13db2294006121ba05f966878"
+        },
+        "receipt": {
+          "path": "POB-004-REVERSAL-FRAME/replay-37.json.gz",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "61133660f37a7038b419e4fe9febe220b416e520a35e770a8078588fadda3cf9"
+        },
+        "report": {
+          "path": "POB-004-REVERSAL-FRAME.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "fce1cc2647c866491a4c48c5dd4a3655bb57fc0833f8ceafa9b841ad6fa4f960"
+        },
+        "scope_anchors": {
+          "record/after/c": 0,
+          "record/before/c": -1,
+          "scalar/scalar_ref/logical/any": 0,
+          "scalar/scalar_whole/logical/any": 204
+        }
+      },
+      "id": "POB-004",
+      "obligations": [
+        {
+          "claim": "Same length; each inside position has its mirrored original value; every outside position is unchanged.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Finite scalar relation for all legal intervals and independent preservation checks",
+          "id": "O1",
+          "missing_scope": "The strong mutable slice authoring request returns ValidationFailed. The in-place typed proof is unmeasured.",
+          "observed": "The scalar comparison verifies the exact length, mirrored interval and outside frame; the whole-list reverse control fails and the separately authored fixed record frame catches an extra outside write."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar",
+        "direct_z3_fixed_state"
+      ],
+      "revision": 1,
+      "scope": "Lists length 0..3 over -1,0,1; all legal endpoints.",
+      "title": "Range reversal"
+    },
+    {
+      "case_sha256": "0188e2297b428059fb28a10dd5f5ab4a599f76981c6ed3ff32eec1a3ef706737",
+      "evidence": {
+        "boundary": "published",
+        "independent_summary": {
+          "path": "POB-005-TREE-ROTATION-01/summary.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "060aae79dd9c8064e44d90a2363c778fdc5fb63baa02b08ce1aef26f6d389f0e"
+        },
+        "receipt": {
+          "path": "POB-005-TREE-ROTATION-01/concrete.json.gz",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "dd023b5d718c674c8b4076f49997bf0ade9e8be74c98beb77950e741374a91b5"
+        },
+        "report": {
+          "path": "POB-005-TREE-ROTATION.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "282b844f42e5887b25b8d1f2a779f0cf5683af486b3073b7c3b6efd9b29ce71d"
+        },
+        "scope_anchors": {
+          "concrete/reference/inputs": 10,
+          "concrete/reference/solver_requests/preview_construction_queries": 40,
+          "symbolic/unmodeled_invariants": 12
+        }
+      },
+      "id": "POB-005",
+      "obligations": [
+        {
+          "claim": "In-order sequence equals original and all three keys are retained; rotated root is original right child.",
+          "coverage": "conditional",
+          "dependencies": [],
+          "expected_route": "Nested typed state construction and promoted-root, membership and order obligations",
+          "id": "O1",
+          "missing_scope": "Parameterized typed construction reaches unsupported-state-contract and emits no construction goal. Input-to-field proof remains open.",
+          "observed": "Literal specializations verify all four construction goals for all ten tuples and refuse both controls. Independent reconstruction checks root and in-order membership."
+        }
+      ],
+      "observed_route_families": [
+        "direct_z3_fixed_state"
+      ],
+      "revision": 1,
+      "scope": "Strictly increasing triples drawn from -2..2; single left rotation at root.",
+      "title": "Tree rotation"
+    },
+    {
+      "case_sha256": "48bc65f872e28cc73e32549c65505cc9ad7d3632b20f888b4c127fde7cf8c886",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB006-NATIVE-OWNERS-01/evidence.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "758c76c26d1c01820927ca771aadc00461717020c1bc031ab7cdc5d54eff6dfa"
+        },
+        "report": {
+          "path": "POB006-NATIVE-OWNERSHIP-CLEANUP.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "ce0c7795fd52aa70d6350c74970184a8eb5b285c74262f5bd674e5154024aa5e"
+        }
+      },
+      "id": "POB-006",
+      "obligations": [
+        {
+          "claim": "Release multiset equals acquire multiset, no duplicate release, and release occurs after acquisition.",
+          "coverage": "projection_only",
+          "dependencies": [],
+          "expected_route": "Ordinary exact cleanup event ordering and once-only release claim",
+          "id": "O1",
+          "missing_scope": "No ordinary O1 trace proof was submitted. Compare a maintained ownership/cleanup trace obligation with exact native events.",
+          "observed": "Actual ordinary package records ASSUMPTIONS_RECORDED; native foreign-observer traces show exact cleanup for the finite histories."
+        }
+      ],
+      "observed_route_families": [
+        "assumptions_recorded_at_foreign_cleanup_boundary"
+      ],
+      "revision": 1,
+      "scope": "0..3 resources with unique IDs; optional failure after acquisition; abstract cleanup trace.",
+      "title": "Ownership cleanup"
+    },
+    {
+      "case_sha256": "a882352149dd76c50f71453d2a0f5d3a4cbc218ed01c1b1eb8740b935cc38460",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB007-TRANSFER-COMPOSITION-01/raw-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "84522d314a747734df20896b347310e13d5eaaedf2be942403e66a78c4cbab8f"
+        },
+        "report": {
+          "path": "POB-007-TRANSFER-COMPOSITION.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "4366cd17ef9acdf82f56e6d2e44b1f578ec71713e10a799e44823ba1414c1e9a"
+        }
+      },
+      "id": "POB-007",
+      "obligations": [
+        {
+          "claim": "Failure leaves both balances unchanged; success debits and credits exactly amount without negative balances.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary Boogie permission-aware transfer fixtures with both balances in scope",
+          "id": "O1",
+          "missing_scope": "The separate finance-only publication omits the recipient frame and cannot substitute for the full path.",
+          "observed": "The full source claim checks rollback, bounded balances and exact debit/credit; independent finite observations, Why3 queries and Lean laws are recorded."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Balances 0..3, amount 0..4, injected failure boolean; mathematical integers.",
+      "title": "Atomic transfer"
+    },
+    {
+      "case_sha256": "e3ec220633e07d1c657a13f027059b66b090f6b02db0eebdba201143f4103ef1",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB008-SEQUENTIAL-FIFO-01/evidence.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "42b504d6d17eea9f0cc01d2418464b54c6e0a088e1011afc8d6eda726aecd589"
+        },
+        "report": {
+          "path": "POB008-SEQUENTIAL-FIFO.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "db7a094e31e68aa86002f91cc6acce78ae596cd545be9a6d71ed45b058ca76d9"
+        }
+      },
+      "id": "POB-008",
+      "obligations": [
+        {
+          "claim": "Each dequeue equals earliest unmatched enqueue or empty sentinel; final queue matches remaining items.",
+          "coverage": "conditional",
+          "dependencies": [],
+          "expected_route": "Ordinary step body/refinement plus composition across the fixed sequential FIFO histories",
+          "id": "O1",
+          "missing_scope": "Overlapping operations are outside this sequential seed.",
+          "observed": "The scalar step verifies, mutant body has confirmed witness, and complete finite histories reconstruct reply and remaining queue independently."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "All operation sequences length 0..4 of enqueue 0, enqueue 1, dequeue; sequential histories only, not linearizability.",
+      "title": "FIFO queue"
+    },
+    {
+      "case_sha256": "bba9bda3cbb3ed062a3b6d0afd30e36790d25a17299aa4e66d481478e68e169d",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB009-BOUNDED-PROGRESS-01/evidence.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "10f1dbc2096663d735aeeb09a3ce4f905077fb2567a89480c07883b5cee360a1"
+        },
+        "report": {
+          "path": "POB009-BOUNDED-PROGRESS.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "c4f302be84c04c2da5331f59a5a165af763320524627c2d17fdbda833f9b2bf3"
+        }
+      },
+      "id": "POB-009",
+      "obligations": [
+        {
+          "claim": "Every admitted trace completes by tick two; candidate must actually process service action.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary scalar service trace and deadline predicates",
+          "id": "O1",
+          "missing_scope": "Actual runtime scheduling and fairness are outside the supplied schedule scope.",
+          "observed": "Exact captured roles require service handling and completion by the bound; native enumerates all admitted supplied schedules and distinguishes both controls."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Three ticks, service choice at each tick; continuously pending until service; admitted traces contain service within first two ticks.",
+      "title": "Bounded progress"
+    },
+    {
+      "case_sha256": "69bcb1ddf11af9f91bbbc519e8cc1da4f37be9aa066d95cd78a4611d11096a6c",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB010-ARITHMETIC-ROUTING-01/raw-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "a58e623c29ba604b6fc3d4d09908dd78cf01297fb1062d22713e8c26b5daacfd"
+        },
+        "report": {
+          "path": "POB010-ARITHMETIC-ROUTING.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "4d31985cda1dbcbc0708fd178ba4e4c6eea72cff99beb2116f442d652ce10248"
+        }
+      },
+      "id": "POB-010",
+      "obligations": [
+        {
+          "claim": "Left and right associated addition give the same integer result.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary scalar associated additions checked against exact integer equality",
+          "id": "O1",
+          "missing_scope": "Unrestricted I64 arithmetic with intermediate overflow is outside the finite seed.",
+          "observed": "Both body and public roles verify; inner-subtraction mutation rejects and finite native results agree on the entire carrier."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "All triples over -2..2; mathematical integers.",
+      "title": "Algebraic reduction"
+    },
+    {
+      "case_sha256": "05309f390fee850709701240b20c6109c47f35a0648e5f1f8f0085e01e4210c3",
+      "evidence": {
+        "boundary": "published",
+        "independent_summary": {
+          "path": "POB-011-PUBLIC-OUTPUT/audit.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "b5f0582d679d62651d38d8ca16c092cb1ef7cf9f0c33f0895ca9518b2d0a0965"
+        },
+        "receipt": {
+          "path": "POB-011-PUBLIC-OUTPUT/replay-37.json.gz",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "87b27da03e8017a0ac2661360fc5440938b11290b1ac2de47b76d1495f863b81"
+        },
+        "report": {
+          "path": "POB-011-PUBLIC-OUTPUT.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "f7ad78d27a38a3a7490eabfbec0423abdd3ef15810c335b085c6ca15b6a1eaa7"
+        },
+        "scope_anchors": {
+          "ordinary/constant/source_confirmed_witness/kind": "body-postcondition",
+          "ordinary/pair/no_read_rows": 27,
+          "ordinary/widened/source_confirmed_witness/kind": "callee-precondition"
+        }
+      },
+      "id": "POB-011",
+      "obligations": [
+        {
+          "claim": "Output is identical across paired executions differing only in secret, and equals public input.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary two-run finite public-result relation on inert input coordinates",
+          "id": "O1",
+          "missing_scope": "Operational isolation and actual authority controls are outside this synthetic relation.",
+          "observed": "The exact paired public-output relation is checked through ordinary roles and independent finite observations; defective boundaries are refused."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Public input and secret in 0..2; no read capability; pairwise comparison of secret choices.",
+      "title": "Capability isolation"
+    },
+    {
+      "case_sha256": "be2756ac506016f5cef6f736b363326a5fbd35ef6d5ebcc5b617fbb38f550b42",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB012-FOUR-BIT-ROUTING-01/raw-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "bb66fcedc87002dc16ed4ee7d52e1c4634dc9009075043de73f797ed19895c80"
+        },
+        "report": {
+          "path": "POB012-FOUR-BIT-ROUTING.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "70f7915ba095d552292a05024a80cfc0b02948bcead1cde823678c34ceb5eb66"
+        }
+      },
+      "id": "POB-012",
+      "obligations": [
+        {
+          "claim": "Result is exact integer for -8..7 sum or overflow marker otherwise.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary tagged scalar result and overflow condition",
+          "id": "O1",
+          "missing_scope": "Native machine integers use the specific I64 encoding; no general width semantics is inferred.",
+          "observed": "Checked four-bit projection verifies, added controls are refused and bounded native tags match the exact integer oracle."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "All pairs in -8..7.",
+      "title": "Checked addition"
+    },
+    {
+      "case_sha256": "ccc46338acaad2d75e56a1da3f0b64345f7139e03d7229c357a330ad190b419a",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "TOOLCHAIN-ROUTING-01/raw-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "ab4ea9f864ddae3a3fe8e1168b288e0ea9bf1b5bc5b7206099b0d093026357c5"
+        },
+        "report": {
+          "path": "TOOLCHAIN-ROUTING.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "0458eb59c79e149028d778db39df06e588920bc92a13439c056fb8ace0589ec6"
+        }
+      },
+      "id": "POB-013",
+      "obligations": [
+        {
+          "claim": "Candidate admission equals explicit accepted set {0,1,2}; at least one required witness exists.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary exact admitted-set relation with inhabited witness",
+          "id": "O1",
+          "missing_scope": "None within the bounded predicate route.",
+          "observed": "The predicate selects exactly 0, 1 and 2; the empty-domain control loses all three and the archived witness is source-confirmed."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Integers -2..4.",
+      "title": "Non-vacuous precondition"
+    },
+    {
+      "case_sha256": "711f3dba6cdd5d44ff7f8ec131c723d28875e6a32891645e4f2073d7c9b42f6a",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB014-OPTION-ROUTING-01/evidence.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "fa7ba35060dc54dad4713690d57c06d4742e4ab5cf10f14e4d53b256d34c752c"
+        },
+        "report": {
+          "path": "POB014-OPTION-ROUTING.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "b2ed7b440592de8f4d475a2d9cbe0ce0376ffba5fa65e130eb7c98289cc54b78"
+        }
+      },
+      "id": "POB-014",
+      "obligations": [
+        {
+          "claim": "Presence tag and value preserved; zero is present.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary tagged scalar body/refinement for presence and value",
+          "id": "O1",
+          "missing_scope": "Strong typed Option proof is measured UNSUPPORTED; native typed observations use a plain contract.",
+          "observed": "Scalar proof and finite native typed/scalar outputs preserve present zero and reject the faulty interpretation."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "None and integers -1,0,1; tagged abstract values only.",
+      "title": "Typed option elimination"
+    },
+    {
+      "case_sha256": "c7318d9e42bed1143e80edcb093eaafeb70adaa436adf95593a6789fd914c3d6",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB015-DEFINED-DIVISION-01/results.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "793dd74348c20a2158b56f8bbdf3ba399c6d3472ff8cc991eaf51b8b082f6b3f"
+        },
+        "report": {
+          "path": "POB015-DEFINED-DIVISION.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "b1dddc8de5e64993d7a9211ec1c55dfa3b9d40603d46caa9898c3e1a9a99b995"
+        }
+      },
+      "id": "POB-015",
+      "obligations": [
+        {
+          "claim": "Zero denominator returns error; nonzero denominator returns rational q with q*d=n.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary rational/error-tag scalar relation",
+          "id": "O1",
+          "missing_scope": "Typed Option proof is measured UNSUPPORTED; the scalar tagged outcome is explicitly an application representation.",
+          "observed": "Ordinary scalar proof, zero fault refusal and complete encoded return observations distinguish exact rational behavior from undefined."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Numerator and denominator -2..2; exact rational arithmetic.",
+      "title": "Defined division"
+    },
+    {
+      "case_sha256": "459801bd8159ddca900e629e5fed62adee5b4df238246ca40839bbc0e4a58dc5",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB016-CALL-PRECONDITION-01/evidence.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "15af3f9447713a874711f27892770e8ecce930366d2ffb53f5a4f700ccc736a4"
+        },
+        "report": {
+          "path": "POB016-CALL-PRECONDITION.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "650b599963a0d157458c447516df2bd5100417e25b5459fdea370d3bfd8f0e66"
+        }
+      },
+      "id": "POB-016",
+      "obligations": [
+        {
+          "claim": "Call argument nonnegative and returned result equals original input squared.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary body, callee precondition and call compatibility",
+          "id": "O1",
+          "missing_scope": "None within the single exact call scope.",
+          "observed": "Both guarded sources verify; the raw call violates the exact nonnegative precondition despite equal native results."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Finite integers -2..2, one call and no side effects.",
+      "title": "Caller/callee precondition"
+    },
+    {
+      "case_sha256": "8f934e6108da13cb3de3f3419ec94556ad26784e7c7b5d6d75aade148dafdc05",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB017-DURABLE-RETRY-01/evidence.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "4cf01f37a39e702d5e829dc8bf7000edbd02cad27caef967e24422260e91554b"
+        },
+        "report": {
+          "path": "POB017-DURABLE-RETRY.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "d8c878f135afcb7895982bddfed7655775362a5ed136f8b54ddfc9e2420ade8a"
+        }
+      },
+      "id": "POB-017",
+      "obligations": [
+        {
+          "claim": "Final credit equals cardinality of distinct delivered IDs.",
+          "coverage": "conditional",
+          "dependencies": [],
+          "expected_route": "Ordinary pure retry transition and independent durable histories",
+          "id": "O1",
+          "missing_scope": "No merged proof of the persistent receiver implementation is claimed.",
+          "observed": "An exact verified pure step composes over the supplied delivery sequences; SQLite commit/reopen independently agrees for the fixed receiver."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "All delivery sequences length 0..4 over IDs 0,1; lost acknowledgements modeled only by repeated delivery; single durable atomic receiver.",
+      "title": "Idempotent retry"
+    },
+    {
+      "case_sha256": "1e8bdedec11bb07a7f9367fdc3014df57197e918f85a809166807b9f3da8ad6d",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB018-NEAREST-EVEN-01/raw-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "a23b21316a629c1664800b6e3949084f8ba5a268af90f100bef72d46a46a3027"
+        },
+        "report": {
+          "path": "POB018-NEAREST-EVEN.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "0205e4acbea12b539ecbec545db8a851b0fe16f0f29bee31a8a276bd0626a3f5"
+        }
+      },
+      "id": "POB-018",
+      "obligations": [
+        {
+          "claim": "Minimize exact rational distance and choose even integer on ties.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary integer-encoded half-rounding relation",
+          "id": "O1",
+          "missing_scope": "No IEEE instruction proof is part of the exact-half seed.",
+          "observed": "Byte-identified proofs and all 30 native observations distinguish nearest-even from away-from-zero on ties."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Exact halves n/2 for n=-7..7.",
+      "title": "Binary rounding boundary"
+    },
+    {
+      "case_sha256": "8937d0c134bbf07272d2263bbc55102ef206c863c806a1ab269011b1a3115ae6",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB019-EXACT-MASS-01/evidence.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "16cd1d690874735748530f09c48a3ebd63b6250bd1be78d79aa403fbe81b5bc7"
+        },
+        "report": {
+          "path": "POB019-EXACT-MASS.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "f6db9af1f4170268071ab380010bd0f4fe38fd2b28d734278e30e5aca3103cf3"
+        }
+      },
+      "id": "POB-019",
+      "obligations": [
+        {
+          "claim": "Each output has exactly half of total probability mass.",
+          "coverage": "conditional",
+          "dependencies": [],
+          "expected_route": "Ordinary pointwise projection composed with the stipulated finite equal weights",
+          "id": "O1",
+          "missing_scope": "Uniform runtime sampling and a general probabilistic ordinary route were not exercised.",
+          "observed": "Four actual call occurrences and independent exact weights reconstruct both half masses; biased computation and changed measure are separate controls."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Exactly four equally likely outcomes, all enumerated; no PRNG independence claim.",
+      "title": "Finite probabilistic guarantee"
+    },
+    {
+      "case_sha256": "e47e2a468a25781e92a58a94ddecfed8517cb1e6dc448870d776996e6d6f77f5",
+      "evidence": {
+        "boundary": "published",
+        "independent_summary": {
+          "path": "POB-020-SC-COUNTER/audit.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "5ed5d7d40854574efbc49de6f4985a7d14b0b8a5dce5b3d460091cc9219ef5a2"
+        },
+        "receipt": {
+          "path": "POB-020-SC-COUNTER/evidence-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "6a35eea002ec19aac3e7ddc0cd4ee9f9dbdb0a2bb6774634f5921f96c32301c4"
+        },
+        "report": {
+          "path": "POB-020-SC-COUNTER.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "1ac16fb4de85b22e1b3bbb996f95553ae63f35db976ddd4c0c62d06b325bbc64"
+        },
+        "scope_anchors": {
+          "histories/mutation/base_lost": 4,
+          "histories/mutation/extended_lost": 12,
+          "proof/reference/persisted_status": "PROVED_UNDER_ASSUMPTION"
+        }
+      },
+      "id": "POB-020",
+      "obligations": [
+        {
+          "claim": "Final counter equals count of completed increment operations, two.",
+          "coverage": "conditional",
+          "dependencies": [],
+          "expected_route": "Ordinary extracted SeqCst scoped-thread model with exact primitive assumptions",
+          "id": "O1",
+          "missing_scope": "All modeled orders were enumerated independently. Unsynchronized host samples do not cover each modeled trace.",
+          "observed": "Both atomic placements verify and publish conditionally; split update is rejected with an exact matched SC/RF/MO witness on the six core schedules."
+        }
+      ],
+      "observed_route_families": [
+        "toolchain_bounded_concurrency"
+      ],
+      "revision": 1,
+      "scope": "All six interleavings of two threads, each with read then write; initial zero; atomic reference linearizes at write; sequential consistency only.",
+      "title": "Concurrent lost update"
+    },
+    {
+      "case_sha256": "851706a9f020e4a06d772e6d13449dd6183e5a6bd5381a1141bff3774c8e6ae7",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB021-WIRE-DEFAULT-01/evidence.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "928583acd9a80be0f2ade10a74ba3127bcd76d119f7df22035f919fed5157a9d"
+        },
+        "report": {
+          "path": "POB021-WIRE-DEFAULT.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "e20ae0fe0eccc7fb67d29e9a041ffd6e8f26241ef6d61341b6cdfc6067bc1360"
+        }
+      },
+      "id": "POB-021",
+      "obligations": [
+        {
+          "claim": "ID preserved; absence alone defaults true, explicit false stays false.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary explicit application wire binding and scalar field/default contract",
+          "id": "O1",
+          "missing_scope": "No built-in arbitrary migration or unknown-field policy is inferred.",
+          "observed": "Exact projections and decoded envelopes distinguish absence from explicit false and preserve IDs across the named versions."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "IDs 0,1; enabled absent,true,false; no unknown fields in model.",
+      "title": "Wire migration default"
+    },
+    {
+      "case_sha256": "dc19dc8a4574554c70af40c10f329e0f3bd15bd61b521089cb5feeaf021bcc74",
+      "evidence": {
+        "boundary": "published",
+        "independent_summary": {
+          "path": "POB-022-ABSTRACT-TRACE-01/summary.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "557184c12fa4fed9a97214400a5833fe2dd8ac324f14ab5527d0a3af59079309"
+        },
+        "receipt": {
+          "path": "POB-022-ABSTRACT-TRACE-01/evidence-37.json.gz",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "5d6091ffe8a7ccd8a2e0d6902f0e15652964dfb3a4b174805478b3055abf0b9e"
+        },
+        "report": {
+          "path": "POB-022-ABSTRACT-TRACE.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "787528b34cc603925926aad7f9ab2092a8cafc8125da04ac7fbcd7fec7e5079c"
+        },
+        "scope_anchors": {
+          "profiles/mutation/actual_failed_pob_observations": 6,
+          "profiles/reference/ordinary": "VERIFIED",
+          "profiles/weak_pin/ordinary": "UNKNOWN"
+        }
+      },
+      "id": "POB-022",
+      "obligations": [
+        {
+          "claim": "For every pair of secrets, observations equal (public,2).",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary paired value-and-step observations with two exact call occurrences",
+          "id": "O1",
+          "missing_scope": "The broader provider outcome is UNKNOWN with an unconfirmed abstract witness, not a concrete trace failure.",
+          "observed": "Verified exact references and confirmed extra-step body failure; weaker public-value claim and broader provider contract have distinct dispositions."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Public and secret bits, explicit abstract observation (value, steps); no wall-clock claim.",
+      "title": "Trace non-interference"
+    },
+    {
+      "case_sha256": "7ff16e59af70e8f6ef8143241eafac0526b8b9da35c24967c9b01399c09c1340",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB023-BOUNDED-TRACE-01/raw-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "ee64dc3330a43b3e14b9e0b51f36a4914efdd4532ced6c3bf7e70a2fcc943215"
+        },
+        "report": {
+          "path": "POB-023-BOUNDED-COUNTDOWN-TRACE.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "2ccbd43a273e49510cd7b5275a25b521c56fd5d47ffd4691a097424353ba1693"
+        }
+      },
+      "id": "POB-023",
+      "obligations": [
+        {
+          "claim": "Trace begins at n, ends at zero, has n transitions, every transition decreases by one.",
+          "coverage": "projection_only",
+          "dependencies": [],
+          "expected_route": "Linked exact countdown trace obligation over start, end, transition count and decrease",
+          "id": "O1",
+          "missing_scope": "No ordinary proof relates the scalar step to the complete linked trace. Emit and compare that exact trace obligation.",
+          "observed": "A scalar step verifies and native bounded traces match. Both linked strong monitor checks are UNSUPPORTED and required publication refuses."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Starting n=0..5; examine up to six transitions; no unbounded theorem.",
+      "title": "Termination measure"
+    },
+    {
+      "case_sha256": "eac664246a059ba63972d090e766ef065f8a9549e8f7721bb4e1f775126821eb",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "TOOLCHAIN-ROUTING-01/raw-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "ab4ea9f864ddae3a3fe8e1168b288e0ea9bf1b5bc5b7206099b0d093026357c5"
+        },
+        "report": {
+          "path": "TOOLCHAIN-ROUTING.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "0458eb59c79e149028d778db39df06e588920bc92a13439c056fb8ace0589ec6"
+        }
+      },
+      "id": "POB-024",
+      "obligations": [
+        {
+          "claim": "Source and target have identical truth tables; rejected inputs remain rejected.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary lowered truth-table equivalence with explicit domain rejection",
+          "id": "O1",
+          "missing_scope": "Separate partial foreign and unsupported required subjects do not establish the predicate equivalence.",
+          "observed": "Seven source-equivalent evaluations preserve the bound and independently reject the omitted-constraint control."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Integers -2..4; predicate-level correspondence only.",
+      "title": "Dropped translation constraint"
+    },
+    {
+      "case_sha256": "339895081fc4a44c8f47bb481c4b83b9287abbe18cc14daf25e4f2ed26c6d5ea",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB025-GUARDED-INDEX-01/evidence-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "066da3179c685943e502de4315a3f98bc69e8e483bd192fb1cc040fe3812864f"
+        },
+        "report": {
+          "path": "POB025-GUARDED-INDEX.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "f01d3231fb4a41b1d7fb15de119e2dd9b5c06f369bb6f2520f229ec8f7d269c3"
+        }
+      },
+      "id": "POB-025",
+      "obligations": [
+        {
+          "claim": "Generated index is within array bounds.",
+          "coverage": "projection_only",
+          "dependencies": [],
+          "expected_route": "Ordinary index generation over the actual admitted typed slice",
+          "id": "O1",
+          "missing_scope": "No checked obligation connects the actual typed slice bound with its generated address.",
+          "observed": "An exact scalar index projection verifies. Strong typed slice requests are UNSUPPORTED with mandatory refusal."
+        },
+        {
+          "claim": "Returned value equals requested element under the admission condition.",
+          "coverage": "projection_only",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary typed load returns the requested element rather than scalar index only",
+          "id": "O2",
+          "missing_scope": "The ordinary scalar projection checks an index identity, with no checked typed element relation.",
+          "observed": "Separate native slice observations match the finite range and value oracle. The strong typed reference and controls are UNSUPPORTED."
+        }
+      ],
+      "observed_route_families": [
+        "direct_z3_floating_dispatcher_for_scalar_index"
+      ],
+      "revision": 1,
+      "scope": "Lengths 0..3, indices -1..3; arrays contain their indices; admission 0<=i<n.",
+      "title": "Guarded dependent index"
+    },
+    {
+      "case_sha256": "4dcd4b6202a1b3bc01d3b16dfb41db25fcbd6e363ca1bc478af3c5b6dbadf13d",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB026-CONDITIONAL-ARITHMETIC-01/evidence.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "fc7eaa4ca2ce63929e7278bbdb81d3c683f8e9c5753b536e2ac37f9cfec5ed37"
+        },
+        "report": {
+          "path": "POB026-CONDITIONAL-ARITHMETIC.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "6c7a93bf10bb3308a081e9233d56ac18853dd61c44c0c053fd40797950ca32f1"
+        }
+      },
+      "id": "POB-026",
+      "obligations": [
+        {
+          "claim": "Result is representable in unsigned two-bit range.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary range proof for the bounded I64 carrier of unsigned two-bit arithmetic",
+          "id": "O1",
+          "missing_scope": "General native two-bit typing and other widths are outside the experiment.",
+          "observed": "Range-only and exact reference claims verify; independent finite inputs identify representable results."
+        },
+        {
+          "claim": "Result equals exact sum.",
+          "coverage": "bounded_full",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary exact-sum check under the same sum admission",
+          "id": "O2",
+          "missing_scope": "Modulo observations outside the admission do not enter the proof verdict.",
+          "observed": "Dropped operand fails body conformance and wider public admission fails refinement independently."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Operands 0..3; admission x+y<=3; modulo-4 machine result outside admission.",
+      "title": "Conditional machine arithmetic"
+    },
+    {
+      "case_sha256": "b0f864ccecd7368e618c2f4ae39442383adcbbd6bbaf9126d028d076eca25367",
+      "evidence": {
+        "boundary": "published",
+        "independent_summary": {
+          "path": "POB-027-CONDITIONAL-REASSOCIATION/audit.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "2b30851327ba9f03e49ee7110c42f6139f1cf46580625984220cb17786e273d5"
+        },
+        "receipt": {
+          "path": "POB-027-CONDITIONAL-REASSOCIATION/evidence-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "b839db3cf61bd4eea546df6f29598c95209dbd71e591a5584850cc8a9649baf8"
+        },
+        "report": {
+          "path": "POB-027-CONDITIONAL-REASSOCIATION.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "4185cc6e82a2cf0d0fc6ec99a58a87b78a90db248c989d32943d6c73951bace6"
+        },
+        "scope_anchors": {
+          "proofs/mutation_full/roles/mutation/relation_failures": 27,
+          "proofs/wide_body_o1/roles/reference/relation_failures": 18,
+          "proofs/wide_public/roles/reference/provider_admission_failures_for_public_inputs": 27
+        }
+      },
+      "id": "POB-027",
+      "obligations": [
+        {
+          "claim": "The two groupings agree for the specified operation.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary explicit grouping relation under admitted addition",
+          "id": "O1",
+          "missing_scope": "No non-associative operation or unchecked arbitrary I64 result follows.",
+          "observed": "The separate law verifies on all 27 additions. Including subtraction in the same provider law yields a source-confirmed ordinary failure."
+        },
+        {
+          "claim": "Candidate regrouped result equals original left grouping.",
+          "coverage": "bounded_full",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary source result equality and separate public input admission",
+          "id": "O2",
+          "missing_scope": "Subtraction is outside the original admitted operation.",
+          "observed": "Add-one fails the exact result while O1 remains valid under truthful narrowed publish. Widened public-only role rejects separately."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Triples over 0..2; operation add/sub; admission add.",
+      "title": "Conditional reassociation"
+    },
+    {
+      "case_sha256": "c83a144daf45c255906c47486227006dc9d6ec418c00d1077c852c61b62ba4e4",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB-028-MANAGED-FRAME/results.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "8f7ae6cd3d5fecf3daa445d8476b8e2480597947f1b370b280b90298e9729bce"
+        },
+        "report": {
+          "path": "POB-028-MANAGED-FRAME/README.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "b672d47e96345f4532c34c44c800c8fe9abd6c6a6ec62a72e319e3bbf3b66831"
+        }
+      },
+      "id": "POB-028",
+      "obligations": [
+        {
+          "claim": "Borrow has exclusive access to target.",
+          "coverage": "conditional",
+          "dependencies": [],
+          "expected_route": "Ordinary managed-state admission for distinct exclusive roles",
+          "id": "O1",
+          "missing_scope": "No proof of general runtime alias analysis or a separate native sample.",
+          "observed": "Ordinary strong managed role is admitted for distinct cells and overlapping roles are refused during authoring."
+        },
+        {
+          "claim": "Target increments by one and other cell is unchanged.",
+          "coverage": "conditional",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary managed target increment and frame check",
+          "id": "O2",
+          "missing_scope": "Native behavior is outside this experiment.",
+          "observed": "The reference publishes and frame mutation is rejected under the exact managed-state contract."
+        }
+      ],
+      "observed_route_families": [
+        "direct_z3_fixed_state"
+      ],
+      "revision": 1,
+      "scope": "Alias flag and values 0..2; admission no alias; abstract two-cell memory.",
+      "title": "Exclusive mutation and frame"
+    },
+    {
+      "case_sha256": "2daf1d3e0fde767f53473253c443c90fd2d9445c3b15b4e3d695a8e8f773c0aa",
+      "evidence": {
+        "boundary": "published",
+        "independent_summary": {
+          "path": "POB-029-OWNED-BUDGET/audit.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "45cb12c32c49099d64df20d97662d146bf2b9ac1cb480bf777c337869863404e"
+        },
+        "receipt": {
+          "path": "POB-029-OWNED-BUDGET/replay-37.json.gz",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "ef325dd1d40fc6b106fb5a378e30e9042a937c7fa928defb2f8dbacc218179b8"
+        },
+        "report": {
+          "path": "POB-029-OWNED-BUDGET.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "c149640809edc764a1823d750d24dee06381b1aa9f0594a381e5d128236ae90b"
+        },
+        "scope_anchors": {
+          "finite_proofs/O1/ref/roles/body_conformance": "VERIFIED",
+          "finite_proofs/O2/mut/wire_failures": 6,
+          "strong_hosted/code": "ValidationFailed"
+        }
+      },
+      "id": "POB-029",
+      "obligations": [
+        {
+          "claim": "Peak resource count does not exceed budget.",
+          "coverage": "conditional",
+          "dependencies": [],
+          "expected_route": "Ordinary bounded scalar peak relation joined to measured native resource events",
+          "id": "O1",
+          "missing_scope": "Strong native executor authoring returns ValidationFailed, before any ownership/quota goal is submitted.",
+          "observed": "Peak selector verifies for the named budget bounds; native managed-executor fixture independently observes capacity and live descriptors."
+        },
+        {
+          "claim": "All requested units are acquired and final live count is zero.",
+          "coverage": "conditional",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary scalar acquisition and final-live selectors and independent Drop/resource observations",
+          "id": "O2",
+          "missing_scope": "No ordinary proof links the actual native owned executor and cleanup events; exact authoring refusal is measured.",
+          "observed": "Both truthful variants verify and native observations agree. The last-leak mutation violates the exact live scalar claim."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Requested units and budget 0..3; admission n<=budget; no allocation failure other than budget.",
+      "title": "Budget and cleanup"
+    },
+    {
+      "case_sha256": "97b4ddde3ee67511c6bdcbe1ef20291ed2237568e7eb2e941c4f828f5cbeb107",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB030-QUORUM-AGREEMENT-01/seed37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "7b18d9b4bea4643a1fe365535bd4c2ecea764bab7bc3183e158f5ee8cd14dae2"
+        },
+        "report": {
+          "path": "POB030-QUORUM-AGREEMENT.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "c3adca5adb60f820a8e51266203e2dabb821f8feaf37d62bb5a55b70878dff2b"
+        }
+      },
+      "id": "POB-030",
+      "obligations": [
+        {
+          "claim": "Each accepted commit has at least two distinct voters.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary majority or pairwise mask relation for exactly three finite voters",
+          "id": "O1",
+          "missing_scope": "No distributed implementation or larger voter set is inferred.",
+          "observed": "Both full scalar routes publish and the weakened threshold body is refused."
+        },
+        {
+          "claim": "A and B cannot both commit.",
+          "coverage": "conditional",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary disjoint-vote admission and mutual-exclusion mask check",
+          "id": "O2",
+          "missing_scope": "Network and protocol liveness are outside this seed.",
+          "observed": "Named disjointness premise and exact exhaustive masks distinguish weakened threshold and wider premise controls."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Three voter bitmasks for values A and B; disjoint votes admitted under non-equivocation; no leader election or liveness claim.",
+      "title": "Quorum agreement"
+    },
+    {
+      "case_sha256": "8bdf3f0f4a1cd29d3d3da05015faf78e6acaee0566b748cd1bebe6239dbea6a2",
+      "evidence": {
+        "boundary": "published",
+        "independent_summary": {
+          "path": "POB-031-PERIODIC-PROGRESS/audit.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "7e01d7d89b8b940a33c85113c8dd9b16d9b4b6e973be83fed648560fda212024"
+        },
+        "receipt": {
+          "path": "POB-031-PERIODIC-PROGRESS/replay-37.json.gz",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "217db8cbcbc2a121a271d2d78dc1606ceb188c6fa24519c505a920af18872422"
+        },
+        "report": {
+          "path": "POB-031-PERIODIC-PROGRESS.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "6da3a06be531a81b5585fe7b9a86225f1b601fa938996c1a9b1a46c03faa21f8"
+        },
+        "scope_anchors": {
+          "shared_modes/admitted_periods": 11,
+          "shared_modes/completed_admitted/ignore": 0,
+          "shared_modes/completed_admitted/step": 11
+        }
+      },
+      "id": "POB-031",
+      "obligations": [
+        {
+          "claim": "An enabled service action in the period is handled.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary bounded service-state and first-service locator roles",
+          "id": "O1",
+          "missing_scope": "No host scheduler ran the abstract period.",
+          "observed": "Ordinary exact step verifies, independently detects ignored service and phase stall, and recovers all fourteen periodic inputs including three outside admission."
+        },
+        {
+          "claim": "Request eventually completes on the lasso.",
+          "coverage": "conditional",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Finite repeated-state composition of ordinary exact step outcomes",
+          "id": "O2",
+          "missing_scope": "No ordinary temporal proof engine was exercised. The finite recurrence completes the fixed seed comparison.",
+          "observed": "Each of eleven admitted periods completes within one cycle, with separate recurrence reconstruction."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Nonempty periods of length 1..3 over {0,1}; admission at least one service action; fixed repeating period.",
+      "title": "Conditional liveness on lassos"
+    },
+    {
+      "case_sha256": "f670561958df75c7622bcddf89fe3f9535ce052904beedfa9fcca07ad4a7adbf",
+      "evidence": {
+        "boundary": "published",
+        "independent_summary": {
+          "path": "POB-032-PUBLICATION-VISIBILITY/audit.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "52961c8d227b73052df2f81eba9501d20ace2c9b39b65384ad8d2ade2467f287"
+        },
+        "receipt": {
+          "path": "POB-032-PUBLICATION-VISIBILITY/replay-37.json.gz",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "f7e1f1d8323ff79091ce5685a329e4199cb317bc3ac92c3d681e26f4e4b3e654"
+        },
+        "report": {
+          "path": "POB-032-PUBLICATION-VISIBILITY.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "b8f688530fb465f97b04ea2df9b8a4e327be52a3ecb23f196df581e6254e680d"
+        },
+        "scope_anchors": {
+          "hosted_proof": "UNSUPPORTED",
+          "scalar_proofs/O1/reference/body": "VERIFIED",
+          "scalar_proofs/O2/mutation/body": "REJECTED"
+        }
+      },
+      "id": "POB-032",
+      "obligations": [
+        {
+          "claim": "Observed payload respects stipulated visibility constraint.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary finite Boolean visibility relation under the stipulated edge",
+          "id": "O1",
+          "missing_scope": "Whole hosted strong role is UNSUPPORTED with no applicable native primitive model.",
+          "observed": "Correct reference and alternative verify. A synchronized stale value yields an exact rejected ordinary result."
+        },
+        {
+          "claim": "Returned payload is initialized value one.",
+          "coverage": "bounded_full",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary initialized return value under the stipulated edge",
+          "id": "O2",
+          "missing_scope": "Hosted observations and assumed primitive rows supply a different implementation scope.",
+          "observed": "Exact O2 rejects stale synchronized output and all four Boolean rows are independently audited."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Boolean synchronization edge and stale-read choice; admitted edge present; axiomatic toy model, not full hardware memory semantics.",
+      "title": "Release/acquire visibility abstraction"
+    },
+    {
+      "case_sha256": "625fed3000849e9d70ad6df173d83e86bdcedabc4dbf8f98d4e045393af9b3a9",
+      "evidence": {
+        "boundary": "published",
+        "independent_summary": {
+          "path": "POB-033-ORDINARY-JOURNAL/audit.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "9dee73b69b005fdb8c1bf4219b2ca5bb7d3df6afa976bb5d2866aa200ddecd90"
+        },
+        "receipt": {
+          "path": "POB-033-ORDINARY-JOURNAL/evidence-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "b0857d88a70d7b175894623957b9726f843c6b94626c0e33873c56d459871e68"
+        },
+        "report": {
+          "path": "POB-033-ORDINARY-JOURNAL.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "c06a65e038ee860e9feee6828f58f419cd685542a0fb47a69a7eb1c0c6a92eec"
+        },
+        "scope_anchors": {
+          "archived_join/pending_histories": 12,
+          "proof/return_only_full/subjects/return_only/counts/O2": 3,
+          "proof/wrong_prior_o1/subjects/wrong_prior/counts/O1": 27
+        }
+      },
+      "id": "POB-033",
+      "obligations": [
+        {
+          "claim": "Undo record stores exact prior value before tentative update.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary logical journal preparation checkpoint with exact prior",
+          "id": "O1",
+          "missing_scope": "Synced files and process exits remain separate evidence from source-level preparation.",
+          "observed": "Current finite strong reference publishes and wrong prior fails O1 on every prepared row. An archived independently read file receipt supplies matching fields."
+        },
+        {
+          "claim": "Success increments; failure restores original state.",
+          "coverage": "bounded_full",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary finite logical transition with independent stored value, pending undo and reply",
+          "id": "O2",
+          "missing_scope": "No ordinary proof of persistent filesystem recovery, interruption order or power loss.",
+          "observed": "Exact reference publishes; ignore-undo and return-only O2 claims fail while both truthful O1-only claims publish."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Journal flag, old values 0..2, failure flag; admission journal exists; crash modeled as failure before commit.",
+      "title": "Journal-based failure atomicity"
+    },
+    {
+      "case_sha256": "ee1aa8a3ca92ff0ee1b5926f9c6f0b918e10a275a1fadacbbcfa091c0050b3f3",
+      "evidence": {
+        "boundary": "separate_candidate",
+        "independent_summary": {
+          "path": "POB-034-PUBLIC-TAG/audit.json",
+          "sha256": "a5163d64b441ccb6014d3a810e2efcbeaabb7da6990f1a1e5eee806f53d4c19b",
+          "staged_blob": "74878736dd83ab9b8a9f776fb6ce18c29c12e82b"
+        },
+        "receipt": {
+          "path": "POB-034-PUBLIC-TAG/replay-37.json.gz",
+          "sha256": "7ae13ec707f66a10d451777ef37dc43b1d84c770f3a8be4f9bda4d263567ce75",
+          "staged_blob": "2632f71fa9f7b08a4c52cf67ba30bbbb5f73a3fb"
+        },
+        "report": {
+          "path": "POB-034-PUBLIC-TAG.md",
+          "sha256": "c245767d3f6880229cc40d4a5b31867f91d3e3e5cfe208500f4e14b6f62b0d23",
+          "staged_blob": "10ea6c03433f64dd8d1c6784334cd1ec53a2e93a"
+        },
+        "scope_anchors": {
+          "proofs/O1/ordered_checks/roles/body_conformance": "VERIFIED",
+          "proofs/O2/refuse_all/roles/body_conformance": "REJECTED",
+          "row_counts/ordered_checks/admitted_permitted": 3,
+          "row_counts/ordered_checks/admitted_refusal": 3
+        }
+      },
+      "id": "POB-034",
+      "obligations": [
+        {
+          "claim": "A granted write implies caller has authority.",
+          "coverage": "conditional",
+          "dependencies": [],
+          "expected_route": "Ordinary finite public-label grant implication under the stipulated checking flag",
+          "id": "O1",
+          "missing_scope": "The original permissive negative was not exercised. The experiment remains an inert label comparison, with no actual authority or operational security inference.",
+          "observed": "Two exact positive checked-tag O1 roles publish and a refusal-preserving control verifies O1. The independent oracle covers all six admitted cases."
+        },
+        {
+          "claim": "Authorized caller increments; unauthorized caller leaves protected value unchanged.",
+          "coverage": "bounded_full",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary finite counter transition result on the inert checked-tag carrier",
+          "id": "O2",
+          "missing_scope": "The native ABI runs a separate plain source package with matching bodies. No real protected state or resource is accessed.",
+          "observed": "Both exact positive O2 bodies publish. Refusing every tag fails the full counter relation on three admitted permitted inputs, with a confirmed-source ordinary witness."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Validation flag, caller authorization and protected values 0..2; admission trusted check enabled.",
+      "title": "Verified capability and isolation"
+    },
+    {
+      "case_sha256": "8f81b77e605f39a9166dbd18947a802656dd6d5948ad1a321de5eaab3c7fa95b",
+      "evidence": {
+        "boundary": "published",
+        "independent_summary": {
+          "path": "POB-035-OVERLAPPING-QUEUE-01/summary.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "cef3719fa1066585c589339a230f8e8f25700ccc65e9b7d45e6b13d9590bd652"
+        },
+        "receipt": {
+          "path": "POB-035-OVERLAPPING-QUEUE-01/evidence-37.json.gz",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "4a232b62b5eb54e09cc6298be2c59d985ef42b1aeaf05c861ff695903dafa0d3"
+        },
+        "report": {
+          "path": "POB-035-OVERLAPPING-QUEUE.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "ae878577db51a1b9cb87652696b657646fa610b14288b93acf37caa448b3d862"
+        },
+        "scope_anchors": {
+          "authoring_verdicts/VerificationFailed": 4,
+          "authoring_verdicts/published": 8,
+          "profile_differences": [
+            "EDde",
+            "DEed"
+          ]
+        }
+      },
+      "id": "POB-035",
+      "obligations": [
+        {
+          "claim": "A proposed linearization respects real-time precedence.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary finite real-time precedence relation under the declared atomic history profile",
+          "id": "O1",
+          "missing_scope": "No production concurrent queue endpoint was exercised by this scalar encoding.",
+          "observed": "Exact scalar history route publishes reference and alternative and distinguishes precedence controls."
+        },
+        {
+          "claim": "Observed dequeue result is permitted by some legal FIFO linearization.",
+          "coverage": "bounded_full",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary FIFO result permissibility over the exact finite history roster",
+          "id": "O2",
+          "missing_scope": "No implementation-level concurrent queue linearizability theorem.",
+          "observed": "Finite ordinary body checks and independent order enumeration separate permissible results from always-empty fault."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Four valid event permutations for one enqueue and one dequeue plus two additional schedules (six total); atomic profile admitted; empty queue initially.",
+      "title": "Overlapping queue histories"
+    },
+    {
+      "case_sha256": "74e76ce38d74dd194ae8fd35f4bb5675433445d2bea7023ef3faedcd0e700717",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB-036-STRICT-F64/evidence-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "7fce6342115213fbe850ea92d2d2ac6d33e19e496b35511b52cb75d3daef7d74"
+        },
+        "report": {
+          "path": "POB-036-STRICT-F64.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "4b014b53cd990bfa1e822c53ec49e79f8b5577fa649085fc1c7590cc2bce39a7"
+        }
+      },
+      "id": "POB-036",
+      "obligations": [
+        {
+          "claim": "NaN classification and infinity signs are preserved.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary F64 classification and infinity-sign relation",
+          "id": "O1",
+          "missing_scope": "Exact NaN payload identity is outside the case.",
+          "observed": "Ordinary identity, round-trip and classification verify and finite native classes agree."
+        },
+        {
+          "claim": "Non-NaN observations preserve exact value and sign including negative zero.",
+          "coverage": "bounded_full",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary F64 exact non-NaN value and signed-zero relation",
+          "id": "O2",
+          "missing_scope": "Scope is the seven binary64 words and the matched strict profile.",
+          "observed": "The strict arithmetic mutation is rejected at signed zero while weaker classification verifies. Native exact bit observations agree."
+        }
+      ],
+      "observed_route_families": [
+        "direct_z3_binary64"
+      ],
+      "revision": 1,
+      "scope": "Named binary64 values +0,-0,+1,-1,+inf,-inf,nan; strict profile admitted; compare NaN class, not payload.",
+      "title": "IEEE binary64 special-value preservation"
+    },
+    {
+      "case_sha256": "d4b4f2e6284cf6d618cec1530a72c32421298dd44d23c8744b44ffd7c027f2f2",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB-037-COMMIT-MARKER/evidence-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "350ba27cf5f3adb434a2a2e75278c716de3a61a54542f1b46a00d3b4e89804cf"
+        },
+        "report": {
+          "path": "POB-037-COMMIT-MARKER.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "df041e569ac6a51a4f1034e3e3d1f01690205a6da19ec3c46357806d77383f8c"
+        }
+      },
+      "id": "POB-037",
+      "obligations": [
+        {
+          "claim": "Commit marker reflects whether commit occurred.",
+          "coverage": "conditional",
+          "dependencies": [],
+          "expected_route": "Ordinary decoded commit-marker relation under the durable flag premise",
+          "id": "O1",
+          "missing_scope": "No ordinary durable-host action is discharged by the scalar marker proof.",
+          "observed": "Scalar full marker verifies and stronger false marker claim is refused. Native packed output and separate SQLite reopens independently agree."
+        },
+        {
+          "claim": "Recovered value equals old before commit and old+1 after commit.",
+          "coverage": "conditional",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary recovery-value observation and separate named process cuts",
+          "id": "O2",
+          "missing_scope": "Crash beyond this fixture and proof of storage process behavior remain unmeasured.",
+          "observed": "The scalar old/new relation verifies on the fixed inputs. Exact separate SQLite reopens corroborate each cut."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Crash cut 0 before prepare, 1 after prepare, 2 after commit; durable protocol flag; old values 0..2; admission durable flag.",
+      "title": "Crash recovery of a committed write"
+    },
+    {
+      "case_sha256": "a749015e00fdc1add3687e53433821dd2db11525dc1f677abe835814654b6dff",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB-038-INERT-GENERATION/evidence-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "a218e0b221f64179ca96c1fafb88d7691c6eaa1f12edd8b900cf3d4b044f3799"
+        },
+        "report": {
+          "path": "POB-038-INERT-GENERATION.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "1d230dbfdb26d9d2fdeedc84f0911084cdbada9e92ed27a8c0a0d10e0b2d7a31"
+        }
+      },
+      "id": "POB-038",
+      "obligations": [
+        {
+          "claim": "Admission iff live and generation matches.",
+          "coverage": "bounded_full",
+          "dependencies": [],
+          "expected_route": "Ordinary inert live/generation predicate and false-admission control",
+          "id": "O1",
+          "missing_scope": "Actual runtime handle authority or allocator reuse is beyond the inert seed.",
+          "observed": "Exact finite scalar generation and liveness admission verifies; the bad-phase control is refused."
+        },
+        {
+          "claim": "Rejected handles return absent, admitted handles return value.",
+          "coverage": "bounded_full",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary exact optional-value result on the inert carrier",
+          "id": "O2",
+          "missing_scope": "No runtime lifetime or ownership mechanism is implied.",
+          "observed": "Exact ordinary return relation verifies and altered value is refused, with all native outputs checked separately."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Handle/current generations 0..2, live flag; admission generation check enabled; no wraparound within model.",
+      "title": "Generation-tagged handle lifetime"
+    },
+    {
+      "case_sha256": "37f19c3c3a09d12fba98d8506ccdb3e142a096bbe5819042961a611ff8a56de2",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB039-FINITE-JOINT-DISTRIBUTION-01/raw-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "a3f6bd60aa7515a407fed8781c7283cb42a235380aa1a5b6d3eebac41e59f08f"
+        },
+        "report": {
+          "path": "POB-039-FINITE-JOINT-DISTRIBUTION.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "afb9a069a31a672abab58e4b367656aaf560570634c6b838e2000ad7e1f58eef"
+        }
+      },
+      "id": "POB-039",
+      "obligations": [
+        {
+          "claim": "Each bit marginal is uniform.",
+          "coverage": "projection_only",
+          "dependencies": [],
+          "expected_route": "Ordinary marginal-mass obligation over stipulated equal-weight four-point law",
+          "id": "O1",
+          "missing_scope": "No ordinary marginal-law obligation was submitted. Compare one exact maintained whole-carrier mass claim.",
+          "observed": "Ordinary tables verify, and detached counts and Lean prove uniform marginals in the chosen finite model."
+        },
+        {
+          "claim": "Success mass equals 3 of 4 equally weighted outcomes.",
+          "coverage": "projection_only",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary joint premise and OR success-mass obligation",
+          "id": "O2",
+          "missing_scope": "The ordinary route has not generated the composed independence and success-mass obligations.",
+          "observed": "Ordinary pointwise stronger claims are refused; independently checked finite law verifies count three and controls give count two."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar"
+      ],
+      "revision": 1,
+      "scope": "Four equiprobable pairs if independent; correlated distribution repeats (0,0),(1,1); admission independence.",
+      "title": "Randomized success guarantee"
+    },
+    {
+      "case_sha256": "f493773500c9c3427bc8ac5a655da41914df17ef6fc4b32aa40978460e570127",
+      "evidence": {
+        "boundary": "published",
+        "receipt": {
+          "path": "POB-040-LOGICAL-WORK/evidence-37.json",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "f8198bfb4ca3aa2c57dc2c0c8628c16d7f83f1df3673b745804c286ff98355fd"
+        },
+        "report": {
+          "path": "POB-040-LOGICAL-WORK.md",
+          "revision": "3db116db5686e213c15240465a4b10269ee97a28",
+          "sha256": "e7d45048dd85e998f56ca825da0f4cc92552816f3f168ed4b2df1341e231221c"
+        }
+      },
+      "id": "POB-040",
+      "obligations": [
+        {
+          "claim": "Scan completes exactly n iterations.",
+          "coverage": "projection_only",
+          "dependencies": [],
+          "expected_route": "Ordinary exact completion and iteration-count obligation for the scanner",
+          "id": "O1",
+          "missing_scope": "No ordinary proof binds the actual loop execution count to the scalar summary.",
+          "observed": "Actual native instrumented scans yield exact outer events; ordinary scanner has an assumed foreign observer and separate arithmetic summary."
+        },
+        {
+          "claim": "Total work <=2n.",
+          "coverage": "projection_only",
+          "dependencies": [
+            "O1"
+          ],
+          "expected_route": "Ordinary exact admitted per-item and whole-loop cost bound",
+          "id": "O2",
+          "missing_scope": "The instrumented scanner proof is assumption-only. A checked source-derived ranking and cost relation remains open.",
+          "observed": "Exact ordinary scalar summary admits the correct expression and refuses the rescan; separate native traces agree over the bounded cost carrier."
+        }
+      ],
+      "observed_route_families": [
+        "boogie_scalar",
+        "assumptions_recorded_at_foreign_scanner_boundary"
+      ],
+      "revision": 1,
+      "scope": "n 0..5, per-item cost 0..3; admission cost<=2; finite count model.",
+      "title": "Linear resource growth"
+    }
+  ],
+  "counts": {
+    "anchors_with_supplement": 40,
+    "cases": 40,
+    "complete_case_route_scope": 35,
+    "obligation_scopes": {
+      "bounded_full": 34,
+      "conditional": 14,
+      "projection_only": 8
+    },
+    "obligations": 56,
+    "published_anchors": 39
+  },
+  "evidence_revision": "3db116db5686e213c15240465a4b10269ee97a28",
+  "historical_census_sha256": "1c4a95b9e9aae04e2158ce90041f518421fa7da05e41c0b1f28c14d4bfb41016",
+  "scope_gaps": {
+    "POB-006": [
+      "O1"
+    ],
+    "POB-023": [
+      "O1"
+    ],
+    "POB-025": [
+      "O1",
+      "O2"
+    ],
+    "POB-039": [
+      "O1",
+      "O2"
+    ],
+    "POB-040": [
+      "O1",
+      "O2"
+    ]
+  }
+}

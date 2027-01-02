@@ -1,0 +1,98 @@
+{
+  "automatic_export_hole_steps": [
+    2,
+    2
+  ],
+  "detached": {
+    "boolean_copy_withheld": {
+      "checker_stderr": "error: could not match term to any of the original problem premises: (not (and (= arg_1 arg_1) (>= arg_0 0)))\n  --> in file proof.alethe\n  note: checking failed on step failed with rule assume\n\n",
+      "checker_stdout": "invalid",
+      "exit": 1,
+      "independent_model": {
+        "arg_0": 0,
+        "arg_1": true,
+        "arg_2": false
+      },
+      "proof_sha256": "d6bab74b9f56d53f67ce00cf0154ac6ef610ab557ccd523a19bf07c3eb168291",
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_2) (>= arg_0 0))))\n(check-sat)\n(exit)\n"
+    },
+    "goal_omitted": {
+      "checker_stderr": "error: could not match term to any of the original problem premises: (not (and (= arg_1 arg_1) (>= arg_0 0)))\n  --> in file proof.alethe\n  note: checking failed on step failed with rule assume\n\n",
+      "checker_stdout": "invalid",
+      "exit": 1,
+      "independent_model": {
+        "arg_0": 0,
+        "arg_1": true,
+        "arg_2": true
+      },
+      "proof_sha256": "d6bab74b9f56d53f67ce00cf0154ac6ef610ab557ccd523a19bf07c3eb168291",
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(check-sat)\n(exit)\n"
+    },
+    "lower_omitted": {
+      "checker_stderr": "error: could not match term to any of the original problem premises: (>= arg_0 0)\n  --> in file proof.alethe\n  note: checking failed on step lower with rule assume\n\n",
+      "checker_stdout": "invalid",
+      "exit": 1,
+      "independent_model": {
+        "arg_0": -1,
+        "arg_1": true,
+        "arg_2": true
+      },
+      "proof_sha256": "d6bab74b9f56d53f67ce00cf0154ac6ef610ab557ccd523a19bf07c3eb168291",
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n(check-sat)\n(exit)\n"
+    },
+    "malformed": {
+      "checker_stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:7:120\n\n",
+      "checker_stdout": "invalid",
+      "exit": 1,
+      "proof_sha256": "f4f23b3a8b422915126211c6be096ca9d4702ab3b1da3c5263ae8b28587e64a9",
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n(check-sat)\n(exit)\n"
+    },
+    "original": {
+      "checker_stderr": "",
+      "checker_stdout": "valid",
+      "exit": 0,
+      "proof_sha256": "d6bab74b9f56d53f67ce00cf0154ac6ef610ab557ccd523a19bf07c3eb168291",
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n(check-sat)\n(exit)\n"
+    },
+    "truncated": {
+      "checker_stderr": "error: proof does not conclude empty clause\n  --> in file proof.alethe\n\n",
+      "checker_stdout": "invalid",
+      "exit": 1,
+      "proof_sha256": "86d668c6af5c8a367877e0ec43eace47f63c3f2c657ad4a4ef9bebac7a2b0f47",
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n(check-sat)\n(exit)\n"
+    },
+    "upper_omitted": {
+      "checker_stderr": "",
+      "checker_stdout": "valid",
+      "exit": 0,
+      "proof_sha256": "d6bab74b9f56d53f67ce00cf0154ac6ef610ab557ccd523a19bf07c3eb168291",
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (not (and (= arg_1 arg_1) (>= arg_0 0))))\n(check-sat)\n(exit)\n"
+    },
+    "wrong_polarity": {
+      "checker_stderr": "error: could not match term to any of the original problem premises: (not (and (= arg_1 arg_1) (>= arg_0 0)))\n  --> in file proof.alethe\n  note: checking failed on step failed with rule assume\n\n",
+      "checker_stdout": "invalid",
+      "exit": 1,
+      "independent_model": {
+        "arg_0": 0,
+        "arg_1": true,
+        "arg_2": true
+      },
+      "proof_sha256": "d6bab74b9f56d53f67ce00cf0154ac6ef610ab557ccd523a19bf07c3eb168291",
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Bool)\n(declare-const arg_2 Bool)\n(assert (and (= arg_1 arg_1) (>= arg_0 0)))\n(check-sat)\n(exit)\n"
+    }
+  },
+  "grounded": {
+    "different_bool": {
+      "assignments": 1024,
+      "violations": 512
+    },
+    "reference": {
+      "assignments": 1024,
+      "violations": 0
+    },
+    "signed_amount": {
+      "assignments": 1024,
+      "violations": 512
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "cases_per_replay": 4,
+  "delegate_cpu_ns": {
+    "0": {
+      "maximum": 9242,
+      "minimum": 6827,
+      "samples": [
+        9242,
+        6827
+      ]
+    },
+    "1": {
+      "maximum": 6943,
+      "minimum": 4829,
+      "samples": [
+        6943,
+        4829
+      ]
+    },
+    "2": {
+      "maximum": 6011,
+      "minimum": 4721,
+      "samples": [
+        6011,
+        4721
+      ]
+    },
+    "3": {
+      "maximum": 5626,
+      "minimum": 5071,
+      "samples": [
+        5071,
+        5626
+      ]
+    }
+  },
+  "replay_builds": [
+    {
+      "artifact": {
+        "bytes": 514872,
+        "sha256": "8c8ec08e2ed0a54f2cd5d0891968aae80d3caec4a37efef45861f4684e2d2807"
+      },
+      "built_snapshot": "b1d31ee2bf78ab2e76c1753e0490ccf9a752a38abe692e5ec540d5f34ce1b485",
+      "builtin_snapshot": "0a6afcd910a0e55dfcf8beeb3814ad2d52f3e2979a50530874f283f38cfb6ec6",
+      "reimport_snapshot": "b1d31ee2bf78ab2e76c1753e0490ccf9a752a38abe692e5ec540d5f34ce1b485",
+      "snapshot": "b1d31ee2bf78ab2e76c1753e0490ccf9a752a38abe692e5ec540d5f34ce1b485"
+    },
+    {
+      "artifact": {
+        "bytes": 514872,
+        "sha256": "1bced718c41009cb29cda0824c22b48a015f78765c5441e3a167d429d268b67e"
+      },
+      "built_snapshot": "e73fd46b00ef6abd1a69be2b7b51e9dd8d95a00150e4661986a912aeee872b4c",
+      "builtin_snapshot": "653a76be6cbb731098331ae3c57d3ea7941c3ef2c8edc796f8c5fdfa9fe0b523",
+      "reimport_snapshot": "e73fd46b00ef6abd1a69be2b7b51e9dd8d95a00150e4661986a912aeee872b4c",
+      "snapshot": "e73fd46b00ef6abd1a69be2b7b51e9dd8d95a00150e4661986a912aeee872b4c"
+    }
+  ],
+  "stable": {
+    "0": {
+      "available": 3,
+      "cancelled": false,
+      "confirmed_spend": 2,
+      "copied_bytes": 2,
+      "delivered_bytes": 2,
+      "dequeued_bytes": 2,
+      "retained_hold": 0
+    },
+    "1": {
+      "available": 2,
+      "cancelled": false,
+      "confirmed_spend": 3,
+      "copied_bytes": 3,
+      "delivered_bytes": 3,
+      "dequeued_bytes": 7,
+      "retained_hold": 0
+    },
+    "2": {
+      "available": 2,
+      "cancelled": true,
+      "confirmed_spend": 0,
+      "copied_bytes": 2,
+      "delivered_bytes": 0,
+      "dequeued_bytes": 2,
+      "retained_hold": 3
+    },
+    "3": {
+      "available": 2,
+      "cancelled": true,
+      "confirmed_spend": 0,
+      "copied_bytes": 3,
+      "delivered_bytes": 0,
+      "dequeued_bytes": 7,
+      "retained_hold": 3
+    }
+  }
+}

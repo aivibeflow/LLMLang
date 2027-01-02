@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    let witness = record::owned_paths::Owner { tag: 9i32 };\n    owned_paths::event(10i32);\n    if witness.tag != 9i32 { return -6i32; }\n    owned_paths::inner_error(owner)\n}"
+}

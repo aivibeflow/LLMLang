@@ -1,0 +1,46 @@
+{
+  "seed_37": {
+    "wire_counter": {
+      "O0": {
+        "rlib_sha256": "cdda8272ff569ef5b4ac268d4001a45b44dc6fc226ac9080ba8b54422970b02b",
+        "rust_metadata_sha256": "a9346fe6f0d2a406e3344ac3ac8eb9cb9f91b5659d2e21859fbd864ad549cff1"
+      },
+      "O3": {
+        "rlib_sha256": "a77d758b899449f1dd05682006a9a112a1303f8bba1f686578bc3b45f2a33637",
+        "rust_metadata_sha256": "48875fdd979cd2b0db4ea264c4e65afef8910c799aded5d0558f598920e01be8"
+      }
+    },
+    "wire_port": {
+      "O0": {
+        "rlib_sha256": "56081033eb6699a18b5b1fd322a8864eabc97cbf6ab7809929c5c12e271a0bd3",
+        "rust_metadata_sha256": "27c92c055c01e33e31a40dbd601a33ae5e49b5d4106f109ba588a383c3dbb57f"
+      },
+      "O3": {
+        "rlib_sha256": "e5bef83b15084a008a88db8fdc9156ee528644369e665dc6ceeb2a4ad1cd2637",
+        "rust_metadata_sha256": "f235726ddd089d5fbb3f3863357eeda8472f815d414e1455dfe7e4d04de44f72"
+      }
+    }
+  },
+  "seed_91": {
+    "wire_counter": {
+      "O0": {
+        "rlib_sha256": "b25754dd19b8291a64b5cbad82028fdeab55dc7eb1b33195adba56300a8d3013",
+        "rust_metadata_sha256": "b71f50d5d722c02d7d102ce43f01149b4945d4db7acc37b2d549c53b047f2082"
+      },
+      "O3": {
+        "rlib_sha256": "9cb3fe80e1f7317746a6b08bd246ef49bd50add02ff7f96d887efbb1ba87385b",
+        "rust_metadata_sha256": "637035195bc559c1b002b14cff4fbd9abf93e27cd07d17404720065e341307ff"
+      }
+    },
+    "wire_port": {
+      "O0": {
+        "rlib_sha256": "87833981638ce6fa9e9620b228daddd9c48f2488139f741d1e77eb76514383f6",
+        "rust_metadata_sha256": "1043ed04a24ed5135d4661ca96dc4f71e076cb48acb4c9197a1b637b8da6c798"
+      },
+      "O3": {
+        "rlib_sha256": "1236172f1abceedc81d6dacc335c0057a1838ada952525d93e5aa07918825a29",
+        "rust_metadata_sha256": "1a7f2616b1e0c267036aa21a3ea463169caebfacf4eaade07dd7f9d5495c57b4"
+      }
+    }
+  }
+}

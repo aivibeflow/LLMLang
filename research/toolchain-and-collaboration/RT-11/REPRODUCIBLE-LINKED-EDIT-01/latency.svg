@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 250" role="img" aria-labelledby="t d">
+<title id="t">Compiler elapsed time for the edited dependency</title>
+<desc id="d">Each row shows a paired observation. Circle means retained cache. Square means empty cache.</desc>
+<rect width="740" height="250" fill="white"/>
+<g font-family="sans-serif" font-size="14" fill="#213846">
+<text x="24" y="24">Rust compiler elapsed (ms) · retained cache circle · empty cache square</text>
+<text x="24" y="54">default · 37</text>
+<path d="M186 50h510" stroke="#b5bbc2"/>
+<circle cx="614.50" cy="50" r="5" fill="#166783"><title>231.056 ms</title></circle>
+<rect x="524.48" y="46" width="8" height="8" fill="#b74d20"><title>184.673 ms</title></rect>
+<text x="24" y="82">default · 91</text>
+<path d="M186 78h510" stroke="#b5bbc2"/>
+<circle cx="535.83" cy="78" r="5" fill="#166783"><title>188.633 ms</title></circle>
+<rect x="501.60" y="74" width="8" height="8" fill="#b74d20"><title>172.331 ms</title></rect>
+<text x="24" y="110">delivery · 37</text>
+<path d="M186 106h510" stroke="#b5bbc2"/>
+<circle cx="537.68" cy="106" r="5" fill="#166783"><title>189.629 ms</title></circle>
+<rect x="536.95" y="102" width="8" height="8" fill="#b74d20"><title>191.397 ms</title></rect>
+<text x="24" y="138">delivery · 91</text>
+<path d="M186 134h510" stroke="#b5bbc2"/>
+<circle cx="415.59" cy="134" r="5" fill="#166783"><title>123.801 ms</title></circle>
+<rect x="681.22" y="130" width="8" height="8" fill="#b74d20"><title>269.187 ms</title></rect>
+<text x="24" y="166">split debug · 37</text>
+<path d="M186 162h510" stroke="#b5bbc2"/>
+<circle cx="575.51" cy="162" r="5" fill="#166783"><title>210.031 ms</title></circle>
+<rect x="514.91" y="158" width="8" height="8" fill="#b74d20"><title>179.511 ms</title></rect>
+<text x="24" y="194">split debug · 91</text>
+<path d="M186 190h510" stroke="#b5bbc2"/>
+<circle cx="490.98" cy="190" r="5" fill="#166783"><title>164.451 ms</title></circle>
+<rect x="689.31" y="186" width="8" height="8" fill="#b74d20"><title>273.552 ms</title></rect>
+<text x="186" y="233">0</text><text x="696" y="233" text-anchor="end">275 ms</text>
+</g></svg>

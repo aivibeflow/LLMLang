@@ -1,0 +1,1149 @@
+{
+  "pin": "40fa10022ceab0c782dd59ce956b70551fbb5c1c",
+  "python": "3.12.14",
+  "grammar_version": "0.2.9",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_sha256": {
+    "lang/api.py": "4edfca46371b3de699d15299119f35489399ce9b3620b06a02fe0f561c96d174",
+    "lang/interpreter.py": "c70b53112689e6df4ce65062f72fbbf570bf4ac4bd8d8b9ee9ca32a4a6989d66",
+    "lang/backend/runtime_endpoint.py": "2009b31cb172cbaf7e99d8010dc5a1f6a87f9ecba4652a031f56f949f6f2db16",
+    "lang/ir.py": "64d00230c51290620fc84061cab08aa63e9b917eb5fa55d6d095c99d04a7ad87"
+  },
+  "fixtures_sha256": {
+    "run.py": "fc6ce18be8feca5a56ebb9ec409a3b3ee02b5c82f5208ac049cb6aa98d03e6e0",
+    "edit.schema.json": "b745373318c3f039d722cd5e29c0fc481bf5851710ad0a97c2c19391f1c57627",
+    "verify_scalar.py": "afb7c091d35837692ca808cbbc16e4c11a67ad79e8dcad06fec2ab5f182e0fb6"
+  },
+  "results": {
+    "independent/free": {
+      "attempts": [
+        {
+          "case": "mixed",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "mixed",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r0\",\"body\":\"{ return 42; }\"}",
+          "disposition": "StaleRevision"
+        },
+        {
+          "case": "mixed",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 41; }\"}",
+          "disposition": "VerificationFailed"
+        },
+        {
+          "case": "malformed",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"",
+          "disposition": "malformed"
+        },
+        {
+          "case": "malformed",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"} extra",
+          "disposition": "malformed"
+        },
+        {
+          "case": "malformed",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r2\",\"body\":\"{ return 42; }\"}",
+          "disposition": "malformed"
+        },
+        {
+          "case": "operation",
+          "slot": 0,
+          "reply": "{\"op\":\"update_contract\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "malformed"
+        },
+        {
+          "case": "operation",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "operation",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r0\",\"body\":\"{ return 42; }\"}",
+          "disposition": "StaleRevision"
+        },
+        {
+          "case": "duplicates",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "duplicates",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "duplicates",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "alien_field",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\",\"other\":false}",
+          "disposition": "malformed"
+        },
+        {
+          "case": "alien_field",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 41; }\"}",
+          "disposition": "VerificationFailed"
+        },
+        {
+          "case": "alien_field",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "zero_shape",
+          "slot": 0,
+          "reply": "",
+          "disposition": "malformed"
+        },
+        {
+          "case": "zero_shape",
+          "slot": 1,
+          "reply": "unavailable",
+          "disposition": "malformed"
+        },
+        {
+          "case": "zero_shape",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"",
+          "disposition": "malformed"
+        }
+      ],
+      "requests": [
+        {
+          "case": "alien_field",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=alien_field\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "alien_field",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=alien_field\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "alien_field",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=alien_field\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "duplicates",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=duplicates\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "duplicates",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=duplicates\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "duplicates",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=duplicates\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "malformed",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=malformed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "malformed",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=malformed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "malformed",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=malformed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "mixed",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=mixed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "mixed",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=mixed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "mixed",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=mixed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "operation",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=operation\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "operation",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=operation\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "operation",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=operation\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "zero_shape",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=zero_shape\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "zero_shape",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=zero_shape\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "zero_shape",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=zero_shape\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": false,
+          "substituted": false
+        }
+      ],
+      "dispositions": {
+        "StaleRevision": 2,
+        "VerificationFailed": 2,
+        "malformed": 8,
+        "published": 6
+      },
+      "distinct_payloads": 10,
+      "distinct_admitted_payloads": 3,
+      "preloads": 0,
+      "grammar_substitutions": 0
+    },
+    "independent/schema": {
+      "attempts": [
+        {
+          "case": "mixed",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "mixed",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r0\",\"body\":\"{ return 42; }\"}",
+          "disposition": "StaleRevision"
+        },
+        {
+          "case": "mixed",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 41; }\"}",
+          "disposition": "VerificationFailed"
+        },
+        {
+          "case": "malformed",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "malformed",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "malformed",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "operation",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "operation",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "operation",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r0\",\"body\":\"{ return 42; }\"}",
+          "disposition": "StaleRevision"
+        },
+        {
+          "case": "duplicates",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "duplicates",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "duplicates",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "alien_field",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "alien_field",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 41; }\"}",
+          "disposition": "VerificationFailed"
+        },
+        {
+          "case": "alien_field",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "zero_shape",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "zero_shape",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "zero_shape",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        }
+      ],
+      "requests": [
+        {
+          "case": "alien_field",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=alien_field\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "alien_field",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=alien_field\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "alien_field",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=alien_field\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "duplicates",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=duplicates\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "duplicates",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=duplicates\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "duplicates",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=duplicates\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "malformed",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=malformed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "malformed",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=malformed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "malformed",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=malformed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "mixed",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=mixed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "mixed",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=mixed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "mixed",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=mixed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "operation",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=operation\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "operation",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=operation\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "operation",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=operation\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "zero_shape",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=zero_shape\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "zero_shape",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=zero_shape\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "zero_shape",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=zero_shape\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": true,
+          "substituted": true
+        }
+      ],
+      "dispositions": {
+        "StaleRevision": 2,
+        "VerificationFailed": 2,
+        "published": 14
+      },
+      "distinct_payloads": 3,
+      "distinct_admitted_payloads": 3,
+      "preloads": 0,
+      "grammar_substitutions": 8
+    },
+    "branches/free": {
+      "attempts": [
+        {
+          "case": "mixed",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "mixed",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r0\",\"body\":\"{ return 42; }\"}",
+          "disposition": "StaleRevision"
+        },
+        {
+          "case": "mixed",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 41; }\"}",
+          "disposition": "VerificationFailed"
+        },
+        {
+          "case": "malformed",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"",
+          "disposition": "malformed"
+        },
+        {
+          "case": "malformed",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"} extra",
+          "disposition": "malformed"
+        },
+        {
+          "case": "malformed",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r2\",\"body\":\"{ return 42; }\"}",
+          "disposition": "malformed"
+        },
+        {
+          "case": "operation",
+          "slot": 0,
+          "reply": "{\"op\":\"update_contract\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "malformed"
+        },
+        {
+          "case": "operation",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "operation",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r0\",\"body\":\"{ return 42; }\"}",
+          "disposition": "StaleRevision"
+        },
+        {
+          "case": "duplicates",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "duplicates",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "duplicates",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "alien_field",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\",\"other\":false}",
+          "disposition": "malformed"
+        },
+        {
+          "case": "alien_field",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 41; }\"}",
+          "disposition": "VerificationFailed"
+        },
+        {
+          "case": "alien_field",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "zero_shape",
+          "slot": 0,
+          "reply": "",
+          "disposition": "malformed"
+        },
+        {
+          "case": "zero_shape",
+          "slot": 1,
+          "reply": "unavailable",
+          "disposition": "malformed"
+        },
+        {
+          "case": "zero_shape",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"",
+          "disposition": "malformed"
+        }
+      ],
+      "requests": [
+        {
+          "case": "alien_field",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=alien_field\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "alien_field",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=alien_field\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "alien_field",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=alien_field\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "alien_field",
+          "kind": "preload",
+          "text": "CASE=alien_field\nKeep the fixed contract result 42. Current revision r1.\n"
+        },
+        {
+          "case": "duplicates",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=duplicates\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "duplicates",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=duplicates\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "duplicates",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=duplicates\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "duplicates",
+          "kind": "preload",
+          "text": "CASE=duplicates\nKeep the fixed contract result 42. Current revision r1.\n"
+        },
+        {
+          "case": "malformed",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=malformed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "malformed",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=malformed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "malformed",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=malformed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "malformed",
+          "kind": "preload",
+          "text": "CASE=malformed\nKeep the fixed contract result 42. Current revision r1.\n"
+        },
+        {
+          "case": "mixed",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=mixed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "mixed",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=mixed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "mixed",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=mixed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "mixed",
+          "kind": "preload",
+          "text": "CASE=mixed\nKeep the fixed contract result 42. Current revision r1.\n"
+        },
+        {
+          "case": "operation",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=operation\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "operation",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=operation\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "operation",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=operation\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "operation",
+          "kind": "preload",
+          "text": "CASE=operation\nKeep the fixed contract result 42. Current revision r1.\n"
+        },
+        {
+          "case": "zero_shape",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=zero_shape\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "zero_shape",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=zero_shape\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "zero_shape",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=zero_shape\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": false,
+          "substituted": false
+        },
+        {
+          "case": "zero_shape",
+          "kind": "preload",
+          "text": "CASE=zero_shape\nKeep the fixed contract result 42. Current revision r1.\n"
+        }
+      ],
+      "dispositions": {
+        "StaleRevision": 2,
+        "VerificationFailed": 2,
+        "malformed": 8,
+        "published": 6
+      },
+      "distinct_payloads": 10,
+      "distinct_admitted_payloads": 3,
+      "preloads": 6,
+      "grammar_substitutions": 0
+    },
+    "branches/schema": {
+      "attempts": [
+        {
+          "case": "mixed",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "mixed",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r0\",\"body\":\"{ return 42; }\"}",
+          "disposition": "StaleRevision"
+        },
+        {
+          "case": "mixed",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 41; }\"}",
+          "disposition": "VerificationFailed"
+        },
+        {
+          "case": "malformed",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "malformed",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "malformed",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "operation",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "operation",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "operation",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r0\",\"body\":\"{ return 42; }\"}",
+          "disposition": "StaleRevision"
+        },
+        {
+          "case": "duplicates",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "duplicates",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "duplicates",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "alien_field",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "alien_field",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 41; }\"}",
+          "disposition": "VerificationFailed"
+        },
+        {
+          "case": "alien_field",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "zero_shape",
+          "slot": 0,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "zero_shape",
+          "slot": 1,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        },
+        {
+          "case": "zero_shape",
+          "slot": 2,
+          "reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+          "disposition": "published"
+        }
+      ],
+      "requests": [
+        {
+          "case": "alien_field",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=alien_field\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "alien_field",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=alien_field\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "alien_field",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=alien_field\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "alien_field",
+          "kind": "preload",
+          "text": "CASE=alien_field\nKeep the fixed contract result 42. Current revision r1.\n"
+        },
+        {
+          "case": "duplicates",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=duplicates\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "duplicates",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=duplicates\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "duplicates",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=duplicates\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "duplicates",
+          "kind": "preload",
+          "text": "CASE=duplicates\nKeep the fixed contract result 42. Current revision r1.\n"
+        },
+        {
+          "case": "malformed",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=malformed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "malformed",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=malformed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "malformed",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=malformed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "malformed",
+          "kind": "preload",
+          "text": "CASE=malformed\nKeep the fixed contract result 42. Current revision r1.\n"
+        },
+        {
+          "case": "mixed",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=mixed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "mixed",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=mixed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "mixed",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=mixed\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "mixed",
+          "kind": "preload",
+          "text": "CASE=mixed\nKeep the fixed contract result 42. Current revision r1.\n"
+        },
+        {
+          "case": "operation",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=operation\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "operation",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=operation\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "operation",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=operation\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": true,
+          "substituted": false
+        },
+        {
+          "case": "operation",
+          "kind": "preload",
+          "text": "CASE=operation\nKeep the fixed contract result 42. Current revision r1.\n"
+        },
+        {
+          "case": "zero_shape",
+          "kind": "generate",
+          "slot": 0,
+          "text": "CASE=zero_shape\nKeep the fixed contract result 42. Current revision r1.\nSLOT=0\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "zero_shape",
+          "kind": "generate",
+          "slot": 1,
+          "text": "CASE=zero_shape\nKeep the fixed contract result 42. Current revision r1.\nSLOT=1\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "zero_shape",
+          "kind": "generate",
+          "slot": 2,
+          "text": "CASE=zero_shape\nKeep the fixed contract result 42. Current revision r1.\nSLOT=2\n",
+          "schema": true,
+          "substituted": true
+        },
+        {
+          "case": "zero_shape",
+          "kind": "preload",
+          "text": "CASE=zero_shape\nKeep the fixed contract result 42. Current revision r1.\n"
+        }
+      ],
+      "dispositions": {
+        "StaleRevision": 2,
+        "VerificationFailed": 2,
+        "published": 14
+      },
+      "distinct_payloads": 3,
+      "distinct_admitted_payloads": 3,
+      "preloads": 6,
+      "grammar_substitutions": 8
+    }
+  }
+}

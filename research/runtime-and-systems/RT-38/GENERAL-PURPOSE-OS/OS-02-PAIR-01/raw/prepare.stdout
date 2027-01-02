@@ -1,0 +1,50 @@
+{
+  "argv": [
+    "/tmp/tcg/usr/bin/qemu-system-x86_64",
+    "-L",
+    "/tmp/tcg/usr/share/qemu",
+    "-bios",
+    "/tmp/tcg/usr/share/seabios/bios-256k.bin",
+    "-machine",
+    "pc,accel=tcg",
+    "-smp",
+    "1",
+    "-cpu",
+    "Nehalem,-vme,+pdpe1gb,-xsave,-xsaveopt,-xsavec,-fsgsbase,-invpcid,+syscall,+lm,enforce",
+    "-m",
+    "3G",
+    "-display",
+    "none",
+    "-vga",
+    "none",
+    "-nic",
+    "none",
+    "-monitor",
+    "none",
+    "-serial",
+    "stdio",
+    "-no-reboot",
+    "-kernel",
+    "/workspace/shared/os02-pair-bundle/images/kernel-x86_64-pc99",
+    "-initrd",
+    "/workspace/shared/os02-pair-bundle/images/sel4test-driver-image-x86_64-pc99"
+  ],
+  "env": {
+    "PATH": "/usr/bin:/bin",
+    "LC_ALL": "C",
+    "LD_LIBRARY_PATH": "/tmp/tcg/usr/lib/x86_64-linux-gnu"
+  },
+  "version": "QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)\nCopyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers\n",
+  "pins": {
+    "images/sel4test-driver-image-x86_64-pc99": "57a457033ce2b33fdf3d6e2296ed8a634a6b3559c2b056115245f8275b84e243",
+    "images/kernel-x86_64-pc99": "211231bb5795ddbcdb296d34c1c6640d77ebac3cd8f16e12d4465075fa3a74fc",
+    "archive.archive.o.cpio": "0f41b16770fe53cdbc8a007e8f7fb2453c88b8c1d05b1b83e2d1c34af212a2e9",
+    "sel4test-tests": "47115015afed646eec95ef2c02f7a2048bb5ebe12fe9ff0ebddfc19afc05c0b5",
+    "gen_config.h": "371fb6b0bb95271bd007c2f514ea28215ee3275362f103f1bde9ef5876dc09c6",
+    "simulate": "34645ed843b60f60dc9a443347951b4f24582ca07b002702e656bb4ab03e56cc",
+    "usr/bin/qemu-system-x86_64": "d3c1a558ad220e77a4412048c8d96b44f8c2b41c7ad2a4ecfe522a4b122fe067",
+    "usr/share/seabios/bios-256k.bin": "fc6d2ea888862e6b26d53fb877ab712324726eb8f44eb6baf076c64a31f1c3fb",
+    "usr/share/qemu/multiboot.bin": "13a3f9f119797b8776105f020f36572ce6a20fa2c60d3b8112818bfaefcdd348",
+    "usr/share/qemu/multiboot_dma.bin": "46def003b1c413cc4a5880d858ca54456ad6978d5fdb6e1b7d086b2905a66df0"
+  }
+}

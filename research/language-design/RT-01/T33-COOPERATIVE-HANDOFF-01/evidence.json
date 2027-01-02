@@ -1,0 +1,664 @@
+{
+  "base_evidence_sha256": "942af43700d0993ff735c469346f7cbb0bde0fe3cdb41ecb0d380744acd5c727",
+  "base_fixture_revision": "588d62b995bda94fdef2f74e5b04bea874a1e6c8",
+  "base_probe_sha256": "9ed82b903a1d2737c0f040f8a700e9523db0325ba1d77ca51dc4d1f10b18e924",
+  "controls_by_optimization": {
+    "0": {
+      "raw-cancel": [
+        "control raw_cancel lost_selected_result_on_destination"
+      ],
+      "wrong-registration": [
+        "control early_signal destination_registration_replaced",
+        "control refreshed_registration completed_on_destination"
+      ]
+    },
+    "3": {
+      "raw-cancel": [
+        "control raw_cancel lost_selected_result_on_destination"
+      ],
+      "wrong-registration": [
+        "control early_signal destination_registration_replaced",
+        "control refreshed_registration completed_on_destination"
+      ]
+    }
+  },
+  "counts_per_optimization": {
+    "accepted_body_requests": 18,
+    "destination_cleanup_requests_refused": 84,
+    "handoff_requests_refused": 84,
+    "histories": 36,
+    "histories_with_source_wakes_after_handoff": 24,
+    "moved_to_distinct_worker": 36,
+    "published_cancelled": 18,
+    "published_completed": 18,
+    "same_projected_receipt": 36,
+    "source_wakes_after_handoff": 60
+  },
+  "derived_probe_sha256": "9d005558943c198b786739cd349f5e2d1d01e5535b25605910d4de586d1c12a9",
+  "git": "git version 2.56.1",
+  "histories": [
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 0,
+      "published": 7,
+      "requesters_per_group": 1,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 0,
+      "published": 7,
+      "requesters_per_group": 1,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 1,
+      "published": 7,
+      "requesters_per_group": 1,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 1,
+      "published": 7,
+      "requesters_per_group": 1,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 4,
+      "published": 7,
+      "requesters_per_group": 1,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 4,
+      "published": 7,
+      "requesters_per_group": 1,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 0,
+      "published": 7,
+      "requesters_per_group": 2,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 0,
+      "published": 7,
+      "requesters_per_group": 2,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 1,
+      "published": 7,
+      "requesters_per_group": 2,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 1,
+      "published": 7,
+      "requesters_per_group": 2,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 4,
+      "published": 7,
+      "requesters_per_group": 2,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 4,
+      "published": 7,
+      "requesters_per_group": 2,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 0,
+      "published": 7,
+      "requesters_per_group": 4,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 0,
+      "published": 7,
+      "requesters_per_group": 4,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 1,
+      "published": 7,
+      "requesters_per_group": 4,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 1,
+      "published": 7,
+      "requesters_per_group": 4,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 4,
+      "published": 7,
+      "requesters_per_group": 4,
+      "selected": 7,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 0,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": false,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 4,
+      "published": 7,
+      "requesters_per_group": 4,
+      "selected": 7,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 0,
+      "published": -1,
+      "requesters_per_group": 1,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 0,
+      "published": -1,
+      "requesters_per_group": 1,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 1,
+      "published": -1,
+      "requesters_per_group": 1,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 1,
+      "published": -1,
+      "requesters_per_group": 1,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 4,
+      "published": -1,
+      "requesters_per_group": 1,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 4,
+      "published": -1,
+      "requesters_per_group": 1,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 0,
+      "published": -1,
+      "requesters_per_group": 2,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 0,
+      "published": -1,
+      "requesters_per_group": 2,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 1,
+      "published": -1,
+      "requesters_per_group": 2,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 1,
+      "published": -1,
+      "requesters_per_group": 2,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 4,
+      "published": -1,
+      "requesters_per_group": 2,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 4,
+      "published": -1,
+      "requesters_per_group": 2,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 0,
+      "published": -1,
+      "requesters_per_group": 4,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 0,
+      "published": -1,
+      "requesters_per_group": 4,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 1,
+      "published": -1,
+      "requesters_per_group": 4,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 1,
+      "published": -1,
+      "requesters_per_group": 4,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 4,
+      "published": -1,
+      "requesters_per_group": 4,
+      "selected": -1,
+      "signals_per_ready_group": 1
+    },
+    {
+      "accepted": {
+        "body": 1,
+        "cleanup": 0,
+        "destructor": 0,
+        "terminal": 0
+      },
+      "body_cancelled": true,
+      "distinct_cleanup_worker": true,
+      "finished_cleanup": true,
+      "handoff_accepted": 0,
+      "old_signals": 4,
+      "published": -1,
+      "requesters_per_group": 4,
+      "selected": -1,
+      "signals_per_ready_group": 4
+    }
+  ],
+  "machine": "x86_64",
+  "output_sha256": "63030ad1a45c988397ce8a7c0cbaebbe54aeb344c9e2199b1eb54ade044573df",
+  "python": "3.12.14",
+  "runtime_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "runtime_sha256": "f33238f461361d2e1b5b9ca931591e9d34852d647c36546cbe88349671bd0eac",
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "rustc_sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+  "sources_sha256": {
+    "research/language-design/RT-01/T33-COOPERATIVE-HANDOFF-01/probe.patch": "9a3b44ec5b25133fcd43e06fedb3e1f9882ddcb102a430e267ce4ba6bfb51f2c",
+    "research/language-design/RT-01/T33-COOPERATIVE-HANDOFF-01/run.py": "248c350f6728f289a80e3c7462b0a2779a1ee1d7fe194c9f10d81a51c775909c"
+  }
+}

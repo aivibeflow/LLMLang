@@ -1,0 +1,29 @@
+{
+  "calls": {
+    "alternative/d1": {
+      "child_cpu_ns": 3026048000,
+      "wall_ns": 3047219037
+    },
+    "alternative/d2": {
+      "child_cpu_ns": 2838581000,
+      "wall_ns": 2852628797
+    },
+    "alternative/d3": {
+      "child_cpu_ns": 3710635000,
+      "wall_ns": 3716739511
+    },
+    "original/d1": {
+      "child_cpu_ns": 2519061000,
+      "wall_ns": 2526906308
+    },
+    "original/d2": {
+      "child_cpu_ns": 2412235000,
+      "wall_ns": 2427073168
+    },
+    "original/d3": {
+      "child_cpu_ns": 2838149000,
+      "wall_ns": 2847374742
+    }
+  },
+  "setup_wall_ns": 1400884223
+}

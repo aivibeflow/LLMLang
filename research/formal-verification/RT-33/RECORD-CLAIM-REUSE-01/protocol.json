@@ -1,0 +1,20 @@
+{
+  "study": "backend-claim-correspondence",
+  "criterion": "c4",
+  "experiment": "RECORD-CLAIM-REUSE-01",
+  "baseline": "d2f666da4f4bb7cb84c3a8be6277c52367cf7df6",
+  "serverSource": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "Does ordinary record-result verification preserve the exact consumed contract and publication context when a differently authored claim renders to the same violation query, and does it recompute and reject a wrong claim?",
+  "subjects": ["A: value then tag 1", "B: tag 1 then value", "wrong: tag 2 then value"],
+  "canonicalFixture": "bodies.json",
+  "scope": "Pure literal record construction, one U8 input, two named U8 fields, ordinary exact offered and public contract equality. Use only authored workspaces, existing solver, report and published proof-obligation records.",
+  "independentOracle": "The source yields (input,1) for every integer 0..255. Ground each distinct captured request at all 256 values. Expect UNSAT throughout A and B and SAT throughout wrong. Check witnesses and publication roles independently of reuse counters.",
+  "predictions": [
+    "A first request performs fresh checks and the exact repeat reuses both verified roles.",
+    "Edit B preserves canonical body and exact record pin and changes consumed contract, implementation and interface pins. A and B render byte-equal queries after dropping only transport timeout lines. The first B request must agree with freshly authored exact B in result, selected verification scope and freshness.",
+    "Wrong tag keeps the body fixed, changes the exact formulas, disagrees with the independent oracle on all 256 inputs, reports a counterexample and is refused on ordinary commit. It does not reuse A or B as a proof.",
+    "Keep separate exact role persistence and content-addressed solver reuse. Check the two roles in published A and B records and preserve the solver dependencies. A return to an original exact scope may reuse matching rows."
+  ],
+  "falsifiers": ["A cross-claim stale cache hit or wrong claim admitted", "A role or result inconsistent with an independently prepared fresh catalog", "A captured formula differing from the enumerated source/claim relation", "A conclusion hides an unsupported route or equates identical solver bytes with identical proof scope"],
+  "samplePlan": "Run the prime/change/repeat track and independent catalogs at Python hash seeds 37 and 91. Use standard direct solver for summaries and a separate forwarding diagnostic for wire capture. Archive counts and stable evidence, not timings."
+}

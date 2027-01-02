@@ -1,0 +1,16 @@
+{
+  "new_hosted_runs": 0,
+  "offline_controls": {
+    "api_completion_without_zip": "artifact_unavailable",
+    "duplicate_member": "refused",
+    "low_disk": "partial_receipt",
+    "nonstrict_option": "refused",
+    "proof_disagrees_with_host": "refused",
+    "unexpected_member": "refused",
+    "wrong_archive_digest": "refused",
+    "wrong_artifact_run_association": "refused",
+    "wrong_image_config": "refused",
+    "wrong_job_revision": "refused",
+    "wrong_remaining_goal": "refused"
+  }
+}

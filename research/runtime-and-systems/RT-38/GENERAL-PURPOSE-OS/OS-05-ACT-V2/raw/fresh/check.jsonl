@@ -1,0 +1,15 @@
+{"mode": "fresh", "checker": {"revision": "7dea0beb2aabc5b3dac47f3de8520a7b591391c7", "uid": 1000, "kernel": "6.18.64", "python": "3.12.16", "sha256": {"protocol.md": "30353a35db12bfafed932cf8381692bd94e36fb2e2d63c3a2baf3cc5d4fb0bc6", "pin.py": "5bd0994e92b1a98d4f1f501b4ad13b842afa50a57ac1b7d9ae9f54fa9d2f691a", "fixture.json": "0a70a06a627e95419b34f25b3076c0f8c69153ab8796d76367bf29563185fa8f", "host.py": "71d5c60eebe7bb7667dc78de09c9bf83aaf96d65e0a86ed9c6d0771269893f81", "service.py": "1b5381edca48f53bf4b84fbc9abc691e17e50a029b8173f63cece5c211d2038f", "check.py": "081a075a1350cc6b1cefba8238775251aeb871e74a14e2f42aba9251f425c747"}}, "subject": "7dea0beb2aabc5b3dac47f3de8520a7b591391c7", "digest": "70ae0970667346ad87e49e6779a58ad90430a13329ef6f5222901318274a36ab", "clean": "accepted"}
+{"control": "omit", "result": "count"}
+{"control": "duplicate", "result": "count"}
+{"control": "order", "result": "wave-order"}
+{"control": "revision", "result": "wave 1"}
+{"control": "client", "result": "wave 1"}
+{"control": "two-leaders", "result": "wave 2"}
+{"control": "early-ready", "result": "wave 2"}
+{"control": "false-success", "result": "wave 1"}
+{"control": "leak", "result": "wave 1"}
+{"control": "stale-binding", "result": "wave 1"}
+{"control": "old-generation", "result": "wave 2"}
+{"control": "warm-launch", "result": "wave 3"}
+{"control": "wrong-exit", "result": "shutdown"}
+{"control": "missing-cleanup", "result": "cleanup-shape"}

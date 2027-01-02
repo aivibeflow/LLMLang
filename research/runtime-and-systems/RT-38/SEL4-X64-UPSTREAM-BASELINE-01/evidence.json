@@ -1,0 +1,213 @@
+{
+  "active_source_statements": {
+    "refinement": {
+      "line": 842,
+      "statement": "ADT_H uop \\<sqsubseteq> ADT_A uop"
+    },
+    "refinement2": {
+      "line": 992,
+      "statement": "ADT_C uop \\<sqsubseteq> ADT_H uop"
+    },
+    "seL4_refinement": {
+      "line": 1004,
+      "statement": "ADT_C uop \\<sqsubseteq> ADT_A uop"
+    },
+    "true_refinement": {
+      "line": 1108,
+      "statement": "kernel_global.ADT_C symbol_table x64KSKernelVSpace_C uop \\<sqsubseteq> ADT_H uop"
+    }
+  },
+  "commented_fastpath_statements": {
+    "fp_refinement": {
+      "line": 998,
+      "statement": "ADT_FP_C uop \\<sqsubseteq> ADT_H uop"
+    },
+    "seL4_fastpath_refinement": {
+      "line": 1009,
+      "statement": "ADT_FP_C uop \\<sqsubseteq> ADT_A uop"
+    },
+    "true_fp_refinement": {
+      "line": 1121,
+      "statement": "kernel_global.ADT_FP_C symbol_table armKSKernelVSpace_C uop \\<sqsubseteq> ADT_H uop"
+    }
+  },
+  "coverage": "pinned upstream source and documentation audit; no proof replay",
+  "pc99_metadata": {
+    "Contrib": "\"Data61\"",
+    "Maintained": "\"seL4 Foundation\"",
+    "arch": "x64",
+    "cmake_plat": "x86_64",
+    "iommu": "true",
+    "parent": "/Hardware/",
+    "platform": "PC99",
+    "simulation_only": "false",
+    "simulation_target": "true",
+    "verification": "[X64]",
+    "virtualization": "true"
+  },
+  "release": "seL4 17.0.0",
+  "release_manifest_projects": {
+    "HOL": "ab03cec5200c8b23f9ba60c5cea958cfcd0cd158",
+    "graph-refine": "33d94bbdd6448ada368d4d925935e8cfdf7d93b4",
+    "isabelle": "refs/tags/Isabelle2025-2",
+    "l4v": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+    "polyml": "bf2020d077bfbb1c5911dcef20bd275c95da7162",
+    "seL4": "62e345c240a15671484530b4e6e069ce266c28d7"
+  },
+  "resolved_isabelle_commit": "e64f55a6b7d0e803f73f13e346e7630f3f021dc8",
+  "scoped_verified_properties": [
+    "C-level functional correctness, no fast path"
+  ],
+  "session_parents": {
+    "AInvs": "ASpec",
+    "ASpec": "Word_Lib",
+    "BaseRefine": "AInvs",
+    "CBaseRefine": "CSpec",
+    "CKernel": "CParser",
+    "CRefine": "CBaseRefine",
+    "CSpec": "CKernel",
+    "ExecSpec": "Word_Lib",
+    "Refine": "BaseRefine"
+  },
+  "sources": {
+    "c_refinement": {
+      "bytes": 48747,
+      "git_blob": "4c03de8dad09a6c88d9b8e727fd7a52c15a61efd",
+      "sha256": "569a5a6bae6421752bfd15b7f2fae9ec1dcba48a13ad9bd9418e115e4ab65b3b",
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/proof/crefine/X64/Refine_C.thy"
+    },
+    "design_refinement": {
+      "bytes": 40323,
+      "git_blob": "bce948fd573e5aa60ad5b9727d2a53d3fc7e2fa1",
+      "sha256": "615078e897c6e25be0a06076e7d139fd1862b7d32c1af7b5ac66e89c7c851539",
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/proof/refine/Refine.thy"
+    },
+    "kernel_config": {
+      "bytes": 1066,
+      "git_blob": "6a382b203f59fc1cc85c299fd8b6dd092348a390",
+      "sha256": "9b4d77b1a582c63111accf875c3f65fa7ae505477cac698d850ffa693dce2048",
+      "url": "https://raw.githubusercontent.com/seL4/seL4/62e345c240a15671484530b4e6e069ce266c28d7/src/plat/pc99/config.cmake"
+    },
+    "manifest": {
+      "bytes": 886,
+      "git_blob": "f8e6053a6440ed5157131c97f128a2f5892ed78e",
+      "sha256": "18d3c99282878462b2c863c79f1dad9bb5bb86666329d411f468deb3d7302f3a",
+      "url": "https://raw.githubusercontent.com/seL4/verification-manifest/f412116c93f43eb4d0726e3ddc06a5b42f2bb952/17.0.0.xml"
+    },
+    "pc99_hardware": {
+      "bytes": 369,
+      "git_blob": "35be04dc6dac916ff7a919279e036fc96256e17e",
+      "sha256": "f70165c1503b0b6e77923edcfe3427951e7b489aacb08abb0a75d32c2f18cc55",
+      "url": "https://raw.githubusercontent.com/seL4/docs/97021d2f0b9458703d2254a34553a57f1f2ec3a1/Hardware/X64.md"
+    },
+    "proof_root": {
+      "bytes": 4314,
+      "git_blob": "f70b5815808cbe1cb66d9efb8787893ef615990c",
+      "sha256": "01160bd4b7648166982256fe01605d6347a551b5e35568ed7f0bbf7194dc55d6",
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/proof/ROOT"
+    },
+    "proof_tests": {
+      "bytes": 2437,
+      "git_blob": "20c9ec102f3e9f5341b9598b366fd635fb7dc744",
+      "sha256": "f970a3f2e3627c7124d887bda0f5e33a887a686f6f1cd4b93255a0501abffe6c",
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/proof/tests.xml"
+    },
+    "spec_root": {
+      "bytes": 2716,
+      "git_blob": "3e802241cbe347100330995c4cb77e0e9010211a",
+      "sha256": "b2d2b32a1aabf3d7a4b2b632d2181efdb9d447b912e15c65045c96a193e6eb65",
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/ROOT"
+    },
+    "spec_tests": {
+      "bytes": 1333,
+      "git_blob": "cae07e359004bfba9820bdd0b433dfecb6613e25",
+      "sha256": "f47dc12deb523e283e9271ce2e80f3a19e1c0b50a8d3dded69dfcfe1f9e02fcc",
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/tests.xml"
+    },
+    "verified_configurations": {
+      "bytes": 8341,
+      "git_blob": "807da27144e0c098c3fd718fee7247070a2e3e6d",
+      "sha256": "367d42f266ab7df5417ade8667462b4e39c5b8131189024b605ddb1f43c6d282",
+      "url": "https://raw.githubusercontent.com/seL4/docs/97021d2f0b9458703d2254a34553a57f1f2ec3a1/projects/sel4/verified-configurations.md"
+    }
+  },
+  "upstream_test_targets": {
+    "AInvs": {
+      "attributes": {
+        "cpu-timeout": "14400",
+        "name": "AInvs"
+      },
+      "command": "make AInvs",
+      "file": "proof_tests"
+    },
+    "ASpec": {
+      "attributes": {
+        "name": "ASpec"
+      },
+      "command": "make ASpec",
+      "file": "spec_tests"
+    },
+    "BaseRefine": {
+      "attributes": {
+        "name": "BaseRefine"
+      },
+      "command": "make BaseRefine",
+      "file": "proof_tests"
+    },
+    "CBaseRefine": {
+      "attributes": {
+        "cpu-timeout": "28800",
+        "name": "CBaseRefine"
+      },
+      "command": "make CBaseRefine",
+      "file": "proof_tests"
+    },
+    "CKernel": {
+      "attributes": {
+        "cpu-timeout": "28800",
+        "name": "CKernel"
+      },
+      "command": "make CKernel",
+      "file": "proof_tests"
+    },
+    "CRefine": {
+      "attributes": {
+        "cpu-timeout": "36000",
+        "name": "CRefine"
+      },
+      "command": "make CRefine",
+      "file": "proof_tests"
+    },
+    "CSpec": {
+      "attributes": {
+        "cpu-timeout": "14400",
+        "name": "CSpec"
+      },
+      "command": "make CSpec",
+      "file": "proof_tests"
+    },
+    "ExecSpec": {
+      "attributes": {
+        "name": "ExecSpec"
+      },
+      "command": "make ExecSpec",
+      "file": "spec_tests"
+    },
+    "Refine": {
+      "attributes": {
+        "cpu-timeout": "28800",
+        "name": "Refine"
+      },
+      "command": "make Refine",
+      "file": "proof_tests"
+    },
+    "c-kernel": {
+      "attributes": {
+        "cpu-timeout": "1800",
+        "name": "c-kernel"
+      },
+      "command": "make c-kernel",
+      "file": "proof_tests"
+    }
+  }
+}

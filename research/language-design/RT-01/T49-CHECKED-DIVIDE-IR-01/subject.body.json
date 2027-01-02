@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    unsafe {\n        *out = 1i64;\n        if !enabled {\n            *c_offset(out, 1i64) = 2i64;\n            return x as I64;\n        }\n        let q = t49_ir::checked(x, d, count);\n        if q >= 4294967296i64 { return q; }\n        *c_offset(out, 1i64) = 3i64;\n        *c_offset(out, 2i64) = q;\n        let r = if replace {\n            t49_ir::checked(x, e, count)\n        } else {\n            t49_ir::checked(x, d, count)\n        };\n        if r >= 4294967296i64 { return r; }\n        *c_offset(out, 3i64) = 4i64;\n        *c_offset(out, 4i64) = r;\n        let sum = q + r;\n        if sum < -2147483648i64 || sum > 2147483647i64 { return 4294967297i64; }\n        sum\n    }\n}\n"
+}

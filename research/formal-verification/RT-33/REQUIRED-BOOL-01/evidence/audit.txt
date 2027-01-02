@@ -1,0 +1,16 @@
+setup ns 10691487126
+first 9128507550 False
+zip 11474742888 False
+run_id 13226409197 True
+implementation_hash 13624158218 True
+obligation_hash 15395040439 True
+query_digest 12853870753 True
+stale 995436794 True
+damaged 12930093727 True
+fallback 20730539779 False
+rejected omit
+rejected duplicate
+rejected subject
+rejected revision
+rejected verdict
+rejected state

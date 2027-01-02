@@ -1,0 +1,4 @@
+{
+  "gross": {"canonicalBody": "{ return u * q; }"},
+  "policy": {"canonicalBody": "{ let gross = u * q; if q > @qmax@ { return gross; } if gross @cmp@ @threshold@ { let net = gross - @reduction@; if net < @floor@ { return @floor@; } return net; } return gross; }"}
+}

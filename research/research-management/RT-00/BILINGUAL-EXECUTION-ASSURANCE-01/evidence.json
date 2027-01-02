@@ -1,0 +1,476 @@
+{
+  "checked_architecture": {
+    "082": {
+      "blob": "f080c7a28d0eab42b2671a0f844b09fcad1110f3",
+      "bytes": 10543,
+      "path": "draft/adr/082-native-verification-ir-and-vcg.md",
+      "rule_lines": {
+        "VER-ARCH-001": 29,
+        "VER-ARCH-002": 30,
+        "VER-ARCH-005": 33,
+        "VER-ARCH-006": 34,
+        "VER-ARCH-007": 35,
+        "VER-ARCH-008": 36,
+        "VER-ARCH-012": 40
+      },
+      "sha256": "fb7f3ff552465196fcaca507bff0b6b7a76697dce8a8b21099a9950f9aca2e02",
+      "status": "- **Status** — Accepted"
+    },
+    "083": {
+      "blob": "7e9548d516f66a5cf9fb16f258dd9598ca5419b2",
+      "bytes": 10799,
+      "path": "draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md",
+      "rule_lines": {
+        "SMT-ARCH-002": 34,
+        "SMT-ARCH-003": 35,
+        "SMT-ARCH-011": 43,
+        "SMT-ARCH-013": 45,
+        "SMT-ARCH-014": 46,
+        "SMT-ARCH-015": 47
+      },
+      "sha256": "d3430837cbadc66bd769796ccc016f53fe965cce5a58137093e2ede24b2e0173",
+      "status": "- **Status** — Accepted"
+    }
+  },
+  "protocol_sha256": "68231fb3ddefd3add15469d46e577eeb3b08cca62bee1acad89a9ddf92f59bad",
+  "review": [
+    {
+      "disposition": "aligned",
+      "files": {
+        "english": {
+          "historical_lines": [
+            715,
+            718
+          ],
+          "level": 2,
+          "lines": [
+            719,
+            722
+          ],
+          "same_bytes": true,
+          "sha256": "e50395f527ede9746c48d691603348e428577d1c40dd019c191e20c7825c5a42",
+          "title": "## 14. Interpreter, VM, and Native Compilation"
+        },
+        "russian": {
+          "historical_lines": [
+            716,
+            719
+          ],
+          "level": 2,
+          "lines": [
+            720,
+            723
+          ],
+          "same_bytes": true,
+          "sha256": "acd37b1d897ac60693f0dca341c6771746bb39d9f5bc822b6c78431de6fafe30",
+          "title": "## 14. Интерпретатор, VM и нативная компиляция"
+        }
+      },
+      "meaning": "Both propose several execution modes sharing language semantics.",
+      "scope": "The statement is a proposal and supplies no backend coverage.",
+      "section": "14"
+    },
+    {
+      "disposition": "aligned",
+      "files": {
+        "english": {
+          "historical_lines": [
+            719,
+            727
+          ],
+          "level": 3,
+          "lines": [
+            723,
+            731
+          ],
+          "same_bytes": true,
+          "sha256": "092662395b6618b2ce6d83fe51cd3cf8595bdc8bd2b318315808e57a73a715ce",
+          "title": "### 14.1. Graph Interpreter"
+        },
+        "russian": {
+          "historical_lines": [
+            720,
+            728
+          ],
+          "level": 3,
+          "lines": [
+            724,
+            732
+          ],
+          "same_bytes": true,
+          "sha256": "91517236880a37594b234b4d94c57ba791acc0e14b76f1482816918dbfd37e98",
+          "title": "### 14.1. Graph Interpreter"
+        }
+      },
+      "meaning": "Both let the interpreter run a model or one graph node and inspect state and dependencies.",
+      "scope": "The five uses describe development capabilities without promising production execution support.",
+      "section": "14.1"
+    },
+    {
+      "disposition": "aligned",
+      "files": {
+        "english": {
+          "historical_lines": [
+            728,
+            739
+          ],
+          "level": 3,
+          "lines": [
+            732,
+            743
+          ],
+          "same_bytes": true,
+          "sha256": "3832237918a49275a34b5b059611e072fffd5147251f455f9d7d509a94c31e47",
+          "title": "### 14.2. Bytecode VM"
+        },
+        "russian": {
+          "historical_lines": [
+            729,
+            740
+          ],
+          "level": 3,
+          "lines": [
+            733,
+            744
+          ],
+          "same_bytes": true,
+          "sha256": "2fa1d2f2ff9704b1c940b667806b2f7bf0ff84cd901c086d0538737508d446b9",
+          "title": "### 14.2. Bytecode VM"
+        }
+      },
+      "meaning": "Both describe validated bytecode as the proposed initial target, with portability, isolation, resource control and runtime checks.",
+      "scope": "The bytecode validator and original SPG have separate roles. The passage does not establish a maintained VM.",
+      "section": "14.2"
+    },
+    {
+      "disposition": "aligned",
+      "files": {
+        "english": {
+          "historical_lines": [
+            740,
+            748
+          ],
+          "level": 3,
+          "lines": [
+            744,
+            752
+          ],
+          "same_bytes": true,
+          "sha256": "9b9bf9da569a4bb81259619e3318f082f6ba416f4900e04722cadc2d2571ac18",
+          "title": "### 14.3. Native Backend"
+        },
+        "russian": {
+          "historical_lines": [
+            741,
+            749
+          ],
+          "level": 3,
+          "lines": [
+            745,
+            753
+          ],
+          "same_bytes": true,
+          "sha256": "24a064218ca4cd2d110b165abae7762003a3c830c8374337f27e33269137fbd2",
+          "title": "### 14.3. Native Backend"
+        }
+      },
+      "meaning": "Both describe a native backend producing target machine code such as x86-64 and ARM64 for performance and systems workloads.",
+      "scope": "Architecture names are examples and do not establish verified target profiles.",
+      "section": "14.3"
+    },
+    {
+      "disposition": "aligned",
+      "files": {
+        "english": {
+          "historical_lines": [
+            749,
+            754
+          ],
+          "level": 3,
+          "lines": [
+            753,
+            758
+          ],
+          "same_bytes": true,
+          "sha256": "f2ae4317197426e4e64ab856906f76c6eefeb1b9d276ffdc0c2c617139b2bb3d",
+          "title": "### 14.4. Unified Semantics"
+        },
+        "russian": {
+          "historical_lines": [
+            750,
+            755
+          ],
+          "level": 3,
+          "lines": [
+            754,
+            759
+          ],
+          "same_bytes": true,
+          "sha256": "fb878943c5f13bae89610193da4d8c577c6cb22338b13656923e471741ae9927",
+          "title": "### 14.4. Единая семантика"
+        }
+      },
+      "meaning": "Both require a common language semantics across the interpreter, VM and native backend, preventing development and production divergence.",
+      "scope": "The common semantics are a design condition. A native example alone does not show preservation.",
+      "section": "14.4"
+    },
+    {
+      "disposition": "structural",
+      "files": {
+        "english": {
+          "historical_lines": [
+            755,
+            756
+          ],
+          "level": 2,
+          "lines": [
+            759,
+            760
+          ],
+          "same_bytes": true,
+          "sha256": "ffbab3857740dfb8a279402836190850f72598b7dd68b60a0b05ac419a52d2bf",
+          "title": "## 15. Trusted Computing Base and Transformation Verification"
+        },
+        "russian": {
+          "historical_lines": [
+            756,
+            757
+          ],
+          "level": 2,
+          "lines": [
+            760,
+            761
+          ],
+          "same_bytes": true,
+          "sha256": "6831421e3ac0fcd54ee32577358b37c5733c4d1130a2635e244494e61266863f",
+          "title": "## 15. Доверенная база и проверка преобразований"
+        }
+      },
+      "meaning": "Both introduce the TCB and transformation verification.",
+      "scope": "This parent section has no independent substantive sentence.",
+      "section": "15"
+    },
+    {
+      "disposition": "modality",
+      "files": {
+        "english": {
+          "historical_lines": [
+            757,
+            766
+          ],
+          "level": 3,
+          "lines": [
+            761,
+            770
+          ],
+          "same_bytes": true,
+          "sha256": "e53d2fb2829e11fde1bb87fbab4e274ffb1969dd7995a64c0f5dab369f676148",
+          "title": "### 15.1. Trusted Computing Base"
+        },
+        "russian": {
+          "historical_lines": [
+            758,
+            767
+          ],
+          "level": 3,
+          "lines": [
+            762,
+            771
+          ],
+          "same_bytes": true,
+          "sha256": "bec69ae120fb98ececdc39ae0f1b18e7051bf5c4868aeb1e5393b1e74a0ca902",
+          "title": "### 15.1. Trusted Computing Base"
+        }
+      },
+      "meaning": "The English TCB should be small. Russian uses должна for the size goal, which reads more strongly. Both list the same four candidate trust components and exclude the LLM.",
+      "scope": "The size wording deserves explicit alignment if used normatively. Neither list is an exhaustive current per-artifact trust inventory.",
+      "section": "15.1"
+    },
+    {
+      "disposition": "modality",
+      "files": {
+        "english": {
+          "historical_lines": [
+            767,
+            794
+          ],
+          "level": 3,
+          "lines": [
+            771,
+            798
+          ],
+          "same_bytes": true,
+          "sha256": "1041b676cbca7643a33187ba31647375e2d55f64a933cfda818586a65f2ab0a1",
+          "title": "### 15.2. Proof-Carrying Compilation"
+        },
+        "russian": {
+          "historical_lines": [
+            768,
+            795
+          ],
+          "level": 3,
+          "lines": [
+            772,
+            799
+          ],
+          "same_bytes": true,
+          "sha256": "1a6af7b716180cb0947734fcdce4c728ce772f85a4a155cdc61938f22c7c5668",
+          "title": "### 15.2. Proof-Carrying Compilation"
+        }
+      },
+      "meaning": "Russian uses должны where the English says transformations should carry preservation evidence. Both condition the requirement on feasibility and allow independent checks of individual translation results.",
+      "scope": "The shared pipeline diagram is illustrative. Both warn against any claim of proved execution with only source correctness checked.",
+      "section": "15.2"
+    },
+    {
+      "disposition": "aligned",
+      "files": {
+        "english": {
+          "historical_lines": [
+            795,
+            800
+          ],
+          "level": 3,
+          "lines": [
+            799,
+            804
+          ],
+          "same_bytes": true,
+          "sha256": "e0663f420af9f95a74c3c33ffbdeae45ff4e0d1c7b7b7ead42e63ff4a3564b24",
+          "title": "### 15.3. Scope of Guarantees"
+        },
+        "russian": {
+          "historical_lines": [
+            796,
+            801
+          ],
+          "level": 3,
+          "lines": [
+            800,
+            805
+          ],
+          "same_bytes": true,
+          "sha256": "e08b78c36334a99e207d1dc5c096396072780cd39746b5eb9d7408c0745f5789",
+          "title": "### 15.3. Граница гарантий"
+        }
+      },
+      "meaning": "Both restrict a formal proof to a formal specification and leave actual user intent to requirements analysis, review and human acceptance.",
+      "scope": "The earlier source finding applies unchanged. Neither form says that proof certifies the requirement itself.",
+      "section": "15.3"
+    },
+    {
+      "disposition": "aligned",
+      "files": {
+        "english": {
+          "historical_lines": [
+            801,
+            817
+          ],
+          "level": 2,
+          "lines": [
+            805,
+            821
+          ],
+          "same_bytes": true,
+          "sha256": "9d7c67f054886c9e46bc8049ee4ad0e89053270526b519596bf5d9d58bcef980",
+          "title": "## 16. Proposed Development Cycle"
+        },
+        "russian": {
+          "historical_lines": [
+            802,
+            818
+          ],
+          "level": 2,
+          "lines": [
+            806,
+            822
+          ],
+          "same_bytes": true,
+          "sha256": "e692ca05d78a97042d2d8e3d5b00055ba691921f5e1f5418d3d760c0e638f17b",
+          "title": "## 16. Предлагаемый цикл разработки"
+        }
+      },
+      "meaning": "Both order ten proposed development steps and bind every result to precise input content hashes and tool configuration. Both invalidate dependents after a hash-relevant edit and permit unchanged subgraph reuse.",
+      "scope": "This says what the design should do. Neither text demonstrates a real cache hit, full dependency graph or live model workflow.",
+      "section": "16"
+    },
+    {
+      "disposition": "aligned",
+      "files": {
+        "english": {
+          "historical_lines": [
+            818,
+            837
+          ],
+          "level": 2,
+          "lines": [
+            822,
+            841
+          ],
+          "same_bytes": true,
+          "sha256": "3952127e89c515e307d2833d8ef9020796e64bf9d44a8626e27b011502f5d8ee",
+          "title": "## 17. Possible Prototype Technology Stack"
+        },
+        "russian": {
+          "historical_lines": [
+            819,
+            838
+          ],
+          "level": 2,
+          "lines": [
+            823,
+            842
+          ],
+          "same_bytes": true,
+          "sha256": "d22af7c392f820aaa09619e46ddea5b735aac4cdfc45107cb7f32bff20648a40",
+          "title": "## 17. Возможный технологический стек прототипа"
+        }
+      },
+      "meaning": "Both list nine provisional technology choices, including custom typed IR, Rust, SMT, VM and LLVM as a possible backend.",
+      "scope": "The historical choice table does not define the authoritative verification IR or make a solver, VM or LLVM mandatory.",
+      "section": "17"
+    }
+  ],
+  "review_sha256": "ffbb7bc3e7c04bf61a88b698af2491fe47449b0bc04157bff0016e8d95cc1d00",
+  "sources": {
+    "english": {
+      "current": {
+        "blob": "092fc8574c03d9c6aead43214df27c0e5034fecc",
+        "bytes": 45238,
+        "sha256": "997a95a73660576322fc0ab51497b741fdca11946059c4a899f3ddb342e8f229"
+      },
+      "historical": {
+        "blob": "2f592de203f5ae38529b8e539f79bf9279b5f1dd",
+        "bytes": 44105,
+        "sha256": "7b9a3b0c4de16f2c94257191b0e23ecf15a31b27fa2582e5ff69666905be6850"
+      },
+      "path": "research/language-design/RT-01/LLMLang-CONCEPT.md"
+    },
+    "russian": {
+      "current": {
+        "blob": "058cd53c23adf68e517ddb247c6d9197b0c74d0c",
+        "bytes": 69649,
+        "sha256": "87884c9fdede57c8931d4964f9094485fb94e179b25c17c84f26cdbce147ad89"
+      },
+      "historical": {
+        "blob": "afa27041670e0d295bd7e0d9d0a3c96c2c584d62",
+        "bytes": 69024,
+        "sha256": "624fe09791cd70e06d65821e55582ea5c21e6d086f1d17dfca5d737b577c50de"
+      },
+      "path": "research/language-design/RT-01/LLMLang-CONCEPT.ru.md"
+    }
+  },
+  "structure": {
+    "pipeline_sha256": "d2108b81e3036f7f4d14ea63afc29ad7cd636c130d961431306b456f704d14bb",
+    "profiles": {
+      "english": {
+        "concept_development_steps": 10,
+        "provisional_technology_rows": 9
+      },
+      "russian": {
+        "concept_development_steps": 10,
+        "provisional_technology_rows": 9
+      }
+    }
+  }
+}

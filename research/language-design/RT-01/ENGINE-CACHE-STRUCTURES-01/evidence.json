@@ -1,0 +1,154 @@
+{
+  "lifecycle": {
+    "sglang": {
+      "evicted_after_release": 2,
+      "evicted_while_prefix_locked": 4,
+      "freed_index_rows_sorted": [
+        [
+          [
+            1,
+            2
+          ],
+          0
+        ],
+        [
+          [
+            3,
+            4
+          ],
+          0
+        ],
+        [
+          [
+            5,
+            6
+          ],
+          0
+        ]
+      ],
+      "post_reset_prefix": 0,
+      "shared_branch_slots": 6,
+      "split_prefix": 2
+    },
+    "vllm": {
+      "cold_prefix": 0,
+      "post_eviction_prefix": 2,
+      "post_reset_prefix": 0,
+      "prompt_logprobs_prefix": 0,
+      "reset_after_release": true,
+      "reset_with_references": false,
+      "unavailable_group_prefix": 0,
+      "warm_manager_prefix": 2,
+      "warm_pool_prefix": 4
+    }
+  },
+  "matched_grid": {
+    "alphabet": [
+      1,
+      2
+    ],
+    "max_word_length": 5,
+    "observations_sha256": "3c9b4c28003f892938d3c3cdef7372ed5bab10e6ac878281fd87e67ea6e443ba",
+    "pages": {
+      "1": {
+        "cases": 7938,
+        "manager_empty_stimuli_excluded": 126,
+        "manager_reserved_boundary": 258,
+        "sglang_nonzero": 1922,
+        "vllm_manager_nonzero": 1860
+      },
+      "2": {
+        "cases": 7938,
+        "manager_empty_stimuli_excluded": 126,
+        "manager_reserved_boundary": 108,
+        "sglang_nonzero": 900,
+        "vllm_manager_nonzero": 840
+      },
+      "4": {
+        "cases": 7938,
+        "manager_empty_stimuli_excluded": 126,
+        "manager_reserved_boundary": 48,
+        "sglang_nonzero": 144,
+        "vllm_manager_nonzero": 96
+      }
+    }
+  },
+  "python": "3.12.14",
+  "schema": "engine-cache-structures-01",
+  "sglang_revision": "40fa10022ceab0c782dd59ce956b70551fbb5c1c",
+  "sglang_sources": {
+    "python/sglang/srt/mem_cache/base_prefix_cache.py": {
+      "definitions": [
+        "MatchPrefixParams",
+        "InsertParams",
+        "InsertResult",
+        "MatchResult",
+        "EvictParams",
+        "EvictResult",
+        "IncLockRefResult",
+        "DecLockRefResult"
+      ],
+      "sha256": "346ebc39516fe9b75d2cff6b810304aea27e3cca9c39597c940f9c7faa89d10c"
+    },
+    "python/sglang/srt/mem_cache/evict_policy.py": {
+      "definitions": [
+        "EvictionStrategy",
+        "LRUStrategy"
+      ],
+      "sha256": "2192aa57d9a95d0a40155de4849ea2d2b41ae93c929aa09f9440b8f9e0db10bc"
+    },
+    "python/sglang/srt/mem_cache/radix_cache.py": {
+      "definitions": [
+        "RadixKey",
+        "TreeNode",
+        "RadixCache"
+      ],
+      "sha256": "82cf08fa087bfe91a9302f5ab63f1c6d3b0925a35105491abcbaaa2bcf0b5d18"
+    },
+    "python/sglang/srt/mem_cache/utils.py": {
+      "definitions": [
+        "split_node_hash_value"
+      ],
+      "sha256": "e0afe9272b80679f15d42c1cd0061d94149882de8a805843c43a5deec99080ff"
+    }
+  },
+  "vllm_revision": "01efc7ef781391e744ed08c3292817a773d654e6",
+  "vllm_sources": {
+    "vllm/v1/core/block_pool.py": {
+      "definitions": [
+        "logger",
+        "BlockPool"
+      ],
+      "sha256": "1122ed808606e1a266995113505417401baa5fa7c42afa372314462c38790876"
+    },
+    "vllm/v1/core/kv_cache_manager.py": {
+      "definitions": [
+        "KVCacheManager.get_computed_blocks"
+      ],
+      "sha256": "2e4c15158d569eefd521700de220cf986ce25ec4e2971846ea2977f4496a7c83"
+    },
+    "vllm/v1/core/kv_cache_utils.py": {
+      "definitions": [
+        "BlockHash",
+        "BlockHashWithGroupId",
+        "ExternalBlockHash",
+        "make_block_hash_with_group_id",
+        "get_block_hash",
+        "KVCacheBlock",
+        "FreeKVCacheBlockQueue",
+        "_gen_mm_extra_hash_keys",
+        "_gen_lora_extra_hash_keys",
+        "generate_block_hash_extra_keys",
+        "hash_block_tokens",
+        "get_request_block_hasher"
+      ],
+      "sha256": "c69ce881133c859f041d44ccdc8c1de1cc6b16a91f986f7da060d476719a13cf"
+    },
+    "vllm/v1/core/single_type_kv_cache_manager.py": {
+      "definitions": [
+        "FullAttentionManager.find_longest_cache_hit"
+      ],
+      "sha256": "5a6f45fc2d01ce01d43038eae1a329b8f97f56224a44e48e9838aefeb1719c6e"
+    }
+  }
+}

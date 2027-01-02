@@ -1,0 +1,21 @@
+Started at Fri Dec 25 12:52:02 GMT 2026 (polyml-5.9.2_x86_64_32-linux on a5b0c3dacc4b)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms512m -Xmx4g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/exp/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500"
+
+Session Pure/Pure
+Session Misc/Tools
+Session HOL/HOL (main)
+Session Unsorted/RT38_positive
+Building RT38_positive ...
+RT38_positive: theory RT38_positive.Control
+RT38_positive: theory RT38_positive.Control 100% (0.175s cumulated time)
+Timing RT38_positive (2 threads, 0.226s elapsed time, 0.223s cpu time, 0.000s GC time, factor 0.99)
+Finished RT38_positive (0:00:04 elapsed time, 0:00:05 cpu time, factor 1.06)
+
+Finished at Fri Dec 25 12:52:11 GMT 2026
+0:00:09 elapsed time, 0:00:05 cpu time, factor 0.54

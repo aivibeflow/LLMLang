@@ -1,0 +1,50 @@
+{
+  "accepted": {
+    "exit": 0,
+    "stderr": "",
+    "stdout": "valid\n"
+  },
+  "changed": {
+    "exit": 1,
+    "stderr": "error: could not match term to any of the original problem premises: (not (>= arg_0 0))\n  --> in file proof.alethe\n  note: checking failed on step a2 with rule assume\n\n",
+    "stdout": "invalid\n"
+  },
+  "changed_refused": true,
+  "exact_valid": true,
+  "negative": {
+    "compatibility_bytes": 203,
+    "construction_bytes": 99,
+    "failures": [
+      0
+    ],
+    "obligation": "2964003d0478ee2f6c7d0210950b750d09c55c58e79f1f0f00ccd685d380c579",
+    "proof": null,
+    "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (> arg_0 0)))\n(check-sat)\n(exit)\n",
+    "semantic_key": "1d1dbe9e92ec086fe7568fd965d41ee98e29c6fdcbe2ce5d668a6cb165d1e473",
+    "transport_frame_bytes": [
+      406,
+      301
+    ],
+    "transport_prefix_bytes": [
+      303,
+      200
+    ]
+  },
+  "positive": {
+    "compatibility_bytes": 204,
+    "construction_bytes": 100,
+    "failures": [],
+    "obligation": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+    "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+    "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+    "semantic_key": "3f239a50a78682142eb4301a7e1b912d8484347ab8713b05698e4420b1b885a6",
+    "transport_frame_bytes": [
+      407,
+      244
+    ],
+    "transport_prefix_bytes": [
+      304,
+      201
+    ]
+  }
+}

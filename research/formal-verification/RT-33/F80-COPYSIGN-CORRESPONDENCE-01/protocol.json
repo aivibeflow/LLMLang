@@ -1,0 +1,32 @@
+{
+  "id": "F80-COPYSIGN-CORRESPONDENCE-01",
+  "study": "backend-claim-correspondence",
+  "criterion": "c3",
+  "secondary": "optimization-preservation/c2",
+  "baseline": "63332860529c76b2b61fd88a741570d5d066aea8",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "inputs": {
+    "draft/build/server/tests/f80_copysign_target.py": "5aa00881ee96db17c0d51518652c64a59e867ff0b5191ff2fa562ee58b2f9f6d",
+    "draft/build/server/tests/fp8_widening_target.py": "5a337a4a8f7eb14952b94b0d6eac826c1a71f436455a22c267a8656284240f8f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/build/server/tests/package_certificates_target.py": "f289bf780b590c079b457ce6d885d0c41085b35cd33f46be1831adcf6c275ffc",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/src/server/upgrade/f80_copysign.llm": "14e4aa62480639ca4032f5ea7142485febb4b9f9998a7e070b60fabf9730696a",
+    "draft/src/server/native_f80.rs": "fe4425c1737954907b84ac58f94eadf9e6098ec70a142676cb445e36204b5167",
+    "draft/src/server/floating_native.rs": "18056e98132c7f7dcd422bb86c216d0a0f1a783349aaa0e3f94c792badc13796",
+    "draft/src/server/float_verification.rs": "73d48e31c969b75fefb05647626681d668eb8b9dca709d850536d55e568ed01e",
+    ".github/workflows/llmlang-server.yml": "a3123f3d0303d8072f8c51683e374be6a87973b5ed0c77e87614fda84507d05c"
+  },
+  "question": "Does the actual required current F80 canonical sign-copy body verify and publish, agree with independently grounded exact evidence, and preserve every tested word in its published O0 and O3 artifact?",
+  "ordinary": "Run the entire maintained numeric check_f80_copysign unchanged. Preserve authoring refusal for the retired operation, ordinary exact source, both provided/public IDs and outcomes for the two fault bodies, query transport and actual publication. Build only the accepted exact stored export.",
+  "native": "For every unsigned 15-bit exponent, use one canonical magnitude payload and both input signs, paired with both signed-zero donor words. Add a Cartesian product of targeted boundary magnitude and donor words including signed zeros, subnormals, normals, infinities and NaN words with payloads. Use exact Rust ABI raw transparent 10-byte representation pinned to native_f80.rs. Observe O0 and O3 returns, preserve artifact/export IDs and output streams. No noncanonical words execute.",
+  "independent_check": "Derive output as the original significand and exponent magnitude with donor sign, without hardware conversion. Independently replay the captured backend assertions and ordinary counterexample inputs. Probe canonical representation and distinguish wrong-sign and wrong-significand faults; preserve proof-role and runtime scopes.",
+  "falsifiers": [
+    "The source, selected artifact or exact role changes unnoticed.",
+    "A fault reaches ordinary publication, one of the two exact mutant witnesses is inconsistent, or a reference return differs from the independent raw-word oracle.",
+    "Noncanonical values enter the native run, a naked solver verdict is called a certificate, or the native test is treated as an end-to-end proof or CI result."
+  ],
+  "limits": "One current scalar canonical F80 Rust-ABI leaf, existing prepared server and pinned solver. Numeric CI, complete migration, noncanonical word semantics and universally certified optimized code remain independent obligations."
+}

@@ -1,0 +1,28 @@
+{
+  "id": "XGRAMMAR-STAGED-MASK-01",
+  "criterion": "xgrammar-conformance/c3",
+  "baseline": "51c6cc70fc15581d8652d68a9459fd76190bd47a",
+  "question": "Does optional JSON whitespace change actual production-vocabulary mask reachability while independent staged acceptance remains a separate gate, and what is the paired isolated matcher cost of full mask generation?",
+  "fixture": "Nine exact held-out BAML live texts, six original and three retry. For each of the three accepted first bare responses derive compact, reordered properties, duplicate scope key, missing stage, admitted-but-wrong task, admitted-but-wrong binding. For held-order-07 add an equal-value wrong-effect-order control. Freeze a closed two-stage schema and retain raw texts. No new live assistant or external model calls.",
+  "inputs": {
+    "tasks.json": "35b327c2728759f17a9d97bc7f24481b31bb98b6",
+    "live-replies.json": "4026ad31a55355697dcd9ab37b09687b3ead19bd",
+    "evidence.json": "4ed6902b0018bd10511f66ba614bff543bb9fd04"
+  },
+  "artifacts": {
+    "js-tiktoken-1.0.21.tgz": "3b1f24b185565ca9a8d8f51466dfc4f99d67f1f05bc009258710ddb7a8d810fa",
+    "base64-js-1.5.1.tgz": "b1b7a945b52685269083425216d6597e33d97bf21699d656e92fdb3eb5210a85",
+    "o200k_base.cjs": "d2a4d9f263b2de045dcd98f347c50e38d71104141948918b6c30a92fb2411f42",
+    "xgrammar-0.2.9-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl": "3326c9fb5864922fde7b52efea9c7e83b91a8f5bf81dbb5f5164d23410dfdae4",
+    "torch-2.7.1+cpu-cp312-cp312-manylinux_2_28_x86_64.whl": "8f8b3cfc53010a4b4a3c7ecb88c212e9decc4f5eeb6af75c3c803937d2d60947"
+  },
+  "conditions": "Released XGrammar Core 0.2.9 and CPU Torch, o200k_base RAW rank plus explicit EOS. Compare strict compact whitespace policy with flexible whitespace policy, one changed option. Verify actual mask membership and matcher transition agree at every reached prefix and EOS. Independent staged gate sees original text unchanged.",
+  "timing": "Two independently invoked timings. Seven paired batches per run, each batch processes all three exact compact positive sequences including EOS. Alternate matcher-only and matcher-plus-mask loop order by batch and cohort. One allowed CPU, one compiler/Torch thread, warm each route once, uncached compiler preparation timed separately. Keep wall duration boundaries explicit and recompute tokens per batch from raw IDs.",
+  "fixed_selection": "For each case, rank its archived fenced initial reply first, the archived retry second, compact valid control third. Record first proposal under unconstrained selection and first reachable alternative under each grammar; independent semantic result remains separate. These are a fixed ranked finite choice, not learned or fresh inference.",
+  "falsifiers": [
+    "A reached prefix is marked allowed by the mask but refused by the actual matcher, including EOS.",
+    "Whitespace is the only schema option changed but changes a negative independent semantic check into acceptance.",
+    "A trial excludes preparation while reporting total inference cost or treats fixed choices as learned output."
+  ],
+  "scope_boundary": "This is a real package/tokenizer/mask/timing replay and a check on fixed alternative consumption. A pinned model execution with and without constraints, actual total inference cost and learned-model acceptance effect remain open."
+}

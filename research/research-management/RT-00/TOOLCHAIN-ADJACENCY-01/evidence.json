@@ -1,0 +1,1058 @@
+{
+  "action_count_control": {
+    "compiled_counts": {
+      "clean": [
+        [
+          12
+        ],
+        [
+          12
+        ],
+        [
+          12
+        ],
+        [
+          12
+        ],
+        [
+          12
+        ]
+      ],
+      "content": [
+        [
+          12
+        ],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          4
+        ],
+        [
+          12
+        ]
+      ],
+      "incremental": [
+        [
+          12
+        ],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          4
+        ],
+        [
+          12
+        ]
+      ]
+    },
+    "mixed_action_counts": {
+      "archive": 14,
+      "compile": 28,
+      "link": 14,
+      "verify": 14
+    },
+    "mixed_hits": {
+      "archive": 9,
+      "compile": 20,
+      "link": 9,
+      "verify": 8
+    },
+    "mixed_input": "4257080bb3c46150fe549d79c036ec66ff7cd3c8051a7bf68e4bc27e8ec19394",
+    "mixed_stages": 7,
+    "stage_order": [
+      "cold",
+      "warm",
+      "local",
+      "component",
+      "broad"
+    ],
+    "timing_input": "d0e6839d715ca56e492e01c6ae8366c9439c29f25707bdf31e1dff827c8ec21a",
+    "timing_observations": 105
+  },
+  "baseline": "3794e115ab7bd27d3b887c9633e86ebd3e6139c8",
+  "protocol": "b1a432e47fb4cee1c23c21143d68e46658deee54eb0bf94969a00463af00d21d",
+  "python": "3.12.14",
+  "queue": "c85c8a892d035670601ee456259013083dc5a555",
+  "relations": {
+    "earlier_scenario_adjacency": 83,
+    "endpoints": {
+      "research/toolchain-and-collaboration/RT-11/RT-11-COMPOSED-NONINTERFERENCE-2026-11-25.md": {
+        "changed": false,
+        "current": "e15443730814e9da7bfdae77b68311b136c2293166983322aa33944129da6db0",
+        "heading": "RT-11 \u2014 Check non-interference on the composed edit plan",
+        "original": "e15443730814e9da7bfdae77b68311b136c2293166983322aa33944129da6db0"
+      },
+      "research/toolchain-and-collaboration/RT-11/RT-11-DEBUG-COLUMN-REUSE-2026-11-25.md": {
+        "changed": false,
+        "current": "509dfc52cc9a17245e1a021541b2b5b1fc27ccbec8178b75f1945a34ec85292a",
+        "heading": "RT-11 \u2014 Check debug column freshness under an unchanged line projection",
+        "original": "509dfc52cc9a17245e1a021541b2b5b1fc27ccbec8178b75f1945a34ec85292a"
+      },
+      "research/toolchain-and-collaboration/RT-11/RT-11-ELF-METADATA-REUSE-2026-11-25.md": {
+        "changed": false,
+        "current": "281c6a70b0e97838f894a880e07539bba16a765be3db8f5fbbf67d1fdf456e8c",
+        "heading": "RT-11 \u2014 Metadata reuse and ELF self-observation",
+        "original": "281c6a70b0e97838f894a880e07539bba16a765be3db8f5fbbf67d1fdf456e8c"
+      },
+      "research/toolchain-and-collaboration/RT-11/RT-11-MULTI-ACTION-CACHE-HITS-2026-11-25.md": {
+        "changed": false,
+        "current": "25060e6e2281302d90ee5805685e319b93b3669b49a6a3965099ad2dfa8807cf",
+        "heading": "Native cache hits by action type",
+        "original": "25060e6e2281302d90ee5805685e319b93b3669b49a6a3965099ad2dfa8807cf"
+      },
+      "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md": {
+        "changed": false,
+        "current": "6f3d2cfef2a6e911a54ff4ae57f72d7e206e5e7588c49974b21308986700770a",
+        "heading": "Measure verification reuse and native rebuilding in the LLMLang server",
+        "original": "6f3d2cfef2a6e911a54ff4ae57f72d7e206e5e7588c49974b21308986700770a"
+      },
+      "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-SOURCE-METADATA-REUSE-2026-11-25.md": {
+        "changed": false,
+        "current": "2e81a3f931301275ea1c5d2b8f7be7e8a5b566002b809ecc1b631e7a81e1170d",
+        "heading": "RT-11 \u2014 Native output and source-location reuse after metadata edits",
+        "original": "2e81a3f931301275ea1c5d2b8f7be7e8a5b566002b809ecc1b631e7a81e1170d"
+      },
+      "research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md": {
+        "changed": false,
+        "current": "8b34ad821bac5652a952eb68554ac3ad794ef30aad71e4cba42d4cb080386dc6",
+        "heading": "RT-11 \u2014 Native rebuilds after editing a shipped package",
+        "original": "8b34ad821bac5652a952eb68554ac3ad794ef30aad71e4cba42d4cb080386dc6"
+      },
+      "research/toolchain-and-collaboration/RT-11/RT-11-SYNTHETIC-CXX-CACHE-TIMINGS-2026-11-25.md": {
+        "changed": false,
+        "current": "4c35ed1ef9b6bb2a635fa25af8bed0efb1377366c2ce08bf68fc24589f1beeb2",
+        "heading": "Measure a synthetic C++ compile cache against Make",
+        "original": "4c35ed1ef9b6bb2a635fa25af8bed0efb1377366c2ce08bf68fc24589f1beeb2"
+      },
+      "research/toolchain-and-collaboration/RT-11/RT-11-THREE-EDIT-INTERFERENCE-2026-11-25.md": {
+        "changed": false,
+        "current": "9b21e8a121c7f6bf268f18a7d2d54749a25b929ab66cd19fd74bec55a9e92c09",
+        "heading": "RT-11 \u2014 Non-interference with three concurrent edits",
+        "original": "9b21e8a121c7f6bf268f18a7d2d54749a25b929ab66cd19fd74bec55a9e92c09"
+      },
+      "research/toolchain-and-collaboration/RT-14/RT-14-KNOWLEDGE-CONTEXT-ASSEMBLY-2026-11-25.md": {
+        "changed": false,
+        "current": "f2549c66e4e3b73b6cd2e2508d1fdeb60c034678cc397b94395075e04e9ea23c",
+        "heading": "RT-14 \u2014 Revision-bound Knowledge Context assembly",
+        "original": "f2549c66e4e3b73b6cd2e2508d1fdeb60c034678cc397b94395075e04e9ea23c"
+      },
+      "research/toolchain-and-collaboration/RT-14/RT-14-KNOWLEDGE-CONTEXT-PAGES-2026-11-25.md": {
+        "changed": false,
+        "current": "3db65558d4b895b8754633d8efd8e2db4b9dfe9adab240b15f88fce83d1c308d",
+        "heading": "RT-14 Snapshot-pinned Knowledge Context retrieval",
+        "original": "3db65558d4b895b8754633d8efd8e2db4b9dfe9adab240b15f88fce83d1c308d"
+      },
+      "research/toolchain-and-collaboration/RT-14/RT-14-TASK-CONTEXT-COMPLETION-2026-11-25.md": {
+        "changed": false,
+        "current": "b36f91fdc17a42b93d71b10693a0dd23e5c9e9adf36f627d6446428159c9fad9",
+        "heading": "RT-14 \u2014 Task Context completion receipts and publication",
+        "original": "b36f91fdc17a42b93d71b10693a0dd23e5c9e9adf36f627d6446428159c9fad9"
+      },
+      "research/toolchain-and-collaboration/RT-14/RT-14-TASK-CONTEXT-SQLITE-2026-11-25.md": {
+        "changed": false,
+        "current": "5d23482dede289cc3a33488781d92c270ac2955aac05d8a94eb46022628126b8",
+        "heading": "RT-14 Concurrent Task Context settlement and recovery",
+        "original": "5d23482dede289cc3a33488781d92c270ac2955aac05d8a94eb46022628126b8"
+      },
+      "research/toolchain-and-collaboration/RT-19/RT-19-COHERENT-MULTIREF-READS-2026-11-25.md": {
+        "changed": false,
+        "current": "7e64efbbf2ae783409b196a310690333b92cd941f71163070bf697ea3d806ef7",
+        "heading": "Coherent multi-ref reads from a published Git receipt",
+        "original": "7e64efbbf2ae783409b196a310690333b92cd941f71163070bf697ea3d806ef7"
+      },
+      "research/toolchain-and-collaboration/RT-19/RT-19-EXTERNAL-RECEIPT-RECOVERY-2026-11-25.md": {
+        "changed": false,
+        "current": "86b36055067c5423fdc03aa551d0f930819945d1d0181d4c651ca4c71db520ce",
+        "heading": "RT-19 \u2014 Recover an external effect from exact operation bytes",
+        "original": "86b36055067c5423fdc03aa551d0f930819945d1d0181d4c651ca4c71db520ce"
+      },
+      "research/toolchain-and-collaboration/RT-19/RT-19-GIT-REF-FAULTS-2026-11-25.md": {
+        "changed": false,
+        "current": "c2044a13b2937892892931f4bcb46fdf79fbaa8f574c5f3a5bfa09df9b8eba8d",
+        "heading": "Git ref visibility after write, sync and rename faults",
+        "original": "c2044a13b2937892892931f4bcb46fdf79fbaa8f574c5f3a5bfa09df9b8eba8d"
+      },
+      "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md": {
+        "changed": false,
+        "current": "1fbbbdd762c9e9dd9df3916eddfda56a19b85b77d052047874b6d02999294809",
+        "heading": "RT-19 \u2014 MCP stdio schemas and independent client interoperability",
+        "original": "1fbbbdd762c9e9dd9df3916eddfda56a19b85b77d052047874b6d02999294809"
+      },
+      "research/toolchain-and-collaboration/RT-19/RT-19-MUTABLE-LOG-RECOVERY-2026-11-25.md": {
+        "changed": false,
+        "current": "89a8749a43e3a85c64e2489131f412c60db248a5e17089f1ca4aa192095ba753",
+        "heading": "Recover append receipts in a mutable native log",
+        "original": "89a8749a43e3a85c64e2489131f412c60db248a5e17089f1ca4aa192095ba753"
+      },
+      "research/toolchain-and-collaboration/RT-19/RT-19-PUBLICATION-RECOVERY-CONTRACT-2026-11-25.md": {
+        "changed": false,
+        "current": "7e83b1f5ff241e6b3715873b5ca64cc568cb1548d97f056b2a3a676c72ea0178",
+        "heading": "Proposed Toolchain publication and recovery contract",
+        "original": "7e83b1f5ff241e6b3715873b5ca64cc568cb1548d97f056b2a3a676c72ea0178"
+      },
+      "research/toolchain-and-collaboration/RT-19/RT-19-SQLITE-GIT-PROCESS-RECOVERY-2026-11-24.md": {
+        "changed": false,
+        "current": "b4b05e6390b6e5994961da43b8c6ec6b6246c17a785834b3ffc2bdb99cb34b3d",
+        "heading": "RT-19 Process crash recovery across SQLite acceptance and Git publication",
+        "original": "b4b05e6390b6e5994961da43b8c6ec6b6246c17a785834b3ffc2bdb99cb34b3d"
+      },
+      "research/toolchain-and-collaboration/RT-19/RT-19-TRANSACTION-RECOVERY-PROTOCOL-COMPARISON-2026-11-24.md": {
+        "changed": false,
+        "current": "3e55e3fd296c398a1f68e72991bf777de97b45b8a9264db372cd317e72f348fe",
+        "heading": "RT-19 \u2014 Transaction and recovery protocol comparison",
+        "original": "3e55e3fd296c398a1f68e72991bf777de97b45b8a9264db372cd317e72f348fe"
+      },
+      "research/toolchain-and-collaboration/RT-23/RT-23-INDEXED-JOURNAL-RECOVERY-2026-11-25.md": {
+        "changed": false,
+        "current": "f9157f21c100abfde77a76f2a3faf625ed19bcd61919bd80bdd969d4dacc062f",
+        "heading": "Recover old publication receipts through a Git journal tree",
+        "original": "f9157f21c100abfde77a76f2a3faf625ed19bcd61919bd80bdd969d4dacc062f"
+      },
+      "research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-JOURNAL-REF-2026-11-24.md": {
+        "changed": false,
+        "current": "933455d0f5a858d0962eb8de4fc58ab6a5eb75a9e4b2af02ed91ba19b6bd7a2d",
+        "heading": "RT-23 \u2014 One Git journal ref for recoverable publication",
+        "original": "933455d0f5a858d0962eb8de4fc58ab6a5eb75a9e4b2af02ed91ba19b6bd7a2d"
+      },
+      "research/toolchain-and-collaboration/RT-24/RT-24-CANONICAL-GIT-LAYOUTS-2026-11-24.md": {
+        "changed": false,
+        "current": "42e058d8978ea09a369c1b4140d4b63c86c5ae2de539869364bb618cfeca50ee",
+        "heading": "RT-24 Canonical Git export with packed declarations and per-slot files",
+        "original": "42e058d8978ea09a369c1b4140d4b63c86c5ae2de539869364bb618cfeca50ee"
+      },
+      "research/toolchain-and-collaboration/RT-24/RT-24-CLEAN-CLONE-CLI-2026-11-25.md": {
+        "changed": false,
+        "current": "df5fc34a1534105b15d54630358fadccedb8e0a80d8f9fa14eda54607368e903",
+        "heading": "Rebuild the typed CLI from clean Git clones",
+        "original": "df5fc34a1534105b15d54630358fadccedb8e0a80d8f9fa14eda54607368e903"
+      },
+      "research/toolchain-and-collaboration/RT-24/RT-24-CONCURRENT-GRAPH-2026-11-25.md": {
+        "changed": false,
+        "current": "ce4ea715c7c8f7c2080c6d9c346e1d639c9ae7907049bdc4efc67c36d8aff97f",
+        "heading": "RT-24. Optimistic validation of concurrent graph edits",
+        "original": "ce4ea715c7c8f7c2080c6d9c346e1d639c9ae7907049bdc4efc67c36d8aff97f"
+      },
+      "research/toolchain-and-collaboration/RT-24/RT-24-CONFIG-CALLER-COVERAGE-2026-11-25.md": {
+        "changed": false,
+        "current": "7382f1acf26854f9773e66fc7422e9174e13ffefb3668c281f2d09ab93f655b5",
+        "heading": "Bind caller completeness to the selected native build configuration",
+        "original": "7382f1acf26854f9773e66fc7422e9174e13ffefb3668c281f2d09ab93f655b5"
+      },
+      "research/toolchain-and-collaboration/RT-24/RT-24-CONFIGURED-MERGE-PUBLICATION-2026-11-25.md": {
+        "changed": false,
+        "current": "c43156656c05585900f4a7de1ac65e993049f4a1a7711532985c4b7f564313d7",
+        "heading": "Validate the selected native binding after a clean Git merge",
+        "original": "c43156656c05585900f4a7de1ac65e993049f4a1a7711532985c4b7f564313d7"
+      },
+      "research/toolchain-and-collaboration/RT-24/RT-24-OPTIMISTIC-RETRY-AND-RECEIPTS-2026-11-25.md": {
+        "changed": false,
+        "current": "4d0a535fdd3e312fd35f9353efdc369a1d9b1206d1e003aaf7200091cbd5cc65",
+        "heading": "RT-24 optimistic graph edits and durable retry receipts",
+        "original": "4d0a535fdd3e312fd35f9353efdc369a1d9b1206d1e003aaf7200091cbd5cc65"
+      },
+      "research/toolchain-and-collaboration/RT-24/RT-24-REVERSE-AUDIT-AUTHORITY-2026-11-24.md": {
+        "changed": false,
+        "current": "42b0b19b86ffe6ff73b1bffef20672442b31b356416cdcbac559b085e9022370",
+        "heading": "RT-24 \u2014 Audit authority and source replay before caller migration",
+        "original": "42b0b19b86ffe6ff73b1bffef20672442b31b356416cdcbac559b085e9022370"
+      },
+      "research/toolchain-and-collaboration/RT-24/RT-24-REVIEWABLE-CHANGESET-2026-11-25.md": {
+        "changed": false,
+        "current": "e88a821f7329b0fd5516a44f0606b3eaea367a9214ec2f2240ac890bde72c480",
+        "heading": "RT-24 reviewable semantic change sets",
+        "original": "e88a821f7329b0fd5516a44f0606b3eaea367a9214ec2f2240ac890bde72c480"
+      },
+      "research/toolchain-and-collaboration/RT-24/RT-24-SIGNED-AUDIT-CHAIN-2026-11-25.md": {
+        "changed": false,
+        "current": "4304334e817717433c9ba78904f8cf567ab2acc875aa29ae15e37771af0543bc",
+        "heading": "RT-24 authorship, validation, approval and audit continuity",
+        "original": "4304334e817717433c9ba78904f8cf567ab2acc875aa29ae15e37771af0543bc"
+      }
+    },
+    "occurrences_sha256": "807fe937839a948d504376fe867b32721ac8a9884ba00e39d54d9dd6968ac38f",
+    "original_adjacency": 494,
+    "queue_sha256": "8bcd5a49177d7bd32b844ac5c617f542dbf914ae833f4fc6bcfc2e6243e89415",
+    "rows": [
+      {
+        "boundary": "The two-edit gate checks disjoint updates and composed observation. The three-edit report extends the quantifier to every admitted prefix/order and exhibits a conjunction whose pairwise observations stay false. A checked pairwise baseline comparison cannot justify every three-edit schedule.",
+        "cues": [
+          {
+            "id": 689,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/toolchain-and-collaboration/RT-11/RT-11-THREE-EDIT-INTERFERENCE-2026-11-25.md",
+            "sha256": "e915dfaabde7b1accc420c17f61a7c887a72d1dd6b43db297c931abd46ca19b9"
+          }
+        ],
+        "ordinal": "650",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-11/RT-11-COMPOSED-NONINTERFERENCE-2026-11-25.md",
+          "research/toolchain-and-collaboration/RT-11/RT-11-THREE-EDIT-INTERFERENCE-2026-11-25.md"
+        ],
+        "relation": "refinement"
+      },
+      {
+        "boundary": "The native metadata comparison varies source lines and preprocessor-visible line values. The column follow-up holds decoded line/address rows and code fixed while finer DWARF column information changes. Debug-origin claims need the observation width promised to the reader.",
+        "cues": [
+          {
+            "id": 683,
+            "lines": [
+              5,
+              5
+            ],
+            "path": "research/toolchain-and-collaboration/RT-11/RT-11-DEBUG-COLUMN-REUSE-2026-11-25.md",
+            "sha256": "f1db8b068e22294c63869e1e1603dca5920fe14d47fc30cda2d818e44cfee1b3"
+          }
+        ],
+        "ordinal": "651",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-11/RT-11-DEBUG-COLUMN-REUSE-2026-11-25.md",
+          "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-SOURCE-METADATA-REUSE-2026-11-25.md"
+        ],
+        "relation": "refinement"
+      },
+      {
+        "boundary": "The metadata report separates mapped native behavior from raw emitted bytes. The ELF follow-up changes a non-allocated section and expands what the caller may observe to the executable file. This changes the observation contract rather than changing loaded instruction bytes.",
+        "cues": [
+          {
+            "id": 684,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/toolchain-and-collaboration/RT-11/RT-11-ELF-METADATA-REUSE-2026-11-25.md",
+            "sha256": "996beef9a350818080490127f4f292f3e2f6a6b0081f8bdd367fb29fd5ffc3c1"
+          }
+        ],
+        "ordinal": "652",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-11/RT-11-ELF-METADATA-REUSE-2026-11-25.md",
+          "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-SOURCE-METADATA-REUSE-2026-11-25.md"
+        ],
+        "relation": "refinement"
+      },
+      {
+        "boundary": "The synthetic C++ comparison measures compiler actions and match of twelve object digests. The follow-up adds archive, link and verification actions to a new two-program graph. Its counts and downstream keys cannot be interpreted as C++ timing measurements or production Toolchain cache hits.",
+        "cues": [
+          {
+            "id": 685,
+            "lines": [
+              5,
+              5
+            ],
+            "path": "research/toolchain-and-collaboration/RT-11/RT-11-MULTI-ACTION-CACHE-HITS-2026-11-25.md",
+            "sha256": "9ca3a949fee18d814932b7ed0aef171456a71269ebe6ff6569ed888b90e52c27"
+          }
+        ],
+        "ordinal": "653",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-11/RT-11-MULTI-ACTION-CACHE-HITS-2026-11-25.md",
+          "research/toolchain-and-collaboration/RT-11/RT-11-SYNTHETIC-CXX-CACHE-TIMINGS-2026-11-25.md"
+        ],
+        "relation": "refinement"
+      },
+      {
+        "boundary": "The earlier experiment warms verification and still observes a native compiler on unchanged requests and generated edits. The later experiment authors ordinary versioned changes to the shipped syscall example. That broader source entry point leaves executable artifact identity distinct from skipped work.",
+        "cues": [
+          {
+            "id": 688,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md",
+            "sha256": "005e639e5b195d592fa9a5bcb4461d6119576fa618885da2da40f69db4d00c47"
+          }
+        ],
+        "ordinal": "654",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md",
+          "research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md"
+        ],
+        "relation": "refinement"
+      },
+      {
+        "boundary": "Assembly chooses an exact bounded immutable manifest for the declared evidence. Pages recheck byte identity and compare current versus retained scope after assembly. An assembly success cannot establish that a later paginated transcript was available.",
+        "cues": [
+          {
+            "id": 714,
+            "lines": [
+              5,
+              5
+            ],
+            "path": "research/toolchain-and-collaboration/RT-14/RT-14-KNOWLEDGE-CONTEXT-PAGES-2026-11-25.md",
+            "sha256": "36f08b35a975608a528fb47141fc104e4e3be0436fd3a19af811124ab8b00bf3"
+          }
+        ],
+        "ordinal": "655",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-14/RT-14-KNOWLEDGE-CONTEXT-ASSEMBLY-2026-11-25.md",
+          "research/toolchain-and-collaboration/RT-14/RT-14-KNOWLEDGE-CONTEXT-PAGES-2026-11-25.md"
+        ],
+        "relation": "refinement"
+      },
+      {
+        "boundary": "The completion model checks exact obligations and active grants for publication. The SQLite experiment adds durable settlement under two connections and interruption between task update and receipt write. Its fixture assumes separate validation and does not make task settlement equivalent to publication authority.",
+        "cues": [
+          {
+            "id": 717,
+            "lines": [
+              5,
+              5
+            ],
+            "path": "research/toolchain-and-collaboration/RT-14/RT-14-TASK-CONTEXT-SQLITE-2026-11-25.md",
+            "sha256": "d972cec867c6dc30d50b1fb49e9051f67abebc24984dde8c47bd76e525dee423"
+          }
+        ],
+        "ordinal": "656",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-14/RT-14-TASK-CONTEXT-COMPLETION-2026-11-25.md",
+          "research/toolchain-and-collaboration/RT-14/RT-14-TASK-CONTEXT-SQLITE-2026-11-25.md"
+        ],
+        "relation": "refinement"
+      },
+      {
+        "boundary": "The candidate recovery contract cites an executable logical-receipt reader as scoped evidence for one coherent tuple. The coherent tuple is obtained from one published intent; it does not make arbitrary independent ref reads atomic or prove all cross-store recovery.",
+        "cues": [
+          {
+            "id": 731,
+            "lines": [
+              39,
+              39
+            ],
+            "path": "research/toolchain-and-collaboration/RT-19/RT-19-PUBLICATION-RECOVERY-CONTRACT-2026-11-25.md",
+            "sha256": "6fd2263aa890e52e7061cb1f01d7230781174f4d5503828f3ef1744e6d9aff4d"
+          }
+        ],
+        "ordinal": "659",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-19/RT-19-COHERENT-MULTIREF-READS-2026-11-25.md",
+          "research/toolchain-and-collaboration/RT-19/RT-19-PUBLICATION-RECOVERY-CONTRACT-2026-11-25.md"
+        ],
+        "relation": "provenance"
+      },
+      {
+        "boundary": "The immutable-effect study recovers an exact existing object against an intent. An append log may contain frames added after the relevant receipt or an incomplete tail. The follow-up checks a different persistence representation with cooperating writers; mere object existence is no longer the observation.",
+        "cues": [
+          {
+            "id": 730,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/toolchain-and-collaboration/RT-19/RT-19-MUTABLE-LOG-RECOVERY-2026-11-25.md",
+            "sha256": "d7fb9ed4d1f54986a4a2fae74ed4742ca1cb66b8553a19ec782b0fdcce6a53d5"
+          }
+        ],
+        "ordinal": "660",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-19/RT-19-EXTERNAL-RECEIPT-RECOVERY-2026-11-25.md",
+          "research/toolchain-and-collaboration/RT-19/RT-19-MUTABLE-LOG-RECOVERY-2026-11-25.md"
+        ],
+        "relation": "refinement"
+      },
+      {
+        "boundary": "The proposed recovery contract cites prepared intent plus observed ref state. The separate ref-fault experiment distinguishes prepublication, partial and all-new views under named local cuts. A failed command alone does not classify a durable Toolchain operation.",
+        "cues": [
+          {
+            "id": 731,
+            "lines": [
+              39,
+              39
+            ],
+            "path": "research/toolchain-and-collaboration/RT-19/RT-19-PUBLICATION-RECOVERY-CONTRACT-2026-11-25.md",
+            "sha256": "6fd2263aa890e52e7061cb1f01d7230781174f4d5503828f3ef1744e6d9aff4d"
+          }
+        ],
+        "ordinal": "661",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-19/RT-19-GIT-REF-FAULTS-2026-11-25.md",
+          "research/toolchain-and-collaboration/RT-19/RT-19-PUBLICATION-RECOVERY-CONTRACT-2026-11-25.md"
+        ],
+        "relation": "provenance"
+      },
+      {
+        "boundary": "The MCP study exercises wire schemas and an independent client using in-memory state. The process crash study exercises a bounded SQLite and Git coordinator. The two cited experiments do not establish that the same persistent interface was exercised through MCP.",
+        "cues": [
+          {
+            "id": 729,
+            "lines": [
+              47,
+              47
+            ],
+            "path": "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md",
+            "sha256": "64ef114ea889e7376b0e1abc82e1ee69f210db19e12a10257ffe2aec82bf3d4b"
+          }
+        ],
+        "ordinal": "662",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md",
+          "research/toolchain-and-collaboration/RT-19/RT-19-SQLITE-GIT-PROCESS-RECOVERY-2026-11-24.md"
+        ],
+        "relation": "complement"
+      },
+      {
+        "boundary": "The storage comparison varies transaction protocols in state-machine fixtures. Its process-crash follow-up stops real local SQLite and Git operations at eight points and compares the exact reopened state. The eight points qualify one coordinator and local durability assumptions, not a general protocol verdict.",
+        "cues": [
+          {
+            "id": 733,
+            "lines": [
+              90,
+              90
+            ],
+            "path": "research/toolchain-and-collaboration/RT-19/RT-19-TRANSACTION-RECOVERY-PROTOCOL-COMPARISON-2026-11-24.md",
+            "sha256": "c7fa4a7cad166f31ee0f2807160e4e9c62bea1994e185a8c960b2b73f23bc6e2"
+          }
+        ],
+        "ordinal": "663",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-19/RT-19-SQLITE-GIT-PROCESS-RECOVERY-2026-11-24.md",
+          "research/toolchain-and-collaboration/RT-19/RT-19-TRANSACTION-RECOVERY-PROTOCOL-COMPARISON-2026-11-24.md"
+        ],
+        "relation": "refinement"
+      },
+      {
+        "boundary": "The single-ref probe preserves one authoritative receipt separately from ordinary branch projection. The indexed journal extends lookup across later receipts and distinguishes identical retry from conflicting request identity. This preserves the separate branch projection boundary.",
+        "cues": [
+          {
+            "id": 743,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/toolchain-and-collaboration/RT-23/RT-23-INDEXED-JOURNAL-RECOVERY-2026-11-25.md",
+            "sha256": "ba6287fa1dfa3ed5b0f405abe7e52fdfc92869e522633d51a83fe3a7d585b5f9"
+          }
+        ],
+        "ordinal": "666",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-23/RT-23-INDEXED-JOURNAL-RECOVERY-2026-11-25.md",
+          "research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-JOURNAL-REF-2026-11-24.md"
+        ],
+        "relation": "refinement"
+      },
+      {
+        "boundary": "The canonical-layout experiment reimports separate Git trees into six semantic selections. The clean-clone study builds a typed CLI and compares native bytes and observations without the original store. Exact output identity supplies a distinct check only for the tested CLI and build settings.",
+        "cues": [
+          {
+            "id": 751,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/toolchain-and-collaboration/RT-24/RT-24-CLEAN-CLONE-CLI-2026-11-25.md",
+            "sha256": "21d21ec09fa8d3eb49a605c0c52c4b666406d09b169443d7c5f4c5d8cf2433a0"
+          }
+        ],
+        "ordinal": "667",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-24/RT-24-CANONICAL-GIT-LAYOUTS-2026-11-24.md",
+          "research/toolchain-and-collaboration/RT-24/RT-24-CLEAN-CLONE-CLI-2026-11-25.md"
+        ],
+        "relation": "refinement"
+      },
+      {
+        "boundary": "The graph comparison checks stale negative path and endpoint predicates. The durable retry experiment checks a separate acceptance/receipt transaction for its weighted graph and resolves an exact retry from history. Persistence evidence does not certify the earlier inference for arbitrary graph queries.",
+        "cues": [
+          {
+            "id": 762,
+            "lines": [
+              20,
+              20
+            ],
+            "path": "research/toolchain-and-collaboration/RT-24/RT-24-OPTIMISTIC-RETRY-AND-RECEIPTS-2026-11-25.md",
+            "sha256": "b80907c91a169acc6f0b697508a21f509d5b19f1b6201002622eb82490d6945f"
+          }
+        ],
+        "ordinal": "668",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-24/RT-24-CONCURRENT-GRAPH-2026-11-25.md",
+          "research/toolchain-and-collaboration/RT-24/RT-24-OPTIMISTIC-RETRY-AND-RECEIPTS-2026-11-25.md"
+        ],
+        "relation": "refinement"
+      },
+      {
+        "boundary": "The reverse lookup study keys caller completeness by exact configuration as well as source. The clean-merge study exercises both parent revisions and a new selected configuration with candidate verification. A valid parent comparison alone cannot justify a changed candidate configuration.",
+        "cues": [
+          {
+            "id": 752,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/toolchain-and-collaboration/RT-24/RT-24-CONFIGURED-MERGE-PUBLICATION-2026-11-25.md",
+            "sha256": "18ab6fd09d09b83f9c93739506a4e39749a898559e97ee47508470dd63614af3"
+          }
+        ],
+        "ordinal": "669",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-24/RT-24-CONFIG-CALLER-COVERAGE-2026-11-25.md",
+          "research/toolchain-and-collaboration/RT-24/RT-24-CONFIGURED-MERGE-PUBLICATION-2026-11-25.md"
+        ],
+        "relation": "refinement"
+      },
+      {
+        "boundary": "The reverse audit study separates authority and exact source coverage for caller migration. The signed-history study separates authorization roles and audit continuity. A verified history supplies provenance for a recorded event under its scope, while complete caller discovery depends on its own source comparison.",
+        "cues": [
+          {
+            "id": 765,
+            "lines": [
+              14,
+              14
+            ],
+            "path": "research/toolchain-and-collaboration/RT-24/RT-24-SIGNED-AUDIT-CHAIN-2026-11-25.md",
+            "sha256": "8b0755d433990b3f483e550c08b2adbd769607091808f64c2955ca4fede00aa0"
+          }
+        ],
+        "ordinal": "670",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-24/RT-24-REVERSE-AUDIT-AUTHORITY-2026-11-24.md",
+          "research/toolchain-and-collaboration/RT-24/RT-24-SIGNED-AUDIT-CHAIN-2026-11-25.md"
+        ],
+        "relation": "complement"
+      },
+      {
+        "boundary": "The change-set study binds the raw revision patch, typed review and evidence scope. The audit chain binds role-specific actions and exact predecessors. A review packet can be included in the chain's scope without establishing semantic evidence absent from that packet.",
+        "cues": [
+          {
+            "id": 765,
+            "lines": [
+              14,
+              14
+            ],
+            "path": "research/toolchain-and-collaboration/RT-24/RT-24-SIGNED-AUDIT-CHAIN-2026-11-25.md",
+            "sha256": "8b0755d433990b3f483e550c08b2adbd769607091808f64c2955ca4fede00aa0"
+          }
+        ],
+        "ordinal": "671",
+        "paths": [
+          "research/toolchain-and-collaboration/RT-24/RT-24-REVIEWABLE-CHANGESET-2026-11-25.md",
+          "research/toolchain-and-collaboration/RT-24/RT-24-SIGNED-AUDIT-CHAIN-2026-11-25.md"
+        ],
+        "relation": "complement"
+      }
+    ],
+    "still_outside": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      31,
+      33,
+      34,
+      35,
+      36,
+      37,
+      39,
+      40,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      51,
+      54,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      73,
+      74,
+      75,
+      76,
+      77,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      100,
+      102,
+      103,
+      104,
+      105,
+      109,
+      111,
+      112,
+      114,
+      115,
+      117,
+      118,
+      123,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      140,
+      143,
+      144,
+      145,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183,
+      184,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      199,
+      200,
+      209,
+      210,
+      211,
+      212,
+      213,
+      250,
+      251,
+      252,
+      253,
+      254,
+      259,
+      260,
+      261,
+      262,
+      263,
+      264,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271,
+      272,
+      273,
+      277,
+      278,
+      279,
+      280,
+      283,
+      284,
+      285,
+      286,
+      287,
+      290,
+      291,
+      292,
+      293,
+      294,
+      295,
+      296,
+      297,
+      298,
+      300,
+      301,
+      304,
+      305,
+      306,
+      307,
+      308,
+      309,
+      310,
+      311,
+      312,
+      313,
+      314,
+      315,
+      316,
+      317,
+      318,
+      319,
+      320,
+      321,
+      322,
+      323,
+      324,
+      325,
+      326,
+      327,
+      328,
+      329,
+      330,
+      331,
+      332,
+      333,
+      334,
+      335,
+      336,
+      337,
+      338,
+      339,
+      340,
+      341,
+      342,
+      343,
+      344,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354,
+      356,
+      357,
+      358,
+      359,
+      360,
+      361,
+      362,
+      363,
+      364,
+      365,
+      366,
+      368,
+      369,
+      370,
+      371,
+      372,
+      374,
+      375,
+      376,
+      377,
+      378,
+      380,
+      381,
+      383,
+      384,
+      385,
+      386,
+      387,
+      389,
+      390,
+      391,
+      397,
+      398,
+      403,
+      413,
+      414,
+      416,
+      417,
+      442,
+      443,
+      444,
+      445,
+      451,
+      459,
+      460,
+      461,
+      462,
+      463,
+      464,
+      466,
+      467,
+      472,
+      473,
+      474,
+      477,
+      486,
+      488,
+      489,
+      491,
+      492,
+      493,
+      498,
+      499,
+      500,
+      502,
+      503,
+      504,
+      505,
+      515,
+      523,
+      524,
+      525,
+      526,
+      527,
+      528,
+      529,
+      530,
+      537,
+      540,
+      541,
+      544,
+      545,
+      546,
+      547,
+      548,
+      549,
+      550,
+      551,
+      552,
+      553,
+      554,
+      555,
+      556,
+      563,
+      564,
+      565,
+      566,
+      568,
+      569,
+      570,
+      571,
+      572,
+      573,
+      574,
+      575,
+      576,
+      577,
+      578,
+      579,
+      584,
+      585,
+      586,
+      587,
+      588,
+      589,
+      590,
+      591,
+      592,
+      594,
+      596,
+      597,
+      598,
+      599,
+      600,
+      601,
+      602,
+      603,
+      604,
+      606,
+      607,
+      608,
+      609,
+      610,
+      611,
+      612,
+      613,
+      614,
+      615,
+      616,
+      617,
+      620,
+      621,
+      622,
+      623,
+      624,
+      625,
+      626,
+      627,
+      628,
+      629,
+      630,
+      631,
+      632,
+      633,
+      634,
+      635,
+      636,
+      639,
+      641,
+      646,
+      647,
+      648,
+      649
+    ]
+  },
+  "review": "964e9bba08fc2a92fe75a6efbfbdc7dd59c8ef691e3e8dd34a1f2b199b894cbc",
+  "three_edit_control": {
+    "counts": {
+      "every_schedule_preserves_prefixes": 16,
+      "ordered_schedules": 12288,
+      "pairwise_gate_admitted": 32,
+      "pairwise_gate_false_final_admissions": 16,
+      "single_edit_gate_admitted": 256,
+      "single_edit_gate_false_final_admissions": 128,
+      "some_but_not_every_schedule_preserves_prefixes": 720,
+      "some_schedule_preserves_prefixes": 736,
+      "table_and_baseline_profiles": 2048,
+      "verified_schedule_preserves_every_prefix": 1536
+    },
+    "path": "research/toolchain-and-collaboration/RT-11/THREE-EDIT-INTERFERENCE-01/evidence.json",
+    "sha256": "ee73bc0ce9f26b92bf1ddf0f91118de0248e5590120b48e536b8008dd16bacb1"
+  }
+}

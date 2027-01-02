@@ -1,0 +1,673 @@
+{
+  "fresh_resume": {
+    "active": "B",
+    "live": [
+      [
+        1,
+        "[[1, 606, 2]]",
+        0,
+        2,
+        1212,
+        "Held",
+        25
+      ]
+    ],
+    "new_orders": [
+      [
+        1,
+        "[[1, 606, 2]]",
+        0,
+        2,
+        1212,
+        0,
+        "Held",
+        25
+      ]
+    ],
+    "new_table": true,
+    "other": {
+      "clock": [
+        [
+          20
+        ]
+      ],
+      "events": [],
+      "journal": [
+        [
+          1,
+          "[0, 1, \"[[1, 606, 2]]\"]",
+          "[1, 1212]"
+        ],
+        [
+          16,
+          "[0,15,20]",
+          "[3,0]"
+        ]
+      ],
+      "stock": [
+        [
+          1,
+          18,
+          2,
+          0
+        ],
+        [
+          2,
+          20,
+          0,
+          0
+        ],
+        [
+          3,
+          20,
+          0,
+          0
+        ],
+        [
+          4,
+          20,
+          0,
+          0
+        ]
+      ]
+    },
+    "paused": 0,
+    "source": []
+  },
+  "interrupted_trials": 59,
+  "observations_sha256": "4e63ec530af718e8cc6cd2be82ed8c7521cc0b1d6d857292ee870a0f4d804430",
+  "python": "3.12.14",
+  "row_shuffle_seeds": [
+    1,
+    7,
+    27
+  ],
+  "selected_observations": [
+    {
+      "active": "B",
+      "faults": [],
+      "mode": "normal",
+      "response": [
+        "Ready",
+        "activated"
+      ]
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "before_switch_commit",
+      "response": null
+    },
+    {
+      "active": "B",
+      "faults": [],
+      "mode": "after_switch_commit",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "current_policy_only",
+      "response": [
+        "Invalid",
+        1
+      ]
+    },
+    {
+      "active": "B",
+      "faults": [
+        "changed_public_history",
+        "wrong_decomposition"
+      ],
+      "mode": "lost_original_tag",
+      "response": [
+        "Ready",
+        "activated"
+      ]
+    },
+    {
+      "active": "B",
+      "faults": [
+        "changed_unrelated_records"
+      ],
+      "mode": "rewrite_journal",
+      "response": [
+        "Ready",
+        "activated"
+      ]
+    },
+    {
+      "active": "B",
+      "faults": [
+        "changed_public_history",
+        "wrong_decomposition"
+      ],
+      "mode": "mixed_activation",
+      "response": [
+        "Ready",
+        "activated"
+      ]
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-0",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-1",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-2",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-3",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-4",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-5",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-6",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-7",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-8",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-9",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-10",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-11",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-12",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-13",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-14",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-15",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-16",
+      "response": null
+    },
+    {
+      "active": "B",
+      "faults": [],
+      "mode": "normal",
+      "response": [
+        "Ready",
+        "activated"
+      ]
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "before_switch_commit",
+      "response": null
+    },
+    {
+      "active": "B",
+      "faults": [],
+      "mode": "after_switch_commit",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "current_policy_only",
+      "response": [
+        "Invalid",
+        1
+      ]
+    },
+    {
+      "active": "B",
+      "faults": [
+        "changed_public_history",
+        "wrong_decomposition"
+      ],
+      "mode": "lost_original_tag",
+      "response": [
+        "Ready",
+        "activated"
+      ]
+    },
+    {
+      "active": "B",
+      "faults": [
+        "changed_unrelated_records"
+      ],
+      "mode": "rewrite_journal",
+      "response": [
+        "Ready",
+        "activated"
+      ]
+    },
+    {
+      "active": "B",
+      "faults": [
+        "changed_public_history",
+        "wrong_decomposition"
+      ],
+      "mode": "mixed_activation",
+      "response": [
+        "Ready",
+        "activated"
+      ]
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-0",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-1",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-2",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-3",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-4",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-5",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-6",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-7",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-8",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-9",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-10",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-11",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-12",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-13",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-14",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-15",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-16",
+      "response": null
+    },
+    {
+      "active": "B",
+      "faults": [],
+      "mode": "normal",
+      "response": [
+        "Ready",
+        "activated"
+      ]
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "before_switch_commit",
+      "response": null
+    },
+    {
+      "active": "B",
+      "faults": [],
+      "mode": "after_switch_commit",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "current_policy_only",
+      "response": [
+        "Invalid",
+        1
+      ]
+    },
+    {
+      "active": "B",
+      "faults": [
+        "changed_public_history",
+        "wrong_decomposition"
+      ],
+      "mode": "lost_original_tag",
+      "response": [
+        "Ready",
+        "activated"
+      ]
+    },
+    {
+      "active": "B",
+      "faults": [
+        "changed_unrelated_records"
+      ],
+      "mode": "rewrite_journal",
+      "response": [
+        "Ready",
+        "activated"
+      ]
+    },
+    {
+      "active": "B",
+      "faults": [
+        "changed_public_history",
+        "wrong_decomposition"
+      ],
+      "mode": "mixed_activation",
+      "response": [
+        "Ready",
+        "activated"
+      ]
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-0",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-1",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-2",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-3",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-4",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-5",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-6",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-7",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-8",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-9",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-10",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-11",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-12",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-13",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-14",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-15",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-16",
+      "response": null
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "invalid",
+      "response": [
+        "Invalid",
+        2
+      ]
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "invalid",
+      "response": [
+        "Invalid",
+        2
+      ]
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "invalid",
+      "response": [
+        "Invalid",
+        2
+      ]
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "invalid_tag_only",
+      "response": [
+        "Invalid",
+        9
+      ]
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "invalid_tag_only",
+      "response": [
+        "Invalid",
+        9
+      ]
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "invalid_tag_only",
+      "response": [
+        "Invalid",
+        9
+      ]
+    },
+    {
+      "active": "B",
+      "faults": [],
+      "mode": "normal",
+      "response": [
+        "Ready",
+        "activated"
+      ]
+    },
+    {
+      "active": "A",
+      "faults": [],
+      "mode": "row-0",
+      "response": null
+    },
+    {
+      "active": "B",
+      "faults": [],
+      "mode": "after_switch_commit",
+      "response": null
+    }
+  ],
+  "sources_sha256": {
+    "agent-test-tasks/examples/T28-historical-migration.md": "d081527fb2d7f35e39b93046125cb36439dadb6d03ac21550f9924516823c1af",
+    "research/language-design/RT-01/T14-POLICY-CUTOVER-01/evidence.json": "5ca01cb5c39b770a8686c0b2c16f7dd2d0d1be5f996da7470cca2d16e373da8c",
+    "research/language-design/RT-01/T14-POLICY-CUTOVER-01/generated/policy-1.words.gz": "ad4a9c1fe7665a46ee0788c05b9116c3cdcfe2ff427b39b5c657a3bf8d3ffc9e",
+    "research/language-design/RT-01/T14-POLICY-CUTOVER-01/generated/policy-2.words.gz": "2843f3a727328015f17490a15f09aa2a144702b34008e1da87a70680b480c412",
+    "research/language-design/RT-01/T28-HISTORICAL-MIGRATION-01/migrate.py": "0600f0a7401c33647439a727c7473ff83517700a8bd0df0a2db7ca5fe6f09549",
+    "research/language-design/RT-01/T28-HISTORICAL-MIGRATION-01/run.py": "9bb29ca5fc8f5ee44c49d72c6073477da90d6cd6f5a45cda0745fd7a460ed674"
+  },
+  "sqlite": "3.53.1",
+  "trials": 81
+}

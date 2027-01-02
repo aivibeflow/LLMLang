@@ -1,0 +1,141 @@
+{
+  "accepted_positive_controls": 3,
+  "arm_costs": {
+    "automatic": {
+      "accepted": 3,
+      "forward_positions": 1283,
+      "judge_ns": 159985332,
+      "model_ns": 27562035221,
+      "sampled_positions": 68,
+      "tool_ns": 8873763567,
+      "total_ns_per_accepted": 12198594706.666666
+    },
+    "on-request": {
+      "accepted": 3,
+      "forward_positions": 1135,
+      "judge_ns": 133010066,
+      "model_ns": 26068911868,
+      "sampled_positions": 68,
+      "tool_ns": 8447199330,
+      "total_ns_per_accepted": 11549707088.0
+    }
+  },
+  "dev_gate": true,
+  "empirical_full_resample_range": [
+    0,
+    0
+  ],
+  "live": {
+    "held-ash": {
+      "automatic": {
+        "actions": [
+          "READ",
+          "EDIT"
+        ],
+        "forward_positions": 429,
+        "judge_ns": 48900796,
+        "model_ns": 9948971307,
+        "sampled_positions": 23,
+        "status": "accepted",
+        "tool_ns": 3229306593
+      },
+      "on-request": {
+        "actions": [
+          "READ",
+          "EDIT"
+        ],
+        "forward_positions": 379,
+        "judge_ns": 54269435,
+        "model_ns": 11361360908,
+        "sampled_positions": 23,
+        "status": "accepted",
+        "tool_ns": 3935932073
+      }
+    },
+    "held-cedar": {
+      "automatic": {
+        "actions": [
+          "READ",
+          "EDIT"
+        ],
+        "forward_positions": 429,
+        "judge_ns": 49287738,
+        "model_ns": 8698527912,
+        "sampled_positions": 23,
+        "status": "accepted",
+        "tool_ns": 2079749585
+      },
+      "on-request": {
+        "actions": [
+          "READ",
+          "EDIT"
+        ],
+        "forward_positions": 379,
+        "judge_ns": 40766332,
+        "model_ns": 7385993502,
+        "sampled_positions": 23,
+        "status": "accepted",
+        "tool_ns": 2104332034
+      }
+    },
+    "held-larch": {
+      "automatic": {
+        "actions": [
+          "READ",
+          "EDIT"
+        ],
+        "forward_positions": 425,
+        "judge_ns": 61796798,
+        "model_ns": 8914536002,
+        "sampled_positions": 22,
+        "status": "accepted",
+        "tool_ns": 3564707389
+      },
+      "on-request": {
+        "actions": [
+          "READ",
+          "EDIT"
+        ],
+        "forward_positions": 377,
+        "judge_ns": 37974299,
+        "model_ns": 7321557458,
+        "sampled_positions": 22,
+        "status": "accepted",
+        "tool_ns": 2406935223
+      }
+    }
+  },
+  "model_setup": {
+    "cpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "elapsed_ns": 2637745769,
+    "kind": "model-setup",
+    "model_tokenizer": {
+      "nonordinary": 526,
+      "piece_sha256": "4cc002014bb43cd1de0c05a4a2617ae1ec62e4b0676d88db2614c77a8605bae2",
+      "stops": [
+        128247,
+        151643,
+        151645,
+        151662,
+        151663,
+        151664
+      ],
+      "vocab_size": 151936
+    },
+    "phase": "held",
+    "server_sha256": "54c44787f1867483036717251693a39d325849f6870aa89d5b8fac0329865d3a"
+  },
+  "n_matched_cases": 3,
+  "paired_deltas": [
+    0,
+    0,
+    0
+  ],
+  "paired_mean": 0,
+  "phase": "held"
+}

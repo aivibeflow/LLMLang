@@ -1,0 +1,225 @@
+{
+  "baseline": "6855a0a2b6f65a743541d377dd8e5e19d8ca4232",
+  "input_sha256": {
+    "certificate_source": "37d5c61b72e9fcd75e0ed803f75264fe056024ddedda13c906dc2f411a42b8f5",
+    "fixture": "8fb89817301340a5b496677b23b4ee5bb173615075365c05c4ec8338cd88bf0f",
+    "history_source": "065b06cc18e310913d244154f58775fbab4b966c655bafde344d9e72ea24d897",
+    "mcp": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "prior": "c5c0e3f5150cbe6b8a1a098bf1f486e0e27bc1b8550ccb02725c9f8a881d2aa4",
+    "state_source": "c998118dd449ebef9565496c9b99d2f0d1afc16347acf969008221805d931694",
+    "store": "bea457a0362c8ef8510ce39577241687a9c4f90f13912c026e902a1e9f07f571"
+  },
+  "lean": {
+    "cold": {
+      "signedWitness": {
+        "byte_count": 149182,
+        "check_ns": 7285579,
+        "check_output": "Checked 138 declarations with no typechecker errors, 1 pretty printer errors: [\n    \"Unable to print axioms\",\n]\n",
+        "export_ns": 840489624,
+        "sha256": "522e275ec6c5f45c722d4cbc198d15ec910b688af91a6888130a38e5676f1d2a"
+      },
+      "unsigned": {
+        "byte_count": 82449,
+        "check_ns": 6041082,
+        "check_output": "Checked 95 declarations with no typechecker errors, 1 pretty printer errors: [\n    \"Unable to print axioms\",\n]\n",
+        "export_ns": 1061961361,
+        "sha256": "250262affc2f15e97515d08149f8e924c29246a26918035fccfba3960f147982"
+      }
+    },
+    "cold_build_ns": 275578692,
+    "config": {
+      "nat_extension": true,
+      "permitted_axioms": [],
+      "print_success_message": true,
+      "string_extension": true,
+      "unpermitted_axiom_hard_error": true,
+      "use_stdin": true
+    },
+    "lean_axioms": [
+      "'AccountCache.unsigned' does not depend on any axioms",
+      "'AccountCache.signedWitness' does not depend on any axioms"
+    ],
+    "receipt_db_bytes": 131072,
+    "reuse": {
+      "changed_domain": {
+        "address": null,
+        "lookup_ns": 87793,
+        "request": "dada1a5e9c45bc41ee9bff8b4df5f2bd64ec2ee1a39e5fcd8c419cd868222f31"
+      },
+      "changed_epoch": {
+        "address": null,
+        "lookup_ns": 28662,
+        "request": "cafe5582a5e0b209e990c82277a71d5229761f3cf3e171c3c0175e6a57793b6e"
+      },
+      "damaged_object": {
+        "store_refusal": "payload digest mismatch"
+      },
+      "different_valid_theorem": {
+        "address": "4545a3b4e76025079e70e6bfd5f57aceb3d23709829fb2db7df1a96a1f658fe0",
+        "admission": "wrong_proof_root_for_exact_unsigned_request",
+        "check_elapsed_ns": 9729212,
+        "check_exit": 0,
+        "offered_sha256": "522e275ec6c5f45c722d4cbc198d15ec910b688af91a6888130a38e5676f1d2a",
+        "request": "0976d3df4b9901203932074d31d5b5c208451284e0215b4329032f7a3bb0ac9a",
+        "required_sha256": "250262affc2f15e97515d08149f8e924c29246a26918035fccfba3960f147982"
+      },
+      "malformed_body": {
+        "address": "2abe1ab5cefeefea338b6c0fa38b462a576e49da5c84c1a5a9b0a12a00fff42d",
+        "body_sha256": "37a481d848748ddf8da0fa1771e197caa8ac332222df7ccc0317842dbb1d187f",
+        "check_elapsed_ns": 2476303,
+        "check_exit": 1,
+        "check_stderr": "Error: EOF while parsing a value at line 1 column 8\n\nrun with `-h` or `--help` for help\n",
+        "check_stdout": "",
+        "lookup_ns": 49926,
+        "request": "bf6159a829a6ac3f54942a82714ff31c6b54071cec3f39f0c9beb31fd3096c8c"
+      },
+      "warm_exact": {
+        "address": "82cf85455c8e0f7fc4419e8ae72cccd86fbf3654ba0bdc45290c3482d56857df",
+        "body_sha256": "250262affc2f15e97515d08149f8e924c29246a26918035fccfba3960f147982",
+        "check_elapsed_ns": 5466518,
+        "check_exit": 0,
+        "check_stderr": "",
+        "check_stdout": "Checked 95 declarations with no typechecker errors, 1 pretty printer errors: [\n    \"Unable to print axioms\",\n]\n",
+        "lookup_ns": 1085415,
+        "request": "0976d3df4b9901203932074d31d5b5c208451284e0215b4329032f7a3bb0ac9a"
+      }
+    },
+    "source_sha256": "292fa9a08fb1e44bdc123fedba09e549bb1d7375a11abca4d2a7aa55c306e6da"
+  },
+  "platform": "x86_64",
+  "prepared_server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "python": "3.12.14",
+  "queries": {
+    "I64": {
+      "bytes": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 (- 9223372036854775808)))\n(assert (<= arg_0 9223372036854775807))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+      "key": "a74c6d2ca1aad6db744cb71f8eb18a6359bbf13d78ef5938a2d27e45c44022ae",
+      "sha256": "b08ebf172bbb9e7bf6c83337000bca9ca73314e40b95c2854a04931a75ce198d"
+    },
+    "U64": {
+      "bytes": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 18446744073709551615))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+      "key": "673cf8ffdd65a464ac0ffac6f6440bc0231936e314f033ffeecde7ba4c5c2617",
+      "sha256": "975bb3eabe86825772b702526b6a2b3a7c98f3a0edbd172abf8a7249c25b2cd1"
+    }
+  },
+  "sampled_scratch_bytes": 390967,
+  "smt": {
+    "commit_elapsed_ns": 217180433,
+    "commit_history_counts": {
+      "certificates_rechecked": 1,
+      "local_rows": 1,
+      "package_rows": 0,
+      "solver_checks_avoided": 1
+    },
+    "phases": {
+      "cold_generated": {
+        "checker_calls": [
+          {
+            "elapsed_ns": 5879398,
+            "exit": 0,
+            "proof_bytes": 192,
+            "proof_sha256": "20f2522ac2f38da4cbde1edf398cebac627fd1c39cfb6c5a34c6999b3a133a7d",
+            "query_sha256": "975bb3eabe86825772b702526b6a2b3a7c98f3a0edbd172abf8a7249c25b2cd1",
+            "stdout": "valid"
+          }
+        ],
+        "elapsed_ns": 457052498,
+        "evidence_source": "generated",
+        "history_source": null,
+        "proof_sha256": "20f2522ac2f38da4cbde1edf398cebac627fd1c39cfb6c5a34c6999b3a133a7d",
+        "query_key": "673cf8ffdd65a464ac0ffac6f6440bc0231936e314f033ffeecde7ba4c5c2617",
+        "solver_check": true,
+        "status": "VERIFIED"
+      },
+      "imported_over_bad_local_file": {
+        "checker_calls": [
+          {
+            "elapsed_ns": 2414816,
+            "exit": 0,
+            "proof_bytes": 192,
+            "proof_sha256": "20f2522ac2f38da4cbde1edf398cebac627fd1c39cfb6c5a34c6999b3a133a7d",
+            "query_sha256": "975bb3eabe86825772b702526b6a2b3a7c98f3a0edbd172abf8a7249c25b2cd1",
+            "stdout": "valid"
+          }
+        ],
+        "elapsed_ns": 419765507,
+        "evidence_source": "replayed",
+        "history_source": "package",
+        "proof_sha256": "20f2522ac2f38da4cbde1edf398cebac627fd1c39cfb6c5a34c6999b3a133a7d",
+        "query_key": "673cf8ffdd65a464ac0ffac6f6440bc0231936e314f033ffeecde7ba4c5c2617",
+        "solver_check": false,
+        "status": "VERIFIED"
+      },
+      "malformed_without_history": {
+        "checker_calls": [
+          {
+            "elapsed_ns": 2667638,
+            "exit": 1,
+            "proof_bytes": 124,
+            "proof_sha256": "87c5b348ea12504a17fc2e7d6a7323d93b635ef1b272b1c4736b6a1b6bdd8f38",
+            "query_sha256": "975bb3eabe86825772b702526b6a2b3a7c98f3a0edbd172abf8a7249c25b2cd1",
+            "stdout": "invalid"
+          }
+        ],
+        "elapsed_ns": 525478194,
+        "evidence_source": null,
+        "history_source": null,
+        "proof_sha256": null,
+        "query_key": "673cf8ffdd65a464ac0ffac6f6440bc0231936e314f033ffeecde7ba4c5c2617",
+        "solver_check": true,
+        "status": "VERIFIED"
+      },
+      "signed_transplant": {
+        "checker_calls": [
+          {
+            "elapsed_ns": 2384089,
+            "exit": 1,
+            "proof_bytes": 192,
+            "proof_sha256": "20f2522ac2f38da4cbde1edf398cebac627fd1c39cfb6c5a34c6999b3a133a7d",
+            "query_sha256": "b08ebf172bbb9e7bf6c83337000bca9ca73314e40b95c2854a04931a75ce198d",
+            "stdout": "invalid"
+          }
+        ],
+        "elapsed_ns": 105092931,
+        "evidence_source": null,
+        "history_source": null,
+        "proof_sha256": null,
+        "query_key": "a74c6d2ca1aad6db744cb71f8eb18a6359bbf13d78ef5938a2d27e45c44022ae",
+        "solver_check": true,
+        "source_witness": {
+          "amount": -1,
+          "balance": -1
+        },
+        "status": "REJECTED"
+      },
+      "warm_local_receipt": {
+        "checker_calls": [
+          {
+            "elapsed_ns": 2666637,
+            "exit": 0,
+            "proof_bytes": 192,
+            "proof_sha256": "20f2522ac2f38da4cbde1edf398cebac627fd1c39cfb6c5a34c6999b3a133a7d",
+            "query_sha256": "975bb3eabe86825772b702526b6a2b3a7c98f3a0edbd172abf8a7249c25b2cd1",
+            "stdout": "valid"
+          }
+        ],
+        "elapsed_ns": 97261282,
+        "evidence_source": "replayed",
+        "history_source": "local",
+        "proof_sha256": "20f2522ac2f38da4cbde1edf398cebac627fd1c39cfb6c5a34c6999b3a133a7d",
+        "query_key": "673cf8ffdd65a464ac0ffac6f6440bc0231936e314f033ffeecde7ba4c5c2617",
+        "solver_check": false,
+        "status": "VERIFIED"
+      }
+    },
+    "same_snapshot_on_import": true
+  },
+  "tool_sha256": {
+    "carcara": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "leanexport": "8298d4412a1f8986b5dbfd1d9925211778d8d320fc47b72040c8fdfdd5b603d5",
+    "nanoda_bin": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

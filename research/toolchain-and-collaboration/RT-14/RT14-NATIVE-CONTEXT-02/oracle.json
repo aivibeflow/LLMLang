@@ -1,0 +1,12 @@
+{
+  "accent": {
+    "1": {
+      "accent": "orange",
+      "border": "thin"
+    },
+    "2": {
+      "accent": "purple",
+      "border": "thin"
+    }
+  }
+}

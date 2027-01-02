@@ -1,0 +1,335 @@
+{
+  "comparisons": {},
+  "ledger_mutations_refused": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "max_known_positions_with_eos": 57,
+  "model_setup_ns": 2402961434,
+  "model_wall_ns_per_final_supported_accept": {
+    "infix/1": null,
+    "json-tree/1": null,
+    "s-expression/1": null
+  },
+  "pairs": [
+    {
+      "family": "fallback-demo",
+      "infix/1": {
+        "final": false,
+        "first": false,
+        "first_raw_reason": {
+          "effect_mismatches": 7,
+          "exact": false,
+          "graph_sha256": "9f5490338c7ec4543ddc3413b5c3998ee28ce06336d0d2ec614f2aaf2a6ac846",
+          "status": "value-error",
+          "target_sha256": "6a938be673a520bd8f4a4f87223ba98aa2c5ad3db90a40c3be09be9c034bf794",
+          "value_mismatches": 7
+        },
+        "first_reason": {
+          "effect_mismatches": 7,
+          "exact": false,
+          "graph_sha256": "9f5490338c7ec4543ddc3413b5c3998ee28ce06336d0d2ec614f2aaf2a6ac846",
+          "status": "value-error",
+          "target_sha256": "6a938be673a520bd8f4a4f87223ba98aa2c5ad3db90a40c3be09be9c034bf794",
+          "value_mismatches": 7
+        },
+        "last_raw_reason": {
+          "status": "unsupported-refusal"
+        },
+        "last_reason": {
+          "status": "unsupported-refusal"
+        }
+      },
+      "json-tree/1": {
+        "final": false,
+        "first": false,
+        "first_raw_reason": {
+          "effect_mismatches": 0,
+          "exact": false,
+          "graph_sha256": "dee091ef53647bf71f017232dff8797e80ee5b093d947f9439b11bc59c865ae9",
+          "status": "value-error",
+          "target_sha256": "6a938be673a520bd8f4a4f87223ba98aa2c5ad3db90a40c3be09be9c034bf794",
+          "value_mismatches": 14
+        },
+        "first_reason": {
+          "effect_mismatches": 0,
+          "exact": false,
+          "graph_sha256": "dee091ef53647bf71f017232dff8797e80ee5b093d947f9439b11bc59c865ae9",
+          "status": "value-error",
+          "target_sha256": "6a938be673a520bd8f4a4f87223ba98aa2c5ad3db90a40c3be09be9c034bf794",
+          "value_mismatches": 14
+        },
+        "last_raw_reason": {
+          "status": "unsupported-refusal"
+        },
+        "last_reason": {
+          "status": "unsupported-refusal"
+        }
+      },
+      "s-expression/1": {
+        "final": false,
+        "first": false,
+        "first_raw_reason": {
+          "effect_mismatches": 7,
+          "exact": false,
+          "graph_sha256": "9f5490338c7ec4543ddc3413b5c3998ee28ce06336d0d2ec614f2aaf2a6ac846",
+          "status": "value-error",
+          "target_sha256": "6a938be673a520bd8f4a4f87223ba98aa2c5ad3db90a40c3be09be9c034bf794",
+          "value_mismatches": 7
+        },
+        "first_reason": {
+          "effect_mismatches": 7,
+          "exact": false,
+          "graph_sha256": "9f5490338c7ec4543ddc3413b5c3998ee28ce06336d0d2ec614f2aaf2a6ac846",
+          "status": "value-error",
+          "target_sha256": "6a938be673a520bd8f4a4f87223ba98aa2c5ad3db90a40c3be09be9c034bf794",
+          "value_mismatches": 7
+        },
+        "last_raw_reason": {
+          "status": "unsupported-refusal"
+        },
+        "last_reason": {
+          "status": "unsupported-refusal"
+        }
+      },
+      "task": "dev-shift"
+    },
+    {
+      "family": "binding-demo",
+      "infix/1": {
+        "final": false,
+        "first": false,
+        "first_raw_reason": {
+          "effect_mismatches": 7,
+          "exact": false,
+          "graph_sha256": "c79086423cac512a764e6592e485bd0b70a7ed859176c84e483740a83c8c5593",
+          "status": "value-error",
+          "target_sha256": "ee1661a43c18ee87b04778bd7aec8cdd58060ec73dd0326046e7c0c7d2c238cf",
+          "value_mismatches": 6
+        },
+        "first_reason": {
+          "effect_mismatches": 7,
+          "exact": false,
+          "graph_sha256": "c79086423cac512a764e6592e485bd0b70a7ed859176c84e483740a83c8c5593",
+          "status": "value-error",
+          "target_sha256": "ee1661a43c18ee87b04778bd7aec8cdd58060ec73dd0326046e7c0c7d2c238cf",
+          "value_mismatches": 6
+        },
+        "last_raw_reason": {
+          "effect_mismatches": 7,
+          "exact": false,
+          "graph_sha256": "c79086423cac512a764e6592e485bd0b70a7ed859176c84e483740a83c8c5593",
+          "status": "value-error",
+          "target_sha256": "ee1661a43c18ee87b04778bd7aec8cdd58060ec73dd0326046e7c0c7d2c238cf",
+          "value_mismatches": 6
+        },
+        "last_reason": {
+          "effect_mismatches": 7,
+          "exact": false,
+          "graph_sha256": "c79086423cac512a764e6592e485bd0b70a7ed859176c84e483740a83c8c5593",
+          "status": "value-error",
+          "target_sha256": "ee1661a43c18ee87b04778bd7aec8cdd58060ec73dd0326046e7c0c7d2c238cf",
+          "value_mismatches": 6
+        }
+      },
+      "json-tree/1": {
+        "final": false,
+        "first": false,
+        "first_raw_reason": {
+          "effect_mismatches": 7,
+          "exact": false,
+          "graph_sha256": "a7784025769da58df15c1c17a3204ff40f45f64a9f53cc909cfeca11fa10ed12",
+          "status": "value-error",
+          "target_sha256": "ee1661a43c18ee87b04778bd7aec8cdd58060ec73dd0326046e7c0c7d2c238cf",
+          "value_mismatches": 7
+        },
+        "first_reason": {
+          "effect_mismatches": 7,
+          "exact": false,
+          "graph_sha256": "a7784025769da58df15c1c17a3204ff40f45f64a9f53cc909cfeca11fa10ed12",
+          "status": "value-error",
+          "target_sha256": "ee1661a43c18ee87b04778bd7aec8cdd58060ec73dd0326046e7c0c7d2c238cf",
+          "value_mismatches": 7
+        },
+        "last_raw_reason": {
+          "status": "unsupported-refusal"
+        },
+        "last_reason": {
+          "status": "unsupported-refusal"
+        }
+      },
+      "s-expression/1": {
+        "final": false,
+        "first": false,
+        "first_raw_reason": {
+          "effect_mismatches": 14,
+          "exact": false,
+          "graph_sha256": "0b497c4c4cffc625c81677ae10a4110cf28006f5d5b4455786225ea995e99220",
+          "status": "value-error",
+          "target_sha256": "ee1661a43c18ee87b04778bd7aec8cdd58060ec73dd0326046e7c0c7d2c238cf",
+          "value_mismatches": 6
+        },
+        "first_reason": {
+          "effect_mismatches": 14,
+          "exact": false,
+          "graph_sha256": "0b497c4c4cffc625c81677ae10a4110cf28006f5d5b4455786225ea995e99220",
+          "status": "value-error",
+          "target_sha256": "ee1661a43c18ee87b04778bd7aec8cdd58060ec73dd0326046e7c0c7d2c238cf",
+          "value_mismatches": 6
+        },
+        "last_raw_reason": {
+          "status": "unsupported-refusal"
+        },
+        "last_reason": {
+          "status": "unsupported-refusal"
+        }
+      },
+      "task": "dev-pin"
+    }
+  ],
+  "phase": "qualification",
+  "qualified": false,
+  "receipt_sha256": "9b910dc96d98071b28b4adb7a0f5fc6d54467b7ae7df37611decce42ec47458b",
+  "totals": {
+    "infix/1": {
+      "actual_semantic_recovery": 0,
+      "cap_events": 0,
+      "decode_ns": 194696177801,
+      "emitted_positions_including_stop": 60,
+      "final_accepted": 0,
+      "final_status:unsupported": 1,
+      "final_status:unsupported-refusal": 1,
+      "final_status:value-error": 1,
+      "first_accepted": 0,
+      "first_status:unsupported": 1,
+      "first_status:value-error": 2,
+      "forward_positions": 1242,
+      "grade_ns": 53348822,
+      "input_positions": 1187,
+      "model_calls": 5,
+      "prefill_ns": 144763496020,
+      "presentation:unchanged": 5,
+      "process_cpu_ns": 806792309816,
+      "raw_first_accepted": 0,
+      "repair_calls": 2,
+      "reported_output_bytes": 159,
+      "scope_control_token_changes": 0,
+      "supported_calls": 4,
+      "unsupported_correct_final": 1,
+      "unsupported_correct_first": 1,
+      "wall_ns": 339533345735
+    },
+    "json-tree/1": {
+      "actual_semantic_recovery": 0,
+      "cap_events": 0,
+      "decode_ns": 417638618679,
+      "emitted_positions_including_stop": 105,
+      "final_accepted": 0,
+      "final_status:unsupported": 1,
+      "final_status:unsupported-refusal": 2,
+      "first_accepted": 0,
+      "first_status:unsupported": 1,
+      "first_status:value-error": 2,
+      "forward_positions": 1631,
+      "grade_ns": 19884490,
+      "input_positions": 1531,
+      "model_calls": 5,
+      "prefill_ns": 140630274995,
+      "presentation:unchanged": 5,
+      "process_cpu_ns": 1400427734328,
+      "raw_first_accepted": 0,
+      "repair_calls": 2,
+      "reported_output_bytes": 291,
+      "scope_control_token_changes": 0,
+      "supported_calls": 4,
+      "unsupported_correct_final": 1,
+      "unsupported_correct_first": 1,
+      "wall_ns": 558338251625
+    },
+    "s-expression/1": {
+      "actual_semantic_recovery": 0,
+      "cap_events": 0,
+      "decode_ns": 169814726661,
+      "emitted_positions_including_stop": 45,
+      "final_accepted": 0,
+      "final_status:unsupported": 1,
+      "final_status:unsupported-refusal": 2,
+      "first_accepted": 0,
+      "first_status:unsupported": 1,
+      "first_status:value-error": 2,
+      "forward_positions": 1468,
+      "grade_ns": 17900767,
+      "input_positions": 1428,
+      "model_calls": 5,
+      "prefill_ns": 163924812176,
+      "presentation:unchanged": 5,
+      "process_cpu_ns": 835980825072,
+      "raw_first_accepted": 0,
+      "repair_calls": 2,
+      "reported_output_bytes": 111,
+      "scope_control_token_changes": 0,
+      "supported_calls": 4,
+      "unsupported_correct_final": 1,
+      "unsupported_correct_first": 1,
+      "wall_ns": 333790840759
+    }
+  },
+  "unsupported": [
+    {
+      "family": "unsupported-demo",
+      "infix/1": {
+        "final": true,
+        "first": true,
+        "first_raw_reason": {
+          "status": "unsupported"
+        },
+        "first_reason": {
+          "status": "unsupported"
+        },
+        "last_raw_reason": {
+          "status": "unsupported"
+        },
+        "last_reason": {
+          "status": "unsupported"
+        }
+      },
+      "json-tree/1": {
+        "final": true,
+        "first": true,
+        "first_raw_reason": {
+          "status": "unsupported"
+        },
+        "first_reason": {
+          "status": "unsupported"
+        },
+        "last_raw_reason": {
+          "status": "unsupported"
+        },
+        "last_reason": {
+          "status": "unsupported"
+        }
+      },
+      "s-expression/1": {
+        "final": true,
+        "first": true,
+        "first_raw_reason": {
+          "status": "unsupported"
+        },
+        "first_reason": {
+          "status": "unsupported"
+        },
+        "last_raw_reason": {
+          "status": "unsupported"
+        },
+        "last_reason": {
+          "status": "unsupported"
+        }
+      },
+      "task": "dev-unhandled-io"
+    }
+  ]
+}

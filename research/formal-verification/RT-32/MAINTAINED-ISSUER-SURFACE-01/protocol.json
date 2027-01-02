@@ -1,0 +1,15 @@
+{
+ "criterion":"spg-lean-translation/c3",
+ "experiment":"RT32-MAINTAINED-ISSUER-SURFACE-01",
+ "baseline":"90f937cdae2adfe0459ae59a4dedc8f428e28e8d",
+ "preexisting_build_revision":"f19868791f96dbc7644676b61c80bc19450e851b",
+ "common_exact_draft_tree":"42d13d9f7cdfff5fa3a8bc68e782aca64f96a0ea",
+ "binary_sha256":"9d43db56c7d7cab26b16f5c63183799f74292b3e02b3c7014c6de099c548bc13",
+ "held_subject":"Original r5/r7 legacy scalar caller, exact call_compatibility d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd. This discriminator first tests whether operative admission and issuer transitions exist; if absent, do not expose the caller again, replay the archive, inject evidence, replace the checker, or simulate authority.",
+ "expected_tools":["apply_change_set","build_package","commit_workspace","create_package","find_functions_by_parameter_types","import_package","inspect_spg","inspect_workspace","open_workspace","verify_workspace"],
+ "expected_templates":["snapshot_object","verification","workspace","workspace_object"],
+ "stores":["memory","json","sqlite"],
+ "probes":"Fresh authenticated local ordinary MCP for each supported store, stock executable and no altered proof/security configuration. Read tools/list and resources/templates/list, then invoke only advertised read-only inspect_spg against empty catalog. Preserve full response/schema bytes after deterministic JSON serialization and one fingerprint of each live list per store; require exact expected roster, no pagination, normal read-only positive control, unchanged schemas across stores, revision verify/commit allow-list and importer path-only. Failure or unforeseen credential/issuer endpoint must be reported as different from the hypothesis; do not call unrequested endpoints.",
+ "source_expectations":"main.rs stock tools/call only dispatches discovered tool names. Revision-gated verification and publication have no evidence/issuer arguments. Existing optional VerificationCertificate shape contains format/payload but no authority identity. call_compatibility projection gets current precondition/refinement reports and deliberately stores no certificate. Separate optional Alethe format is freshly checked only on eligible state-construction jobs; it is not issuer authority or Lean. Source pins in exact-sources.json.",
+ "disposition":"Use actual authoritative issuer state transitions only if genuinely exposed and legitimate. If none, retain c3 open and label missing deployment capability, not stale/revoked proof refusal, practical attack, signature weakness, or existing closure validation. No credentials, hidden inputs, package edits, trial authoring, external calls or production changes."
+}

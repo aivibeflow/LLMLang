@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="745" height="430" viewBox="0 0 745 430" role="img" aria-labelledby="title desc">
+<title id="title">Delegated bytes across four ordinary task cases</title>
+<desc id="desc">Datagrams dequeue two or seven bytes, copy two or three bytes and deliver those bytes only when the ordinary task resumes.</desc>
+<rect width="745" height="430" fill="#fff"/>
+<g fill="#142b3c" font-family="sans-serif" font-size="14">
+<text x="20" y="27" font-size="18" font-weight="bold">Datagram bytes removed, copied and delivered</text>
+<text x="20" y="50">The worker executes one receive per case. Both replays agree.</text>
+<line x1="261" x2="261" y1="65" y2="394" stroke="#c9d5df"/>
+<text x="261" y="413" text-anchor="middle">0</text>
+<line x1="320" x2="320" y1="65" y2="394" stroke="#c9d5df"/>
+<text x="320" y="413" text-anchor="middle">1</text>
+<line x1="379" x2="379" y1="65" y2="394" stroke="#c9d5df"/>
+<text x="379" y="413" text-anchor="middle">2</text>
+<line x1="438" x2="438" y1="65" y2="394" stroke="#c9d5df"/>
+<text x="438" y="413" text-anchor="middle">3</text>
+<line x1="497" x2="497" y1="65" y2="394" stroke="#c9d5df"/>
+<text x="497" y="413" text-anchor="middle">4</text>
+<line x1="556" x2="556" y1="65" y2="394" stroke="#c9d5df"/>
+<text x="556" y="413" text-anchor="middle">5</text>
+<line x1="615" x2="615" y1="65" y2="394" stroke="#c9d5df"/>
+<text x="615" y="413" text-anchor="middle">6</text>
+<line x1="674" x2="674" y1="65" y2="394" stroke="#c9d5df"/>
+<text x="674" y="413" text-anchor="middle">7</text>
+<text x="20" y="85" font-weight="bold">2 bytes · ordinary return</text>
+<text x="180" y="85">Dequeued</text>
+<rect x="261" y="71" width="118" height="17" fill="#276b89"/>
+<text x="387" y="85">2</text>
+<text x="180" y="107">Copied</text>
+<rect x="261" y="93" width="118" height="17" fill="#276b89"/>
+<text x="387" y="107">2</text>
+<text x="180" y="129">Delivered</text>
+<rect x="261" y="115" width="118" height="17" fill="#276b89"/>
+<text x="387" y="129">2</text>
+<text x="20" y="165" font-weight="bold">7 bytes · ordinary return</text>
+<text x="180" y="165">Dequeued</text>
+<rect x="261" y="151" width="413" height="17" fill="#276b89"/>
+<text x="682" y="165">7</text>
+<text x="180" y="187">Copied</text>
+<rect x="261" y="173" width="177" height="17" fill="#276b89"/>
+<text x="446" y="187">3</text>
+<text x="180" y="209">Delivered</text>
+<rect x="261" y="195" width="177" height="17" fill="#276b89"/>
+<text x="446" y="209">3</text>
+<text x="20" y="245" font-weight="bold">2 bytes · cancelled</text>
+<text x="180" y="245">Dequeued</text>
+<rect x="261" y="231" width="118" height="17" fill="#276b89"/>
+<text x="387" y="245">2</text>
+<text x="180" y="267">Copied</text>
+<rect x="261" y="253" width="118" height="17" fill="#276b89"/>
+<text x="387" y="267">2</text>
+<text x="180" y="289">Delivered</text>
+<rect x="261" y="275" width="0" height="17" fill="#276b89"/>
+<text x="269" y="289">0</text>
+<text x="20" y="325" font-weight="bold">7 bytes · cancelled</text>
+<text x="180" y="325">Dequeued</text>
+<rect x="261" y="311" width="413" height="17" fill="#276b89"/>
+<text x="682" y="325">7</text>
+<text x="180" y="347">Copied</text>
+<rect x="261" y="333" width="177" height="17" fill="#276b89"/>
+<text x="446" y="347">3</text>
+<text x="180" y="369">Delivered</text>
+<rect x="261" y="355" width="0" height="17" fill="#276b89"/>
+<text x="269" y="369">0</text>
+</g>
+</svg>

@@ -1,0 +1,12 @@
+{
+  "request": "ADD K7 1",
+  "limit": 1,
+  "cases": [
+    ["refuse", "reply"],
+    ["refuse", "request"],
+    ["keyed", "reply,pass"],
+    ["keyed", "request,pass"],
+    ["keyed", "reply,reply"],
+    ["blind", "reply,pass"]
+  ]
+}

@@ -1,0 +1,934 @@
+{
+  "available_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "blocks": [
+    {
+      "block": 0,
+      "boundary": "interpret",
+      "kind": "clock",
+      "order": [
+        "C1",
+        "C2",
+        "C4"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "cpu_ns": 54017155,
+          "wall_ns": 54051351
+        },
+        "C2": {
+          "cpu_ns": 53073457,
+          "wall_ns": 53079458
+        },
+        "C4": {
+          "cpu_ns": 46180369,
+          "wall_ns": 46188632
+        }
+      }
+    },
+    {
+      "block": 0,
+      "boundary": "encode_publication",
+      "kind": "clock",
+      "order": [
+        "C1",
+        "C2",
+        "C4"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "cpu_ns": 80610041,
+          "wall_ns": 81019089
+        },
+        "C2": {
+          "cpu_ns": 74431721,
+          "wall_ns": 74437677
+        },
+        "C4": {
+          "cpu_ns": 69775023,
+          "wall_ns": 69787945
+        }
+      }
+    },
+    {
+      "block": 1,
+      "boundary": "interpret",
+      "kind": "clock",
+      "order": [
+        "C1",
+        "C4",
+        "C2"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "cpu_ns": 52121638,
+          "wall_ns": 52268713
+        },
+        "C2": {
+          "cpu_ns": 44549908,
+          "wall_ns": 44555782
+        },
+        "C4": {
+          "cpu_ns": 45832443,
+          "wall_ns": 45851856
+        }
+      }
+    },
+    {
+      "block": 1,
+      "boundary": "encode_publication",
+      "kind": "clock",
+      "order": [
+        "C1",
+        "C4",
+        "C2"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "cpu_ns": 116178388,
+          "wall_ns": 122684711
+        },
+        "C2": {
+          "cpu_ns": 67244142,
+          "wall_ns": 67348358
+        },
+        "C4": {
+          "cpu_ns": 72055011,
+          "wall_ns": 72144659
+        }
+      }
+    },
+    {
+      "block": 2,
+      "boundary": "interpret",
+      "kind": "clock",
+      "order": [
+        "C2",
+        "C1",
+        "C4"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "cpu_ns": 55571325,
+          "wall_ns": 55760596
+        },
+        "C2": {
+          "cpu_ns": 45884002,
+          "wall_ns": 45940776
+        },
+        "C4": {
+          "cpu_ns": 43632470,
+          "wall_ns": 43708453
+        }
+      }
+    },
+    {
+      "block": 2,
+      "boundary": "encode_publication",
+      "kind": "clock",
+      "order": [
+        "C2",
+        "C1",
+        "C4"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "cpu_ns": 80685803,
+          "wall_ns": 80691405
+        },
+        "C2": {
+          "cpu_ns": 68827956,
+          "wall_ns": 68862077
+        },
+        "C4": {
+          "cpu_ns": 73727539,
+          "wall_ns": 73960868
+        }
+      }
+    },
+    {
+      "block": 3,
+      "boundary": "interpret",
+      "kind": "clock",
+      "order": [
+        "C2",
+        "C4",
+        "C1"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "cpu_ns": 51484793,
+          "wall_ns": 51499801
+        },
+        "C2": {
+          "cpu_ns": 44705199,
+          "wall_ns": 44712046
+        },
+        "C4": {
+          "cpu_ns": 46805507,
+          "wall_ns": 46811711
+        }
+      }
+    },
+    {
+      "block": 3,
+      "boundary": "encode_publication",
+      "kind": "clock",
+      "order": [
+        "C2",
+        "C4",
+        "C1"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "cpu_ns": 76476027,
+          "wall_ns": 76480657
+        },
+        "C2": {
+          "cpu_ns": 70205592,
+          "wall_ns": 70421270
+        },
+        "C4": {
+          "cpu_ns": 70057276,
+          "wall_ns": 70062867
+        }
+      }
+    },
+    {
+      "block": 4,
+      "boundary": "interpret",
+      "kind": "clock",
+      "order": [
+        "C4",
+        "C1",
+        "C2"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "cpu_ns": 53568707,
+          "wall_ns": 53780315
+        },
+        "C2": {
+          "cpu_ns": 47262632,
+          "wall_ns": 47268347
+        },
+        "C4": {
+          "cpu_ns": 45541352,
+          "wall_ns": 45547289
+        }
+      }
+    },
+    {
+      "block": 4,
+      "boundary": "encode_publication",
+      "kind": "clock",
+      "order": [
+        "C4",
+        "C1",
+        "C2"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "cpu_ns": 88190130,
+          "wall_ns": 88467243
+        },
+        "C2": {
+          "cpu_ns": 66992203,
+          "wall_ns": 67105473
+        },
+        "C4": {
+          "cpu_ns": 69091825,
+          "wall_ns": 69268911
+        }
+      }
+    },
+    {
+      "block": 5,
+      "boundary": "interpret",
+      "kind": "clock",
+      "order": [
+        "C4",
+        "C2",
+        "C1"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "cpu_ns": 56226117,
+          "wall_ns": 56232221
+        },
+        "C2": {
+          "cpu_ns": 48052662,
+          "wall_ns": 48058996
+        },
+        "C4": {
+          "cpu_ns": 46498149,
+          "wall_ns": 46504378
+        }
+      }
+    },
+    {
+      "block": 5,
+      "boundary": "encode_publication",
+      "kind": "clock",
+      "order": [
+        "C4",
+        "C2",
+        "C1"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "cpu_ns": 79325713,
+          "wall_ns": 79340086
+        },
+        "C2": {
+          "cpu_ns": 69658136,
+          "wall_ns": 69675293
+        },
+        "C4": {
+          "cpu_ns": 73542688,
+          "wall_ns": 73625481
+        }
+      }
+    },
+    {
+      "block": 0,
+      "boundary": "encode_publication",
+      "kind": "clock",
+      "order": [
+        "C1",
+        "C2",
+        "C4"
+      ],
+      "repetition": 1,
+      "samples": {
+        "C1": {
+          "cpu_ns": 77636720,
+          "wall_ns": 77997297
+        },
+        "C2": {
+          "cpu_ns": 69338228,
+          "wall_ns": 69345017
+        },
+        "C4": {
+          "cpu_ns": 75593792,
+          "wall_ns": 75599027
+        }
+      }
+    },
+    {
+      "block": 0,
+      "boundary": "interpret",
+      "kind": "clock",
+      "order": [
+        "C1",
+        "C2",
+        "C4"
+      ],
+      "repetition": 1,
+      "samples": {
+        "C1": {
+          "cpu_ns": 80004737,
+          "wall_ns": 92117765
+        },
+        "C2": {
+          "cpu_ns": 46593080,
+          "wall_ns": 46713676
+        },
+        "C4": {
+          "cpu_ns": 44884582,
+          "wall_ns": 44889726
+        }
+      }
+    },
+    {
+      "block": 1,
+      "boundary": "encode_publication",
+      "kind": "clock",
+      "order": [
+        "C1",
+        "C4",
+        "C2"
+      ],
+      "repetition": 1,
+      "samples": {
+        "C1": {
+          "cpu_ns": 82984079,
+          "wall_ns": 85311364
+        },
+        "C2": {
+          "cpu_ns": 69203582,
+          "wall_ns": 69208306
+        },
+        "C4": {
+          "cpu_ns": 68359808,
+          "wall_ns": 68408434
+        }
+      }
+    },
+    {
+      "block": 1,
+      "boundary": "interpret",
+      "kind": "clock",
+      "order": [
+        "C1",
+        "C4",
+        "C2"
+      ],
+      "repetition": 1,
+      "samples": {
+        "C1": {
+          "cpu_ns": 57366036,
+          "wall_ns": 57371706
+        },
+        "C2": {
+          "cpu_ns": 44770724,
+          "wall_ns": 44776645
+        },
+        "C4": {
+          "cpu_ns": 46247662,
+          "wall_ns": 46420843
+        }
+      }
+    },
+    {
+      "block": 2,
+      "boundary": "encode_publication",
+      "kind": "clock",
+      "order": [
+        "C2",
+        "C1",
+        "C4"
+      ],
+      "repetition": 1,
+      "samples": {
+        "C1": {
+          "cpu_ns": 78860606,
+          "wall_ns": 78886587
+        },
+        "C2": {
+          "cpu_ns": 70167332,
+          "wall_ns": 70173185
+        },
+        "C4": {
+          "cpu_ns": 66156499,
+          "wall_ns": 66303678
+        }
+      }
+    },
+    {
+      "block": 2,
+      "boundary": "interpret",
+      "kind": "clock",
+      "order": [
+        "C2",
+        "C1",
+        "C4"
+      ],
+      "repetition": 1,
+      "samples": {
+        "C1": {
+          "cpu_ns": 52351965,
+          "wall_ns": 52358396
+        },
+        "C2": {
+          "cpu_ns": 45390899,
+          "wall_ns": 45398107
+        },
+        "C4": {
+          "cpu_ns": 46132333,
+          "wall_ns": 46139094
+        }
+      }
+    },
+    {
+      "block": 3,
+      "boundary": "encode_publication",
+      "kind": "clock",
+      "order": [
+        "C2",
+        "C4",
+        "C1"
+      ],
+      "repetition": 1,
+      "samples": {
+        "C1": {
+          "cpu_ns": 78321078,
+          "wall_ns": 78379785
+        },
+        "C2": {
+          "cpu_ns": 68215692,
+          "wall_ns": 68357330
+        },
+        "C4": {
+          "cpu_ns": 68297065,
+          "wall_ns": 68302290
+        }
+      }
+    },
+    {
+      "block": 3,
+      "boundary": "interpret",
+      "kind": "clock",
+      "order": [
+        "C2",
+        "C4",
+        "C1"
+      ],
+      "repetition": 1,
+      "samples": {
+        "C1": {
+          "cpu_ns": 53471215,
+          "wall_ns": 53502384
+        },
+        "C2": {
+          "cpu_ns": 46758901,
+          "wall_ns": 46765037
+        },
+        "C4": {
+          "cpu_ns": 44655044,
+          "wall_ns": 44828335
+        }
+      }
+    },
+    {
+      "block": 4,
+      "boundary": "encode_publication",
+      "kind": "clock",
+      "order": [
+        "C4",
+        "C1",
+        "C2"
+      ],
+      "repetition": 1,
+      "samples": {
+        "C1": {
+          "cpu_ns": 79511362,
+          "wall_ns": 79516122
+        },
+        "C2": {
+          "cpu_ns": 69188448,
+          "wall_ns": 69194886
+        },
+        "C4": {
+          "cpu_ns": 68596913,
+          "wall_ns": 68603305
+        }
+      }
+    },
+    {
+      "block": 4,
+      "boundary": "interpret",
+      "kind": "clock",
+      "order": [
+        "C4",
+        "C1",
+        "C2"
+      ],
+      "repetition": 1,
+      "samples": {
+        "C1": {
+          "cpu_ns": 53685392,
+          "wall_ns": 53699983
+        },
+        "C2": {
+          "cpu_ns": 49960908,
+          "wall_ns": 49965580
+        },
+        "C4": {
+          "cpu_ns": 46836853,
+          "wall_ns": 46843680
+        }
+      }
+    },
+    {
+      "block": 5,
+      "boundary": "encode_publication",
+      "kind": "clock",
+      "order": [
+        "C4",
+        "C2",
+        "C1"
+      ],
+      "repetition": 1,
+      "samples": {
+        "C1": {
+          "cpu_ns": 80940136,
+          "wall_ns": 80945579
+        },
+        "C2": {
+          "cpu_ns": 67643480,
+          "wall_ns": 67649680
+        },
+        "C4": {
+          "cpu_ns": 70620215,
+          "wall_ns": 70864758
+        }
+      }
+    },
+    {
+      "block": 5,
+      "boundary": "interpret",
+      "kind": "clock",
+      "order": [
+        "C4",
+        "C2",
+        "C1"
+      ],
+      "repetition": 1,
+      "samples": {
+        "C1": {
+          "cpu_ns": 72075583,
+          "wall_ns": 77690890
+        },
+        "C2": {
+          "cpu_ns": 45977789,
+          "wall_ns": 45983749
+        },
+        "C4": {
+          "cpu_ns": 43248130,
+          "wall_ns": 43393746
+        }
+      }
+    },
+    {
+      "block": 0,
+      "boundary": "interpret",
+      "kind": "heap",
+      "order": [
+        "C1",
+        "C2",
+        "C4"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "traced_peak_delta_bytes": 521576
+        },
+        "C2": {
+          "traced_peak_delta_bytes": 513143
+        },
+        "C4": {
+          "traced_peak_delta_bytes": 513143
+        }
+      }
+    },
+    {
+      "block": 0,
+      "boundary": "encode_publication",
+      "kind": "heap",
+      "order": [
+        "C1",
+        "C2",
+        "C4"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "traced_peak_delta_bytes": 568644
+        },
+        "C2": {
+          "traced_peak_delta_bytes": 570081
+        },
+        "C4": {
+          "traced_peak_delta_bytes": 570081
+        }
+      }
+    },
+    {
+      "block": 1,
+      "boundary": "interpret",
+      "kind": "heap",
+      "order": [
+        "C1",
+        "C4",
+        "C2"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "traced_peak_delta_bytes": 521576
+        },
+        "C2": {
+          "traced_peak_delta_bytes": 513143
+        },
+        "C4": {
+          "traced_peak_delta_bytes": 513143
+        }
+      }
+    },
+    {
+      "block": 1,
+      "boundary": "encode_publication",
+      "kind": "heap",
+      "order": [
+        "C1",
+        "C4",
+        "C2"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "traced_peak_delta_bytes": 568644
+        },
+        "C2": {
+          "traced_peak_delta_bytes": 570081
+        },
+        "C4": {
+          "traced_peak_delta_bytes": 570081
+        }
+      }
+    },
+    {
+      "block": 2,
+      "boundary": "interpret",
+      "kind": "heap",
+      "order": [
+        "C2",
+        "C1",
+        "C4"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "traced_peak_delta_bytes": 521576
+        },
+        "C2": {
+          "traced_peak_delta_bytes": 513143
+        },
+        "C4": {
+          "traced_peak_delta_bytes": 513143
+        }
+      }
+    },
+    {
+      "block": 2,
+      "boundary": "encode_publication",
+      "kind": "heap",
+      "order": [
+        "C2",
+        "C1",
+        "C4"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "traced_peak_delta_bytes": 568644
+        },
+        "C2": {
+          "traced_peak_delta_bytes": 570081
+        },
+        "C4": {
+          "traced_peak_delta_bytes": 570081
+        }
+      }
+    },
+    {
+      "block": 3,
+      "boundary": "interpret",
+      "kind": "heap",
+      "order": [
+        "C2",
+        "C4",
+        "C1"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "traced_peak_delta_bytes": 521576
+        },
+        "C2": {
+          "traced_peak_delta_bytes": 513143
+        },
+        "C4": {
+          "traced_peak_delta_bytes": 513143
+        }
+      }
+    },
+    {
+      "block": 3,
+      "boundary": "encode_publication",
+      "kind": "heap",
+      "order": [
+        "C2",
+        "C4",
+        "C1"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "traced_peak_delta_bytes": 568644
+        },
+        "C2": {
+          "traced_peak_delta_bytes": 570081
+        },
+        "C4": {
+          "traced_peak_delta_bytes": 570081
+        }
+      }
+    },
+    {
+      "block": 4,
+      "boundary": "interpret",
+      "kind": "heap",
+      "order": [
+        "C4",
+        "C1",
+        "C2"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "traced_peak_delta_bytes": 521576
+        },
+        "C2": {
+          "traced_peak_delta_bytes": 513143
+        },
+        "C4": {
+          "traced_peak_delta_bytes": 513143
+        }
+      }
+    },
+    {
+      "block": 4,
+      "boundary": "encode_publication",
+      "kind": "heap",
+      "order": [
+        "C4",
+        "C1",
+        "C2"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "traced_peak_delta_bytes": 568644
+        },
+        "C2": {
+          "traced_peak_delta_bytes": 570081
+        },
+        "C4": {
+          "traced_peak_delta_bytes": 570081
+        }
+      }
+    },
+    {
+      "block": 5,
+      "boundary": "interpret",
+      "kind": "heap",
+      "order": [
+        "C4",
+        "C2",
+        "C1"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "traced_peak_delta_bytes": 521576
+        },
+        "C2": {
+          "traced_peak_delta_bytes": 513143
+        },
+        "C4": {
+          "traced_peak_delta_bytes": 513143
+        }
+      }
+    },
+    {
+      "block": 5,
+      "boundary": "encode_publication",
+      "kind": "heap",
+      "order": [
+        "C4",
+        "C2",
+        "C1"
+      ],
+      "repetition": 0,
+      "samples": {
+        "C1": {
+          "traced_peak_delta_bytes": 568644
+        },
+        "C2": {
+          "traced_peak_delta_bytes": 570081
+        },
+        "C4": {
+          "traced_peak_delta_bytes": 570081
+        }
+      }
+    }
+  ],
+  "clock": {
+    "perf_counter": {
+      "implementation": "clock_gettime(CLOCK_MONOTONIC)",
+      "resolution_seconds": 1e-09
+    },
+    "process_time": {
+      "implementation": "clock_gettime(CLOCK_PROCESS_CPUTIME_ID)",
+      "resolution_seconds": 1e-09
+    }
+  },
+  "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "cpu_quota": "400000 100000",
+  "hash_seed": 37,
+  "pinned_cpu": 4,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "protocol_sha256": "c93593d01b853313de58d54c45ab2272e13a2cf78ae48e8f512e3664a4b9be8c",
+  "python": "3.12.14",
+  "registry_study_id": "synthesis-candidate-comparison",
+  "scope": {
+    "actor_declared_order_count": 6,
+    "actor_omitted_schedule_refusals_archived": 768,
+    "actor_order_projections_checked": 768,
+    "case_count": 768,
+    "checked_fixed_order_observations": 2304,
+    "checked_packets": 2304,
+    "payloads": {
+      "C1": {
+        "max_bytes": 1407,
+        "min_bytes": 955,
+        "sha256_of_ordered_payload_digests": "173f20f7661119880ece94416a8ecbe1e2a6ddb05c91daa62bfb8968542c4d13",
+        "total_bytes": 905856
+      },
+      "C2": {
+        "max_bytes": 1407,
+        "min_bytes": 955,
+        "sha256_of_ordered_payload_digests": "9c95d70dc4a358e36959514814cb421284de37adb0855c705fbbc3d5cd287ade",
+        "total_bytes": 905856
+      },
+      "C4": {
+        "max_bytes": 1407,
+        "min_bytes": 955,
+        "sha256_of_ordered_payload_digests": "9301aaae470828a578de38209a5d9482dc1bf90b727a44d65ab92d0db21f6f13",
+        "total_bytes": 905856
+      }
+    },
+    "pins": {
+      "research/language-design/RT-03/COMMON-RESOURCE-PROFILES-01/check.py": "2d1c7fdc3d9754fac531b1ed2cad42462e7ae17f317fe26dd7286117b505d751",
+      "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/evidence.json": "0391c02ae1dc2d0d82f3c90d388a1941012bb1d695ceeb256e247baef93acc99",
+      "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/parser.py": "7aa6092a09013d7869ee391ff9248caa740716646b0e4e404c2d0f3b172d94c3",
+      "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/run.py": "43a03d66efb1d2f2883c64bb0c5591e4d4c52cb04c7440d264234a75afa16a2d",
+      "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/workload.py": "691eedcb20cd1e135077c09248a9def07cb2ea66da09deed3d1893bde542c302",
+      "research/research-management/planning-and-synthesis/PARSED-PUBLICATION-01/evidence.json": "bdaccef3b3d488508fa11d0e5224be946d7b385c780ea8fddf4d99c79b5efe6f",
+      "research/research-management/planning-and-synthesis/PARSED-PUBLICATION-01/run.py": "0f04b7afd1f1d5d2cd4ba3d66cfc7da119d157173421d3ac399cc8bba164250e",
+      "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-AUDIT-01/run.py": "0dd3d0fb0227047b11e900d0d5562fbe109686968edd265cf202039e47a4b547"
+    },
+    "source_id": "69e8199c421aec77f22888dec74484a30ca8fe4469bb3fd46a16a31d65074647"
+  },
+  "source_revision": "2c4fecc94ca989f2fc2994f4e8e3df7f38f589f0",
+  "sqlite_version_imported_but_not_measured": "3.53.1"
+}

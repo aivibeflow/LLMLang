@@ -1,0 +1,1428 @@
+{
+  "by_scenario_and_strategy": {
+    "interrupted": {
+      "branch": {
+        "authorized_stale_edit_ns": {
+          "max_ns": 2165225,
+          "median_ns": 1970657.5,
+          "min_ns": 1513298,
+          "n": 8
+        },
+        "clean_current_import_ns": {
+          "max_ns": 132769242,
+          "median_ns": 85927346.0,
+          "min_ns": 59086860,
+          "n": 8
+        },
+        "clean_ready_ns": {
+          "max_ns": 51991563,
+          "median_ns": 20967140.5,
+          "min_ns": 20770578,
+          "n": 8
+        },
+        "current_import_ns": {
+          "max_ns": 115713577,
+          "median_ns": 90964878.5,
+          "min_ns": 62573966,
+          "n": 8
+        },
+        "external_checkout_ns": {
+          "max_ns": 8149804,
+          "median_ns": 6684992.0,
+          "min_ns": 5846974,
+          "n": 8
+        },
+        "git_action_ns": {
+          "max_ns": 71779456,
+          "median_ns": 56018490.0,
+          "min_ns": 50390325,
+          "n": 8
+        },
+        "git_lookup_ns": {
+          "max_ns": 65204204,
+          "median_ns": 57109894.0,
+          "min_ns": 55009866,
+          "n": 8
+        },
+        "initial_ready_ns": {
+          "max_ns": 21043381,
+          "median_ns": 20904892.0,
+          "min_ns": 20741421,
+          "n": 8
+        },
+        "restart_ready_ns": {
+          "max_ns": 41960958,
+          "median_ns": 21010533.0,
+          "min_ns": 20867714,
+          "n": 8
+        },
+        "retained_workspace_read_ns": {
+          "max_ns": 65484025,
+          "median_ns": 40336890.0,
+          "min_ns": 20754007,
+          "n": 8
+        }
+      },
+      "branch_and_receipt": {
+        "authorized_stale_edit_ns": {
+          "max_ns": 2936874,
+          "median_ns": 2154523.5,
+          "min_ns": 1350599,
+          "n": 8
+        },
+        "clean_current_import_ns": {
+          "max_ns": 106981948,
+          "median_ns": 94610436.0,
+          "min_ns": 56114399,
+          "n": 8
+        },
+        "clean_ready_ns": {
+          "max_ns": 41428460,
+          "median_ns": 20853939.5,
+          "min_ns": 20739430,
+          "n": 8
+        },
+        "current_import_ns": {
+          "max_ns": 143212688,
+          "median_ns": 101687433.0,
+          "min_ns": 65246370,
+          "n": 8
+        },
+        "external_checkout_ns": {
+          "max_ns": 8287855,
+          "median_ns": 5869979.5,
+          "min_ns": 5303211,
+          "n": 8
+        },
+        "git_action_ns": {
+          "max_ns": 100584555,
+          "median_ns": 58045391.5,
+          "min_ns": 47724876,
+          "n": 8
+        },
+        "git_lookup_ns": {
+          "max_ns": 75800231,
+          "median_ns": 57088276.0,
+          "min_ns": 52301274,
+          "n": 8
+        },
+        "initial_ready_ns": {
+          "max_ns": 41448611,
+          "median_ns": 20934483.5,
+          "min_ns": 20722888,
+          "n": 8
+        },
+        "restart_ready_ns": {
+          "max_ns": 22204747,
+          "median_ns": 21135127.5,
+          "min_ns": 20885716,
+          "n": 8
+        },
+        "retained_workspace_read_ns": {
+          "max_ns": 75249553,
+          "median_ns": 47701132.0,
+          "min_ns": 20348196,
+          "n": 8
+        }
+      },
+      "receipt_minus_branch": {
+        "current_import_ns": {
+          "max_ns": 38016023,
+          "median_ns": 897370.5,
+          "min_ns": -9608652,
+          "n": 8
+        },
+        "git_action_ns": {
+          "max_ns": 50194230,
+          "median_ns": -247451.0,
+          "min_ns": -6735959,
+          "n": 8
+        },
+        "git_lookup_ns": {
+          "max_ns": 10596027,
+          "median_ns": 711945.5,
+          "min_ns": -6127123,
+          "n": 8
+        },
+        "restart_ready_ns": {
+          "max_ns": 1164071,
+          "median_ns": 12578.5,
+          "min_ns": -20705496,
+          "n": 8
+        },
+        "retained_workspace_read_ns": {
+          "max_ns": 13876926,
+          "median_ns": 1297746.0,
+          "min_ns": -4035479,
+          "n": 8
+        }
+      }
+    },
+    "interrupted_then_advanced": {
+      "branch": {
+        "authorized_stale_edit_ns": {
+          "max_ns": 4740249,
+          "median_ns": 2482776.5,
+          "min_ns": 1590447,
+          "n": 8
+        },
+        "clean_current_import_ns": {
+          "max_ns": 180771118,
+          "median_ns": 84680153.5,
+          "min_ns": 58404922,
+          "n": 8
+        },
+        "clean_ready_ns": {
+          "max_ns": 47297639,
+          "median_ns": 20870482.5,
+          "min_ns": 20736821,
+          "n": 8
+        },
+        "competing_ref_write_ns": {
+          "max_ns": 22387940,
+          "median_ns": 2800550.5,
+          "min_ns": 2438134,
+          "n": 8
+        },
+        "current_import_ns": {
+          "max_ns": 296404564,
+          "median_ns": 109832651.5,
+          "min_ns": 64712846,
+          "n": 8
+        },
+        "external_checkout_ns": {
+          "max_ns": 5230358,
+          "median_ns": 4054384.0,
+          "min_ns": 3387455,
+          "n": 8
+        },
+        "git_action_ns": {
+          "max_ns": 77088001,
+          "median_ns": 52568036.5,
+          "min_ns": 48406184,
+          "n": 8
+        },
+        "git_lookup_ns": {
+          "max_ns": 99204397,
+          "median_ns": 56489830.0,
+          "min_ns": 54593032,
+          "n": 8
+        },
+        "initial_ready_ns": {
+          "max_ns": 58011774,
+          "median_ns": 20968551.5,
+          "min_ns": 20751295,
+          "n": 8
+        },
+        "restart_ready_ns": {
+          "max_ns": 51164111,
+          "median_ns": 21096837.5,
+          "min_ns": 20772642,
+          "n": 8
+        },
+        "retained_workspace_read_ns": {
+          "max_ns": 132325266,
+          "median_ns": 46982420.5,
+          "min_ns": 22157007,
+          "n": 8
+        }
+      },
+      "branch_and_receipt": {
+        "authorized_stale_edit_ns": {
+          "max_ns": 3193460,
+          "median_ns": 2101298.5,
+          "min_ns": 1494019,
+          "n": 8
+        },
+        "clean_current_import_ns": {
+          "max_ns": 186911145,
+          "median_ns": 92948865.0,
+          "min_ns": 59173036,
+          "n": 8
+        },
+        "clean_ready_ns": {
+          "max_ns": 46970572,
+          "median_ns": 20926982.5,
+          "min_ns": 20784756,
+          "n": 8
+        },
+        "clean_receipt_import_ns": {
+          "max_ns": 203083529,
+          "median_ns": 82147657.5,
+          "min_ns": 59748721,
+          "n": 8
+        },
+        "competing_ref_write_ns": {
+          "max_ns": 3954031,
+          "median_ns": 3189844.5,
+          "min_ns": 2364863,
+          "n": 8
+        },
+        "current_import_ns": {
+          "max_ns": 197912567,
+          "median_ns": 92156601.5,
+          "min_ns": 62556938,
+          "n": 8
+        },
+        "external_checkout_ns": {
+          "max_ns": 5268352,
+          "median_ns": 3460013.0,
+          "min_ns": 3098737,
+          "n": 8
+        },
+        "git_action_ns": {
+          "max_ns": 94622198,
+          "median_ns": 57292405.5,
+          "min_ns": 46218903,
+          "n": 8
+        },
+        "git_lookup_ns": {
+          "max_ns": 94841746,
+          "median_ns": 58385570.0,
+          "min_ns": 50734648,
+          "n": 8
+        },
+        "initial_ready_ns": {
+          "max_ns": 25017866,
+          "median_ns": 20856430.5,
+          "min_ns": 20711139,
+          "n": 8
+        },
+        "receipt_selected_import_ns": {
+          "max_ns": 220775078,
+          "median_ns": 82132047.5,
+          "min_ns": 61809157,
+          "n": 8
+        },
+        "restart_ready_ns": {
+          "max_ns": 41384930,
+          "median_ns": 21006312.0,
+          "min_ns": 20785863,
+          "n": 8
+        },
+        "retained_workspace_read_ns": {
+          "max_ns": 112063606,
+          "median_ns": 48126627.0,
+          "min_ns": 20716331,
+          "n": 8
+        }
+      },
+      "receipt_minus_branch": {
+        "current_import_ns": {
+          "max_ns": 6888978,
+          "median_ns": -6025060.5,
+          "min_ns": -98491997,
+          "n": 8
+        },
+        "git_action_ns": {
+          "max_ns": 23875976,
+          "median_ns": 5335834.5,
+          "min_ns": -6090471,
+          "n": 8
+        },
+        "git_lookup_ns": {
+          "max_ns": 3773690,
+          "median_ns": -3724381.5,
+          "min_ns": -7229985,
+          "n": 8
+        },
+        "restart_ready_ns": {
+          "max_ns": 253624,
+          "median_ns": -151310.5,
+          "min_ns": -30335582,
+          "n": 8
+        },
+        "retained_workspace_read_ns": {
+          "max_ns": 18751661,
+          "median_ns": -6446528.5,
+          "min_ns": -20261660,
+          "n": 8
+        }
+      }
+    },
+    "ordinary": {
+      "branch": {
+        "authorized_stale_edit_ns": {
+          "max_ns": 28979361,
+          "median_ns": 1985069.5,
+          "min_ns": 1188971,
+          "n": 8
+        },
+        "clean_current_import_ns": {
+          "max_ns": 207883830,
+          "median_ns": 95602712.5,
+          "min_ns": 61468765,
+          "n": 8
+        },
+        "clean_ready_ns": {
+          "max_ns": 41672714,
+          "median_ns": 21178099.0,
+          "min_ns": 20898134,
+          "n": 8
+        },
+        "current_import_ns": {
+          "max_ns": 131866867,
+          "median_ns": 105767350.5,
+          "min_ns": 71186496,
+          "n": 8
+        },
+        "external_checkout_ns": {
+          "max_ns": 9323362,
+          "median_ns": 6005213.5,
+          "min_ns": 5532515,
+          "n": 8
+        },
+        "git_action_ns": {
+          "max_ns": 96643316,
+          "median_ns": 61968005.0,
+          "min_ns": 53852209,
+          "n": 8
+        },
+        "git_lookup_ns": {
+          "max_ns": 73798961,
+          "median_ns": 59537709.0,
+          "min_ns": 51936775,
+          "n": 8
+        },
+        "initial_ready_ns": {
+          "max_ns": 47418842,
+          "median_ns": 21073795.0,
+          "min_ns": 20821314,
+          "n": 8
+        },
+        "restart_ready_ns": {
+          "max_ns": 41328737,
+          "median_ns": 21057000.0,
+          "min_ns": 20778615,
+          "n": 8
+        },
+        "retained_workspace_read_ns": {
+          "max_ns": 93002330,
+          "median_ns": 41094898.0,
+          "min_ns": 21864914,
+          "n": 8
+        }
+      },
+      "branch_and_receipt": {
+        "authorized_stale_edit_ns": {
+          "max_ns": 2589487,
+          "median_ns": 2350723.0,
+          "min_ns": 1489762,
+          "n": 8
+        },
+        "clean_current_import_ns": {
+          "max_ns": 169758646,
+          "median_ns": 98780099.5,
+          "min_ns": 63500453,
+          "n": 8
+        },
+        "clean_ready_ns": {
+          "max_ns": 41035396,
+          "median_ns": 21064947.5,
+          "min_ns": 20751602,
+          "n": 8
+        },
+        "current_import_ns": {
+          "max_ns": 142936364,
+          "median_ns": 97684189.5,
+          "min_ns": 66424251,
+          "n": 8
+        },
+        "external_checkout_ns": {
+          "max_ns": 8502605,
+          "median_ns": 6428163.5,
+          "min_ns": 5413986,
+          "n": 8
+        },
+        "git_action_ns": {
+          "max_ns": 116695007,
+          "median_ns": 60892391.5,
+          "min_ns": 56670204,
+          "n": 8
+        },
+        "git_lookup_ns": {
+          "max_ns": 83046096,
+          "median_ns": 58180931.0,
+          "min_ns": 52060028,
+          "n": 8
+        },
+        "initial_ready_ns": {
+          "max_ns": 41381118,
+          "median_ns": 20990093.0,
+          "min_ns": 20801033,
+          "n": 8
+        },
+        "restart_ready_ns": {
+          "max_ns": 123361591,
+          "median_ns": 31266314.5,
+          "min_ns": 20870653,
+          "n": 8
+        },
+        "retained_workspace_read_ns": {
+          "max_ns": 63743281,
+          "median_ns": 45426348.5,
+          "min_ns": 21047667,
+          "n": 8
+        }
+      },
+      "receipt_minus_branch": {
+        "current_import_ns": {
+          "max_ns": 36836431,
+          "median_ns": -3695928.0,
+          "min_ns": -44931178,
+          "n": 8
+        },
+        "git_action_ns": {
+          "max_ns": 34826459,
+          "median_ns": 2562123.0,
+          "min_ns": -35451077,
+          "n": 8
+        },
+        "git_lookup_ns": {
+          "max_ns": 31109321,
+          "median_ns": 1949839.0,
+          "min_ns": -7241839,
+          "n": 8
+        },
+        "restart_ready_ns": {
+          "max_ns": 102417536,
+          "median_ns": 246345.5,
+          "min_ns": -574910,
+          "n": 8
+        },
+        "retained_workspace_read_ns": {
+          "max_ns": 7778223,
+          "median_ns": -42621.0,
+          "min_ns": -32699483,
+          "n": 8
+        }
+      }
+    },
+    "stale": {
+      "branch": {
+        "authorized_stale_edit_ns": {
+          "max_ns": 3054222,
+          "median_ns": 2067017.5,
+          "min_ns": 1142510,
+          "n": 8
+        },
+        "clean_current_import_ns": {
+          "max_ns": 194926712,
+          "median_ns": 98879827.0,
+          "min_ns": 59938412,
+          "n": 8
+        },
+        "clean_ready_ns": {
+          "max_ns": 21447711,
+          "median_ns": 20920833.5,
+          "min_ns": 20737682,
+          "n": 8
+        },
+        "current_import_ns": {
+          "max_ns": 113903427,
+          "median_ns": 95514666.0,
+          "min_ns": 66575689,
+          "n": 8
+        },
+        "external_checkout_ns": {
+          "max_ns": 3588305,
+          "median_ns": 3310341.5,
+          "min_ns": 3031524,
+          "n": 8
+        },
+        "git_action_ns": {
+          "max_ns": 78851406,
+          "median_ns": 59734271.0,
+          "min_ns": 53669004,
+          "n": 8
+        },
+        "git_lookup_ns": {
+          "max_ns": 95964091,
+          "median_ns": 60028599.5,
+          "min_ns": 52683225,
+          "n": 8
+        },
+        "initial_ready_ns": {
+          "max_ns": 25086160,
+          "median_ns": 20883900.5,
+          "min_ns": 20813545,
+          "n": 8
+        },
+        "restart_ready_ns": {
+          "max_ns": 46818502,
+          "median_ns": 20876115.0,
+          "min_ns": 20788782,
+          "n": 8
+        },
+        "retained_workspace_read_ns": {
+          "max_ns": 63752359,
+          "median_ns": 39766774.0,
+          "min_ns": 20089336,
+          "n": 8
+        }
+      },
+      "branch_and_receipt": {
+        "authorized_stale_edit_ns": {
+          "max_ns": 3443323,
+          "median_ns": 2032092.5,
+          "min_ns": 1259397,
+          "n": 8
+        },
+        "clean_current_import_ns": {
+          "max_ns": 123829730,
+          "median_ns": 79650579.5,
+          "min_ns": 60661872,
+          "n": 8
+        },
+        "clean_ready_ns": {
+          "max_ns": 41189677,
+          "median_ns": 20938996.5,
+          "min_ns": 20767169,
+          "n": 8
+        },
+        "current_import_ns": {
+          "max_ns": 158100527,
+          "median_ns": 95267814.5,
+          "min_ns": 65659994,
+          "n": 8
+        },
+        "external_checkout_ns": {
+          "max_ns": 9494396,
+          "median_ns": 3906810.5,
+          "min_ns": 3004044,
+          "n": 8
+        },
+        "git_action_ns": {
+          "max_ns": 75288624,
+          "median_ns": 58441622.5,
+          "min_ns": 55157769,
+          "n": 8
+        },
+        "git_lookup_ns": {
+          "max_ns": 64447773,
+          "median_ns": 57729740.0,
+          "min_ns": 53058594,
+          "n": 8
+        },
+        "initial_ready_ns": {
+          "max_ns": 21021207,
+          "median_ns": 20865643.5,
+          "min_ns": 20690617,
+          "n": 8
+        },
+        "restart_ready_ns": {
+          "max_ns": 21281381,
+          "median_ns": 20973473.5,
+          "min_ns": 20769230,
+          "n": 8
+        },
+        "retained_workspace_read_ns": {
+          "max_ns": 125058701,
+          "median_ns": 56052297.0,
+          "min_ns": 20324937,
+          "n": 8
+        }
+      },
+      "receipt_minus_branch": {
+        "current_import_ns": {
+          "max_ns": 44197100,
+          "median_ns": 4188745.0,
+          "min_ns": -39347758,
+          "n": 8
+        },
+        "git_action_ns": {
+          "max_ns": 16495733,
+          "median_ns": -51255.0,
+          "min_ns": -14468876,
+          "n": 8
+        },
+        "git_lookup_ns": {
+          "max_ns": 11764548,
+          "median_ns": -4023023.0,
+          "min_ns": -37591587,
+          "n": 8
+        },
+        "restart_ready_ns": {
+          "max_ns": 266335,
+          "median_ns": 66493.0,
+          "min_ns": -25779872,
+          "n": 8
+        },
+        "retained_workspace_read_ns": {
+          "max_ns": 66549717,
+          "median_ns": 1008506.5,
+          "min_ns": -9499787,
+          "n": 8
+        }
+      }
+    }
+  },
+  "matched_backend_costs": {
+    "interrupted/branch": {
+      "current_import_ns": {
+        "json": {
+          "max_ns": 115713577,
+          "median_ns": 86911193.5,
+          "min_ns": 62573966,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 105772419,
+          "median_ns": 92105711.0,
+          "min_ns": 74855022,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 12281056,
+          "median_ns": 5194517.5,
+          "min_ns": -9941158,
+          "n": 4
+        }
+      },
+      "restart_ready_ns": {
+        "json": {
+          "max_ns": 21038547,
+          "median_ns": 20980965.0,
+          "min_ns": 20867714,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 41960958,
+          "median_ns": 21123740.5,
+          "min_ns": 20873828,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 20978439,
+          "median_ns": 200178.0,
+          "min_ns": -164719,
+          "n": 4
+        }
+      },
+      "retained_workspace_read_ns": {
+        "json": {
+          "max_ns": 65484025,
+          "median_ns": 40104945.0,
+          "min_ns": 20754007,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 62087335,
+          "median_ns": 40524519.5,
+          "min_ns": 22517233,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 2719475,
+          "median_ns": -58550.0,
+          "min_ns": -3396690,
+          "n": 4
+        }
+      }
+    },
+    "interrupted/branch_and_receipt": {
+      "current_import_ns": {
+        "json": {
+          "max_ns": 106691761,
+          "median_ns": 86600704.5,
+          "min_ns": 65769954,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 143212688,
+          "median_ns": 104952566.0,
+          "min_ns": 65246370,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 44208994,
+          "median_ns": 15406330.5,
+          "min_ns": -2320589,
+          "n": 4
+        }
+      },
+      "restart_ready_ns": {
+        "json": {
+          "max_ns": 21185628,
+          "median_ns": 21096938.0,
+          "min_ns": 20995788,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 22204747,
+          "median_ns": 21174243.0,
+          "min_ns": 20885716,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 1019119,
+          "median_ns": 87733.5,
+          "min_ns": -130929,
+          "n": 4
+        }
+      },
+      "retained_workspace_read_ns": {
+        "json": {
+          "max_ns": 75249553,
+          "median_ns": 41023083.0,
+          "min_ns": 20348196,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 62281094,
+          "median_ns": 47701132.0,
+          "min_ns": 21227349,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 17002212,
+          "median_ns": 731138.5,
+          "min_ns": -17197697,
+          "n": 4
+        }
+      }
+    },
+    "interrupted_then_advanced/branch": {
+      "current_import_ns": {
+        "json": {
+          "max_ns": 296404564,
+          "median_ns": 94176454.0,
+          "min_ns": 64712846,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 182302783,
+          "median_ns": 119961946.5,
+          "min_ns": 67221489,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 31312395,
+          "median_ns": 11383616.5,
+          "min_ns": -114101781,
+          "n": 4
+        }
+      },
+      "restart_ready_ns": {
+        "json": {
+          "max_ns": 41803568,
+          "median_ns": 21096837.5,
+          "min_ns": 21049980,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 51164111,
+          "median_ns": 31269397.0,
+          "min_ns": 20772642,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 30114131,
+          "median_ns": -189253.5,
+          "min_ns": -307300,
+          "n": 4
+        }
+      },
+      "retained_workspace_read_ns": {
+        "json": {
+          "max_ns": 114789193,
+          "median_ns": 45386795.5,
+          "min_ns": 22157007,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 132325266,
+          "median_ns": 46982420.5,
+          "min_ns": 31557101,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 17536073,
+          "median_ns": 10098084.0,
+          "min_ns": -7604824,
+          "n": 4
+        }
+      }
+    },
+    "interrupted_then_advanced/branch_and_receipt": {
+      "current_import_ns": {
+        "json": {
+          "max_ns": 197912567,
+          "median_ns": 92673836.5,
+          "min_ns": 62556938,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 183847815,
+          "median_ns": 87782840.0,
+          "min_ns": 65748678,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 3191740,
+          "median_ns": -4890996.5,
+          "min_ns": -14064752,
+          "n": 4
+        }
+      },
+      "restart_ready_ns": {
+        "json": {
+          "max_ns": 41369353,
+          "median_ns": 21006312.0,
+          "min_ns": 20939606,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 41384930,
+          "median_ns": 21021949.5,
+          "min_ns": 20785863,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 263922,
+          "median_ns": -69083.0,
+          "min_ns": -232647,
+          "n": 4
+        }
+      },
+      "retained_workspace_read_ns": {
+        "json": {
+          "max_ns": 106900693,
+          "median_ns": 53687704.5,
+          "min_ns": 20716331,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 112063606,
+          "median_ns": 39537943.5,
+          "min_ns": 22755980,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 5162913,
+          "median_ns": -4541253.0,
+          "min_ns": -17177367,
+          "n": 4
+        }
+      }
+    },
+    "ordinary/branch": {
+      "current_import_ns": {
+        "json": {
+          "max_ns": 131866867,
+          "median_ns": 108214753.0,
+          "min_ns": 89317179,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 108253187,
+          "median_ns": 105767350.5,
+          "min_ns": 71186496,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 16117589,
+          "median_ns": -11293912.0,
+          "min_ns": -40168933,
+          "n": 4
+        }
+      },
+      "restart_ready_ns": {
+        "json": {
+          "max_ns": 41321862,
+          "median_ns": 21280973.0,
+          "min_ns": 20982677,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 41328737,
+          "median_ns": 20970836.0,
+          "min_ns": 20778615,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 6875,
+          "median_ns": -161414.0,
+          "min_ns": -501508,
+          "n": 4
+        }
+      },
+      "retained_workspace_read_ns": {
+        "json": {
+          "max_ns": 93002330,
+          "median_ns": 46362598.0,
+          "min_ns": 22242199,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 63011276,
+          "median_ns": 40419326.5,
+          "min_ns": 21864914,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": -377285,
+          "median_ns": -5943271.5,
+          "min_ns": -29991054,
+          "n": 4
+        }
+      }
+    },
+    "ordinary/branch_and_receipt": {
+      "current_import_ns": {
+        "json": {
+          "max_ns": 98379809,
+          "median_ns": 96394448.5,
+          "min_ns": 66424251,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 142936364,
+          "median_ns": 104747812.0,
+          "min_ns": 68381650,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 45947794,
+          "median_ns": 7657744.0,
+          "min_ns": 1957399,
+          "n": 4
+        }
+      },
+      "restart_ready_ns": {
+        "json": {
+          "max_ns": 41520053,
+          "median_ns": 31214851.0,
+          "min_ns": 20870653,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 123361591,
+          "median_ns": 31710795.0,
+          "min_ns": 20926063,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 102490938,
+          "median_ns": 392148.5,
+          "min_ns": -20386399,
+          "n": 4
+        }
+      },
+      "retained_workspace_read_ns": {
+        "json": {
+          "max_ns": 60302847,
+          "median_ns": 44216778.0,
+          "min_ns": 23454131,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 63743281,
+          "median_ns": 45700929.5,
+          "min_ns": 21047667,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 3440434,
+          "median_ns": 1484151.5,
+          "min_ns": -2406464,
+          "n": 4
+        }
+      }
+    },
+    "stale/branch": {
+      "current_import_ns": {
+        "json": {
+          "max_ns": 109145877,
+          "median_ns": 97394124.0,
+          "min_ns": 66575689,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 113903427,
+          "median_ns": 92471687.5,
+          "min_ns": 67087950,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 19037209,
+          "median_ns": -1623327.5,
+          "min_ns": -20365616,
+          "n": 4
+        }
+      },
+      "restart_ready_ns": {
+        "json": {
+          "max_ns": 46818502,
+          "median_ns": 20849932.0,
+          "min_ns": 20838543,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 21015046,
+          "median_ns": 20900305.5,
+          "min_ns": 20788782,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 157759,
+          "median_ns": 1302.5,
+          "min_ns": -25912834,
+          "n": 4
+        }
+      },
+      "retained_workspace_read_ns": {
+        "json": {
+          "max_ns": 63752359,
+          "median_ns": 42135206.5,
+          "min_ns": 21088705,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 58508984,
+          "median_ns": 39123530.5,
+          "min_ns": 20089336,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": -999369,
+          "median_ns": -3011676.0,
+          "min_ns": -5243375,
+          "n": 4
+        }
+      }
+    },
+    "stale/branch_and_receipt": {
+      "current_import_ns": {
+        "json": {
+          "max_ns": 103866640,
+          "median_ns": 82093998.0,
+          "min_ns": 65659994,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 158100527,
+          "median_ns": 105173440.0,
+          "min_ns": 68099949,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 54233887,
+          "median_ns": 23079442.0,
+          "min_ns": 2439955,
+          "n": 4
+        }
+      },
+      "restart_ready_ns": {
+        "json": {
+          "max_ns": 21038630,
+          "median_ns": 20963352.0,
+          "min_ns": 20870580,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 21281381,
+          "median_ns": 20973473.5,
+          "min_ns": 20769230,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 410801,
+          "median_ns": -46480.0,
+          "min_ns": -156197,
+          "n": 4
+        }
+      },
+      "retained_workspace_read_ns": {
+        "json": {
+          "max_ns": 57852022,
+          "median_ns": 38717393.0,
+          "min_ns": 22158085,
+          "n": 4
+        },
+        "sqlite": {
+          "max_ns": 125058701,
+          "median_ns": 60097255.0,
+          "min_ns": 20324937,
+          "n": 4
+        },
+        "sqlite_minus_json": {
+          "max_ns": 70806129,
+          "median_ns": 19580137.0,
+          "min_ns": -1833148,
+          "n": 4
+        }
+      }
+    }
+  },
+  "moved_head_pairs": {
+    "http/json": [
+      {
+        "branch": {
+          "authorized_stale_edit_ns": 1590447,
+          "clean_current_import_ns": 59807826,
+          "clean_ready_ns": 20873515,
+          "competing_ref_write_ns": 2609974,
+          "current_import_ns": 68493688,
+          "external_checkout_ns": 4172022,
+          "git_action_ns": 59924025,
+          "git_lookup_ns": 55907808,
+          "initial_ready_ns": 20974846,
+          "restart_ready_ns": 21049980,
+          "retained_workspace_read_ns": 22157007
+        },
+        "branch_and_receipt": {
+          "authorized_stale_edit_ns": 1494019,
+          "clean_current_import_ns": 59173036,
+          "clean_ready_ns": 20862357,
+          "clean_receipt_import_ns": 60942357,
+          "competing_ref_write_ns": 3190035,
+          "current_import_ns": 75382666,
+          "external_checkout_ns": 3098737,
+          "git_action_ns": 64379423,
+          "git_lookup_ns": 59681498,
+          "initial_ready_ns": 20711139,
+          "receipt_selected_import_ns": 70067791,
+          "restart_ready_ns": 21061176,
+          "retained_workspace_read_ns": 40908668
+        }
+      },
+      {
+        "branch": {
+          "authorized_stale_edit_ns": 2186014,
+          "clean_current_import_ns": 63164455,
+          "clean_ready_ns": 20736821,
+          "competing_ref_write_ns": 2884239,
+          "current_import_ns": 64712846,
+          "external_checkout_ns": 3761198,
+          "git_action_ns": 52826699,
+          "git_lookup_ns": 54593032,
+          "initial_ready_ns": 20751295,
+          "restart_ready_ns": 21079942,
+          "retained_workspace_read_ns": 22819624
+        },
+        "branch_and_receipt": {
+          "authorized_stale_edit_ns": 1619480,
+          "clean_current_import_ns": 74211485,
+          "clean_ready_ns": 20811106,
+          "clean_receipt_import_ns": 64130293,
+          "competing_ref_write_ns": 3189654,
+          "current_import_ns": 62556938,
+          "external_checkout_ns": 3308393,
+          "git_action_ns": 56873805,
+          "git_lookup_ns": 51377584,
+          "initial_ready_ns": 20770952,
+          "receipt_selected_import_ns": 65854746,
+          "restart_ready_ns": 20939606,
+          "retained_workspace_read_ns": 20716331
+        }
+      }
+    ],
+    "http/sqlite": [
+      {
+        "branch": {
+          "authorized_stale_edit_ns": 2297686,
+          "clean_current_import_ns": 70958373,
+          "clean_ready_ns": 20882100,
+          "competing_ref_write_ns": 2519110,
+          "current_import_ns": 99806083,
+          "external_checkout_ns": 3387455,
+          "git_action_ns": 50284869,
+          "git_lookup_ns": 57071852,
+          "initial_ready_ns": 20978625,
+          "restart_ready_ns": 51164111,
+          "retained_workspace_read_ns": 33615698
+        },
+        "branch_and_receipt": {
+          "authorized_stale_edit_ns": 1991537,
+          "clean_current_import_ns": 72438077,
+          "clean_ready_ns": 20991608,
+          "clean_receipt_import_ns": 59748721,
+          "competing_ref_write_ns": 2364863,
+          "current_import_ns": 66635143,
+          "external_checkout_ns": 3611633,
+          "git_action_ns": 57711006,
+          "git_lookup_ns": 58564754,
+          "initial_ready_ns": 20800603,
+          "receipt_selected_import_ns": 61809157,
+          "restart_ready_ns": 20828529,
+          "retained_workspace_read_ns": 23731301
+        }
+      },
+      {
+        "branch": {
+          "authorized_stale_edit_ns": 1678899,
+          "clean_current_import_ns": 58404922,
+          "clean_ready_ns": 20760081,
+          "competing_ref_write_ns": 2716862,
+          "current_import_ns": 67221489,
+          "external_checkout_ns": 3527143,
+          "git_action_ns": 48406184,
+          "git_lookup_ns": 55039146,
+          "initial_ready_ns": 20766619,
+          "restart_ready_ns": 20772642,
+          "retained_workspace_read_ns": 31557101
+        },
+        "branch_and_receipt": {
+          "authorized_stale_edit_ns": 1511056,
+          "clean_current_import_ns": 88871410,
+          "clean_ready_ns": 20784756,
+          "clean_receipt_import_ns": 64870047,
+          "competing_ref_write_ns": 2739534,
+          "current_import_ns": 65748678,
+          "external_checkout_ns": 3695488,
+          "git_action_ns": 54622455,
+          "git_lookup_ns": 58206386,
+          "initial_ready_ns": 20778528,
+          "receipt_selected_import_ns": 65872035,
+          "restart_ready_ns": 20785863,
+          "retained_workspace_read_ns": 22755980
+        }
+      }
+    ],
+    "mcp-stdio/json": [
+      {
+        "branch": {
+          "authorized_stale_edit_ns": 2667867,
+          "clean_current_import_ns": 98401934,
+          "clean_ready_ns": 20867450,
+          "competing_ref_write_ns": 11212221,
+          "current_import_ns": 119859220,
+          "external_checkout_ns": 4842633,
+          "git_action_ns": 49094454,
+          "git_lookup_ns": 58198421,
+          "initial_ready_ns": 20760457,
+          "restart_ready_ns": 21113733,
+          "retained_workspace_read_ns": 67953967
+        },
+        "branch_and_receipt": {
+          "authorized_stale_edit_ns": 2211060,
+          "clean_current_import_ns": 98834801,
+          "clean_ready_ns": 21179846,
+          "clean_receipt_import_ns": 99425268,
+          "competing_ref_write_ns": 2621780,
+          "current_import_ns": 109965007,
+          "external_checkout_ns": 3100869,
+          "git_action_ns": 49723004,
+          "git_lookup_ns": 50968436,
+          "initial_ready_ns": 20912258,
+          "receipt_selected_import_ns": 94196304,
+          "restart_ready_ns": 20951448,
+          "retained_workspace_read_ns": 66466741
+        }
+      },
+      {
+        "branch": {
+          "authorized_stale_edit_ns": 4740249,
+          "clean_current_import_ns": 180771118,
+          "clean_ready_ns": 47297639,
+          "competing_ref_write_ns": 22387940,
+          "current_import_ns": 296404564,
+          "external_checkout_ns": 5230358,
+          "git_action_ns": 77088001,
+          "git_lookup_ns": 99204397,
+          "initial_ready_ns": 25094084,
+          "restart_ready_ns": 41803568,
+          "retained_workspace_read_ns": 114789193
+        },
+        "branch_and_receipt": {
+          "authorized_stale_edit_ns": 3193460,
+          "clean_current_import_ns": 177014198,
+          "clean_ready_ns": 46970572,
+          "clean_receipt_import_ns": 203083529,
+          "competing_ref_write_ns": 3954031,
+          "current_import_ns": 197912567,
+          "external_checkout_ns": 5268352,
+          "git_action_ns": 94622198,
+          "git_lookup_ns": 94841746,
+          "initial_ready_ns": 20926376,
+          "receipt_selected_import_ns": 220775078,
+          "restart_ready_ns": 41369353,
+          "retained_workspace_read_ns": 106900693
+        }
+      }
+    ],
+    "mcp-stdio/sqlite": [
+      {
+        "branch": {
+          "authorized_stale_edit_ns": 4340961,
+          "clean_current_import_ns": 137633912,
+          "clean_ready_ns": 20766438,
+          "competing_ref_write_ns": 2438134,
+          "current_import_ns": 140117810,
+          "external_checkout_ns": 3962346,
+          "git_action_ns": 52309374,
+          "git_lookup_ns": 54967963,
+          "initial_ready_ns": 20962257,
+          "restart_ready_ns": 20961746,
+          "retained_workspace_read_ns": 60349143
+        },
+        "branch_and_receipt": {
+          "authorized_stale_edit_ns": 2542862,
+          "clean_current_import_ns": 97026320,
+          "clean_ready_ns": 20798674,
+          "clean_receipt_import_ns": 108160407,
+          "competing_ref_write_ns": 3689295,
+          "current_import_ns": 108930537,
+          "external_checkout_ns": 3228822,
+          "git_action_ns": 46218903,
+          "git_lookup_ns": 50734648,
+          "initial_ready_ns": 21024158,
+          "receipt_selected_import_ns": 95126737,
+          "restart_ready_ns": 21215370,
+          "retained_workspace_read_ns": 55344586
+        }
+      },
+      {
+        "branch": {
+          "authorized_stale_edit_ns": 3164003,
+          "clean_current_import_ns": 177662475,
+          "clean_ready_ns": 22981963,
+          "competing_ref_write_ns": 3470396,
+          "current_import_ns": 182302783,
+          "external_checkout_ns": 4146422,
+          "git_action_ns": 64496638,
+          "git_lookup_ns": 93199942,
+          "initial_ready_ns": 58011774,
+          "restart_ready_ns": 41577048,
+          "retained_workspace_read_ns": 132325266
+        },
+        "branch_and_receipt": {
+          "authorized_stale_edit_ns": 2804770,
+          "clean_current_import_ns": 186911145,
+          "clean_ready_ns": 41234384,
+          "clean_receipt_import_ns": 180396057,
+          "competing_ref_write_ns": 3436576,
+          "current_import_ns": 183847815,
+          "external_checkout_ns": 3919447,
+          "git_action_ns": 88372614,
+          "git_lookup_ns": 86188040,
+          "initial_ready_ns": 25017866,
+          "receipt_selected_import_ns": 186453216,
+          "restart_ready_ns": 41384930,
+          "retained_workspace_read_ns": 112063606
+        }
+      }
+    ]
+  },
+  "observations": {
+    "authorized_stale_revision": 64,
+    "cells": 64,
+    "exit74_no_reply": 32,
+    "http_401": 384,
+    "interrupted/branch/recovered": 8,
+    "interrupted/branch_and_receipt/recovered": 8,
+    "interrupted_then_advanced/branch/unresolved": 8,
+    "interrupted_then_advanced/branch_and_receipt/recovered": 8,
+    "native_daemon_sigkill": 32,
+    "ordinary/branch/recovered": 8,
+    "ordinary/branch_and_receipt/recovered": 8,
+    "ordinary_git_success": 16,
+    "recovered": 40,
+    "separate_exact_target_import": 8,
+    "stale/branch/unresolved": 8,
+    "stale/branch_and_receipt/unresolved": 8,
+    "stale_git_predecessor": 16,
+    "unresolved": 24
+  }
+}

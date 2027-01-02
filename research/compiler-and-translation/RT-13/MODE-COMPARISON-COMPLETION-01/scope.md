@@ -1,0 +1,9 @@
+# MODE-COMPARISON-COMPLETION-01 preregistration
+
+**Study** `backend-mode-alternatives/c3`. **Published baseline** `dcfbc6680f71f4a2845737456602857d93d42d26`. **New AArch64 AOT receipts supplied for review** SHA-256 `f5d9d5b8451a18d6bdc854418f8b1bfebc5002fcae036dd1be6c40c6c924860c` and `6faa44c603bfee8a460bc6a9209aa812b443d8e8b2e8549f8c70d8ed40637cfa`.
+
+Evaluate the existing criterion verbatim. Check the six original profile roles against exact compiled-driver, corpus, independent reference, controls and per-phase clock identities. Independently recompute native sample counts, guest per-mode timing summaries and exact output checks. Verify that native and emulated routes remain separate. Check original paired source edit receipts, actual ORC registration, dependency and preparation comparisons as maintenance evidence. Distinguish observed maintenance effects, unavailable functionality and generalization. The review supports closure only if the bounded original comparison covers performance, portability and maintenance across each of Debug, Release and JIT. A missing matched workload, incompatible timing boundary, omitted required mode or unchanged compiler artifacts mistaken for equivalent debug maintenance falsifies closure. No new execution, physical metric or production adoption is assumed.
+
+The supplied guest AOT pair and its separate two-root normalization control were reviewed at `c6f5106adf9a0a1c35f70a5f9787c838c4ce9337`. Check all four raw objects. Count only the original two guest samples per profile in the matched timing cohort. Use the normalized GNU/Rust pair separately to assess path-related artifact maintenance.
+
+The integrated commit `f89651be7d9cf602a02099ae6d5d730431e6b691` carries the same four receipt blobs. The reproducible audit reads that published history and preserves the reviewed SHA-256 bindings.

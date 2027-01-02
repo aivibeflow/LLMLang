@@ -1,0 +1,105 @@
+{
+  "baseline": "ff1295c1769bfe8546c4b63590c9f607349215ee",
+  "handoff_blob": "6a401dcb6a62c2f343d35f23eeeb2385c0d76593",
+  "claims": [
+    {
+      "id": "Q285-C2-01-1",
+      "report_path": "research/RT-07-OBSERVABLE-REWRITE-CORRECTNESS.md",
+      "report_blob": "d80414e9b6a9290f752749a21f7ff33a86ca5aef",
+      "reference_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/ObservableRewrite.lean",
+      "reference_blob": "98bd38f297e91840c56664ef00fbd5f28c3a81b8",
+      "claim_excerpt": "The executable pass folds literal addition, removes a pure integer zero on either side of an addition, and selects the branch of a literal Boolean condition. It descends through other terms while preserving their evaluation forms. The proof `rewrite_preserves` uses the two local fold lemmas and induction over the typed expression. It quantifies over every finite expression in the grammar and every integer input. The preserved equality includes the entire outcome and ordered trace, independently of expression depth or the number of repeated events.",
+      "boundary_excerpt": "A language-level rule needs an observation relation before it can inherit this argument. In particular, the mathematical integer model omits machine overflow and the event list omits state, cleanup, calls, concurrency, and resource consumption. The pass has no proof of binding to source programs, a serialized SPG, or compiled artifacts. Lean 4.36.0 checked all three named theorems with its standard `propext`, `Classical.choice`, and `Quot.sound` assumptions. The checks use no solver results or admitted theorems.\n\nThe result provides a proof shape for source and graph rewrites with ordered observations. Per-artifact translation validation and backend differential tests remain useful at their own boundaries. RT-03 supplies the observation relation, RT-04 determines which effects and resource states need to appear in it, and RT-09 needs a separate relation through lowering. [Dependency map](RESEARCH-DEPENDENCY-MAP.md)"
+    },
+    {
+      "id": "Q285-C2-02-1",
+      "report_path": "research/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md",
+      "report_blob": "2be7ddb8c530127e3c20a2bd383236afdc70e8df",
+      "reference_path": "docs/adr/014-git-semantic-merge.md",
+      "reference_blob": "8ae09e015bb42ccf49dadc1bc989b14b01f434d4",
+      "claim_excerpt": "> This document narrows the next research and implementation boundary. It defines a candidate contract and deterministic algorithm shape, while leaving the final SPG schema, canonical byte encoding, hash envelope, and complete language semantics to their owning research and decisions. It does not accept ADR-014.\n\n## 1. Purpose\n\nDefine a coherent contract for:\n\n1. reconstructing the same semantic state from a Git repository representation;\n2. comparing immutable semantic snapshots without confusing physical file changes with semantic changes;\n3. merging three snapshots (base, ours, theirs) deterministically;\n4. reporting ambiguity and invariant violations rather than silently choosing a side;\n5. preserving RT-20 caller-migration and hash-propagation obligations;\n6. producing a merge result that can be reconciled and committed under RT-22/RT-23.\n\nThe unit of correctness is the complete repository semantic state, not an individual file. File-level Git merge drivers may assist integration but cannot certify a repository-wide merge.",
+      "boundary_excerpt": "## 2. Scope and non-goals\n\n**In scope:** repository representation properties; identity boundaries; typed semantic diff; three-way merge; conflict results and provenance; deterministic replay; separate mapping-revision merge; integration with RT-20 and RT-23.\n\n**Out of scope:** final syntax/SPG schema/canonical bytes/hash algorithm (identity Studies 05\u201308 and SPG research own these); full language equivalence proofs; automatic LLM conflict resolution; production MCP schemas; Git object IDs as semantic identities; external databases as the only durable source of program meaning."
+    },
+    {
+      "id": "Q285-C2-03-2",
+      "report_path": "research/RT-05-IDENTITY-LIFECYCLE-EXPERIMENT.md",
+      "report_blob": "4877f578d9d3cf7e928b930a90f9f2e91c0701b1",
+      "reference_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_identity_lifecycle.py",
+      "reference_blob": "348a8178068f67b18dced675cbf7942f13b9465a",
+      "claim_excerpt": "The expanded semantic dependency workflow command passed locally with 122 tests, including nine lifecycle cases, on Python 3.12.14 at base `72822973f7cc9fd33ede66aad05e844bf25d5bd3` with these working tree changes. Full discovery ran 370 tests with one skip and two unsuccessful tests. The same two unsuccessful tests reproduced in a clean archive of the base commit under the same environment. The bounded requirement analysis returned `NEEDS_REVIEW` where the suite expected `UNKNOWN`, and the missing solver test received `PermissionError` for its deliberately unavailable command. [Fixtures](PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_identity_lifecycle.py) \u00b7 [Workflow](../.github/workflows/semantic-dependency-index.yml)",
+      "boundary_excerpt": "The fixture uses experimental JSON-based hashes from the existing prototype. The cases do not establish a canonical SPG, a typed hash envelope for `OpHash` or `ImplHash`, general behavioral equivalence, Git import/export, or graph-wide semantic merge. The identity candidates remain open for those comparisons. [Open decisions](../TODO.md) \u00b7 [Glossary](../draft/GLOSSARY.md)\n\n## 5. Reproduction\n\nFrom `research/PROTOTYPES/DEPENDENCY-GRAPH-01`:\n\n```sh\npython -B -m unittest -v tests.test_identity_lifecycle tests.test_semantic_graph\n```\n\nThe expanded semantic dependency workflow command passed locally with 122 tests, including nine lifecycle cases, on Python 3.12.14 at base `72822973f7cc9fd33ede66aad05e844bf25d5bd3` with these working tree changes. Full discovery ran 370 tests with one skip and two unsuccessful tests. The same two unsuccessful tests reproduced in a clean archive of the base commit under the same environment. The bounded requirement analysis returned `NEEDS_REVIEW` where the suite expected `UNKNOWN`, and the missing solver test received `PermissionError` for its deliberately unavailable command. [Fixtures](PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_identity_lifecycle.py) \u00b7 [Workflow](../.github/workflows/semantic-dependency-index.yml)"
+    },
+    {
+      "id": "Q285-C2-04-2",
+      "report_path": "research/RESEARCH-SCENARIO-101-SOLVER-VS-TRUTH-TABLE-PATHS.md",
+      "report_blob": "fa86c666ab123d91073f1738beea44f15e47f3aa",
+      "reference_path": "research/PROTOTYPES/RT-04-01/benchmark_rt03_predicate_paths.py",
+      "reference_blob": "f847934ff4dea63d4dee748175e82f1a60466cd1",
+      "claim_excerpt": "| Boolean variables | Truth-table assignments | Truth-table median | DPLL2 median | Feasible paths |\n|---:|---:|---:|---:|---:|\n| 8 | 256 | 0.000885 s | 0.000886 s | 2 |\n| 12 | 4,096 | 0.018012 s | 0.001292 s | 2 |\n| 16 | 65,536 | 0.364190 s | 0.002722 s | 2 |\n| 18 | 262,144 | 1.635340 s | 0.002564 s | 2 |\n\nThe run used Python 3.12.14, SymPy 1.14.0, mpmath 1.3.0, and Linux x86-64. The full RT-04-01 suite passed 200 tests with these two solver cross-check tests included.\n\nThe measurements show a clear difference for this conjunction family: truth-table time grows with the enumerated assignment count, while DPLL quickly finds one model for each of the two routes. This is not a representative worst-case SAT benchmark. DPLL remains a complete search procedure and may also require exponential work on hard formulas; the measured formula family is especially regular.",
+      "boundary_excerpt": "- Only one satisfiable formula family and one small contradictory formula were tested. Randomized, adversarial, parity-heavy, and structurally difficult formulas are absent.\n- The DPLL witness is one model per feasible route, not a complete enumeration of all satisfying assignments.\n- Timing is local microbenchmark evidence with a small fixture, not a CI gate, stable performance guarantee, or compiler/runtime estimate.\n- SymPy, its parser-to-expression adapter, and DPLL implementation enter the checker trust boundary. The tests establish agreement with finite truth tables only for their fixtures; they do not prove the solver sound or the adapter complete."
+    },
+    {
+      "id": "Q285-C2-05-2",
+      "report_path": "research/RESEARCH-SCENARIO-110-WIRE-SCHEMA-EVOLUTION-AND-DEFAULTS.md",
+      "report_blob": "a95ce68d89c2b73d381699618c338e2884e03c5f",
+      "reference_path": "research/PROTOTYPES/RT-04-01/test_schema_evolution_model.py",
+      "reference_blob": "bb5f5bdf3ea0ed71d6ef7a565263740f6febb944",
+      "claim_excerpt": "Changing the v2 default changes the interpreted `enabled` value of old v1 payloads; it does not affect payloads that explicitly carry `enabled: false`. Explicit `null` is not omission under the reject policy. A separate null-as-absent policy maps it to the configured default. Unknown key `future` is distinct from an absent known `enabled` field: strict mode rejects it, while permissive mode ignores it.\n\nThese are properties of the tested policies, not universal compatibility laws. The `count` field remains required, and decode errors are kept as errors rather than replaced with defaults.",
+      "boundary_excerpt": "## Limits and next discriminators\n\nThe model is not a real schema language, LLMLang serializer, binary format, database migration, source/API compatibility test, or ABI/FFI experiment. It covers one added Boolean field, one integer field, JSON objects, and two hand-selected unknown/null policies. It does not model field removal/rename/type changes, duplicate keys, nested collections, unknown enum cases, signatures, canonical hashes, consumer side effects, or actual old binaries.\n\nNext test versioned schema registries and migration functions, field rename/type widening, duplicate/unknown nested values, enum-case addition, canonical encoding, and whether compatibility metadata belongs in interface identity. Measure behavior and rejection separately from source and ABI compatibility."
+    },
+    {
+      "id": "Q285-C2-06-1",
+      "report_path": "research/RESEARCH-SCENARIO-112-WEAK-STRONG-AND-BOUNDED-FAIRNESS.md",
+      "report_blob": "f5bb48d349ba90818d743d8f15da5d881a3db0f0",
+      "reference_path": "research/PROTOTYPES/RT-04-01/test_scheduler_fairness_model.py",
+      "reference_blob": "f0770463ee0a13e363394f058a563ff51b9cddca",
+      "claim_excerpt": "`PROTOTYPES/RT-04-01/scheduler_fairness_model.py` models task A as always runnable and task B either continuously runnable or intermittently enabled by an abstract environment. It replays cycles and checks two fairness predicates for a starving B:\n\n- A cycle is weak-fair for B if B is not enabled in every state of the repeated cycle. A continuously enabled task cannot be starved on such a cycle.\n- A cycle is strong-fair for B if B is never enabled on the cycle. Thus starvation is excluded when B is enabled in even one cycle state and that cycle repeats infinitely.\n- A separate two-task round-robin function checks a bounded premise: if both tasks remain runnable and each selection returns, B is selected at turn 0 or 1, depending on the starting cursor.\n\nFive focused tests replay the cycle witnesses, check fairness classification, enforce the two-task bound, and reject illegal/non-cyclic sequences.\n\n## Results\n\n| Repeating trace | B enabled? | Weak fairness permits starvation? | Strong fairness permits starvation? |\n|---|---|---:|---:|\n| `B enabled; A runs` | Continuously enabled in a self-cycle | No | No |\n| `environment enables B; A runs; environment disables B` | Infinitely often, but not continuously | Yes | No |\n\nThe second trace is the discriminator: weak fairness does not imply strong fairness. Bounded round-robin scheduling gives a numeric selection bound only under its stated fixed-task, always-runnable, returning-step assumptions; it says nothing about tasks that are intermittently enabled or blocked on external resources.",
+      "boundary_excerpt": "These checks classify explicit finite cycles and a fixed two-task policy. They do not prove general liveness, model executor crashes or unbounded task creation, or show that real runtime polls return. The model does not imply I/O completion, lock fairness, protocol progress, or task termination.\n\n## Implications and next discriminators\n\nScenario 94's prior-art comparison remains broader. The executable witness shows why a spec must say whether enabledness is continuous or intermittent and what the scheduler step represents. Next extend the transition system with priorities, external wakeups, task creation, cancellation, and resource waiters; check fairness assumptions with SCC-based liveness analysis and compare a pinned runtime harness. Keep observed latency distinct from a normative bound."
+    },
+    {
+      "id": "Q285-C2-09-2",
+      "report_path": "research/RESEARCH-SCENARIO-130-DURABLE-INVOCATION-RESULTS.md",
+      "report_blob": "9fdb7298597965299ab9add721e46650c798492c",
+      "reference_path": "research/PROTOTYPES/RT-04-01/sqlite_durable_receipts_probe.py",
+      "reference_blob": "13b7cc7924e190778bcc4f2db8c95acf5e8b0a3c",
+      "claim_excerpt": "## Reproduction identity baseline \u2014 2026-11-21\n\nThe native reproduction run [#44774296240](https://github.com/aivibeflow/LLMLang/actions/runs/44774296240) recorded the separately loaded Python SQLite runtime as version `3.53.1`, source ID:\n\n```text\n2026-05-05 10:34:17 c88b22011a54b4f6fbd149e9f8e4de77658ce58143a1af0e3785e4e6475127e9\n```\n\nThe original Scenario 130 execution record did not preserve this source ID. Therefore the value above is adopted as an explicit **future reproduction baseline**, not as proof that the original historical run used the same SQLite build. The native runner now requires both version and exact source-ID equality before it executes the durable-receipt probe. A version-only match is no longer reported as reproduction-baseline equivalence.\n\nBefore extraction, the workflow also verifies the downloaded SQLite 3.53.1 and Python 3.12.14 source archives against pinned SHA-256 values. The SQLite digest is recorded in Buildroot's package hash update; the Python digest is published on the official Python 3.12.14 release page.",
+      "boundary_excerpt": "The probe ran with Python 3.12.14 and its `sqlite3` module linked to SQLite 3.53.1. The backend effect is a modeled row change. The experiment covers abrupt process exits on one local database and an already known invocation key. Crash recovery across independent services, reconciliation under concurrent delivery, loss of the allocated key before the initial reply, restored older snapshots, and terminal-record expiry remain open.\n\n\n## Reproduction identity baseline \u2014 2026-11-21\n\nThe native reproduction run [#44774296240](https://github.com/aivibeflow/LLMLang/actions/runs/44774296240) recorded the separately loaded Python SQLite runtime as version `3.53.1`, source ID:\n\n```text\n2026-05-05 10:34:17 c88b22011a54b4f6fbd149e9f8e4de77658ce58143a1af0e3785e4e6475127e9\n```\n\nThe original Scenario 130 execution record did not preserve this source ID. Therefore the value above is adopted as an explicit **future reproduction baseline**, not as proof that the original historical run used the same SQLite build. The native runner now requires both version and exact source-ID equality before it executes the durable-receipt probe. A version-only match is no longer reported as reproduction-baseline equivalence."
+    },
+    {
+      "id": "Q285-C2-11-1",
+      "report_path": "research/RT-24-MERGED-TREE-SOURCE-COMPLETENESS.md",
+      "report_blob": "847bd2036d36b7a2e58cc22fea62b7e19fe24c84",
+      "reference_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_rt24_merge_tree_gate.py",
+      "reference_blob": "b78452a9c86d7ae7e078c5fcd3b11b77a37513c3",
+      "claim_excerpt": "| MERGE-01 | Experimental result | Base and both branch tips import successfully. Git produces a clean merge. Fresh import rejects the merged tree because `v1` is absent. Seeding the store from the base makes the existing structural graph audit pass and leaves exactly one reachable value absent from the declared selections, `v1`. |\n| MERGE-02 | Experimental result | When the merged tree explicitly retains `v1`, fresh reconstruction resolves the new call to that exact hash. The adapter delivers the exact caller hash, site, target, condition, and required Contract hash to RT-20. |\n| MERGE-03 | Experimental result | Removing the caller only from the snapshot projection produces an empty reverse index and `SUPPORTED_WITHIN_SCOPE` from the payload-only audit. The source comparison finds both the missing slot and `caller/invoke/direct`. It reports `GAP_FOUND` and causes RT-20 to add `HUMAN_REVIEW` and `FULL_REVALIDATION`. |",
+      "boundary_excerpt": "These witnesses separate graph consistency from reproducibility from the declared source. MERGE-03 isolates loss of a declaration before both graph readers see it. MERGE-04 and MERGE-05 show why an edge digest alone provides insufficient evidence even for this closed format. Confidence is high for the bounded fixtures and depends on the complete reserved directory and the typed declaration schema. [Reproduction corpus](PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_rt24_merge_tree_gate.py)\n\n## 6. Consequences for merge and commit validation\n\n- A complete inventory with an unavailable exact target yields an invalid candidate. Unresolved inventory coverage yields insufficient context. Historical target retention can advance only when the allowed source of its exact value is explicit and reconstructible. [MERGE-01/02/06](#5-results)\n- Supply RT-20 with source-scoped evidence and the selected occurrences for which call decisions are needed. Rebuilding the candidate after a CIP edit requires fresh coverage for the edited inputs. The existing `ReverseLookupEvidence` binding checks remain useful within their snapshot scope. [MERGE-03/04/05](#5-results) \u00b7 [RT-20 planning](RT-20-LLM-PATCH-PLANNING-AND-HASH-PROPAGATION.md)\n- Bind validation for commit preparation to the exact Git candidate tree as well as its reconstructed semantic snapshot. Equal semantic roots can permit reuse of appropriately scoped semantic evidence after checking the new tree. Git proves a physical tree identity and RT-23 still owns the final expected-ref and recovery protocol. [MERGE-07](#5-results) \u00b7 [RT-23 synchronized commit](RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md#92-commit-preparation-and-synchronization-protocol)\n\nThis evaluates DEP-088, RT-06 to RT-24, with concrete cases for source coverage and exact reverse edges. It also supplies bounded evidence for the RT-20 gate in DEP-091 and the RT-23 tree boundary in DEP-093. The experimental selection slots avoid choosing an identity policy. A production reader still needs parser-to-source completeness, authorized evidence producers, versioned external locks and all supported dispatch mechanisms. A semantic merge core, mapping revision, behavioral compatibility, completed caller decisions, and synchronized commit recovery are later gates. ADR-014 stays Proposed. [Dependency map](RESEARCH-DEPENDENCY-MAP.md#12-canonical-semantic-representation-diff-and-merge-rt-24) \u00b7 [RT-24 implementation sequence](RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md#14-implementation-sequence-and-gates)"
+    }
+  ],
+  "prospective_sqlite_source_id": "2026-05-05 10:34:17 c88b22011a54b4f6fbd149e9f8e4de77658ce58143a1af0e3785e4e6475127e9",
+  "historical_lean": {
+    "source_blob": "98bd38f297e91840c56664ef00fbd5f28c3a81b8",
+    "printed_axioms": {
+      "ObservableRewrite.rewrite_preserves": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "ObservableRewrite.swapping_addends_changes_trace": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "ObservableRewrite.discarding_equal_branch_guard_hides_failure": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "receipt": "https://github.com/aivibeflow/LLMLang/actions/runs/45264153180"
+  },
+  "adr014": {
+    "archived": "proposed",
+    "at_main_pin": "accepted"
+  },
+  "oracle_blob": "a07ffc59b0aea379f0113a312368b8ac56343f20"
+}

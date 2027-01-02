@@ -1,0 +1,774 @@
+{
+  "RT-30-BIDIRECTIONAL-SEMANTIC-TRANSLATION.md": [
+    [
+      4,
+      5,
+      "proposal",
+      "Brief explicitly proposes two translation directions without selecting an architecture.",
+      "read exact status and scope",
+      "Not adoption.",
+      "A linked accepted decision supersedes the brief.",
+      "Research scope"
+    ],
+    [
+      9,
+      16,
+      "proposal",
+      "Design targets source, import, re-emission and explicit differences from FFI or textual fidelity.",
+      "read declared objectives",
+      "No executable workflow as a whole from this paragraph.",
+      "A cited proof does not cover assumed import behavior.",
+      "Translation contract"
+    ],
+    [
+      22,
+      45,
+      "proposal",
+      "Outgoing and incoming directions require independently specified lowering, source semantics and language-specific constraints.",
+      "review exact candidate list",
+      "No complete C/C++/Go/Rust frontend or target shown.",
+      "A source-specific operation has no faithful representation in a claimed profile.",
+      "Frontends and lowerings"
+    ],
+    [
+      49,
+      57,
+      "proposal",
+      "Same-language and cross-language semantic round trips, mixed modules and provenance form separate deliverables.",
+      "review named boundaries",
+      "Semantic equivalence cannot imply textual recovery.",
+      "Two distinct source occurrences share semantic result.",
+      "Source fidelity"
+    ],
+    [
+      61,
+      71,
+      "proposal",
+      "Shared C runtime is a candidate to be measured; it must not define LLMLang semantics.",
+      "read exact nonnormative qualifier",
+      "Receiver/lifecycle experiments do not suffice for allocation, concurrency or portability.",
+      "An admitted runtime action fails target constraints.",
+      "Runtime choice"
+    ],
+    [
+      75,
+      86,
+      "proposal",
+      "Six translation result classes require declared observations and treatment of undefined/implementation-defined behavior.",
+      "check distinct diagnostic projections",
+      "No automatic result upgraded because code emits.",
+      "Unverified or undefined source result called exact.",
+      "Outcome contract"
+    ],
+    [
+      90,
+      97,
+      "proposal",
+      "Three architecture alternatives are proposed; universal IR cost and extensibility remain open.",
+      "read alternative list",
+      "No comparative selection.",
+      "A required operation cannot fit the chosen candidate without an unmodeled extension.",
+      "IR architecture"
+    ],
+    [
+      101,
+      108,
+      "proposal",
+      "Manifest asks for 20 ordered language-pair entries, broader semantics and reproducible differential tests.",
+      "count requested family, not executed rows",
+      "The later matrix's 20 native routes use restricted scalar supports and different route units.",
+      "Report conflates 20 fixed scalar native routes with full five-language preservation.",
+      "Completion"
+    ],
+    [
+      112,
+      124,
+      "proposal",
+      "Dependencies span semantics/proof, runtime, toolchain and migration; evidence transferable only at scope.",
+      "read declared relationship",
+      "No implementation or experiment checked by a reference alone.",
+      "A referenced component does not match source or observation.",
+      "Cross-study dependency"
+    ],
+    [
+      128,
+      137,
+      "scope-open",
+      "The brief explicitly leaves broad feasibility, runtime identity and languages uncovered until stated criteria satisfied.",
+      "read limitations",
+      "No accepted core tooling or source identity choice.",
+      "An accepted scoped result is used to mark whole translation complete.",
+      "Criterion authority"
+    ],
+    [
+      141,
+      141,
+      "scope-open",
+      "A conditional theorem needs exact source/target/premises and compatible observations; bindings are not implementation proof.",
+      "read exact follow-up source text",
+      "Referenced RT36 theorem evidence not reaudited.",
+      "Premise substitution or unmatched target behavior.",
+      "Proof portability"
+    ]
+  ],
+  "RT-30-C-FAMILY-WRAPPING-CROSS-TARGET-2026-11-25.md": [
+    [
+      5,
+      5,
+      "scope",
+      "Reproduced claim limited to C17/C++20 x86-64 closed input.",
+      "read exact status and archived tools",
+      "Not general importer coverage.",
+      "Wrong standards or artifact profile.",
+      "C-family profile"
+    ],
+    [
+      9,
+      11,
+      "method",
+      "Checks typed Clang AST shape and normalized source identifiers against restricted operation profile.",
+      "read pinned source and report",
+      "No general AST parser soundness claim.",
+      "Exact operand/order maps differently.",
+      "Typed import"
+    ],
+    [
+      27,
+      34,
+      "archive-reconstruct",
+      "24 accepted typed imports and 24 reimports; four origins/routes × O0/O2 give eight archived 37020-row streams.",
+      "independent 37,020 input+trace digest and archive route counts",
+      "Native executions were originally recorded, not fresh; summary/reconstructed full expected trace rather than fresh compiler.",
+      "Changed route, case or ordered event changes digest.",
+      "C↔C++ scalar translation"
+    ],
+    [
+      36,
+      36,
+      "archive-recount",
+      "17 reported typed-control refusals across C and C++ ledger keys.",
+      "count exact 8/9 control labels",
+      "No new Clang parser replay.",
+      "A missing or aliased negative case.",
+      "Admission"
+    ],
+    [
+      40,
+      40,
+      "scope-open",
+      "Narrow matched AST source; other equivalent source and generalized language/build may be refused.",
+      "read scope",
+      "Unsupported syntax not semantic impossibility.",
+      "Claim extends to macros, multi-file build or unavailable artifact.",
+      "Deployment"
+    ],
+    [
+      44,
+      44,
+      "replay-method",
+      "Document names pinned local Clang/Python/linker replay and exact original receipt comparison.",
+      "bind archive source identities",
+      "No tool install or fresh artifact byte comparison.",
+      "Tools or input mismatched.",
+      "Reproduction"
+    ]
+  ],
+  "RT-30-DIRECTIONAL-REPLAY-2026-11-25.md": [
+    [
+      5,
+      5,
+      "method",
+      "Typed ingress, native egress and compound routes distinct for fixed wrapping and callbacks.",
+      "read declared observable contract",
+      "No source generality.",
+      "Identical results but reversed callbacks.",
+      "Direction identity"
+    ],
+    [
+      7,
+      14,
+      "archive-reconstruct",
+      "Four ingress, four fixture egress, four same-language and twelve cross-target routes; separate round trips total 666,360.",
+      "reconstruct matrix and check exact separately grouped build counts",
+      "Related observations reuse same finite corpus; these are slots, not independent programs.",
+      "Omitted duplicate or wrong route, or ingress counted as native.",
+      "Translation coverage"
+    ],
+    [
+      16,
+      18,
+      "archive-recount",
+      "37 importer refusal keys and six archive-validation alterations; Claimed two reproductions preserve exact aliases except Clang install path.",
+      "recount exact changed-scope keys and check named sources",
+      "Original repeat logs beyond saved receipts not freshly observed.",
+      "Harmless locator changes versus wrong trace or subject.",
+      "Reproduction policy"
+    ],
+    [
+      22,
+      22,
+      "replay-method",
+      "Reports exact Python/Clang/Go/Rust stack and pinned Go archive subject.",
+      "archive tool names retained",
+      "No independent verification of network artifact.",
+      "Wrong tool selection cannot be transparent.",
+      "Repeatability"
+    ],
+    [
+      32,
+      32,
+      "archive-reported",
+      "Report says two fresh historic repeats produced identical audit ledgers.",
+      "pinned archive plus report only",
+      "Original historical repetition is not deduced merely from one aggregate JSON.",
+      "Independent proof would require both exact original producer outputs.",
+      "Historical custody"
+    ]
+  ],
+  "RT-30-GO-WRAPPING-ROUNDTRIP-2026-11-25.md": [
+    [
+      5,
+      5,
+      "scope",
+      "One restricted Go profile was reproduced.",
+      "scope from heading and strict archived runtime keys",
+      "No other Go profile.",
+      "Unknown build settings not accepted.",
+      "Go scope"
+    ],
+    [
+      9,
+      11,
+      "method",
+      "Typed Go declaration importer preserves allowed naming/trivia variation, but requires recognized fixed declaration shape.",
+      "read pinned importer/receipt at stated scope",
+      "Not authority on full module resolver.",
+      "Different semantic declaration outside known checks.",
+      "Go import"
+    ],
+    [
+      28,
+      28,
+      "archive-recount",
+      "12 imports and 12 reimports; distinct binaries report 37,020 matching per profile.",
+      "verify exact matrix receipt values and binary IDs",
+      "Go separate ledger supplies counts, not a complete independently retained trace stream in this data schema.",
+      "Same program or missing profile counted twice.",
+      "Go re-export"
+    ],
+    [
+      30,
+      30,
+      "archive-recount",
+      "Ten refusals and two native discriminators; narrow enable condition loses slot/callback, changed first event may preserve final slot.",
+      "check preserved refusal roster and actual vs expected tuples",
+      "Historical controls only.",
+      "A reordered callback not changing status is accepted as exact.",
+      "Go observation"
+    ],
+    [
+      34,
+      34,
+      "scope-open",
+      "Restricts sources and host; general alias/failure/module variety and cross-language policy remain open in report.",
+      "read boundary before applying combined matrix",
+      "Later matrix is independently bounded.",
+      "Native flavor or unsupported source type treated as covered.",
+      "Go adoption"
+    ],
+    [
+      38,
+      38,
+      "replay-method",
+      "Exact local Go 1.27.4/cgo-off replay recipe names selected archive.",
+      "check archive declared tool pin only",
+      "Current alternate Go not a reproduction.",
+      "Mismatched archive/build route.",
+      "Reproducibility"
+    ]
+  ],
+  "RT-30-OWNED-LIFECYCLE-ROUNDTRIP.md": [
+    [
+      3,
+      13,
+      "scope",
+      "One bounded native Linux C/LLMLang/Rust lifecycle suite with no production change decision.",
+      "verify named cohort, baseline and exact method",
+      "No general ownership inference.",
+      "Native archive claims unsupported route.",
+      "Lifecycle profile"
+    ],
+    [
+      17,
+      21,
+      "proposal",
+      "Extends scalar replay to one observed lifecycle with fixed provider and prospective selection.",
+      "read experiment statement and exact registered criteria artifact",
+      "Not broad transfer.",
+      "Independent provider/expected order not pinned.",
+      "Research boundary"
+    ],
+    [
+      23,
+      28,
+      "archive-reconstruct",
+      "Two direction loops; eight artefacts per replay; six refusal controls per direction and same-result cleanup failure distinguished.",
+      "reconstruct all 1,024 exact distinct expected case rows and verify 16 archived stream digests plus provider mutation",
+      "No rerun of native server/build; typed ingress and emit treated as original receipt only.",
+      "Changed owner, missing close, or wrong return route counts.",
+      "Ownership roundtrip"
+    ],
+    [
+      32,
+      38,
+      "method",
+      "Whole-token admitted source transaction with source occurrence and fixed generation-linked provider state.",
+      "verify intact source and declared traces; independently derive branches",
+      "No generalized owned type importer.",
+      "Unbound source or live state missing from trace.",
+      "Provenance and ownership"
+    ],
+    [
+      55,
+      65,
+      "archive-recount",
+      "Two closed route loops and fixed host inputs/case budget; per artifact 512 exact ordered requests.",
+      "reconstruct case product and call histograms; compare artifact receipts",
+      "Compiler identities ledger-backed, no fresh installation.",
+      "Omitted resource state or nonmatching tool.",
+      "Scope reproducibility"
+    ],
+    [
+      69,
+      71,
+      "archive-reconstruct",
+      "Each of eight original artifacts matches all 512 traces; archived call counts and timing units stable.",
+      "validate count distribution/digests and exact per-transaction wall time formula",
+      "Full expected stream reproduced; historical raw full observed stream survives as digests plus examples.",
+      "Correct scalar with incorrect live provider state.",
+      "Lifecycle observability"
+    ],
+    [
+      73,
+      82,
+      "archive-recount",
+      "Two observed timing modes and archived ELF byte receipts for eight artifacts.",
+      "recalculate 160 raw timing observations / 16 cells and both archived artifact identities",
+      "No native startup overhead or cross-language causal attribution.",
+      "Denominator or mode substitutions change timing.",
+      "Timing and footprint"
+    ],
+    [
+      86,
+      86,
+      "scope",
+      "Middle route includes ordinary bridge/runtime packaging; no language-wide overhead inference.",
+      "read boundary",
+      "No selected deployment.",
+      "Apples-to-oranges aggregate claimed as universal.",
+      "Performance"
+    ],
+    [
+      90,
+      92,
+      "archive-reconstruct",
+      "Exact source provenance/refusal distinctions and omitted cleanup control retain exact status 1 but wrong owner state.",
+      "independent branch oracle plus truncated release prefix and raw artifact mutations",
+      "No fresh native mutation; `same primary status` is not full semantic equality.",
+      "Same returned word accepted without checking owner.",
+      "Lifecycle checker"
+    ],
+    [
+      96,
+      100,
+      "scope-open",
+      "Forward and backward bounded candidate uses same provider; neither general compiler nor provider translated.",
+      "read stated conclusion and reporting link",
+      "No change to registry statuses in this study.",
+      "Any claim of all target/provider independence.",
+      "Adoption"
+    ],
+    [
+      104,
+      104,
+      "replay-method",
+      "Exact server, tool and affinity needed for timing comparison.",
+      "preserve original identities",
+      "No independent new tool acquisition.",
+      "Fork changed source or reused prior state.",
+      "Reproduction"
+    ],
+    [
+      117,
+      123,
+      "archive-reported",
+      "Report records review and current canonicalBody packaging distinction from original receipts.",
+      "template artifact exists and original receipt pins old packaging",
+      "No reconstructed original decoded template-byte proof for this audit.",
+      "Using packaged body as historical runner identity.",
+      "Source custody"
+    ]
+  ],
+  "RT-30-PLAIN-CHAR-TRANSLATION-2026-11-25.md": [
+    [
+      5,
+      5,
+      "scope",
+      "Declared signedness boundary on one exact source file.",
+      "read scope and compare both archived concrete outcomes",
+      "No generalized language documentation claim.",
+      "Incorrect source profile preserves scalar on low bytes only.",
+      "Implementation-defined source"
+    ],
+    [
+      9,
+      11,
+      "archive-reconstruct",
+      "Pin source 8-bit signed/unsigned behavior; generated C/C++ opposite target mode preserves selected fixed-width interpretation.",
+      "regenerate complete signed/unsigned outputs and compare exact original/generated target probes",
+      "Host-default isn't a valid source profile witness.",
+      "Testing only 0..127 hides target mismatch.",
+      "Translation profile"
+    ],
+    [
+      26,
+      26,
+      "scope",
+      "Meaning of model is selected before target lowering.",
+      "verify source and target probes matched independent arithmetic",
+      "No production source parser.",
+      "Reverse source profile changes meaning despite intact target.",
+      "Lowering eligibility"
+    ],
+    [
+      30,
+      37,
+      "archive-reconstruct",
+      "1024 original and 2048 emitted observed outputs all reconstructed; 128 wrong signedness high values and three refusal receipts.",
+      "byte-domain exact arithmetic and archive value arrays",
+      "No new native execution or broad ABI evidence.",
+      "Tampered high-byte result or dropped case.",
+      "Plain char behavior"
+    ],
+    [
+      39,
+      39,
+      "scope-open",
+      "No general layouts, undefined behavior, whole parser or incremental result.",
+      "read scope boundary",
+      "Keep unsupported explicitly.",
+      "Different semantic model claimed supported from equal low bytes.",
+      "Adoption"
+    ],
+    [
+      43,
+      43,
+      "replay-method",
+      "Exact Linux tool versions and archived Go release pin are part of original recipe.",
+      "read receipt scope",
+      "No external download or tool discovery for replay.",
+      "Archive pin absent makes origin unverified.",
+      "Reproduction"
+    ]
+  ],
+  "RT-30-PROVENANCE-ROUTES-2026-11-25.md": [
+    [
+      5,
+      5,
+      "scope",
+      "Restricted scalar dry comparison only.",
+      "read retained fixture and state scope",
+      "No maintained language-wide proof.",
+      "Procedure requires unsupported multi-source importer.",
+      "Provenance scope"
+    ],
+    [
+      9,
+      15,
+      "method",
+      "48 recording variants share scalar identities on selected same programs; three routes preserve source locations differently.",
+      "systematic 12×4 roster and independent admission matrix",
+      "No diagnostics UX or full package profile.",
+      "A different source location maps to equal scalar and is still stale.",
+      "Provenance design"
+    ],
+    [
+      31,
+      33,
+      "archive-reconstruct",
+      "148,080 observations per generated Python route and 2,304 origin pairings; weak lookup falsely admits 144, exact admits 48.",
+      "recompute per-program observation stream hashes and independent count Exact vs weak",
+      "Saved trace digests and aggregate outcomes, no hit-rate projection.",
+      "Remove one location or reuse semantic-key-only hit as exact navigation.",
+      "Source-oriented lookup"
+    ],
+    [
+      37,
+      37,
+      "scope-open",
+      "Separate identity and navigational receipt; shared generated code not source identity.",
+      "read result implications with cross-check same-program collisions",
+      "No global provenance strategy adopted.",
+      "Spurious architectural transfer from synthetic source variants.",
+      "Architecture"
+    ],
+    [
+      41,
+      41,
+      "replay-method",
+      "Python-only generated runtime prints replayable source projection audit.",
+      "pin original runner only",
+      "Fresh native LLVM/C evidence not claimed.",
+      "Misidentify generated-Python trace as native target.",
+      "Reproduction"
+    ]
+  ],
+  "RT-30-RUST-WRAPPING-ROUNDTRIP-2026-11-25.md": [
+    [
+      5,
+      5,
+      "scope",
+      "One closed Rust 2021 native profile.",
+      "read declaration and report bounds",
+      "Not whole Rust.",
+      "Typed borrow/runtime outside fixture.",
+      "Rust scope"
+    ],
+    [
+      9,
+      11,
+      "method",
+      "Exact Syn shape and explicit wrapping mode admit renamed/commented source; whole compiler still needed for native evidence.",
+      "read pinned parser and archived profiles",
+      "Syntax matching not standalone type checking.",
+      "Operation silently replaced by bare addition.",
+      "Rust importer"
+    ],
+    [
+      26,
+      26,
+      "archive-reconstruct",
+      "Twelve imports/reimports; 8×37,020 full status, written slot and callbacks.",
+      "independent full stream digest matches every archive build (O0/O3×overflow)",
+      "No fresh rustc build.",
+      "Wrong unit or artifact route duplicate.",
+      "Native Rust normalization"
+    ],
+    [
+      28,
+      28,
+      "archive-recount",
+      "Ten controls; ordinary addition panics with checks on and wraps zero with off.",
+      "verify exact bare-add archive states and refusal count",
+      "No generalized Rust overflow mode.",
+      "Checked saturating can share one value yet not full operation.",
+      "Numeric policy"
+    ],
+    [
+      32,
+      32,
+      "scope-open",
+      "Full crates, macros, traits, ownership adaptation and callbacks not validated.",
+      "read scope",
+      "No whole target selection.",
+      "Treat parse and emit as universal execution proof.",
+      "Rust/ABI limitations"
+    ],
+    [
+      36,
+      36,
+      "replay-method",
+      "Locked parser dependency and exact rustc recipe remain original instructions for historical replay.",
+      "read pinned source data; no external fetch",
+      "No fresh runtime availability.",
+      "Unmatched source lock.",
+      "Reproducibility"
+    ]
+  ],
+  "RT-30-SHARED-C-RUNTIME-2026-11-25.md": [
+    [
+      5,
+      5,
+      "scope",
+      "Common runtime tested through four scoped adapters.",
+      "archive identity, no runtime selection",
+      "No production LLMLang backend.",
+      "Different runtime closure not a matched compare.",
+      "ABI scope"
+    ],
+    [
+      9,
+      11,
+      "method",
+      "Fixed C receiver dispatcher and packed typed observations with two receiver classes.",
+      "read pinned C/adapter sources and selected tool scopes",
+      "No dynamically discovered public ABI.",
+      "Changing receiver tag or capability axis invalidates scope.",
+      "Runtime call interface"
+    ],
+    [
+      24,
+      31,
+      "archive-recount",
+      "Four adapters times 1680 original + stripped observations = 13,440; exact archive footprint rows and missing-link refusals.",
+      "recount preserved statuses and dependencies, no fresh link invocation",
+      "Original native row arrays retained as digests/status counts.",
+      "Different dependency and/or trace identity than exact fixture.",
+      "Runtime packaging"
+    ],
+    [
+      33,
+      33,
+      "scope",
+      "ELF raw bytes include debug, runtime support and code; stripped sizes and text answer different questions.",
+      "check named units against archived rows",
+      "No deployment language tax causal interpretation.",
+      "Raw debug bytes sold as runtime code increase.",
+      "Footprint"
+    ],
+    [
+      37,
+      37,
+      "scope-open",
+      "No allocator, concurrent or broad object/lifetime claims from serialized dispatch.",
+      "read remaining assumptions",
+      "Exact observed receiver only.",
+      "Foreign adapter with ownership retained treated supported.",
+      "Runtime requirements"
+    ],
+    [
+      41,
+      41,
+      "replay-method",
+      "Pinned GCC/G++/binutils/Go/Rust recipe for originally measured scope.",
+      "read archive tool metadata",
+      "No fresh external tool resolution.",
+      "Receipt bound to different cgo/ELF world.",
+      "Reproduction"
+    ]
+  ],
+  "RT-30-SHARED-OWNERSHIP-RUNTIME-2026-11-25.md": [
+    [
+      5,
+      5,
+      "method",
+      "One process and one shared C provider slot, generation and owner tracked.",
+      "read pinned artifact/spec and original ABI role",
+      "No general OS resource generation guarantee.",
+      "Different session or multiple slots violates model.",
+      "Ownership runtime"
+    ],
+    [
+      9,
+      11,
+      "archive-recount",
+      "1152 scenarios × eleven steps and 131072 exhaustion calls; only one runtime session.",
+      "rederive finite domain by permutations and archive row counts",
+      "Native stream carried as hash and aggregate; no new calls.",
+      "Drop one owner order or treat post-wrap handle valid.",
+      "Generation accounting"
+    ],
+    [
+      13,
+      13,
+      "archive-recount",
+      "Changed C++ adapter produces 2304 full mismatches, 288 hidden by result-only check.",
+      "subtract independently preserved state and raw-result mismatch counts; keep original receipt labels",
+      "No separate fresh build or cross-target generalized causality.",
+      "Equal ABI/dependency link wrongly treated as semantic parity.",
+      "Incremental runtime"
+    ],
+    [
+      17,
+      24,
+      "archive-recount",
+      "Exact four adapter footprints and timing observations distinguish ELF, stripped size and .text.",
+      "recompute timing per call from 28 retained rows and report archive binaries",
+      "Actual ELF bytes are recorded, not re-read artifacts in audit.",
+      "Footprint column or latency unit change.",
+      "Overhead"
+    ],
+    [
+      26,
+      28,
+      "scope-open",
+      "One pinned logical CPU with shared provider, no cold, allocator or concurrent generalization.",
+      "verify timing budget fields and exact limitation",
+      "No task scheduler, representative application or production runtime proof.",
+      "Result presented as platform-neutral cost.",
+      "Broader runtime"
+    ],
+    [
+      32,
+      32,
+      "replay-method",
+      "Recipe versions and file identities survive.",
+      "read exact archive scope without running host experiment",
+      "Current host not assigned to reproduction.",
+      "Toolchain unpinned.",
+      "Reproduction"
+    ],
+    [
+      42,
+      42,
+      "replay-method",
+      "Timing must be captured separately under pinned affinity.",
+      "scope retained and enforce raw seven rounds",
+      "Does not imply new timing or separate host runs.",
+      "Mixing host counters or ELF sizes with call latency.",
+      "Reproduction"
+    ]
+  ],
+  "RT-30-WRAPPING-TRANSLATION-MATRIX-2026-11-25.md": [
+    [
+      5,
+      5,
+      "scope",
+      "Scoped scalar translation, Linux x86-64 only.",
+      "check original roster from archive",
+      "No whole frontend closure.",
+      "Unsupported route treated as implemented.",
+      "Matrix scope"
+    ],
+    [
+      9,
+      11,
+      "method",
+      "Twelve typed combinations of wrapping operation and operand order with explicit outputs/event and 3085 input vectors.",
+      "independent ordered input reconstruction",
+      "Limited observation contract; source text identity not guaranteed.",
+      "Changed ordering not detected by final result alone.",
+      "Reference semantics"
+    ],
+    [
+      26,
+      36,
+      "archive-reconstruct",
+      "20 native result routes, 4 typed ingress only, 1 identity. Same 37020 expected byte trace per selected native route.",
+      "exact Cartesian route receipt and independent full trace",
+      "Native observations are historically recorded; no new native compilers.",
+      "Promote typed import or identity into emitted route, or omit target.",
+      "Directional coverage"
+    ],
+    [
+      40,
+      49,
+      "proposal",
+      "Six candidate outcomes require different evidence; narrow matrix uses restricted differential pass, not universal equivalence.",
+      "review precise declared labels and compare recorded statuses",
+      "No runtime dependency adoption taken from cited wide division.",
+      "Compiler success incorrectly classed as exact preservation.",
+      "Evidence policy"
+    ],
+    [
+      53,
+      53,
+      "replay-method",
+      "Original toolchain is pinned including Go release family and Rust overflow config.",
+      "reconcile archive tools and code receipt",
+      "No fresh native replay; source packaging versions not assumed.",
+      "Mismatched output ABI or tool is not the exact run.",
+      "Reproducibility"
+    ]
+  ]
+}

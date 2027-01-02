@@ -1,0 +1,27 @@
+{
+  "id": "SPLIT-DEBUG-ACTION-IDENTITY-01",
+  "study": "build-action-authority",
+  "criterion": "c2",
+  "baseline": "bca03c57a5e3ea9eee960cc7916637c314990f41",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Does real packaging-tool identity distinguish ordinary split-debug build deliveries when the exact executable bytes entering packaging are held fixed?",
+  "fixture": "Shipped 0009-syscall-hello-world, checked-in native package and dependencies, linux-x86_64 optimize=false",
+  "ordinary_routes": ["GNU initial", "GNU repeat", "LLVM restart retained catalog", "LLVM fresh catalog", "GNU fresh catalog"],
+  "control": "Re-split one identical compiler-produced unstripped executable with each implementation twice, using the same base name and same action arguments. Verify every primary/sidecar pairing by independently decoding the GNU debuglink CRC and exact content-derived name.",
+  "observables": [
+    "Exact build API request, imported snapshot, compiler and packaging tool binaries and versions",
+    "Observed Rust input, normalized command, exact unstripped ELF presented to each two-step packaging action",
+    "Complete primary and debug deliverables, code section bytes, embedded GNU debuglink and independent stdout+exit oracle",
+    "Repeated and clean ordinary outcomes, exact runtime and delivery equivalence only within actually matching identities"
+  ],
+  "falsifiers": [
+    "Ordinary request changes package snapshot or manifest input between tool routes",
+    "An alternate objcopy implementation is not actually invoked or omits the second normal pass",
+    "Direct-control outputs cannot tie both tools to one exact unstripped input",
+    "Different packaging bytes appear only when the unstripped input changes",
+    "Any accepted receipt has a mismatched debuglink name, CRC or debug-file digest"
+  ],
+  "exclude": ["timings", "new cache options or tool authorization", "remote action reuse", "modified semantic sources", "unsupported tool discovery or authentication", "exploit or stale-handle reproduction"],
+  "hash_seeds": [37, 91]
+}

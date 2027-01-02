@@ -1,0 +1,1349 @@
+{
+  "python": "3.12.14",
+  "source_sha256": {
+    "research/toolchain-and-collaboration/RT-14/KNOWLEDGE-CONTEXT-01/run.py": "38c8a8c9d04376f9df9264076a95d10e93d9642808754de3a09cdb392c848ba3",
+    "research/toolchain-and-collaboration/RT-14/TASK-CONTEXT-COMPLETION-01/run.py": "bfb00d4a6bd428d1cefde6906a0bf4a108f47693d7e69b6c6e58f2abb1aad63a",
+    "research/toolchain-and-collaboration/RT-14/PINNED-CONTEXT-REPLAY-01/tasks.json": "4c94eaf30e873953570b6a74a95245f7513e152430c36db3b6225a3524617d3e",
+    "research/toolchain-and-collaboration/RT-14/PINNED-CONTEXT-REPLAY-01/run.py": "aba7ea97295434381683c79099bb409c932a75ffcb69566b5c1474d58d1afe0f"
+  },
+  "tasks": {
+    "guarded-call-review": {
+      "dbaa4ce34eb108f19e78144f258745158d937916": {
+        "sources": {
+          "contract": {
+            "blob": "d23c5ef57913910bd64b61e815e79cae59921563",
+            "blob_sha256": "82b6760eaf3ea40948781441165a4eced929b957ac1d5aae73dc4544a9e813bd",
+            "reference": {
+              "source": "dbaa4ce34eb108f19e78144f258745158d937916:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+              "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+            }
+          },
+          "test": {
+            "blob": "890fedc239d47a911fb82bebf5f006fa72900602",
+            "blob_sha256": "e05ead80d58bcd78d72ec34b3f0b8595158677a7b12fe7b87999a1f7ebc30760",
+            "reference": {
+              "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+              "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+            }
+          },
+          "note": {
+            "blob": "890fedc239d47a911fb82bebf5f006fa72900602",
+            "blob_sha256": "e05ead80d58bcd78d72ec34b3f0b8595158677a7b12fe7b87999a1f7ebc30760",
+            "reference": {
+              "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+              "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+            }
+          }
+        },
+        "stale_test": {
+          "blob": "d23c5ef57913910bd64b61e815e79cae59921563",
+          "blob_sha256": "82b6760eaf3ea40948781441165a4eced929b957ac1d5aae73dc4544a9e813bd",
+          "reference": {
+            "source": "3a4c5ab8731b097006fc61433a699377cf48122f:draft/adr/020-immutable-objects-and-implhash-calls.md#L33",
+            "sha256": "131635f4f9927c9ab7b53976dc8a543eda3a68bdc1b9be31b7103529c4f19b45"
+          }
+        },
+        "cases": {
+          "full": {
+            "budget_bytes": 811,
+            "status": "ready",
+            "exact_bindings": {
+              "contract": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+              },
+              "test": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+                "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+              },
+              "note": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+              }
+            },
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                  "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                  "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+                  "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 3,
+                "false_positive": 0,
+                "false_negative": 0
+              },
+              "ranked": {
+                "true_positive": 3,
+                "false_positive": 0,
+                "false_negative": 0
+              }
+            },
+            "completion": {
+              "exact": "ready",
+              "missing_receipt": "unsatisfied",
+              "cancelled": "inactive"
+            }
+          },
+          "bounded": {
+            "budget_bytes": 592,
+            "status": "ready",
+            "exact_bindings": {
+              "contract": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+              },
+              "test": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+                "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+              }
+            },
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                  "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+                  "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 2,
+                "false_positive": 0,
+                "false_negative": 0
+              },
+              "ranked": {
+                "true_positive": 1,
+                "false_positive": 1,
+                "false_negative": 1
+              }
+            },
+            "completion": {
+              "exact": "ready",
+              "missing_receipt": "unsatisfied",
+              "cancelled": "inactive",
+              "previous_revision_receipts": "unsatisfied"
+            }
+          },
+          "too_small": {
+            "budget_bytes": 591,
+            "status": "required-over-budget",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                  "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+                  "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 0,
+                "false_negative": 1
+              }
+            },
+            "retry": "ready"
+          },
+          "missing": {
+            "budget_bytes": 811,
+            "status": "unavailable",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                  "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                  "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 0,
+                "false_negative": 1
+              }
+            },
+            "retry": "ready"
+          },
+          "stale_replacement": {
+            "budget_bytes": 811,
+            "status": "unavailable",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                  "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                  "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "3a4c5ab8731b097006fc61433a699377cf48122f:draft/adr/020-immutable-objects-and-implhash-calls.md#L33",
+                  "sha256": "131635f4f9927c9ab7b53976dc8a543eda3a68bdc1b9be31b7103529c4f19b45"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 1,
+                "false_negative": 1
+              }
+            },
+            "retry": "ready"
+          },
+          "mixed_fresh_and_stale": {
+            "budget_bytes": 811,
+            "status": "ready",
+            "exact_bindings": {
+              "contract": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+              },
+              "test": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+                "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+              },
+              "note": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+              }
+            },
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                  "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                  "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "3a4c5ab8731b097006fc61433a699377cf48122f:draft/adr/020-immutable-objects-and-implhash-calls.md#L33",
+                  "sha256": "131635f4f9927c9ab7b53976dc8a543eda3a68bdc1b9be31b7103529c4f19b45"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 3,
+                "false_positive": 0,
+                "false_negative": 0
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 1,
+                "false_negative": 1
+              }
+            }
+          },
+          "required_denied": {
+            "budget_bytes": 811,
+            "status": "unavailable",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                  "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                  "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 0,
+                "false_negative": 1
+              }
+            },
+            "retry": "unavailable"
+          }
+        }
+      },
+      "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68": {
+        "sources": {
+          "contract": {
+            "blob": "d23c5ef57913910bd64b61e815e79cae59921563",
+            "blob_sha256": "82b6760eaf3ea40948781441165a4eced929b957ac1d5aae73dc4544a9e813bd",
+            "reference": {
+              "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+              "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+            }
+          },
+          "test": {
+            "blob": "890fedc239d47a911fb82bebf5f006fa72900602",
+            "blob_sha256": "e05ead80d58bcd78d72ec34b3f0b8595158677a7b12fe7b87999a1f7ebc30760",
+            "reference": {
+              "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+              "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+            }
+          },
+          "note": {
+            "blob": "890fedc239d47a911fb82bebf5f006fa72900602",
+            "blob_sha256": "e05ead80d58bcd78d72ec34b3f0b8595158677a7b12fe7b87999a1f7ebc30760",
+            "reference": {
+              "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+              "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+            }
+          }
+        },
+        "stale_test": {
+          "blob": "890fedc239d47a911fb82bebf5f006fa72900602",
+          "blob_sha256": "e05ead80d58bcd78d72ec34b3f0b8595158677a7b12fe7b87999a1f7ebc30760",
+          "reference": {
+            "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+            "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+          }
+        },
+        "cases": {
+          "full": {
+            "budget_bytes": 811,
+            "status": "ready",
+            "exact_bindings": {
+              "contract": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+              },
+              "test": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+                "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+              },
+              "note": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+              }
+            },
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                  "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                  "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+                  "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 3,
+                "false_positive": 0,
+                "false_negative": 0
+              },
+              "ranked": {
+                "true_positive": 3,
+                "false_positive": 0,
+                "false_negative": 0
+              }
+            },
+            "completion": {
+              "exact": "ready",
+              "missing_receipt": "unsatisfied",
+              "cancelled": "inactive",
+              "previous_revision_receipts": "unsatisfied"
+            }
+          },
+          "bounded": {
+            "budget_bytes": 592,
+            "status": "ready",
+            "exact_bindings": {
+              "contract": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+              },
+              "test": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+                "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+              }
+            },
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                  "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+                  "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 2,
+                "false_positive": 0,
+                "false_negative": 0
+              },
+              "ranked": {
+                "true_positive": 1,
+                "false_positive": 1,
+                "false_negative": 1
+              }
+            },
+            "completion": {
+              "exact": "ready",
+              "missing_receipt": "unsatisfied",
+              "cancelled": "inactive",
+              "previous_revision_receipts": "unsatisfied"
+            }
+          },
+          "too_small": {
+            "budget_bytes": 591,
+            "status": "required-over-budget",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                  "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+                  "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 0,
+                "false_negative": 1
+              }
+            },
+            "retry": "ready"
+          },
+          "missing": {
+            "budget_bytes": 811,
+            "status": "unavailable",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                  "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                  "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 0,
+                "false_negative": 1
+              }
+            },
+            "retry": "ready"
+          },
+          "stale_replacement": {
+            "budget_bytes": 811,
+            "status": "unavailable",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                  "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                  "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+                  "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 1,
+                "false_negative": 1
+              }
+            },
+            "retry": "ready"
+          },
+          "mixed_fresh_and_stale": {
+            "budget_bytes": 811,
+            "status": "ready",
+            "exact_bindings": {
+              "contract": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+              },
+              "test": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+                "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+              },
+              "note": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+              }
+            },
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                  "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                  "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L24",
+                  "sha256": "c5b541d09828eee0166546d167381b02cbde0d3a2d7185cadd0a39b3d60decff"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 3,
+                "false_positive": 0,
+                "false_negative": 0
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 1,
+                "false_negative": 1
+              }
+            }
+          },
+          "required_denied": {
+            "budget_bytes": 811,
+            "status": "unavailable",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md#L19",
+                  "sha256": "e4fe7d546f58054f0c1a525d2f987644372fc2fb21aef2fa4c279848dbe521fb"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:draft/adr/020-immutable-objects-and-implhash-calls.md#L18",
+                  "sha256": "f9061a7f5d705fff65f87b868894010fafd45c8a52a1cec87abde577d4352e9b"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 0,
+                "false_negative": 1
+              }
+            },
+            "retry": "unavailable"
+          }
+        }
+      }
+    },
+    "scalar-authoring-review": {
+      "dbaa4ce34eb108f19e78144f258745158d937916": {
+        "sources": {
+          "contract": {
+            "blob": "710d56ea5eaeb4471f60d00dc887578287eb7147",
+            "blob_sha256": "7bd21cd7d3e88e2e2c9f2cd56083025c29f0c5cd9629bae1ca66e054ff502b61",
+            "reference": {
+              "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+              "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+            }
+          },
+          "test": {
+            "blob": "710d56ea5eaeb4471f60d00dc887578287eb7147",
+            "blob_sha256": "7bd21cd7d3e88e2e2c9f2cd56083025c29f0c5cd9629bae1ca66e054ff502b61",
+            "reference": {
+              "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+              "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+            }
+          },
+          "note": {
+            "blob": "710d56ea5eaeb4471f60d00dc887578287eb7147",
+            "blob_sha256": "7bd21cd7d3e88e2e2c9f2cd56083025c29f0c5cd9629bae1ca66e054ff502b61",
+            "reference": {
+              "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+              "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+            }
+          }
+        },
+        "stale_test": {
+          "blob": "710d56ea5eaeb4471f60d00dc887578287eb7147",
+          "blob_sha256": "7bd21cd7d3e88e2e2c9f2cd56083025c29f0c5cd9629bae1ca66e054ff502b61",
+          "reference": {
+            "source": "3a4c5ab8731b097006fc61433a699377cf48122f:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+            "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+          }
+        },
+        "cases": {
+          "full": {
+            "budget_bytes": 1028,
+            "status": "ready",
+            "exact_bindings": {
+              "contract": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+              },
+              "test": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+                "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+              },
+              "note": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+              }
+            },
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                  "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                  "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+                  "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 3,
+                "false_positive": 0,
+                "false_negative": 0
+              },
+              "ranked": {
+                "true_positive": 3,
+                "false_positive": 0,
+                "false_negative": 0
+              }
+            },
+            "completion": {
+              "exact": "ready",
+              "missing_receipt": "unsatisfied",
+              "cancelled": "inactive"
+            }
+          },
+          "bounded": {
+            "budget_bytes": 624,
+            "status": "ready",
+            "exact_bindings": {
+              "contract": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+              },
+              "test": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+                "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+              }
+            },
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                  "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 2,
+                "false_positive": 0,
+                "false_negative": 0
+              },
+              "ranked": {
+                "true_positive": 0,
+                "false_positive": 1,
+                "false_negative": 2
+              }
+            },
+            "completion": {
+              "exact": "ready",
+              "missing_receipt": "unsatisfied",
+              "cancelled": "inactive",
+              "previous_revision_receipts": "unsatisfied"
+            }
+          },
+          "too_small": {
+            "budget_bytes": 623,
+            "status": "required-over-budget",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                  "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 1,
+                "false_positive": 0,
+                "false_negative": 2
+              }
+            },
+            "retry": "ready"
+          },
+          "missing": {
+            "budget_bytes": 1028,
+            "status": "unavailable",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                  "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                  "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 0,
+                "false_negative": 1
+              }
+            },
+            "retry": "ready"
+          },
+          "stale_replacement": {
+            "budget_bytes": 1028,
+            "status": "unavailable",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                  "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                  "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "3a4c5ab8731b097006fc61433a699377cf48122f:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+                  "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 1,
+                "false_negative": 1
+              }
+            },
+            "retry": "ready"
+          },
+          "mixed_fresh_and_stale": {
+            "budget_bytes": 1028,
+            "status": "ready",
+            "exact_bindings": {
+              "contract": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+              },
+              "test": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+                "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+              },
+              "note": {
+                "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+              }
+            },
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                  "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                  "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "3a4c5ab8731b097006fc61433a699377cf48122f:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+                  "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 3,
+                "false_positive": 0,
+                "false_negative": 0
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 1,
+                "false_negative": 1
+              }
+            }
+          },
+          "required_denied": {
+            "budget_bytes": 1028,
+            "status": "unavailable",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                  "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                  "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 0,
+                "false_negative": 1
+              }
+            },
+            "retry": "unavailable"
+          }
+        }
+      },
+      "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68": {
+        "sources": {
+          "contract": {
+            "blob": "710d56ea5eaeb4471f60d00dc887578287eb7147",
+            "blob_sha256": "7bd21cd7d3e88e2e2c9f2cd56083025c29f0c5cd9629bae1ca66e054ff502b61",
+            "reference": {
+              "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+              "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+            }
+          },
+          "test": {
+            "blob": "710d56ea5eaeb4471f60d00dc887578287eb7147",
+            "blob_sha256": "7bd21cd7d3e88e2e2c9f2cd56083025c29f0c5cd9629bae1ca66e054ff502b61",
+            "reference": {
+              "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+              "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+            }
+          },
+          "note": {
+            "blob": "710d56ea5eaeb4471f60d00dc887578287eb7147",
+            "blob_sha256": "7bd21cd7d3e88e2e2c9f2cd56083025c29f0c5cd9629bae1ca66e054ff502b61",
+            "reference": {
+              "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+              "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+            }
+          }
+        },
+        "stale_test": {
+          "blob": "710d56ea5eaeb4471f60d00dc887578287eb7147",
+          "blob_sha256": "7bd21cd7d3e88e2e2c9f2cd56083025c29f0c5cd9629bae1ca66e054ff502b61",
+          "reference": {
+            "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+            "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+          }
+        },
+        "cases": {
+          "full": {
+            "budget_bytes": 1028,
+            "status": "ready",
+            "exact_bindings": {
+              "contract": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+              },
+              "test": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+                "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+              },
+              "note": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+              }
+            },
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                  "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                  "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+                  "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 3,
+                "false_positive": 0,
+                "false_negative": 0
+              },
+              "ranked": {
+                "true_positive": 3,
+                "false_positive": 0,
+                "false_negative": 0
+              }
+            },
+            "completion": {
+              "exact": "ready",
+              "missing_receipt": "unsatisfied",
+              "cancelled": "inactive",
+              "previous_revision_receipts": "unsatisfied"
+            }
+          },
+          "bounded": {
+            "budget_bytes": 624,
+            "status": "ready",
+            "exact_bindings": {
+              "contract": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+              },
+              "test": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+                "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+              }
+            },
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                  "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 2,
+                "false_positive": 0,
+                "false_negative": 0
+              },
+              "ranked": {
+                "true_positive": 0,
+                "false_positive": 1,
+                "false_negative": 2
+              }
+            },
+            "completion": {
+              "exact": "ready",
+              "missing_receipt": "unsatisfied",
+              "cancelled": "inactive",
+              "previous_revision_receipts": "unsatisfied"
+            }
+          },
+          "too_small": {
+            "budget_bytes": 623,
+            "status": "required-over-budget",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                  "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 1,
+                "false_positive": 0,
+                "false_negative": 2
+              }
+            },
+            "retry": "ready"
+          },
+          "missing": {
+            "budget_bytes": 1028,
+            "status": "unavailable",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                  "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                  "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 0,
+                "false_negative": 1
+              }
+            },
+            "retry": "ready"
+          },
+          "stale_replacement": {
+            "budget_bytes": 1028,
+            "status": "unavailable",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                  "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                  "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+                  "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 1,
+                "false_negative": 1
+              }
+            },
+            "retry": "ready"
+          },
+          "mixed_fresh_and_stale": {
+            "budget_bytes": 1028,
+            "status": "ready",
+            "exact_bindings": {
+              "contract": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+              },
+              "test": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+                "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+              },
+              "note": {
+                "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+              }
+            },
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                  "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                  "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+                }
+              ],
+              [
+                "test",
+                {
+                  "source": "dbaa4ce34eb108f19e78144f258745158d937916:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L15",
+                  "sha256": "c30ab228554abdec7d2b56b616b6c1f54fe80d3f3cd007b826560f86d0bfc691"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 3,
+                "false_positive": 0,
+                "false_negative": 0
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 1,
+                "false_negative": 1
+              }
+            }
+          },
+          "required_denied": {
+            "budget_bytes": 1028,
+            "status": "unavailable",
+            "exact_bindings": {},
+            "ranked_bindings": [
+              [
+                "note",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L22",
+                  "sha256": "06e1e6c5efa1a568266e426b0fa6bd9f6fb050729cac493c75394b7ba14e0630"
+                }
+              ],
+              [
+                "contract",
+                {
+                  "source": "ff89e115c7aad9ca8c4ba460bf7fb107d4d21b68:research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md#L26",
+                  "sha256": "d6de496aae32a0df66aa0b3a2cffd5f889568dd9370b32c633a30b8d8f877463"
+                }
+              ]
+            ],
+            "fact_counts": {
+              "exact": {
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 3
+              },
+              "ranked": {
+                "true_positive": 2,
+                "false_positive": 0,
+                "false_negative": 1
+              }
+            },
+            "retry": "unavailable"
+          }
+        }
+      }
+    }
+  }
+}

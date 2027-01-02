@@ -1,0 +1,22 @@
+{
+  "worker": {
+    "signature": "async (task: I32, invocation: I32) -> I64",
+    "canonical_body": "{ if metrics_probe::event(1i32, task, invocation) != 0i32 { return -1i64; } if !builtin::task_switch_worker().await { return -2i64; } if metrics_probe::event(2i32, task, invocation) != 0i32 { return -3i64; } let wrong = invocation + 1i32; match builtin::task_offload_i64(move || metrics_probe::delegated(task, wrong)).await { Some(receipt) if receipt.value == -11i64 && receipt.errno == 0i32 => (), None => return -4i64, Some(_) => return -24i64, } let value = match builtin::task_offload_i64(move || metrics_probe::delegated(task, invocation)).await { Some(receipt) if receipt.value > 0i64 && receipt.errno == 0i32 => receipt.value as I32, _ => return -5i64, }; if metrics_probe::event(4i32, task, invocation) != 0i32 { return -6i64; } if metrics_probe::event(5i32, task, value + 1i32) != -13i32 { return -7i64; } let count = metrics_probe::event(5i32, task, value); if count != value % 16i32 || metrics_probe::event(5i32, task, value) != -15i32 { return -8i64; } match builtin::task_offload_i64(move || metrics_probe::delegated(task, invocation)).await { Some(receipt) if receipt.value == -12i64 && receipt.errno == 0i32 => (), _ => return -9i64, } count as I64 }"
+  },
+  "run_case": {
+    "signature": "(profile: I32) -> Bool",
+    "canonical_body": "{ if metrics_probe::event(0i32, 0i32, profile) != 0i32 { return false; } let task = profile * 100i32 + 7i32; let invocation = profile * 100i32 + 17i32; let expected = if profile == 2i32 { 2i64 } else { 3i64 }; match builtin::task_run_movable_pair_i64(metrics_probe::worker(task, invocation), metrics_probe::peer()) { Some(pair) if pair.first == expected && pair.second == 25i64 => (), _ => return false, } metrics_probe::event(9i32, task, invocation) == 0i32 }"
+  },
+  "main": {
+    "signature": "() -> ExitStatus",
+    "canonical_body": "{ if !metrics_probe::scope_control() { return 3; } if !metrics_probe::run_case(2i32) { return 1; } if !metrics_probe::run_case(7i32) { return 2; } 0 }"
+  },
+  "scope_control": {
+    "signature": "() -> Bool",
+    "canonical_body": "{ let profile = 12i32; if metrics_probe::event(0i32, 0i32, profile) != 0i32 { return false; } let task = profile * 100i32 + 7i32; let invocation = profile * 100i32 + 17i32; let result = builtin::task_run_movable_scope_i64(|scope| { let mut child = match builtin::task_submit_movable_child_i64(scope, metrics_probe::worker(task, invocation)) { Some(child) => child, None => return -20i64, }; let view = builtin::task_movable_child_completion(&child); while !builtin::task_completion_is_ready(&view) {} let terminal = builtin::task_take_movable_result_i64(&mut child); match builtin::task_take_movable_result_i64(&mut child) { Err(_) => (), _ => return -21i64, } match terminal { Ok(Some(Some(count))) => count, _ => -22i64, } }); if result != Some(-4i64) { return false; } metrics_probe::event(8i32, task, invocation) == 0i32 }"
+  },
+  "peer": {
+    "signature": "async () -> I64",
+    "canonical_body": "{ 25i64 }"
+  }
+}

@@ -1,0 +1,379 @@
+{
+  "baseline": "b8b6605b72a50525e6290eab9159370586fbb232",
+  "claims": {
+    "r2-diverge": {
+      "different_mode": "WRONG_CASE",
+      "fresh": "UNKNOWN_RETAINED",
+      "stale": "WRONG_SOURCE_REVISION",
+      "wrong_expected": "UNKNOWN_RETAINED"
+    },
+    "r2-finite": {
+      "different_mode": "WRONG_CASE",
+      "fresh": "MATCHED_BOUNDED_EXECUTION",
+      "stale": "WRONG_SOURCE_REVISION",
+      "wrong_expected": "MISMATCH"
+    },
+    "r3-diverge": {
+      "different_mode": "WRONG_CASE",
+      "fresh": "UNKNOWN_RETAINED",
+      "stale": "WRONG_SOURCE_REVISION",
+      "wrong_expected": "UNKNOWN_RETAINED"
+    },
+    "r3-finite": {
+      "different_mode": "WRONG_CASE",
+      "fresh": "MATCHED_BOUNDED_EXECUTION",
+      "stale": "WRONG_SOURCE_REVISION",
+      "wrong_expected": "MISMATCH"
+    }
+  },
+  "execution": {
+    "r2-diverge": {
+      "killed_by_observer": true,
+      "ordered_stdout": [
+        "C:acquire:caller",
+        "C:move:caller>relay",
+        "C:move:relay>inner",
+        "C:move:inner>relay",
+        "C:move:relay>caller",
+        "C:returned",
+        "C:move:caller>worker",
+        "cancel:parked",
+        "cancel:request",
+        "cancel:finally",
+        "C:release:begin:worker",
+        "C:release:end:worker",
+        "cancel:observed",
+        "W:acquire:caller",
+        "W:move:caller>relay",
+        "W:move:relay>inner",
+        "W:move:inner>relay",
+        "W:move:relay>caller",
+        "W:returned",
+        "work:step:1",
+        "work:step:2",
+        "work:authored-incomplete:1",
+        "W:release:begin:caller",
+        "W:release:end:caller",
+        "U:acquire:caller",
+        "U:move:caller>outer",
+        "V:acquire:outer",
+        "U:move:outer>thrower",
+        "unwind:raise",
+        "U:release:begin:thrower",
+        "U:release:end:thrower",
+        "V:release:begin:outer",
+        "V:release:end:outer",
+        "unwind:caught",
+        "D:acquire:caller",
+        "D:move:caller>relay",
+        "D:move:relay>inner",
+        "D:move:inner>relay",
+        "D:move:relay>caller",
+        "D:returned",
+        "tail:ready",
+        "D:release:begin:caller"
+      ],
+      "process_returncode": -9,
+      "status": "TIMEOUT_UNRESOLVED",
+      "stderr": ""
+    },
+    "r2-finite": {
+      "killed_by_observer": false,
+      "ordered_stdout": [
+        "C:acquire:caller",
+        "C:move:caller>relay",
+        "C:move:relay>inner",
+        "C:move:inner>relay",
+        "C:move:relay>caller",
+        "C:returned",
+        "C:move:caller>worker",
+        "cancel:parked",
+        "cancel:request",
+        "cancel:finally",
+        "C:release:begin:worker",
+        "C:release:end:worker",
+        "cancel:observed",
+        "W:acquire:caller",
+        "W:move:caller>relay",
+        "W:move:relay>inner",
+        "W:move:inner>relay",
+        "W:move:relay>caller",
+        "W:returned",
+        "work:step:1",
+        "work:step:2",
+        "work:authored-incomplete:1",
+        "W:release:begin:caller",
+        "W:release:end:caller",
+        "U:acquire:caller",
+        "U:move:caller>outer",
+        "V:acquire:outer",
+        "U:move:outer>thrower",
+        "unwind:raise",
+        "U:release:begin:thrower",
+        "U:release:end:thrower",
+        "V:release:begin:outer",
+        "V:release:end:outer",
+        "unwind:caught",
+        "D:acquire:caller",
+        "D:move:caller>relay",
+        "D:move:relay>inner",
+        "D:move:inner>relay",
+        "D:move:relay>caller",
+        "D:returned",
+        "tail:ready",
+        "D:release:begin:caller",
+        "D:release:end:caller",
+        "entry:complete"
+      ],
+      "process_returncode": 0,
+      "status": "EXITED_OBSERVED",
+      "stderr": ""
+    },
+    "r3-diverge": {
+      "killed_by_observer": true,
+      "ordered_stdout": [
+        "C:acquire:caller",
+        "C:move:caller>relay",
+        "C:move:relay>inner",
+        "C:move:inner>relay",
+        "C:move:relay>caller",
+        "C:returned",
+        "C:move:caller>worker",
+        "cancel:parked",
+        "cancel:request",
+        "cancel:finally",
+        "C:release:begin:worker",
+        "C:release:end:worker",
+        "cancel:observed",
+        "W:acquire:caller",
+        "W:move:caller>relay",
+        "W:move:relay>inner",
+        "W:move:inner>relay",
+        "W:move:relay>caller",
+        "W:returned",
+        "work:step:1",
+        "work:step:2",
+        "work:step:3",
+        "work:complete",
+        "W:release:begin:caller",
+        "W:release:end:caller",
+        "U:acquire:caller",
+        "U:move:caller>outer",
+        "V:acquire:outer",
+        "U:move:outer>thrower",
+        "unwind:raise",
+        "U:release:begin:thrower",
+        "U:release:end:thrower",
+        "V:release:begin:outer",
+        "V:release:end:outer",
+        "unwind:caught",
+        "D:acquire:caller",
+        "D:move:caller>relay",
+        "D:move:relay>inner",
+        "D:move:inner>relay",
+        "D:move:relay>caller",
+        "D:returned",
+        "tail:ready",
+        "D:release:begin:caller"
+      ],
+      "process_returncode": -9,
+      "status": "TIMEOUT_UNRESOLVED",
+      "stderr": ""
+    },
+    "r3-finite": {
+      "killed_by_observer": false,
+      "ordered_stdout": [
+        "C:acquire:caller",
+        "C:move:caller>relay",
+        "C:move:relay>inner",
+        "C:move:inner>relay",
+        "C:move:relay>caller",
+        "C:returned",
+        "C:move:caller>worker",
+        "cancel:parked",
+        "cancel:request",
+        "cancel:finally",
+        "C:release:begin:worker",
+        "C:release:end:worker",
+        "cancel:observed",
+        "W:acquire:caller",
+        "W:move:caller>relay",
+        "W:move:relay>inner",
+        "W:move:inner>relay",
+        "W:move:relay>caller",
+        "W:returned",
+        "work:step:1",
+        "work:step:2",
+        "work:step:3",
+        "work:complete",
+        "W:release:begin:caller",
+        "W:release:end:caller",
+        "U:acquire:caller",
+        "U:move:caller>outer",
+        "V:acquire:outer",
+        "U:move:outer>thrower",
+        "unwind:raise",
+        "U:release:begin:thrower",
+        "U:release:end:thrower",
+        "V:release:begin:outer",
+        "V:release:end:outer",
+        "unwind:caught",
+        "D:acquire:caller",
+        "D:move:caller>relay",
+        "D:move:relay>inner",
+        "D:move:inner>relay",
+        "D:move:relay>caller",
+        "D:returned",
+        "tail:ready",
+        "D:release:begin:caller",
+        "D:release:end:caller",
+        "entry:complete"
+      ],
+      "process_returncode": 0,
+      "status": "EXITED_OBSERVED",
+      "stderr": ""
+    }
+  },
+  "frontend_git_blob": "7ae07acc2bbd7e55b99f4cc970c93b70abc8e4d4",
+  "isolated_frontend_controls": {
+    "async-await": {
+      "frontend": "unsupported",
+      "reason": "Expected one plain function"
+    },
+    "budgeted-loop": {
+      "frontend": "unsupported",
+      "reason": "Unsupported statement at line 2"
+    },
+    "divergent-finally": {
+      "frontend": "unsupported",
+      "reason": "Finally requires a cleanup call"
+    },
+    "malformed": {
+      "frontend": "syntax-error",
+      "line": 1,
+      "reason": "expected ':'"
+    },
+    "simple-supported": {
+      "frontend": "accepted",
+      "graph_sha256": "87ec53d1cfda82f7c1ff2c081a44718dc09ef30a243b02696391a31130c0b5fa",
+      "nodes": 8,
+      "start": 7
+    },
+    "transfer-call": {
+      "frontend": "unsupported",
+      "reason": "Expected stage with 1 positional arguments"
+    },
+    "two-functions": {
+      "frontend": "unsupported",
+      "reason": "Expected one plain function"
+    }
+  },
+  "local_python": {
+    "executable_sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+    "version": "3.12.16"
+  },
+  "production_route_static_only": {
+    "analyzer_budget_result": "NOT_AVAILABLE_ON_EXERCISED_MAINTAINED_ROUTE",
+    "boogie_host_deadline_s": 30,
+    "process_watchdog_s": 5,
+    "production_server_called": false,
+    "revision_dto_deny_unknown_fields": true,
+    "revision_dto_fields": [
+      [
+        "workspace_id",
+        "String"
+      ],
+      [
+        "expected_revision",
+        "u64"
+      ],
+      [
+        "run_process_cases",
+        "bool"
+      ]
+    ]
+  },
+  "source_and_frontend": {
+    "2": {
+      "async_functions": [
+        "cancellation",
+        "entrypoint",
+        "parked_owner"
+      ],
+      "cp_python_parsed": true,
+      "file_sha256": "d373943824ad73c29fcf88e0424d31f5f3338fdbd6e1f1b48b90765a6bc42a1f",
+      "frontend": {
+        "frontend": "unsupported",
+        "reason": "Expected one plain function"
+      },
+      "loops": 2
+    },
+    "3": {
+      "async_functions": [
+        "cancellation",
+        "entrypoint",
+        "parked_owner"
+      ],
+      "cp_python_parsed": true,
+      "file_sha256": "5ffeb927cd38ba955364ca370f43e16181f3920ec3ae5e3af3fae78e47fc2182",
+      "frontend": {
+        "frontend": "unsupported",
+        "reason": "Expected one plain function"
+      },
+      "loops": 2
+    }
+  },
+  "supported_scope": {
+    "control_compiles_and_executes": {
+      "errors": [],
+      "handle": "caller",
+      "result": "token",
+      "slots": {
+        "token": "released"
+      },
+      "trace": [
+        [
+          [
+            2,
+            2,
+            4,
+            22
+          ],
+          "open",
+          "token"
+        ],
+        [
+          [
+            4,
+            4,
+            15,
+            29
+          ],
+          "stage",
+          "token"
+        ],
+        [
+          [
+            6,
+            6,
+            8,
+            27
+          ],
+          "close",
+          "token",
+          true
+        ]
+      ]
+    },
+    "termination_budget_attempts": {
+      "1": {
+        "frontend": "unsupported-option",
+        "reason": "Lowering.__init__() got an unexpected keyword argument 'termination_budget'"
+      },
+      "16": {
+        "frontend": "unsupported-option",
+        "reason": "Lowering.__init__() got an unexpected keyword argument 'termination_budget'"
+      }
+    }
+  }
+}

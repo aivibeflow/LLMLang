@@ -1,0 +1,46 @@
+{
+  "baseline": "6b5302ce55425fd1a172938040e2d907486f6428",
+  "boot": {
+    "cpu_model": "corei7_haswell_4770",
+    "max_seconds_per_emulation": 95,
+    "media": "unchanged padded inert probe on the existing GRUB fixture",
+    "vcpus": 2
+  },
+  "build_flags": {
+    "KernelDebugBuild": "OFF",
+    "KernelFastpath": "OFF",
+    "KernelIOMMU": "OFF",
+    "KernelNumDomains": "1",
+    "KernelPrinting": "ON",
+    "KernelSupportPCID": "ON",
+    "KernelVTX": "OFF",
+    "KernelVerificationBuild": "OFF"
+  },
+  "criterion": "c2",
+  "id": "RT38-PC99-SMP-STARTUP-01",
+  "inputs": {
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BOOT-QUALIFICATION-01/probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+    "SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006",
+    "SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+    "SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b",
+    "SEL4-X64-XSAVE-BOOT-01/check.py": "53bc871a6c7f3109007929cf0fae9f8eb64cdc4b611d97e4f35baef6f132b63a"
+  },
+  "observable_tests": {
+    "bounds": "Capture CPU identities and normal startup output. Do not alter binary, guest memory or media to trigger controls. If artifact/tool or debugger support cannot show a stage, report only the remaining observed portion.",
+    "configure": "CMake cache and generated configuration realize exactly one or two nodes; SMP flag is selected exactly when two nodes are configured.",
+    "execute": "Two vCPUs supplied for both images. On the SMP image CPU 1 reaches the linked boot_node and its linked scheduling call site after taking the lock, while CPU 0 reaches the ordinary ring-3 probe. The one-node image reaches the same ring-3 probe with no AP-start message under the same emulator topology. Output and breakpoints identify the exact stages; reordering the independent primary and AP post-announcement events is permitted.",
+    "linked": "The two-node ELF retains secondary boot entry and CLH lock, and its AP entry contains the linked CLH enqueue and a call of schedule. The one-node image excludes AP boot and CLH symbols."
+  },
+  "question": "Does a separate two-core upstream PC99 image actually start the secondary CPU and reach its normal kernel lock and scheduler startup path on two Bochs CPUs, whereas the matched one-core image starts only the primary CPU?",
+  "remaining": "No fairness, memory-order, lock correctness proof, per-core interrupts, downstream scheduling, remote invalidation, hardware qualification, or source-to-LLMLang refinement follows.",
+  "study": "x64-m5-smp-refinement",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7",
+  "variant": {
+    "control": 1,
+    "smp": 2
+  }
+}

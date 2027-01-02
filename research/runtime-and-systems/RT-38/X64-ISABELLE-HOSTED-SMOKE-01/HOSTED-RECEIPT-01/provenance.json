@@ -1,0 +1,139 @@
+{
+  "artifact": {
+    "created_at": "2026-12-20T06:44:03Z",
+    "digest": "sha256:4c84f5b9ead0a7eaad74334aee2a0e9cbf818d7dbcfaa87df7caf7bf6346f301",
+    "expired": false,
+    "expires_at": "2027-01-03T06:44:02Z",
+    "id": 17352118361,
+    "name": "rt38-isabelle-smoke-1",
+    "size_in_bytes": 3612,
+    "updated_at": "2026-12-20T06:44:03Z",
+    "workflow_run": {
+      "head_branch": "codex/research-continuation-2026-12-18",
+      "head_repository_id": 1459849209,
+      "head_sha": "3d06989f8f86a5c6d9a2451547894b5357827a27",
+      "id": 50592483586,
+      "repository_id": 1459849209
+    }
+  },
+  "jobs": {
+    "jobs": [
+      {
+        "completed_at": "2026-12-20T06:44:05Z",
+        "conclusion": "success",
+        "head_sha": "3d06989f8f86a5c6d9a2451547894b5357827a27",
+        "id": 156109240359,
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "name": "qualify-isabelle",
+        "run_attempt": 1,
+        "run_id": 50592483586,
+        "runner_group_name": "GitHub Actions",
+        "runner_name": "GitHub Actions 1000050463",
+        "started_at": "2026-12-20T06:43:06Z",
+        "status": "completed",
+        "steps": [
+          {
+            "completed_at": "2026-12-20T06:43:08Z",
+            "conclusion": "success",
+            "name": "Set up job",
+            "number": 1,
+            "started_at": "2026-12-20T06:43:06Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-20T06:43:11Z",
+            "conclusion": "success",
+            "name": "Check out the exact selected revision",
+            "number": 2,
+            "started_at": "2026-12-20T06:43:08Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-20T06:43:12Z",
+            "conclusion": "success",
+            "name": "Check for a requested smoke run",
+            "number": 3,
+            "started_at": "2026-12-20T06:43:11Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-20T06:44:02Z",
+            "conclusion": "success",
+            "name": "Qualify the pinned Isabelle workbench",
+            "number": 4,
+            "started_at": "2026-12-20T06:43:12Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-20T06:44:03Z",
+            "conclusion": "success",
+            "name": "Upload qualification receipt",
+            "number": 5,
+            "started_at": "2026-12-20T06:44:02Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-20T06:44:03Z",
+            "conclusion": "success",
+            "name": "Post Check out the exact selected revision",
+            "number": 10,
+            "started_at": "2026-12-20T06:44:03Z",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-20T06:44:03Z",
+            "conclusion": "success",
+            "name": "Complete job",
+            "number": 11,
+            "started_at": "2026-12-20T06:44:03Z",
+            "status": "completed"
+          }
+        ]
+      }
+    ],
+    "total_count": 1
+  },
+  "run": {
+    "conclusion": "success",
+    "created_at": "2026-12-20T06:41:58Z",
+    "event": "pull_request",
+    "head_branch": "codex/research-continuation-2026-12-18",
+    "head_repository": {
+      "full_name": "aivibeflow/LLMLang",
+      "id": 1459849209
+    },
+    "head_sha": "3d06989f8f86a5c6d9a2451547894b5357827a27",
+    "html_url": "https://github.com/aivibeflow/LLMLang/actions/runs/50592483586",
+    "id": 50592483586,
+    "name": "RT-38 optional Isabelle hosted smoke",
+    "path": ".github/workflows/rt38-isabelle-hosted-smoke.yml",
+    "pull_requests": [
+      {
+        "base": {
+          "ref": "main",
+          "repo": {
+            "id": 1459849209
+          }
+        },
+        "head": {
+          "ref": "codex/research-continuation-2026-12-18",
+          "repo": {
+            "id": 1459849209
+          }
+        },
+        "number": 1090
+      }
+    ],
+    "repository": {
+      "full_name": "aivibeflow/LLMLang",
+      "id": 1459849209
+    },
+    "run_attempt": 1,
+    "run_started_at": "2026-12-20T06:41:58Z",
+    "status": "completed",
+    "updated_at": "2026-12-20T06:44:05Z",
+    "workflow_id": 461091868
+  }
+}

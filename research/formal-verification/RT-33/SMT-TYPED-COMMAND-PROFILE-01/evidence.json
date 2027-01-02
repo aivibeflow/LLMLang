@@ -1,0 +1,1023 @@
+{
+  "baseline": "6b5302ce55425fd1a172938040e2d907486f6428",
+  "observed_dispatches": 4,
+  "platform": [
+    "Linux",
+    "x86_64"
+  ],
+  "protocol_sha256": "3e82febfc151afdca3ace3636feef8455115825a2ff8c41517a5d7d162b7c7b3",
+  "python": "3.12.14",
+  "refusals": [
+    {
+      "case": "wrong-profile",
+      "dispatch_calls": 0,
+      "reason": "unsupported-profile",
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 8,
+        "max_wire_bytes": 266,
+        "profile": "all-smt"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming (p (not q)))\n(check-sat-assuming (p q))\n(get-value (p q))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n(exit)\n"
+    },
+    {
+      "case": "require-refutation",
+      "dispatch_calls": 0,
+      "reason": "unavailable-evidence-level",
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "checked-refutation",
+        "max_commands": 8,
+        "max_wire_bytes": 266,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming (p (not q)))\n(check-sat-assuming (p q))\n(get-value (p q))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n(exit)\n"
+    },
+    {
+      "case": "one-byte-below",
+      "dispatch_calls": 0,
+      "reason": "wire-byte-budget",
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 8,
+        "max_wire_bytes": 265,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming (p (not q)))\n(check-sat-assuming (p q))\n(get-value (p q))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n(exit)\n"
+    },
+    {
+      "case": "one-command-below",
+      "dispatch_calls": 0,
+      "reason": "typed-command-budget",
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 7,
+        "max_wire_bytes": 266,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming (p (not q)))\n(check-sat-assuming (p q))\n(get-value (p q))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n(exit)\n"
+    },
+    {
+      "case": "reset",
+      "dispatch_calls": 0,
+      "reason": "unsupported-wire-command",
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 8,
+        "max_wire_bytes": 274,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming (p (not q)))\n(check-sat-assuming (p q))\n(get-value (p q))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n(reset)\n(exit)\n"
+    },
+    {
+      "case": "extra-option",
+      "dispatch_calls": 0,
+      "reason": "unsupported-wire-command",
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 8,
+        "max_wire_bytes": 300,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming (p (not q)))\n(check-sat-assuming (p q))\n(get-value (p q))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n(set-option :produce-proofs true)\n(exit)\n"
+    },
+    {
+      "case": "integer-sort",
+      "dispatch_calls": 0,
+      "reason": "unsupported-wire-command",
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 8,
+        "max_wire_bytes": 266,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Int)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming (p (not q)))\n(check-sat-assuming (p q))\n(get-value (p q))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n(exit)\n"
+    },
+    {
+      "case": "unknown-assumption",
+      "dispatch_calls": 0,
+      "reason": "undeclared-literal",
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 8,
+        "max_wire_bytes": 266,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming (z (not q)))\n(check-sat-assuming (p q))\n(get-value (p q))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n(exit)\n"
+    },
+    {
+      "case": "compound-assumption",
+      "dispatch_calls": 0,
+      "reason": "unsupported-literal-syntax",
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 8,
+        "max_wire_bytes": 266,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming ((and p q)))\n(check-sat-assuming (p q))\n(get-value (p q))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n(exit)\n"
+    },
+    {
+      "case": "pop-underflow",
+      "dispatch_calls": 0,
+      "reason": "frame-underflow-or-arity",
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 8,
+        "max_wire_bytes": 274,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming (p (not q)))\n(check-sat-assuming (p q))\n(get-value (p q))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n(pop 1)\n(exit)\n"
+    },
+    {
+      "case": "stale-model-request",
+      "dispatch_calls": 0,
+      "reason": "no-current-model-request",
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 8,
+        "max_wire_bytes": 283,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming (p (not q)))\n(check-sat-assuming (p q))\n(push 1)\n(pop 1)\n(get-value (p q))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n(exit)\n"
+    },
+    {
+      "case": "duplicate-model-symbol",
+      "dispatch_calls": 0,
+      "reason": "incomplete-or-duplicate-model-roster",
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 8,
+        "max_wire_bytes": 266,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming (p (not q)))\n(check-sat-assuming (p q))\n(get-value (p p))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n(exit)\n"
+    },
+    {
+      "case": "different-assumption",
+      "dispatch_calls": 0,
+      "reason": "typed-wire-disagreement",
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 8,
+        "max_wire_bytes": 266,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming ((not p) q))\n(check-sat-assuming (p q))\n(get-value (p q))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n(exit)\n"
+    },
+    {
+      "case": "extra-formatting",
+      "dispatch_calls": 0,
+      "reason": "unsupported-wire-command",
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 8,
+        "max_wire_bytes": 267,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming (p (not q)))\n(check-sat-assuming (p q))\n(get-value (p q))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n\n(exit)\n"
+    }
+  ],
+  "runner_sha256": "72bace3ca7e0c1358a509e3a119a75cdc5d9f57da73615244d761a33a9fa0d24",
+  "subjects": {
+    "assumptions": {
+      "all_independent_results": [
+        {
+          "all_models": [],
+          "status": "unsat"
+        },
+        {
+          "all_models": [
+            {
+              "p": true,
+              "q": true
+            }
+          ],
+          "status": "sat"
+        },
+        {
+          "model": {
+            "p": true,
+            "q": true
+          }
+        },
+        {
+          "all_models": [
+            {
+              "p": false,
+              "q": false
+            }
+          ],
+          "status": "sat"
+        },
+        {
+          "model": {
+            "p": false,
+            "q": false
+          }
+        }
+      ],
+      "observed": {
+        "cvc5": {
+          "answers": [
+            {
+              "status": "unsat"
+            },
+            {
+              "status": "sat"
+            },
+            {
+              "model": {
+                "p": true,
+                "q": true
+              }
+            },
+            {
+              "status": "sat"
+            },
+            {
+              "model": {
+                "p": false,
+                "q": false
+              }
+            }
+          ],
+          "wire_observations": "unsat\nsat\n((p true) (q true))\nsat\n((p false) (q false))\n"
+        },
+        "z3": {
+          "answers": [
+            {
+              "status": "unsat"
+            },
+            {
+              "status": "sat"
+            },
+            {
+              "model": {
+                "p": true,
+                "q": true
+              }
+            },
+            {
+              "status": "sat"
+            },
+            {
+              "model": {
+                "p": false,
+                "q": false
+              }
+            }
+          ],
+          "wire_observations": "unsat\nsat\n((p true)\n (q true))\nsat\n((p false)\n (q false))\n"
+        }
+      },
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "!q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ],
+          [
+            "check",
+            "!p",
+            "!q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 8,
+        "max_wire_bytes": 266,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming (p (not q)))\n(check-sat-assuming (p q))\n(get-value (p q))\n(check-sat-assuming ((not p) (not q)))\n(get-value (p q))\n(exit)\n"
+    },
+    "frames": {
+      "all_independent_results": [
+        {
+          "all_models": [
+            {
+              "p": true,
+              "q": true
+            }
+          ],
+          "status": "sat"
+        },
+        {
+          "all_models": [],
+          "status": "unsat"
+        },
+        {
+          "all_models": [
+            {
+              "p": true,
+              "q": true
+            }
+          ],
+          "status": "sat"
+        },
+        {
+          "model": {
+            "p": true,
+            "q": true
+          }
+        }
+      ],
+      "observed": {
+        "cvc5": {
+          "answers": [
+            {
+              "status": "sat"
+            },
+            {
+              "status": "unsat"
+            },
+            {
+              "status": "sat"
+            },
+            {
+              "model": {
+                "p": true,
+                "q": true
+              }
+            }
+          ],
+          "wire_observations": "sat\nunsat\nsat\n((p true) (q true))\n"
+        },
+        "z3": {
+          "answers": [
+            {
+              "status": "sat"
+            },
+            {
+              "status": "unsat"
+            },
+            {
+              "status": "sat"
+            },
+            {
+              "model": {
+                "p": true,
+                "q": true
+              }
+            }
+          ],
+          "wire_observations": "sat\nunsat\nsat\n((p true)\n (q true))\n"
+        }
+      },
+      "request": {
+        "commands": [
+          [
+            "bool",
+            "p"
+          ],
+          [
+            "bool",
+            "q"
+          ],
+          [
+            "clause",
+            "!p",
+            "q"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "push"
+          ],
+          [
+            "clause",
+            "!q"
+          ],
+          [
+            "check",
+            "p"
+          ],
+          [
+            "pop"
+          ],
+          [
+            "check",
+            "p",
+            "q"
+          ],
+          [
+            "values",
+            "p",
+            "q"
+          ]
+        ],
+        "evidence": "advisory-status-and-checked-model",
+        "max_commands": 10,
+        "max_wire_bytes": 262,
+        "profile": "boolean-commands/v1"
+      },
+      "wire": "(set-logic QF_UF)\n(set-option :produce-models true)\n(declare-fun p () Bool)\n(declare-fun q () Bool)\n(assert (or (not p) q))\n(check-sat-assuming (p q))\n(push 1)\n(assert (not q))\n(check-sat-assuming (p))\n(pop 1)\n(check-sat-assuming (p q))\n(get-value (p q))\n(exit)\n"
+    }
+  },
+  "tools": {
+    "cvc5": {
+      "arguments": [
+        "--lang=smt2",
+        "--incremental"
+      ],
+      "sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102"
+    },
+    "z3": {
+      "arguments": [
+        "-in",
+        "-smt2"
+      ],
+      "sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+    }
+  }
+}

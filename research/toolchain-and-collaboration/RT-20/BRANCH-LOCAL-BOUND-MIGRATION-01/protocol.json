@@ -1,0 +1,27 @@
+{
+  "baseline": "ef8dd373c13216569ab910e8aab776897324e63c",
+  "controls": "Check exact surviving old snapshot, ordinary refused joined-bound-value authoring and preserved workspace/catalog, retain negative or accepted repin disposition and scope without treating a positive ordinary authoring response as verified evidence.",
+  "criterion": "verified-caller-migration/c3",
+  "falsifiers": [
+    "Ordinary branch-local execution refuses or produces a result outside the expected initializer + selected provider formula.",
+    "A pinned snapshot resolves to a callee or required contract disagreeing with the independently selected exported binding, a hash fails to recompute, or the unchanged right provider changes implementation ID.",
+    "The joined-bound-value candidate admits an unsupported value-flow representation or a refusal mutates its exact prior workspace.",
+    "New verification contexts are claimed as discharged proofs without exact applicable verification runs."
+  ],
+  "id": "BRANCH-LOCAL-BOUND-MIGRATION-01",
+  "inputs": {
+    "draft/build/server/mcp_client.py": "20ad926eba8c954516a2fbbe627df5b22d938dd0",
+    "draft/build/server/tests/associated_operations_target.py": "9644b057c7fbba822d51d6b7bcd2bc66c71c587d",
+    "draft/build/server/tests/mcp_e2e.py": "343ed76975d4a9851973dba00b0bc786d6c36e03",
+    "draft/build/server/tests/mcp_test_daemon.py": "4b68c2161753df86654d1ebef69f3af75edb7511",
+    "draft/src/server/native.rs": "f697b28fae700270abad97aa16195ec58df9c82e",
+    "draft/src/server/native_methods.rs": "a303596fe9950f965ccc6991bdcf4a175d41a860",
+    "draft/src/server/obligations.rs": "4d7b113272e6b45e991ad34dc3815aa4c560592f"
+  },
+  "limits": "Closed two-branch body, fixed small method roster and ordinary legacy bound-method source; no arbitrary checked callable value flow, generalized dynamic inventory, proof completeness or changed production policy.",
+  "oracle": "Resolve names from exact exported method interfaces and bindings, reconstruct canonical typed signature, caller implementation digest, contract and resolved binding context for each actual call compatibility subject and both closures. Validate graph or corresponding exact outgoing references. Report actual call-specific verification runs separately. Cold re-import exact dependencies and check emitted ordinary C ABI using an independent C caller at INT64_MIN, -1, 0 and INT64_MAX in both optimizations, sequential Linux x86-64.",
+  "question": "For one closed two-target caller that keeps each bound value within its branch, which exact callee IDs, interface pins, caller identity and call compatibility obligations change when only one provider rebinds?",
+  "scope": "Use the maintained 2.5.8.1.1 ordinary associated-operation API. Two safe shared methods on one closed record, unchanged required and provided empty contracts, provider binding versions 1 and 2, only left implementation changed, ordinary separately authored consumers use identical body text and exact dependency pins. Also attempt a dependency-only repin of the old exact consumer without committing it, and a value-join form that feeds both potential method values into one call site.",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1"
+}

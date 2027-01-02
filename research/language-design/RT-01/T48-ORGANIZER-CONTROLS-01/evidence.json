@@ -1,0 +1,890 @@
+{
+  "baseline": "cc71bab4c92a0581cee4d6363a93199c356ef8ee",
+  "builds": {
+    "O0": {
+      "T48.01": {
+        "chunk_summaries": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "outcome": [
+          0,
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ]
+        ]
+      },
+      "T48.02": {
+        "chunk_summaries": [
+          [
+            0,
+            -3,
+            0
+          ]
+        ],
+        "net_only": [
+          2,
+          [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              0,
+              1,
+              2
+            ]
+          ]
+        ],
+        "outcome": [
+          2,
+          [
+            [
+              1,
+              0,
+              2
+            ]
+          ]
+        ]
+      },
+      "T48.03": {
+        "chunk_summaries": [
+          [
+            -3,
+            -3,
+            4
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            8
+          ]
+        ],
+        "outcome": [
+          3,
+          [
+            [
+              0,
+              0,
+              7
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              3
+            ],
+            [
+              2,
+              3,
+              3
+            ]
+          ]
+        ]
+      },
+      "T48.04": {
+        "chunk_summaries": [
+          [
+            5,
+            -2,
+            5
+          ]
+        ],
+        "outcome": [
+          2,
+          [
+            [
+              0,
+              0,
+              2
+            ],
+            [
+              1,
+              1,
+              2
+            ]
+          ]
+        ]
+      },
+      "T48.05": {
+        "chunk_summaries": [
+          [
+            0,
+            -4294967295,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        "outcome": [
+          4294967295,
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              4294967295
+            ],
+            [
+              2,
+              2,
+              4294967295
+            ]
+          ]
+        ]
+      },
+      "T48.06": {
+        "chunk_summaries": [
+          [
+            -3,
+            -4,
+            0
+          ],
+          [
+            -1,
+            -1,
+            7
+          ]
+        ],
+        "combined_summary": [
+          -4,
+          -4,
+          4
+        ],
+        "outcome": [
+          0,
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              2,
+              8
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ]
+        ]
+      },
+      "T48.07": {
+        "chunk_summaries": [
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "outcome": [
+          1,
+          [
+            [
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        ],
+        "reordered_control": [
+          1,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        ]
+      },
+      "T48.08": {
+        "chunk_summaries": [
+          [
+            8589934590,
+            0,
+            8589934590
+          ]
+        ],
+        "native_symbolic_summary": [
+          9223372039002259455,
+          0,
+          0,
+          9223372039002259455
+        ],
+        "outcome": [
+          4294967295,
+          [
+            [
+              0,
+              0,
+              4294967295
+            ],
+            [
+              2,
+              1,
+              4294967295
+            ]
+          ]
+        ],
+        "symbolic_repetitions": 2147483649
+      },
+      "T48.09": {
+        "chunk_summaries": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            2
+          ],
+          [
+            1,
+            -1,
+            1
+          ],
+          [
+            -10,
+            -10,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "empty_as_command_control": [
+          0,
+          [
+            [
+              0,
+              0,
+              7
+            ],
+            [
+              0,
+              1,
+              9
+            ],
+            [
+              0,
+              2,
+              8
+            ],
+            [
+              0,
+              3,
+              10
+            ],
+            [
+              0,
+              4,
+              0
+            ]
+          ]
+        ],
+        "outcome": [
+          0,
+          [
+            [
+              0,
+              0,
+              9
+            ],
+            [
+              0,
+              1,
+              8
+            ],
+            [
+              0,
+              2,
+              10
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ]
+        ]
+      },
+      "T48.10": {
+        "both_faulty": [
+          0,
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        "chunk_summaries": [
+          [
+            -1,
+            -1,
+            0
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "outcome": [
+          0,
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    "O3": {
+      "T48.01": {
+        "chunk_summaries": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "outcome": [
+          0,
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ]
+        ]
+      },
+      "T48.02": {
+        "chunk_summaries": [
+          [
+            0,
+            -3,
+            0
+          ]
+        ],
+        "net_only": [
+          2,
+          [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              0,
+              1,
+              2
+            ]
+          ]
+        ],
+        "outcome": [
+          2,
+          [
+            [
+              1,
+              0,
+              2
+            ]
+          ]
+        ]
+      },
+      "T48.03": {
+        "chunk_summaries": [
+          [
+            -3,
+            -3,
+            4
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            8
+          ]
+        ],
+        "outcome": [
+          3,
+          [
+            [
+              0,
+              0,
+              7
+            ],
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              3
+            ],
+            [
+              2,
+              3,
+              3
+            ]
+          ]
+        ]
+      },
+      "T48.04": {
+        "chunk_summaries": [
+          [
+            5,
+            -2,
+            5
+          ]
+        ],
+        "outcome": [
+          2,
+          [
+            [
+              0,
+              0,
+              2
+            ],
+            [
+              1,
+              1,
+              2
+            ]
+          ]
+        ]
+      },
+      "T48.05": {
+        "chunk_summaries": [
+          [
+            0,
+            -4294967295,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        "outcome": [
+          4294967295,
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              4294967295
+            ],
+            [
+              2,
+              2,
+              4294967295
+            ]
+          ]
+        ]
+      },
+      "T48.06": {
+        "chunk_summaries": [
+          [
+            -3,
+            -4,
+            0
+          ],
+          [
+            -1,
+            -1,
+            7
+          ]
+        ],
+        "combined_summary": [
+          -4,
+          -4,
+          4
+        ],
+        "outcome": [
+          0,
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              2,
+              8
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ]
+        ]
+      },
+      "T48.07": {
+        "chunk_summaries": [
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "outcome": [
+          1,
+          [
+            [
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              1,
+              1
+            ]
+          ]
+        ],
+        "reordered_control": [
+          1,
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              2
+            ]
+          ]
+        ]
+      },
+      "T48.08": {
+        "chunk_summaries": [
+          [
+            8589934590,
+            0,
+            8589934590
+          ]
+        ],
+        "native_symbolic_summary": [
+          9223372039002259455,
+          0,
+          0,
+          9223372039002259455
+        ],
+        "outcome": [
+          4294967295,
+          [
+            [
+              0,
+              0,
+              4294967295
+            ],
+            [
+              2,
+              1,
+              4294967295
+            ]
+          ]
+        ],
+        "symbolic_repetitions": 2147483649
+      },
+      "T48.09": {
+        "chunk_summaries": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            2
+          ],
+          [
+            1,
+            -1,
+            1
+          ],
+          [
+            -10,
+            -10,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "empty_as_command_control": [
+          0,
+          [
+            [
+              0,
+              0,
+              7
+            ],
+            [
+              0,
+              1,
+              9
+            ],
+            [
+              0,
+              2,
+              8
+            ],
+            [
+              0,
+              3,
+              10
+            ],
+            [
+              0,
+              4,
+              0
+            ]
+          ]
+        ],
+        "outcome": [
+          0,
+          [
+            [
+              0,
+              0,
+              9
+            ],
+            [
+              0,
+              1,
+              8
+            ],
+            [
+              0,
+              2,
+              10
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ]
+        ]
+      },
+      "T48.10": {
+        "both_faulty": [
+          0,
+          [
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        ],
+        "chunk_summaries": [
+          [
+            -1,
+            -1,
+            0
+          ],
+          [
+            0,
+            -1,
+            0
+          ]
+        ],
+        "outcome": [
+          0,
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  "key_row_sha256": {
+    "T48.01": "d608addb039511ee5ce199dd1bfc1a4588715f3f23e684931a5699b1510e070d",
+    "T48.02": "e4be940ac08f061906c2b82d63b69999b91ddb5cab24345e890f94175d5791b7",
+    "T48.03": "1bf37a6063ad644466cfeab90087e5f7e03cc303d6011a6979f6ef79cc6e9bab",
+    "T48.04": "f6b6b6dd2e4a495a75648dfab813aa314bb9aa4fadb3c8d2840ee6affbb19e24",
+    "T48.05": "0f4d8d1ac9d9d5f3f04ec414092e5bf54e3286cf44bdab21d25d52d77aec1889",
+    "T48.06": "4013d15c0aaca8a0a6dbfa170a72bac401bf7633c23259323273c2d3b6bda3b7",
+    "T48.07": "c6adb692a8db8149487bcc9a7a3173b63a97500aaace83b5add65ff9774be818",
+    "T48.08": "50d1452b832dd19262678d999d69680affa772d22f57366f857358db62f0355f",
+    "T48.09": "9d0da84f3a9c5acc206f886045c897301bfd7ebd3d7bd15e694bb4a3f63f4a0f",
+    "T48.10": "8706871721cd2e0896f03aae8c221649305fce531eaf060f3ac5c73982d89a2f"
+  },
+  "python": "3.12.14",
+  "shared_omission": {
+    "body": "{\n    let mut balance = opening;\n    let mut index = start;\n    unsafe {\n        while index < stop {\n            let next = balance + *c_offset(commands, index as I64);\n            if next < 0i64 {\n                return balance;\n            }\n            if next > cap {\n                return balance;\n            }\n            balance = next;\n            t48_chunks::emit(out, index, 0i64, balance);\n            index += 1u64;\n        }\n    }\n    balance\n}",
+    "callees": [
+      "50e25bfbe927a2b9ec8d9c11e661cf2f7913906f592340512c11232957c7b957"
+    ],
+    "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "impl": "d927f61966d35215c210965a53f004cf93ca8ed0b3a66ac282d50e8f79a4aafc",
+    "primitive": [
+      {
+        "calls": [
+          {
+            "callee_impl_hash": "d927f61966d35215c210965a53f004cf93ca8ed0b3a66ac282d50e8f79a4aafc",
+            "caller_impl_hash": "4cc92217ec846e3269741618d48a0f92134246cf9f7b93309f70caed56ffbfd0",
+            "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "kind": "call_compatibility",
+            "obligation_hash": "da7d5527f9c71d3d3317d122ef1f552c35cbe3f321cca59f70771a603d05959c",
+            "verification_context_hash": "f628c69e8d36fc957ec0c54deb0302c259e4d659aa0879b0ecb57870b8aa52af"
+          }
+        ],
+        "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation_hash": "d927f61966d35215c210965a53f004cf93ca8ed0b3a66ac282d50e8f79a4aafc",
+        "kind": "primitive_conformance",
+        "primitive": "unsafe_source",
+        "primitive_contract": {
+          "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+        },
+        "primitive_contract_hash": "sha256:63293b3673af40277273dee1ef6c5264f172cd7a7e614901cebddbb8a8881ae3",
+        "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+        "status": "ASSUMED",
+        "target": {
+          "arch": "x86_64",
+          "os": "linux"
+        }
+      }
+    ],
+    "typed": {
+      "function_signature_content": "(commands: CConstPtr<I64>, start: U64, stop: U64, opening: I64, cap: I64, out: CMutPtr<I64>) -> I64",
+      "function_signature_hash": "44436288bc95e6b1a803a84c4a44dc4c6bf1820f52fc3a8d4b84d844c734941a"
+    }
+  },
+  "source_sha256": {
+    "research/language-design/RT-01/T48-CHUNK-EQUIVALENCE-01/chunked.llmlang": "4278bd99a4a75711b1e0b5ac5a77d9c909b4a5dc539a5d8129ae41004566437d",
+    "research/language-design/RT-01/T48-CHUNK-EQUIVALENCE-01/emit.llmlang": "76cd2e067bf38039ca335e98b905820b7963c18dd3d5f2919c18eb002f026d1f",
+    "research/language-design/RT-01/T48-CHUNK-EQUIVALENCE-01/evidence.json": "35de3bdbdc7ede8dd8f480a37dd828fc49475fb807142dbd344e1677de62c06e",
+    "research/language-design/RT-01/T48-CHUNK-EQUIVALENCE-01/merge.llmlang": "973b136635043aaadaf13510939157e0a9339e3907bafbc783747609e05c8932",
+    "research/language-design/RT-01/T48-CHUNK-EQUIVALENCE-01/process.llmlang": "4d0b5037971a79b4b74f11275e1842e383610d0113f1b49533f4929e61f88e5d",
+    "research/language-design/RT-01/T48-CHUNK-EQUIVALENCE-01/run.py": "fe80b7480a694a37cb98907a2f31b739c19e70585ed7e2ec98a88f876764a8de",
+    "research/language-design/RT-01/T48-CHUNK-EQUIVALENCE-01/summarize.llmlang": "e273d2518c1bc78a3e8a75372432c8fe0afddbd631bb640dadffdd23d01fea76",
+    "research/language-design/RT-01/T48-ORGANIZER-CONTROLS-01/check.py": "4da35ff259bc3c18905ff7ea44a998abb6a344e8166295cae4d6f2d92882c73e"
+  },
+  "tools_sha256": {
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "id": "RT04-STATIC-OWNED-PROVIDERS-01",
+  "criterion": "type-provider-composition/c2",
+  "baseline": "49759f5d61aa5b67f3c2facf296bab3777e38148",
+  "question": "Can the ordinary static verifier preserve the identity, proof and observable state of a move-only explicit receiver through a provider rebind across a flat and an embedded representation?",
+  "scope": "Two distinct move-only record declarations, flat or containing one copyable cell, with lower <= upper at each write and operation exit of Open. Separate move-only Settled declaration with lower == upper at operation exit. Both construct at exact literal states.",
+  "criteria": [
+    "Bind the same explicit Open exclusive receiver signature to two providers for each representation. Check verification status and exact ordered state footprints independently, and retain the rule, structure, call, and publication identities.",
+    "Run both provider revisions after ordinary import. The Rust consumer moves the noncopy Open value, observes (0,0), calls the admitted receiver once, and reports (0,1) or (2,2). The consumer may drop Open and construct a separate Settled only at (2,2). Keep native rejection of use of the moved-from owner and of the wrong nominal receiver distinct.",
+    "Rebind a lower-first direct provider and check that the write rule identifies the intermediate lower=2 and upper<2, and that the published second provider remains current. Attempt a direct typed Open-to-Settled operation and identify the precise accepted or rejected boundary without weakening static proof gates."
+  ],
+  "matrix": {
+    "representations": [
+      "flat",
+      "embedded"
+    ],
+    "provider_revisions": [
+      "1",
+      "2"
+    ],
+    "optimization": [
+      "O0",
+      "O3"
+    ],
+    "seeds": [
+      37,
+      91
+    ]
+  },
+  "expected": {
+    "1": {
+      "write_labels": [
+        "upper"
+      ],
+      "native": [
+        0,
+        0,
+        0,
+        2,
+        0
+      ]
+    },
+    "2": {
+      "write_labels": [
+        "upper",
+        "lower"
+      ],
+      "native": [
+        0,
+        0,
+        2,
+        2,
+        1
+      ]
+    },
+    "invalid_order": {
+      "first_write": "lower",
+      "before": "0 <= lower <= upper < 2",
+      "after": "lower=2 and upper unchanged"
+    }
+  },
+  "falsifiers": [
+    "The exact failure location, static write paths or native observations disagree with the independent order oracle.",
+    "A stale rebind installs the invalid provider or advances the immutable package.",
+    "A moved-from owner or a nominally different Settled record is accepted by the regular native control."
+  ],
+  "limits": "The native harness has no access to the proof generator. Its separate consume/reconstruct is not proof of an atomic or verified authored owned transition. State footprints and exact verifier checks do not imply general callable effect inference. No changes to production semantics or gates.",
+  "pilot_revision": {
+    "disposition": "The initially preregistered v1 body wrote upper=1. Flat publication failed at the first write from (2,2) to (2,1), a valid entry state that the native constructor witness did not reach.",
+    "retain_control": "Replay the original body independently for both representations and require a valid antecedent with lower=2 and upper=2. This remains a result about the original protocol.",
+    "followup": "Replace only the positive v1 body's upper assignment with 2. This admits every invariant-valid entry, and its native endpoint becomes (0,2). All v2, lower-first, representation, move and nominal checks are unchanged."
+  },
+  "embedded_followup": {
+    "observed": "The embedded move-only pilot is refused as UNSUPPORTED for the exact Open and Settled constructors and Open receiver writes, before the verifier can produce an intermediate counterexample.",
+    "test": "Replay both correct ordered provider bodies with the embedded move-only declarations and require ordinary UNSUPPORTED commit refusal. In separately opened workspaces with the same exact package name, fields, contract and canonical bodies, set the actor records to copyable. Retest the positive patches, revision rebind, lower-first control and direct owned-shaped conversion. No hosted assertion of move-only semantics is made for the copyable branch.",
+    "falsifier": "The accepted branch fails a corresponding exact invariant or compile gate, the matched move-only branch is accepted, or native result depends on the record shape for one of the accepted revisions."
+  }
+}

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="790" height="170" viewBox="0 0 790 170" role="img" aria-labelledby="title">
+<title id="title">Observed wait intervals on two clocks</title>
+<rect width="790" height="170" fill="white"/>
+<g font-family="sans-serif" fill="#132031" font-size="14">
+<text x="15" y="25" font-size="18">Elapsed time and observer CPU at timed completion waits</text>
+<text x="15" y="54">Elapsed (µs, independent axis)</text>
+<path d="M15 102h340" fill="none" stroke="#132031"/>
+<text x="15" y="124">0</text>
+<text x="315" y="124">8145</text>
+<circle cx="353.35" cy="69" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="352.45" cy="77" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="352.43" cy="85" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="352.47" cy="93" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="352.50" cy="69" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="353.41" cy="77" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="355.00" cy="85" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="353.56" cy="93" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="354.61" cy="69" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="352.57" cy="77" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="352.42" cy="85" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="352.70" cy="93" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="352.52" cy="69" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="352.22" cy="77" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="352.41" cy="85" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="352.49" cy="93" r="3.1" fill="#275d89" opacity=".55"/>
+<text x="410" y="54">Observer CPU (µs, independent axis)</text>
+<path d="M410 102h340" fill="none" stroke="#132031"/>
+<text x="410" y="124">0</text>
+<text x="710" y="124">29</text>
+<circle cx="707.12" cy="69" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="624.20" cy="77" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="645.77" cy="85" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="623.09" cy="93" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="680.05" cy="69" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="698.51" cy="77" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="642.78" cy="85" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="746.75" cy="93" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="749.24" cy="69" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="653.83" cy="77" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="672.26" cy="85" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="683.32" cy="93" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="618.76" cy="69" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="605.80" cy="77" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="602.31" cy="85" r="3.1" fill="#275d89" opacity=".55"/>
+<circle cx="625.49" cy="93" r="3.1" fill="#275d89" opacity=".55"/>
+<text x="15" y="151">16 waits per axis across two optimization levels and two replay seeds.</text>
+</g></svg>

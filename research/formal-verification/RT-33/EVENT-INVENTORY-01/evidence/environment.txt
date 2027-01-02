@@ -1,0 +1,9 @@
+2b84e157c2dfc264453bcb1994d8c27253885d24 2ee6cbb15a995d8d38cbe43de8c29acbc375deca
+Sat Dec 26 18:36:24 UTC 2026
+Linux x86_64
+Python 3.12.16
+rustc 1.85.1 (4eb161250 2025-03-15)
+cargo 1.85.1 (d73d2caf9 2024-12-31)
+Microsoft.NETCore.App 8.0.22 [/workspace/scratch/42dda6eb8825/vcg-deps/runtime/shared/Microsoft.NETCore.App]
+Z3 version 4.13.3 - 64 bit
+Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft.

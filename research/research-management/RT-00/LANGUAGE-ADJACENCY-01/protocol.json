@@ -1,0 +1,14 @@
+{
+  "study": "corpus-reconciliation",
+  "criteria": ["c5"],
+  "experiment": "RT-00-LANGUAGE-ADJACENCY-01",
+  "baseline": "489f4f227125481d5ae194185a82c8ef04a6b109",
+  "question": "Do otherwise unflagged direct references between language-design reports document a refinement, separate evidence scope, provenance, or a discrepancy that affects a current claim?",
+  "cohort": "Start from every ordinal left outside TOOLCHAIN-ADJACENCY-01 after both Scenario tranches. Select at most the first 24 numerically ordered ordinals with two direct children of the same research/language-design/RT-* directory. Record the count of all eligible rows and every unreviewed original ordinal.",
+  "tests": [
+    "Reconstruct the original 494 adjacency-only ordinals and subtract the disjoint archived 83 Scenario and 18 Toolchain judgments. Reject a changed ledger digest, duplicate ordinal, reviewed row, missing eligible selection, source cue mismatch or wrong endpoint.",
+    "Read original and current endpoint bytes and the original cue blocks. Mark both endpoint passages, state the observation and limits that travel across the reference, classify the relationship, and identify the affected claim or decision. Preserve conflicts, upstream unavailability or changed applicability.",
+    "Recompute two concrete claim distinctions from the selected sources' evidence, with an independent enumeration or source check and a falsifying control for each. Treat unsupported or unmatched inputs as unresolved."
+  ],
+  "limit": "A scoped source review with two independent controls is not corpus-wide semantic verification, a current language decision or proof of all reviewed claims."
+}

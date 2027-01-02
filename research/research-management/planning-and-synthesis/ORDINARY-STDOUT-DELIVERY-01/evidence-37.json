@@ -1,0 +1,705 @@
+{
+  "baseline": "8f7fe56767b91dffef5e8f0bce14077658cb0ad2",
+  "body_sha256": "f68a3b35d3ffd25bcc70615aca4698772b830e999f0679b37f787b80be0d3867",
+  "cpu": 0,
+  "gcc": "cc (Debian 14.2.0-19) 14.2.0",
+  "host_source_sha256": "d506ed8ddc16d299bbc33b9951f61bbbe2c7137a946a9da062a1b4e4173fcdff",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "profiles": {
+    "O0": {
+      "blocks": [
+        {
+          "block": 1,
+          "order": [
+            "direct",
+            "shared"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 10410910,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 17845569,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 2,
+          "order": [
+            "shared",
+            "direct"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 11154427,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 18997113,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 3,
+          "order": [
+            "direct",
+            "shared"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 11195748,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 18276076,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 4,
+          "order": [
+            "shared",
+            "direct"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 11618642,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 18908880,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 5,
+          "order": [
+            "direct",
+            "shared"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 11287969,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 17633600,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 6,
+          "order": [
+            "shared",
+            "direct"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 10283472,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 17978752,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 7,
+          "order": [
+            "direct",
+            "shared"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 11617039,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 19404853,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 8,
+          "order": [
+            "shared",
+            "direct"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 10776875,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 18481365,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 9,
+          "order": [
+            "direct",
+            "shared"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 9558760,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 18847905,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 10,
+          "order": [
+            "shared",
+            "direct"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 11564196,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 19129298,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 11,
+          "order": [
+            "direct",
+            "shared"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 12004794,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 21398202,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 12,
+          "order": [
+            "shared",
+            "direct"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 13056028,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 16699691,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        }
+      ],
+      "routes": {
+        "direct": {
+          "build_status": "unchecked",
+          "build_wall_ns": 1392702076,
+          "c_launcher_wall_ns": null,
+          "components": {
+            "standalone": {
+              "bytes": 17560,
+              "interpreter": null,
+              "name": "7a02feddddb9bb700220c9fa02bc8e3e49520bcf85ba1eb0dd33de1abd8ade9d-linux-x86_64",
+              "needed": [],
+              "sha256": "8ff9cad87c12cfadfc6ad892e581fe2c05e8326faf8cf929bde6dbffcdde5248"
+            }
+          },
+          "correctness": {
+            "closed_pipe": {
+              "exit": 5,
+              "stderr_hex": "",
+              "stdout_hex": ""
+            },
+            "dev_full": {
+              "exit": 4,
+              "stderr_hex": "",
+              "stdout_hex": ""
+            },
+            "pipe": {
+              "exit": 0,
+              "stderr_hex": "",
+              "stdout_hex": "004c4c4dff6c616e670a"
+            }
+          },
+          "delivery_bytes": 17560,
+          "export_map": {
+            "rt_synthesis_stdio.writer": "llmlang_source_10afee9dc4f2809f3ab567a98338673837a5240c3d3e0be8572f6ebd8495cbf6"
+          },
+          "import_status": "unchecked",
+          "snapshot": "7a02feddddb9bb700220c9fa02bc8e3e49520bcf85ba1eb0dd33de1abd8ade9d"
+        },
+        "shared": {
+          "build_status": "unchecked",
+          "build_wall_ns": 1501635388,
+          "c_launcher_wall_ns": 66268251,
+          "components": {
+            "launcher": {
+              "bytes": 15968,
+              "interpreter": "/lib64/ld-linux-x86-64.so.2",
+              "name": "launch",
+              "needed": [
+                "libc.so.6",
+                "libllmlang_7a02feddddb9bb700220c9fa02bc8e3e49520bcf85ba1eb0dd33de1abd8ade9d.so"
+              ],
+              "sha256": "2b0ab62ed49873b925644f6611a05bffef9dc2bbe073579b13132e300bd139a4"
+            },
+            "shared": {
+              "bytes": 3946520,
+              "interpreter": null,
+              "name": "libllmlang_7a02feddddb9bb700220c9fa02bc8e3e49520bcf85ba1eb0dd33de1abd8ade9d.so",
+              "needed": [
+                "ld-linux-x86-64.so.2",
+                "libc.so.6",
+                "libgcc_s.so.1"
+              ],
+              "sha256": "ea8220b408c7281be134a4a94d13085859c1b2d682739a6589d77f6fcda87d82"
+            }
+          },
+          "correctness": {
+            "closed_pipe": {
+              "exit": 5,
+              "stderr_hex": "",
+              "stdout_hex": ""
+            },
+            "dev_full": {
+              "exit": 4,
+              "stderr_hex": "",
+              "stdout_hex": ""
+            },
+            "pipe": {
+              "exit": 0,
+              "stderr_hex": "",
+              "stdout_hex": "004c4c4dff6c616e670a"
+            }
+          },
+          "delivery_bytes": 3962488,
+          "export_map": {
+            "rt_synthesis_stdio.writer": "llmlang_c_synthesis_stdout_writer"
+          },
+          "import_status": "unchecked",
+          "snapshot": "7a02feddddb9bb700220c9fa02bc8e3e49520bcf85ba1eb0dd33de1abd8ade9d"
+        }
+      }
+    },
+    "O3": {
+      "blocks": [
+        {
+          "block": 1,
+          "order": [
+            "direct",
+            "shared"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 11810449,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 18985612,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 2,
+          "order": [
+            "shared",
+            "direct"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 9993536,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 18957420,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 3,
+          "order": [
+            "direct",
+            "shared"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 11390587,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 19414668,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 4,
+          "order": [
+            "shared",
+            "direct"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 10676056,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 19190075,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 5,
+          "order": [
+            "direct",
+            "shared"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 11874789,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 19334513,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 6,
+          "order": [
+            "shared",
+            "direct"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 12295295,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 20418937,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 7,
+          "order": [
+            "direct",
+            "shared"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 11752762,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 19922062,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 8,
+          "order": [
+            "shared",
+            "direct"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 10753829,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 18618856,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 9,
+          "order": [
+            "direct",
+            "shared"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 9418166,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 17704484,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 10,
+          "order": [
+            "shared",
+            "direct"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 9832821,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 17348202,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 11,
+          "order": [
+            "direct",
+            "shared"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 10971766,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 19434430,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        },
+        {
+          "block": 12,
+          "order": [
+            "shared",
+            "direct"
+          ],
+          "routes": {
+            "direct": {
+              "elapsed_ns": 11350812,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            },
+            "shared": {
+              "elapsed_ns": 18465663,
+              "observations_sha256": "37d9e67cedbbb0af7aadc25298f7c8c00b56da753444074b15fe7f48abb059db",
+              "runs": 8
+            }
+          }
+        }
+      ],
+      "routes": {
+        "direct": {
+          "build_status": "unchecked",
+          "build_wall_ns": 1606971730,
+          "c_launcher_wall_ns": null,
+          "components": {
+            "standalone": {
+              "bytes": 13232,
+              "interpreter": null,
+              "name": "7a02feddddb9bb700220c9fa02bc8e3e49520bcf85ba1eb0dd33de1abd8ade9d-linux-x86_64-opt",
+              "needed": [],
+              "sha256": "3a733c54eb3749c3fbea75a5b1ac048d458bff26596b41010e97be7a59a44582"
+            }
+          },
+          "correctness": {
+            "closed_pipe": {
+              "exit": 5,
+              "stderr_hex": "",
+              "stdout_hex": ""
+            },
+            "dev_full": {
+              "exit": 4,
+              "stderr_hex": "",
+              "stdout_hex": ""
+            },
+            "pipe": {
+              "exit": 0,
+              "stderr_hex": "",
+              "stdout_hex": "004c4c4dff6c616e670a"
+            }
+          },
+          "delivery_bytes": 13232,
+          "export_map": {
+            "rt_synthesis_stdio.writer": "llmlang_source_10afee9dc4f2809f3ab567a98338673837a5240c3d3e0be8572f6ebd8495cbf6"
+          },
+          "import_status": "unchecked",
+          "snapshot": "7a02feddddb9bb700220c9fa02bc8e3e49520bcf85ba1eb0dd33de1abd8ade9d"
+        },
+        "shared": {
+          "build_status": "unchecked",
+          "build_wall_ns": 1637329976,
+          "c_launcher_wall_ns": 64275201,
+          "components": {
+            "launcher": {
+              "bytes": 15968,
+              "interpreter": "/lib64/ld-linux-x86-64.so.2",
+              "name": "launch",
+              "needed": [
+                "libc.so.6",
+                "libllmlang_7a02feddddb9bb700220c9fa02bc8e3e49520bcf85ba1eb0dd33de1abd8ade9d-opt.so"
+              ],
+              "sha256": "66f59f47cb928bf139667f8c1ad22c1ac1facc49eec69c1116f7d226396aaf13"
+            },
+            "shared": {
+              "bytes": 3938400,
+              "interpreter": null,
+              "name": "libllmlang_7a02feddddb9bb700220c9fa02bc8e3e49520bcf85ba1eb0dd33de1abd8ade9d-opt.so",
+              "needed": [
+                "ld-linux-x86-64.so.2",
+                "libc.so.6",
+                "libgcc_s.so.1"
+              ],
+              "sha256": "7cdf95c988bc8fd3de0cc5b1219ebec949c4600f1aa4c5931ad76304d2545208"
+            }
+          },
+          "correctness": {
+            "closed_pipe": {
+              "exit": 5,
+              "stderr_hex": "",
+              "stdout_hex": ""
+            },
+            "dev_full": {
+              "exit": 4,
+              "stderr_hex": "",
+              "stdout_hex": ""
+            },
+            "pipe": {
+              "exit": 0,
+              "stderr_hex": "",
+              "stdout_hex": "004c4c4dff6c616e670a"
+            }
+          },
+          "delivery_bytes": 3954368,
+          "export_map": {
+            "rt_synthesis_stdio.writer": "llmlang_c_synthesis_stdout_writer"
+          },
+          "import_status": "unchecked",
+          "snapshot": "7a02feddddb9bb700220c9fa02bc8e3e49520bcf85ba1eb0dd33de1abd8ade9d"
+        }
+      }
+    }
+  },
+  "protocol_sha256": "10ed33b8b4beb4509ddd58a1a2de6dbd3aa1b8272177911db825190b98e185a9",
+  "provenance": {
+    "dependencies": {
+      "builtin": {
+        "snapshot": "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+        "version": "0.4.32"
+      },
+      "darwin_io": {
+        "snapshot": "ac4c18045c2193d6b5c91ae20c185424366a75f65809edc398011fcc0147e8a7",
+        "version": "0.3.0"
+      },
+      "stdlib": {
+        "snapshot": "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f",
+        "version": "0.9.42"
+      },
+      "syscalls": {
+        "snapshot": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661",
+        "version": "39"
+      }
+    },
+    "exact_entry_to_writer_edge": {
+      "callee": "10afee9dc4f2809f3ab567a98338673837a5240c3d3e0be8572f6ebd8495cbf6",
+      "caller": "d97e61bc408828edd30ee6493db3cdd2cbb2d28d0d29324e620bc0c1e9bb3d62",
+      "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    },
+    "export_declarations": [
+      {
+        "declaration": {
+          "abi": "linux-x86_64-sysv",
+          "symbol": "llmlang_c_synthesis_stdout_writer"
+        },
+        "interfaceHash": "1fad142527241e26981f17a162e25e7f5b8e2e8aa368e3b621f02a39bf7fb034",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      }
+    ],
+    "identities": {
+      "main": "d97e61bc408828edd30ee6493db3cdd2cbb2d28d0d29324e620bc0c1e9bb3d62",
+      "writer": "10afee9dc4f2809f3ab567a98338673837a5240c3d3e0be8572f6ebd8495cbf6",
+      "writer_interface": "1fad142527241e26981f17a162e25e7f5b8e2e8aa368e3b621f02a39bf7fb034"
+    },
+    "retained_body_sha256": {
+      "main": "805e0aa904c580a4fa0272234692c28ac0ed28d2613b0c5d9540710e685c0d3e",
+      "writer": "e762d17aabe19eeb4e110e2474a6662811b428049e4d04ea34fadb6303536260"
+    },
+    "snapshot": "7a02feddddb9bb700220c9fa02bc8e3e49520bcf85ba1eb0dd33de1abd8ade9d",
+    "verification_status": "ASSUMPTIONS_RECORDED"
+  },
+  "python": "3.12.14",
+  "readelf": "GNU readelf (GNU Binutils for Debian) 2.44",
+  "seed": 37,
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

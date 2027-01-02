@@ -1,0 +1,3411 @@
+{
+  "independent_oracle": [
+    {
+      "alias": false,
+      "before": [
+        0,
+        0
+      ],
+      "expected": [
+        1,
+        0
+      ],
+      "mutated": [
+        1,
+        1
+      ]
+    },
+    {
+      "alias": false,
+      "before": [
+        0,
+        1
+      ],
+      "expected": [
+        1,
+        1
+      ],
+      "mutated": [
+        1,
+        2
+      ]
+    },
+    {
+      "alias": false,
+      "before": [
+        0,
+        2
+      ],
+      "expected": [
+        1,
+        2
+      ],
+      "mutated": [
+        1,
+        3
+      ]
+    },
+    {
+      "alias": false,
+      "before": [
+        1,
+        0
+      ],
+      "expected": [
+        2,
+        0
+      ],
+      "mutated": [
+        2,
+        1
+      ]
+    },
+    {
+      "alias": false,
+      "before": [
+        1,
+        1
+      ],
+      "expected": [
+        2,
+        1
+      ],
+      "mutated": [
+        2,
+        2
+      ]
+    },
+    {
+      "alias": false,
+      "before": [
+        1,
+        2
+      ],
+      "expected": [
+        2,
+        2
+      ],
+      "mutated": [
+        2,
+        3
+      ]
+    },
+    {
+      "alias": false,
+      "before": [
+        2,
+        0
+      ],
+      "expected": [
+        3,
+        0
+      ],
+      "mutated": [
+        3,
+        1
+      ]
+    },
+    {
+      "alias": false,
+      "before": [
+        2,
+        1
+      ],
+      "expected": [
+        3,
+        1
+      ],
+      "mutated": [
+        3,
+        2
+      ]
+    },
+    {
+      "alias": false,
+      "before": [
+        2,
+        2
+      ],
+      "expected": [
+        3,
+        2
+      ],
+      "mutated": [
+        3,
+        3
+      ]
+    },
+    {
+      "alias": true,
+      "before": [
+        0,
+        0
+      ],
+      "expected": null,
+      "mutated": null
+    },
+    {
+      "alias": true,
+      "before": [
+        0,
+        1
+      ],
+      "expected": null,
+      "mutated": null
+    },
+    {
+      "alias": true,
+      "before": [
+        0,
+        2
+      ],
+      "expected": null,
+      "mutated": null
+    },
+    {
+      "alias": true,
+      "before": [
+        1,
+        0
+      ],
+      "expected": null,
+      "mutated": null
+    },
+    {
+      "alias": true,
+      "before": [
+        1,
+        1
+      ],
+      "expected": null,
+      "mutated": null
+    },
+    {
+      "alias": true,
+      "before": [
+        1,
+        2
+      ],
+      "expected": null,
+      "mutated": null
+    },
+    {
+      "alias": true,
+      "before": [
+        2,
+        0
+      ],
+      "expected": null,
+      "mutated": null
+    },
+    {
+      "alias": true,
+      "before": [
+        2,
+        1
+      ],
+      "expected": null,
+      "mutated": null
+    },
+    {
+      "alias": true,
+      "before": [
+        2,
+        2
+      ],
+      "expected": null,
+      "mutated": null
+    }
+  ],
+  "protocol_sha256": "2f21c9fe4c5509d6a2762f5f9a870f5abaeb3e4845403146f6ce939d4f50350b",
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "variants": {
+    "mutation": {
+      "commit_error": {
+        "code": "VerificationFailed",
+        "message": "managed publication violates its domain contract",
+        "verification": {
+          "cache_stats": {
+            "certificates": {
+              "generated": 0,
+              "replayed": 0
+            },
+            "direct_z3_checks_started": 12,
+            "generation": {
+              "hits": 6,
+              "misses": 0
+            },
+            "verdicts": {
+              "hits": 1,
+              "misses": 1
+            },
+            "verification_runs": {
+              "certificates_rechecked": 0,
+              "local_rows": 0,
+              "lookups": {
+                "hits": 0,
+                "misses": 0
+              },
+              "package_rows": 0,
+              "package_solver_checks_avoided": 0,
+              "solver_checks_avoided": 0
+            }
+          },
+          "failures": [
+            {
+              "contract": {
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "contract_kind": "domain",
+                "review_records": [],
+                "rules": [
+                  {
+                    "check_boundary": "transaction_commit",
+                    "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                    "kind": "invariant",
+                    "predicate": {
+                      "left": {
+                        "op": "field",
+                        "path": [
+                          "value"
+                        ],
+                        "role": "target_slot",
+                        "state": "current"
+                      },
+                      "op": "binary",
+                      "operator": "le",
+                      "right": {
+                        "op": "int",
+                        "value": 3
+                      }
+                    },
+                    "rule_hash": "468b6705bce61f1aa3049e0f247c671d545746bd6750f0bf7db966730cf453c5"
+                  },
+                  {
+                    "check_boundary": "transaction_commit",
+                    "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                    "kind": "invariant",
+                    "predicate": {
+                      "left": {
+                        "op": "field",
+                        "path": [
+                          "value"
+                        ],
+                        "role": "target_slot",
+                        "state": "current"
+                      },
+                      "op": "binary",
+                      "operator": "ge",
+                      "right": {
+                        "op": "int",
+                        "value": 0
+                      }
+                    },
+                    "rule_hash": "48a5bf3971e2af9f6d32331d64a9cb387b9f3ccd5f30189654bdd690b45c06f9"
+                  },
+                  {
+                    "check_boundary": "transaction_commit",
+                    "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                    "kind": "invariant",
+                    "predicate": {
+                      "left": {
+                        "op": "field",
+                        "path": [
+                          "value"
+                        ],
+                        "role": "other_slot",
+                        "state": "current"
+                      },
+                      "op": "binary",
+                      "operator": "ge",
+                      "right": {
+                        "op": "int",
+                        "value": 0
+                      }
+                    },
+                    "rule_hash": "562b2ce2fdb3269926ea9bcc406a3b1a917b033dec67ce30d3cb17fef82e6b31"
+                  },
+                  {
+                    "check_boundary": "transaction_commit",
+                    "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                    "kind": "transition",
+                    "predicate": {
+                      "left": {
+                        "op": "field",
+                        "path": [
+                          "value"
+                        ],
+                        "role": "other_slot",
+                        "state": "after"
+                      },
+                      "op": "binary",
+                      "operator": "eq",
+                      "right": {
+                        "op": "field",
+                        "path": [
+                          "value"
+                        ],
+                        "role": "other_slot",
+                        "state": "before"
+                      }
+                    },
+                    "rule_hash": "5aa4cf0eed52516358223d75cefd3d7416543406f379e55a40d246a2882a604a"
+                  },
+                  {
+                    "check_boundary": "transaction_commit",
+                    "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                    "kind": "invariant",
+                    "predicate": {
+                      "left": {
+                        "op": "field",
+                        "path": [
+                          "value"
+                        ],
+                        "role": "other_slot",
+                        "state": "current"
+                      },
+                      "op": "binary",
+                      "operator": "le",
+                      "right": {
+                        "op": "int",
+                        "value": 3
+                      }
+                    },
+                    "rule_hash": "60c5973d91c962083951959ae8a5567a6bf29bc4b52ecb77d4c2c440751b27c5"
+                  },
+                  {
+                    "check_boundary": "transaction_commit",
+                    "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                    "kind": "transition",
+                    "predicate": {
+                      "left": {
+                        "op": "field",
+                        "path": [
+                          "value"
+                        ],
+                        "role": "target_slot",
+                        "state": "after"
+                      },
+                      "op": "binary",
+                      "operator": "eq",
+                      "right": {
+                        "left": {
+                          "op": "field",
+                          "path": [
+                            "value"
+                          ],
+                          "role": "target_slot",
+                          "state": "before"
+                        },
+                        "op": "binary",
+                        "operator": "add",
+                        "right": {
+                          "op": "int",
+                          "value": 1
+                        }
+                      }
+                    },
+                    "rule_hash": "82ec25a1313b6cb0f05a5f3facaa724bd3ed049ae6c36fe50947c69840c1a1e1"
+                  }
+                ],
+                "state_signature": {
+                  "compatibility": "static",
+                  "roles": [
+                    {
+                      "name": "target_slot",
+                      "shape": {
+                        "struct_impl_hash": "9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f"
+                      }
+                    },
+                    {
+                      "name": "other_slot",
+                      "shape": {
+                        "struct_impl_hash": "9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f"
+                      }
+                    }
+                  ]
+                },
+                "user_request_texts": []
+              },
+              "evidence": {
+                "after": {
+                  "other.value": 1,
+                  "target.value": 1
+                },
+                "arguments": {
+                  "other_value": 0,
+                  "step": 1,
+                  "target_value": 0
+                },
+                "before": {
+                  "other.value": 0,
+                  "target.value": 0
+                },
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "publication",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "5aa4cf0eed52516358223d75cefd3d7416543406f379e55a40d246a2882a604a",
+                "status": "REJECTED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              "function": {
+                "arch": "",
+                "canonical_body": "{ if target_value < 0i64 || target_value > 2i64 { return false ; } if other_value < 0i64 || other_value > 2i64 { return false ; } if step < 1i64 || step > 1i64 { return false ; } match region_admit (\"d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf\" , \"8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955\" , Record_8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955 { target : Record_9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f { value : target_value } , other : Record_9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f { value : other_value } , } , [(\"target_slot\" , \"target\") , (\"other_slot\" , \"other\")]) { Some (mut region) => region_update (& mut region , step , | draft , request | { draft . target . value = draft . target . value + request ; draft . other . value = draft . other . value + request ; true }) , None => false , } }",
+                "function_signature": {
+                  "function_signature_content": "(target_value: I64, other_value: I64, step: I64) -> Bool",
+                  "function_signature_hash": "fd5cd59648f60c32704ff575a8d8f0fcd8e5aaa5468e4cd9bc4aecfcd1e101b5",
+                  "typed_signature": {
+                    "parameters": [
+                      {
+                        "name": "target_value",
+                        "type": "I64"
+                      },
+                      {
+                        "name": "other_value",
+                        "type": "I64"
+                      },
+                      {
+                        "name": "step",
+                        "type": "I64"
+                      }
+                    ],
+                    "result": "Bool"
+                  }
+                },
+                "function_signature_hash": "fd5cd59648f60c32704ff575a8d8f0fcd8e5aaa5468e4cd9bc4aecfcd1e101b5",
+                "impl_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                "os": "",
+                "provided_contract": {
+                  "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "contract_kind": "function",
+                  "review_records": [],
+                  "rules": [],
+                  "user_request_texts": []
+                },
+                "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              },
+              "kind": "managed-publication-rejected",
+              "structure": {
+                "canonical_declaration": {
+                  "copy_policy": "copyable",
+                  "fields": [
+                    {
+                      "name": "target",
+                      "type": {
+                        "struct_impl_hash": "9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f"
+                      }
+                    },
+                    {
+                      "name": "other",
+                      "type": {
+                        "struct_impl_hash": "9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f"
+                      }
+                    }
+                  ],
+                  "name": "pob028_frame.Pair",
+                  "parents": []
+                },
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+                "type_hash": "bac379844aa17584b4e21505c1bfa71a68a04dd840765bfbeaf81eed4c94a745"
+              }
+            }
+          ],
+          "report": {
+            "code": "VerificationFailed",
+            "message": "managed publication violates its domain contract",
+            "ok": false,
+            "report": {
+              "checks": [],
+              "managed_region_checks": [
+                {
+                  "arithmetic": {
+                    "base": {
+                      "parameter": "target_value"
+                    },
+                    "operator": "add",
+                    "parameter": "step"
+                  },
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                  "input_ranges": [
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "other_value"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 1,
+                      "parameter": "step"
+                    },
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "target_value"
+                    }
+                  ],
+                  "kind": "managed_region_update",
+                  "phase": "arithmetic",
+                  "role_mapping": {
+                    "other_slot": "other",
+                    "target_slot": "target"
+                  },
+                  "status": "VERIFIED",
+                  "step": 1,
+                  "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+                  "writes": [
+                    [
+                      "target",
+                      "value"
+                    ]
+                  ]
+                },
+                {
+                  "arithmetic": {
+                    "base": {
+                      "parameter": "other_value"
+                    },
+                    "operator": "add",
+                    "parameter": "step"
+                  },
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                  "input_ranges": [
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "other_value"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 1,
+                      "parameter": "step"
+                    },
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "target_value"
+                    }
+                  ],
+                  "kind": "managed_region_update",
+                  "phase": "arithmetic",
+                  "role_mapping": {
+                    "other_slot": "other",
+                    "target_slot": "target"
+                  },
+                  "status": "VERIFIED",
+                  "step": 2,
+                  "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+                  "writes": [
+                    [
+                      "other",
+                      "value"
+                    ]
+                  ]
+                },
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                  "input_ranges": [
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "other_value"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 1,
+                      "parameter": "step"
+                    },
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "target_value"
+                    }
+                  ],
+                  "kind": "managed_region_update",
+                  "phase": "admission",
+                  "role_mapping": {
+                    "other_slot": "other",
+                    "target_slot": "target"
+                  },
+                  "rule_hash": "468b6705bce61f1aa3049e0f247c671d545746bd6750f0bf7db966730cf453c5",
+                  "status": "VERIFIED",
+                  "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+                },
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                  "input_ranges": [
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "other_value"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 1,
+                      "parameter": "step"
+                    },
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "target_value"
+                    }
+                  ],
+                  "kind": "managed_region_update",
+                  "phase": "publication",
+                  "role_mapping": {
+                    "other_slot": "other",
+                    "target_slot": "target"
+                  },
+                  "rule_hash": "468b6705bce61f1aa3049e0f247c671d545746bd6750f0bf7db966730cf453c5",
+                  "status": "VERIFIED",
+                  "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+                },
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                  "input_ranges": [
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "other_value"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 1,
+                      "parameter": "step"
+                    },
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "target_value"
+                    }
+                  ],
+                  "kind": "managed_region_update",
+                  "phase": "admission",
+                  "role_mapping": {
+                    "other_slot": "other",
+                    "target_slot": "target"
+                  },
+                  "rule_hash": "48a5bf3971e2af9f6d32331d64a9cb387b9f3ccd5f30189654bdd690b45c06f9",
+                  "status": "VERIFIED",
+                  "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+                },
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                  "input_ranges": [
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "other_value"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 1,
+                      "parameter": "step"
+                    },
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "target_value"
+                    }
+                  ],
+                  "kind": "managed_region_update",
+                  "phase": "publication",
+                  "role_mapping": {
+                    "other_slot": "other",
+                    "target_slot": "target"
+                  },
+                  "rule_hash": "48a5bf3971e2af9f6d32331d64a9cb387b9f3ccd5f30189654bdd690b45c06f9",
+                  "status": "VERIFIED",
+                  "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+                },
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                  "input_ranges": [
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "other_value"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 1,
+                      "parameter": "step"
+                    },
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "target_value"
+                    }
+                  ],
+                  "kind": "managed_region_update",
+                  "phase": "admission",
+                  "role_mapping": {
+                    "other_slot": "other",
+                    "target_slot": "target"
+                  },
+                  "rule_hash": "562b2ce2fdb3269926ea9bcc406a3b1a917b033dec67ce30d3cb17fef82e6b31",
+                  "status": "VERIFIED",
+                  "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+                },
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                  "input_ranges": [
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "other_value"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 1,
+                      "parameter": "step"
+                    },
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "target_value"
+                    }
+                  ],
+                  "kind": "managed_region_update",
+                  "phase": "publication",
+                  "role_mapping": {
+                    "other_slot": "other",
+                    "target_slot": "target"
+                  },
+                  "rule_hash": "562b2ce2fdb3269926ea9bcc406a3b1a917b033dec67ce30d3cb17fef82e6b31",
+                  "status": "VERIFIED",
+                  "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+                },
+                {
+                  "after": {
+                    "other.value": 1,
+                    "target.value": 1
+                  },
+                  "arguments": {
+                    "other_value": 0,
+                    "step": 1,
+                    "target_value": 0
+                  },
+                  "before": {
+                    "other.value": 0,
+                    "target.value": 0
+                  },
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                  "input_ranges": [
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "other_value"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 1,
+                      "parameter": "step"
+                    },
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "target_value"
+                    }
+                  ],
+                  "kind": "managed_region_update",
+                  "phase": "publication",
+                  "role_mapping": {
+                    "other_slot": "other",
+                    "target_slot": "target"
+                  },
+                  "rule_hash": "5aa4cf0eed52516358223d75cefd3d7416543406f379e55a40d246a2882a604a",
+                  "status": "REJECTED",
+                  "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+                },
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                  "input_ranges": [
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "other_value"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 1,
+                      "parameter": "step"
+                    },
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "target_value"
+                    }
+                  ],
+                  "kind": "managed_region_update",
+                  "phase": "admission",
+                  "role_mapping": {
+                    "other_slot": "other",
+                    "target_slot": "target"
+                  },
+                  "rule_hash": "60c5973d91c962083951959ae8a5567a6bf29bc4b52ecb77d4c2c440751b27c5",
+                  "status": "VERIFIED",
+                  "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+                },
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                  "input_ranges": [
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "other_value"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 1,
+                      "parameter": "step"
+                    },
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "target_value"
+                    }
+                  ],
+                  "kind": "managed_region_update",
+                  "phase": "publication",
+                  "role_mapping": {
+                    "other_slot": "other",
+                    "target_slot": "target"
+                  },
+                  "rule_hash": "60c5973d91c962083951959ae8a5567a6bf29bc4b52ecb77d4c2c440751b27c5",
+                  "status": "VERIFIED",
+                  "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+                },
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                  "input_ranges": [
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "other_value"
+                    },
+                    {
+                      "maximum": 1,
+                      "minimum": 1,
+                      "parameter": "step"
+                    },
+                    {
+                      "maximum": 2,
+                      "minimum": 0,
+                      "parameter": "target_value"
+                    }
+                  ],
+                  "kind": "managed_region_update",
+                  "phase": "publication",
+                  "role_mapping": {
+                    "other_slot": "other",
+                    "target_slot": "target"
+                  },
+                  "rule_hash": "82ec25a1313b6cb0f05a5f3facaa724bd3ed049ae6c36fe50947c69840c1a1e1",
+                  "status": "VERIFIED",
+                  "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+                }
+              ],
+              "no_behavioral_obligations": [],
+              "primitive_boundaries": [],
+              "record_result_checks": [],
+              "reused_state_checks": 1,
+              "state_compatibility_checks": [
+                {
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "kind": "state_compatibility",
+                  "mode": "static",
+                  "rule_hashes": [
+                    "468b6705bce61f1aa3049e0f247c671d545746bd6750f0bf7db966730cf453c5",
+                    "48a5bf3971e2af9f6d32331d64a9cb387b9f3ccd5f30189654bdd690b45c06f9",
+                    "562b2ce2fdb3269926ea9bcc406a3b1a917b033dec67ce30d3cb17fef82e6b31",
+                    "60c5973d91c962083951959ae8a5567a6bf29bc4b52ecb77d4c2c440751b27c5"
+                  ],
+                  "status": "VERIFIED",
+                  "witness": [
+                    {
+                      "path": [
+                        "value"
+                      ],
+                      "role": "other_slot",
+                      "value": "0"
+                    },
+                    {
+                      "path": [
+                        "value"
+                      ],
+                      "role": "target_slot",
+                      "value": "0"
+                    }
+                  ]
+                }
+              ],
+              "state_composition_checks": [],
+              "state_construction_checks": [],
+              "state_mutation_checks": [],
+              "state_solver": {
+                "name": "Z3",
+                "version": "4.13.3"
+              },
+              "status": "REJECTED"
+            }
+          },
+          "revision": 2,
+          "run_ids": [
+            "08658e718a49d9d7692af051b7fa0e3720454824919b59dfc23b0e84b44e1fb1",
+            "54a430da463f6802fa6b05a8808f535d97c789eaf34fd006c55434960dd09008",
+            "66eadd4c19a03402e5403ee5131b9adb70c001f67f9c502583f12908c4831084",
+            "05340ebfd3dfc01c4f9a153a4318f8a737fdda5cbbd9ce52255c7b2dec696e70",
+            "eb6414f1eec6ceb986f3e654a4bb221506ed580d8d19ced9cd2436d8ab948694",
+            "171905d9ab33e46e0fa2cbedf0f29109a634589d4812504631a194b2b558c42b",
+            "bbcef0c577babfead042243fd1e9ca46c84abc1e73704f23c4a7d5a17799e20b",
+            "fd1feb15dba22367b8344178b8d2ad0bbb8fa6e61952e826cfb134beec457bae",
+            "fbbfc21229682b1005e156173f67ceac58b34f82177d92c6c958f5da6eaefe91",
+            "5dff3141c4f6dab8f68e4845ad5f705881815d1e26c0b6addfc7a89d7f04bba2",
+            "84db431ab02ee4d6cc7ba02b65b6a9cbc281d84c2035536d377fb121f4d48387",
+            "aa4c9103703da1c87b612f175a975f95d8defe3f63e58d5212c657ee6ec48582"
+          ],
+          "workspace_id": "workspace-ed201b0700c583c4e4f6c6c92e8d8f2c-1"
+        }
+      },
+      "declarations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "value",
+              "type": "I64"
+            }
+          ],
+          "id": "cell",
+          "name": "pob028_frame.Cell",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "target",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "cell"
+                }
+              }
+            },
+            {
+              "name": "other",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "cell"
+                }
+              }
+            }
+          ],
+          "id": "record",
+          "name": "pob028_frame.Pair",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "pob028_frame.Cell",
+          "op": "bind_structure",
+          "structure": {
+            "local": "cell"
+          }
+        },
+        {
+          "expected_structure": null,
+          "name": "pob028_frame.Pair",
+          "op": "bind_structure",
+          "structure": {
+            "local": "record"
+          }
+        },
+        {
+          "id": "domain",
+          "kind": "domain",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "target_slot",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "target_slot",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "le",
+                "right": {
+                  "op": "int",
+                  "value": 3
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "other_slot",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "other_slot",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "le",
+                "right": {
+                  "op": "int",
+                  "value": 3
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "transition",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "target_slot",
+                  "state": "after"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "value"
+                    ],
+                    "role": "target_slot",
+                    "state": "before"
+                  },
+                  "op": "binary",
+                  "operator": "add",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "transition",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "other_slot",
+                  "state": "after"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "other_slot",
+                  "state": "before"
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "target_slot",
+                "shape": {
+                  "struct_impl_hash": {
+                    "local": "cell"
+                  }
+                }
+              },
+              {
+                "name": "other_slot",
+                "shape": {
+                  "struct_impl_hash": {
+                    "local": "cell"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "operations": [
+        {
+          "canonical_body": "{\n        if target_value < 0i64 || target_value > 2i64 { return false; }\n        if other_value < 0i64 || other_value > 2i64 { return false; }\n        if step < 1i64 || step > 1i64 { return false; }\n        match region_admit(\"d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf\", \"8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955\", record::pob028_frame::Pair {\n            target: record::pob028_frame::Cell { value: target_value },\n            other: record::pob028_frame::Cell { value: other_value },\n        }, [(\"target_slot\", \"target\"), (\"other_slot\", \"other\")]) {\n            Some(mut region) => region_update(&mut region, step, |draft, request| {\n                draft.target.value = draft.target.value + request;\n                draft.other.value = draft.other.value + request;\n                true\n            }),\n            None => false,\n        }\n    }",
+          "id": "probe",
+          "op": "put_function",
+          "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "signature": "(target_value: I64, other_value: I64, step: I64) -> Bool"
+        },
+        {
+          "id": "probe_api",
+          "name": "probe",
+          "op": "put_interface",
+          "public_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "probe"
+          },
+          "interface": {
+            "local": "probe_api"
+          },
+          "op": "bind"
+        }
+      ],
+      "pins": {
+        "cell": "9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f",
+        "domain": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "probe": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+        "probe_api": "c5a96c892198e5c91d7f1293047690d3856baf6a331df8adee360b0cad883ada",
+        "record": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+      },
+      "verification": {
+        "cache_stats": {
+          "certificates": {
+            "generated": 0,
+            "replayed": 0
+          },
+          "direct_z3_checks_started": 13,
+          "generation": {
+            "hits": 4,
+            "misses": 2
+          },
+          "verdicts": {
+            "hits": 0,
+            "misses": 2
+          },
+          "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 0,
+              "misses": 0
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 0
+          }
+        },
+        "failures": [
+          {
+            "contract": {
+              "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+              "contract_kind": "domain",
+              "review_records": [],
+              "rules": [
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "kind": "invariant",
+                  "predicate": {
+                    "left": {
+                      "op": "field",
+                      "path": [
+                        "value"
+                      ],
+                      "role": "target_slot",
+                      "state": "current"
+                    },
+                    "op": "binary",
+                    "operator": "le",
+                    "right": {
+                      "op": "int",
+                      "value": 3
+                    }
+                  },
+                  "rule_hash": "468b6705bce61f1aa3049e0f247c671d545746bd6750f0bf7db966730cf453c5"
+                },
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "kind": "invariant",
+                  "predicate": {
+                    "left": {
+                      "op": "field",
+                      "path": [
+                        "value"
+                      ],
+                      "role": "target_slot",
+                      "state": "current"
+                    },
+                    "op": "binary",
+                    "operator": "ge",
+                    "right": {
+                      "op": "int",
+                      "value": 0
+                    }
+                  },
+                  "rule_hash": "48a5bf3971e2af9f6d32331d64a9cb387b9f3ccd5f30189654bdd690b45c06f9"
+                },
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "kind": "invariant",
+                  "predicate": {
+                    "left": {
+                      "op": "field",
+                      "path": [
+                        "value"
+                      ],
+                      "role": "other_slot",
+                      "state": "current"
+                    },
+                    "op": "binary",
+                    "operator": "ge",
+                    "right": {
+                      "op": "int",
+                      "value": 0
+                    }
+                  },
+                  "rule_hash": "562b2ce2fdb3269926ea9bcc406a3b1a917b033dec67ce30d3cb17fef82e6b31"
+                },
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "kind": "transition",
+                  "predicate": {
+                    "left": {
+                      "op": "field",
+                      "path": [
+                        "value"
+                      ],
+                      "role": "other_slot",
+                      "state": "after"
+                    },
+                    "op": "binary",
+                    "operator": "eq",
+                    "right": {
+                      "op": "field",
+                      "path": [
+                        "value"
+                      ],
+                      "role": "other_slot",
+                      "state": "before"
+                    }
+                  },
+                  "rule_hash": "5aa4cf0eed52516358223d75cefd3d7416543406f379e55a40d246a2882a604a"
+                },
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "kind": "invariant",
+                  "predicate": {
+                    "left": {
+                      "op": "field",
+                      "path": [
+                        "value"
+                      ],
+                      "role": "other_slot",
+                      "state": "current"
+                    },
+                    "op": "binary",
+                    "operator": "le",
+                    "right": {
+                      "op": "int",
+                      "value": 3
+                    }
+                  },
+                  "rule_hash": "60c5973d91c962083951959ae8a5567a6bf29bc4b52ecb77d4c2c440751b27c5"
+                },
+                {
+                  "check_boundary": "transaction_commit",
+                  "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                  "kind": "transition",
+                  "predicate": {
+                    "left": {
+                      "op": "field",
+                      "path": [
+                        "value"
+                      ],
+                      "role": "target_slot",
+                      "state": "after"
+                    },
+                    "op": "binary",
+                    "operator": "eq",
+                    "right": {
+                      "left": {
+                        "op": "field",
+                        "path": [
+                          "value"
+                        ],
+                        "role": "target_slot",
+                        "state": "before"
+                      },
+                      "op": "binary",
+                      "operator": "add",
+                      "right": {
+                        "op": "int",
+                        "value": 1
+                      }
+                    }
+                  },
+                  "rule_hash": "82ec25a1313b6cb0f05a5f3facaa724bd3ed049ae6c36fe50947c69840c1a1e1"
+                }
+              ],
+              "state_signature": {
+                "compatibility": "static",
+                "roles": [
+                  {
+                    "name": "target_slot",
+                    "shape": {
+                      "struct_impl_hash": "9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f"
+                    }
+                  },
+                  {
+                    "name": "other_slot",
+                    "shape": {
+                      "struct_impl_hash": "9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f"
+                    }
+                  }
+                ]
+              },
+              "user_request_texts": []
+            },
+            "evidence": {
+              "after": {
+                "other.value": 1,
+                "target.value": 1
+              },
+              "arguments": {
+                "other_value": 0,
+                "step": 1,
+                "target_value": 0
+              },
+              "before": {
+                "other.value": 0,
+                "target.value": 0
+              },
+              "check_boundary": "transaction_commit",
+              "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+              "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+              "input_ranges": [
+                {
+                  "maximum": 2,
+                  "minimum": 0,
+                  "parameter": "other_value"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 1,
+                  "parameter": "step"
+                },
+                {
+                  "maximum": 2,
+                  "minimum": 0,
+                  "parameter": "target_value"
+                }
+              ],
+              "kind": "managed_region_update",
+              "phase": "publication",
+              "role_mapping": {
+                "other_slot": "other",
+                "target_slot": "target"
+              },
+              "rule_hash": "5aa4cf0eed52516358223d75cefd3d7416543406f379e55a40d246a2882a604a",
+              "status": "REJECTED",
+              "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+            },
+            "function": {
+              "arch": "",
+              "canonical_body": "{ if target_value < 0i64 || target_value > 2i64 { return false ; } if other_value < 0i64 || other_value > 2i64 { return false ; } if step < 1i64 || step > 1i64 { return false ; } match region_admit (\"d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf\" , \"8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955\" , Record_8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955 { target : Record_9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f { value : target_value } , other : Record_9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f { value : other_value } , } , [(\"target_slot\" , \"target\") , (\"other_slot\" , \"other\")]) { Some (mut region) => region_update (& mut region , step , | draft , request | { draft . target . value = draft . target . value + request ; draft . other . value = draft . other . value + request ; true }) , None => false , } }",
+              "function_signature": {
+                "function_signature_content": "(target_value: I64, other_value: I64, step: I64) -> Bool",
+                "function_signature_hash": "fd5cd59648f60c32704ff575a8d8f0fcd8e5aaa5468e4cd9bc4aecfcd1e101b5",
+                "typed_signature": {
+                  "parameters": [
+                    {
+                      "name": "target_value",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "other_value",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "step",
+                      "type": "I64"
+                    }
+                  ],
+                  "result": "Bool"
+                }
+              },
+              "function_signature_hash": "fd5cd59648f60c32704ff575a8d8f0fcd8e5aaa5468e4cd9bc4aecfcd1e101b5",
+              "impl_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+              "os": "",
+              "provided_contract": {
+                "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "contract_kind": "function",
+                "review_records": [],
+                "rules": [],
+                "user_request_texts": []
+              },
+              "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "kind": "managed-publication-rejected",
+            "structure": {
+              "canonical_declaration": {
+                "copy_policy": "copyable",
+                "fields": [
+                  {
+                    "name": "target",
+                    "type": {
+                      "struct_impl_hash": "9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f"
+                    }
+                  },
+                  {
+                    "name": "other",
+                    "type": {
+                      "struct_impl_hash": "9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f"
+                    }
+                  }
+                ],
+                "name": "pob028_frame.Pair",
+                "parents": []
+              },
+              "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "type_hash": "bac379844aa17584b4e21505c1bfa71a68a04dd840765bfbeaf81eed4c94a745"
+            }
+          }
+        ],
+        "report": {
+          "code": "VerificationFailed",
+          "message": "managed publication violates its domain contract",
+          "ok": false,
+          "report": {
+            "checks": [],
+            "managed_region_checks": [
+              {
+                "arithmetic": {
+                  "base": {
+                    "parameter": "target_value"
+                  },
+                  "operator": "add",
+                  "parameter": "step"
+                },
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "arithmetic",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "status": "VERIFIED",
+                "step": 1,
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+                "writes": [
+                  [
+                    "target",
+                    "value"
+                  ]
+                ]
+              },
+              {
+                "arithmetic": {
+                  "base": {
+                    "parameter": "other_value"
+                  },
+                  "operator": "add",
+                  "parameter": "step"
+                },
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "arithmetic",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "status": "VERIFIED",
+                "step": 2,
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+                "writes": [
+                  [
+                    "other",
+                    "value"
+                  ]
+                ]
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "admission",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "468b6705bce61f1aa3049e0f247c671d545746bd6750f0bf7db966730cf453c5",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "publication",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "468b6705bce61f1aa3049e0f247c671d545746bd6750f0bf7db966730cf453c5",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "admission",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "48a5bf3971e2af9f6d32331d64a9cb387b9f3ccd5f30189654bdd690b45c06f9",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "publication",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "48a5bf3971e2af9f6d32331d64a9cb387b9f3ccd5f30189654bdd690b45c06f9",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "admission",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "562b2ce2fdb3269926ea9bcc406a3b1a917b033dec67ce30d3cb17fef82e6b31",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "publication",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "562b2ce2fdb3269926ea9bcc406a3b1a917b033dec67ce30d3cb17fef82e6b31",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "after": {
+                  "other.value": 1,
+                  "target.value": 1
+                },
+                "arguments": {
+                  "other_value": 0,
+                  "step": 1,
+                  "target_value": 0
+                },
+                "before": {
+                  "other.value": 0,
+                  "target.value": 0
+                },
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "publication",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "5aa4cf0eed52516358223d75cefd3d7416543406f379e55a40d246a2882a604a",
+                "status": "REJECTED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "admission",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "60c5973d91c962083951959ae8a5567a6bf29bc4b52ecb77d4c2c440751b27c5",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "publication",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "60c5973d91c962083951959ae8a5567a6bf29bc4b52ecb77d4c2c440751b27c5",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "50763b80b1758e7d56802ed8eaa140971492e8dda5f3308caa5a8fbdc1adbc67",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "publication",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "82ec25a1313b6cb0f05a5f3facaa724bd3ed049ae6c36fe50947c69840c1a1e1",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              }
+            ],
+            "no_behavioral_obligations": [],
+            "primitive_boundaries": [],
+            "record_result_checks": [],
+            "reused_state_checks": 0,
+            "state_compatibility_checks": [
+              {
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "kind": "state_compatibility",
+                "mode": "static",
+                "rule_hashes": [
+                  "468b6705bce61f1aa3049e0f247c671d545746bd6750f0bf7db966730cf453c5",
+                  "48a5bf3971e2af9f6d32331d64a9cb387b9f3ccd5f30189654bdd690b45c06f9",
+                  "562b2ce2fdb3269926ea9bcc406a3b1a917b033dec67ce30d3cb17fef82e6b31",
+                  "60c5973d91c962083951959ae8a5567a6bf29bc4b52ecb77d4c2c440751b27c5"
+                ],
+                "status": "VERIFIED",
+                "witness": [
+                  {
+                    "path": [
+                      "value"
+                    ],
+                    "role": "other_slot",
+                    "value": "0"
+                  },
+                  {
+                    "path": [
+                      "value"
+                    ],
+                    "role": "target_slot",
+                    "value": "0"
+                  }
+                ]
+              }
+            ],
+            "state_composition_checks": [],
+            "state_construction_checks": [],
+            "state_mutation_checks": [],
+            "state_solver": {
+              "name": "Z3",
+              "version": "4.13.3"
+            },
+            "status": "REJECTED"
+          }
+        },
+        "revision": 2,
+        "run_ids": [
+          "8fecf4cee23bd403c4aea0dd52b0968623738a1db70224e29b7036feb0c7d709",
+          "1100861f1188d5d2ce65a59d356ae34b142178d51db447d4c8d5a9cdf188cae6",
+          "16a47a125560bcedfe6c6a256790261658403616f94bff4280cc82adbfe257d1",
+          "2f48b984a9461d66df2c3b0de1347320c9b34ece7acdee923d7e593833632cd5",
+          "099ea31b0c97564e6f8fa1814d7226408cc8db1a68216bb1efeb77f83a7d9785",
+          "7080152dd26db68127d3a7c4f8e28a0803727957f1107b30c07c7309373c0abb",
+          "a70ea49df2b98ae2e993495a18238f0c69b1c6e2c51f74af9a9f1a40b0bccb28",
+          "2651411812cff09dc0436a70f5bd788c033a9a7706330b467d07728cc702ca54",
+          "969794d53eac1bb8e8e51b19937b306eba1e0d626c2f7836c64938085482b2bf",
+          "3699ac9089148bc06fddcc4040b07e953f6bd482ffe7b2e5f797095e3a02a22d",
+          "9f6c32e5315533ca0bcb0bf69108b6f4d32b78aebaef89592250dd74fb3da0a3",
+          "703525c8564959fe82dfa28b2127aac5905d36124c456110f0b981681c00456f"
+        ],
+        "workspace_id": "workspace-ed201b0700c583c4e4f6c6c92e8d8f2c-1"
+      }
+    },
+    "overlap": {
+      "authoring_error": {
+        "code": "ValidationFailed",
+        "message": "duplicate managed role or overlapping region members"
+      },
+      "declarations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "value",
+              "type": "I64"
+            }
+          ],
+          "id": "cell",
+          "name": "pob028_frame.Cell",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "target",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "cell"
+                }
+              }
+            },
+            {
+              "name": "other",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "cell"
+                }
+              }
+            }
+          ],
+          "id": "record",
+          "name": "pob028_frame.Pair",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "pob028_frame.Cell",
+          "op": "bind_structure",
+          "structure": {
+            "local": "cell"
+          }
+        },
+        {
+          "expected_structure": null,
+          "name": "pob028_frame.Pair",
+          "op": "bind_structure",
+          "structure": {
+            "local": "record"
+          }
+        },
+        {
+          "id": "domain",
+          "kind": "domain",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "target_slot",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "target_slot",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "le",
+                "right": {
+                  "op": "int",
+                  "value": 3
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "other_slot",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "other_slot",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "le",
+                "right": {
+                  "op": "int",
+                  "value": 3
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "transition",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "target_slot",
+                  "state": "after"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "value"
+                    ],
+                    "role": "target_slot",
+                    "state": "before"
+                  },
+                  "op": "binary",
+                  "operator": "add",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "transition",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "other_slot",
+                  "state": "after"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "other_slot",
+                  "state": "before"
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "target_slot",
+                "shape": {
+                  "struct_impl_hash": {
+                    "local": "cell"
+                  }
+                }
+              },
+              {
+                "name": "other_slot",
+                "shape": {
+                  "struct_impl_hash": {
+                    "local": "cell"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "operations": [
+        {
+          "canonical_body": "{\n        if target_value < 0i64 || target_value > 2i64 { return false; }\n        if other_value < 0i64 || other_value > 2i64 { return false; }\n        if step < 1i64 || step > 1i64 { return false; }\n        match region_admit(\"d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf\", \"8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955\", record::pob028_frame::Pair {\n            target: record::pob028_frame::Cell { value: target_value },\n            other: record::pob028_frame::Cell { value: other_value },\n        }, [(\"target_slot\", \"target\"), (\"other_slot\", \"target\")]) {\n            Some(mut region) => region_update(&mut region, step, |draft, request| {\n                draft.target.value = draft.target.value + request;\n                true\n            }),\n            None => false,\n        }\n    }",
+          "id": "probe",
+          "op": "put_function",
+          "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "signature": "(target_value: I64, other_value: I64, step: I64) -> Bool"
+        },
+        {
+          "id": "probe_api",
+          "name": "probe",
+          "op": "put_interface",
+          "public_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "probe"
+          },
+          "interface": {
+            "local": "probe_api"
+          },
+          "op": "bind"
+        }
+      ],
+      "pins": {
+        "cell": "9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f",
+        "domain": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "record": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+      }
+    },
+    "reference": {
+      "declarations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "value",
+              "type": "I64"
+            }
+          ],
+          "id": "cell",
+          "name": "pob028_frame.Cell",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "target",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "cell"
+                }
+              }
+            },
+            {
+              "name": "other",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "cell"
+                }
+              }
+            }
+          ],
+          "id": "record",
+          "name": "pob028_frame.Pair",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "pob028_frame.Cell",
+          "op": "bind_structure",
+          "structure": {
+            "local": "cell"
+          }
+        },
+        {
+          "expected_structure": null,
+          "name": "pob028_frame.Pair",
+          "op": "bind_structure",
+          "structure": {
+            "local": "record"
+          }
+        },
+        {
+          "id": "domain",
+          "kind": "domain",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "target_slot",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "target_slot",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "le",
+                "right": {
+                  "op": "int",
+                  "value": 3
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "other_slot",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "other_slot",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "le",
+                "right": {
+                  "op": "int",
+                  "value": 3
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "transition",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "target_slot",
+                  "state": "after"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "value"
+                    ],
+                    "role": "target_slot",
+                    "state": "before"
+                  },
+                  "op": "binary",
+                  "operator": "add",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                }
+              }
+            },
+            {
+              "check_boundary": "transaction_commit",
+              "kind": "transition",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "other_slot",
+                  "state": "after"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "op": "field",
+                  "path": [
+                    "value"
+                  ],
+                  "role": "other_slot",
+                  "state": "before"
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "target_slot",
+                "shape": {
+                  "struct_impl_hash": {
+                    "local": "cell"
+                  }
+                }
+              },
+              {
+                "name": "other_slot",
+                "shape": {
+                  "struct_impl_hash": {
+                    "local": "cell"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "operations": [
+        {
+          "canonical_body": "{\n        if target_value < 0i64 || target_value > 2i64 { return false; }\n        if other_value < 0i64 || other_value > 2i64 { return false; }\n        if step < 1i64 || step > 1i64 { return false; }\n        match region_admit(\"d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf\", \"8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955\", record::pob028_frame::Pair {\n            target: record::pob028_frame::Cell { value: target_value },\n            other: record::pob028_frame::Cell { value: other_value },\n        }, [(\"target_slot\", \"target\"), (\"other_slot\", \"other\")]) {\n            Some(mut region) => region_update(&mut region, step, |draft, request| {\n                draft.target.value = draft.target.value + request;\n                true\n            }),\n            None => false,\n        }\n    }",
+          "id": "probe",
+          "op": "put_function",
+          "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "signature": "(target_value: I64, other_value: I64, step: I64) -> Bool"
+        },
+        {
+          "id": "probe_api",
+          "name": "probe",
+          "op": "put_interface",
+          "public_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "probe"
+          },
+          "interface": {
+            "local": "probe_api"
+          },
+          "op": "bind"
+        }
+      ],
+      "pins": {
+        "cell": "9e69c7b7b673877b944252e4942eace92dbf4ced81b36a4940b792d9cc7a9f8f",
+        "domain": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "probe": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+        "probe_api": "c5a96c892198e5c91d7f1293047690d3856baf6a331df8adee360b0cad883ada",
+        "record": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+      },
+      "published": {
+        "file_sha256": {
+          "verification_obligations.json": "68726a6f6f78f757765ccc23235e85ad22359bc4aab8256ad9d1d482adf57593",
+          "verification_runs.json": "1ba1be041733d07de5d3c09ce6b611c51da088d88eccea363674bc54d4bbfda1"
+        },
+        "run_obligations": [
+          [
+            {
+              "checkedAt": "1797728970757323859",
+              "obligationHash": "db8852e71acd1a7b96e5865a2c35d9408aa4a35f9ac5ecde1b740f176a283c7b",
+              "runId": "03468a508252078257d724b039822216e505555d8b632a99ec253cc9c3ec7ff8",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "db8852e71acd1a7b96e5865a2c35d9408aa4a35f9ac5ecde1b740f176a283c7b",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "431e6ce0dfeadfdef16acb79d6eac11e16adcd54b9fd17f89c0fb5b4a9fa9ef0"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970757323859",
+              "obligationHash": "ca88b48705e8e71be9bb0ef5b6280fc510899c9acbfb9a07bd5440dadc77e8cb",
+              "runId": "0830f534b6cc2a896136c6cc570f2c944bfb8878574ffdf3928a8f3e3a2724f9",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "ca88b48705e8e71be9bb0ef5b6280fc510899c9acbfb9a07bd5440dadc77e8cb",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "fa8686c9df591a290b25a8970778f84b80588e821e82f986991632c2dc61593c"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970790299986",
+              "obligationHash": "8f7fbc397a8c72ec6f6788ee8234affb2155fe9ded836391f76dec20b11443a2",
+              "runId": "221cb635616d19919e9ec45e6015974f1061d1c304bc1d1b897e4e8edb035e26",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "8f7fbc397a8c72ec6f6788ee8234affb2155fe9ded836391f76dec20b11443a2",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "63fb364af2d0ab60c71902f1f84bbf62ef4e947764b682b170408a4ed73acbed"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970790299986",
+              "obligationHash": "ca88b48705e8e71be9bb0ef5b6280fc510899c9acbfb9a07bd5440dadc77e8cb",
+              "runId": "3b372821964e226239fe8ac703d557f7453e4c6875b8cfbf92e2221c9da6f56d",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "ca88b48705e8e71be9bb0ef5b6280fc510899c9acbfb9a07bd5440dadc77e8cb",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "fa8686c9df591a290b25a8970778f84b80588e821e82f986991632c2dc61593c"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970790299986",
+              "obligationHash": "1956a64cb38139dfaf811013bbf6a7979e060c9b366e1919d83817f7a059756b",
+              "runId": "3dc582e72514be95525e96cbd856d7322c742c8f974e49cc9e81f292e1806150",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "1956a64cb38139dfaf811013bbf6a7979e060c9b366e1919d83817f7a059756b",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "52ce997c54112873b00c7a5b5603249a23e9d63301b38c272efc57f42e0a4724"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970790299986",
+              "obligationHash": "073942269023d6a960930e83941801d490be93589d89a492746cec2f19431dab",
+              "runId": "4b4c4ca3095d7171ca8b4d92a91e78dacdf8864afe3b696360188f9e950b833f",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "073942269023d6a960930e83941801d490be93589d89a492746cec2f19431dab",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "2706ceb2d0eb4ad791ae227d42ebe3d5286a8d9f612c66e7b2f3269f4b60e6e1"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970757323859",
+              "obligationHash": "bc1e848d7d04251a983083d3366d2d98bfcc8c1c24e2863ef2096ebb49c1f758",
+              "runId": "4edfa32ee446a96da62f50aa76ad62a02467a3be7903c41bf0ce6359984c7dfc",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "bc1e848d7d04251a983083d3366d2d98bfcc8c1c24e2863ef2096ebb49c1f758",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "b280b6a7a8386137463c1ce8e9bf3c9f8363362e2d78dcfe9fd1cb068d134930"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970757323859",
+              "obligationHash": "247e33f63fe2fc28a09fe4530e2a29d53cafdc0b5a692609654137a5f5932083",
+              "runId": "51ddeb780f1f5b7a46a58bd94ab6601332c51b36241cf81226c1679eb2dfb253",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "247e33f63fe2fc28a09fe4530e2a29d53cafdc0b5a692609654137a5f5932083",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "02d0f896a2174926bc4f9583cc4c83cf3fc409ed722d35eeb729c415cf20b0a5"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970757323859",
+              "obligationHash": "80e605e30d3cab9ce8228f6c2fd64bd070cfe8ac40f2cb02b3e1b83626ba1c54",
+              "runId": "52c19d9824b995668119109c5f2628472931d9c470e1f8275dabeb52ca51cc20",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "80e605e30d3cab9ce8228f6c2fd64bd070cfe8ac40f2cb02b3e1b83626ba1c54",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "fc92c2306602e62bd0aef5bf8f429462221889f5a139c86104595e41e294fac0"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970790299986",
+              "obligationHash": "fb723c0b5e7509edafcaac2777e8363e761a13e7649eedb5f087d3d17bd4c218",
+              "runId": "6ad90ba9b1ef7fa9ae022d25faeb9ce00f03f6a5b44be807c23199eb9cd5c85c",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "fb723c0b5e7509edafcaac2777e8363e761a13e7649eedb5f087d3d17bd4c218",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "bc0d5955e7697ffc106c3869e1e8dcab869638715d9186fa633d951a309ea8cd"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970757323859",
+              "obligationHash": "fb723c0b5e7509edafcaac2777e8363e761a13e7649eedb5f087d3d17bd4c218",
+              "runId": "a19c9c1b4bbeca3d980012b8a5f0a7f9c10d590dd76ff9f499b8891f20b836fd",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "fb723c0b5e7509edafcaac2777e8363e761a13e7649eedb5f087d3d17bd4c218",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "bc0d5955e7697ffc106c3869e1e8dcab869638715d9186fa633d951a309ea8cd"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970790299986",
+              "obligationHash": "e8d9150f7ef691a92699278406d6fba87dc544eb7ee333e045c69b3a414142a7",
+              "runId": "a56fe61cd107b3d4fce52f02dfeda88e3b01da8e9688705193a016a687151eae",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "e8d9150f7ef691a92699278406d6fba87dc544eb7ee333e045c69b3a414142a7",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "6690d0a0111cfa1e5c190c93408615acbdc9d0ed85166ca3c3927940c932e127"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970757323859",
+              "obligationHash": "8f7fbc397a8c72ec6f6788ee8234affb2155fe9ded836391f76dec20b11443a2",
+              "runId": "a7bfc8ba23b7a00221d7dea3b221f399a32ac8e6afae7496861f84d2f05ac7a6",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "8f7fbc397a8c72ec6f6788ee8234affb2155fe9ded836391f76dec20b11443a2",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "63fb364af2d0ab60c71902f1f84bbf62ef4e947764b682b170408a4ed73acbed"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970757323859",
+              "obligationHash": "1956a64cb38139dfaf811013bbf6a7979e060c9b366e1919d83817f7a059756b",
+              "runId": "b184c33cad4f17175a7ec33fd61b405a9f4400af9af10104e7be6bb944809af6",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "1956a64cb38139dfaf811013bbf6a7979e060c9b366e1919d83817f7a059756b",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "52ce997c54112873b00c7a5b5603249a23e9d63301b38c272efc57f42e0a4724"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970790299986",
+              "obligationHash": "db8852e71acd1a7b96e5865a2c35d9408aa4a35f9ac5ecde1b740f176a283c7b",
+              "runId": "b2aa08bde2d1ac361ac31a071257462213e10a91f184b8192c86c58b1a9d9e79",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "db8852e71acd1a7b96e5865a2c35d9408aa4a35f9ac5ecde1b740f176a283c7b",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "431e6ce0dfeadfdef16acb79d6eac11e16adcd54b9fd17f89c0fb5b4a9fa9ef0"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970790299986",
+              "obligationHash": "bb404666748d79b8cbcc6b5ea34f6f48ce457fc47f401d32cad788d6ab4853c9",
+              "runId": "ba069cf627f4125f55e6c7ea9a04d99175a96198ef0c91876b3563f95a8ab866",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "bb404666748d79b8cbcc6b5ea34f6f48ce457fc47f401d32cad788d6ab4853c9",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "1e336667506a3a14bd1fb425f8f24f123fd7bea6de60eb89e58c2d579611add7"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970790299986",
+              "obligationHash": "bc1e848d7d04251a983083d3366d2d98bfcc8c1c24e2863ef2096ebb49c1f758",
+              "runId": "c1913c69fc9a7b2103935c00652a7bc5252dd41a2e7eb22948892a133769fd19",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "bc1e848d7d04251a983083d3366d2d98bfcc8c1c24e2863ef2096ebb49c1f758",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "b280b6a7a8386137463c1ce8e9bf3c9f8363362e2d78dcfe9fd1cb068d134930"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970757323859",
+              "obligationHash": "e8d9150f7ef691a92699278406d6fba87dc544eb7ee333e045c69b3a414142a7",
+              "runId": "c3742b814594616d5a67d119661454a1aebb6e4ad8c3bbed3cb1adf98dc55c33",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "e8d9150f7ef691a92699278406d6fba87dc544eb7ee333e045c69b3a414142a7",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "6690d0a0111cfa1e5c190c93408615acbdc9d0ed85166ca3c3927940c932e127"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970757323859",
+              "obligationHash": "073942269023d6a960930e83941801d490be93589d89a492746cec2f19431dab",
+              "runId": "d6fbdeecd3e914025c3052e951764fc0d3bfc161af266793de6878af1b1d6cbd",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "073942269023d6a960930e83941801d490be93589d89a492746cec2f19431dab",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "2706ceb2d0eb4ad791ae227d42ebe3d5286a8d9f612c66e7b2f3269f4b60e6e1"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970790299986",
+              "obligationHash": "80e605e30d3cab9ce8228f6c2fd64bd070cfe8ac40f2cb02b3e1b83626ba1c54",
+              "runId": "df7c9bfdda57b837ec7811373337a9638e4a7cc08e3862f1b7a9901d45ef8945",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "80e605e30d3cab9ce8228f6c2fd64bd070cfe8ac40f2cb02b3e1b83626ba1c54",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "fc92c2306602e62bd0aef5bf8f429462221889f5a139c86104595e41e294fac0"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970790299986",
+              "obligationHash": "247e33f63fe2fc28a09fe4530e2a29d53cafdc0b5a692609654137a5f5932083",
+              "runId": "e4369d9df824065cefbc4e54c5131829b6fe11564da895a16bce4e2669373f7c",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "247e33f63fe2fc28a09fe4530e2a29d53cafdc0b5a692609654137a5f5932083",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "02d0f896a2174926bc4f9583cc4c83cf3fc409ed722d35eeb729c415cf20b0a5"
+            }
+          ],
+          [
+            {
+              "checkedAt": "1797728970757323859",
+              "obligationHash": "bb404666748d79b8cbcc6b5ea34f6f48ce457fc47f401d32cad788d6ab4853c9",
+              "runId": "e52e17c53f262c34b4ef9e0ddc4ee0819cfad8aeeda37170aa09c7b711c56051",
+              "status": "VERIFIED",
+              "toolchainDigest": "d2992140f959cc590c85c24248158aa65d10547316b3103897d89f2fd01e4855"
+            },
+            {
+              "callerImplHash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+              "kind": "structure_contract_check",
+              "obligationHash": "bb404666748d79b8cbcc6b5ea34f6f48ce457fc47f401d32cad788d6ab4853c9",
+              "structImplHash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+              "verificationContextHash": "1e336667506a3a14bd1fb425f8f24f123fd7bea6de60eb89e58c2d579611add7"
+            }
+          ]
+        ],
+        "snapshot_id": "aa8f5a4a62e1948c5d9f7c4a327dc0985b2b4293d6e223fb7d0c9b7952006e55"
+      },
+      "verification": {
+        "cache_stats": {
+          "certificates": {
+            "generated": 0,
+            "replayed": 0
+          },
+          "direct_z3_checks_started": 12,
+          "generation": {
+            "hits": 4,
+            "misses": 2
+          },
+          "verdicts": {
+            "hits": 0,
+            "misses": 2
+          },
+          "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 0,
+              "misses": 0
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 0
+          }
+        },
+        "failures": [],
+        "report": {
+          "ok": true,
+          "report": {
+            "checks": [],
+            "managed_region_checks": [
+              {
+                "arithmetic": {
+                  "base": {
+                    "parameter": "target_value"
+                  },
+                  "operator": "add",
+                  "parameter": "step"
+                },
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "arithmetic",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "status": "VERIFIED",
+                "step": 1,
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955",
+                "writes": [
+                  [
+                    "target",
+                    "value"
+                  ]
+                ]
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "admission",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "468b6705bce61f1aa3049e0f247c671d545746bd6750f0bf7db966730cf453c5",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "publication",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "468b6705bce61f1aa3049e0f247c671d545746bd6750f0bf7db966730cf453c5",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "admission",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "48a5bf3971e2af9f6d32331d64a9cb387b9f3ccd5f30189654bdd690b45c06f9",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "publication",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "48a5bf3971e2af9f6d32331d64a9cb387b9f3ccd5f30189654bdd690b45c06f9",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "admission",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "562b2ce2fdb3269926ea9bcc406a3b1a917b033dec67ce30d3cb17fef82e6b31",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "publication",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "562b2ce2fdb3269926ea9bcc406a3b1a917b033dec67ce30d3cb17fef82e6b31",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "publication",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "5aa4cf0eed52516358223d75cefd3d7416543406f379e55a40d246a2882a604a",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "admission",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "60c5973d91c962083951959ae8a5567a6bf29bc4b52ecb77d4c2c440751b27c5",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "publication",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "60c5973d91c962083951959ae8a5567a6bf29bc4b52ecb77d4c2c440751b27c5",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              },
+              {
+                "check_boundary": "transaction_commit",
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "implementation_hash": "2bdbecef3fcdb8f6d79c6f65e95f550f39d4fb23f3c9aaf859b832d19f836bb6",
+                "input_ranges": [
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "other_value"
+                  },
+                  {
+                    "maximum": 1,
+                    "minimum": 1,
+                    "parameter": "step"
+                  },
+                  {
+                    "maximum": 2,
+                    "minimum": 0,
+                    "parameter": "target_value"
+                  }
+                ],
+                "kind": "managed_region_update",
+                "phase": "publication",
+                "role_mapping": {
+                  "other_slot": "other",
+                  "target_slot": "target"
+                },
+                "rule_hash": "82ec25a1313b6cb0f05a5f3facaa724bd3ed049ae6c36fe50947c69840c1a1e1",
+                "status": "VERIFIED",
+                "struct_impl_hash": "8b7627b63fd782045e350d1e282e086d7f6d7f51d4ac1086f2226cd6e00e4955"
+              }
+            ],
+            "no_behavioral_obligations": [],
+            "primitive_boundaries": [],
+            "record_result_checks": [],
+            "reused_state_checks": 0,
+            "state_compatibility_checks": [
+              {
+                "contract_hash": "d1444cc013a7ba254c3d11921fd69abe952ae698550b123d201355705982bdaf",
+                "kind": "state_compatibility",
+                "mode": "static",
+                "rule_hashes": [
+                  "468b6705bce61f1aa3049e0f247c671d545746bd6750f0bf7db966730cf453c5",
+                  "48a5bf3971e2af9f6d32331d64a9cb387b9f3ccd5f30189654bdd690b45c06f9",
+                  "562b2ce2fdb3269926ea9bcc406a3b1a917b033dec67ce30d3cb17fef82e6b31",
+                  "60c5973d91c962083951959ae8a5567a6bf29bc4b52ecb77d4c2c440751b27c5"
+                ],
+                "status": "VERIFIED",
+                "witness": [
+                  {
+                    "path": [
+                      "value"
+                    ],
+                    "role": "other_slot",
+                    "value": "0"
+                  },
+                  {
+                    "path": [
+                      "value"
+                    ],
+                    "role": "target_slot",
+                    "value": "0"
+                  }
+                ]
+              }
+            ],
+            "state_composition_checks": [],
+            "state_construction_checks": [],
+            "state_mutation_checks": [],
+            "state_solver": {
+              "name": "Z3",
+              "version": "4.13.3"
+            },
+            "status": "VERIFIED"
+          }
+        },
+        "revision": 2,
+        "run_ids": [
+          "d6fbdeecd3e914025c3052e951764fc0d3bfc161af266793de6878af1b1d6cbd",
+          "b184c33cad4f17175a7ec33fd61b405a9f4400af9af10104e7be6bb944809af6",
+          "51ddeb780f1f5b7a46a58bd94ab6601332c51b36241cf81226c1679eb2dfb253",
+          "52c19d9824b995668119109c5f2628472931d9c470e1f8275dabeb52ca51cc20",
+          "a7bfc8ba23b7a00221d7dea3b221f399a32ac8e6afae7496861f84d2f05ac7a6",
+          "e52e17c53f262c34b4ef9e0ddc4ee0819cfad8aeeda37170aa09c7b711c56051",
+          "4edfa32ee446a96da62f50aa76ad62a02467a3be7903c41bf0ce6359984c7dfc",
+          "0830f534b6cc2a896136c6cc570f2c944bfb8878574ffdf3928a8f3e3a2724f9",
+          "03468a508252078257d724b039822216e505555d8b632a99ec253cc9c3ec7ff8",
+          "c3742b814594616d5a67d119661454a1aebb6e4ad8c3bbed3cb1adf98dc55c33",
+          "a19c9c1b4bbeca3d980012b8a5f0a7f9c10d590dd76ff9f499b8891f20b836fd"
+        ],
+        "workspace_id": "workspace-b2b0965ce6c99da68d5ca6bcab5d9c8d-1"
+      }
+    }
+  }
+}

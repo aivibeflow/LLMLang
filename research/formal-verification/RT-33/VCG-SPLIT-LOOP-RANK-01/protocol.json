@@ -1,0 +1,19 @@
+{
+  "id": "VCG-SPLIT-LOOP-RANK-01",
+  "study": "vcg-04-modular-generation",
+  "criteria": ["c3", "c4"],
+  "baseline": "0bbb18f085bb698f70aa097c48a192b5d7f0ee54",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "source": "The maintained ordinarily authored generic fn split on Sequence<T> and CallableMut<Shared<T>,Bool> with ensures splits_slice(value, predicate). The callback result is unconstrained at each head. At most one callback per inner iteration. The source loop uses length, segment start, scan end and terminal done. Rank for missed scans is length minus end; a matching pull decreases an independent remaining-pulls measure through start advancement, and the terminal pull sets done. Assume callbacks return normally.",
+  "cases": {
+    "reference": "Exact maintained body, should publish with ordinary body conformance and public refinement. Capture the actual composite refutation query.",
+    "stutter": "Change only miss advancement from end + 1 to end + 0. Should refuse; match arm and terminal arm still hold, miss decreases in no enabled state.",
+    "skip": "Change only miss advancement from end + 1 to end + 2. Should refuse; decreasing rank alone can still hold while the exact-step invariant fails.",
+    "repeat_tail": "Change only done = true to done = false. Should refuse; local scan progress remains valid, but the terminal pull can recur.",
+    "unsupported": "Change only miss advancement to (end - 0) + 1. Equal for valid Usize end while parser subset excludes subtraction. Keep ordinary unsupported without an emitted selected query."
+  },
+  "criteria_definition": "Extract the actual four disjuncts: callback reads current index, match preserves segment and resumes at end+1, miss advances exactly one in bounds, exhaustion yields proper tail and sets done. Check stored role and contract IDs and distinguish the actual combined preservation formula from detached rank lemmas or a standalone termination role.",
+  "independent": "Evaluate every invariant head 0 <= start <= end <= length <= 5 with both callback outcomes, plus directed Usize-max heads. Compare four exact SMT disjuncts with independently computed source-path semantics. Lean separately checks invariant and strict decrease, a stuttering witness, a skipped but decreasing case, and finite repeated-pull rank including terminal tail. Keep detached omission control for the miss arm; never inject it into production.",
+  "falsifier": "Unbound obligation or source, missing/disagreeing actual disjunct, accepted affected mandatory commit, denied positive reference, or attributing detached termination to the ordinary solver route.",
+  "limits": "One scoped maintained loop on stable slices; no general arbitrary loops, callback termination, recursion, policy change, standalone native rank evidence or new target runtime execution."
+}

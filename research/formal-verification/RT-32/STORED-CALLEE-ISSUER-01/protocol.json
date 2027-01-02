@@ -1,0 +1,72 @@
+{
+  "registry_study_id": "spg-lean-translation",
+  "criterion": "c3",
+  "local_experiment_id": "RT-32-STORED-CALLEE-ISSUER-01",
+  "source_commit": "3794e115ab7bd27d3b887c9633e86ebd3e6139c8",
+  "prepared_server_source_commit": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "prepared_server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "lean_builds": {
+    "first": {
+      "commit": "293d5d0c0c3f3dded4688b3ccd6a33939ac5102b",
+      "sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+    },
+    "second": {
+      "commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+      "sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+    }
+  },
+  "scope": {
+    "caller": "single ordinary stored exact canonical call, zero parameters, I64",
+    "callee": "literal result 42, exact provided and required result == 42",
+    "native_gate": "observe verification and package-commit result, package import and public inspect_spg; read literal stored call_compatibility row and matching verification runs",
+    "independent_kernel": "generate a modular caller, checked callee disposition and composed claim from exact fixture bodies and required contract. Exercise same source with two actual distinct Lean versions and reject exact valid theorem at incompatible result under both",
+    "policy": "read-only expected dispositions in this fixture, with no issuer credentials, trusted publisher or standalone durable authority model",
+    "excludes": [
+      "remote services",
+      "forged or mutated production receipts",
+      "authority store modifications",
+      "native issuer lifecycle when absent",
+      "general SPG compiler correspondence",
+      "multiple callers",
+      "offensive research"
+    ]
+  },
+  "criteria": [
+    {
+      "id": "stored-edge",
+      "test": "Cross-check exact caller, callee and required contract across exported canonical body, public call graph and exported call_compatibility obligation and its verified run.",
+      "falsifier": "Any required field fails to join, or fresh reimport changes the same exact source artifact."
+    },
+    {
+      "id": "kernel",
+      "test": "Observe genuine Lean checks for exact local, callee and composed claims on both pinned versions; one incompatible result claim fails each kernel/type checker.",
+      "falsifier": "Exact declarations fail or rely on unsupported axioms, or the old theorem is accepted where the changed result is required."
+    },
+    {
+      "id": "issuer-scope",
+      "test": "Replay stale obligation, stale issuer, dual active, new active, revoked, absent and mixed receipts against one stored caller; allow closure only with exact compatible callee evidence in the offline oracle.",
+      "falsifier": "A stale, revoked or absent receipt alone admits closure, a current compatible one cannot close, or the maintained API actually exposes the expected issuer retirement and proof admission surfaces."
+    }
+  ],
+  "expected_cases": {
+    "first_exact": "closed",
+    "wrong_obligation_only": "conditional",
+    "wrong_proposition_only": "conditional",
+    "stale_first_after_rotation": "conditional",
+    "second_exact_after_rotation": "closed",
+    "dual_active_either": "closed",
+    "revoked_first_only": "conditional",
+    "revoked_second_only": "conditional",
+    "revoked_first_plus_current_second": "closed",
+    "no_candidate": "conditional",
+    "cross_checker_bundle_only": "conditional"
+  },
+  "replay_hash_seeds": [
+    37,
+    91
+  ],
+  "followup_after_first_literal_replay": {
+    "test": "With the current checker, submit its exact mathematical claim and source but the other real build's compiled bundle hash in an offline scope control.",
+    "falsifier": "The read-only comparator admits the cross-checker bundle merely because both component values occur in the independently checked fixture."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "files": {
+    "etc/options": {
+      "sha256": "a5b78d43e2194ccc9d4637578cc434b5c2086c586a7e16915b23fd0c84cd8fe8",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/etc/options"
+    },
+    "src/Pure/Build/build_job.scala": {
+      "sha256": "ac1d9a9b3a7b24cbcf0aae26584aef35ec564957ea76986b6db97f20df358b81",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/Build/build_job.scala"
+    },
+    "src/Pure/Build/sessions.scala": {
+      "sha256": "b346b5c1d0a173dfc30c5a60531e61f3829a0730684380d95928a01695298395",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/Build/sessions.scala"
+    },
+    "src/Pure/General/properties.scala": {
+      "sha256": "db0a1ace5ef8d04ccabaaf27065a4af01b5df37ab09b2021e7b1883a41199692",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/General/properties.scala"
+    },
+    "src/Pure/System/options.scala": {
+      "sha256": "5a05d3fcf8bfc82f398d0826455318143b598cea000494dad94bb05eed94519c",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/System/options.scala"
+    },
+    "src/Pure/Thy/document_build.scala": {
+      "sha256": "be824d077e0f22c184ecf8c75825e14bf37900b9ebc8dc678417b7ae0a07e4af",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/Thy/document_build.scala"
+    },
+    "src/Pure/library.scala": {
+      "sha256": "6f4d02d6472a112dd7d300036fb37645b8febe1b203c5dfe23cd4af9f12bf0c1",
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/library.scala"
+    }
+  },
+  "release": "e64f55a6b7d0e803f73f13e346e7630f3f021dc8"
+}

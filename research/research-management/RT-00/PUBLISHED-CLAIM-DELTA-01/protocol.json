@@ -1,0 +1,93 @@
+{
+  "id": "PUBLISHED-CLAIM-DELTA-01",
+  "criteria": [
+    "corpus-claim-evidence/c3",
+    "corpus-claim-evidence/c4"
+  ],
+  "start_exclusive": "d2f666da4f4bb7cb84c3a8be6277c52367cf7df6",
+  "revision": "ee8451e2919dfa917ed6f3fb5e605456544cc9e3",
+  "eligibility": {
+    "directions": [
+      "research/formal-verification/RT-33",
+      "research/runtime-and-systems/RT-38",
+      "research/toolchain-and-collaboration/RT-11",
+      "research/toolchain-and-collaboration/RT-19"
+    ],
+    "report_path_suffix_regex": "(?:/RT-[0-9]+-[^/]+\\.md|/REPORT\\.md)$",
+    "modified_documents": "Added lines in exact two-revision diff only",
+    "added_documents": "Complete report",
+    "warning_filter": null
+  },
+  "reports": {
+    "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md": {
+      "change": "A",
+      "blob": "b8231040e019e1c2d9f96d469ecf07853b8a26eb"
+    },
+    "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md": {
+      "change": "A",
+      "blob": "0ce17e8530f8ae1e605bd52955d9d62c05aa68d6"
+    },
+    "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md": {
+      "change": "A",
+      "blob": "dd8a5b8eb2b189030fc2346cf9d7d0b0c9fe55c3"
+    },
+    "research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md": {
+      "change": "A",
+      "blob": "de26a2855dfc39bca55db481c93aca8292a07fc5"
+    },
+    "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md": {
+      "change": "A",
+      "blob": "0612a1fc5f7b7c2fa64aa609cad86e798c656dae"
+    },
+    "research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md": {
+      "change": "A",
+      "blob": "2565d70ab5d5f0d90ce5dbc2af83cdc27db427e1"
+    },
+    "research/formal-verification/RT-33/RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md": {
+      "change": "A",
+      "blob": "b20b1ba37ce7c9cf005fb491fe605f8801b8e18b"
+    },
+    "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md": {
+      "change": "A",
+      "blob": "8b4c97cc4eb55ddf092682c78963cc3dc3bed2a4"
+    },
+    "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md": {
+      "change": "A",
+      "blob": "0434d85204d2441a8ee39683ea005e0732dba261"
+    },
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md": {
+      "change": "M",
+      "blob": "935f90f3b422e45813eac333d482c238e8ccba72"
+    },
+    "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-BAZEL-CONSUMER.md": {
+      "change": "A",
+      "blob": "b77d15b991d4eeb2f6b92f3a540aba9174705d90"
+    },
+    "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md": {
+      "change": "A",
+      "blob": "6f89ae8a74a7eeee3cf48d4f46d609b15570d890"
+    },
+    "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md": {
+      "change": "A",
+      "blob": "d86aaae5183ac8fc9178743e1000b259af777608"
+    }
+  },
+  "question": "Which material findings in a closed three-publication thematic report delta survive exact source, recorded observation and authority-scope checks?",
+  "method": [
+    "Review all eligible reports, classifying material findings including unflagged reports. Record exact report quotation anchor, supporting file identity, primary evidence class, independent check, remaining limitation, falsifier and affected project decision.",
+    "Run the existing structural heuristic over every eligible report without using its warnings to determine inclusion.",
+    "Independently recompute routine raw observations where available for each direction. Always perform exact identity, scope and decision applicability checks. Only claim raw reconstruction where archived material permits it.",
+    "Compare the X64-M7 component profiles and combined manifest without composing different loaded images into one native guarantee. Compare actual build visibility, artifact/action IDs and permission/transaction evidence separately in Toolchain claims.",
+    "Classify unavailable observations and proposals directly, without converting them to successes. Read existing authority decisions and preserve their scope."
+  ],
+  "falsifiers": [
+    "A report from the frozen delta is omitted because it has no warnings or because its claims have negative outcomes.",
+    "A report statement lacks supporting evidence within the declared observed boundary, an archive primary scope is missing, or a recorded count cannot be independently reconstructed when raw evidence is available.",
+    "A finite relation, local consumer, guest trace, excerpt or reviewed archive is treated as complete runtime reproducibility, verification migration, integrated production authority or a new accepted decision."
+  ],
+  "seed_replays": [
+    37,
+    91
+  ],
+  "decision_boundary": "No normative or execution changes. This tranche cannot discharge either corpus-wide criterion."
+}

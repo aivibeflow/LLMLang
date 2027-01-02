@@ -1,0 +1,4 @@
+{
+  "signature": "(summary: U64, hi: U64, mid_hi: U64, mid_lo: U64, lo: U64, first_priority: I64, first_head: I64, first_second: I64, first_state: I64, second_priority: I64, second_head: I64, second_second: I64, second_state: I64) -> I64",
+  "template": "{\n    let priority = match PRIORITY_CALL(summary, hi, mid_hi, mid_lo, lo) {\n        Ok(value) => value,\n        Err(_) => return -1i64,\n    };\n    if priority == -1i64 { return HEAD_CALL(priority, 0i64, 0i64, 0i64); }\n    if priority < 0i64 { return -1i64; }\n    if priority == first_priority {\n        if priority == second_priority { return -1i64; }\n        return HEAD_CALL(priority, first_head, first_second, first_state);\n    }\n    if priority == second_priority {\n        return HEAD_CALL(priority, second_head, second_second, second_state);\n    }\n    return -1i64;\n}"
+}

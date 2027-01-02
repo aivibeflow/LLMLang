@@ -1,0 +1,56 @@
+{
+  "registry_study_id": "snapshot-mapping-recovery",
+  "criterion": "c2",
+  "local_experiment_id": "RT-24-ORDINARY-WORKTREE-MAPPING-01",
+  "source_commit": "3970ac7ac8e7a0e2df70bf5278aca3b5629460a8",
+  "prepared_server_source_commit": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "prepared_server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "public_tools": [
+    "tools/list",
+    "create_package",
+    "apply_change_set",
+    "verify_workspace",
+    "commit_workspace",
+    "import_package"
+  ],
+  "cohort": [
+    "presentation_rename",
+    "body_edit",
+    "same_value_recreation_in_slot"
+  ],
+  "tests": {
+    "presentation_rename": {
+      "observable": "Ordinary external alias edit changes tracked tree and retains the original claimed snapshot and caller pins. Exact old file bytes reject the unreviewed edit in the independent fixture comparison.",
+      "falsifier": "The exact worktree bytes still match the old blob, the tracked tree is unchanged, or imported exact package snapshot and caller differ."
+    },
+    "body_edit": {
+      "observable": "Ordinary Toolchain authoring selects scalar implementation 43 instead of 42, retains the original exact caller edge, and exports a distinct snapshot. Compare the archived caller-impact predictions with retained versus retargeted exact caller scopes.",
+      "falsifier": "The selected implementation or snapshot stays equal despite the changed body, the original caller silently retargets or disappears, or the old snapshot mapping can be used as an exact join with the new snapshot."
+    },
+    "same_value_recreation_in_slot": {
+      "observable": "Materialized same final mapping file bytes at a second Git commit cannot prove occurrence continuity. Exact archive restoration preserves content identity.",
+      "falsifier": "The final bytes or Toolchain snapshot differ, or native API exposes a matching occurrence-lifetime and exact tree publication binding for this experiment."
+    },
+    "scope_inventory": {
+      "observable": "The ordinary workspace commit schema and actual imports separate Git tree and package snapshot identity; compare the prior archived local Git recovery outcomes per selected history family only as archived observations.",
+      "falsifier": "The observer finds and exercises a maintained coordinated mapping/ref/generation operation with exact end-to-end cuts, or the archived rows do not match the named cohort and projection."
+    }
+  },
+  "excludes": [
+    "full seven-history native corpus",
+    "specialized RT-22/23 prototype APIs",
+    "native atomic combined interruption and recovery",
+    "production concurrency",
+    "semantic merge, rebase and cherry-pick",
+    "proof-checker or cryptanalytic research"
+  ],
+  "scratch_limit_mib": 4,
+  "planned_replay_hash_seeds": [
+    37,
+    91
+  ],
+  "followup_declared_after_first_preservation_run_before_retarget_measurement": {
+    "observable": "An attempted new exact call from the original caller goal to provider 43 while still requiring result == 42 fails the normal commit gate; the two prior published snapshots remain inspectable.",
+    "falsifier": "The scoped package commit accepts the incompatible exact target/contract pair, or the operation does not exercise an actual relevant verification obligation."
+  }
+}

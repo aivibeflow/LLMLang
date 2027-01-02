@@ -1,0 +1,158 @@
+{
+  "rows": {
+    "exact-old": [
+      "checked",
+      "closed",
+      "published",
+      1,
+      true,
+      true
+    ],
+    "exact-current": [
+      "checked",
+      "closed",
+      "published",
+      1,
+      true,
+      true
+    ],
+    "missing-local": [
+      "missing",
+      "missing-local",
+      "missing-local",
+      0,
+      false,
+      false
+    ],
+    "missing-provider": [
+      "checked",
+      "missing-provider",
+      "missing-provider",
+      0,
+      false,
+      false
+    ],
+    "missing-leaf": [
+      "checked",
+      "missing-leaf",
+      "missing-leaf",
+      0,
+      false,
+      false
+    ],
+    "stale-provider": [
+      "checked",
+      "stale-provider",
+      "stale-provider",
+      0,
+      false,
+      false
+    ],
+    "stale-leaf": [
+      "checked",
+      "stale-leaf",
+      "stale-leaf",
+      0,
+      false,
+      false
+    ],
+    "wrong-import": [
+      "checked",
+      "stale-provider",
+      "stale-provider",
+      0,
+      false,
+      false
+    ],
+    "unknown-leaf": [
+      "checked",
+      "unknown-leaf",
+      "unknown-leaf",
+      0,
+      false,
+      false
+    ],
+    "later-unknown": [
+      "checked",
+      "closed",
+      "published",
+      1,
+      true,
+      true
+    ],
+    "fixture-conflict": [
+      "checked",
+      "conflict-provider",
+      "conflict-provider",
+      0,
+      false,
+      false
+    ],
+    "stale-parent": [
+      "checked",
+      "closed",
+      "stale-parent",
+      0,
+      false,
+      false
+    ],
+    "revoked-before-preview": [
+      "checked",
+      "closed",
+      "revoked",
+      0,
+      false,
+      false
+    ],
+    "revoked-between-preview-and-commit": [
+      "checked",
+      "closed",
+      "revoked",
+      0,
+      false,
+      true
+    ],
+    "closed-then-revoked": [
+      "checked",
+      "closed",
+      "published",
+      1,
+      false,
+      true
+    ],
+    "rebound-between-preview-and-commit": [
+      "checked",
+      "closed",
+      "stale-request",
+      0,
+      false,
+      true
+    ]
+  },
+  "columns": [
+    "local_theorem",
+    "mathematical_composition",
+    "strict_transaction",
+    "history_rows",
+    "current_applicable_closed_history",
+    "nonpublishing_preview_recommendation"
+  ],
+  "conditional_preview_ids": [
+    "missing-provider",
+    "missing-leaf",
+    "stale-provider",
+    "stale-leaf",
+    "wrong-import",
+    "unknown-leaf"
+  ],
+  "conditional_final_additional_ids": [
+    "rebound-between-preview-and-commit"
+  ],
+  "inactive_preview_ids": [
+    "revoked-before-preview"
+  ],
+  "inactive_final_additional_ids": [
+    "revoked-between-preview-and-commit",
+    "closed-then-revoked"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "INHERITED-PROFILES-01",
+  "criterion": "syntax-profile-trials/c2",
+  "baseline": "8b162e7541b5c85ab3c05909d80cb536e8c660c5",
+  "pins": {
+    "profile": {
+      "path": "research/language-design/RT-31/CROSS-PROFILE-SPG-01/profiles.py",
+      "blob": "b4f460a52ebf8a188b6acff5c13556e6b05bfc61"
+    },
+    "runner": {
+      "path": "research/language-design/RT-31/CROSS-PROFILE-SPG-01/run.py",
+      "blob": "b9e6bae5ba881f05592cb2e636a3cca34b56dbe9"
+    }
+  },
+  "question": "Compare three syntaxes on the same scoped matched live edits, including a held-out effect-only regression and a shared unsupported workload.",
+  "conditions": "Only the profile-specific syntax card and baseline spelling differ. Same task bytes, binding, output container, fresh isolated inherited assistant with no override and no tools. One call per profile, no retries or additional context.",
+  "heldout": "R is a previously untested live effect-order edit, both arguments have identical numeric values. Q adds an offset outside the earlier 32-case profile comparison. S is an unsupported task and separate from accepted edit denominator.",
+  "budget": "Three live calls, no repair. Observe delivered response bytes, not votes, tokens, deployment identity, latency or billing.",
+  "falsifiers": [
+    "Any given base differs in exact compiled graph or observed trace by profile.",
+    "A same-result reversed-effect defect passes the independent checker, or unsupported async cleanup is counted as an accepted edit.",
+    "A first reply is repaired silently or more than one prompted variable changes outside syntax and its equivalent representation."
+  ],
+  "uncertainty": "Report paired per-task outcomes, no inferential confidence intervals over case rows from the same live response. One batch per profile cannot identify a causal profile effect.",
+  "inputs": [
+    -23,
+    -8,
+    -1,
+    0,
+    2,
+    11,
+    31
+  ],
+  "expected_cases": {
+    "P": {
+      "mode": "pin",
+      "swap": false,
+      "offset": -4
+    },
+    "Q": {
+      "mode": "op",
+      "swap": false,
+      "offset": -8
+    },
+    "R": {
+      "mode": "op",
+      "swap": true,
+      "offset": -4
+    }
+  }
+}

@@ -1,0 +1,693 @@
+{
+  "baseline": "43719a62c5b5cff242d2fcdf4b929611cf0b4f87",
+  "checker_sha256": "479a1f2a43bae05182e8dfd37c11ca1b2e1be3cee65d35ef51e48a6fe0ab6a95",
+  "checks": {
+    "explicit-x64-clean": {
+      "eligible_flagged_groups": [],
+      "launcher": {
+        "arguments": [
+          "./misc/regression/run_tests.py",
+          "-r",
+          "Access",
+          "-r",
+          "AutoCorresSEL4",
+          "-r",
+          "CamkesGlueProofs",
+          "-r",
+          "DBaseRefine",
+          "-r",
+          "DSpec",
+          "-r",
+          "SimplExportAndRefine",
+          "-r",
+          "AsmRefine",
+          "-L",
+          "ASpec",
+          "ExecSpec",
+          "Refine",
+          "CRefine"
+        ],
+        "child_environment": {
+          "L4V_ARCH": "X64"
+        },
+        "preference_probe": {
+          "arguments": [
+            "options",
+            "-g",
+            "skip_proofs"
+          ],
+          "exec_failure": "ENOENT"
+        },
+        "proof_engines_or_make_invoked_by_selector": 0,
+        "selected_tests": [
+          "AInvs",
+          "ASpec",
+          "ASpec-files",
+          "BaseRefine",
+          "CBaseRefine",
+          "CKernel",
+          "CParser",
+          "CRefine",
+          "CSpec",
+          "ExecSpec",
+          "Lib",
+          "Refine",
+          "c-kernel",
+          "haskell-translator",
+          "isabelle",
+          "kernel-config"
+        ]
+      },
+      "make": {
+        "architecture_build_directory": "build/X64",
+        "kernel_cmake_extra_options": "",
+        "platform": "pc99",
+        "preset": "seL4/configs/X64_verified.cmake",
+        "printed_proof_commands": [
+          "/not-executed/isabelle build -b -v -o skip_proofs=false -o quick_and_dirty=false -d <INPUTS>/l4v\"\" Refine",
+          "/not-executed/isabelle build -b -v -o skip_proofs=false -o quick_and_dirty=false -d <INPUTS>/l4v\"\" CRefine"
+        ]
+      },
+      "strict_selection_candidate": true
+    },
+    "host-default": {
+      "eligible_flagged_groups": [],
+      "launcher": {
+        "arguments": [
+          "./misc/regression/run_tests.py",
+          "-L",
+          "ASpec",
+          "ExecSpec",
+          "Refine",
+          "CRefine"
+        ],
+        "child_environment": {
+          "L4V_ARCH": "ARM",
+          "L4V_ARCH_IS_ARM": "ARM"
+        },
+        "preference_probe": {
+          "arguments": [
+            "options",
+            "-g",
+            "skip_proofs"
+          ],
+          "exec_failure": "ENOENT"
+        },
+        "proof_engines_or_make_invoked_by_selector": 0,
+        "selected_tests": [
+          "AInvs",
+          "ASpec",
+          "ASpec-files",
+          "BaseRefine",
+          "CBaseRefine",
+          "CKernel",
+          "CParser",
+          "CRefine",
+          "CSpec",
+          "ExecSpec",
+          "Lib",
+          "Refine",
+          "c-kernel",
+          "haskell-translator",
+          "isabelle",
+          "kernel-config"
+        ]
+      },
+      "make": {
+        "architecture_build_directory": "build/ARM",
+        "kernel_cmake_extra_options": "",
+        "platform": "imx6",
+        "preset": "seL4/configs/ARM_verified.cmake",
+        "printed_proof_commands": [
+          "/not-executed/isabelle build -b -v -o skip_proofs=false -o quick_and_dirty=false -d <INPUTS>/l4v\"\" Refine",
+          "/not-executed/isabelle build -b -v -o skip_proofs=false -o quick_and_dirty=false -d <INPUTS>/l4v\"\" CRefine"
+        ]
+      },
+      "strict_selection_candidate": false
+    },
+    "x64-empty-direct": {
+      "eligible_flagged_groups": [],
+      "launcher": {
+        "arguments": [
+          "./misc/regression/run_tests.py",
+          "-r",
+          "Access",
+          "-r",
+          "AutoCorresSEL4",
+          "-r",
+          "CamkesGlueProofs",
+          "-r",
+          "DBaseRefine",
+          "-r",
+          "DSpec",
+          "-r",
+          "SimplExportAndRefine",
+          "-r",
+          "AsmRefine",
+          "-L",
+          "ASpec",
+          "ExecSpec",
+          "Refine",
+          "CRefine"
+        ],
+        "child_environment": {
+          "L4V_ARCH": "X64",
+          "SKIP_REFINE_PROOFS": "",
+          "SORRY_BITFIELD_PROOFS": ""
+        },
+        "preference_probe": {
+          "arguments": [
+            "options",
+            "-g",
+            "skip_proofs"
+          ],
+          "exec_failure": "ENOENT"
+        },
+        "proof_engines_or_make_invoked_by_selector": 0,
+        "selected_tests": [
+          "AInvs",
+          "ASpec",
+          "ASpec-files",
+          "BaseRefine",
+          "CBaseRefine",
+          "CKernel",
+          "CParser",
+          "CRefine",
+          "CSpec",
+          "ExecSpec",
+          "Lib",
+          "Refine",
+          "c-kernel",
+          "haskell-translator",
+          "isabelle",
+          "kernel-config"
+        ]
+      },
+      "make": {
+        "architecture_build_directory": "build/X64",
+        "kernel_cmake_extra_options": "",
+        "platform": "pc99",
+        "preset": "seL4/configs/X64_verified.cmake",
+        "printed_proof_commands": [
+          "/not-executed/isabelle build -b -v -o skip_proofs=false -o quick_and_dirty=false -d <INPUTS>/l4v\"\" Refine",
+          "/not-executed/isabelle build -b -v -o skip_proofs=false -o quick_and_dirty=false -d <INPUTS>/l4v\"\" CRefine"
+        ]
+      },
+      "strict_selection_candidate": true
+    },
+    "x64-empty-quick": {
+      "eligible_flagged_groups": [
+        "AINVS_QUICK_AND_DIRTY",
+        "CREFINE_QUICK_AND_DIRTY",
+        "REFINE_QUICK_AND_DIRTY"
+      ],
+      "launcher": {
+        "arguments": [
+          "./misc/regression/run_tests.py",
+          "-r",
+          "Access",
+          "-r",
+          "AutoCorresSEL4",
+          "-r",
+          "CamkesGlueProofs",
+          "-r",
+          "DBaseRefine",
+          "-r",
+          "DSpec",
+          "-r",
+          "SimplExportAndRefine",
+          "-r",
+          "AsmRefine",
+          "-L",
+          "ASpec",
+          "ExecSpec",
+          "Refine",
+          "CRefine"
+        ],
+        "child_environment": {
+          "AINVS_QUICK_AND_DIRTY": "1",
+          "CREFINE_QUICK_AND_DIRTY": "1",
+          "L4V_ARCH": "X64",
+          "QUICK_AND_DIRTY": "",
+          "REFINE_QUICK_AND_DIRTY": "1"
+        },
+        "preference_probe": {
+          "arguments": [
+            "options",
+            "-g",
+            "skip_proofs"
+          ],
+          "exec_failure": "ENOENT"
+        },
+        "proof_engines_or_make_invoked_by_selector": 0,
+        "selected_tests": [
+          "AInvs",
+          "ASpec",
+          "ASpec-files",
+          "BaseRefine",
+          "CBaseRefine",
+          "CKernel",
+          "CParser",
+          "CRefine",
+          "CSpec",
+          "ExecSpec",
+          "Lib",
+          "Refine",
+          "c-kernel",
+          "haskell-translator",
+          "isabelle",
+          "kernel-config"
+        ]
+      },
+      "make": {
+        "architecture_build_directory": "build/X64",
+        "kernel_cmake_extra_options": "",
+        "platform": "pc99",
+        "preset": "seL4/configs/X64_verified.cmake",
+        "printed_proof_commands": [
+          "/not-executed/isabelle build -b -v -o skip_proofs=false -o quick_and_dirty=false -d <INPUTS>/l4v\"\" Refine",
+          "/not-executed/isabelle build -b -v -o skip_proofs=false -o quick_and_dirty=false -d <INPUTS>/l4v\"\" CRefine"
+        ]
+      },
+      "strict_selection_candidate": false
+    },
+    "x64-zero-direct": {
+      "eligible_flagged_groups": [
+        "SKIP_REFINE_PROOFS",
+        "SORRY_BITFIELD_PROOFS"
+      ],
+      "launcher": {
+        "arguments": [
+          "./misc/regression/run_tests.py",
+          "-r",
+          "Access",
+          "-r",
+          "AutoCorresSEL4",
+          "-r",
+          "CamkesGlueProofs",
+          "-r",
+          "DBaseRefine",
+          "-r",
+          "DSpec",
+          "-r",
+          "SimplExportAndRefine",
+          "-r",
+          "AsmRefine",
+          "-L",
+          "ASpec",
+          "ExecSpec",
+          "Refine",
+          "CRefine"
+        ],
+        "child_environment": {
+          "L4V_ARCH": "X64",
+          "SKIP_REFINE_PROOFS": "0",
+          "SORRY_BITFIELD_PROOFS": "0"
+        },
+        "preference_probe": {
+          "arguments": [
+            "options",
+            "-g",
+            "skip_proofs"
+          ],
+          "exec_failure": "ENOENT"
+        },
+        "proof_engines_or_make_invoked_by_selector": 0,
+        "selected_tests": [
+          "AInvs",
+          "ASpec",
+          "ASpec-files",
+          "BaseRefine",
+          "CBaseRefine",
+          "CKernel",
+          "CParser",
+          "CRefine",
+          "CSpec",
+          "ExecSpec",
+          "Lib",
+          "Refine",
+          "c-kernel",
+          "haskell-translator",
+          "isabelle",
+          "kernel-config"
+        ]
+      },
+      "make": {
+        "architecture_build_directory": "build/X64",
+        "kernel_cmake_extra_options": "-DSORRY_BITFIELD_PROOFS=0",
+        "platform": "pc99",
+        "preset": "seL4/configs/X64_verified.cmake",
+        "printed_proof_commands": [
+          "/not-executed/isabelle build -b -v -o skip_proofs=false -o quick_and_dirty=false -d <INPUTS>/l4v\"\" Refine",
+          "/not-executed/isabelle build -b -v -o skip_proofs=false -o quick_and_dirty=false -d <INPUTS>/l4v\"\" CRefine"
+        ]
+      },
+      "strict_selection_candidate": false
+    },
+    "x64-zero-quick": {
+      "eligible_flagged_groups": [
+        "AINVS_QUICK_AND_DIRTY",
+        "CREFINE_QUICK_AND_DIRTY",
+        "REFINE_QUICK_AND_DIRTY"
+      ],
+      "launcher": {
+        "arguments": [
+          "./misc/regression/run_tests.py",
+          "-r",
+          "Access",
+          "-r",
+          "AutoCorresSEL4",
+          "-r",
+          "CamkesGlueProofs",
+          "-r",
+          "DBaseRefine",
+          "-r",
+          "DSpec",
+          "-r",
+          "SimplExportAndRefine",
+          "-r",
+          "AsmRefine",
+          "-L",
+          "ASpec",
+          "ExecSpec",
+          "Refine",
+          "CRefine"
+        ],
+        "child_environment": {
+          "AINVS_QUICK_AND_DIRTY": "1",
+          "CREFINE_QUICK_AND_DIRTY": "1",
+          "L4V_ARCH": "X64",
+          "QUICK_AND_DIRTY": "0",
+          "REFINE_QUICK_AND_DIRTY": "1"
+        },
+        "preference_probe": {
+          "arguments": [
+            "options",
+            "-g",
+            "skip_proofs"
+          ],
+          "exec_failure": "ENOENT"
+        },
+        "proof_engines_or_make_invoked_by_selector": 0,
+        "selected_tests": [
+          "AInvs",
+          "ASpec",
+          "ASpec-files",
+          "BaseRefine",
+          "CBaseRefine",
+          "CKernel",
+          "CParser",
+          "CRefine",
+          "CSpec",
+          "ExecSpec",
+          "Lib",
+          "Refine",
+          "c-kernel",
+          "haskell-translator",
+          "isabelle",
+          "kernel-config"
+        ]
+      },
+      "make": {
+        "architecture_build_directory": "build/X64",
+        "kernel_cmake_extra_options": "",
+        "platform": "pc99",
+        "preset": "seL4/configs/X64_verified.cmake",
+        "printed_proof_commands": [
+          "/not-executed/isabelle build -b -v -o skip_proofs=false -o quick_and_dirty=false -d <INPUTS>/l4v\"\" Refine",
+          "/not-executed/isabelle build -b -v -o skip_proofs=false -o quick_and_dirty=false -d <INPUTS>/l4v\"\" CRefine"
+        ]
+      },
+      "strict_selection_candidate": false
+    }
+  },
+  "host_machine": "x86_64",
+  "id": "RT38-X64-PROOF-RUNNER-PREFLIGHT-01",
+  "inputs": {
+    "isabelle/etc/options": {
+      "bytes": 21134,
+      "git_blob": "ab00e1616bec890d41dbf84e5eca683aa03c540c",
+      "sha256": "a5b78d43e2194ccc9d4637578cc434b5c2086c586a7e16915b23fd0c84cd8fe8"
+    },
+    "isabelle/src/Pure/Build/build.ML": {
+      "bytes": 3848,
+      "git_blob": "395a666114a380e98a9cae402a2c141f2daf5957",
+      "sha256": "e6738b1b5a44f5a18585a5fb6900b8fc14e40efc6d2f9624e2a0829b2a80dcaa"
+    },
+    "isabelle/src/Pure/Build/sessions.scala": {
+      "bytes": 53562,
+      "git_blob": "da1d15876c8a94e7eb1ab02e772c33e2db97bd97",
+      "sha256": "b346b5c1d0a173dfc30c5a60531e61f3829a0730684380d95928a01695298395"
+    },
+    "isabelle/src/Pure/library.ML": {
+      "bytes": 34266,
+      "git_blob": "b998fbb6493f4affbfea363fd105df3ececcf321",
+      "sha256": "ff87eaf5ddd1fd1139fa62870ccd7a3ea2a7aea9814b4014ad7353abb6201b15"
+    },
+    "l4v/camkes/tests.xml": {
+      "bytes": 655,
+      "git_blob": "fa5af6f85fb99e8a07cd832134a11c2ad61b24af",
+      "sha256": "4dea958ba3e0aa3e29f60073f29af8ab0dfa3fbe05861686830d9748a0bc6739"
+    },
+    "l4v/docs/tests.xml": {
+      "bytes": 360,
+      "git_blob": "1260591a5751df51a0a4751185197e9c422bee72",
+      "sha256": "3a4caa2eb3a5619d7e9fb63e545c33b7fed24adebcc4977c2172462cd6dc0c64"
+    },
+    "l4v/lib/Eisbach_Tools/tests.xml": {
+      "bytes": 430,
+      "git_blob": "87450bd8772244575a4585aad8ef889ee6a9e9d6",
+      "sha256": "7ced13f3d4d5411050684764419be76958b485e3d654922ce5d9158351fcad6c"
+    },
+    "l4v/lib/ML_Utils/tests.xml": {
+      "bytes": 420,
+      "git_blob": "dc8ed539b5e27c503f96f44c54b08499d98cda48",
+      "sha256": "aa756caa66ee4f3252ec8490b816d59b6749183f4a36d31e084eb02a7e077a4f"
+    },
+    "l4v/lib/Monads/tests.xml": {
+      "bytes": 416,
+      "git_blob": "1061af36280a8a5e70b72ff5c63a635ef76c77dc",
+      "sha256": "af8c1b284cab0ec7b76119cf749d3c1fbc93bc435c1a9664eb1a2692c6711f4b"
+    },
+    "l4v/lib/ROOT": {
+      "bytes": 2742,
+      "git_blob": "64d9f33d6f3aee74c5f6d05eb53c9f1bd7fe194b",
+      "sha256": "d6cf047f0cbda3ccb2df57fde39e398c241d77c308d08ed40b9e354fd71e91e7"
+    },
+    "l4v/lib/sep_algebra/tests.xml": {
+      "bytes": 446,
+      "git_blob": "7b168636c2220ee20b2c625f0ea8c8f1bc7412ab",
+      "sha256": "c50bc5ab0538ece101fef9422b42a46049bd1965310c1f874cad463cd2e38077"
+    },
+    "l4v/lib/tests.xml": {
+      "bytes": 862,
+      "git_blob": "4e2715818cb9097f4ee555e517c303370e3dd48c",
+      "sha256": "bde670a3dc3fc79bd5d8f708b12aeb1d5f3abb18049581bda689c2e6e12d7ab4"
+    },
+    "l4v/misc/isa-common.mk": {
+      "bytes": 1932,
+      "git_blob": "faea0cdc875adb4e7e25cf0e8d2a5be52cec72f2",
+      "sha256": "3fdee437a504f60265fa4ca02fe4f9519036632ad7dc98a78077997f05addc66"
+    },
+    "l4v/misc/regression/cpuusage.py": {
+      "bytes": 6664,
+      "git_blob": "2cc85aeeb60296155443b788d29bcf8f8750d109",
+      "sha256": "6b7e3b4546e87d0a878d9f5f6b31f6f15622f02bafa87b7499a1ee7d376ce6c0"
+    },
+    "l4v/misc/regression/memusage.py": {
+      "bytes": 4827,
+      "git_blob": "28f3adfb62c9791e5324c25bb48c0c8d399bfb55",
+      "sha256": "1b40f4484d6ac61349e7de95b4c68b5f65d838f827ce54031a2aff4e62121955"
+    },
+    "l4v/misc/regression/regression.dtd": {
+      "bytes": 955,
+      "git_blob": "050bcd6c1ec2964d76ff7f700c884b36eda550af",
+      "sha256": "7f8d2c4ef460de6181f148c813b9b0ade2143493fc6d6f1ef7b8637045fd06d1"
+    },
+    "l4v/misc/regression/run_tests.py": {
+      "bytes": 28503,
+      "git_blob": "85728d346a42f13b08aca62c9743d6b0dc7ccfc8",
+      "sha256": "0307b0fbc5fb6fa6c7b285ed74347e4ae7d0586b093d2d5d0c5ae1704e88646f"
+    },
+    "l4v/misc/regression/tests.xml": {
+      "bytes": 2454,
+      "git_blob": "34b9ef84118308d4ad969316aa60fb1ade46d3d7",
+      "sha256": "276a08b361c1cd6ad9f19c42e67585a0448c09c81f775bcb7747b26ccdc6f1f1"
+    },
+    "l4v/misc/regression/testspec.py": {
+      "bytes": 9868,
+      "git_blob": "4c040d5b3d95f49a065b716d50dac6a5ade5583a",
+      "sha256": "19934bf28503f1415b88e691f8f64df76337c7ebcaed5454033eca8feb66fb68"
+    },
+    "l4v/proof/Makefile": {
+      "bytes": 1592,
+      "git_blob": "94aec11f1128716353851e636274b6844ccda407",
+      "sha256": "e6d6b2455510cfd7d0ea2d45c29fa71376a377d1a9b44a0e438034391ac371ae"
+    },
+    "l4v/proof/ROOT": {
+      "bytes": 4314,
+      "git_blob": "f70b5815808cbe1cb66d9efb8787893ef615990c",
+      "sha256": "01160bd4b7648166982256fe01605d6347a551b5e35568ed7f0bbf7194dc55d6"
+    },
+    "l4v/proof/tests.xml": {
+      "bytes": 2437,
+      "git_blob": "20c9ec102f3e9f5341b9598b366fd635fb7dc744",
+      "sha256": "f970a3f2e3627c7124d887bda0f5e33a887a686f6f1cd4b93255a0501abffe6c"
+    },
+    "l4v/run_tests": {
+      "bytes": 4216,
+      "git_blob": "ff17b94a495cb55a2a9d6b8944a8f9ed13b0da40",
+      "sha256": "762122e2535275899d71604c13dea8ebb40ba44bf444d90907e472479fc1fa8c"
+    },
+    "l4v/spec/Makefile": {
+      "bytes": 2462,
+      "git_blob": "da368bb7d135ec57e0518b9cc3a57d98a5f22b5f",
+      "sha256": "743423a39a544f3f7c0a59664a2c0cea8920f123bf8751d428a72081e4182306"
+    },
+    "l4v/spec/ROOT": {
+      "bytes": 2716,
+      "git_blob": "3e802241cbe347100330995c4cb77e0e9010211a",
+      "sha256": "b2d2b32a1aabf3d7a4b2b632d2181efdb9d447b912e15c65045c96a193e6eb65"
+    },
+    "l4v/spec/cspec/c/Makefile": {
+      "bytes": 898,
+      "git_blob": "ceaf73a3b87f4f0aa8175c871c80d68a7cf7b855",
+      "sha256": "502530c2c0d1eebf4ff30f585932f69df50ae19d7bbeccd1972916ef0234d939"
+    },
+    "l4v/spec/cspec/c/kernel.mk": {
+      "bytes": 8040,
+      "git_blob": "a2bd6b43ee7aed4c8f444c46cb4af9ad03bc8b77",
+      "sha256": "5754508e7f45a6f450f2b7197d4d6f8409863fa6184edb022551681348218cdb"
+    },
+    "l4v/spec/tests.xml": {
+      "bytes": 1333,
+      "git_blob": "cae07e359004bfba9820bdd0b433dfecb6613e25",
+      "sha256": "f47dc12deb523e283e9271ce2e80f3a19e1c0b50a8d3dded69dfcfe1f9e02fcc"
+    },
+    "l4v/sys-init/tests.xml": {
+      "bytes": 743,
+      "git_blob": "58dbd403de230220ee9162806e5aa0104e68432c",
+      "sha256": "07d732fe42c786525310fbad428ba49bd5b8d90c9e534e3bc9902639c01cfd95"
+    },
+    "l4v/tools/tests.xml": {
+      "bytes": 1166,
+      "git_blob": "b51e94328d5c6734e1a536a61948379cadefed82",
+      "sha256": "ad6cb18be98235d6c1f4e583c3857502732296969260a049f6d184f8984fb8e1"
+    },
+    "seL4/configs/ARM_verified.cmake": {
+      "bytes": 225,
+      "git_blob": "555ec6568392ace156c9abc739e1cf091d48eaa7",
+      "sha256": "b00744c380026720a45294e698189ce7b97584084d5af520632bc5c22a7fb8e7"
+    },
+    "seL4/configs/X64_verified.cmake": {
+      "bytes": 931,
+      "git_blob": "33435fa89ffa69ddb1dce53ff9201f01bb60f3ac",
+      "sha256": "13712184f61f37068a419c55a72f128e730ddcb3be3d682b5845abbee0e4bb0a"
+    }
+  },
+  "isabelle_sessions_executed": 0,
+  "protocol_sha256": "54e2689c3172eb9883389b2b6fdcfc855dfc49b2470498bdc7e8216d975c9418",
+  "source_conditions": {
+    "global_defaults": {
+      "quick_and_dirty": "false",
+      "skip_proofs": "false"
+    },
+    "groups": {
+      "AINVS_QUICK_AND_DIRTY": [
+        {
+          "options": [
+            "quick_and_dirty"
+          ],
+          "session_theory": "AInvs:AInvsToplevel_AI"
+        }
+      ],
+      "CREFINE_QUICK_AND_DIRTY": [
+        {
+          "options": [
+            "quick_and_dirty"
+          ],
+          "session_theory": "CRefine:Refine_C"
+        }
+      ],
+      "REFINE_QUICK_AND_DIRTY": [
+        {
+          "options": [
+            "quick_and_dirty"
+          ],
+          "session_theory": "Refine:RefineToplevel_R"
+        }
+      ],
+      "SKIP_AINVS_PROOFS": [
+        {
+          "options": [
+            "quick_and_dirty",
+            "skip_proofs"
+          ],
+          "session_theory": "AInvs:AInvsToplevel_AI"
+        }
+      ],
+      "SKIP_DUPLICATED_PROOFS": [
+        {
+          "options": [
+            "quick_and_dirty",
+            "skip_proofs"
+          ],
+          "session_theory": "CBaseRefine:L4VerifiedLinks"
+        },
+        {
+          "options": [
+            "quick_and_dirty",
+            "skip_proofs"
+          ],
+          "session_theory": "CBaseRefine:Include_C"
+        }
+      ],
+      "SKIP_REFINE_PROOFS": [
+        {
+          "options": [
+            "quick_and_dirty",
+            "skip_proofs"
+          ],
+          "session_theory": "Refine:RefineToplevel_R"
+        }
+      ],
+      "SORRY_BITFIELD_PROOFS": [
+        {
+          "options": [
+            "quick_and_dirty"
+          ],
+          "session_theory": "CSpec:KernelInc_C"
+        }
+      ],
+      "SORRY_MODIFIES_PROOFS": [
+        {
+          "options": [
+            "quick_and_dirty"
+          ],
+          "session_theory": "CSpec:Substitute"
+        },
+        {
+          "options": [
+            "quick_and_dirty"
+          ],
+          "session_theory": "CKernel:Kernel_C"
+        }
+      ]
+    },
+    "scope": "source-declared eligible groups; no theory processing"
+  },
+  "tools": {
+    "make": {
+      "sha256": "8a229baf64671988cfb5af43ba3070c6ce7214cf32bcf96155115559d1466fa7",
+      "version": "GNU Make 4.4.1"
+    },
+    "python": {
+      "sha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+      "version": "Python 3.12.14"
+    },
+    "strace": {
+      "sha256": "69f88291a4e47f258b8e32b089c919a247509f063ef3d6afe5389939051102b3",
+      "version": "strace -- version 6.13"
+    }
+  }
+}

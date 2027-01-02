@@ -1,0 +1,14 @@
+{
+  "experiment": "POB012-FOUR-BIT-ROUTING-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "4e83e8b1adfdd86ceccb1ecab65e0848e76400a5",
+  "question": "Does the ordinary scalar Toolchain implement the exact signed 4-bit checked addition benchmark with a separately encoded overflow outcome and reject the archived wrap-on-overflow fault?",
+  "domain": "All 256 signed operand pairs in -8..7. Wide I64 input and return; value 8 is the disjoint overflow code.",
+  "criteria": [
+    "Check exact incoming bounds, returned exact sum or sentinel and exception-free requirements in the actual Boogie body and public refinement input.",
+    "Compare ordinary O0/O3 native outputs for all 256 pairs against independent wide addition and interval membership. Keep output/status semantics distinct from LLMLang built-in arithmetic errors.",
+    "Use an unchanged public and provided result contract for the actual wrap-on-overflow body. Independently verify the source witness and the whole finite mismatch count. Mandatory publication must refuse."
+  ],
+  "scope": "One bounded scalar adapter of the benchmark, one native C target and existing Boogie route. No claim about general I64 compiler correspondence or production 4-bit types."
+}

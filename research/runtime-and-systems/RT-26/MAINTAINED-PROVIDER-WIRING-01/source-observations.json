@@ -1,0 +1,212 @@
+{
+  "main": {
+    "commit": "153976c60f209f761da543f3a8b7e3e3760287f9",
+    "blobs": {
+      "draft/src/server/lib.rs": "2af164228dd52d32478ef0a4a0b4c07aefd925de",
+      "draft/src/server/native.rs": "f697b28fae700270abad97aa16195ec58df9c82e",
+      "draft/src/server/native_local_tasks.rs": "0c0e17c5ba891c6000495b3b70050a4cbd9b784b",
+      "draft/src/server/interval_accounting.rs": "be6ce0d9f633089bd24a8de0244a1725752d24df",
+      "draft/src/server/interval_trace.rs": "d42bb3b0f6d0e95d8d51c7541d3b0555c2e4f7b3",
+      "draft/build/server/tests/interval_accounting.rs": "905411c47feec053b4e6d159247f5c6ffba4f741",
+      "draft/build/server/tests/interval_trace.rs": "e2e5fb3ca7401a3671d9806d8fc0b3a83dc85063",
+      ".github/workflows/llmlang-server-build.yml": "1dae6fda9a588d0eb9192111f8dbb2105e1bb19d",
+      "draft/adr/056-resource-accounting-and-attribution.md": "e361fccf690dd293e797de09adb68eb65e3147c5"
+    },
+    "patterns": {
+      "managed_scheduler_inclusion": [
+        {
+          "line": 4393,
+          "source": "translation_unit.push_str(include_str!(\"native_local_tasks.rs\"));"
+        }
+      ],
+      "ordinary_accounting_references": [],
+      "trace_harness": [
+        {
+          "line": 5,
+          "source": "#[path = \"../../../src/server/interval_accounting.rs\"]"
+        },
+        {
+          "line": 6,
+          "source": "mod interval_accounting;"
+        },
+        {
+          "line": 7,
+          "source": "#[path = \"../../../src/server/interval_trace.rs\"]"
+        },
+        {
+          "line": 8,
+          "source": "mod interval_trace;"
+        },
+        {
+          "line": 12,
+          "source": "include!(\"../../../src/server/native_local_tasks.rs\");"
+        },
+        {
+          "line": 22,
+          "source": "use rustix::time::{clock_gettime, ClockId};"
+        },
+        {
+          "line": 75,
+          "source": "let reading = clock_gettime(ClockId::ThreadCPUTime);"
+        }
+      ],
+      "accounting_harness": [
+        {
+          "line": 1,
+          "source": "#[path = \"../../../src/server/interval_accounting.rs\"]"
+        }
+      ],
+      "ci_test_routes": [
+        {
+          "line": 42,
+          "source": "run: cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test interval_accounting"
+        },
+        {
+          "line": 45,
+          "source": "cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test interval_trace projection::"
+        }
+      ],
+      "ledger_roles": [
+        {
+          "line": 7,
+          "source": "pub(super) struct Owner {"
+        },
+        {
+          "line": 17,
+          "source": "pub(super) struct Clock(pub(super) u64, pub(super) u64);"
+        },
+        {
+          "line": 26,
+          "source": "pub(super) enum Work {"
+        },
+        {
+          "line": 33,
+          "source": "pub(super) enum Event {"
+        },
+        {
+          "line": 57,
+          "source": "pub(super) fn exact_cpu_ns(self) -> Option<u128> {"
+        },
+        {
+          "line": 104,
+          "source": "pub(super) fn delegate(&mut self, invocation: u64, owner: Owner) -> Result<(), Error> {"
+        }
+      ],
+      "trace_roles": [
+        {
+          "line": 12,
+          "source": "pub(super) enum Boundary {"
+        },
+        {
+          "line": 36,
+          "source": "pub(super) fn replay(trace: impl IntoIterator<Item = Boundary>) -> Result<Ledger, Error> {"
+        }
+      ]
+    }
+  },
+  "integration": {
+    "commit": "f19868791f96dbc7644676b61c80bc19450e851b",
+    "blobs": {
+      "draft/src/server/lib.rs": "2af164228dd52d32478ef0a4a0b4c07aefd925de",
+      "draft/src/server/native.rs": "f697b28fae700270abad97aa16195ec58df9c82e",
+      "draft/src/server/native_local_tasks.rs": "0c0e17c5ba891c6000495b3b70050a4cbd9b784b",
+      "draft/src/server/interval_accounting.rs": "be6ce0d9f633089bd24a8de0244a1725752d24df",
+      "draft/src/server/interval_trace.rs": "d42bb3b0f6d0e95d8d51c7541d3b0555c2e4f7b3",
+      "draft/build/server/tests/interval_accounting.rs": "905411c47feec053b4e6d159247f5c6ffba4f741",
+      "draft/build/server/tests/interval_trace.rs": "e2e5fb3ca7401a3671d9806d8fc0b3a83dc85063",
+      ".github/workflows/llmlang-server-build.yml": "1dae6fda9a588d0eb9192111f8dbb2105e1bb19d",
+      "draft/adr/056-resource-accounting-and-attribution.md": "e361fccf690dd293e797de09adb68eb65e3147c5"
+    },
+    "patterns": {
+      "managed_scheduler_inclusion": [
+        {
+          "line": 4393,
+          "source": "translation_unit.push_str(include_str!(\"native_local_tasks.rs\"));"
+        }
+      ],
+      "ordinary_accounting_references": [],
+      "trace_harness": [
+        {
+          "line": 5,
+          "source": "#[path = \"../../../src/server/interval_accounting.rs\"]"
+        },
+        {
+          "line": 6,
+          "source": "mod interval_accounting;"
+        },
+        {
+          "line": 7,
+          "source": "#[path = \"../../../src/server/interval_trace.rs\"]"
+        },
+        {
+          "line": 8,
+          "source": "mod interval_trace;"
+        },
+        {
+          "line": 12,
+          "source": "include!(\"../../../src/server/native_local_tasks.rs\");"
+        },
+        {
+          "line": 22,
+          "source": "use rustix::time::{clock_gettime, ClockId};"
+        },
+        {
+          "line": 75,
+          "source": "let reading = clock_gettime(ClockId::ThreadCPUTime);"
+        }
+      ],
+      "accounting_harness": [
+        {
+          "line": 1,
+          "source": "#[path = \"../../../src/server/interval_accounting.rs\"]"
+        }
+      ],
+      "ci_test_routes": [
+        {
+          "line": 42,
+          "source": "run: cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test interval_accounting"
+        },
+        {
+          "line": 45,
+          "source": "cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --test interval_trace projection::"
+        }
+      ],
+      "ledger_roles": [
+        {
+          "line": 7,
+          "source": "pub(super) struct Owner {"
+        },
+        {
+          "line": 17,
+          "source": "pub(super) struct Clock(pub(super) u64, pub(super) u64);"
+        },
+        {
+          "line": 26,
+          "source": "pub(super) enum Work {"
+        },
+        {
+          "line": 33,
+          "source": "pub(super) enum Event {"
+        },
+        {
+          "line": 57,
+          "source": "pub(super) fn exact_cpu_ns(self) -> Option<u128> {"
+        },
+        {
+          "line": 104,
+          "source": "pub(super) fn delegate(&mut self, invocation: u64, owner: Owner) -> Result<(), Error> {"
+        }
+      ],
+      "trace_roles": [
+        {
+          "line": 12,
+          "source": "pub(super) enum Boundary {"
+        },
+        {
+          "line": 36,
+          "source": "pub(super) fn replay(trace: impl IntoIterator<Item = Boundary>) -> Result<Ledger, Error> {"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "make": {"canonicalBody": "{ record::@PACKAGE@::Open { @SENTINEL@ phase: 0i64, credit: 7i64 } }"},
+  "first": {"canonicalBody": "{ self.phase = 1i64; }"},
+  "second": {"canonicalBody": "{ self.credit = self.credit; self.phase = 1i64; }"},
+  "projected": {"canonicalBody": "{ record::@PACKAGE@::Sealed { @SENTINEL@ phase: 1i64, credit: owner.credit } }"},
+  "constant": {"canonicalBody": "{ record::@PACKAGE@::Sealed { @SENTINEL@ phase: 1i64, credit: 7i64 } }"},
+  "invalid": {"canonicalBody": "{ record::@PACKAGE@::Sealed { @SENTINEL@ phase: 0i64, credit: 7i64 } }"},
+  "wrong": {"canonicalBody": "{ self.phase = 1i64; }"}
+}

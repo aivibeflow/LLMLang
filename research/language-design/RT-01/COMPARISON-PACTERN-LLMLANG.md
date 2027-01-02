@@ -1,0 +1,59 @@
+# Pactern and LLMLang
+
+**Research item** — RT-01, related-project comparison  
+**Status** — Source review completed for the pinned revisions. No architecture decision is proposed for adoption here.  
+**Evidence** — Documentation, implementation, and test inspection. The builds, tests, and benchmarks were not rerun for this study.
+
+## Scope
+
+Pactern and LLMLang both let coding agents propose implementation changes that independent tools check against contracts. This review asks which guarantees survive when an agent changes both code and its specification, and how the two toolchains track the resulting evidence. It compares Pactern 0.1.0 at revision [29f020f4](https://github.com/andrewarrow/pactern/commit/29f020f4a3929d2245caa962d94de001b06313ac) and LLMLang at revision [3030a53f](https://github.com/aivibeflow/LLMLang/commit/3030a53f7cd86107e3a18ad0d0c2389dc8677c92).
+
+**Hypothesis** — The implementations enforce distinct checks when a proposal changes a contract as well as a body. An LLMLang check that rejects publication unless an external owner approved the exact protected diff would narrow this distinction.
+
+The source review followed each project's documented workflow into the implementation and relevant regression fixtures. Separate reviewers traced the Pactern gate and LLMLang publication independently through the same pinned code and agreed on the distinction between authority to change a contract and verification against the selected contract. This provides source-level corroboration.
+
+## Architecture and implementation
+
+| Area | Pactern | LLMLang |
+| --- | --- | --- |
+| Program representation | Textual `.ptn` modules and separate `.pact.ptn` contracts. A managed identity ledger preserves declaration IDs across supported edits and renames. | A typed Semantic Program Graph (SPG) with immutable, content-addressed objects. The MCP server accepts structured Change Sets, including Rust-shaped source bodies and structured shorthand for scalar bodies. |
+| Changes | CLI and JSON semantic operations inspect dependencies and stage edits against an exact revision. Accepted edits publish a managed snapshot atomically. | MCP operations edit a workspace against an expected revision, verify that revision, and publish an immutable package snapshot. Exact calls pin both a callee implementation and a caller-required contract. |
+| Contracts | A named pact attaches preconditions and postconditions to a function. An external baseline protects pacts, their helper dependencies, and accepted signatures and effect bounds in the managed workflow. | An interface declares a public contract, a function declares a provided contract, and a call can pin a required contract. The verifier checks the body, refinement of public guarantees, and compatibility at calls. |
+| Verification | An external Z3 checks a pure, loop-free fragment with acyclic calls and finite data types. The interpreter and generated Wasm can enforce guards at runtime. Evidence can bind proofs, tests, and guard maps to source, artifact, tools, and policy. | Boogie and Z3 check scalar contracts. Direct SMT paths check selected floating-point and state obligations. The server reuses proofs when their inputs and tool fingerprints still match. An optional certificate path covers selected integer and Boolean record-construction invariants. |
+| Execution | Rust toolchain, reference interpreter, and C-to-Wasm backend. The bundled host limits execution and memory. The current Wasm artifacts specialize entry arguments. | Rust-based toolchain with native builds for Linux x86-64 and restricted hosted macOS ARM64 builds. Supported native profiles include C interoperability, SIMD, threads, and atomics. Native process cases run with the server user's permissions. |
+| Maturity | Developer preview. The quota fixture uses in-memory storage and a scripted repair. | Working MCP and native profiles, including a bounded LLMLang-to-Rust bootstrap. The broader model linking requirements, design, and implementation remains under research. |
+
+Sources for the table are the [Pactern CLI](https://github.com/andrewarrow/pactern/blob/29f020f4/docs/cli/0.1.0/README.md), [semantic workspaces](https://github.com/andrewarrow/pactern/blob/29f020f4/docs/semantic.md), [verification guide](https://github.com/andrewarrow/pactern/blob/29f020f4/docs/verification.md), [LLMLang server guide](https://github.com/aivibeflow/LLMLang/blob/3030a53f/draft/docs/server.md), [server implementation guide](https://github.com/aivibeflow/LLMLang/blob/3030a53f/draft/build/server/README.md), and [bootstrap package](https://github.com/aivibeflow/LLMLang/blob/3030a53f/draft/packages/bootstrap_rust_compiller/README.md).
+
+## The same postcondition in both tools
+
+Both projects document a function whose postcondition is `result == 42`. In Pactern the body is `fn answer() -> I64 { return 42; }` and a separate file declares `pact answer_is_42 for answer { ensures result == 42; }`. In LLMLang a Change Set creates the contract with `put_contract`, attaches it to the function with `put_function`, attaches it to the public interface with `put_interface`, and binds that interface to the function. Pactern's text spells out the function and pact compactly. LLMLang's operations expose the links explicitly so the same public interface can be checked against another implementation. [Pactern example](https://github.com/andrewarrow/pactern/blob/29f020f4/docs/candidate.md#L18-L49) · [LLMLang example](https://github.com/aivibeflow/LLMLang/blob/3030a53f/draft/docs/server.md#L379-L421)
+
+Returning `41` under the original contract violates a postcondition in either toolchain. Pactern can catch the violation during guarded execution as well as static verification. LLMLang's `verify_workspace` checks the body against the contract on that revision. The workflows diverge when the proposal also changes the contract.
+
+```mermaid
+flowchart TD
+    P["Pactern managed change"] --> B["Compare protected inputs with the external baseline"]
+    B -->|Protected inputs changed| A["Require approval for the exact specification diff"]
+    B -->|Protected inputs preserved| E["Check required evidence"]
+    A -->|Approval matches| E
+    E -->|Checks pass| S["Publish managed snapshot"]
+    L["LLMLang Change Set"] --> G["Validate candidate SPG and resolve exact references"]
+    G --> V["Verify body, public refinement, and call obligations"]
+    V -->|Publication checks pass| T["Publish immutable package snapshot"]
+```
+
+The left path shows Pactern's current managed acceptance gate. The right path shows the checks in LLMLang's MCP publication path. The diagram shows successful progression and the extra Pactern approval step for edits to protected inputs.
+
+- **Pactern.** The quota example asks for four units when three are available. The defective implementation fails verification, and the guarded execution rolls back without a write. The demo tries replacing the quota pact with `ensures true` through both a text edit and a semantic operation. The external baseline rejects both attempts. An approved specification change binds the base revision, candidate revision, baseline, and complete diff. [Quota workflow](https://github.com/andrewarrow/pactern/blob/29f020f4/docs/verification.md#L99-L125) · [Approval and trust boundary](https://github.com/andrewarrow/pactern/blob/29f020f4/docs/semantic.md#L85-L108)
+- **LLMLang.** A regression test leaves the public guarantee of exact equality in place and gives the new provider a weaker guarantee that the result is finite. Publication fails at public refinement. A separate test edits an open workspace to change the body and public contract from 42 to 43 and checks that old verification runs disappear from the new revision. The RFC describes review policy. The inspected `commit_workspace` path checks the candidate revision and its verification report. The source review did not identify an external, exact-diff approval check comparable to Pactern's in that path. [Refinement test](https://github.com/aivibeflow/LLMLang/blob/3030a53f/draft/build/server/tests/verification_reuse_target.py#L191-L215) · [Contract edit fixture](https://github.com/aivibeflow/LLMLang/blob/3030a53f/draft/build/server/tests/mcp_e2e.py#L262-L284) · [Evidence invalidation test](https://github.com/aivibeflow/LLMLang/blob/3030a53f/draft/build/server/tests/mcp_e2e.py#L2388-L2400) · [Publication implementation](https://github.com/aivibeflow/LLMLang/blob/3030a53f/draft/src/server/lib.rs#L2389-L2460) · [RFC](https://github.com/aivibeflow/LLMLang/blob/3030a53f/draft/RFC.md#L1695)
+
+## Implications for LLMLang
+
+Pactern's protection of contract dependencies complements LLMLang's immutable objects and refinement checks. Immutability preserves the old contract and its identity. An approval policy governs whether a new snapshot may select a weaker contract or alter the evidence required for publication. One candidate design would let agents propose a body repair under a fixed public contract and require a separately authorized semantic diff for changes to protected requirements. The approval could bind the base and candidate snapshot identities, protected dependency closure, and applicable verification policy. A deliberately approved breaking change could still publish a new interface revision while existing callers retain their original pins.
+
+The current baseline checks selected contracts and preserves version history. An external Git review policy could additionally protect package changes with little server work, at the cost of reviewing a repository diff and relying on every publication route to honor it. A Toolchain gate could check the semantic change directly at publication, with the added cost of defining protected inputs and maintaining approval and revocation state. The [research dependency map](../../research-management/RESEARCH-DEPENDENCY-MAP.md) tracks the dependence of requirement capture on human review in DEP-001. The [accepted identity rules](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) provide the identities for such a gate. The candidate is worth testing if its protected inventory covers every route to a weaker obligation. A bypass in the helper or evidence-policy cases would refute that coverage and require revising the inventory before adoption.
+
+The design would need rules for changes that preserve meaning, stale approvals after a rebase, and transitive edits to helpers, test selection, or verifier settings. A focused experiment could compare body-only repairs, direct contract weakening, helper weakening, and reuse of an approval after a concurrent edit. The fixtures should distinguish authorization failures, proof failures, and legitimate version changes. LLMLang's requirement-evolution prototype already models a narrower business-rule revision that leaves other callers and the common implementation unchanged. [Requirement evolution prototype](https://github.com/aivibeflow/LLMLang/blob/3030a53f/research/PROTOTYPES/DEPENDENCY-GRAPH-01/PROTOTYPE-16-RESULTS.md)
+
+Pactern's bounded Wasm host is relevant to running candidate code with restricted authority. LLMLang's native interoperability and distinct caller, provider, and public contracts address a different set of deployment and composition needs. The projects' current targets, proof fragments, and examples differ. There is no matched workload and model run in this review from which to rank startup time, runtime speed, token use, or repair success. Pactern's published 30% token and 50% repair-cycle reduction targets were still unmeasured at the pinned revision. [Pactern evaluation](https://github.com/andrewarrow/pactern/blob/29f020f4/docs/alpha-evaluation.md#L24-L32) · [Open evaluation criteria](https://github.com/andrewarrow/pactern/blob/29f020f4/docs/alpha-evaluation.md#L56-L68)

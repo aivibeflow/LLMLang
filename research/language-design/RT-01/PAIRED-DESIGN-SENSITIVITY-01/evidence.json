@@ -1,0 +1,475 @@
+{
+  "assumptions": {
+    "alpha_two_sided": "1/20",
+    "cluster_signs": "independent",
+    "maximum_nominal_count_searched": 400,
+    "target_power": "4/5",
+    "tie_conditioning": "discard observed ties before computing the discrete p value"
+  },
+  "checker_sha256": "ada169c9c8fed3e2c8dc35292ba34e9d0fc674969b4240c7406a13f771c0c0fd",
+  "controls": {
+    "duplicate_each_pilot_sign_five_times": {
+      "distinct_4_wins": {
+        "decimal": 0.125,
+        "fraction": "1/8"
+      },
+      "incorrect_20_wins": {
+        "decimal": 1.91e-06,
+        "fraction": "1/524288"
+      }
+    },
+    "duplicate_each_role_sign": {
+      "distinct_6_wins_1_loss": {
+        "decimal": 0.125,
+        "fraction": "1/8"
+      },
+      "incorrect_12_wins_2_losses": {
+        "decimal": 0.01293945,
+        "fraction": "53/4096"
+      }
+    },
+    "no_discordant_clusters": null,
+    "one_tied_project_6_wins": {
+      "decimal": 0.03125,
+      "fraction": "1/32"
+    },
+    "refused_rosters": {
+      "duplicated_role": "incomplete or duplicate role roster",
+      "missing_audit": "incomplete or duplicate role roster",
+      "role_claims_new_project": "wrong distinct-project count",
+      "split_crosses_project": "split crossed public project"
+    },
+    "two_tied_projects_5_wins": {
+      "decimal": 0.0625,
+      "fraction": "1/16"
+    }
+  },
+  "hypothetical_sensitivity": [
+    {
+      "conditional_win_probability": "3/5",
+      "first_count_at_target": 199,
+      "power_at_4": {
+        "decimal": 0.0,
+        "fraction": "0"
+      },
+      "power_at_7": {
+        "decimal": 0.029632,
+        "fraction": "463/15625"
+      },
+      "power_at_first_count": {
+        "decimal": 0.8037146,
+        "fraction": "400122258498864773168497463202276925526499400257664817330148800973767283223425191689491939798964330022088229726648072677042941769258650933/497841222228891336571525124302409939247220173497693370648089329183175906722830675294715585850057089356557327164409798569977283477783203125"
+      },
+      "power_at_previous_count": {
+        "decimal": 0.77955939,
+        "fraction": "77619360030414670475402737881933708190525870032757049062642234267304780455631325906595215664572432737162098032920236478933954658489864049/99568244445778267314305024860481987849444034699538674129617865836635181344566135058943117170011417871311465432881959713995456695556640625"
+      },
+      "tie_probability": "0"
+    },
+    {
+      "conditional_win_probability": "3/5",
+      "first_count_at_target": 272,
+      "power_at_4": {
+        "decimal": 0.0,
+        "fraction": "0"
+      },
+      "power_at_7": {
+        "decimal": 0.01976273,
+        "fraction": "252963/12800000"
+      },
+      "power_at_first_count": {
+        "decimal": 0.80041519,
+        "fraction": "24295964049179357368438677198809288930317335681571352080779858819218873533355555183087610439346629273331810466511182317367626469335353689235223660677153578095403784783618941231752219306362411511897006151748237221575015966306620291382624243370838134514719167186152697598546052734561559440423435618613727184793545779665709505968661658487559764103692299827/30354201441027016733116592294117482916287606860189680019559568902170379456331382784000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "power_at_previous_count": {
+        "decimal": 0.79895586,
+        "fraction": "303145837364742309904411554198162402702991563007124518103405480353090117791968591936279426034436140593130461268968223243159357342755572303758483276674652007178786111061245230488502988650552808479508685987817280471360127829178651346324350728891399982360350936790226681196070656461560914894392078090028172936774226798175403929501601613490695957279320361/379427518012837709163957403676468536453595085752371000244494611277129743204142284800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "tie_probability": "1/4"
+    },
+    {
+      "conditional_win_probability": "7/10",
+      "first_count_at_target": 49,
+      "power_at_4": {
+        "decimal": 0.0,
+        "fraction": "0"
+      },
+      "power_at_7": {
+        "decimal": 0.082573,
+        "fraction": "82573/1000000"
+      },
+      "power_at_first_count": {
+        "decimal": 0.81000236,
+        "fraction": "202500590290671394238909341818617804139229951549/250000000000000000000000000000000000000000000000"
+      },
+      "power_at_previous_count": {
+        "decimal": 0.74946571,
+        "fraction": "187366426280185506774253709414638346610105376069/250000000000000000000000000000000000000000000000"
+      },
+      "tie_probability": "0"
+    },
+    {
+      "conditional_win_probability": "7/10",
+      "first_count_at_target": 69,
+      "power_at_4": {
+        "decimal": 0.0,
+        "fraction": "0"
+      },
+      "power_at_7": {
+        "decimal": 0.04789246,
+        "fraction": "156934017/3276800000"
+      },
+      "power_at_first_count": {
+        "decimal": 0.80606683,
+        "fraction": "175545810838986697935006044037805735683276199021772112415795750392923348407912002171607738670331628857572841/217780714829400616616559748756331655331840000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "power_at_previous_count": {
+        "decimal": 0.79993612,
+        "fraction": "435526651213296953030843536310029361121995149398779420967735791394490139854131832657289438877134383401695001/544451787073501541541399371890829138329600000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "tie_probability": "1/4"
+    },
+    {
+      "conditional_win_probability": "4/5",
+      "first_count_at_target": 20,
+      "power_at_4": {
+        "decimal": 0.0,
+        "fraction": "0"
+      },
+      "power_at_7": {
+        "decimal": 0.209728,
+        "fraction": "3277/15625"
+      },
+      "power_at_first_count": {
+        "decimal": 0.80420797,
+        "fraction": "76695248197169/95367431640625"
+      },
+      "power_at_previous_count": {
+        "decimal": 0.6732882,
+        "fraction": "102735626177/152587890625"
+      },
+      "tie_probability": "0"
+    },
+    {
+      "conditional_win_probability": "4/5",
+      "first_count_at_target": 31,
+      "power_at_4": {
+        "decimal": 0.0,
+        "fraction": "0"
+      },
+      "power_at_7": {
+        "decimal": 0.10966324,
+        "fraction": "2807379/25600000"
+      },
+      "power_at_first_count": {
+        "decimal": 0.81342807,
+        "fraction": "349364694590632301268209286193829321229/429496729600000000000000000000000000000"
+      },
+      "power_at_previous_count": {
+        "decimal": 0.7983179,
+        "fraction": "171437463046186074456389271271971900927/214748364800000000000000000000000000000"
+      },
+      "tie_probability": "1/4"
+    },
+    {
+      "conditional_win_probability": "9/10",
+      "first_count_at_target": 12,
+      "power_at_4": {
+        "decimal": 0.0,
+        "fraction": "0"
+      },
+      "power_at_7": {
+        "decimal": 0.478297,
+        "fraction": "478297/1000000"
+      },
+      "power_at_first_count": {
+        "decimal": 0.88913003,
+        "fraction": "88913002771/100000000000"
+      },
+      "power_at_previous_count": {
+        "decimal": 0.69735688,
+        "fraction": "1743392203/2500000000"
+      },
+      "tie_probability": "0"
+    },
+    {
+      "conditional_win_probability": "9/10",
+      "first_count_at_target": 16,
+      "power_at_4": {
+        "decimal": 0.0,
+        "fraction": "0"
+      },
+      "power_at_7": {
+        "decimal": 0.22936914,
+        "fraction": "751596813/3276800000"
+      },
+      "power_at_first_count": {
+        "decimal": 0.81184197,
+        "fraction": "3486834724755119957032869/4294967296000000000000000"
+      },
+      "power_at_previous_count": {
+        "decimal": 0.77882103,
+        "fraction": "4181263591977697849461/5368709120000000000000"
+      },
+      "tie_probability": "1/4"
+    }
+  ],
+  "live_outcomes": 0,
+  "pilot_proposed_maximum_runs": 40,
+  "pilot_proposed_paired_runs_per_task": 5,
+  "pin": "2d69557ca52aed2e120b392f92a55be1009e6829",
+  "public_pilot_tasks": {
+    "T01": {
+      "brief_path": "agent-test-tasks/examples/T01-line-total.md",
+      "brief_sha256": "c8d25b120c0554887ad4df6ceca3b25b9abb489b5324271be28b27bcf8ca6724"
+    },
+    "T02": {
+      "brief_path": "agent-test-tasks/examples/T02-threshold-discount.md",
+      "brief_sha256": "29c26df9fc592570eee598a2df265a9502947944749c28f2c523ade5538d1b0a"
+    },
+    "T03": {
+      "brief_path": "agent-test-tasks/examples/T03-extract-the-pricing-rule.md",
+      "brief_sha256": "a6448b940f9e1aad8e015f3302f8a256c09ea8e608b264ee4484dff5e7a9a634"
+    },
+    "T04": {
+      "brief_path": "agent-test-tasks/examples/T04-capped-member-discount.md",
+      "brief_sha256": "3c091690b9de08d301b1dc4a0c49ca55d7fc546f789abeee62151322e9dd025d"
+    }
+  },
+  "public_project_clusters": {
+    "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7": [
+      {
+        "brief_sha256": "b7f194d96406f75e71a1c1edf44d3a4fbb51a40ee6b393a66b9ce70b741cbe65",
+        "project_path": "agent-test-tasks/examples/projects/pricing.py",
+        "project_sha256": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7",
+        "role": "author",
+        "split": "public-development",
+        "task": "T56"
+      },
+      {
+        "brief_sha256": "81cc76c9822da61f158fe511cbd7fcb4a26e4157df788c51f0c526232dd89c6e",
+        "project_path": "agent-test-tasks/examples/projects/pricing.py",
+        "project_sha256": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7",
+        "role": "audit",
+        "split": "public-development",
+        "task": "T57"
+      }
+    ],
+    "617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e": [
+      {
+        "brief_sha256": "021c57bb91840876fb8cc5eb49b8656c6d9842c14ac885c9bc462943d34a6e1b",
+        "project_path": "agent-test-tasks/examples/projects/verification.py",
+        "project_sha256": "617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e",
+        "role": "author",
+        "split": "public-development",
+        "task": "T62"
+      },
+      {
+        "brief_sha256": "7a62f27a4f0267ec76b42a6526c04666393a657d55cb4edf7ab54b69daa1e268",
+        "project_path": "agent-test-tasks/examples/projects/verification.py",
+        "project_sha256": "617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e",
+        "role": "audit",
+        "split": "public-development",
+        "task": "T63"
+      }
+    ],
+    "6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c": [
+      {
+        "brief_sha256": "26c2d6bba2c62bd1995f994dd177177a310b0cd00eb893b06edb2f3aa544ea2f",
+        "project_path": "agent-test-tasks/examples/projects/lowering.py",
+        "project_sha256": "6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c",
+        "role": "author",
+        "split": "public-development",
+        "task": "T60"
+      },
+      {
+        "brief_sha256": "97b6333ff6295f6c0de33a8cf5df67c2335be5d8ba4c9d02c1f7317d669aea04",
+        "project_path": "agent-test-tasks/examples/projects/lowering.py",
+        "project_sha256": "6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c",
+        "role": "audit",
+        "split": "public-development",
+        "task": "T61"
+      }
+    ],
+    "84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a": [
+      {
+        "brief_sha256": "3548de3bcd095dc762d193192f13c83a7dd399f8f08b619cd3b6b11c9d0c8416",
+        "project_path": "agent-test-tasks/examples/projects/recovery.py",
+        "project_sha256": "84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a",
+        "role": "author",
+        "split": "public-development",
+        "task": "T66"
+      },
+      {
+        "brief_sha256": "2354247cfd1a57a568f4722c7ec9eddc7cbcc13f551deb03e5f8946820eeb6e5",
+        "project_path": "agent-test-tasks/examples/projects/recovery.py",
+        "project_sha256": "84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a",
+        "role": "audit",
+        "split": "public-development",
+        "task": "T67"
+      }
+    ],
+    "d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d": [
+      {
+        "brief_sha256": "f9fd6e44247391498abf469eb1e2cd9488a0a0a8ffb0ed42b863cc082d64b43e",
+        "project_path": "agent-test-tasks/examples/projects/commit.py",
+        "project_sha256": "d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d",
+        "role": "author",
+        "split": "public-development",
+        "task": "T64"
+      },
+      {
+        "brief_sha256": "d4aba9b027cd3d7dc6df3991d7028ba186c6422ea65462019e5c5656e5b5f03a",
+        "project_path": "agent-test-tasks/examples/projects/commit.py",
+        "project_sha256": "d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d",
+        "role": "audit",
+        "split": "public-development",
+        "task": "T65"
+      }
+    ],
+    "dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c": [
+      {
+        "brief_sha256": "b7f19a0c39c8d8ab0637905a18ac993bb4d2c015b617a203a95c7cadb2beca92",
+        "project_path": "agent-test-tasks/examples/projects/ledger.py",
+        "project_sha256": "dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c",
+        "role": "author",
+        "split": "public-development",
+        "task": "T58"
+      },
+      {
+        "brief_sha256": "f09f98e732c8c52cecf5d6f2b96544920f153110a46e13e24d0a54fc8367b14c",
+        "project_path": "agent-test-tasks/examples/projects/ledger.py",
+        "project_sha256": "dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c",
+        "role": "audit",
+        "split": "public-development",
+        "task": "T59"
+      }
+    ],
+    "ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8": [
+      {
+        "brief_sha256": "6d41e9f506ff9992d0ba436950ae56f9ad52555e5cd9f0fb116ae007b580a30c",
+        "project_path": "agent-test-tasks/examples/projects/calculator.json",
+        "project_sha256": "ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8",
+        "role": "author",
+        "split": "public-development",
+        "task": "T68"
+      },
+      {
+        "brief_sha256": "7abc7389b97710d51cf1487b8cb996a67ee553d78a44d4e403ff2c80b0bedfc5",
+        "project_path": "agent-test-tasks/examples/projects/calculator.json",
+        "project_sha256": "ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8",
+        "role": "audit",
+        "split": "public-development",
+        "task": "T69"
+      }
+    ]
+  },
+  "python": "3.12.14",
+  "sources_sha256": {
+    "agent-test-tasks/CONTRACT-ONLY.md": "333bf607f2870ceaefebac071702adae570838667fdf4bc490d2e1a5c25a47ed",
+    "agent-test-tasks/PROTOCOL.md": "e577504a2c2756c8bb4edd3853bff221fe114b275a6ec36b5209129b0d0ef54c",
+    "agent-test-tasks/VARIANTS.md": "e728fad809bcd84d23c02cfe1bad43dcc78bf74dfbae897659469a9f980794f0",
+    "research/language-design/RT-01/PUBLIC-CALIBRATION-ROSTER-01/evidence.json": "1f42532e0bb6fc0275a747e71623b4679a1e1ae43a2efecd4015b64d50a536e4"
+  },
+  "thresholds": {
+    "4": {
+      "critical_two_sided_majority": null,
+      "minimum_one_sided_p": {
+        "decimal": 0.0625,
+        "fraction": "1/16"
+      },
+      "minimum_two_sided_p": {
+        "decimal": 0.125,
+        "fraction": "1/8"
+      }
+    },
+    "5": {
+      "critical_two_sided_majority": null,
+      "minimum_one_sided_p": {
+        "decimal": 0.03125,
+        "fraction": "1/32"
+      },
+      "minimum_two_sided_p": {
+        "decimal": 0.0625,
+        "fraction": "1/16"
+      }
+    },
+    "6": {
+      "critical_two_sided_majority": 6,
+      "minimum_one_sided_p": {
+        "decimal": 0.015625,
+        "fraction": "1/64"
+      },
+      "minimum_two_sided_p": {
+        "decimal": 0.03125,
+        "fraction": "1/32"
+      }
+    },
+    "7": {
+      "critical_two_sided_majority": 7,
+      "minimum_one_sided_p": {
+        "decimal": 0.0078125,
+        "fraction": "1/128"
+      },
+      "minimum_two_sided_p": {
+        "decimal": 0.015625,
+        "fraction": "1/64"
+      }
+    },
+    "8": {
+      "critical_two_sided_majority": 8,
+      "minimum_one_sided_p": {
+        "decimal": 0.00390625,
+        "fraction": "1/256"
+      },
+      "minimum_two_sided_p": {
+        "decimal": 0.0078125,
+        "fraction": "1/128"
+      }
+    },
+    "9": {
+      "critical_two_sided_majority": 8,
+      "minimum_one_sided_p": {
+        "decimal": 0.00195312,
+        "fraction": "1/512"
+      },
+      "minimum_two_sided_p": {
+        "decimal": 0.00390625,
+        "fraction": "1/256"
+      }
+    },
+    "10": {
+      "critical_two_sided_majority": 9,
+      "minimum_one_sided_p": {
+        "decimal": 0.00097656,
+        "fraction": "1/1024"
+      },
+      "minimum_two_sided_p": {
+        "decimal": 0.00195312,
+        "fraction": "1/512"
+      }
+    },
+    "14": {
+      "critical_two_sided_majority": 12,
+      "minimum_one_sided_p": {
+        "decimal": 6.104e-05,
+        "fraction": "1/16384"
+      },
+      "minimum_two_sided_p": {
+        "decimal": 0.00012207,
+        "fraction": "1/8192"
+      }
+    },
+    "20": {
+      "critical_two_sided_majority": 15,
+      "minimum_one_sided_p": {
+        "decimal": 9.5e-07,
+        "fraction": "1/1048576"
+      },
+      "minimum_two_sided_p": {
+        "decimal": 1.91e-06,
+        "fraction": "1/524288"
+      }
+    }
+  }
+}

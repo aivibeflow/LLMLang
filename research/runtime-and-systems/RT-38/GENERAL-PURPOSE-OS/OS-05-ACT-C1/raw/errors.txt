@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/tmp/llmlang-os-launch/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/check.py", line 77, in <module>
+    verify(changed, meta)
+  File "/tmp/llmlang-os-launch/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/check.py", line 35, in verify
+    cleanup = None if i else receipt(rows[0]["cleanup"], failed, 23)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/llmlang-os-launch/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/check.py", line 23, in receipt
+    fds = value[2]
+          ~~~~~^^^
+TypeError: 'NoneType' object is not subscriptable

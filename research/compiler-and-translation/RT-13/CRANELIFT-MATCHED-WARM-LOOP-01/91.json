@@ -1,0 +1,470 @@
+{
+  "adapter": {
+    "dependencies": {
+      "direct": {
+        "cranelift_codegen": {
+          "fingerprint": "ba337ed0c8482076",
+          "name": "libcranelift_codegen-bf011901b7214749.rlib",
+          "sha256": "c1d935d1063492e4c7c9c058a1fbaa7b3721c7df48d5488d99eac6fa3ce72264"
+        },
+        "cranelift_frontend": {
+          "fingerprint": "70d78da7e83b6f84",
+          "name": "libcranelift_frontend-d69d34ef910b001a.rlib",
+          "sha256": "4df903fa6c8d341b239102a651e470909ac9ef8f9ba8ac770a9ead7070d17a56"
+        },
+        "cranelift_jit": {
+          "fingerprint": "7f4b235206df724e",
+          "name": "libcranelift_jit-d3bc0e1a488f38e6.rlib",
+          "sha256": "7d964b0e9572fbb507b337bed8478a66328dc0cd2b5298e4b68ef854d803d4c8"
+        },
+        "cranelift_module": {
+          "fingerprint": "98bc657da397a4fc",
+          "name": "libcranelift_module-6c2928047e48cd91.rlib",
+          "sha256": "2a47b79d4855f19acd3ca9c213a31e30d95d9a53cca5280bca0445774cac49dc"
+        },
+        "cranelift_native": {
+          "fingerprint": "a450a398e7b4bf5c",
+          "name": "libcranelift_native-e65e368cfbfca6ab.rlib",
+          "sha256": "204da6ac169e8aa7454041f6cfb09854d357500c0e72e02478e90f3859038aa3"
+        }
+      },
+      "historical_fingerprint_sha256": "7774d2660057a718ae136741ebca6bf01ed0ad985b352c8108564337b1ac4b4c"
+    },
+    "exact_make_entry_sha256": "c937ef8d38272e7430bb5bed1645974d532c4a849f0f17c5884105842a5c927b",
+    "preparation_ns": 1365740065,
+    "source_sha256": "588c95edbc5bf1e6f706a16141b2a815a1d15c41fa74f2e2a7f5a19139c8d16d"
+  },
+  "affinity": [
+    4
+  ],
+  "artifacts": {
+    "aot_O0": {
+      "file_bytes": [
+        17112
+      ],
+      "file_sha256": [
+        "ae20b7ad79cdcab6d194ed6c396389c2709ba7763260fc8e74d46ff05ed706c1"
+      ],
+      "loaded_dependencies": {
+        "ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+        "libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+      },
+      "preparation_ns": 74265668
+    },
+    "aot_O3": {
+      "file_bytes": [
+        17104
+      ],
+      "file_sha256": [
+        "53a39b523be86e3090819dc4def654224d60cde1a374a0b59fe6d9308cb6ef44"
+      ],
+      "loaded_dependencies": {
+        "ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+        "libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+      },
+      "preparation_ns": 69561749
+    },
+    "cranelift_speed": {
+      "file_bytes": [
+        6875656
+      ],
+      "file_sha256": [
+        "4e6ad005a2fd8327ac2108ec3c1ad891011c9d773cf6b6a5e755b54443de6779"
+      ],
+      "loaded_dependencies": {
+        "ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+        "libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+        "libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+        "libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3"
+      },
+      "preparation_ns": 1365740065
+    },
+    "orc_O3": {
+      "file_bytes": [
+        53016,
+        1459
+      ],
+      "file_sha256": [
+        "44939fe35571fb59c491730fb4e39c5afeeb277d5bb3d1511d93128f61bcda3b",
+        "673734f40cd53c263b59a554f1a8fef6546ba618e9cf5fe1502e3024a54736bc"
+      ],
+      "loaded_dependencies": {
+        "ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+        "libLLVM.so.19.1": "3523f50f635d2a1ea47518a392451f2854b92823ceaf1345fb806099dd1a3b8a",
+        "libbsd.so.0": "167e3fa2b6320ce61534a48002e6d0921f61d61eae88a669c117e23ed3de9f37",
+        "libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+        "libedit.so.2": "4cde661dc336a1a835e605532086c629f6279a312374c91795215b8489ad4bcf",
+        "libffi.so.8": "922024ec5a23f7de1095b1cff2f6cbfb377b5d58cd51fd0ec2e8fe35427653e2",
+        "libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+        "liblzma.so.5": "7ca392e92ebb94b6f8ee094cbd5243185e4452377b94acc657f7ba8c8f9dda2c",
+        "libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+        "libmd.so.0": "1c8c51474c0eb67dabd9f1605097eb58195cdabef64427ae17cfcd2053c37479",
+        "libstdc++.so.6": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+        "libtinfo.so.6": "4013e7651ac68f547d8333517def25b2366c97eec7de7f06e105dbf3444ffebf",
+        "libxml2.so.2": "8f2643af68a9eba917929046806dabd1848867068d0eee0f6799288a8e886963",
+        "libz.so.1": "6c13931760210e8b391b63a337dfe4071346c4ad6e3827694edb7b6989bb16dd",
+        "libz3.so.4": "7accc397d4ac387468b09489bdaff9d82bfac4ca6a7e339b8fbb2167edf9c1c0",
+        "libzstd.so.1": "27f07c9a49c2c956bcfb64cd4712976586a66facbf15fc7f09bc37413b5f2b21"
+      },
+      "preparation_ns": 10124914413
+    }
+  },
+  "baseline": "3db116db5686e213c15240465a4b10269ee97a28",
+  "correctness_cases": 4596,
+  "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "host": "6.18.64",
+  "input_sha256": "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+  "launcher_template_sha256": "1f3037b005de7f913cf4be306f348655e2f086886159ba369cebe2af37787bc7",
+  "llvm_library_sha256": "3523f50f635d2a1ea47518a392451f2854b92823ceaf1345fb806099dd1a3b8a",
+  "machine_code": {
+    "clif_sha256": "4a88f95e1af72bae372310a8d60f11b5d7c84de8298c5309c8db23cd46f34257",
+    "function_bytes": 174,
+    "machine_sha256": "73329377537a30815974cb3329ee1e44c9d50637d78d7685f5b58601f18c8d3c"
+  },
+  "negative_controls": {
+    "aot_O0": 3661,
+    "aot_O3": 3661,
+    "cranelift_speed": 3661,
+    "orc_O3": 3661
+  },
+  "offline_availability": {
+    "available_rustlib_targets": [
+      "thumbv7m-none-eabi",
+      "x86_64-unknown-linux-gnu"
+    ],
+    "guest_C_runtime": {
+      "ld-linux-aarch64.so.1": "393ca646b316f6cb31dc82dc72becff344bf6491458f98c07036fea73f1db55e",
+      "libc.so.6": "ce67859ef338d8558a7fd7cff9a1effe5677ff9f7eea90641a2c051c51fab7ac"
+    },
+    "guest_runner_sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+    "guest_runner_version": "qemu-aarch64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+    "metadata_source_sha256": "536e506bb90914c243a12b397b9a998f85ae2cbd9ba02dfd03a9e155ca5ca0f4",
+    "rustc_sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "rustc_version": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7\n",
+    "targets": {
+      "aarch64-unknown-linux-gnu": {
+        "exit": 1,
+        "metadata_created": false,
+        "stderr": "error[E0463]: can't find crate for `std`\n  |\n  = note: the `aarch64-unknown-linux-gnu` target may not be installed\n  = help: consider downloading the target with `rustup target add aarch64-unknown-linux-gnu`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0463`.\n",
+        "stdlib": {},
+        "stdout": ""
+      },
+      "x86_64-unknown-linux-gnu": {
+        "exit": 0,
+        "metadata_created": true,
+        "stderr": "",
+        "stdlib": {
+          "libstd-1e40119a663b1e41.rlib": "f1dec841c9a7c7bf337870032a8ec20ed1833eb59fe24c2fa2ffce0601a6898e"
+        },
+        "stdout": ""
+      }
+    }
+  },
+  "oracle_table_sha256": "2ef155739aae55d227630a3833e5d2884eb0a99aa5d641e4c69ca24846ed41df",
+  "protocol_sha256": "bb93e032eba3bf60aaecc4e02694c67ecf2a8fc60797c9086f40004fc36d1bb4",
+  "reference_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+  "runner_sha256": "13f774d9cd7626d6fa5ad8ee6190882a975d30ceb5ba19f58c85518e87606933",
+  "samples": [
+    {
+      "batch": 0,
+      "materialization_ns": null,
+      "mode": "aot_O3",
+      "order": 0,
+      "process_ns": 46444735,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 26941226,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 0,
+      "materialization_ns": 516233,
+      "mode": "cranelift_speed",
+      "order": 1,
+      "process_ns": 48226247,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 28068853,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 0,
+      "materialization_ns": 7004343,
+      "mode": "orc_O3",
+      "order": 2,
+      "process_ns": 73837587,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 30654835,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 0,
+      "materialization_ns": null,
+      "mode": "aot_O0",
+      "order": 3,
+      "process_ns": 50990054,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29864295,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 1,
+      "materialization_ns": null,
+      "mode": "aot_O0",
+      "order": 0,
+      "process_ns": 55672332,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 35383169,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 1,
+      "materialization_ns": 9465787,
+      "mode": "orc_O3",
+      "order": 1,
+      "process_ns": 83638205,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29037572,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 1,
+      "materialization_ns": 358581,
+      "mode": "cranelift_speed",
+      "order": 2,
+      "process_ns": 46462568,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 27811341,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 1,
+      "materialization_ns": null,
+      "mode": "aot_O3",
+      "order": 3,
+      "process_ns": 46681907,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 27714647,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 2,
+      "materialization_ns": null,
+      "mode": "aot_O0",
+      "order": 0,
+      "process_ns": 49595987,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 30567140,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 2,
+      "materialization_ns": 7303777,
+      "mode": "orc_O3",
+      "order": 1,
+      "process_ns": 74359248,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29720261,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 2,
+      "materialization_ns": null,
+      "mode": "aot_O3",
+      "order": 2,
+      "process_ns": 47824424,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 28041711,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 2,
+      "materialization_ns": 379764,
+      "mode": "cranelift_speed",
+      "order": 3,
+      "process_ns": 47279259,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 27353221,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 3,
+      "materialization_ns": null,
+      "mode": "aot_O3",
+      "order": 0,
+      "process_ns": 47230843,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 27998481,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 3,
+      "materialization_ns": 383577,
+      "mode": "cranelift_speed",
+      "order": 1,
+      "process_ns": 45657754,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 26355811,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 3,
+      "materialization_ns": null,
+      "mode": "aot_O0",
+      "order": 2,
+      "process_ns": 50680172,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29574673,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 3,
+      "materialization_ns": 7247033,
+      "mode": "orc_O3",
+      "order": 3,
+      "process_ns": 75804602,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 31512192,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 4,
+      "materialization_ns": 390784,
+      "mode": "cranelift_speed",
+      "order": 0,
+      "process_ns": 47281904,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 27356486,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 4,
+      "materialization_ns": null,
+      "mode": "aot_O0",
+      "order": 1,
+      "process_ns": 49450247,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29747130,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 4,
+      "materialization_ns": null,
+      "mode": "aot_O3",
+      "order": 2,
+      "process_ns": 49615052,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29050362,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 4,
+      "materialization_ns": 7064256,
+      "mode": "orc_O3",
+      "order": 3,
+      "process_ns": 73405214,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29517024,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 5,
+      "materialization_ns": 7782567,
+      "mode": "orc_O3",
+      "order": 0,
+      "process_ns": 75735176,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 30798822,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 5,
+      "materialization_ns": null,
+      "mode": "aot_O0",
+      "order": 1,
+      "process_ns": 49941571,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29660196,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 5,
+      "materialization_ns": 368540,
+      "mode": "cranelift_speed",
+      "order": 2,
+      "process_ns": 46542004,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 27995730,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 5,
+      "materialization_ns": null,
+      "mode": "aot_O3",
+      "order": 3,
+      "process_ns": 47697946,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 27815517,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 6,
+      "materialization_ns": 578495,
+      "mode": "cranelift_speed",
+      "order": 0,
+      "process_ns": 49055797,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 26313631,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 6,
+      "materialization_ns": null,
+      "mode": "aot_O3",
+      "order": 1,
+      "process_ns": 45735075,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 27011319,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 6,
+      "materialization_ns": 7274921,
+      "mode": "orc_O3",
+      "order": 2,
+      "process_ns": 73756817,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29931715,
+      "warmup_sum": 82724185366951500
+    },
+    {
+      "batch": 6,
+      "materialization_ns": null,
+      "mode": "aot_O0",
+      "order": 3,
+      "process_ns": 50085648,
+      "timed_sum": 165448370733903000,
+      "warm_ns": 29680799,
+      "warmup_sum": 82724185366951500
+    }
+  ],
+  "seed": 91,
+  "shared_driver_sha256": "b9360f94043b07e1e7e71450659f474967193ed5f9584489bc3374774b4eff75",
+  "sources": {
+    "research/compiler-and-translation/RT-13/MODE-WARM-LOOP-01/37.json": "1fa55ee0f67472fa81491fe3d9ba4886505434d53c5c194f48c507503ef77a7e",
+    "research/compiler-and-translation/RT-13/MODE-WARM-LOOP-01/aot.c": "0e2dbe52c1ed1fe297bb04246e7b2405d0c914ab887968a1b92095ae8fe8ac99",
+    "research/compiler-and-translation/RT-13/MODE-WARM-LOOP-01/driver.c": "c785c0323c24c3e37c0298935cba3a400b3e7f8caf6c7321c66fd86fe324a9c8",
+    "research/compiler-and-translation/RT-13/MODE-WARM-LOOP-01/orc-main.cpp.in": "9db0ab91318a289bde213888a37c2005fae90984f7b5f99a3e4d2ffbc636d2df",
+    "research/compiler-and-translation/RT-13/MODE-WARM-LOOP-01/protocol.json": "0a64d104af3be6e1f70ea00d4c20fdedbf73b4eec2227ed4c016e539be96a4cf",
+    "research/compiler-and-translation/RT-13/MODE-WARM-LOOP-01/run.py": "2e5ca4376ff5b1d6ef7810f3dbc40b2c07674854cca8122bdfb60b72e98db4ea",
+    "research/compiler-and-translation/RT-13/cranelift-checked-add/Cargo.lock": "a1e15c5bf9db982ca119a5837dd34e77c6377fa7725f1fee41300ecc6f7491b7",
+    "research/compiler-and-translation/RT-13/cranelift-checked-add/Cargo.toml": "ca734ef44620882a29def1f7791d6d1e956ead29f495ed4bd7811c1a540ee9dd",
+    "research/compiler-and-translation/RT-13/cranelift-checked-add/results.json": "0af9833dd96e4dc89459d59ea968872ca79820c7e81eec7cc7e51f824fb2f69b",
+    "research/compiler-and-translation/RT-13/cranelift-checked-add/src/main.rs": "01aa9fa2b764fbb31d254ede34df3d6d978aa3e7b218940fbafb853c084609e2"
+  },
+  "timed_calls": 4596000,
+  "toolchain": {
+    "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "llvm": "Debian LLVM version 19.1.7"
+  },
+  "warm_calls": 2298000
+}

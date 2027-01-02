@@ -1,0 +1,23 @@
+{
+  "summary_reference": {
+    "canonicalBody": "{ return 128 * n + n * cost; }"
+  },
+  "summary_fold": {
+    "canonicalBody": "{ return (128 + cost) * n; }"
+  },
+  "summary_rescan": {
+    "canonicalBody": "{ return 128 * n + n * n * cost; }"
+  },
+  "read": {
+    "canonicalBody": "{ pob040_native::observe(selector) }"
+  },
+  "reference": {
+    "canonicalBody": "{\n    if n < 0i64 || n > 5i64 || cost < 0i64 || cost > 3i64 { return -1i64; }\n    if pob040_native::observe(-1i32) != 0i32 { return -1i64; }\n    let code = (cost as I32) + 1i32;\n    let mut item = 0i64;\n    let mut work = 0i64;\n    while item < n {\n        if pob040_native::observe(0i32) != 0i32 { return -1i64; }\n        if pob040_native::observe(code) != 0i32 { return -1i64; }\n        item += 1i64;\n        work += cost;\n    }\n    item * 128i64 + work\n}"
+  },
+  "fold": {
+    "canonicalBody": "{\n    if n < 0i64 || n > 5i64 || cost < 0i64 || cost > 3i64 { return -1i64; }\n    if pob040_native::observe(-1i32) != 0i32 { return -1i64; }\n    let code = (cost as I32) + 1i32;\n    let mut remaining = n;\n    let mut state = 0i64;\n    while remaining > 0i64 {\n        if pob040_native::observe(0i32) != 0i32 { return -1i64; }\n        if pob040_native::observe(code) != 0i32 { return -1i64; }\n        remaining -= 1i64;\n        state += 128i64 + cost;\n    }\n    state\n}"
+  },
+  "rescan": {
+    "canonicalBody": "{\n    if n < 0i64 || n > 5i64 || cost < 0i64 || cost > 3i64 { return -1i64; }\n    if pob040_native::observe(-1i32) != 0i32 { return -1i64; }\n    let code = (cost as I32) + 1i32;\n    let mut item = 0i64;\n    let mut work = 0i64;\n    while item < n {\n        if pob040_native::observe(0i32) != 0i32 { return -1i64; }\n        let mut scanned = 0i64;\n        while scanned < n {\n            if pob040_native::observe(code) != 0i32 { return -1i64; }\n            scanned += 1i64;\n            work += cost;\n        }\n        item += 1i64;\n    }\n    item * 128i64 + work\n}"
+  }
+}

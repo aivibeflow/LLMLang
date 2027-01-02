@@ -1,0 +1,57 @@
+{
+  "base_revision": "39e028609fe7d8665543f0238d720fbf2971e2e0",
+  "fixture_sha256": "8c27b29982c679b405e2c51c641d62a7f25cef82dc5ba83a985b026acfe325bb",
+  "fixture_theorems": [
+    "'encoding_four' depends on axioms: [propext]",
+    "'actions_four' depends on axioms: [propext]",
+    "'checked_four' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'encoding_implication' depends on axioms: [propext]",
+    "'actions_implication' depends on axioms: [propext]",
+    "'checked_implication' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'encoding_sat' depends on axioms: [propext]",
+    "'encoding_swapped' depends on axioms: [propext]",
+    "'encoding_unit' depends on axioms: [propext]",
+    "'actions_unit' depends on axioms: [propext]",
+    "'checked_unit' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "generic_theorems": [
+    "'LRATOrdered.exact' depends on axioms: [propext]",
+    "'LRATOrdered.all_preserved' depends on axioms: [propext]",
+    "'StrictLRATBaseline.checkActions_sound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LRATTrace.negated_exact' depends on axioms: [propext]",
+    "'LRATTrace.conflict_has_no_model' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LRATTrace.addition_sound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LRATTrace.sound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LRATTraceWire.encoding_roundtrip' depends on axioms: [propext]",
+    "'LRATTraceWire.canonical_meaning' depends on axioms: [propext]",
+    "'LRATTraceWire.verified_actions_sound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LRATTraceWire.verified_text_sound' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "inputs": {
+    "Ordered": "10b1b33e318a11c27b2bb7486f78cdf7ef6e8e49f8320782869bdc00317eb80c",
+    "Strict": "c7d47258b4918e04b2979c805efba81b993552ab09b1b98fd17b10498e041b12",
+    "Trace": "1698e9e9432a9dfbce46860fbcf645f241fda267debe9b789ee116a9aee5d018",
+    "Wire": "7a0e0aef04d9c651946e911648e3451e414452efe2b4712bad46cbda71301c1d",
+    "baseline_receipt": "06603e0dab14c816f401df303a402cf95200c1f3b1c01f98e28871470aa23577",
+    "baseline_runner": "60c63b63a3ec3f69a69882f64110c2822c738f0fec2f5a25ad015e7c0deb8f2b",
+    "native_receipt": "5002e53263a47d93ede9b575e06a41546e9036739a65bb34adc4acac34ec67f0"
+  },
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "lean_tool_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "python": "3.12.14",
+  "text_outcomes": {
+    "deleted_hint": "false",
+    "extra_step_after_close": "false",
+    "four": "true",
+    "implication": "true",
+    "malformed_terminator": "false",
+    "missing_empty_ending": "false",
+    "nonsequential_addition": "false",
+    "order_only": "false",
+    "out_of_scope_hint": "false",
+    "oversize_text": "false",
+    "swapped_formula": "false",
+    "unit": "true",
+    "wrong_hints": "false"
+  }
+}

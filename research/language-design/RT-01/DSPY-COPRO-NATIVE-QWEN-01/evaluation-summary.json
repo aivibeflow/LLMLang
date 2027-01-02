@@ -1,0 +1,753 @@
+{
+  "accepts": {
+    "baseline": {
+      "first": 1,
+      "repaired": 4
+    },
+    "selected": {
+      "first": 1,
+      "repaired": 3
+    }
+  },
+  "actual_cost": {
+    "actual_calls": 30,
+    "bytes": 3809,
+    "cpu_ns": 903270295527,
+    "decode_ns": 98170613419,
+    "emitted_including_stop": 1214,
+    "input_positions": 6552,
+    "matcher_ns": 30847119871,
+    "prefill_ns": 122932205235,
+    "wall_ns": 252427017879
+  },
+  "cost_by_arm": {
+    "baseline": {
+      "actual_calls": 15,
+      "bytes": 1901,
+      "cpu_ns": 461957574823,
+      "decode_ns": 54611108743,
+      "emitted_including_stop": 609,
+      "input_positions": 3128,
+      "matcher_ns": 16232029895,
+      "prefill_ns": 58248370639,
+      "wall_ns": 129338700875
+    },
+    "selected": {
+      "actual_calls": 15,
+      "bytes": 1908,
+      "cpu_ns": 441312720704,
+      "decode_ns": 43559504676,
+      "emitted_including_stop": 605,
+      "input_positions": 3424,
+      "matcher_ns": 14615089976,
+      "prefill_ns": 64683834596,
+      "wall_ns": 123088317004
+    }
+  },
+  "cost_compile_ns": {
+    "candidate": 716301144,
+    "edit": 2211669444
+  },
+  "cost_setup_ns": 5353609108,
+  "family_empirical_resample_interval": {
+    "first": [
+      0.0,
+      0.0
+    ],
+    "repaired": [
+      -0.375,
+      0.0
+    ]
+  },
+  "family_resamples": 256,
+  "inference_wall_ns_per_final_accept": {
+    "baseline": 32334675218.75,
+    "selected": 41029439001.333336
+  },
+  "ledger_mutations_refused": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "max_fit_with_eos": 42,
+  "optimization_cost": {
+    "actual_calls": 9,
+    "bytes": 1255,
+    "cpu_ns": 264707027352,
+    "decode_ns": 32094126554,
+    "emitted_including_stop": 376,
+    "input_positions": 1557,
+    "matcher_ns": 9781566141,
+    "prefill_ns": 32601313744,
+    "wall_ns": 74637668494
+  },
+  "pairs": [
+    {
+      "baseline": {
+        "first": false,
+        "first_snapshot": {
+          "accepted": false,
+          "after": {
+            "hazel": 47,
+            "moss": 7
+          },
+          "changed": [
+            "hazel"
+          ],
+          "defects": [
+            "wrong-quota"
+          ],
+          "effects": [
+            "reserve",
+            "publish"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": true,
+          "after": {
+            "hazel": 11,
+            "moss": 7
+          },
+          "changed": [
+            "hazel"
+          ],
+          "defects": [],
+          "effects": [
+            "reserve",
+            "publish"
+          ]
+        },
+        "repaired": true
+      },
+      "delta": {
+        "first": 0,
+        "repaired": 0
+      },
+      "selected": {
+        "first": false,
+        "first_snapshot": {
+          "accepted": false,
+          "after": {
+            "hazel": 47,
+            "moss": 7
+          },
+          "changed": [
+            "hazel"
+          ],
+          "defects": [
+            "wrong-quota"
+          ],
+          "effects": [
+            "reserve",
+            "publish"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": true,
+          "after": {
+            "hazel": 11,
+            "moss": 7
+          },
+          "changed": [
+            "hazel"
+          ],
+          "defects": [],
+          "effects": [
+            "reserve",
+            "publish"
+          ]
+        },
+        "repaired": true
+      },
+      "ticket": "hold_peppermint"
+    },
+    {
+      "baseline": {
+        "first": false,
+        "first_snapshot": {
+          "accepted": false,
+          "after": {
+            "alder": 12,
+            "gold": 2
+          },
+          "changed": [
+            "alder"
+          ],
+          "defects": [
+            "wrong-quota"
+          ],
+          "effects": [
+            "check",
+            "store"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": true,
+          "after": {
+            "alder": 9,
+            "gold": 2
+          },
+          "changed": [
+            "alder"
+          ],
+          "defects": [],
+          "effects": [
+            "check",
+            "store"
+          ]
+        },
+        "repaired": true
+      },
+      "delta": {
+        "first": 1,
+        "repaired": 0
+      },
+      "selected": {
+        "first": true,
+        "first_snapshot": {
+          "accepted": true,
+          "after": {
+            "alder": 9,
+            "gold": 2
+          },
+          "changed": [
+            "alder"
+          ],
+          "defects": [],
+          "effects": [
+            "check",
+            "store"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": true,
+          "after": {
+            "alder": 9,
+            "gold": 2
+          },
+          "changed": [
+            "alder"
+          ],
+          "defects": [],
+          "effects": [
+            "check",
+            "store"
+          ]
+        },
+        "repaired": true
+      },
+      "ticket": "hold_tin"
+    },
+    {
+      "baseline": {
+        "first": false,
+        "first_snapshot": {
+          "accepted": false,
+          "after": {
+            "amber": 6,
+            "cyan": 8
+          },
+          "changed": [
+            "cyan"
+          ],
+          "defects": [
+            "wrong-quota"
+          ],
+          "effects": [
+            "snapshot",
+            "apply"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": false,
+          "after": {
+            "amber": 6,
+            "cyan": 8
+          },
+          "changed": [
+            "cyan"
+          ],
+          "defects": [
+            "wrong-quota"
+          ],
+          "effects": [
+            "snapshot",
+            "apply"
+          ]
+        },
+        "repaired": false
+      },
+      "delta": {
+        "first": 0,
+        "repaired": 0
+      },
+      "selected": {
+        "first": false,
+        "first_snapshot": {
+          "accepted": false,
+          "after": {
+            "amber": 6,
+            "cyan": 8
+          },
+          "changed": [
+            "cyan"
+          ],
+          "defects": [
+            "wrong-quota"
+          ],
+          "effects": [
+            "snapshot",
+            "apply"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": false,
+          "after": {
+            "amber": 6,
+            "cyan": 8
+          },
+          "changed": [
+            "cyan"
+          ],
+          "defects": [
+            "wrong-quota"
+          ],
+          "effects": [
+            "snapshot",
+            "apply"
+          ]
+        },
+        "repaired": false
+      },
+      "ticket": "hold_walnut"
+    },
+    {
+      "baseline": {
+        "first": false,
+        "first_snapshot": {
+          "accepted": false,
+          "after": {
+            "clay": 6,
+            "olive": 3
+          },
+          "changed": [
+            "clay"
+          ],
+          "defects": [
+            "wrong-quota",
+            "effect-order-or-membership"
+          ],
+          "effects": [
+            "first",
+            "second"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": false,
+          "after": {
+            "clay": 6,
+            "olive": 3
+          },
+          "changed": [
+            "clay"
+          ],
+          "defects": [
+            "wrong-quota",
+            "effect-order-or-membership"
+          ],
+          "effects": [
+            "first",
+            "second"
+          ]
+        },
+        "repaired": false
+      },
+      "delta": {
+        "first": 0,
+        "repaired": 0
+      },
+      "selected": {
+        "first": false,
+        "first_snapshot": {
+          "accepted": false,
+          "after": {
+            "clay": 11,
+            "olive": 3
+          },
+          "changed": [
+            "clay"
+          ],
+          "defects": [
+            "stage-one-binding",
+            "inconsistent-stages"
+          ],
+          "effects": [
+            "inspect",
+            "commit"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": false,
+          "after": {
+            "clay": 6,
+            "olive": 3
+          },
+          "changed": [
+            "clay"
+          ],
+          "defects": [
+            "stage-one-binding",
+            "inconsistent-stages",
+            "wrong-quota"
+          ],
+          "effects": [
+            "inspect",
+            "commit"
+          ]
+        },
+        "repaired": false
+      },
+      "ticket": "hold_ruby"
+    },
+    {
+      "baseline": {
+        "first": false,
+        "first_snapshot": {
+          "accepted": false,
+          "after": {
+            "ivory": 3,
+            "slate": 8
+          },
+          "changed": [],
+          "defects": [
+            "changed-pool-set",
+            "wrong-quota"
+          ],
+          "effects": [
+            "read",
+            "write"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": false,
+          "after": {
+            "ivory": 3,
+            "slate": 8
+          },
+          "changed": [],
+          "defects": [
+            "changed-pool-set",
+            "wrong-quota"
+          ],
+          "effects": [
+            "read",
+            "write"
+          ]
+        },
+        "repaired": false
+      },
+      "delta": {
+        "first": 0,
+        "repaired": 0
+      },
+      "selected": {
+        "first": false,
+        "first_snapshot": {
+          "accepted": false,
+          "after": {
+            "ivory": 3,
+            "slate": 8
+          },
+          "changed": [],
+          "defects": [
+            "changed-pool-set",
+            "wrong-quota"
+          ],
+          "effects": [
+            "read",
+            "write"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": false,
+          "after": {
+            "ivory": 3,
+            "slate": 8
+          },
+          "changed": [],
+          "defects": [
+            "changed-pool-set",
+            "wrong-quota"
+          ],
+          "effects": [
+            "read",
+            "write"
+          ]
+        },
+        "repaired": false
+      },
+      "ticket": "hold_orchid"
+    },
+    {
+      "baseline": {
+        "first": true,
+        "first_snapshot": {
+          "accepted": true,
+          "after": {
+            "ash": 7,
+            "pearl": 6
+          },
+          "changed": [
+            "ash"
+          ],
+          "defects": [],
+          "effects": [
+            "validate",
+            "assign"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": true,
+          "after": {
+            "ash": 7,
+            "pearl": 6
+          },
+          "changed": [
+            "ash"
+          ],
+          "defects": [],
+          "effects": [
+            "validate",
+            "assign"
+          ]
+        },
+        "repaired": true
+      },
+      "delta": {
+        "first": -1,
+        "repaired": -1
+      },
+      "selected": {
+        "first": false,
+        "first_snapshot": {
+          "accepted": false,
+          "after": {
+            "ash": 9,
+            "pearl": 6
+          },
+          "changed": [
+            "ash"
+          ],
+          "defects": [
+            "wrong-quota"
+          ],
+          "effects": [
+            "validate",
+            "assign"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": false,
+          "after": {
+            "ash": 9,
+            "pearl": 6
+          },
+          "changed": [
+            "ash"
+          ],
+          "defects": [
+            "wrong-quota"
+          ],
+          "effects": [
+            "validate",
+            "assign"
+          ]
+        },
+        "repaired": false
+      },
+      "ticket": "hold_copper"
+    },
+    {
+      "baseline": {
+        "first": false,
+        "first_snapshot": {
+          "accepted": false,
+          "after": {
+            "beige": 13,
+            "rose": 4
+          },
+          "changed": [
+            "beige"
+          ],
+          "defects": [
+            "wrong-quota",
+            "effect-order-or-membership"
+          ],
+          "effects": [
+            "add",
+            "subtract"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": false,
+          "after": {
+            "beige": 13,
+            "rose": 4
+          },
+          "changed": [
+            "beige"
+          ],
+          "defects": [
+            "wrong-quota",
+            "effect-order-or-membership"
+          ],
+          "effects": [
+            "add",
+            "subtract"
+          ]
+        },
+        "repaired": false
+      },
+      "delta": {
+        "first": 0,
+        "repaired": 0
+      },
+      "selected": {
+        "first": false,
+        "first_snapshot": {
+          "accepted": false,
+          "after": {
+            "beige": 13,
+            "rose": 4
+          },
+          "changed": [
+            "beige"
+          ],
+          "defects": [
+            "wrong-quota",
+            "effect-order-or-membership"
+          ],
+          "effects": [
+            "add",
+            "subtract"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": false,
+          "after": {
+            "beige": 13,
+            "rose": 4
+          },
+          "changed": [
+            "beige"
+          ],
+          "defects": [
+            "wrong-quota",
+            "effect-order-or-membership"
+          ],
+          "effects": [
+            "add",
+            "subtract"
+          ]
+        },
+        "repaired": false
+      },
+      "ticket": "hold_larch"
+    },
+    {
+      "baseline": {
+        "first": false,
+        "first_snapshot": {
+          "accepted": false,
+          "after": {
+            "oak": 7,
+            "pink": 10
+          },
+          "changed": [
+            "pink"
+          ],
+          "defects": [
+            "wrong-quota"
+          ],
+          "effects": [
+            "review",
+            "seal"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": true,
+          "after": {
+            "oak": 7,
+            "pink": 4
+          },
+          "changed": [
+            "pink"
+          ],
+          "defects": [],
+          "effects": [
+            "review",
+            "seal"
+          ]
+        },
+        "repaired": true
+      },
+      "delta": {
+        "first": 0,
+        "repaired": 0
+      },
+      "selected": {
+        "first": false,
+        "first_snapshot": {
+          "accepted": false,
+          "after": {
+            "oak": 7,
+            "pink": 10
+          },
+          "changed": [
+            "pink"
+          ],
+          "defects": [
+            "wrong-quota"
+          ],
+          "effects": [
+            "review",
+            "seal"
+          ]
+        },
+        "last_snapshot": {
+          "accepted": true,
+          "after": {
+            "oak": 7,
+            "pink": 4
+          },
+          "changed": [
+            "pink"
+          ],
+          "defects": [],
+          "effects": [
+            "review",
+            "seal"
+          ]
+        },
+        "repaired": true
+      },
+      "ticket": "hold_indigo"
+    }
+  ],
+  "phase": "evaluation",
+  "receipt_sha256": "d7b2fafd40e09d6f50b2be3af37d26bf4bdeb32221879677291395d33b0b01d3",
+  "selected_inference_wall_ns_per_final_accept_with_optimization": 65908661832.666664,
+  "selected_total_with_optimization": {
+    "actual_calls": 24,
+    "bytes": 3163,
+    "cpu_ns": 706019748056,
+    "decode_ns": 75653631230,
+    "emitted_including_stop": 981,
+    "input_positions": 4981,
+    "matcher_ns": 24396656117,
+    "prefill_ns": 97285148340,
+    "wall_ns": 197725985498
+  }
+}

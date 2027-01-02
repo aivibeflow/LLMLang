@@ -1,0 +1,132 @@
+{
+  "language_version": "2.5.8.1.1",
+  "python": "3.12.14",
+  "results": {
+    "moved_zero_check": {
+      "binding": {
+        "api": "a934aacdd2c7d5938aff70ce65876813717847f10250b2bab1129ddb7564dbd0",
+        "f": "a3522d647266104df658a094a67a6a5a16159fd3f4cf3fc8d7b5697d77ca1e6a",
+        "provided": "3dc835f7982bd2bd62959216fa7c4bb3731baa28b2d6efc7ce2a2d1d94d734e6",
+        "public": "3dc835f7982bd2bd62959216fa7c4bb3731baa28b2d6efc7ce2a2d1d94d734e6"
+      },
+      "body": "error",
+      "body_witnesses": [
+        {
+          "arguments": {
+            "d": 0,
+            "n": 9223372036854775807
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": "DivisionByZero",
+            "value": null
+          },
+          "status": "confirmed-source"
+        }
+      ],
+      "boogie_sha256": "b909217bc4cff0aee4c0644137b928c37ba19e364d95d74889f334d8552328a9",
+      "published": false,
+      "refinement": "verified",
+      "refinement_witnesses": [],
+      "replay": {
+        "exit_code": 0,
+        "procedures": {
+          "declared_relation": "verified",
+          "full_observation": "verified",
+          "only_overflow_control": "verified",
+          "only_zero_control": "verified",
+          "opposite_error_order": "counterexample",
+          "overlap_control": "verified",
+          "overlap_nonvacuous": "counterexample",
+          "success_control": "verified"
+        },
+        "source_sha256": "da58a2f0448056fd72d84c75d1f5297f9ec9f6eb1056361ee765c445e3372168"
+      }
+    },
+    "reference": {
+      "binding": {
+        "api": "a934aacdd2c7d5938aff70ce65876813717847f10250b2bab1129ddb7564dbd0",
+        "f": "fc1aa90c5a72ca7e37d009fb09b99fb34775d6a436ae1763851909ddc5c4e5e1",
+        "provided": "3dc835f7982bd2bd62959216fa7c4bb3731baa28b2d6efc7ce2a2d1d94d734e6",
+        "public": "3dc835f7982bd2bd62959216fa7c4bb3731baa28b2d6efc7ce2a2d1d94d734e6"
+      },
+      "body": "verified",
+      "body_witnesses": [],
+      "boogie_sha256": "b03f2090944b3c8033a735744cb0bc83adabf13eb43e3f186b3e4f719bfa8c58",
+      "published": true,
+      "refinement": "verified",
+      "refinement_witnesses": [],
+      "replay": {
+        "exit_code": 0,
+        "procedures": {
+          "declared_relation": "verified",
+          "full_observation": "verified",
+          "only_overflow_control": "verified",
+          "only_zero_control": "verified",
+          "opposite_error_order": "counterexample",
+          "overlap_control": "verified",
+          "overlap_nonvacuous": "counterexample",
+          "success_control": "verified"
+        },
+        "source_sha256": "885552ced96379bcdfb29c041aa38bc6b6deeb297f5f35401a267e7efadcbd62"
+      }
+    },
+    "weakened_provider": {
+      "binding": {
+        "api": "a934aacdd2c7d5938aff70ce65876813717847f10250b2bab1129ddb7564dbd0",
+        "f": "fdb8b04c880199c8215b72c114115f435ec037e75f0e63c0a45b4c72559ddafa",
+        "provided": "ebdd84f2f258124f67936fdf5b90e22a59e1d2e558c4d629a5eedc2d49dd060d",
+        "public": "3dc835f7982bd2bd62959216fa7c4bb3731baa28b2d6efc7ce2a2d1d94d734e6"
+      },
+      "body": "verified",
+      "body_witnesses": [],
+      "boogie_sha256": "8bd584db8b60e6375d609f58b8d48f5173487548ec2aef2cbb874435ab2cbf82",
+      "published": false,
+      "refinement": "error",
+      "refinement_witnesses": [
+        {
+          "arguments": {
+            "d": 0,
+            "n": 9223372036854775807
+          },
+          "kind": "provider-guarantee",
+          "model_outcome": {
+            "error": "DivisionByZero",
+            "value": null
+          },
+          "observed_outcome": {
+            "error": "ArithmeticOverflow",
+            "value": null
+          },
+          "status": "confirmed-contract"
+        }
+      ],
+      "replay": {
+        "exit_code": 0,
+        "procedures": {
+          "declared_relation": "verified",
+          "full_observation": "verified",
+          "only_overflow_control": "verified",
+          "only_zero_control": "verified",
+          "opposite_error_order": "counterexample",
+          "overlap_control": "verified",
+          "overlap_nonvacuous": "counterexample",
+          "success_control": "verified"
+        },
+        "source_sha256": "b6d875dbc0ad7f9b5892c2794b09101c30593a958555c4cb6bb3f513f07c3d74"
+      }
+    }
+  },
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "sources_sha256": {
+    "research/formal-verification/RT-33/I64-PUBLIC-REFINEMENT-01/run.py": "a8270e75e2565f364de65d4e816e7a5b7c231268cd9497450c39dca26a1ee5f4",
+    "research/formal-verification/RT-33/I64-TWO-ERROR-ORDER-01/run.py": "28418a1608240e37cecda97f442082b3573ef5bfa4424ea35237d42f566edf90",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e",
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/run.py": "03e75f8a5f872be158d82ecea943cd42fe8e3aa65806b299704a5b3e3b8ac485"
+  },
+  "tools_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "levels": {
+    "0": {
+      "first": {
+        "bytes": 3564784,
+        "sha256": "69099417d4b9c0ef05b44dc36441d8e6b0129a914df5ae89c93b3d3a1422b97b"
+      },
+      "identical": false,
+      "replayed": {
+        "bytes": 3564784,
+        "sha256": "9fd191dc9c9c8d5c485bbca949fcec168645c7b0cc8b1f4b8243f4d5776d99f8"
+      }
+    },
+    "3": {
+      "first": {
+        "bytes": 3550744,
+        "sha256": "2e534d1c08c1e29e1fe1d82d1383fa55ba5a0fe8c3e3cc97956f63ba9b1e53af"
+      },
+      "identical": true,
+      "replayed": {
+        "bytes": 3550744,
+        "sha256": "2e534d1c08c1e29e1fe1d82d1383fa55ba5a0fe8c3e3cc97956f63ba9b1e53af"
+      }
+    }
+  },
+  "receipt_sha256": [
+    "6e2148d4a22dca016686b13043cfaee053126e8db1470ba3233d5972fe17a93c",
+    "14f54e025077c42d5096a3605939de083f3d0b8fc893c99773fd70f1430ac832"
+  ],
+  "same_non_elf_results": true
+}

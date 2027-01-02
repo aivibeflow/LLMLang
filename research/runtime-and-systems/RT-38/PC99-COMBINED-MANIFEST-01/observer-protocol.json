@@ -1,0 +1,9 @@
+{
+  "id": "RT38-PC99-COMBINED-MANIFEST-01-observer-control",
+  "trigger": "Exploratory runs disagreed on secondary startup when read-only stop density changed.",
+  "primary": "Run the detailed observer on both exact profiles from two clean detached runner trees.",
+  "control": "The coarse observer omits the zero-unit branch and primary AP startup stops; retain the same exact executable and platform subjects. Compare the emulator's CPU1 INIT, reset, SIPI and selected entry evidence. Record a real bounded timeout if present.",
+  "oracle": "Select the CPU that triggered each breakpoint before reading its registers. Explicitly step that CPU over VMXON and require instruction length advancement, CR4.VMXE and clear carry and zero flags before classifying the instruction as successful.",
+  "falsifiers": "A mismatch of the actual stopped CPU, code bytes, resulting register state, elapsed observation category or exact payload limits the corresponding claim. A dense-only success qualifies that observer-assisted execution; it cannot establish observer-independent startup.",
+  "restrictions": "CPU selection affects debugger observation only. Neither observer writes guest memory, patches its loaded image, starts guests or alters the device model."
+}

@@ -1,0 +1,42 @@
+{
+  "baseline": "30a046701c3b85bb0cf7f8b69eb28d71a9983b53",
+  "behavioral_dispositions": {
+    "omitted_policy": "NO_OBLIGATIONS",
+    "reference": "NO_OBLIGATIONS"
+  },
+  "coverage": {
+    "actual_preexisting_native_hold_steps": 5,
+    "distinct_policy_omissions": 10,
+    "policy_activation_steps": 10,
+    "post_activation_command_steps": 54,
+    "separate_backorder_admissions": 2,
+    "unchanged_refusal_steps": 18
+  },
+  "formal_boundary": {
+    "failures": [
+      "unsupported-state-contract",
+      "unsupported-state-contract",
+      "unsupported-state-contract"
+    ],
+    "publication": "VerificationFailed",
+    "status": "UNSUPPORTED",
+    "subject": "parent invariant"
+  },
+  "independently_reviewed_participant_trials": 0,
+  "inputs_sha256": {
+    "bodies.json": "f3794d828e60b0ac6ba1a5bb2afb1f08db48060ff6e569a7577ebacce0eadd06",
+    "check.py": "9188646d13165b129f2755c2cfba0a501372340797f60a7073c6ff943a3d6026",
+    "drive.rs": "b2490a9a426aa0468afe6bdcf70f8be0046b26099f58430e2095efca6f11e483",
+    "oracle.py": "c7c45caf6020aeba5c07907a2d8882c1d0eb99cf9f4bb54a6ecc0fca5187e445",
+    "protocol.json": "8bf526da5d4a29712400548c84dd318b6e68cca4b0c4a15990f4db61887b0ed3"
+  },
+  "matched_optimizations": 2,
+  "matching_hash_seed_executions": 2,
+  "native_omission_rows_per_optimization": 69,
+  "native_reference_rows_per_optimization": 69,
+  "private_review_scope": "No separate human reviewer. Independent stock-unit oracle and distinct native implementation.",
+  "python": "3.12.14",
+  "reference_divergences": 0,
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

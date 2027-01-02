@@ -1,0 +1,662 @@
+{
+  "conflict": [
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "unsat"
+        }
+      ],
+      "scope": "joint",
+      "z3": "unsat"
+    },
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "sat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "sat"
+        }
+      ],
+      "scope": "leaf",
+      "z3": "sat"
+    },
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "unsat"
+        }
+      ],
+      "scope": "root",
+      "z3": "sat"
+    }
+  ],
+  "constructor": [
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "unsat"
+        }
+      ],
+      "scope": "joint",
+      "z3": "sat"
+    },
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "sat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "sat"
+        }
+      ],
+      "scope": "leaf",
+      "z3": "sat"
+    },
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "unsat"
+        }
+      ],
+      "scope": "root",
+      "z3": "sat"
+    }
+  ],
+  "joint_budget": [
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "unsat"
+        }
+      ],
+      "scope": "joint",
+      "z3": "unknown"
+    },
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "sat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "sat"
+        }
+      ],
+      "scope": "leaf",
+      "z3": "sat"
+    },
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "unsat"
+        }
+      ],
+      "scope": "root",
+      "z3": "sat"
+    }
+  ],
+  "omit_boolean": [
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "sat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "sat"
+        }
+      ],
+      "scope": "joint",
+      "z3": "sat"
+    },
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "sat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "sat"
+        }
+      ],
+      "scope": "leaf",
+      "z3": "sat"
+    },
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "sat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "sat"
+        }
+      ],
+      "scope": "root",
+      "z3": "sat"
+    }
+  ],
+  "relax_numeric": [
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "unsat"
+        }
+      ],
+      "scope": "joint",
+      "z3": "sat"
+    },
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "sat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "sat"
+        }
+      ],
+      "scope": "leaf",
+      "z3": "sat"
+    },
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "unsat"
+        }
+      ],
+      "scope": "root",
+      "z3": "sat"
+    }
+  ],
+  "wrong_constructor": [
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "unsat"
+        }
+      ],
+      "scope": "joint",
+      "z3": "sat"
+    },
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "sat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "unsat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "sat"
+        }
+      ],
+      "scope": "leaf",
+      "z3": "sat"
+    },
+    {
+      "evaluations": [
+        {
+          "active": false,
+          "amount": 0,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 0,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 1,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 1,
+          "status": "unsat"
+        },
+        {
+          "active": false,
+          "amount": 2,
+          "status": "sat"
+        },
+        {
+          "active": true,
+          "amount": 2,
+          "status": "unsat"
+        }
+      ],
+      "scope": "root",
+      "z3": "sat"
+    }
+  ]
+}

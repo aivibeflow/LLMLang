@@ -1,0 +1,24 @@
+{
+  "inputs": {
+    "research/runtime-and-systems/RT-26/HOSTED-ATTRIBUTION-01/plan.json": "00ad526296c73d7f804cc426d93e108df67f2aae37d75a2f81067896f13ec04f",
+    "research/runtime-and-systems/RT-26/HOSTED-ATTRIBUTION-01/client.rs": "63bec90ba555df3e6a56ae9169bbafb1bbb6f7b1fed7db003d8e8cb66627da57",
+    "research/runtime-and-systems/RT-26/HOSTED-ATTRIBUTION-01/observe.c": "a709ebc88fdc01e12a455f0ae71f6db59ae2a446003dada1350cfc25ae9c751d",
+    "research/runtime-and-systems/RT-26/HOSTED-ATTRIBUTION-01/run.py": "405cf2c6d0447664030f4e64a307d341f9a7f2ed0b33264a4d7acdebd0228476",
+    "research/runtime-and-systems/RT-26/HOSTED-ATTRIBUTION-01/audit.py": "ce15b38e778d49cca0d5553ce581691874a1c525a3b1de838c92b0c57b58ab79",
+    "draft/src/server/native_local_tasks.rs": "1a27ca0445fa05ecaec30e30dd9a645e5ed96ff59f9bc3664e8e90bc919ddde8",
+    "draft/src/server/read_executor.rs": "4a668ebbd0fdaa98bf41bc3e8ec4e988aa939879cb183458cee1096af7313807",
+    "draft/src/server/read_meter.rs": "00b9c82962503a1581b85ec21d82eb621f6d909d03bca455c815c38061e17177",
+    "draft/src/server/mediated_read.rs": "c525ed6f8e88b324ed6372adf29c83466590dce6a6fa008ca027f7230694b1a5",
+    "draft/src/server/read_quota.rs": "cd6273109dd706d90a6229d9519e7eb399c4274a889b37533c8dec1d88dac5c0",
+    "draft/build/read-executor/Cargo.toml": "7eceb875059836009296bb1902a070b06f9edcbe6c3a8b8320f87eb5fe62b360",
+    "draft/build/read-executor/Cargo.lock": "4ab6bde84cc59f2aaa5dd44d31631fca3b8bafe42fff74d9ecf422ba05b70d22",
+    "draft/build/read-executor/tests/streams.rs": "430965e5deaf3311bcb3ce407530a7bc83300a5b8602485bd61ff354e247cda1",
+    "draft/build/read-executor/tests/host.rs": "0d7dc68df46b2ea684c32c645a8cb5ff62136209dd1b14f2f1cfc29b8d8a5385"
+  },
+  "refs": "a059d732f4d629e09a2e4cf010a732895e943311\trefs/heads/main\n31c54d8cc96ca4ebf829cd887995b9e169d557a3\trefs/heads/research/registry-completion-wave-3\n",
+  "pin": "31c54d8cc96ca4ebf829cd887995b9e169d557a3",
+  "ancestry": "31c54d8cc96ca4ebf829cd887995b9e169d557a3 58162df6f36b60615bb43a94d25c85367278181a\n70dc84c32956c30d5b35d0691510d5449b83a4b5 647fcae9291edbd2675dfe7f8ba562754e210d46\na160c4aa2a3b3b8f7373b8caf5b57888bb03031b 7ae013e3349cd7329538266321464f21700ae556\na059d732f4d629e09a2e4cf010a732895e943311 0200659cf91461857f56fea887d37d481648044a\n",
+  "pagesize": 4096,
+  "host": "Linux x86_64",
+  "clean": true
+}

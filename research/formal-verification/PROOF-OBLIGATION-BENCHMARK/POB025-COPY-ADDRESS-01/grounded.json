@@ -1,0 +1,3476 @@
+{
+  "denominators": {
+    "admitted": 102,
+    "all": 200,
+    "outside": 98
+  },
+  "detached_guard": {
+    "pre_access_branch_admits_invalid_index": {
+      "sat": 0,
+      "unsat": 102
+    },
+    "unchecked_candidate_misses_bound": {
+      "sat": 39,
+      "unsat": 63
+    }
+  },
+  "reference": {
+    "equal_byte_wrong_address": 0,
+    "rows": [
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 1,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 1,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 1,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 1,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 1,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 1,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 1,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 1,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 1,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 1,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 2,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 1,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 2,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 1,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 2,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 1,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 2,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 1,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 2,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 1,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 2,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 1,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 2,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 1,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 2,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 1,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 2,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 1,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 2,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 1,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 2,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 1,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 2,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 1,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 2,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 1,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 2,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 1,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 2,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 1,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 2,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 1,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 2,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 1,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 2,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 1,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 2,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 1,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 2,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 1,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 2,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 1,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 2,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 1,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 2,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 1,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 2,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 1,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 2,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 1,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 2,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 1,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 2,
+        "selected_byte": 255
+      }
+    ],
+    "totals": {
+      "address": 0,
+      "all": 0,
+      "bounds": 0,
+      "byte": 0
+    },
+    "witness": null
+  },
+  "repeated_first": {
+    "equal_byte_wrong_address": 21,
+    "rows": [
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          0,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          0,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          128,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          128,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          255,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          255,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          0,
+          0,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          0,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          0,
+          0,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          0,
+          128,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          0,
+          128,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          0,
+          128,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          128,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          0,
+          128,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          0,
+          128,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          0,
+          255,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          0,
+          255,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          0,
+          255,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          0,
+          255,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          0,
+          255,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          0,
+          255,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 0
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          128,
+          0,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          128,
+          0,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          128,
+          0,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          0,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          128,
+          0,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          128,
+          0,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          128,
+          128,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          128,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          128,
+          128,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          128,
+          255,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          128,
+          255,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          128,
+          255,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          128,
+          255,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          128,
+          255,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          128,
+          255,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 128
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          255,
+          0,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          255,
+          0,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          255,
+          0,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          255,
+          0,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          255,
+          0,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          0,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          255,
+          128,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          255,
+          128,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          255,
+          128,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          255,
+          128,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          255,
+          128,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          128,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          0
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          0
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          255,
+          255,
+          0
+        ],
+        "requested": 2,
+        "requested_byte": 0,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          128
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          128
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "sat"
+        ],
+        "bytes": [
+          255,
+          255,
+          128
+        ],
+        "requested": 2,
+        "requested_byte": 128,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          255
+        ],
+        "requested": 0,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          255
+        ],
+        "requested": 1,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      },
+      {
+        "answers": [
+          "sat",
+          "unsat",
+          "sat",
+          "unsat"
+        ],
+        "bytes": [
+          255,
+          255,
+          255
+        ],
+        "requested": 2,
+        "requested_byte": 255,
+        "selected": 0,
+        "selected_byte": 255
+      }
+    ],
+    "totals": {
+      "address": 63,
+      "all": 63,
+      "bounds": 0,
+      "byte": 42
+    },
+    "witness": {
+      "case": {
+        "bytes": [
+          128,
+          128
+        ],
+        "requested": 1
+      },
+      "query": "(set-option :produce-models true)\n(declare-sort Element 0)\n         (declare-const count Int)\n         (declare-const processed Int)\n         (declare-const probe Int)\n         (declare-fun input (Int) Element)\n         (declare-fun clone_at (Int Element) Element)\n         (declare-fun prefix (Int) Element)\n         (declare-fun trace (Int) Int)\n         (define-fun model ((ordinal Int) (source_index Int)) Element (input source_index))\n         (define-fun after ((i Int)) Element (ite (= i processed) (model processed 0) (prefix i)))\n         (define-fun after_trace ((i Int)) Int (ite (= i processed) 0 (trace i)))\n         (assert (and (<= 0 processed count) (<= count 18446744073709551615)))\n         (assert (=> (and (<= 0 probe) (< probe processed))\n           (and (= (prefix probe) (model probe probe)) (= (trace probe) probe))))\n         (assert (or\n           (and (< processed count)\n             (not (and (<= (+ processed 1) count)\n                       (=> (and (<= 0 probe) (<= probe processed))\n                           (and (= (after probe) (model probe probe)) (= (after_trace probe) probe))))))\n           (and (= processed count) (<= 0 probe) (< probe count)\n             (not (and (= (prefix probe) (model probe probe)) (= (trace probe) probe))))))\n(declare-const byte0 Element)\n(declare-const byte128 Element)\n(declare-const byte255 Element)\n(assert (distinct byte0 byte128 byte255))\n(assert (= count 2))\n(assert (= processed 1))\n(assert (= probe 1))\n(assert (= (input 0) byte128))\n(assert (= (input 1) byte128))\n(check-sat)\n(get-value ((after_trace probe) (after probe) (model probe probe)))\n",
+      "reply": [
+        "sat",
+        "(((after_trace probe) 0)",
+        " ((after probe) Element!val!1)",
+        " ((model probe probe) Element!val!1))"
+      ]
+    }
+  }
+}

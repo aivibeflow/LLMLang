@@ -1,0 +1,298 @@
+{
+  "baseline": "0bbb18f085bb698f70aa097c48a192b5d7f0ee54",
+  "bodies_sha256": "ced9121aa78fe3433a5981c37d7abb6a350d321f5b7113800b3f375ec71987fd",
+  "ordinary": {
+    "reference": {
+      "assertions": "(define-fun max_usize () Int 18446744073709551615)\n        (declare-const len Int)\n        (declare-const start Int)\n        (declare-const end Int)\n        (declare-const matched Bool)\n        (assert (and (<= 0 start) (<= start end) (<= end len) (<= len max_usize)))\n        (assert (or (and (< end len) (not (and true (<= end max_usize) (and (= end end) (< end len)))))\n                    (and (< end len) matched (not (and true (<= start max_usize) (<= end max_usize) (<= end max_usize) (<= 1 max_usize) (<= (+ end 1) max_usize) (and (= start start) (= end end) (= (+ end 1) (+ end 1)) (<= (+ end 1) len)))))\n                    (and (< end len) (not matched) (not (and true (<= end max_usize) (<= 1 max_usize) (<= (+ end 1) max_usize) (and (= (+ end 1) (+ end 1)) (<= (+ end 1) len)))))\n                    (and (= end len) (not (and true (<= start max_usize) (<= len max_usize) (and (= start start) (= len len) true))))))",
+      "contract": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+      "implementation": "ca5e3364efc5310a787e901672e3c530960f787d75d6c38e84c7b281feba8265",
+      "obligation_rows": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "ca5e3364efc5310a787e901672e3c530960f787d75d6c38e84c7b281feba8265",
+            "kind": "body_conformance",
+            "obligation_hash": "13f837beb73fbb2424cf48d539e0c97c77c903712b04a4cf53f9fe9621ca9500",
+            "verification_context_hash": "0b0169320f33711089cbba850fafd690b353bd4fb143cbea7bd1e0763766983c"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "ca5e3364efc5310a787e901672e3c530960f787d75d6c38e84c7b281feba8265",
+            "kind": "body_conformance",
+            "obligation_hash": "c647340d0913c868e3011cd32dc549ece47f30a384ce9c333297ca261ba03966",
+            "verification_context_hash": "61cd3698ffc232194a46645038d370997462afab33e20bfe80a9d1b729454d9b"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "ca5e3364efc5310a787e901672e3c530960f787d75d6c38e84c7b281feba8265",
+            "kind": "public_refinement",
+            "obligation_hash": "fa731854c033b44554c86485cdc4e081f0169c0b18efe105746153322b7bd633",
+            "public_contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+            "verification_context_hash": "5b464a8b803d85867878007f4b699964af5f992d4c15d97eb980d3f55f5c0eb0"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "public_disposition": "published",
+      "sequence_rows": [
+        {
+          "contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+          "history_query_digest": "d33252178e2da1dc61c634acc116bab74c51684b74c7459181bc275066d26eb6",
+          "implementation_hash": "ca5e3364efc5310a787e901672e3c530960f787d75d6c38e84c7b281feba8265",
+          "kind": "body_conformance",
+          "predicate": "splits_slice(value, predicate)",
+          "rule_hash": "6f30e03a0b04a758b747597810d0a1bb2b9963f9d8998c72be5b25a120ab0f07",
+          "solver_check": true,
+          "status": "VERIFIED"
+        },
+        {
+          "contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+          "implementation_hash": "ca5e3364efc5310a787e901672e3c530960f787d75d6c38e84c7b281feba8265",
+          "interface_hash": "51fd730b21f68593a0d91689d5fb543418800ed5a205c90eabe677e1e2c18943",
+          "kind": "public_refinement",
+          "predicate": "splits_slice(value, predicate)",
+          "rule_hash": "6f30e03a0b04a758b747597810d0a1bb2b9963f9d8998c72be5b25a120ab0f07",
+          "solver_check": false,
+          "status": "VERIFIED"
+        }
+      ],
+      "source": "{\n    let length = slice::len(value);\n    let mut start: Usize = 0;\n    let mut done = false;\n    iterator::from_fn(move || {\n        if done { return None; }\n        let mut end: Usize = start;\n        while end < length {\n            if predicate(&value[end]) {\n                let segment = &value[start..end];\n                start = end + 1;\n                return Some(segment);\n            }\n            end = end + 1;\n        }\n        done = true;\n        Some(&value[start..length])\n    })\n}",
+      "status": "VERIFIED",
+      "unsupported": []
+    },
+    "repeat_tail": {
+      "assertions": "(define-fun max_usize () Int 18446744073709551615)\n        (declare-const len Int)\n        (declare-const start Int)\n        (declare-const end Int)\n        (declare-const matched Bool)\n        (assert (and (<= 0 start) (<= start end) (<= end len) (<= len max_usize)))\n        (assert (or (and (< end len) (not (and true (<= end max_usize) (and (= end end) (< end len)))))\n                    (and (< end len) matched (not (and true (<= start max_usize) (<= end max_usize) (<= end max_usize) (<= 1 max_usize) (<= (+ end 1) max_usize) (and (= start start) (= end end) (= (+ end 1) (+ end 1)) (<= (+ end 1) len)))))\n                    (and (< end len) (not matched) (not (and true (<= end max_usize) (<= 1 max_usize) (<= (+ end 1) max_usize) (and (= (+ end 1) (+ end 1)) (<= (+ end 1) len)))))\n                    (and (= end len) (not (and true (<= start max_usize) (<= len max_usize) (and (= start start) (= len len) false))))))",
+      "contract": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+      "implementation": "744772282d49cfc15408002740fa1497d27900c1ef41ef69f1db76eecf664997",
+      "obligation_rows": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "744772282d49cfc15408002740fa1497d27900c1ef41ef69f1db76eecf664997",
+            "kind": "body_conformance",
+            "obligation_hash": "9a4cb04cb0d2b67dc5a219198b782dd0b59e85ccdbf4126e00461c4c293762bc",
+            "verification_context_hash": "38cf8b1dd192647a224aaa4d517239564f09b9b333317057e409f5e60475639a"
+          },
+          "status": "UNKNOWN"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "744772282d49cfc15408002740fa1497d27900c1ef41ef69f1db76eecf664997",
+            "kind": "public_refinement",
+            "obligation_hash": "7eb845b54aa2aa3cabb77d06022c8dd199c98b5830fb1377cf9501c26f54dba9",
+            "public_contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+            "verification_context_hash": "3495bb025e91f92cd9cb79a46bc6f6041dcfa65f99f1acaa6f350a267b7f3a95"
+          },
+          "status": "UNKNOWN"
+        }
+      ],
+      "public_disposition": "VerificationFailed",
+      "sequence_rows": [
+        {
+          "contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+          "history_query_digest": "41cccfbcbebab91ee1044c36f7df812051a8ad140b4f006b674b6645ce715429",
+          "implementation_hash": "744772282d49cfc15408002740fa1497d27900c1ef41ef69f1db76eecf664997",
+          "kind": "body_conformance",
+          "predicate": "splits_slice(value, predicate)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "6f30e03a0b04a758b747597810d0a1bb2b9963f9d8998c72be5b25a120ab0f07",
+          "solver_check": true,
+          "status": "UNKNOWN"
+        },
+        {
+          "contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+          "implementation_hash": "744772282d49cfc15408002740fa1497d27900c1ef41ef69f1db76eecf664997",
+          "interface_hash": "51fd730b21f68593a0d91689d5fb543418800ed5a205c90eabe677e1e2c18943",
+          "kind": "public_refinement",
+          "predicate": "splits_slice(value, predicate)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "6f30e03a0b04a758b747597810d0a1bb2b9963f9d8998c72be5b25a120ab0f07",
+          "solver_check": false,
+          "status": "UNKNOWN"
+        }
+      ],
+      "source": "{\n    let length = slice::len(value);\n    let mut start: Usize = 0;\n    let mut done = false;\n    iterator::from_fn(move || {\n        if done { return None; }\n        let mut end: Usize = start;\n        while end < length {\n            if predicate(&value[end]) {\n                let segment = &value[start..end];\n                start = end + 1;\n                return Some(segment);\n            }\n            end = end + 1;\n        }\n        done = false;\n        Some(&value[start..length])\n    })\n}",
+      "status": "UNKNOWN",
+      "unsupported": []
+    },
+    "skip": {
+      "assertions": "(define-fun max_usize () Int 18446744073709551615)\n        (declare-const len Int)\n        (declare-const start Int)\n        (declare-const end Int)\n        (declare-const matched Bool)\n        (assert (and (<= 0 start) (<= start end) (<= end len) (<= len max_usize)))\n        (assert (or (and (< end len) (not (and true (<= end max_usize) (and (= end end) (< end len)))))\n                    (and (< end len) matched (not (and true (<= start max_usize) (<= end max_usize) (<= end max_usize) (<= 1 max_usize) (<= (+ end 1) max_usize) (and (= start start) (= end end) (= (+ end 1) (+ end 1)) (<= (+ end 1) len)))))\n                    (and (< end len) (not matched) (not (and true (<= end max_usize) (<= 2 max_usize) (<= (+ end 2) max_usize) (and (= (+ end 2) (+ end 1)) (<= (+ end 2) len)))))\n                    (and (= end len) (not (and true (<= start max_usize) (<= len max_usize) (and (= start start) (= len len) true))))))",
+      "contract": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+      "implementation": "52cdf84c948a9fd3c47e9b7b5fb5f9ed794993c735dadbddcfbcbc1fa1b0aafc",
+      "obligation_rows": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "52cdf84c948a9fd3c47e9b7b5fb5f9ed794993c735dadbddcfbcbc1fa1b0aafc",
+            "kind": "body_conformance",
+            "obligation_hash": "59a68613148b40b0182bf322380ecd6febbc82593ae77137b2173513b785433a",
+            "verification_context_hash": "b7e6c189459c3871c2d5f51ac0859bb94cbbb6625b88264f8c4d68461c29efa3"
+          },
+          "status": "UNKNOWN"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "52cdf84c948a9fd3c47e9b7b5fb5f9ed794993c735dadbddcfbcbc1fa1b0aafc",
+            "kind": "public_refinement",
+            "obligation_hash": "05bdf7d90eaf416671d5206a7f28fc26da77c8700aa2447fd7d33a35e48dfa78",
+            "public_contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+            "verification_context_hash": "be1393f554f00d55b482c77c6a618cb7a7dadd535ec603bbce991c7906c65a49"
+          },
+          "status": "UNKNOWN"
+        }
+      ],
+      "public_disposition": "VerificationFailed",
+      "sequence_rows": [
+        {
+          "contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+          "history_query_digest": "52bab3398e8247b69f94f5ac9e980fc1e3e5c3ea18afdfedb2efe57fe5e73b6e",
+          "implementation_hash": "52cdf84c948a9fd3c47e9b7b5fb5f9ed794993c735dadbddcfbcbc1fa1b0aafc",
+          "kind": "body_conformance",
+          "predicate": "splits_slice(value, predicate)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "6f30e03a0b04a758b747597810d0a1bb2b9963f9d8998c72be5b25a120ab0f07",
+          "solver_check": true,
+          "status": "UNKNOWN"
+        },
+        {
+          "contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+          "implementation_hash": "52cdf84c948a9fd3c47e9b7b5fb5f9ed794993c735dadbddcfbcbc1fa1b0aafc",
+          "interface_hash": "51fd730b21f68593a0d91689d5fb543418800ed5a205c90eabe677e1e2c18943",
+          "kind": "public_refinement",
+          "predicate": "splits_slice(value, predicate)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "6f30e03a0b04a758b747597810d0a1bb2b9963f9d8998c72be5b25a120ab0f07",
+          "solver_check": false,
+          "status": "UNKNOWN"
+        }
+      ],
+      "source": "{\n    let length = slice::len(value);\n    let mut start: Usize = 0;\n    let mut done = false;\n    iterator::from_fn(move || {\n        if done { return None; }\n        let mut end: Usize = start;\n        while end < length {\n            if predicate(&value[end]) {\n                let segment = &value[start..end];\n                start = end + 1;\n                return Some(segment);\n            }\n            end = end + 2;\n        }\n        done = true;\n        Some(&value[start..length])\n    })\n}",
+      "status": "UNKNOWN",
+      "unsupported": []
+    },
+    "stutter": {
+      "assertions": "(define-fun max_usize () Int 18446744073709551615)\n        (declare-const len Int)\n        (declare-const start Int)\n        (declare-const end Int)\n        (declare-const matched Bool)\n        (assert (and (<= 0 start) (<= start end) (<= end len) (<= len max_usize)))\n        (assert (or (and (< end len) (not (and true (<= end max_usize) (and (= end end) (< end len)))))\n                    (and (< end len) matched (not (and true (<= start max_usize) (<= end max_usize) (<= end max_usize) (<= 1 max_usize) (<= (+ end 1) max_usize) (and (= start start) (= end end) (= (+ end 1) (+ end 1)) (<= (+ end 1) len)))))\n                    (and (< end len) (not matched) (not (and true (<= end max_usize) (<= 0 max_usize) (<= (+ end 0) max_usize) (and (= (+ end 0) (+ end 1)) (<= (+ end 0) len)))))\n                    (and (= end len) (not (and true (<= start max_usize) (<= len max_usize) (and (= start start) (= len len) true))))))",
+      "contract": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+      "implementation": "6e211e85e1c5252f00085cfdd3f214c06452ee7a9f146bf68a15f7452d8eb799",
+      "obligation_rows": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "6e211e85e1c5252f00085cfdd3f214c06452ee7a9f146bf68a15f7452d8eb799",
+            "kind": "body_conformance",
+            "obligation_hash": "43a3c0f2700c842c98ce874e9a5352b44fdf488f01e57d1de978867511bea205",
+            "verification_context_hash": "427e36145ce09c10f4279f6f7b0bec86d49f197c332d0fd52fb8f461eefe3d4c"
+          },
+          "status": "UNKNOWN"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "6e211e85e1c5252f00085cfdd3f214c06452ee7a9f146bf68a15f7452d8eb799",
+            "kind": "public_refinement",
+            "obligation_hash": "4bbb98a83a51a762f4ce62b80e45039318cf0560f6830abf8575a55270f4365a",
+            "public_contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+            "verification_context_hash": "1ec16f8571246217d13f25ba70588e52adb1ec5023bebbde5c7a1f3e72d2f931"
+          },
+          "status": "UNKNOWN"
+        }
+      ],
+      "public_disposition": "VerificationFailed",
+      "sequence_rows": [
+        {
+          "contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+          "history_query_digest": "5375097718414d81f3c17f217ad3dbdbd7ffc04490c3b9972b19a4db5d03c799",
+          "implementation_hash": "6e211e85e1c5252f00085cfdd3f214c06452ee7a9f146bf68a15f7452d8eb799",
+          "kind": "body_conformance",
+          "predicate": "splits_slice(value, predicate)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "6f30e03a0b04a758b747597810d0a1bb2b9963f9d8998c72be5b25a120ab0f07",
+          "solver_check": true,
+          "status": "UNKNOWN"
+        },
+        {
+          "contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+          "implementation_hash": "6e211e85e1c5252f00085cfdd3f214c06452ee7a9f146bf68a15f7452d8eb799",
+          "interface_hash": "51fd730b21f68593a0d91689d5fb543418800ed5a205c90eabe677e1e2c18943",
+          "kind": "public_refinement",
+          "predicate": "splits_slice(value, predicate)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "6f30e03a0b04a758b747597810d0a1bb2b9963f9d8998c72be5b25a120ab0f07",
+          "solver_check": false,
+          "status": "UNKNOWN"
+        }
+      ],
+      "source": "{\n    let length = slice::len(value);\n    let mut start: Usize = 0;\n    let mut done = false;\n    iterator::from_fn(move || {\n        if done { return None; }\n        let mut end: Usize = start;\n        while end < length {\n            if predicate(&value[end]) {\n                let segment = &value[start..end];\n                start = end + 1;\n                return Some(segment);\n            }\n            end = end + 0;\n        }\n        done = true;\n        Some(&value[start..length])\n    })\n}",
+      "status": "UNKNOWN",
+      "unsupported": []
+    },
+    "unsupported": {
+      "assertions": null,
+      "contract": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+      "implementation": "a3a0620c020d716b81e8a8a1a325d1aa6cf650fa656bcca024ce416c0d451f6e",
+      "obligation_rows": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "a3a0620c020d716b81e8a8a1a325d1aa6cf650fa656bcca024ce416c0d451f6e",
+            "kind": "body_conformance",
+            "obligation_hash": "29cf1e291fe0c843c2858cb0864bec8861f22badc920e4fac61b05837fad8da4",
+            "verification_context_hash": "892dafb164ca3e37990391eef9f847e228fa139e2dde0411c7e047c915bc81a5"
+          },
+          "status": "UNSUPPORTED"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "a3a0620c020d716b81e8a8a1a325d1aa6cf650fa656bcca024ce416c0d451f6e",
+            "kind": "public_refinement",
+            "obligation_hash": "400774e3f96ffeb1eb365601c3ecd6672f9566397469a5c29e43b6fc495dad61",
+            "public_contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+            "verification_context_hash": "e9e0d3017d753ac01517952b2d6548dd2dc3b8b57499b942b9669634b1dd8825"
+          },
+          "status": "UNSUPPORTED"
+        }
+      ],
+      "public_disposition": "VerificationFailed",
+      "sequence_rows": [],
+      "source": "{\n    let length = slice::len(value);\n    let mut start: Usize = 0;\n    let mut done = false;\n    iterator::from_fn(move || {\n        if done { return None; }\n        let mut end: Usize = start;\n        while end < length {\n            if predicate(&value[end]) {\n                let segment = &value[start..end];\n                start = end + 1;\n                return Some(segment);\n            }\n            end = (end - 0) + 1;\n        }\n        done = true;\n        Some(&value[start..length])\n    })\n}",
+      "status": "UNSUPPORTED",
+      "unsupported": [
+        {
+          "contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+          "implementation_hash": "a3a0620c020d716b81e8a8a1a325d1aa6cf650fa656bcca024ce416c0d451f6e",
+          "kind": "body_conformance",
+          "reason": "the verifier has no model for this callable signature and body"
+        },
+        {
+          "contract_hash": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+          "implementation_hash": "a3a0620c020d716b81e8a8a1a325d1aa6cf650fa656bcca024ce416c0d451f6e",
+          "interface_hash": "51fd730b21f68593a0d91689d5fb543418800ed5a205c90eabe677e1e2c18943",
+          "kind": "public_refinement",
+          "reason": "the verifier has no model for this callable signature and body"
+        }
+      ]
+    }
+  },
+  "protocol_sha256": "8c2a74827028d7b60f9dad121aa02f8d2ddfc873c18e86b6cf4cbe640bc3f46d",
+  "python": "3.12.14",
+  "runner_sha256": "0e55f06c5e55519caed10b823e3ea7ba5fa7076d0cc51e7b28617fe586083fa5",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_sha256": {
+    "draft/build/server/stdlib_io_packages.py": "50cb96eaba2a2d05913b348b347ce3df9a0671ece180cf3b76888014f410fd3f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/native_build_e2e.py": "b45d59da7807f6e5ab9f669bd8b1578ddb3355d007175e26ffb31689cae96502",
+    "draft/build/server/tests/package_certificates_target.py": "f289bf780b590c079b457ce6d885d0c41085b35cd33f46be1831adcf6c275ffc",
+    "draft/src/server/boolean_certificates.rs": "4727c8640fbbd309aeb589b6636764ebe5ef3d1f905299d6381ea1f0072349dd",
+    "draft/src/server/sequence_proof.rs": "634cbf034277d20bcf876dec9a1782157585583d64673cfa3191101038487439"
+  },
+  "z3_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+}

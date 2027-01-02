@@ -1,0 +1,718 @@
+{
+  "baseline": "6b5302ce55425fd1a172938040e2d907486f6428",
+  "cases": [
+    {
+      "api_source": {
+        "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+        "author_body": "{ return 43; }",
+        "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+        "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+        "revision": 1
+      },
+      "checkpoint": "apply_change_set/stage state",
+      "checkpoint_process_exit": -9,
+      "client_transition": [
+        "bundled",
+        "independent"
+      ],
+      "cut_durable_state": {
+        "functions": 0,
+        "receipt": null,
+        "revision": 0
+      },
+      "restart_revision": 0,
+      "retained_edit": {
+        "functions": 2,
+        "receipt": {
+          "body": "{ return 43; }",
+          "request_digest": "74f90bd3e8d56a475dfbab8e73dc903e309eae6e9df9125a6541bdcddf485c58",
+          "result": {
+            "affected_functions": [],
+            "base_snapshot": "ccdeda415acc93ee69f52d34822db438e108dfe3760350ed7ae0b5ae1a07b12c",
+            "entry_point": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+            "exports": [
+              {
+                "arch": "",
+                "impl_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+                "interface_hash": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d",
+                "name": "main",
+                "os": ""
+              }
+            ],
+            "identities": {
+              "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+              "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "public": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d"
+            },
+            "manifest": {
+              "dependencies": {},
+              "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+              "language_version": "0.1.0.0.0"
+            },
+            "package": "recovery-edit",
+            "resource_uri": "llmlang://workspace/workspace-1",
+            "revision": 1,
+            "snapshot_id": null,
+            "state": "open",
+            "version": "1.0.0",
+            "workspace_id": "workspace-1"
+          }
+        },
+        "revision": 1
+      },
+      "same_key_other_payload": {
+        "code": "Conflict",
+        "message": "idempotency key already used for a different request"
+      },
+      "same_key_sibling_unaffected": true,
+      "sibling_request_digest": "8c24a9c165091f62247f708cb01b21fe07d2eb266d462008ee2c4af1a020627b",
+      "store": "json",
+      "transport_reply_lost_at_cut": true
+    },
+    {
+      "api_source": {
+        "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+        "author_body": "{ return 43; }",
+        "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+        "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+        "revision": 1
+      },
+      "checkpoint": "apply_change_set/stage state",
+      "checkpoint_process_exit": -9,
+      "client_transition": [
+        "independent",
+        "bundled"
+      ],
+      "cut_durable_state": {
+        "functions": 0,
+        "receipt": null,
+        "revision": 0
+      },
+      "restart_revision": 0,
+      "retained_edit": {
+        "functions": 2,
+        "receipt": {
+          "body": "{ return 43; }",
+          "request_digest": "74f90bd3e8d56a475dfbab8e73dc903e309eae6e9df9125a6541bdcddf485c58",
+          "result": {
+            "affected_functions": [],
+            "base_snapshot": "ccdeda415acc93ee69f52d34822db438e108dfe3760350ed7ae0b5ae1a07b12c",
+            "entry_point": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+            "exports": [
+              {
+                "arch": "",
+                "impl_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+                "interface_hash": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d",
+                "name": "main",
+                "os": ""
+              }
+            ],
+            "identities": {
+              "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+              "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "public": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d"
+            },
+            "manifest": {
+              "dependencies": {},
+              "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+              "language_version": "0.1.0.0.0"
+            },
+            "package": "recovery-edit",
+            "resource_uri": "llmlang://workspace/workspace-1",
+            "revision": 1,
+            "snapshot_id": null,
+            "state": "open",
+            "version": "1.0.0",
+            "workspace_id": "workspace-1"
+          }
+        },
+        "revision": 1
+      },
+      "same_key_other_payload": {
+        "code": "Conflict",
+        "message": "idempotency key already used for a different request"
+      },
+      "same_key_sibling_unaffected": true,
+      "sibling_request_digest": "8c24a9c165091f62247f708cb01b21fe07d2eb266d462008ee2c4af1a020627b",
+      "store": "json",
+      "transport_reply_lost_at_cut": true
+    },
+    {
+      "api_source": {
+        "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+        "author_body": "{ return 43; }",
+        "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+        "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+        "revision": 1
+      },
+      "checkpoint": "apply_change_set/persist state",
+      "checkpoint_process_exit": -9,
+      "client_transition": [
+        "bundled",
+        "independent"
+      ],
+      "cut_durable_state": {
+        "functions": 2,
+        "receipt": {
+          "body": "{ return 43; }",
+          "request_digest": "74f90bd3e8d56a475dfbab8e73dc903e309eae6e9df9125a6541bdcddf485c58",
+          "result": {
+            "affected_functions": [],
+            "base_snapshot": "ccdeda415acc93ee69f52d34822db438e108dfe3760350ed7ae0b5ae1a07b12c",
+            "entry_point": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+            "exports": [
+              {
+                "arch": "",
+                "impl_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+                "interface_hash": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d",
+                "name": "main",
+                "os": ""
+              }
+            ],
+            "identities": {
+              "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+              "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "public": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d"
+            },
+            "manifest": {
+              "dependencies": {},
+              "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+              "language_version": "0.1.0.0.0"
+            },
+            "package": "recovery-edit",
+            "resource_uri": "llmlang://workspace/workspace-1",
+            "revision": 1,
+            "snapshot_id": null,
+            "state": "open",
+            "version": "1.0.0",
+            "workspace_id": "workspace-1"
+          }
+        },
+        "revision": 1
+      },
+      "restart_revision": 1,
+      "retained_edit": {
+        "functions": 2,
+        "receipt": {
+          "body": "{ return 43; }",
+          "request_digest": "74f90bd3e8d56a475dfbab8e73dc903e309eae6e9df9125a6541bdcddf485c58",
+          "result": {
+            "affected_functions": [],
+            "base_snapshot": "ccdeda415acc93ee69f52d34822db438e108dfe3760350ed7ae0b5ae1a07b12c",
+            "entry_point": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+            "exports": [
+              {
+                "arch": "",
+                "impl_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+                "interface_hash": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d",
+                "name": "main",
+                "os": ""
+              }
+            ],
+            "identities": {
+              "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+              "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "public": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d"
+            },
+            "manifest": {
+              "dependencies": {},
+              "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+              "language_version": "0.1.0.0.0"
+            },
+            "package": "recovery-edit",
+            "resource_uri": "llmlang://workspace/workspace-1",
+            "revision": 1,
+            "snapshot_id": null,
+            "state": "open",
+            "version": "1.0.0",
+            "workspace_id": "workspace-1"
+          }
+        },
+        "revision": 1
+      },
+      "same_key_other_payload": {
+        "code": "Conflict",
+        "message": "idempotency key already used for a different request"
+      },
+      "same_key_sibling_unaffected": true,
+      "sibling_request_digest": "8c24a9c165091f62247f708cb01b21fe07d2eb266d462008ee2c4af1a020627b",
+      "store": "json",
+      "transport_reply_lost_at_cut": true
+    },
+    {
+      "api_source": {
+        "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+        "author_body": "{ return 43; }",
+        "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+        "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+        "revision": 1
+      },
+      "checkpoint": "apply_change_set/persist state",
+      "checkpoint_process_exit": -9,
+      "client_transition": [
+        "independent",
+        "bundled"
+      ],
+      "cut_durable_state": {
+        "functions": 2,
+        "receipt": {
+          "body": "{ return 43; }",
+          "request_digest": "74f90bd3e8d56a475dfbab8e73dc903e309eae6e9df9125a6541bdcddf485c58",
+          "result": {
+            "affected_functions": [],
+            "base_snapshot": "ccdeda415acc93ee69f52d34822db438e108dfe3760350ed7ae0b5ae1a07b12c",
+            "entry_point": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+            "exports": [
+              {
+                "arch": "",
+                "impl_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+                "interface_hash": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d",
+                "name": "main",
+                "os": ""
+              }
+            ],
+            "identities": {
+              "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+              "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "public": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d"
+            },
+            "manifest": {
+              "dependencies": {},
+              "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+              "language_version": "0.1.0.0.0"
+            },
+            "package": "recovery-edit",
+            "resource_uri": "llmlang://workspace/workspace-1",
+            "revision": 1,
+            "snapshot_id": null,
+            "state": "open",
+            "version": "1.0.0",
+            "workspace_id": "workspace-1"
+          }
+        },
+        "revision": 1
+      },
+      "restart_revision": 1,
+      "retained_edit": {
+        "functions": 2,
+        "receipt": {
+          "body": "{ return 43; }",
+          "request_digest": "74f90bd3e8d56a475dfbab8e73dc903e309eae6e9df9125a6541bdcddf485c58",
+          "result": {
+            "affected_functions": [],
+            "base_snapshot": "ccdeda415acc93ee69f52d34822db438e108dfe3760350ed7ae0b5ae1a07b12c",
+            "entry_point": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+            "exports": [
+              {
+                "arch": "",
+                "impl_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+                "interface_hash": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d",
+                "name": "main",
+                "os": ""
+              }
+            ],
+            "identities": {
+              "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+              "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "public": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d"
+            },
+            "manifest": {
+              "dependencies": {},
+              "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+              "language_version": "0.1.0.0.0"
+            },
+            "package": "recovery-edit",
+            "resource_uri": "llmlang://workspace/workspace-1",
+            "revision": 1,
+            "snapshot_id": null,
+            "state": "open",
+            "version": "1.0.0",
+            "workspace_id": "workspace-1"
+          }
+        },
+        "revision": 1
+      },
+      "same_key_other_payload": {
+        "code": "Conflict",
+        "message": "idempotency key already used for a different request"
+      },
+      "same_key_sibling_unaffected": true,
+      "sibling_request_digest": "8c24a9c165091f62247f708cb01b21fe07d2eb266d462008ee2c4af1a020627b",
+      "store": "json",
+      "transport_reply_lost_at_cut": true
+    },
+    {
+      "api_source": {
+        "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+        "author_body": "{ return 43; }",
+        "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+        "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+        "revision": 1
+      },
+      "checkpoint": "apply_change_set/stage state",
+      "checkpoint_process_exit": -9,
+      "client_transition": [
+        "bundled",
+        "independent"
+      ],
+      "cut_durable_state": {
+        "functions": 0,
+        "receipt": null,
+        "revision": 0
+      },
+      "restart_revision": 0,
+      "retained_edit": {
+        "functions": 2,
+        "receipt": {
+          "body": "{ return 43; }",
+          "request_digest": "74f90bd3e8d56a475dfbab8e73dc903e309eae6e9df9125a6541bdcddf485c58",
+          "result": {
+            "affected_functions": [],
+            "base_snapshot": "ccdeda415acc93ee69f52d34822db438e108dfe3760350ed7ae0b5ae1a07b12c",
+            "entry_point": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+            "exports": [
+              {
+                "arch": "",
+                "impl_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+                "interface_hash": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d",
+                "name": "main",
+                "os": ""
+              }
+            ],
+            "identities": {
+              "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+              "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "public": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d"
+            },
+            "manifest": {
+              "dependencies": {},
+              "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+              "language_version": "0.1.0.0.0"
+            },
+            "package": "recovery-edit",
+            "resource_uri": "llmlang://workspace/workspace-1",
+            "revision": 1,
+            "snapshot_id": null,
+            "state": "open",
+            "version": "1.0.0",
+            "workspace_id": "workspace-1"
+          }
+        },
+        "revision": 1
+      },
+      "same_key_other_payload": {
+        "code": "Conflict",
+        "message": "idempotency key already used for a different request"
+      },
+      "same_key_sibling_unaffected": true,
+      "sibling_request_digest": "8c24a9c165091f62247f708cb01b21fe07d2eb266d462008ee2c4af1a020627b",
+      "store": "sqlite",
+      "transport_reply_lost_at_cut": true
+    },
+    {
+      "api_source": {
+        "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+        "author_body": "{ return 43; }",
+        "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+        "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+        "revision": 1
+      },
+      "checkpoint": "apply_change_set/stage state",
+      "checkpoint_process_exit": -9,
+      "client_transition": [
+        "independent",
+        "bundled"
+      ],
+      "cut_durable_state": {
+        "functions": 0,
+        "receipt": null,
+        "revision": 0
+      },
+      "restart_revision": 0,
+      "retained_edit": {
+        "functions": 2,
+        "receipt": {
+          "body": "{ return 43; }",
+          "request_digest": "74f90bd3e8d56a475dfbab8e73dc903e309eae6e9df9125a6541bdcddf485c58",
+          "result": {
+            "affected_functions": [],
+            "base_snapshot": "ccdeda415acc93ee69f52d34822db438e108dfe3760350ed7ae0b5ae1a07b12c",
+            "entry_point": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+            "exports": [
+              {
+                "arch": "",
+                "impl_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+                "interface_hash": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d",
+                "name": "main",
+                "os": ""
+              }
+            ],
+            "identities": {
+              "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+              "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "public": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d"
+            },
+            "manifest": {
+              "dependencies": {},
+              "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+              "language_version": "0.1.0.0.0"
+            },
+            "package": "recovery-edit",
+            "resource_uri": "llmlang://workspace/workspace-1",
+            "revision": 1,
+            "snapshot_id": null,
+            "state": "open",
+            "version": "1.0.0",
+            "workspace_id": "workspace-1"
+          }
+        },
+        "revision": 1
+      },
+      "same_key_other_payload": {
+        "code": "Conflict",
+        "message": "idempotency key already used for a different request"
+      },
+      "same_key_sibling_unaffected": true,
+      "sibling_request_digest": "8c24a9c165091f62247f708cb01b21fe07d2eb266d462008ee2c4af1a020627b",
+      "store": "sqlite",
+      "transport_reply_lost_at_cut": true
+    },
+    {
+      "api_source": {
+        "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+        "author_body": "{ return 43; }",
+        "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+        "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+        "revision": 1
+      },
+      "checkpoint": "apply_change_set/persist state",
+      "checkpoint_process_exit": -9,
+      "client_transition": [
+        "bundled",
+        "independent"
+      ],
+      "cut_durable_state": {
+        "functions": 2,
+        "receipt": {
+          "body": "{ return 43; }",
+          "request_digest": "74f90bd3e8d56a475dfbab8e73dc903e309eae6e9df9125a6541bdcddf485c58",
+          "result": {
+            "affected_functions": [],
+            "base_snapshot": "ccdeda415acc93ee69f52d34822db438e108dfe3760350ed7ae0b5ae1a07b12c",
+            "entry_point": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+            "exports": [
+              {
+                "arch": "",
+                "impl_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+                "interface_hash": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d",
+                "name": "main",
+                "os": ""
+              }
+            ],
+            "identities": {
+              "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+              "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "public": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d"
+            },
+            "manifest": {
+              "dependencies": {},
+              "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+              "language_version": "0.1.0.0.0"
+            },
+            "package": "recovery-edit",
+            "resource_uri": "llmlang://workspace/workspace-1",
+            "revision": 1,
+            "snapshot_id": null,
+            "state": "open",
+            "version": "1.0.0",
+            "workspace_id": "workspace-1"
+          }
+        },
+        "revision": 1
+      },
+      "restart_revision": 1,
+      "retained_edit": {
+        "functions": 2,
+        "receipt": {
+          "body": "{ return 43; }",
+          "request_digest": "74f90bd3e8d56a475dfbab8e73dc903e309eae6e9df9125a6541bdcddf485c58",
+          "result": {
+            "affected_functions": [],
+            "base_snapshot": "ccdeda415acc93ee69f52d34822db438e108dfe3760350ed7ae0b5ae1a07b12c",
+            "entry_point": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+            "exports": [
+              {
+                "arch": "",
+                "impl_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+                "interface_hash": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d",
+                "name": "main",
+                "os": ""
+              }
+            ],
+            "identities": {
+              "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+              "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "public": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d"
+            },
+            "manifest": {
+              "dependencies": {},
+              "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+              "language_version": "0.1.0.0.0"
+            },
+            "package": "recovery-edit",
+            "resource_uri": "llmlang://workspace/workspace-1",
+            "revision": 1,
+            "snapshot_id": null,
+            "state": "open",
+            "version": "1.0.0",
+            "workspace_id": "workspace-1"
+          }
+        },
+        "revision": 1
+      },
+      "same_key_other_payload": {
+        "code": "Conflict",
+        "message": "idempotency key already used for a different request"
+      },
+      "same_key_sibling_unaffected": true,
+      "sibling_request_digest": "8c24a9c165091f62247f708cb01b21fe07d2eb266d462008ee2c4af1a020627b",
+      "store": "sqlite",
+      "transport_reply_lost_at_cut": true
+    },
+    {
+      "api_source": {
+        "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+        "author_body": "{ return 43; }",
+        "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+        "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+        "revision": 1
+      },
+      "checkpoint": "apply_change_set/persist state",
+      "checkpoint_process_exit": -9,
+      "client_transition": [
+        "independent",
+        "bundled"
+      ],
+      "cut_durable_state": {
+        "functions": 2,
+        "receipt": {
+          "body": "{ return 43; }",
+          "request_digest": "74f90bd3e8d56a475dfbab8e73dc903e309eae6e9df9125a6541bdcddf485c58",
+          "result": {
+            "affected_functions": [],
+            "base_snapshot": "ccdeda415acc93ee69f52d34822db438e108dfe3760350ed7ae0b5ae1a07b12c",
+            "entry_point": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+            "exports": [
+              {
+                "arch": "",
+                "impl_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+                "interface_hash": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d",
+                "name": "main",
+                "os": ""
+              }
+            ],
+            "identities": {
+              "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+              "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "public": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d"
+            },
+            "manifest": {
+              "dependencies": {},
+              "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+              "language_version": "0.1.0.0.0"
+            },
+            "package": "recovery-edit",
+            "resource_uri": "llmlang://workspace/workspace-1",
+            "revision": 1,
+            "snapshot_id": null,
+            "state": "open",
+            "version": "1.0.0",
+            "workspace_id": "workspace-1"
+          }
+        },
+        "revision": 1
+      },
+      "restart_revision": 1,
+      "retained_edit": {
+        "functions": 2,
+        "receipt": {
+          "body": "{ return 43; }",
+          "request_digest": "74f90bd3e8d56a475dfbab8e73dc903e309eae6e9df9125a6541bdcddf485c58",
+          "result": {
+            "affected_functions": [],
+            "base_snapshot": "ccdeda415acc93ee69f52d34822db438e108dfe3760350ed7ae0b5ae1a07b12c",
+            "entry_point": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+            "exports": [
+              {
+                "arch": "",
+                "impl_hash": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+                "interface_hash": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d",
+                "name": "main",
+                "os": ""
+              }
+            ],
+            "identities": {
+              "add": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+              "contract": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381",
+              "main": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+              "public": "fa9b5ffd438f02b8244299eafd6287e1d26acfaa57f7a436cec116717c0be67d"
+            },
+            "manifest": {
+              "dependencies": {},
+              "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+              "language_version": "0.1.0.0.0"
+            },
+            "package": "recovery-edit",
+            "resource_uri": "llmlang://workspace/workspace-1",
+            "revision": 1,
+            "snapshot_id": null,
+            "state": "open",
+            "version": "1.0.0",
+            "workspace_id": "workspace-1"
+          }
+        },
+        "revision": 1
+      },
+      "same_key_other_payload": {
+        "code": "Conflict",
+        "message": "idempotency key already used for a different request"
+      },
+      "same_key_sibling_unaffected": true,
+      "sibling_request_digest": "8c24a9c165091f62247f708cb01b21fe07d2eb266d462008ee2c4af1a020627b",
+      "store": "sqlite",
+      "transport_reply_lost_at_cut": true
+    }
+  ],
+  "checkpoint_compile_options": [
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-shared",
+    "-fPIC"
+  ],
+  "checkpoint_sha256": "35e21ee0157971bb14be887f4ddd7377213b4e3449b415189c1071334b4875e8",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "host": "Linux x86_64",
+  "protocol": "APPLY-RECEIPT-RECOVERY-01",
+  "python": "3.12.14",
+  "server_build": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_sha256": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/checkpoint.c": "26947dae319c084d05a6fcc3ac742da77f14941e7911a0188e22d0ee2eb36291",
+    "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/run.py": "5938dae1efd99b123faf169e38eed590539680a4ede82bb4c334eb42ca8bfac8"
+  }
+}

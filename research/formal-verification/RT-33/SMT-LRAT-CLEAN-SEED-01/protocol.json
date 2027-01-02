@@ -1,0 +1,19 @@
+{
+  "id": "SMT-LRAT-CLEAN-SEED-01",
+  "study": "smt-38-40-bootstrap",
+  "criterion": "c4",
+  "baseline": "1a8ac7405b947119760204c0754011e14e1f59dd",
+  "seed": "Use the exact bounded DIMACS/LRAT package Ordered, Strict, Trace, Wire and Dimacs. Historical unit case contains clauses x and not x and one checked empty addition. Use independent literal enumeration to justify this fixed semantic root, and the exact historical same-shaped swapped case with both clauses x as the sound certificate-refusal requirement. This justification is for a theorem/fixture seed and does not qualify a compiler seed.",
+  "sources": {
+    "Ordered": "research/formal-verification/RT-33/LLMLANG-LRAT-ORDERED-01/Ordered.lean",
+    "Strict": "research/formal-verification/RT-33/LRAT-CHECKER-BASELINE-01/Strict.lean",
+    "Trace": "research/formal-verification/RT-33/LLMLANG-LRAT-TRACE-01/Trace.lean",
+    "Wire": "research/formal-verification/RT-33/LLMLANG-LRAT-TRACE-01/Wire.lean",
+    "Dimacs": "research/formal-verification/RT-33/LLMLANG-LRAT-DIMACS-01/Dimacs.lean"
+  },
+  "profile": "Pinned retained Lean 4.36.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, exact archive locally available, stock lean and leanchecker. Reuse the independently built Nanoda executable and leanexport fingerprints from RT-33-SMT-KERNEL-EXPORT-RECHECK. Audit exact executable and dynamic dependency identities, and distinguish the historical local added tools from official archive files.",
+  "clean_runs": "Build the retained package twice in fresh paths, run strict syntax and proof checking on compiled modules, and attempt import and second-kernel recheck of a named closed retained theorem. Independently traverse source imports, compare to actual serialized imported module closure, stream exact source and callable compiled payloads for agreed release closure from the cached archive and compare hashes. Inventory exact transitive ELF loader dependencies for actual tools and record uncovered source/build provenance.",
+  "rollback": "Build a separate alternate under the same compiler with only the historical positive input changed from unit to swapped, while preserving the exact certificate and checking the alternate's intended refusal. A stale retained claim on the swapped subject must fail, and assigning the alternate serialized package to the retained subject must fail the isolated scope matcher. On a third clean retained build, require exact restoration of project sources, module artifacts, reference outcomes and any independent proof export evidence. No production upgrade or publication.",
+  "falsifier": "An accepted certificate for the concrete satisfiable swapped input, accepted stale unit claim on swapped subject, inconsistent dependency identity or unaccounted target import closure, or failed exact restoration after rollback.",
+  "limits": "Independent proof of the fixed finite seed proposition, a byte/source/module closure audit and clean package rebuilds. No compiler-from-source construction or formal compiler correspondence, archive publisher authentication, production bootstrap or admission-policy change. Any second-kernel tooling or import-format limit is reported explicitly and leaves that check unresolved."
+}

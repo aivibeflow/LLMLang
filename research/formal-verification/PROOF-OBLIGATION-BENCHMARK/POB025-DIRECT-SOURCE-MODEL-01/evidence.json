@@ -1,0 +1,88 @@
+{
+  "bodies_sha256": {
+    "alternative": "5c3162ae46a50a32af410ab7afc59be788061d7d1a68055d8fc3155652bc6405",
+    "reference": "6a6ddf1aa8ebe41161009448ff7feabc339b405e6ba531638d881c668ad33b74",
+    "shifted": "e4c3552eb9e318c8802e7919df05d8e96310a4cf6d57456674c88e6a45a5cdfa"
+  },
+  "compiled_proof_axioms": [
+    "'invalid_computed_index_has_no_load' depends on axioms: [propext, Quot.sound]",
+    "'signed_intermediates' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'direct_O1' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'direct_O2' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'alternative_O1' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'alternative_O2' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'physical_safe' depends on axioms: [propext, Quot.sound]",
+    "'reached_cast_exact' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "generated_lean_sha256": "6d179e910f18c665efd5e28afbb6dfbb65e3c44bc055ce190d135958013cbf5b",
+  "lean_executable_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+  "lean_version": "Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)",
+  "observed": {
+    "alternative": {
+      "admitted": 102,
+      "computed_in_range": 102,
+      "equal_byte_wrong_address": 0,
+      "guard_refused": 0,
+      "in_range_load": 102,
+      "outside": 98,
+      "requested_result": 102,
+      "wrong_address": 0
+    },
+    "reference": {
+      "admitted": 102,
+      "computed_in_range": 102,
+      "equal_byte_wrong_address": 0,
+      "guard_refused": 0,
+      "in_range_load": 102,
+      "outside": 98,
+      "requested_result": 102,
+      "wrong_address": 0
+    },
+    "shifted": {
+      "admitted": 102,
+      "computed_in_range": 63,
+      "equal_byte_wrong_address": 21,
+      "guard_refused": 39,
+      "in_range_load": 63,
+      "outside": 98,
+      "requested_result": 0,
+      "wrong_address": 63
+    }
+  },
+  "raw_sha256": "618db5e4d950a9836fe5768a31ea6834933de3b556710d99053a8707c76ee417",
+  "row_count": 600,
+  "translator_refusals": [
+    "omitted_second_guard",
+    "returned_slot_from_request",
+    "load_from_request",
+    "new_arithmetic",
+    "unchecked_trailing_statement"
+  ],
+  "witnesses": {
+    "equal_byte_wrong_address": [
+      [
+        0,
+        0
+      ],
+      0,
+      [
+        1,
+        1,
+        0,
+        1
+      ]
+    ],
+    "no_load_at_tail": [
+      [
+        0
+      ],
+      0,
+      [
+        1,
+        254,
+        0,
+        null
+      ]
+    ]
+  }
+}

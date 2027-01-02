@@ -1,0 +1,15 @@
+{
+  "study": "os-async-ipc",
+  "related": "os-resource-domains",
+  "experiment": "CQ-LEASE-01",
+  "cycles": 10000,
+  "policies": ["central", "delegated"],
+  "offers": [[1, "A"], [1, "A"], [2, "A"], [3, "B"], [4, "B"]],
+  "capacity": 2,
+  "start": 255,
+  "phases": ["before", "after"],
+  "death": 10001,
+  "python": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+  "kernel": "6.18.64",
+  "arch": "x86_64"
+}

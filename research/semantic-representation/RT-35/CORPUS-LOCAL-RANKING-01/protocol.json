@@ -1,0 +1,131 @@
+{
+  "study": "RT-35-CORPUS-LOCAL-RANKING-01",
+  "basis": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "question": "Can lexical suggestions over an unchanged active catalog vary solely when the text collection used to compute FTS5 relevance is expanded by archived records outside that catalog?",
+  "scope": "Synthetic public metadata, Python 3 sqlite3 with FTS5/unicode61, ASCII single tokens, one disjunctive query. No production endpoint, participant data, security, binding, timing, or learned ranking claims.",
+  "query": [
+    "parse",
+    "format"
+  ],
+  "active": [
+    [
+      "A-parse",
+      "parse value"
+    ],
+    [
+      "B-format",
+      "format value"
+    ],
+    [
+      "C-other",
+      "display value"
+    ]
+  ],
+  "cases": [
+    {
+      "id": "baseline",
+      "archive": [],
+      "expected_shared": [
+        "A-parse",
+        "B-format"
+      ]
+    },
+    {
+      "id": "parse-oriented-archive",
+      "archive": [
+        [
+          "X-1",
+          "parse grammar"
+        ],
+        [
+          "X-2",
+          "parse token"
+        ],
+        [
+          "X-3",
+          "parse text"
+        ],
+        [
+          "X-4",
+          "display glyph"
+        ]
+      ],
+      "expected_shared": [
+        "B-format",
+        "A-parse"
+      ]
+    },
+    {
+      "id": "format-oriented-archive",
+      "archive": [
+        [
+          "X-1",
+          "format style"
+        ],
+        [
+          "X-2",
+          "format width"
+        ],
+        [
+          "X-3",
+          "format column"
+        ],
+        [
+          "X-4",
+          "display glyph"
+        ]
+      ],
+      "expected_shared": [
+        "A-parse",
+        "B-format"
+      ]
+    },
+    {
+      "id": "balanced-archive",
+      "archive": [
+        [
+          "X-1",
+          "parse grammar"
+        ],
+        [
+          "X-2",
+          "format style"
+        ],
+        [
+          "X-3",
+          "display glyph"
+        ],
+        [
+          "X-4",
+          "display color"
+        ]
+      ],
+      "expected_shared": [
+        "A-parse",
+        "B-format"
+      ]
+    }
+  ],
+  "expected_dedicated": [
+    "A-parse",
+    "B-format"
+  ],
+  "routes": [
+    "shared FTS5 table with an active-scope SQL filter",
+    "FTS5 table built only from active rows"
+  ],
+  "budget": "Four fresh in-memory fixtures, two routes each, two insertion orders each. No network or timing in the runner. Persist native raw double scores, eligible IDs, versions and case/route/order for all 16 planned executions.",
+  "controls": [
+    "Baseline tie resolved by ascending ID in both routes.",
+    "Balanced lexical frequency keeps a tie in both routes.",
+    "The active nonmatching row and any archived matching rows never appear in the result.",
+    "Reverse insertion order must not affect stable ranked IDs or scores."
+  ],
+  "oracle": "Independent tally of term frequencies, document frequencies and document lengths over the archived protocol data; compare its normalized FTS5 BM25 predictions and exact candidate IDs against SQLite results. Score tolerance 1e-12 absolute.",
+  "decision": "Result supports the hypothesis only if all prespecified rankings and controls pass and, in the parse-oriented archive case, the filtered shared route changes top-1 while the dedicated route does not. Any disagreement is an observation, not a reason to adjust fixtures silently.",
+  "sources": [
+    "https://www.sqlite.org/fts5.html#the_bm25_function",
+    "../RT-35-LOCAL-CATALOG-SCALE.md",
+    "../RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md"
+  ]
+}

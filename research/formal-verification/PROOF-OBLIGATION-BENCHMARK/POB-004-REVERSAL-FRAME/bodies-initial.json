@@ -1,0 +1,28 @@
+{
+  "scalar_ref": {
+    "signature": "(n: I64, start: I64, end: I64, a: I64, b: I64, c: I64) -> I64",
+    "canonicalBody": "{\n    if start == 0 && end == 2 { return (b + 1) * 9 + (a + 1) * 3 + c + 1; }\n    if start == 0 && end == 3 { return (c + 1) * 9 + (b + 1) * 3 + a + 1; }\n    if start == 1 && end == 3 { return (a + 1) * 9 + (c + 1) * 3 + b + 1; }\n    return (a + 1) * 9 + (b + 1) * 3 + c + 1;\n}"
+  },
+  "scalar_whole": {
+    "signature": "(n: I64, start: I64, end: I64, a: I64, b: I64, c: I64) -> I64",
+    "canonicalBody": "{\n    if n == 2 { return (b + 1) * 9 + (a + 1) * 3 + c + 1; }\n    if n == 3 { return (c + 1) * 9 + (b + 1) * 3 + a + 1; }\n    return (a + 1) * 9 + (b + 1) * 3 + c + 1;\n}"
+  },
+  "slice_ref": {
+    "signature": "(n: I64, start: I64, end: I64, a: I64, b: I64, c: I64) -> I64",
+    "canonicalBody": "{\n    if n < 0 || 3 < n || start < 0 || end < start || n < end { return -1; }\n    let mut data = [a, b, c];\n    let values = &mut data[..(n as Usize)];\n    let mut left = start as Usize;\n    let mut right = end as Usize;\n    while left + 1 < right {\n        right = right - 1;\n        let saved = values[left];\n        values[left] = values[right];\n        values[right] = saved;\n        left = left + 1;\n    }\n    return (data[0] + 1) * 9 + (data[1] + 1) * 3 + data[2] + 1;\n}"
+  },
+  "slice_whole": {
+    "signature": "(n: I64, start: I64, end: I64, a: I64, b: I64, c: I64) -> I64",
+    "canonicalBody": "{\n    if n < 0 || 3 < n || start < 0 || end < start || n < end { return -1; }\n    let mut data = [a, b, c];\n    let values = &mut data[..(n as Usize)];\n    let mut left: Usize = 0;\n    let mut right = slice::len(values);\n    while left + 1 < right {\n        right = right - 1;\n        let saved = values[left];\n        values[left] = values[right];\n        values[right] = saved;\n        left = left + 1;\n    }\n    return (data[0] + 1) * 9 + (data[1] + 1) * 3 + data[2] + 1;\n}"
+  },
+  "slice_frame": {
+    "signature": "(n: I64, start: I64, end: I64, a: I64, b: I64, c: I64) -> I64",
+    "canonicalBody": "{\n    if n < 0 || 3 < n || start < 0 || end < start || n < end { return -1; }\n    let mut data = [a, b, c];\n    let values = &mut data[..(n as Usize)];\n    let mut left = start as Usize;\n    let mut right = end as Usize;\n    while left + 1 < right {\n        right = right - 1;\n        let saved = values[left];\n        values[left] = values[right];\n        values[right] = saved;\n        left = left + 1;\n    }\n    if start > 0 {\n        values[0] = 0;\n    } else if end < n {\n        values[end as Usize] = 0;\n    }\n    return (data[0] + 1) * 9 + (data[1] + 1) * 3 + data[2] + 1;\n}"
+  },
+  "record_ref": {
+    "canonicalBody": "{\n    let saved: I64 = self.a;\n    self.a = self.b;\n    self.b = saved;\n}"
+  },
+  "record_frame": {
+    "canonicalBody": "{\n    let saved: I64 = self.a;\n    self.a = self.b;\n    self.b = saved;\n    self.c = 0i64;\n}"
+  }
+}

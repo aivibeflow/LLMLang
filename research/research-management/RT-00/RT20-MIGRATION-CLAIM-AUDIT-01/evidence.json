@@ -1,0 +1,1063 @@
+{
+  "affected_criteria": {
+    "c1": {
+      "evidence": [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ],
+      "id": "c1",
+      "status": "met",
+      "test": "The prototype checks action kinds, prerequisite graphs and explicit edge changes. Finite reverse lookups distinguish missing coverage from an empty caller set. A separate oracle checks old and new behavior across shared-caller splits in 2,376 native calls."
+    },
+    "c2": {
+      "evidence": [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ],
+      "id": "c2",
+      "status": "met",
+      "test": "Sixteen isolated Git cases exercise invalid candidates, frozen trees, competing writers and retries. A separate SQLite and Git fixture recovers the original accepted commit after six interruption points."
+    },
+    "c3": {
+      "evidence": [
+        "r8",
+        "r9",
+        "r10",
+        "r12"
+      ],
+      "id": "c3",
+      "status": "open",
+      "test": "Independently recompute contract and hash propagation, including dynamic targets. Require applicable compatibility evidence at each call site and map every output and edge change to executed actions and satisfied prerequisites."
+    },
+    "c4": {
+      "evidence": [
+        "r7",
+        "r11",
+        "r12"
+      ],
+      "id": "c4",
+      "status": "open",
+      "test": "Exercise the complete Toolchain Server workflow in a disposable repository. Reject incomplete plans before mutation and block omitted actions, unexpected edits, stale evidence and candidate substitution before committing."
+    }
+  },
+  "independent_checks": {
+    "bound": {
+      "compatibility_runs": 0,
+      "exit_codes": [
+        7,
+        23
+      ],
+      "seeds": 2,
+      "sibling_guard": 17,
+      "whole_elf_identity_matches": 0
+    },
+    "commit": {
+      "37": {
+        "git_members_two_publications": 94,
+        "required_result": 38,
+        "substituted_result": 37
+      },
+      "91": {
+        "git_members_two_publications": 94,
+        "required_result": 92,
+        "substituted_result": 91
+      }
+    },
+    "demand": {
+      "attached_compatibility_runs": 0,
+      "bypass_first": 11,
+      "post_demand_markers": 4,
+      "processes": 8
+    },
+    "guarded": {
+      "ordinary_actions_with_resolved_dependencies": 13,
+      "scopes": {
+        "edited": {
+          "contract_ids": 5,
+          "exact_call_obligations": 4,
+          "function_pins": 5
+        },
+        "original": {
+          "contract_ids": 3,
+          "exact_call_obligations": 2,
+          "function_pins": 3
+        }
+      }
+    },
+    "propagation": {
+      "counts_per_build_profile": {
+        "all-old": [
+          132,
+          132
+        ],
+        "baseline": [
+          132,
+          132
+        ],
+        "exact": [
+          0,
+          0
+        ],
+        "same-outputs-other-leaf": [
+          0,
+          132
+        ],
+        "swapped-call-sites": [
+          33,
+          33
+        ],
+        "unconditional-shared-fork": [
+          66,
+          66
+        ]
+      },
+      "distinct_retained_trace_examples": 36,
+      "invocations": 2376
+    },
+    "state": {
+      "cases": {
+        "explicitly_migrated_enclosing_contract": {
+          "at_callee_step": null,
+          "final_or_failed_state": [
+            2,
+            3,
+            7
+          ]
+        },
+        "prior": {
+          "at_callee_step": null,
+          "final_or_failed_state": [
+            1,
+            2,
+            7
+          ]
+        },
+        "retained_enclosing_contract": {
+          "at_callee_step": 2,
+          "final_or_failed_state": [
+            2,
+            3,
+            7
+          ]
+        }
+      },
+      "native_replays": 2,
+      "state_obligations_per_successful_pair": 20
+    }
+  },
+  "negative_controls": {
+    "out_of_bounds_location": true,
+    "wrong_bound_graph_subject": true
+  },
+  "quality_checker": {
+    "blob": "28e2969b99d9c155abda3cfb7fa126f9597e6fb4",
+    "path": ".github/scripts/check_research_quality.py",
+    "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+    "sha256": "0b43d1a147912aa99347922c1c7ce9abbca2b9b1425c3c856a96f5caba129429",
+    "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/.github/scripts/check_research_quality.py"
+  },
+  "reports": {
+    "BOUND-RECEIVER-EFFECT-MIGRATION": {
+      "blob": "6af066ce00d6109754e77080cf93c2d7c334828c",
+      "claims": [
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "ordinary-fixture",
+          "falsifier": "The selected versions disagree on the required identity or expected exit values.",
+          "id": "BOUND-RECEIVER-EFFECT-MIGRATION/01",
+          "independent_test": "bound",
+          "limit": "One local bound method, a hosted thread join, and a sibling guard. Shared exact structural and required references do not imply identical effects.",
+          "location": {
+            "line_end": 62,
+            "line_start": 47,
+            "quote": "Provider 1 binds `Entry.read` to a local read of value 7.\nProvider 2 preserves the record, signature, public interface and empty\nrequired contract. Its rebind selects another method implementation,\nwhich calls a helper using the ordinary hosted thread spawn and join\noperations to return 23. The revised binding is created through an\nauthorized compare with the exact former implementation.\n\nThe baseline consumer constructs `Entry`, uses `bind_method` and\ninvokes that local value with `call_bound` directly inside an async\nworker. The negative case opens the exact baseline and changes only\nthe dependency pin and consumer binding version. In the corrected\nconsumer, the identical bound expression runs inside a synchronous\nhelper invoked through ordinary `task_offload_i64`. The surrounding\nPair fixture reports the selected value as its process exit only when\nthe independent sibling also returns 17. The expected exits are 7 and\n23. Thread timing and arbitrary scheduler interleavings are outside",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md#L47-L62"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-37.json",
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-91.json"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "native-observation",
+          "falsifier": "The repin advances state or the accepted ELF exits differ from the expected exact result.",
+          "id": "BOUND-RECEIVER-EFFECT-MIGRATION/02",
+          "independent_test": "bound",
+          "limit": "Two observed ordinary publications and one dependency-only refusal. Effects are scoped to the held method and worker.",
+          "location": {
+            "line_end": 86,
+            "line_start": 84,
+            "quote": "| Original selected reader | Published | Bound call pins provider 1 | Exit 7 with sibling 17 |\n| Change dependency version, retain inline caller | `ValidationFailed` | Exact blocking chain reported, complete workspace view unchanged | No changed artifact |\n| Select provider 2 through explicit offload | Published | Bound expression preserved in the synchronous worker | Exit 23 with sibling 17 |",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md#L84-L86"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-37.json",
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-91.json"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "verification-boundary",
+          "falsifier": "An attached call-compatibility run contradicts the reported limit or the case changes the required reference.",
+          "id": "BOUND-RECEIVER-EFFECT-MIGRATION/03",
+          "independent_test": "bound",
+          "limit": "Call subjects have exact context and recorded statuses, with no attached run for those subjects.",
+          "location": {
+            "line_end": 96,
+            "line_start": 88,
+            "quote": "Both accepted consumers report `ASSUMPTIONS_RECORDED`. The ordinary\nbuilds report `unchecked`. Each accepted package includes one\n`call_compatibility` subject for the bound method. The independent\ncomparison reads the provider binding from the exported files,\nchecks its exact implementation and required contract in the consumer\nSPG, and recomputes the obligation hash from the retained context\ndigest and subject. The subjects and context hashes differ between\nthe two accepted cases. Neither subject has a recorded verification\nrun. Their exact call correspondence and bounded native behavior",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md#L88-L96"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-37.json",
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-91.json"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "ordinary-control",
+          "falsifier": "Any refusal changes the revision, exact outgoing call or selected snapshot.",
+          "id": "BOUND-RECEIVER-EFFECT-MIGRATION/04",
+          "independent_test": "bound",
+          "limit": "The immutable published snapshot and the local draft revision survive the refused edit.",
+          "location": {
+            "line_end": 106,
+            "line_start": 101,
+            "quote": "The repin is refused before updating the opened revision. The\ndiagnostic identifies the selected transitive path\n`Entry::read → join_worker → builtin::thread_join_i64` under\n`thread_block`. The complete earlier workspace view stays at\nrevision zero. A second ordinary read still recovers the previously\npublished consumer and its original exact call. No gate is altered",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md#L101-L106"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-37.json",
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-91.json"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "replay-boundary",
+          "falsifier": "The two saved replays differ in pinned call disposition or produce identical whole-artifact hashes in contradiction to the report.",
+          "id": "BOUND-RECEIVER-EFFECT-MIGRATION/05",
+          "independent_test": "bound",
+          "limit": "Native observable output is stable in the saved experiments. Whole-ELF identity differs.",
+          "location": {
+            "line_end": 123,
+            "line_start": 117,
+            "quote": "[seed 37](BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-37.json) and\n[seed 91](BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-91.json) receipts\nagree on source, package and call identities, result counts and\nnative observations. Their whole ELF digests differ and are retained.\nThe cause of that byte variation was not investigated. The independent\n[comparison](BOUND-RECEIVER-EFFECT-MIGRATION-01/compare.py) recreates the\n[scoped summary](BOUND-RECEIVER-EFFECT-MIGRATION-01/evidence.json).",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md#L117-L123"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-37.json",
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-91.json"
+          ]
+        }
+      ],
+      "original_evidence_revision": "fc6035976d5ed00f8f2381864bd3c953780fc447",
+      "path": "research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md",
+      "receipt_input_provenance": {
+        "draft/build/server/atomic_builtins.py": {
+          "archived": {
+            "blob": "60b1e736fc01f6625baeb2fea0c0fd055f264262",
+            "path": "draft/build/server/atomic_builtins.py",
+            "revision": "fc6035976d5ed00f8f2381864bd3c953780fc447",
+            "sha256": "d7f5acb62a50123feba62081994fd10be06ee018d1fb166b8de5ca65e5f42917",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/fc6035976d5ed00f8f2381864bd3c953780fc447/draft/build/server/atomic_builtins.py"
+          },
+          "at_baseline": {
+            "blob": "60b1e736fc01f6625baeb2fea0c0fd055f264262",
+            "path": "draft/build/server/atomic_builtins.py",
+            "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+            "sha256": "d7f5acb62a50123feba62081994fd10be06ee018d1fb166b8de5ca65e5f42917",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/draft/build/server/atomic_builtins.py"
+          },
+          "unchanged": true
+        },
+        "draft/build/server/mcp_client.py": {
+          "archived": {
+            "blob": "20ad926eba8c954516a2fbbe627df5b22d938dd0",
+            "path": "draft/build/server/mcp_client.py",
+            "revision": "fc6035976d5ed00f8f2381864bd3c953780fc447",
+            "sha256": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/fc6035976d5ed00f8f2381864bd3c953780fc447/draft/build/server/mcp_client.py"
+          },
+          "at_baseline": {
+            "blob": "20ad926eba8c954516a2fbbe627df5b22d938dd0",
+            "path": "draft/build/server/mcp_client.py",
+            "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+            "sha256": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/draft/build/server/mcp_client.py"
+          },
+          "unchanged": true
+        },
+        "draft/build/server/tests/associated_operations_target.py": {
+          "archived": {
+            "blob": "9644b057c7fbba822d51d6b7bcd2bc66c71c587d",
+            "path": "draft/build/server/tests/associated_operations_target.py",
+            "revision": "fc6035976d5ed00f8f2381864bd3c953780fc447",
+            "sha256": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/fc6035976d5ed00f8f2381864bd3c953780fc447/draft/build/server/tests/associated_operations_target.py"
+          },
+          "at_baseline": {
+            "blob": "9644b057c7fbba822d51d6b7bcd2bc66c71c587d",
+            "path": "draft/build/server/tests/associated_operations_target.py",
+            "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+            "sha256": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/draft/build/server/tests/associated_operations_target.py"
+          },
+          "unchanged": true
+        },
+        "draft/build/server/tests/mcp_e2e.py": {
+          "archived": {
+            "blob": "343ed76975d4a9851973dba00b0bc786d6c36e03",
+            "path": "draft/build/server/tests/mcp_e2e.py",
+            "revision": "fc6035976d5ed00f8f2381864bd3c953780fc447",
+            "sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/fc6035976d5ed00f8f2381864bd3c953780fc447/draft/build/server/tests/mcp_e2e.py"
+          },
+          "at_baseline": {
+            "blob": "343ed76975d4a9851973dba00b0bc786d6c36e03",
+            "path": "draft/build/server/tests/mcp_e2e.py",
+            "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+            "sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/draft/build/server/tests/mcp_e2e.py"
+          },
+          "unchanged": true
+        },
+        "draft/build/server/tests/mcp_test_daemon.py": {
+          "archived": {
+            "blob": "4b68c2161753df86654d1ebef69f3af75edb7511",
+            "path": "draft/build/server/tests/mcp_test_daemon.py",
+            "revision": "fc6035976d5ed00f8f2381864bd3c953780fc447",
+            "sha256": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/fc6035976d5ed00f8f2381864bd3c953780fc447/draft/build/server/tests/mcp_test_daemon.py"
+          },
+          "at_baseline": {
+            "blob": "4b68c2161753df86654d1ebef69f3af75edb7511",
+            "path": "draft/build/server/tests/mcp_test_daemon.py",
+            "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+            "sha256": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/draft/build/server/tests/mcp_test_daemon.py"
+          },
+          "unchanged": true
+        },
+        "draft/src/server/native_methods.rs": {
+          "archived": {
+            "blob": "a303596fe9950f965ccc6991bdcf4a175d41a860",
+            "path": "draft/src/server/native_methods.rs",
+            "revision": "fc6035976d5ed00f8f2381864bd3c953780fc447",
+            "sha256": "1b7e9d6c4f6e50300e371f0096db93bf8ddee8b0d2d39a9c2be3c7f274b9d751",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/fc6035976d5ed00f8f2381864bd3c953780fc447/draft/src/server/native_methods.rs"
+          },
+          "at_baseline": {
+            "blob": "a303596fe9950f965ccc6991bdcf4a175d41a860",
+            "path": "draft/src/server/native_methods.rs",
+            "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+            "sha256": "1b7e9d6c4f6e50300e371f0096db93bf8ddee8b0d2d39a9c2be3c7f274b9d751",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/draft/src/server/native_methods.rs"
+          },
+          "unchanged": true
+        }
+      },
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "fcd80f39cbc9d22c9b824b501a97b4588d5c5efd564252340791726116863b4d",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md",
+      "warning_screen": []
+    },
+    "NATIVE-CALLER-PROPAGATION-2026-11-25": {
+      "blob": "743eec49895e8d47c69871578f21f547a1309f07",
+      "claims": [
+        {
+          "affected_criterion": "verified-caller-migration/c1",
+          "evidence_class": "generated-prototype",
+          "falsifier": "Graph geometry or arithmetic fails to reproduce the affected entry set.",
+          "id": "NATIVE-CALLER-PROPAGATION-2026-11-25/01",
+          "independent_test": "propagation",
+          "limit": "Uses a finite acyclic graph and generated C. The recorded program does not derive a maintained impact plan.",
+          "location": {
+            "line_end": 5,
+            "line_start": 3,
+            "quote": "This prototype exercises exact hash propagation where different clients of one shared caller require different leaf versions. It uses the existing declaration publisher and candidate graph audit, then generates C from the audited exact function objects. Each call enters a recorded object hash. An independent Python evaluator checks the returned integer and ordered call trace. [Issue #338](https://github.com/aivibeflow/LLMLang/issues/338) · [Candidate graph audit](RT-20-CANDIDATE-GRAPH-AUDIT.md)\n\nIn the migration, a leaf offset changes from 1 to 3. The modern chain and modern client select the new shared caller. The legacy client keeps the old shared caller. One multi-call entry keeps its first exact leaf and migrates its second. A join follows an unchanged left branch and a migrated right branch. One independent peer stays fixed. A narrow common contract bounds the input and result types, while a separate fixture plan specifies the exact target version at each call site.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-NATIVE-CALLER-PROPAGATION-2026-11-25.md#L3-L5"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/NATIVE-PROPAGATION-01/evidence.json",
+            "research/toolchain-and-collaboration/RT-20/NATIVE-PROPAGATION-01/run.py"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c1",
+          "evidence_class": "native-measurement",
+          "falsifier": "A nonzero affine difference has a root within the declared range or a trace-only control changes scalar results.",
+          "id": "NATIVE-CALLER-PROPAGATION-2026-11-25/02",
+          "independent_test": "propagation",
+          "limit": "Preserved full profiles are aggregate results plus one trace sample per entry. The denominator and expected mismatch counts are independently derived from the fixture.",
+          "location": {
+            "line_end": 31,
+            "line_start": 23,
+            "quote": "Six profiles run on six entry points with 33 inputs at each of two optimization levels, giving 2,376 native invocations. The baseline and all-old control share the same object graph. All profiles pass the structural audit and agree with the Python evaluator for the exact graph actually executed. The following counts compare each candidate's 198 observations per build with the migration plan. Both builds give identical results.\n\n| Candidate | Wrong scalar results | Wrong exact traces |\n| --- | ---: | ---: |\n| Exact migration | 0 | 0 |\n| Keep all old | 132 | 132 |\n| Migrate every consumer of the shared caller | 66 | 66 |\n| Swap the two leaf bindings in the multi-call entry | 33 | 33 |\n| Select another leaf with identical scalar behavior | 0 | 132 |",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-NATIVE-CALLER-PROPAGATION-2026-11-25.md#L23-L31"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/NATIVE-PROPAGATION-01/evidence.json",
+            "research/toolchain-and-collaboration/RT-20/NATIVE-PROPAGATION-01/run.py"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "correspondence-boundary",
+          "falsifier": "The unchanged and changed identity set is incorrect or the trace-only mutation leaves all expected selected identities unchanged.",
+          "id": "NATIVE-CALLER-PROPAGATION-2026-11-25/03",
+          "independent_test": "propagation",
+          "limit": "Fixture call trace records exact object entry. Dynamic targets and production call stacks are outside this cohort.",
+          "location": {
+            "line_end": 35,
+            "line_start": 33,
+            "quote": "In the exact migration, the legacy entry, left branch, old shared caller, old leaf and independent peer keep their hashes. The chain, modern entry, multi-call entry, right branch and join get new hashes. The last control changes one content field ignored by the native arithmetic. Its scalar outputs agree with the plan everywhere, while its selected leaf and dependent call hashes differ. Exact materialization and bounded behavioral validation therefore give separate evidence. [Trace and root ledger](NATIVE-PROPAGATION-01/evidence.json)\n\nThis covers all requested graph shapes within a finite acyclic fixture. The generated trace identifies entry into the selected semantic object; it does not characterize a production native call stack. The fixture directly authors migration decisions and does not derive the impact plan. Dynamic references, recursion, contract refinement, full CIP binding and publication remain open. The existing candidate validation, semantic diff and impact planning suites pass 59 focused tests.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-NATIVE-CALLER-PROPAGATION-2026-11-25.md#L33-L35"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/NATIVE-PROPAGATION-01/evidence.json",
+            "research/toolchain-and-collaboration/RT-20/NATIVE-PROPAGATION-01/run.py"
+          ]
+        }
+      ],
+      "original_evidence_revision": "b4e60462c8bfe8f0037360d290abe4331b8d2129",
+      "path": "research/toolchain-and-collaboration/RT-20/RT-20-NATIVE-CALLER-PROPAGATION-2026-11-25.md",
+      "receipt_input_provenance": {},
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "b36811ce4c06cb92e49f8735c845a980330b552e306f715c63c3df8238ec4896",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-NATIVE-CALLER-PROPAGATION-2026-11-25.md",
+      "warning_screen": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for experiments/method",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ]
+    },
+    "ON-DEMAND-EFFECT-RECOVERY": {
+      "blob": "23faac7099f43719d51034fc7c6f3d9c013781c5",
+      "claims": [
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "ordinary-fixture",
+          "falsifier": "Saved branch effects disagree with the unchanged false branch and one new delegated completion.",
+          "id": "ON-DEMAND-EFFECT-RECOVERY/01",
+          "independent_test": "demand",
+          "limit": "Only one Boolean branch with one retained entry and one bounded worker.",
+          "location": {
+            "line_end": 13,
+            "line_start": 11,
+            "quote": "The [prior bound receiver migration](RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md) observed an effect-changing provider rebind, refusal of a dependency-only edit and recovery in a separately authored consumer. This follow-up asks whether the **same** opened workspace can be repaired, and whether the new explicit offload exercises the blocking provider on demand only. The [registered tests](ON-DEMAND-EFFECT-RECOVERY-01/protocol.json) freeze Boolean demand, exact package revisions, ordinary rejection points and the independently predicted effect sequence. The [source templates](ON-DEMAND-EFFECT-RECOVERY-01/bodies.json) retain the Boolean wrapper and the ordinary bound expression.\n\nThe original published consumer calls the light provider on demand and returns 11 on bypass. A parallel sibling returns 17, which the executable checks for both Boolean inputs. Opening that package and updating only the dependency attempts to use an indirect bound method whose transitive effect now reaches the blocking join operation. The Toolchain refuses the apply operation and the inspected workspace remains unchanged. One typed change set in that same workspace replaces the worker with an on-demand offload, removes its obsolete predecessor, and changes the exact dependency pin. A commit naming the prior revision is then refused. Ordinary verification and commit accept the repaired revision.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md#L11-L13"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/mark.c",
+            "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/replay-37.json",
+            "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/replay-91.json",
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/bodies.json"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "native-observation",
+          "falsifier": "A bypass emits a P marker, the repaired demand omits or duplicates P, or exact exit values differ.",
+          "id": "ON-DEMAND-EFFECT-RECOVERY/02",
+          "independent_test": "demand",
+          "limit": "Two replay roots and both optimization levels. Marker order is measured in the designed C trace observer.",
+          "location": {
+            "line_end": 34,
+            "line_start": 25,
+            "quote": "The independent [C trace observer](ON-DEMAND-EFFECT-RECOVERY-01/mark.c) emits F and T before the exercise of each branch and P after the new synchronous host worker receives the bound provider result. It has a fixture-specific ABI and is an explicit trust assumption; it observes completion of that worker call, rather than proving the internal scheduler's effect model. Cold processes also check the requested result and the sibling value. The original and changed call obligations are reconciled with the externally selected bound implementations and their identical caller-required contract. The saved entry implementation identity and body remain unchanged.\n\n## Observations\n\n| Publication | Bypass and demanded branch marker sequence | Process exit after both sibling checks |\n| --- | --- | ---: |\n| Old exact provider | FT | 7 |\n| Repaired exact provider | FTP | 23 |\n\nBoth O0 and O3 cold builds agree in two replays. Across the eight processes, all eight bypasses have no delegated-completion marker and each of the four repaired demanded branches has exactly one. The original and repaired artifacts use exact reimported dependencies. The paired [seed 37](ON-DEMAND-EFFECT-RECOVERY-01/replay-37.json) and [seed 91](ON-DEMAND-EFFECT-RECOVERY-01/replay-91.json) receipts retain the actual hashes, raw markers, failed-apply path and stale commit diagnostic. The independent [audit](ON-DEMAND-EFFECT-RECOVERY-01/audit.py) recomputes counts and binding correspondence.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md#L25-L34"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/mark.c",
+            "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/replay-37.json",
+            "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/replay-91.json",
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/bodies.json"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c4",
+          "evidence_class": "verification-boundary",
+          "falsifier": "A recorded independent compatibility run or a maintained exact Git commit is present in the receipt.",
+          "id": "ON-DEMAND-EFFECT-RECOVERY/03",
+          "independent_test": "demand",
+          "limit": "Observed gates and recorded obligation identity do not establish a checked compatibility proof or verified exact Git publication.",
+          "location": {
+            "line_end": 36,
+            "line_start": 36,
+            "quote": "The verifier returns `ASSUMPTIONS_RECORDED` and the build returns `unchecked`. A selected call compatibility obligation is present, with no independent checker run attached. These are exact graph/obligation identity and hosted behavior observations. Complete dynamic target discovery, independent behavioral proof at every call site, and a production CIP-to-Git commit under checked action evidence remain open. The trace is categorical and does not require a timing chart.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md#L36"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/mark.c",
+            "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/replay-37.json",
+            "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/replay-91.json",
+            "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/bodies.json"
+          ]
+        }
+      ],
+      "original_evidence_revision": "51c6cc70fc15581d8652d68a9459fd76190bd47a",
+      "path": "research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md",
+      "receipt_input_provenance": {},
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "b1d280eeabae1e80ee985137711832d5fca0c0e681a7be0d1b4f9dbfe3d28310",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md",
+      "warning_screen": [
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability"
+      ]
+    },
+    "ORDINARY-CALLER-REVISION-COMMIT": {
+      "blob": "593d27a9c4e3fe864fa40ea16cd646425134f235",
+      "claims": [
+        {
+          "affected_criterion": "verified-caller-migration/c4",
+          "evidence_class": "ordinary-fixture",
+          "falsifier": "Distinct numeric fixtures or new provider and required literal fail to identify the observed substitution.",
+          "id": "ORDINARY-CALLER-REVISION-COMMIT/01",
+          "independent_test": "commit",
+          "limit": "Two scalar fixtures and separate workspaces pinned to an initial local Git package.",
+          "location": {
+            "line_end": 26,
+            "line_start": 24,
+            "quote": "The two fixtures use an `I64` provider and a direct caller. For each fixture number \\(n\\), the base provider returns and promises \\(n\\). Candidate A returns and promises \\(n+1\\) and its caller names that exact provider and required contract. The substituted case keeps the \\(n+1\\) requirement and directs the caller to the original provider whose actual result and contract are \\(n\\). The positive sibling chooses another consistent pair returning and promising \\(n+2\\). These are ordinary typed `put_function`, `put_contract`, `bind`, `set_entry_point` and version operations.\n\nThe runner publishes the base normally and commits the complete export into a disposable local Git repository. It opens two workspaces on that snapshot and verifies A at revision 1 in the first workspace. An authorized later edit retargets the caller, producing revision 2 in the same workspace. On this changed workspace it first asks to commit the old revision, then asks to commit the current revision without running a preliminary verification on it. The second workspace independently verifies and publishes C at its own revision 1. The test then opens C's exact published snapshot, checks its selected caller, and explicitly records the returned package in a separate local Git commit.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md#L24-L26"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-37.json",
+            "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-91.json"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c4",
+          "evidence_class": "ordinary-control",
+          "falsifier": "The old revision is admitted or the exact substituted low literal unexpectedly satisfies the demanded value.",
+          "id": "ORDINARY-CALLER-REVISION-COMMIT/02",
+          "independent_test": "commit",
+          "limit": "Unknown plan field rejection is a schema boundary. Exact current failure is a provider guarantee, under the candidate's stale and refreshed revisions.",
+          "location": {
+            "line_end": 47,
+            "line_start": 45,
+            "quote": "| Send `change_impact_plan: {\"actions\":[]}` along with a syntactically valid version edit | `InvalidArguments`, with the unknown property named, and the SQLite catalog unchanged |\n| Commit the formerly verified revision 1 after a caller substitution | `StaleRevision` with current revision 2, and the SQLite catalog unchanged |\n| Ask to commit the incompatible current revision 2 | `VerificationFailed` from a fresh `provider-guarantee`; the embedded report contains the substituted caller/callee/contract edge and confirms the original provider's actual outcome |",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md#L45-L47"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-37.json",
+            "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-91.json"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c4",
+          "evidence_class": "ordinary-observation",
+          "falsifier": "Revision-two rejects are recorded against the prior scope or the sibling shares the incompatible call subject.",
+          "id": "ORDINARY-CALLER-REVISION-COMMIT/03",
+          "independent_test": "commit",
+          "limit": "Numeric revision 1 is reused in different workspaces. Persisted statuses and exact call identity remain distinct.",
+          "location": {
+            "line_end": 49,
+            "line_start": 48,
+            "quote": "| Compare persisted reports after refusal | Revision 1 remains `VERIFIED`; revision 2 records `REJECTED`; workspace remains open at revision 2 |\n| Publish the verified sibling | Admitted different source in a different workspace whose revision is also 1; opened the returned snapshot at revision 0 and recovered the exact selected caller and call edge |",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md#L48-L49"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-37.json",
+            "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-91.json"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c4",
+          "evidence_class": "publication-boundary",
+          "falsifier": "Missing Git file inventories or a sibling source body inconsistent with its committed Git observation.",
+          "id": "ORDINARY-CALLER-REVISION-COMMIT/04",
+          "independent_test": "commit",
+          "limit": "The ordinary server emits a package snapshot; separate local Git commits package bytes. Six refusals preserve the original captured Git baseline and 188 relevant member observations are counted across both fixtures.",
+          "location": {
+            "line_end": 51,
+            "line_start": 51,
+            "quote": "All six refusal observations preserve the base package member digests and the Git HEAD, refs, index tree, tracked bytes and clean status. The negative run may legitimately add rejected verification evidence to the catalog. The two external sibling publications preserve all 47 returned package members per publication, including the Git-object bytes of the exact caller and provider bodies. The base and sibling together contribute 188 tracked member observations across both fixtures. The counts represent repeated deterministic checks, so a chart would add no information to the table.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md#L51"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-37.json",
+            "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-91.json"
+          ]
+        }
+      ],
+      "original_evidence_revision": "d2f666da4f4bb7cb84c3a8be6277c52367cf7df6",
+      "path": "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md",
+      "receipt_input_provenance": {},
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "07d892934b383f2daffef1fe9750b376c7bc641f586b9a047b2bf47b337d4854",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md",
+      "warning_screen": [
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability"
+      ]
+    },
+    "PROJECTED-STATE-CALLER-MIGRATION": {
+      "blob": "678c52314ecaf168df1598929d43fe0275f26649",
+      "claims": [
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "ordinary-fixture",
+          "falsifier": "New exact write targets or state values contradict the fixture literals.",
+          "id": "PROJECTED-STATE-CALLER-MIGRATION/01",
+          "independent_test": "state",
+          "limit": "Nominal type and scalar requirement are unchanged while the enclosing rule and provider writes can differ.",
+          "location": {
+            "line_end": 53,
+            "line_start": 39,
+            "quote": "The caller passes an exclusive reference to its `left.base`\ncomponent. The old provider writes upper 2, then lower 1. Its leaf state\ncontract bounds upper by 2. The new provider writes upper 3, then lower\n2 and bounds upper by 3. Both provider versions are ordinary verified\npublications. Their leaf declaration and state contract hashes differ,\nwhile the nominal Type Hash and exact scalar required contract stay\nthe same. The caller binds the provider version, parent field\nprojection, callee implementation and required function contract.\n\nThe baseline owner's lower field is bounded by 1 at write boundaries.\nOne consumer selects the new provider while retaining that rule. The\nauthorized migration explicitly changes the owning state contract to\nbound lower by 2. The runner authors ordinary independent workspace\nversions, compares their immutable package records, and imports each\naccepted provider and consumer pair into a fresh catalog.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md#L39-L53"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/protocol.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-37.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-91.json"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "native-observation",
+          "falsifier": "A native state triple, skipped write or per-boundary count differs from the declared state update.",
+          "id": "PROJECTED-STATE-CALLER-MIGRATION/02",
+          "independent_test": "state",
+          "limit": "Two accepted native state transitions and one publication refusal. Each accepted consumer has ten projected state subjects in its own context.",
+          "location": {
+            "line_end": 84,
+            "line_start": 75,
+            "quote": "| Baseline | upper 2, lower 1 | 3 / 4 / 3 | 10 verified | (0,0,7) → (1,2,7) |\n| New dependency with original enclosing cap | upper 3, lower 2 | 3 / 4 / 3 | 0 | Publication refused |\n| New dependency with matching enclosing cap | upper 3, lower 2 | 3 / 4 / 3 | 10 verified | (0,0,7) → (2,3,7) |\n\nEach native triple gives the lower field, upper field and untouched\nreserve. The changed provider leaves the new write values visible in\nthe enclosing revision. Each accepted caller publishes ten scoped\nstructure-check subjects within its own exact context. The\nold and new ten-row sets are disjoint within each replay. Neither\nresult implies the old package was rewritten.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md#L75-L84"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/protocol.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-37.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-91.json"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "verification-boundary",
+          "falsifier": "A recorded run is attached or obligation identities are shared across the two otherwise incompatible exact states.",
+          "id": "PROJECTED-STATE-CALLER-MIGRATION/03",
+          "independent_test": "state",
+          "limit": "Projected state checks and the ordinary call correspondence are distinct. Ordinary compatibility subjects have no associated verification runs.",
+          "location": {
+            "line_end": 95,
+            "line_start": 86,
+            "quote": "Every projected state check carries the exact selected leaf, callee\nand required contract, as well as the component path and its rule.\nThe comparator independently reconstructs all twenty published state\nobligation hashes from the exact exported fields and their retained\ncontext digests. It also independently reconstructs both ordinary\n`call_compatibility` context hashes and obligation hashes from the\nactual declared dependency version and provided contracts. Those two\nordinary call subjects have no recorded verification runs. The ten\nverified state obligations describe the observed exact state route,\nand do not stand in for a separate result on the generic compatibility",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md#L86-L95"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/protocol.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-37.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-91.json"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "ordinary-control",
+          "falsifier": "The first write already violates the checked owner cap, or the second fails on a different field or witness.",
+          "id": "PROJECTED-STATE-CALLER-MIGRATION/04",
+          "independent_test": "state",
+          "limit": "The refusal occurs on the second callee write and the archived witness identifies its exact scoped invariant.",
+          "location": {
+            "line_end": 108,
+            "line_start": 100,
+            "quote": "The original enclosing bound refuses the second callee write in the\nnew version. The ordinary tool returns\n`state-contract-on-mutation` evidence for the enclosing scope at\ncallee step two. Its before and after component witnesses are\n(0,3) and (2,3). The upper field has already changed and the new\nlower value exceeds the old cap by one. Independent comparison\nchecks the explicit step, scoped rule and exact source values.\n`commit_workspace` returns `VerificationFailed`; no candidate\nsnapshot or native artifact is produced for that control.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md#L100-L108"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/protocol.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-37.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-91.json"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "replay-boundary",
+          "falsifier": "Accepted native triples or linked probe digests differ across replays.",
+          "id": "PROJECTED-STATE-CALLER-MIGRATION/05",
+          "independent_test": "state",
+          "limit": "The exact observation repeats independently of fresh archive and publication identities.",
+          "location": {
+            "line_end": 126,
+            "line_start": 119,
+            "quote": "[seed 37](PROJECTED-STATE-CALLER-MIGRATION-01/replay-37.json) and\n[seed 91](PROJECTED-STATE-CALLER-MIGRATION-01/replay-91.json) receipts\npreserve exact state reports, fresh package IDs, proof contexts and\nnative digests. Fresh publication and archive byte identities vary.\nThe linked probe digests and observed native values agree in both\nruns. The [comparison](PROJECTED-STATE-CALLER-MIGRATION-01/compare.py)\nindependently recomputes the shared\n[summary](PROJECTED-STATE-CALLER-MIGRATION-01/evidence.json).",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md#L119-L126"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/bodies.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/protocol.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-37.json",
+            "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-91.json"
+          ]
+        }
+      ],
+      "original_evidence_revision": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+      "path": "research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md",
+      "receipt_input_provenance": {
+        "draft/build/server/mcp_client.py": {
+          "archived": {
+            "blob": "20ad926eba8c954516a2fbbe627df5b22d938dd0",
+            "path": "draft/build/server/mcp_client.py",
+            "revision": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+            "sha256": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/5ea41b84eb935eda46ec55804948314c5e7487cc/draft/build/server/mcp_client.py"
+          },
+          "at_baseline": {
+            "blob": "20ad926eba8c954516a2fbbe627df5b22d938dd0",
+            "path": "draft/build/server/mcp_client.py",
+            "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+            "sha256": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/draft/build/server/mcp_client.py"
+          },
+          "unchanged": true
+        },
+        "draft/build/server/tests/associated_operations_target.py": {
+          "archived": {
+            "blob": "9644b057c7fbba822d51d6b7bcd2bc66c71c587d",
+            "path": "draft/build/server/tests/associated_operations_target.py",
+            "revision": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+            "sha256": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/5ea41b84eb935eda46ec55804948314c5e7487cc/draft/build/server/tests/associated_operations_target.py"
+          },
+          "at_baseline": {
+            "blob": "9644b057c7fbba822d51d6b7bcd2bc66c71c587d",
+            "path": "draft/build/server/tests/associated_operations_target.py",
+            "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+            "sha256": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/draft/build/server/tests/associated_operations_target.py"
+          },
+          "unchanged": true
+        },
+        "draft/build/server/tests/mcp_e2e.py": {
+          "archived": {
+            "blob": "343ed76975d4a9851973dba00b0bc786d6c36e03",
+            "path": "draft/build/server/tests/mcp_e2e.py",
+            "revision": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+            "sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/5ea41b84eb935eda46ec55804948314c5e7487cc/draft/build/server/tests/mcp_e2e.py"
+          },
+          "at_baseline": {
+            "blob": "343ed76975d4a9851973dba00b0bc786d6c36e03",
+            "path": "draft/build/server/tests/mcp_e2e.py",
+            "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+            "sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/draft/build/server/tests/mcp_e2e.py"
+          },
+          "unchanged": true
+        },
+        "draft/build/server/tests/mcp_test_daemon.py": {
+          "archived": {
+            "blob": "4b68c2161753df86654d1ebef69f3af75edb7511",
+            "path": "draft/build/server/tests/mcp_test_daemon.py",
+            "revision": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+            "sha256": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/5ea41b84eb935eda46ec55804948314c5e7487cc/draft/build/server/tests/mcp_test_daemon.py"
+          },
+          "at_baseline": {
+            "blob": "4b68c2161753df86654d1ebef69f3af75edb7511",
+            "path": "draft/build/server/tests/mcp_test_daemon.py",
+            "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+            "sha256": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/draft/build/server/tests/mcp_test_daemon.py"
+          },
+          "unchanged": true
+        },
+        "draft/build/server/tests/state_exclusive_call_target.py": {
+          "archived": {
+            "blob": "c0b48d797e4bd5ebfe164fb891900cad82262467",
+            "path": "draft/build/server/tests/state_exclusive_call_target.py",
+            "revision": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+            "sha256": "884f9c1c4293213a0c794ff42c11510a6a8498200b6ae8270d73d72999aa41ff",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/5ea41b84eb935eda46ec55804948314c5e7487cc/draft/build/server/tests/state_exclusive_call_target.py"
+          },
+          "at_baseline": {
+            "blob": "c0b48d797e4bd5ebfe164fb891900cad82262467",
+            "path": "draft/build/server/tests/state_exclusive_call_target.py",
+            "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+            "sha256": "884f9c1c4293213a0c794ff42c11510a6a8498200b6ae8270d73d72999aa41ff",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/draft/build/server/tests/state_exclusive_call_target.py"
+          },
+          "unchanged": true
+        },
+        "draft/build/server/tests/state_mutation_target.py": {
+          "archived": {
+            "blob": "6ecfdabcdc56dcd9b3452a0549d2a7cb4de982df",
+            "path": "draft/build/server/tests/state_mutation_target.py",
+            "revision": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+            "sha256": "65b1a1020d3b122f54f01280f989e75a04272e0e251d979c5a5624ec5099a188",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/5ea41b84eb935eda46ec55804948314c5e7487cc/draft/build/server/tests/state_mutation_target.py"
+          },
+          "at_baseline": {
+            "blob": "6ecfdabcdc56dcd9b3452a0549d2a7cb4de982df",
+            "path": "draft/build/server/tests/state_mutation_target.py",
+            "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+            "sha256": "65b1a1020d3b122f54f01280f989e75a04272e0e251d979c5a5624ec5099a188",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/draft/build/server/tests/state_mutation_target.py"
+          },
+          "unchanged": true
+        }
+      },
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "60cee7d75d29a23b8a9d39d4b2ceafba3015f30b38517fb87130eeb473aaaa26",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md",
+      "warning_screen": []
+    },
+    "VERIFIED-GUARDED-CALLER-SPLIT": {
+      "blob": "40dc334a9ac776187a5809c69a569dfdb7741dbc",
+      "claims": [
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "ordinary-fixture",
+          "falsifier": "Edited migrate and preserved exports no longer select distinct exact callers.",
+          "id": "VERIFIED-GUARDED-CALLER-SPLIT/01",
+          "independent_test": "guarded",
+          "limit": "Two runtime inputs with exact direct call targets and a split caller. Arbitrary indirect dispatch is outside the route.",
+          "location": {
+            "line_end": 9,
+            "line_start": 9,
+            "quote": "The baseline package has two C exports, `migrate` and `preserve`, sharing one exact caller. Its Boolean input chooses a literal provider returning 3 when true and a provider returning 7 when false. The edited workspace adds a provider returning 4 with its own exact provided Contract and adds the distinct required interval [3, 4]. It adds a new caller version that changes only the true branch to the exact new provider and required Contract. Only the `migrate` binding selects this caller. The `preserve` binding and both prior provider records remain exact. Both callers retain the same provided result interval [0, 10].",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md#L9"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/GUARDED-CALLER-SPLIT-01/evidence.json",
+            "research/toolchain-and-collaboration/RT-20/GUARDED-CALLER-SPLIT-01/run.py"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "native-observation",
+          "falsifier": "A missing right-hand obligation or a migrated false path changes the exact observed result.",
+          "id": "VERIFIED-GUARDED-CALLER-SPLIT/02",
+          "independent_test": "guarded",
+          "limit": "The original and edited packages contain distinct caller-scoped versions of the unchanged right-hand call.",
+          "location": {
+            "line_end": 29,
+            "line_start": 22,
+            "quote": "These are two runtime guard outcomes over exact direct call sites. Each caller, callee and required-Contract tuple corresponds to a distinct parsed source site in this fixture. The checker independently encodes the original and edited signatures, rule content, contract envelopes and implementation inputs. It reconstructs each native compatibility context from the exact caller and callee provided Contracts, package language, registry identity and declared dependencies, then checks the ordinary obligation digest. It reads the actual run records and verifies exact obligation correspondence, the recorded `VERIFIED` status, and the run identity. These are evidence bindings to the maintained verifier. Independent functional observation calls both exports for both inputs after fresh import. [Exact pin rules](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) · [Implementation identity](../../../draft/src/server/changes.rs#L401)\n\n| View | Implementation rows | Contract identities | Exact call obligations | C return on true / false |\n| --- | ---: | ---: | ---: | --- |\n| Baseline | 3 | 3 | 2 | migrate 3 / 7, preserve 3 / 7 |\n| Edited | 5 | 5 | 4 | migrate 4 / 7, preserve 3 / 7 |\n\nThe edited package retains both old obligation subjects and adds the two for the new caller. The unchanged right callee and required Contract still produce a new obligation subject for its occurrence in the new caller. Conversely, the preserved caller's exact obligation subjects can remain addressable with the old left and right providers. The runner finds a verified record for all two baseline and all four edited subjects. A deliberately stale expected binding returns a conflict and the workspace view remains identical. The two freshly imported packages report the exact original snapshot and their independent direct-edge inventories. Each build produces an actual C shared library and header. All eight calls from separate observer processes agree with the declared arithmetic.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md#L22-L29"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/GUARDED-CALLER-SPLIT-01/evidence.json",
+            "research/toolchain-and-collaboration/RT-20/GUARDED-CALLER-SPLIT-01/run.py"
+          ]
+        },
+        {
+          "affected_criterion": "verified-caller-migration/c3",
+          "evidence_class": "action-boundary",
+          "falsifier": "A missing or cyclic prerequisite contradicts the recorded native action chain.",
+          "id": "VERIFIED-GUARDED-CALLER-SPLIT/03",
+          "independent_test": "guarded",
+          "limit": "Recorded action prerequisites and exact direct observations are tested in the fixture. Complete maintained CIP enforcement is not covered.",
+          "location": {
+            "line_end": 35,
+            "line_start": 33,
+            "quote": "The [ledger](GUARDED-CALLER-SPLIT-01/evidence.json) ties each controlled output to its observed ordinary action and prerequisite. The provider change introduces the one new implementation and the two Contract rows. The caller edit introduces the one new implementation and selects it only for the chosen export. The verification action records the two new compatibility subjects, and the exact published package contains them. Clean catalog import reconstructs the recorded identities before native build and execution. The stale request is recorded as a refused action with an unchanged revision. The phase order is an independent research observation. This is not a Toolchain-issued complete Change Impact Plan or execution authority record.\n\nThis advances criterion `c3` for closed runtime branch selection of exact direct callees. It leaves arbitrary indirect targets, separately authorized execution receipts and production enforcement of complete action and dependency prerequisites open. The accepted checked callback source form is still unimplemented at the pinned baseline. The complete CIP-to-Git workflow belongs to criterion `c4`, which this ordinary package commit does not exercise. [Checked callback form](../../../draft/adr/077-checked-callback-contract-syntax.md) · [Current publication boundary](RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md)",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md#L33-L35"
+          },
+          "sources": [
+            "research/toolchain-and-collaboration/RT-20/GUARDED-CALLER-SPLIT-01/evidence.json",
+            "research/toolchain-and-collaboration/RT-20/GUARDED-CALLER-SPLIT-01/run.py"
+          ]
+        }
+      ],
+      "original_evidence_revision": "b0ae39a1fa128ba60835521341728a0e5a5d2086",
+      "path": "research/toolchain-and-collaboration/RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md",
+      "receipt_input_provenance": {},
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "16038821708c5b6418b5235ab8474fded7fb89425607dc027ac95afb591f750b",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md",
+      "warning_screen": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for experiments/method",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ]
+    }
+  },
+  "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+  "sources": {
+    "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/bodies.json": {
+      "blob": "1b8766d72480fa784459a799eccb929cc790cf93",
+      "path": "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/bodies.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "04ffc0ebe2514b0d86a7e5e12a5902490bba0c0342a3bb8732bdc1fede175417",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/bodies.json"
+    },
+    "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-37.json": {
+      "blob": "917b87e98011abfad2b34923d89ab17cf13b95e9",
+      "path": "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-37.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "5466d992c9569c149465507e74d7e1291ce61d4a485d0d9f7dd9c0e7e574f4fa",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-37.json"
+    },
+    "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-91.json": {
+      "blob": "e67559740ec61cd7523d2e93412129381044a568",
+      "path": "research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-91.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "0b00b485661390a26bfcd6ca8c9d555b6a3e949bcde0387daaec3b38a3226635",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/BOUND-RECEIVER-EFFECT-MIGRATION-01/replay-91.json"
+    },
+    "research/toolchain-and-collaboration/RT-20/GUARDED-CALLER-SPLIT-01/evidence.json": {
+      "blob": "d485348e5882fb0c3e97dca776b9ff8cf4b4024f",
+      "path": "research/toolchain-and-collaboration/RT-20/GUARDED-CALLER-SPLIT-01/evidence.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "56f4c547d3567c9a132023276969dba7eb03e0047b55101ca6d81d1e6dc33036",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/GUARDED-CALLER-SPLIT-01/evidence.json"
+    },
+    "research/toolchain-and-collaboration/RT-20/GUARDED-CALLER-SPLIT-01/run.py": {
+      "blob": "a3b432d770b6a8caa768005ae2e3044e3df93d9c",
+      "path": "research/toolchain-and-collaboration/RT-20/GUARDED-CALLER-SPLIT-01/run.py",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "ff284f253b2da5232ff2682f8e6c48c801aa70f8311bd9d40e8aac236618369d",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/GUARDED-CALLER-SPLIT-01/run.py"
+    },
+    "research/toolchain-and-collaboration/RT-20/NATIVE-PROPAGATION-01/evidence.json": {
+      "blob": "ecf7665cf00a53f89398b11a004c26af85f5e45b",
+      "path": "research/toolchain-and-collaboration/RT-20/NATIVE-PROPAGATION-01/evidence.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "1e4ccdc732ed3a0dec548ff2ad02a05b7737155d70d2f4c66d00a74ae6f648fc",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/NATIVE-PROPAGATION-01/evidence.json"
+    },
+    "research/toolchain-and-collaboration/RT-20/NATIVE-PROPAGATION-01/run.py": {
+      "blob": "03eef68e1757bbafbcff6584cfd4491f9f74e0c9",
+      "path": "research/toolchain-and-collaboration/RT-20/NATIVE-PROPAGATION-01/run.py",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "63e765dbfd72c8987014a78783d447125cf52209c5e94e5d5450c16d1e2d2bd1",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/NATIVE-PROPAGATION-01/run.py"
+    },
+    "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/bodies.json": {
+      "blob": "9ff1ba9bb09f48b2f6093ada2ca39361e239ee2b",
+      "path": "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/bodies.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "892309e74539366134a905f193b1e1bd8da78bc762cc2a9213b9fbbf1165396e",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/bodies.json"
+    },
+    "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/mark.c": {
+      "blob": "b5427c34c6b602f2fd2b5aa73db78ccb89f81996",
+      "path": "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/mark.c",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "47035bbb3f398bfe8beb685bd8a3b9a5a5bcc1fc1f0d3ca504862d8b90e6771b",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/mark.c"
+    },
+    "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/replay-37.json": {
+      "blob": "43e0dfae963113d1691b87eafe0f8f2affa21194",
+      "path": "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/replay-37.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "208330f5c1726f764e2008a12726b0f5a627652cdaee3ffb70510d4f64014b63",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/replay-37.json"
+    },
+    "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/replay-91.json": {
+      "blob": "53904a7d18255dc7137f7ff0d257cb1d4bf86d85",
+      "path": "research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/replay-91.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "67afc4561aa2e3f4cea0925c7e1f2b7776c5eb9ae8a704ae296f1612e8d0d627",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/ON-DEMAND-EFFECT-RECOVERY-01/replay-91.json"
+    },
+    "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/bodies.json": {
+      "blob": "19ad75f31a423876c330d2198bfdffa26e4fd7d9",
+      "path": "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/bodies.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "b2bfb2c4f1736544e0f6748e99a81accd7feb57a5a5b738b89e4082be28ade32",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/bodies.json"
+    },
+    "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-37.json": {
+      "blob": "0d71d077241ad605283de0d8e719ec9ce251c00b",
+      "path": "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-37.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "7364058a39d376df95fa4f020a79793d73c9b07c0ebb740d4b7c59edfbd200e5",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-37.json"
+    },
+    "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-91.json": {
+      "blob": "d4ea2a9ea03b17f5ab1cf63683c62cc51c43dd1e",
+      "path": "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-91.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "a443ecf6852ad7071a73b3b3f4785a4345b9ddbe84ffb24e86e91a6ecdd7edb3",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-91.json"
+    },
+    "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/bodies.json": {
+      "blob": "f2b66bc4c35b0a8bebe4946ca251e032bd2c0dc4",
+      "path": "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/bodies.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "971cf695b649cae26beb6e143d03e9ec734fd688dda408480ec564bf01af31b5",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/bodies.json"
+    },
+    "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/protocol.json": {
+      "blob": "2409b0b3951e1810df60b72696b0ee01fa6f8fa5",
+      "path": "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/protocol.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "0fdff872072523581026a55aa816e3fb94f938e5fab9e6b89b6d37fd465cdaa6",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/protocol.json"
+    },
+    "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-37.json": {
+      "blob": "ac75e1948cf48595ca54db268771117886598ca8",
+      "path": "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-37.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "d6b905bd6b11036e5cc912028152d24e6c3c0f5103f0ff051881246c6c2b6e21",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-37.json"
+    },
+    "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-91.json": {
+      "blob": "decb14263bb4c6ffaacefcd6a50c550ee0a977c8",
+      "path": "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-91.json",
+      "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+      "sha256": "1f7fe1e007a3fd0fa23255fe2498c46996a1f4957ec61c3f19838cede9f7f6c9",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01/replay-91.json"
+    }
+  },
+  "stage7_registry": {
+    "blob": "4b7831e942d8f04b2975fec8395e7400f38a20c3",
+    "path": "research/research-management/registry/stage-7.json",
+    "revision": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+    "sha256": "498399d655681f04122615dfd3fe8c6badeca77f3a1ed614edeb6c0e05a71be8",
+    "url": "https://github.com/aivibeflow/LLMLang/blob/b7613b228c28ca207c9b0a1570a987d4fd9a68c7/research/research-management/registry/stage-7.json"
+  }
+}

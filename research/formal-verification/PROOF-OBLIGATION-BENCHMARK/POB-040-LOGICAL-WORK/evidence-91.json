@@ -1,0 +1,2165 @@
+{
+  "baseline": "fc6035976d5ed00f8f2381864bd3c953780fc447",
+  "input_sha256": {
+    "bodies.json": "29e9bd50bc0be99b3d0f742167487bec90469acf7cc7eadb36b53755a50a2e54",
+    "check.py": "1682f3bcfb55e5dd6f8055019d3d9241e8bbcb1517379227a3a31257f2b24ae4",
+    "observer.c": "bc2d3a9aa4696c318a2f0ca9078af1d85ea2531c7a8ab895c4fbfa7151affdda",
+    "protocol.json": "3041394058dc90c5c44e1dcda564d296521242329d0af91383d4f479f3b3d19a"
+  },
+  "ordinary": {
+    "native": {
+      "artifact_verification": "unchecked",
+      "elf_bytes": 3938832,
+      "elf_sha256": "498176df8204c7a8a9d570dca0d25d895046ed57afd65d5cd86d42bbd28cbd80",
+      "foreign_observer": {
+        "calls": [
+          {
+            "callee_impl_hash": "01c0556ed88838440226fb20ca74ad04afa8156ea3d27df40e39a539bfc715bf",
+            "caller_impl_hash": "2489dabf6de0c67e22990fca0ce73e0be595bde886f5bce52b875971aa4ca17f",
+            "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "kind": "call_compatibility",
+            "obligation_hash": "07e2b6e154ba75440cdc7ba9931c3e45b1372828d8ffd52dcdbda71d534fc193",
+            "verification_context_hash": "b4dca8b707aba492836af29057694cfeb47e0417c39ca76d34798b2c807fb83d"
+          },
+          {
+            "callee_impl_hash": "01c0556ed88838440226fb20ca74ad04afa8156ea3d27df40e39a539bfc715bf",
+            "caller_impl_hash": "f1ef2989b8e3f5d4e2b4b335947476ab7276065c74348f8dbc656571975ca271",
+            "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "kind": "call_compatibility",
+            "obligation_hash": "08eef20edcc7ecb2f69355a08302ca1b47852bdc1cf09bef41cbe55c81ae08dd",
+            "verification_context_hash": "b4dca8b707aba492836af29057694cfeb47e0417c39ca76d34798b2c807fb83d"
+          },
+          {
+            "callee_impl_hash": "01c0556ed88838440226fb20ca74ad04afa8156ea3d27df40e39a539bfc715bf",
+            "caller_impl_hash": "ae3e2290f9388b7013459c2eeee37c8f46d84c09048910d1862fa8d366526e02",
+            "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "kind": "call_compatibility",
+            "obligation_hash": "6e5aa8610cbf89fffb7cc5bbf37c18cea5a525db068aae9392781927cb01367a",
+            "verification_context_hash": "b4dca8b707aba492836af29057694cfeb47e0417c39ca76d34798b2c807fb83d"
+          },
+          {
+            "callee_impl_hash": "01c0556ed88838440226fb20ca74ad04afa8156ea3d27df40e39a539bfc715bf",
+            "caller_impl_hash": "a69505a3c04bad35be530a372843ee0344e41bc0b55b10d319048236522f1edb",
+            "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "kind": "call_compatibility",
+            "obligation_hash": "fc1a27c71ed52ec2d84196f735a747162926e7fdb1fdcb47487540e373007920",
+            "verification_context_hash": "b4dca8b707aba492836af29057694cfeb47e0417c39ca76d34798b2c807fb83d"
+          }
+        ],
+        "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation_hash": "01c0556ed88838440226fb20ca74ad04afa8156ea3d27df40e39a539bfc715bf",
+        "kind": "primitive_conformance",
+        "primitive": "c_import",
+        "primitive_contract": {
+          "correspondence": "requires provider prototype and behavioral assumptions",
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "library": "pob040_observer",
+            "linkage": "static_archive",
+            "symbol": "pob040_event"
+          }
+        },
+        "primitive_contract_hash": "sha256:0655ec48315eb7775a51fe704fa1960af04a08cb25e23a3627d3ae334f9529e6",
+        "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+        "status": "ASSUMED",
+        "target": {
+          "arch": "x86_64",
+          "os": "linux"
+        }
+      },
+      "header": "/* A checked LLMLang error terminates the process. */\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\nint64_t llmlang_c_fold(int64_t arg_0, int64_t arg_1);\nint32_t llmlang_c_read(int32_t arg_0);\nint64_t llmlang_c_reference(int64_t arg_0, int64_t arg_1);\nint64_t llmlang_c_rescan(int64_t arg_0, int64_t arg_1);\n",
+      "native_import": {
+        "abi": "linux-x86_64-sysv",
+        "library": "pob040_observer",
+        "linkage": "static_archive",
+        "symbol": "pob040_event"
+      },
+      "observer_archive_sha256": "27240c366596448a349e911f7e2aa31ab5ff54d09d974ddadf1063872ec7cf38",
+      "ordinary_verification": "ASSUMPTIONS_RECORDED",
+      "rows": {
+        "fold": [
+          {
+            "events": [],
+            "input": [
+              0,
+              0
+            ],
+            "packed": 0
+          },
+          {
+            "events": [],
+            "input": [
+              0,
+              1
+            ],
+            "packed": 0
+          },
+          {
+            "events": [],
+            "input": [
+              0,
+              2
+            ],
+            "packed": 0
+          },
+          {
+            "events": [],
+            "input": [
+              0,
+              3
+            ],
+            "packed": 0
+          },
+          {
+            "events": [
+              0,
+              1
+            ],
+            "input": [
+              1,
+              0
+            ],
+            "packed": 128
+          },
+          {
+            "events": [
+              0,
+              2
+            ],
+            "input": [
+              1,
+              1
+            ],
+            "packed": 129
+          },
+          {
+            "events": [
+              0,
+              3
+            ],
+            "input": [
+              1,
+              2
+            ],
+            "packed": 130
+          },
+          {
+            "events": [
+              0,
+              4
+            ],
+            "input": [
+              1,
+              3
+            ],
+            "packed": 131
+          },
+          {
+            "events": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "input": [
+              2,
+              0
+            ],
+            "packed": 256
+          },
+          {
+            "events": [
+              0,
+              2,
+              0,
+              2
+            ],
+            "input": [
+              2,
+              1
+            ],
+            "packed": 258
+          },
+          {
+            "events": [
+              0,
+              3,
+              0,
+              3
+            ],
+            "input": [
+              2,
+              2
+            ],
+            "packed": 260
+          },
+          {
+            "events": [
+              0,
+              4,
+              0,
+              4
+            ],
+            "input": [
+              2,
+              3
+            ],
+            "packed": 262
+          },
+          {
+            "events": [
+              0,
+              1,
+              0,
+              1,
+              0,
+              1
+            ],
+            "input": [
+              3,
+              0
+            ],
+            "packed": 384
+          },
+          {
+            "events": [
+              0,
+              2,
+              0,
+              2,
+              0,
+              2
+            ],
+            "input": [
+              3,
+              1
+            ],
+            "packed": 387
+          },
+          {
+            "events": [
+              0,
+              3,
+              0,
+              3,
+              0,
+              3
+            ],
+            "input": [
+              3,
+              2
+            ],
+            "packed": 390
+          },
+          {
+            "events": [
+              0,
+              4,
+              0,
+              4,
+              0,
+              4
+            ],
+            "input": [
+              3,
+              3
+            ],
+            "packed": 393
+          },
+          {
+            "events": [
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1
+            ],
+            "input": [
+              4,
+              0
+            ],
+            "packed": 512
+          },
+          {
+            "events": [
+              0,
+              2,
+              0,
+              2,
+              0,
+              2,
+              0,
+              2
+            ],
+            "input": [
+              4,
+              1
+            ],
+            "packed": 516
+          },
+          {
+            "events": [
+              0,
+              3,
+              0,
+              3,
+              0,
+              3,
+              0,
+              3
+            ],
+            "input": [
+              4,
+              2
+            ],
+            "packed": 520
+          },
+          {
+            "events": [
+              0,
+              4,
+              0,
+              4,
+              0,
+              4,
+              0,
+              4
+            ],
+            "input": [
+              4,
+              3
+            ],
+            "packed": 524
+          },
+          {
+            "events": [
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1
+            ],
+            "input": [
+              5,
+              0
+            ],
+            "packed": 640
+          },
+          {
+            "events": [
+              0,
+              2,
+              0,
+              2,
+              0,
+              2,
+              0,
+              2,
+              0,
+              2
+            ],
+            "input": [
+              5,
+              1
+            ],
+            "packed": 645
+          },
+          {
+            "events": [
+              0,
+              3,
+              0,
+              3,
+              0,
+              3,
+              0,
+              3,
+              0,
+              3
+            ],
+            "input": [
+              5,
+              2
+            ],
+            "packed": 650
+          },
+          {
+            "events": [
+              0,
+              4,
+              0,
+              4,
+              0,
+              4,
+              0,
+              4,
+              0,
+              4
+            ],
+            "input": [
+              5,
+              3
+            ],
+            "packed": 655
+          }
+        ],
+        "reference": [
+          {
+            "events": [],
+            "input": [
+              0,
+              0
+            ],
+            "packed": 0
+          },
+          {
+            "events": [],
+            "input": [
+              0,
+              1
+            ],
+            "packed": 0
+          },
+          {
+            "events": [],
+            "input": [
+              0,
+              2
+            ],
+            "packed": 0
+          },
+          {
+            "events": [],
+            "input": [
+              0,
+              3
+            ],
+            "packed": 0
+          },
+          {
+            "events": [
+              0,
+              1
+            ],
+            "input": [
+              1,
+              0
+            ],
+            "packed": 128
+          },
+          {
+            "events": [
+              0,
+              2
+            ],
+            "input": [
+              1,
+              1
+            ],
+            "packed": 129
+          },
+          {
+            "events": [
+              0,
+              3
+            ],
+            "input": [
+              1,
+              2
+            ],
+            "packed": 130
+          },
+          {
+            "events": [
+              0,
+              4
+            ],
+            "input": [
+              1,
+              3
+            ],
+            "packed": 131
+          },
+          {
+            "events": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "input": [
+              2,
+              0
+            ],
+            "packed": 256
+          },
+          {
+            "events": [
+              0,
+              2,
+              0,
+              2
+            ],
+            "input": [
+              2,
+              1
+            ],
+            "packed": 258
+          },
+          {
+            "events": [
+              0,
+              3,
+              0,
+              3
+            ],
+            "input": [
+              2,
+              2
+            ],
+            "packed": 260
+          },
+          {
+            "events": [
+              0,
+              4,
+              0,
+              4
+            ],
+            "input": [
+              2,
+              3
+            ],
+            "packed": 262
+          },
+          {
+            "events": [
+              0,
+              1,
+              0,
+              1,
+              0,
+              1
+            ],
+            "input": [
+              3,
+              0
+            ],
+            "packed": 384
+          },
+          {
+            "events": [
+              0,
+              2,
+              0,
+              2,
+              0,
+              2
+            ],
+            "input": [
+              3,
+              1
+            ],
+            "packed": 387
+          },
+          {
+            "events": [
+              0,
+              3,
+              0,
+              3,
+              0,
+              3
+            ],
+            "input": [
+              3,
+              2
+            ],
+            "packed": 390
+          },
+          {
+            "events": [
+              0,
+              4,
+              0,
+              4,
+              0,
+              4
+            ],
+            "input": [
+              3,
+              3
+            ],
+            "packed": 393
+          },
+          {
+            "events": [
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1
+            ],
+            "input": [
+              4,
+              0
+            ],
+            "packed": 512
+          },
+          {
+            "events": [
+              0,
+              2,
+              0,
+              2,
+              0,
+              2,
+              0,
+              2
+            ],
+            "input": [
+              4,
+              1
+            ],
+            "packed": 516
+          },
+          {
+            "events": [
+              0,
+              3,
+              0,
+              3,
+              0,
+              3,
+              0,
+              3
+            ],
+            "input": [
+              4,
+              2
+            ],
+            "packed": 520
+          },
+          {
+            "events": [
+              0,
+              4,
+              0,
+              4,
+              0,
+              4,
+              0,
+              4
+            ],
+            "input": [
+              4,
+              3
+            ],
+            "packed": 524
+          },
+          {
+            "events": [
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1
+            ],
+            "input": [
+              5,
+              0
+            ],
+            "packed": 640
+          },
+          {
+            "events": [
+              0,
+              2,
+              0,
+              2,
+              0,
+              2,
+              0,
+              2,
+              0,
+              2
+            ],
+            "input": [
+              5,
+              1
+            ],
+            "packed": 645
+          },
+          {
+            "events": [
+              0,
+              3,
+              0,
+              3,
+              0,
+              3,
+              0,
+              3,
+              0,
+              3
+            ],
+            "input": [
+              5,
+              2
+            ],
+            "packed": 650
+          },
+          {
+            "events": [
+              0,
+              4,
+              0,
+              4,
+              0,
+              4,
+              0,
+              4,
+              0,
+              4
+            ],
+            "input": [
+              5,
+              3
+            ],
+            "packed": 655
+          }
+        ],
+        "rescan": [
+          {
+            "events": [],
+            "input": [
+              0,
+              0
+            ],
+            "packed": 0
+          },
+          {
+            "events": [],
+            "input": [
+              0,
+              1
+            ],
+            "packed": 0
+          },
+          {
+            "events": [],
+            "input": [
+              0,
+              2
+            ],
+            "packed": 0
+          },
+          {
+            "events": [],
+            "input": [
+              0,
+              3
+            ],
+            "packed": 0
+          },
+          {
+            "events": [
+              0,
+              1
+            ],
+            "input": [
+              1,
+              0
+            ],
+            "packed": 128
+          },
+          {
+            "events": [
+              0,
+              2
+            ],
+            "input": [
+              1,
+              1
+            ],
+            "packed": 129
+          },
+          {
+            "events": [
+              0,
+              3
+            ],
+            "input": [
+              1,
+              2
+            ],
+            "packed": 130
+          },
+          {
+            "events": [
+              0,
+              4
+            ],
+            "input": [
+              1,
+              3
+            ],
+            "packed": 131
+          },
+          {
+            "events": [
+              0,
+              1,
+              1,
+              0,
+              1,
+              1
+            ],
+            "input": [
+              2,
+              0
+            ],
+            "packed": 256
+          },
+          {
+            "events": [
+              0,
+              2,
+              2,
+              0,
+              2,
+              2
+            ],
+            "input": [
+              2,
+              1
+            ],
+            "packed": 260
+          },
+          {
+            "events": [
+              0,
+              3,
+              3,
+              0,
+              3,
+              3
+            ],
+            "input": [
+              2,
+              2
+            ],
+            "packed": 264
+          },
+          {
+            "events": [
+              0,
+              4,
+              4,
+              0,
+              4,
+              4
+            ],
+            "input": [
+              2,
+              3
+            ],
+            "packed": 268
+          },
+          {
+            "events": [
+              0,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1,
+              1
+            ],
+            "input": [
+              3,
+              0
+            ],
+            "packed": 384
+          },
+          {
+            "events": [
+              0,
+              2,
+              2,
+              2,
+              0,
+              2,
+              2,
+              2,
+              0,
+              2,
+              2,
+              2
+            ],
+            "input": [
+              3,
+              1
+            ],
+            "packed": 393
+          },
+          {
+            "events": [
+              0,
+              3,
+              3,
+              3,
+              0,
+              3,
+              3,
+              3,
+              0,
+              3,
+              3,
+              3
+            ],
+            "input": [
+              3,
+              2
+            ],
+            "packed": 402
+          },
+          {
+            "events": [
+              0,
+              4,
+              4,
+              4,
+              0,
+              4,
+              4,
+              4,
+              0,
+              4,
+              4,
+              4
+            ],
+            "input": [
+              3,
+              3
+            ],
+            "packed": 411
+          },
+          {
+            "events": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1,
+              1,
+              1
+            ],
+            "input": [
+              4,
+              0
+            ],
+            "packed": 512
+          },
+          {
+            "events": [
+              0,
+              2,
+              2,
+              2,
+              2,
+              0,
+              2,
+              2,
+              2,
+              2,
+              0,
+              2,
+              2,
+              2,
+              2,
+              0,
+              2,
+              2,
+              2,
+              2
+            ],
+            "input": [
+              4,
+              1
+            ],
+            "packed": 528
+          },
+          {
+            "events": [
+              0,
+              3,
+              3,
+              3,
+              3,
+              0,
+              3,
+              3,
+              3,
+              3,
+              0,
+              3,
+              3,
+              3,
+              3,
+              0,
+              3,
+              3,
+              3,
+              3
+            ],
+            "input": [
+              4,
+              2
+            ],
+            "packed": 544
+          },
+          {
+            "events": [
+              0,
+              4,
+              4,
+              4,
+              4,
+              0,
+              4,
+              4,
+              4,
+              4,
+              0,
+              4,
+              4,
+              4,
+              4,
+              0,
+              4,
+              4,
+              4,
+              4
+            ],
+            "input": [
+              4,
+              3
+            ],
+            "packed": 560
+          },
+          {
+            "events": [
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "input": [
+              5,
+              0
+            ],
+            "packed": 640
+          },
+          {
+            "events": [
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2,
+              0,
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "input": [
+              5,
+              1
+            ],
+            "packed": 665
+          },
+          {
+            "events": [
+              0,
+              3,
+              3,
+              3,
+              3,
+              3,
+              0,
+              3,
+              3,
+              3,
+              3,
+              3,
+              0,
+              3,
+              3,
+              3,
+              3,
+              3,
+              0,
+              3,
+              3,
+              3,
+              3,
+              3,
+              0,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "input": [
+              5,
+              2
+            ],
+            "packed": 690
+          },
+          {
+            "events": [
+              0,
+              4,
+              4,
+              4,
+              4,
+              4,
+              0,
+              4,
+              4,
+              4,
+              4,
+              4,
+              0,
+              4,
+              4,
+              4,
+              4,
+              4,
+              0,
+              4,
+              4,
+              4,
+              4,
+              4,
+              0,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "input": [
+              5,
+              3
+            ],
+            "packed": 715
+          }
+        ]
+      },
+      "scanner_source_identities": {
+        "fold": "a69505a3c04bad35be530a372843ee0344e41bc0b55b10d319048236522f1edb",
+        "read": "2489dabf6de0c67e22990fca0ce73e0be595bde886f5bce52b875971aa4ca17f",
+        "reference": "f1ef2989b8e3f5d4e2b4b335947476ab7276065c74348f8dbc656571975ca271",
+        "rescan": "ae3e2290f9388b7013459c2eeee37c8f46d84c09048910d1862fa8d366526e02"
+      }
+    },
+    "scalar": {
+      "accepted": {
+        "admission": "published",
+        "checks": [
+          {
+            "body": "verified",
+            "body_procedure": "body_function_050829f033145884496293312f374c18a92d4800d9d5a957d8f33b0a6078ae66",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "cost": 0,
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "cost": 0,
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_050829f033145884496293312f374c18a92d4800d9d5a957d8f33b0a6078ae66",
+            "impl_hash": "sha256:784665fb621f74a99253547688485f18fc5de164171119fd02e418a131d0abe0",
+            "provided_contract_hash": "sha256:3e00cdffb174f2763dcbfe7c6eebf231309045646e3c268bcc2df82ec0b6e763",
+            "public_contract_hash": "sha256:3e00cdffb174f2763dcbfe7c6eebf231309045646e3c268bcc2df82ec0b6e763",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_050829f033145884496293312f374c18a92d4800d9d5a957d8f33b0a6078ae66"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_572729d14a9a47a9fa3fdaf3a480c86f435d2338c9e72b82803f00d717eb0a66",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "cost": 0,
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "cost": 0,
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_572729d14a9a47a9fa3fdaf3a480c86f435d2338c9e72b82803f00d717eb0a66",
+            "impl_hash": "sha256:da6f75abcf0a666b0bf936b63471a4a296d2bf9b059fed33da1f2374b26d77d5",
+            "provided_contract_hash": "sha256:3e00cdffb174f2763dcbfe7c6eebf231309045646e3c268bcc2df82ec0b6e763",
+            "public_contract_hash": "sha256:3e00cdffb174f2763dcbfe7c6eebf231309045646e3c268bcc2df82ec0b6e763",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_572729d14a9a47a9fa3fdaf3a480c86f435d2338c9e72b82803f00d717eb0a66"
+          },
+          {
+            "body": "verified",
+            "body_procedure": "body_function_a8bae0a3f6a08b5a178443556f5ac08b4f935e1e422238e6641e8b2890346318",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "cost": 0,
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "cost": 0,
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_a8bae0a3f6a08b5a178443556f5ac08b4f935e1e422238e6641e8b2890346318",
+            "impl_hash": "sha256:8005176122ed661e6a27810cc2aed609174327cc1e56cefcb8df610f505804cb",
+            "provided_contract_hash": "sha256:816ef845860747266373f6b7a0bb233080657497c07f73f6bdfbd6fc4299e320",
+            "public_contract_hash": "sha256:816ef845860747266373f6b7a0bb233080657497c07f73f6bdfbd6fc4299e320",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_a8bae0a3f6a08b5a178443556f5ac08b4f935e1e422238e6641e8b2890346318"
+          }
+        ],
+        "checks_to_subject": {
+          "function_050829f033145884496293312f374c18a92d4800d9d5a957d8f33b0a6078ae66": {
+            "implementation_hash": "93a63096d7eb371df68aab9c856f667157ddebd00bb03e1bcc7994a674e57deb",
+            "provided_contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+            "required_or_public_contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9"
+          },
+          "function_572729d14a9a47a9fa3fdaf3a480c86f435d2338c9e72b82803f00d717eb0a66": {
+            "implementation_hash": "f3971d9f9fd2237cc153d5c095eac01b8aae2a00bdfc6180f6678f3dc76d124a",
+            "provided_contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+            "required_or_public_contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9"
+          },
+          "function_a8bae0a3f6a08b5a178443556f5ac08b4f935e1e422238e6641e8b2890346318": {
+            "implementation_hash": "30d57b2bedc4356236a908314bc494859a47d13b334106838bda9a84eb1f623b",
+            "provided_contract_hash": "e0b49c90f45f26daaa38a9d4ee3408b359f2fce1342f683a0648e01c03af69fe",
+            "required_or_public_contract_hash": "e0b49c90f45f26daaa38a9d4ee3408b359f2fce1342f683a0648e01c03af69fe"
+          }
+        },
+        "failures": [],
+        "graph": {
+          "summary_fold": {
+            "body": "{ return (128 + cost) * n; }",
+            "contract": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+            "implementation": "f3971d9f9fd2237cc153d5c095eac01b8aae2a00bdfc6180f6678f3dc76d124a",
+            "interface": "cea2cdd92b5e3ee81440f65ed133d686b2e17b1094c9fa19e743775ae71023bf",
+            "rules": [
+              {
+                "contractHash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                "kind": "requires",
+                "predicate": {
+                  "expression": "0 <= n <= 5"
+                },
+                "ruleHash": "27faf35009b349898491d6f4d00864a74f4b153654f20d81a9e928b5d2c4eeb2"
+              },
+              {
+                "contractHash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                "kind": "ensures",
+                "predicate": {
+                  "expression": "result <= 130 * n"
+                },
+                "ruleHash": "31204733d91107a4255400ff41d42ca73998a702dd6d72dcedad3e59d33a9092"
+              },
+              {
+                "contractHash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                "kind": "requires",
+                "predicate": {
+                  "expression": "0 <= cost <= 2"
+                },
+                "ruleHash": "b8cd60daf58273f900c7f3a4a59a535940c1db0aa5e3a5f8474fb9e062690c05"
+              },
+              {
+                "contractHash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                "kind": "ensures",
+                "predicate": {
+                  "expression": "((128 * n <= result) and (result < 128 * (n + 1)))"
+                },
+                "ruleHash": "e3df7cacddd2cd1af406585238c22250999e198947af4a8f62cd57ebdee5859e"
+              }
+            ]
+          },
+          "summary_reference": {
+            "body": "{ return 128 * n + n * cost; }",
+            "contract": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+            "implementation": "93a63096d7eb371df68aab9c856f667157ddebd00bb03e1bcc7994a674e57deb",
+            "interface": "feb755cf7a5df28a7a77cfb6cb2e53293624ca9f8c8ba8387ece594561ce565c",
+            "rules": [
+              {
+                "contractHash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                "kind": "requires",
+                "predicate": {
+                  "expression": "0 <= n <= 5"
+                },
+                "ruleHash": "27faf35009b349898491d6f4d00864a74f4b153654f20d81a9e928b5d2c4eeb2"
+              },
+              {
+                "contractHash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                "kind": "ensures",
+                "predicate": {
+                  "expression": "result <= 130 * n"
+                },
+                "ruleHash": "31204733d91107a4255400ff41d42ca73998a702dd6d72dcedad3e59d33a9092"
+              },
+              {
+                "contractHash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                "kind": "requires",
+                "predicate": {
+                  "expression": "0 <= cost <= 2"
+                },
+                "ruleHash": "b8cd60daf58273f900c7f3a4a59a535940c1db0aa5e3a5f8474fb9e062690c05"
+              },
+              {
+                "contractHash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                "kind": "ensures",
+                "predicate": {
+                  "expression": "((128 * n <= result) and (result < 128 * (n + 1)))"
+                },
+                "ruleHash": "e3df7cacddd2cd1af406585238c22250999e198947af4a8f62cd57ebdee5859e"
+              }
+            ]
+          },
+          "summary_rescan": {
+            "body": "{ return 128 * n + n * n * cost; }",
+            "contract": "e0b49c90f45f26daaa38a9d4ee3408b359f2fce1342f683a0648e01c03af69fe",
+            "implementation": "30d57b2bedc4356236a908314bc494859a47d13b334106838bda9a84eb1f623b",
+            "interface": "f21c656bb5be38dbad4eb006295ddb401e6a4b136644ae6b7afb6e1540991c37",
+            "rules": [
+              {
+                "contractHash": "e0b49c90f45f26daaa38a9d4ee3408b359f2fce1342f683a0648e01c03af69fe",
+                "kind": "requires",
+                "predicate": {
+                  "expression": "0 <= n <= 5"
+                },
+                "ruleHash": "27faf35009b349898491d6f4d00864a74f4b153654f20d81a9e928b5d2c4eeb2"
+              },
+              {
+                "contractHash": "e0b49c90f45f26daaa38a9d4ee3408b359f2fce1342f683a0648e01c03af69fe",
+                "kind": "requires",
+                "predicate": {
+                  "expression": "0 <= cost <= 2"
+                },
+                "ruleHash": "b8cd60daf58273f900c7f3a4a59a535940c1db0aa5e3a5f8474fb9e062690c05"
+              },
+              {
+                "contractHash": "e0b49c90f45f26daaa38a9d4ee3408b359f2fce1342f683a0648e01c03af69fe",
+                "kind": "ensures",
+                "predicate": {
+                  "expression": "((128 * n <= result) and (result < 128 * (n + 1)))"
+                },
+                "ruleHash": "e3df7cacddd2cd1af406585238c22250999e198947af4a8f62cd57ebdee5859e"
+              }
+            ]
+          }
+        },
+        "ok": true,
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "30d57b2bedc4356236a908314bc494859a47d13b334106838bda9a84eb1f623b",
+              "kind": "body_conformance",
+              "obligation_hash": "2eb668ce1a08158523f034cd1ec4010347969382cf4f81d1a2e7193617f35213",
+              "verification_context_hash": "29f277b4bf585c5fcc8e8ff4421e842cbf848b6a9fbdbf1112c244d64acd0e1e"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "30d57b2bedc4356236a908314bc494859a47d13b334106838bda9a84eb1f623b",
+              "kind": "public_refinement",
+              "obligation_hash": "55d7c5ed4080ab4db278a44aef6bff68fac7f778c267b284bc8b0c5bcad9da30",
+              "public_contract_hash": "e0b49c90f45f26daaa38a9d4ee3408b359f2fce1342f683a0648e01c03af69fe",
+              "verification_context_hash": "3ba1081e9ae7455c82295334a6328f44b55f9ffac305ca36a32f6f805963acf3"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "93a63096d7eb371df68aab9c856f667157ddebd00bb03e1bcc7994a674e57deb",
+              "kind": "public_refinement",
+              "obligation_hash": "7261634fa26c38183cbc9f544b99b931c1971cadb5696479f2e6b54a08a0617f",
+              "public_contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+              "verification_context_hash": "87f57e998f99fe61832fa45650ed4c16a35e5cc1038449fd7983a02730a4df87"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "f3971d9f9fd2237cc153d5c095eac01b8aae2a00bdfc6180f6678f3dc76d124a",
+              "kind": "body_conformance",
+              "obligation_hash": "7333970e4dc720c7dbb1f69188794c9cd72f77f3a2e77bf6dbb33d10cfb4f167",
+              "verification_context_hash": "d33c10df34945be6ec70933c0670db86e611c31c391ecc2c806e764812238403"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "93a63096d7eb371df68aab9c856f667157ddebd00bb03e1bcc7994a674e57deb",
+              "kind": "body_conformance",
+              "obligation_hash": "a5e0754797fdb851c3a71b1ea224e72802697bdbf007de32ed494bbb2c827c23",
+              "verification_context_hash": "d33c10df34945be6ec70933c0670db86e611c31c391ecc2c806e764812238403"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "f3971d9f9fd2237cc153d5c095eac01b8aae2a00bdfc6180f6678f3dc76d124a",
+              "kind": "public_refinement",
+              "obligation_hash": "c945cc96528d861feac012d9bfeb16c0f1905583edefa5d5925d9668c9731963",
+              "public_contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+              "verification_context_hash": "06e3302b83303fcc6adac2cc76c5fc9ce75ee746ae98a58f7433a54e043f57a2"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "status": "VERIFIED",
+        "wire_sha256": "4750c06384a15e86a10036562cf34492f9f4d071ea7189772458f9784ca41af9"
+      },
+      "refused": {
+        "admission": "VerificationFailed",
+        "checks": [
+          {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "cost": 2,
+                  "n": 2
+                },
+                "kind": "body-postcondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 264
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_738d9c64e19b1ee8d9c3d783f14c827a199c17ff56571ab2ff42e610a4cddd60",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "cost": 0,
+                  "n": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "cost": 0,
+                  "n": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_738d9c64e19b1ee8d9c3d783f14c827a199c17ff56571ab2ff42e610a4cddd60",
+            "impl_hash": "sha256:10b3ec6742b081ff514076f9ccaed07a8b3baef75275bb36ce93e64a4ef4c351",
+            "provided_contract_hash": "sha256:3e00cdffb174f2763dcbfe7c6eebf231309045646e3c268bcc2df82ec0b6e763",
+            "public_contract_hash": "sha256:3e00cdffb174f2763dcbfe7c6eebf231309045646e3c268bcc2df82ec0b6e763",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_738d9c64e19b1ee8d9c3d783f14c827a199c17ff56571ab2ff42e610a4cddd60"
+          }
+        ],
+        "checks_to_subject": {
+          "function_738d9c64e19b1ee8d9c3d783f14c827a199c17ff56571ab2ff42e610a4cddd60": {
+            "implementation_hash": "88b7837d8619639b99dafd910ad1077baf661dc9270805135ef265945451c275",
+            "provided_contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+            "required_or_public_contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9"
+          }
+        },
+        "failures": [
+          {
+            "contract": {
+              "contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+              "contract_kind": "function",
+              "ir": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "128"
+                              },
+                              {
+                                "name": "n",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "*",
+                            "type": "Int"
+                          },
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "args": [
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "128"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "name": "n",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "1"
+                                  }
+                                ],
+                                "op": "+",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "*",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "result",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "130"
+                          },
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "*",
+                        "type": "Int"
+                      }
+                    ],
+                    "op": "<=",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "n",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "cost",
+                    "type": "I64"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "cost",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "cost",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "2"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "5"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              },
+              "review_records": [],
+              "rules": [
+                {
+                  "contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                  "kind": "requires",
+                  "predicate": "0 <= n <= 5",
+                  "rule_hash": "27faf35009b349898491d6f4d00864a74f4b153654f20d81a9e928b5d2c4eeb2"
+                },
+                {
+                  "contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                  "kind": "ensures",
+                  "predicate": "result <= 130 * n",
+                  "rule_hash": "31204733d91107a4255400ff41d42ca73998a702dd6d72dcedad3e59d33a9092"
+                },
+                {
+                  "contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                  "kind": "requires",
+                  "predicate": "0 <= cost <= 2",
+                  "rule_hash": "b8cd60daf58273f900c7f3a4a59a535940c1db0aa5e3a5f8474fb9e062690c05"
+                },
+                {
+                  "contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                  "kind": "ensures",
+                  "predicate": "((128 * n <= result) and (result < 128 * (n + 1)))",
+                  "rule_hash": "e3df7cacddd2cd1af406585238c22250999e198947af4a8f62cd57ebdee5859e"
+                }
+              ],
+              "user_request_texts": []
+            },
+            "contract_role": "provided",
+            "evidence": {
+              "arguments": {
+                "cost": 2,
+                "n": 2
+              },
+              "kind": "body-postcondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 264
+              },
+              "status": "confirmed-source"
+            },
+            "function": {
+              "arch": "",
+              "canonical_body": "{ return 128 * n + n * n * cost; }",
+              "function_signature": {
+                "function_signature_content": "(n: I64, cost: I64) -> I64",
+                "function_signature_hash": "bb3b449015b591629429ebe2f463b93b882dbbdde7fc1807d4e0fe2c5d2cdcc1",
+                "typed_signature": {
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "cost",
+                      "type": "I64"
+                    }
+                  ],
+                  "result": "I64"
+                }
+              },
+              "function_signature_hash": "bb3b449015b591629429ebe2f463b93b882dbbdde7fc1807d4e0fe2c5d2cdcc1",
+              "impl_hash": "88b7837d8619639b99dafd910ad1077baf661dc9270805135ef265945451c275",
+              "os": "",
+              "provided_contract": {
+                "contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                "contract_kind": "function",
+                "ir": {
+                  "ensures": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "128"
+                                },
+                                {
+                                  "name": "n",
+                                  "op": "variable",
+                                  "type": "Int"
+                                }
+                              ],
+                              "op": "*",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "128"
+                                },
+                                {
+                                  "args": [
+                                    {
+                                      "name": "n",
+                                      "op": "variable",
+                                      "type": "Int"
+                                    },
+                                    {
+                                      "op": "literal",
+                                      "type": "Int",
+                                      "value": "1"
+                                    }
+                                  ],
+                                  "op": "+",
+                                  "type": "Int"
+                                }
+                              ],
+                              "op": "*",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "name": "result",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "args": [
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "130"
+                            },
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "*",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    }
+                  ],
+                  "errors": {},
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "cost",
+                      "type": "I64"
+                    }
+                  ],
+                  "requires": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            },
+                            {
+                              "name": "cost",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "cost",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "2"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            },
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "5"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "returns": "I64",
+                  "schema": "llmlang-contract-ir/scalar-v1"
+                },
+                "review_records": [],
+                "rules": [
+                  {
+                    "contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                    "kind": "requires",
+                    "predicate": "0 <= n <= 5",
+                    "rule_hash": "27faf35009b349898491d6f4d00864a74f4b153654f20d81a9e928b5d2c4eeb2"
+                  },
+                  {
+                    "contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                    "kind": "ensures",
+                    "predicate": "result <= 130 * n",
+                    "rule_hash": "31204733d91107a4255400ff41d42ca73998a702dd6d72dcedad3e59d33a9092"
+                  },
+                  {
+                    "contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                    "kind": "requires",
+                    "predicate": "0 <= cost <= 2",
+                    "rule_hash": "b8cd60daf58273f900c7f3a4a59a535940c1db0aa5e3a5f8474fb9e062690c05"
+                  },
+                  {
+                    "contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                    "kind": "ensures",
+                    "predicate": "((128 * n <= result) and (result < 128 * (n + 1)))",
+                    "rule_hash": "e3df7cacddd2cd1af406585238c22250999e198947af4a8f62cd57ebdee5859e"
+                  }
+                ],
+                "user_request_texts": []
+              },
+              "provided_contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9"
+            },
+            "kind": "body-postcondition"
+          }
+        ],
+        "graph": {
+          "summary_rescan": {
+            "body": "{ return 128 * n + n * n * cost; }",
+            "contract": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+            "implementation": "88b7837d8619639b99dafd910ad1077baf661dc9270805135ef265945451c275",
+            "interface": "5a771de155ae6195908ea35e92d6a33fd9c57b0384d11c8b28ea35c71d4cfc5a",
+            "rules": [
+              {
+                "contractHash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                "kind": "requires",
+                "predicate": {
+                  "expression": "0 <= n <= 5"
+                },
+                "ruleHash": "27faf35009b349898491d6f4d00864a74f4b153654f20d81a9e928b5d2c4eeb2"
+              },
+              {
+                "contractHash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                "kind": "ensures",
+                "predicate": {
+                  "expression": "result <= 130 * n"
+                },
+                "ruleHash": "31204733d91107a4255400ff41d42ca73998a702dd6d72dcedad3e59d33a9092"
+              },
+              {
+                "contractHash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                "kind": "requires",
+                "predicate": {
+                  "expression": "0 <= cost <= 2"
+                },
+                "ruleHash": "b8cd60daf58273f900c7f3a4a59a535940c1db0aa5e3a5f8474fb9e062690c05"
+              },
+              {
+                "contractHash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+                "kind": "ensures",
+                "predicate": {
+                  "expression": "((128 * n <= result) and (result < 128 * (n + 1)))"
+                },
+                "ruleHash": "e3df7cacddd2cd1af406585238c22250999e198947af4a8f62cd57ebdee5859e"
+              }
+            ]
+          }
+        },
+        "ok": false,
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "88b7837d8619639b99dafd910ad1077baf661dc9270805135ef265945451c275",
+              "kind": "body_conformance",
+              "obligation_hash": "6ab825f204aa9bd7c3457cef847ca63d2a6348d21d3ee63a1f794f1b2c54a9f5",
+              "verification_context_hash": "5799ecf34abb0b07b4b695244cb014f780ba5775c1b3da370b83d549be22b361"
+            },
+            "status": "REJECTED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "88b7837d8619639b99dafd910ad1077baf661dc9270805135ef265945451c275",
+              "kind": "public_refinement",
+              "obligation_hash": "b37915e46e9e58058afaabc370e893fa47df6b17f7ad2c19052626d44b90109d",
+              "public_contract_hash": "e705c848aadd1cf3c97cf17ba8cb6768c5b2e147f9c72aab23700b5ad86e41a9",
+              "verification_context_hash": "847ecd3e07aec95a4c696d3b78d25ec492f9537f2ae73773542fd379b69ef7be"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "status": "REJECTED",
+        "wire_sha256": "8102b7fcd4ab8b4015cd79f625f7b3d83f2dfdec21b00f9e5ae306a063d71fc3"
+      }
+    }
+  },
+  "sources": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-037-COMMIT-MARKER/audit.py": "75de8c2db22de6b4dad0bdb871c6088056504f0881bd87b00d1ab5fb366b7bd1",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-037-COMMIT-MARKER/check.py": "6a1d515a0d6b9ac20b1777ba7864b8d9cf21d3886fb555cd13c512eec688fbf4",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB015-DEFINED-DIVISION-01/check.py": "0b5e4ef2c3286be2ee634e952edbd250e2431e5507495813a5a7f2d819e32582",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-040.json": "f493773500c9c3427bc8ac5a655da41914df17ef6fc4b32aa40978460e570127",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/composed_oracles.py": "d4e94510d5e835a194371582f7af4b5d79aee25df4819d65e2bf9526aa3e8a98",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "tools": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "versions": {
+    "cc": "cc (Debian 14.2.0-19) 14.2.0",
+    "python": "3.12.14",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "z3": "Z3 version 4.13.3 - 64 bit"
+  }
+}

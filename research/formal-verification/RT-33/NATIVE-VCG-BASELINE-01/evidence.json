@@ -1,0 +1,1192 @@
+{
+  "archived_only_verdict_controls": {
+    "false_body": "REJECTED",
+    "launch_failure": "ToolError",
+    "native_boundary": "ASSUMPTIONS_RECORDED",
+    "solver_timeout_and_retry": {
+      "changed-solver": [
+        {
+          "body": {
+            "diagnostic": "verification time limit",
+            "status": "UNKNOWN"
+          },
+          "refinement": {
+            "diagnostic": "Z3 toolchain changed during verification",
+            "status": "UNKNOWN"
+          },
+          "status": "UNKNOWN"
+        },
+        {
+          "body": {
+            "status": "VERIFIED"
+          },
+          "refinement": {
+            "status": "VERIFIED"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "stable-solver": [
+        {
+          "body": {
+            "diagnostic": "verification time limit",
+            "status": "UNKNOWN"
+          },
+          "refinement": {
+            "status": "VERIFIED"
+          },
+          "status": "UNKNOWN"
+        },
+        {
+          "body": {
+            "status": "VERIFIED"
+          },
+          "refinement": {
+            "reused": true,
+            "status": "VERIFIED"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "unfingerprintable-solver": [
+        {
+          "body": {
+            "diagnostic": "verification time limit",
+            "status": "UNKNOWN"
+          },
+          "refinement": {
+            "diagnostic": "could not confirm Z3 toolchain identity after timeout",
+            "status": "UNKNOWN"
+          },
+          "status": "UNKNOWN"
+        },
+        {
+          "body": {
+            "status": "VERIFIED"
+          },
+          "refinement": {
+            "status": "VERIFIED"
+          },
+          "status": "VERIFIED"
+        }
+      ]
+    },
+    "unavailable_boundary": "UNSUPPORTED"
+  },
+  "executed_inputs": {
+    "research/formal-verification/RT-33/I64-CALL-ERROR-01/generated/abstract_extra_overflow.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_8972d96b70b3745e12b00707e70149dcfe5c1d27eaeea8bc4dfe03d272903488": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 5
+        },
+        "body_function_a0977215a6590ef0196c7d775a7a893948baba0d9d047e71c2411be1f702c1c1": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "domain_provided_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_provided_function_8972d96b70b3745e12b00707e70149dcfe5c1d27eaeea8bc4dfe03d272903488": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_provided_function_a0977215a6590ef0196c7d775a7a893948baba0d9d047e71c2411be1f702c1c1": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_8972d96b70b3745e12b00707e70149dcfe5c1d27eaeea8bc4dfe03d272903488": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_a0977215a6590ef0196c7d775a7a893948baba0d9d047e71c2411be1f702c1c1": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "refinement_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_8972d96b70b3745e12b00707e70149dcfe5c1d27eaeea8bc4dfe03d272903488": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_a0977215a6590ef0196c7d775a7a893948baba0d9d047e71c2411be1f702c1c1": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "caller_procedure": "body_function_8972d96b70b3745e12b00707e70149dcfe5c1d27eaeea8bc4dfe03d272903488",
+        "production_status": "UNKNOWN",
+        "published": false,
+        "source_confirmed_failure_kinds": []
+      },
+      "sha256": "9c5fa60f8f15e7a39de18521c3c14c8e0b80ca07f454c66abf1bb9ff37dae8ea"
+    },
+    "research/formal-verification/RT-33/I64-CALL-ERROR-01/generated/call_outside_required_domain.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_01a4890f64fc0e5ee7d26ef584fb082be67046368d1629a8344d1d2ebd82787c": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_994404da5c44cf895092a9b06af58e25c1a63868134f90871adbdaed39e3a5f9": {
+          "failure": "call-precondition",
+          "outcome": "error",
+          "reported_assertion_count": 5
+        },
+        "domain_provided_function_01a4890f64fc0e5ee7d26ef584fb082be67046368d1629a8344d1d2ebd82787c": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_provided_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_provided_function_994404da5c44cf895092a9b06af58e25c1a63868134f90871adbdaed39e3a5f9": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_01a4890f64fc0e5ee7d26ef584fb082be67046368d1629a8344d1d2ebd82787c": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_994404da5c44cf895092a9b06af58e25c1a63868134f90871adbdaed39e3a5f9": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "refinement_function_01a4890f64fc0e5ee7d26ef584fb082be67046368d1629a8344d1d2ebd82787c": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_994404da5c44cf895092a9b06af58e25c1a63868134f90871adbdaed39e3a5f9": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "caller_procedure": "body_function_994404da5c44cf895092a9b06af58e25c1a63868134f90871adbdaed39e3a5f9",
+        "production_status": "REJECTED",
+        "published": false,
+        "source_confirmed_failure_kinds": [
+          "callee-precondition"
+        ]
+      },
+      "sha256": "3ddbe557c1bae12dbfa995c44885b0eece165262e59ce634fb79c5666cb8c162"
+    },
+    "research/formal-verification/RT-33/I64-CALL-ERROR-01/generated/forward_overflow.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_ca7bb225ad53017ac40d6b505be92b6f975d931d7e97e6ea4b19661cef23f459": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 5
+        },
+        "domain_provided_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_provided_function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_provided_function_ca7bb225ad53017ac40d6b505be92b6f975d931d7e97e6ea4b19661cef23f459": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_ca7bb225ad53017ac40d6b505be92b6f975d931d7e97e6ea4b19661cef23f459": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "refinement_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_ca7bb225ad53017ac40d6b505be92b6f975d931d7e97e6ea4b19661cef23f459": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "caller_procedure": "body_function_ca7bb225ad53017ac40d6b505be92b6f975d931d7e97e6ea4b19661cef23f459",
+        "production_status": "VERIFIED",
+        "published": true,
+        "source_confirmed_failure_kinds": []
+      },
+      "sha256": "a3d8f32f01a73f35db44dc24f454da576849773a820081fe609f4a02c68390cc"
+    },
+    "research/formal-verification/RT-33/I64-CALL-ERROR-01/generated/omit_caller_overflow.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_aec629962286140fde723483d5155e7465ba7c902b94f31d538e2091d2aa98eb": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 5
+        },
+        "domain_provided_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_provided_function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_provided_function_aec629962286140fde723483d5155e7465ba7c902b94f31d538e2091d2aa98eb": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_aec629962286140fde723483d5155e7465ba7c902b94f31d538e2091d2aa98eb": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "refinement_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_aec629962286140fde723483d5155e7465ba7c902b94f31d538e2091d2aa98eb": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "caller_procedure": "body_function_aec629962286140fde723483d5155e7465ba7c902b94f31d538e2091d2aa98eb",
+        "production_status": "REJECTED",
+        "published": false,
+        "source_confirmed_failure_kinds": [
+          "body-postcondition"
+        ]
+      },
+      "sha256": "2846cb5e675acaa558b4f620af2cd678f7809d8cb783fd3c22584b51f61403ea"
+    },
+    "research/formal-verification/RT-33/I64-ERROR-REFINEMENT-01/generated/impossible_provider_guard.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_40a32ed7aefdf713d0f3ae95ccfcfb6ea1afa789d38e8409ebdd4416b0b70dda": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 2
+        },
+        "body_function_e3d5b848f4c7b03ee9c9257099acd933fe192e788fcb76611f99f1b9a5c6c935": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 2
+        },
+        "domain_provided_function_40a32ed7aefdf713d0f3ae95ccfcfb6ea1afa789d38e8409ebdd4416b0b70dda": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_provided_function_e3d5b848f4c7b03ee9c9257099acd933fe192e788fcb76611f99f1b9a5c6c935": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_40a32ed7aefdf713d0f3ae95ccfcfb6ea1afa789d38e8409ebdd4416b0b70dda": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_e3d5b848f4c7b03ee9c9257099acd933fe192e788fcb76611f99f1b9a5c6c935": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "refinement_function_40a32ed7aefdf713d0f3ae95ccfcfb6ea1afa789d38e8409ebdd4416b0b70dda": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_e3d5b848f4c7b03ee9c9257099acd933fe192e788fcb76611f99f1b9a5c6c935": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "conformance_procedure": "body_function_e3d5b848f4c7b03ee9c9257099acd933fe192e788fcb76611f99f1b9a5c6c935",
+        "published": false,
+        "refinement_procedure": "refinement_function_e3d5b848f4c7b03ee9c9257099acd933fe192e788fcb76611f99f1b9a5c6c935",
+        "report_status": "REJECTED"
+      },
+      "sha256": "293462ef94aa9ec8c9346d188b2b48083ee76cd2b1c01bd216a8470e1ac67ad1"
+    },
+    "research/formal-verification/RT-33/I64-ERROR-REFINEMENT-01/generated/matching_guards.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "domain_provided_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_provided_function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "refinement_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "conformance_procedure": "body_function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7",
+        "published": true,
+        "refinement_procedure": "refinement_function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7",
+        "report_status": "VERIFIED"
+      },
+      "sha256": "a3289f608a6c4f412cf8bc436deab1a6494ec7c192e06092ab58fcc407b511d9"
+    },
+    "research/formal-verification/RT-33/I64-ERROR-REFINEMENT-01/generated/missing_public_tag.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_0537e73528413963750bb1072877135de3ea1589cfc6aaa8240d441f3980a795": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "domain_provided_function_0537e73528413963750bb1072877135de3ea1589cfc6aaa8240d441f3980a795": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_provided_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_0537e73528413963750bb1072877135de3ea1589cfc6aaa8240d441f3980a795": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "refinement_function_0537e73528413963750bb1072877135de3ea1589cfc6aaa8240d441f3980a795": {
+          "failure": {
+            "verifier_diagnostics": [
+              "provider weakens public guarantees"
+            ]
+          },
+          "outcome": "error",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_1d693d2e1c5427d2aaaef90cb5d9ed39c406613f974b1f8ea68432c85b5c677a": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "conformance_procedure": "body_function_0537e73528413963750bb1072877135de3ea1589cfc6aaa8240d441f3980a795",
+        "published": false,
+        "refinement_procedure": "refinement_function_0537e73528413963750bb1072877135de3ea1589cfc6aaa8240d441f3980a795",
+        "report_status": "REJECTED"
+      },
+      "sha256": "0a10b1c8e0f1e102520396f6e7c2b5b12f5e52ab5ff0d57d580c5c495a63ae5a"
+    },
+    "research/formal-verification/RT-33/I64-ERROR-REFINEMENT-01/generated/widened_provider_guard.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_74fa5d2c412e94e4e66b671d8eaf27b28880d46ded58f35980b7886aed32b2d9": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_f8a2804d21bb9ecdbb5c3de90bbd7443ee3ce571b7cf016bc30bf479a6699ecb": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "domain_provided_function_74fa5d2c412e94e4e66b671d8eaf27b28880d46ded58f35980b7886aed32b2d9": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_provided_function_f8a2804d21bb9ecdbb5c3de90bbd7443ee3ce571b7cf016bc30bf479a6699ecb": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_74fa5d2c412e94e4e66b671d8eaf27b28880d46ded58f35980b7886aed32b2d9": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "domain_public_function_f8a2804d21bb9ecdbb5c3de90bbd7443ee3ce571b7cf016bc30bf479a6699ecb": {
+          "failure": "input-domain-witness",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "refinement_function_74fa5d2c412e94e4e66b671d8eaf27b28880d46ded58f35980b7886aed32b2d9": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_f8a2804d21bb9ecdbb5c3de90bbd7443ee3ce571b7cf016bc30bf479a6699ecb": {
+          "failure": {
+            "verifier_diagnostics": [
+              "provider weakens public guarantees"
+            ]
+          },
+          "outcome": "error",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "conformance_procedure": "body_function_f8a2804d21bb9ecdbb5c3de90bbd7443ee3ce571b7cf016bc30bf479a6699ecb",
+        "published": false,
+        "refinement_procedure": "refinement_function_f8a2804d21bb9ecdbb5c3de90bbd7443ee3ce571b7cf016bc30bf479a6699ecb",
+        "report_status": "REJECTED"
+      },
+      "sha256": "57de52c5badfe0e8e54f6e20239ec6f3c07400cab5d7d0d479193062a066611d"
+    },
+    "research/formal-verification/RT-33/I64-PUBLIC-REFINEMENT-01/generated/narrow_input.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_0f7014e004b2f9d34d4d0eda03c2fd05340b586af289deb29c330f42294abf63": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_f97c3412246afca9703130cc36bb5b0eaa63ce7f471a92f874c4e6dca3813ae4": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_0f7014e004b2f9d34d4d0eda03c2fd05340b586af289deb29c330f42294abf63": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_f97c3412246afca9703130cc36bb5b0eaa63ce7f471a92f874c4e6dca3813ae4": {
+          "failure": {
+            "verifier_diagnostics": [
+              "provider strengthens public preconditions"
+            ]
+          },
+          "outcome": "error",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "conformance_procedure": "body_function_f97c3412246afca9703130cc36bb5b0eaa63ce7f471a92f874c4e6dca3813ae4",
+        "publication": "refused",
+        "refinement_procedure": "refinement_function_f97c3412246afca9703130cc36bb5b0eaa63ce7f471a92f874c4e6dca3813ae4",
+        "report_status": "REJECTED"
+      },
+      "sha256": "d816e63810fa68e9a5440c0f5484f2d94cc0262c30797a4b533794be5d1285a7"
+    },
+    "research/formal-verification/RT-33/I64-PUBLIC-REFINEMENT-01/generated/partitioned_guarantee.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_85c55083036b971442b067873773a5484736be0f73535edddca636bd4ca27712": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_f4d8b71e2980f437d211d09eaacc2655f9af9b4d656ba3b8eab8260fefdccb73": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_85c55083036b971442b067873773a5484736be0f73535edddca636bd4ca27712": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_f4d8b71e2980f437d211d09eaacc2655f9af9b4d656ba3b8eab8260fefdccb73": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "conformance_procedure": "body_function_f4d8b71e2980f437d211d09eaacc2655f9af9b4d656ba3b8eab8260fefdccb73",
+        "publication": "published",
+        "refinement_procedure": "refinement_function_f4d8b71e2980f437d211d09eaacc2655f9af9b4d656ba3b8eab8260fefdccb73",
+        "report_status": "VERIFIED"
+      },
+      "sha256": "58e49e538c269af369e308e837f3350b843c21b3b98fe1f94b813a405444f527"
+    },
+    "research/formal-verification/RT-33/I64-PUBLIC-REFINEMENT-01/generated/weaker_guarantee.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_1ebecd7df8baa0b18e0b6cb3a7a205bdb84c24a8b2a3106b93079e012a0dfa9e": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_721c257f945bea869616034de2f3f4590f9cf40cdb70692f62287c688b78dd16": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_1ebecd7df8baa0b18e0b6cb3a7a205bdb84c24a8b2a3106b93079e012a0dfa9e": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_721c257f945bea869616034de2f3f4590f9cf40cdb70692f62287c688b78dd16": {
+          "failure": {
+            "verifier_diagnostics": [
+              "provider weakens public guarantees"
+            ]
+          },
+          "outcome": "error",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "conformance_procedure": "body_function_721c257f945bea869616034de2f3f4590f9cf40cdb70692f62287c688b78dd16",
+        "publication": "refused",
+        "refinement_procedure": "refinement_function_721c257f945bea869616034de2f3f4590f9cf40cdb70692f62287c688b78dd16",
+        "report_status": "REJECTED"
+      },
+      "sha256": "adcda0cc7f692699ba54958b8dd054ca4f80d953349bb224aff4518002ab4262"
+    },
+    "research/formal-verification/RT-33/I64-PUBLIC-REFINEMENT-01/generated/wider_input.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_54ac1dd3d53f14736b27ce78df6c82526b8096b8fd404c7439c0610c8eefc50c": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_67f2f953f96ee74a43a65fc9d5c805252b1ddd853fe02d4334f1108d81483c08": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_54ac1dd3d53f14736b27ce78df6c82526b8096b8fd404c7439c0610c8eefc50c": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_67f2f953f96ee74a43a65fc9d5c805252b1ddd853fe02d4334f1108d81483c08": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "conformance_procedure": "body_function_67f2f953f96ee74a43a65fc9d5c805252b1ddd853fe02d4334f1108d81483c08",
+        "publication": "published",
+        "refinement_procedure": "refinement_function_67f2f953f96ee74a43a65fc9d5c805252b1ddd853fe02d4334f1108d81483c08",
+        "report_status": "VERIFIED"
+      },
+      "sha256": "226e29eee4e01def2dc6a0771ad82b9c3d83469a56128ebb6eff7cdb305688ac"
+    },
+    "research/formal-verification/RT-33/I64-PUBLIC-REFINEMENT-01/generated/wrong_body.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_a7268afdfd7117aef62477b429fea90765823eabb81bc1afce6d89292007726b": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 2
+        },
+        "body_function_f425eccc4c324e0098986250dd9753ccd041fd69236f5c21b903360ecabfb4d4": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_a7268afdfd7117aef62477b429fea90765823eabb81bc1afce6d89292007726b": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_f425eccc4c324e0098986250dd9753ccd041fd69236f5c21b903360ecabfb4d4": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "conformance_procedure": "body_function_f425eccc4c324e0098986250dd9753ccd041fd69236f5c21b903360ecabfb4d4",
+        "publication": "refused",
+        "refinement_procedure": "refinement_function_f425eccc4c324e0098986250dd9753ccd041fd69236f5c21b903360ecabfb4d4",
+        "report_status": "REJECTED"
+      },
+      "sha256": "9123bc9a4b25fb9c889f927ff1fb1f2e88fd60feb95383db4429fb03a6454fc2"
+    },
+    "research/formal-verification/RT-33/I64-TWO-ERROR-ORDER-01/generated/moved_zero_check.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_72e901b986277d1355141938fcbaedc356091099090b15251ce956f35c7bf52f": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_72e901b986277d1355141938fcbaedc356091099090b15251ce956f35c7bf52f": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "conformance_procedure": "body_function_72e901b986277d1355141938fcbaedc356091099090b15251ce956f35c7bf52f",
+        "published": false,
+        "refinement_procedure": "refinement_function_72e901b986277d1355141938fcbaedc356091099090b15251ce956f35c7bf52f"
+      },
+      "sha256": "b909217bc4cff0aee4c0644137b928c37ba19e364d95d74889f334d8552328a9"
+    },
+    "research/formal-verification/RT-33/I64-TWO-ERROR-ORDER-01/generated/moved_zero_check.replay.bpl": {
+      "exit": 0,
+      "procedures": {
+        "declared_relation": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 4
+        },
+        "full_observation": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "only_overflow_control": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "only_zero_control": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "opposite_error_order": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "overlap_control": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "overlap_nonvacuous": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "success_control": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        }
+      },
+      "reference": {
+        "producer_derived_reference": {
+          "declared_relation": "verified",
+          "full_observation": "verified",
+          "only_overflow_control": "verified",
+          "only_zero_control": "verified",
+          "opposite_error_order": "counterexample",
+          "overlap_control": "verified",
+          "overlap_nonvacuous": "counterexample",
+          "success_control": "verified"
+        }
+      },
+      "sha256": "da58a2f0448056fd72d84c75d1f5297f9ec9f6eb1056361ee765c445e3372168"
+    },
+    "research/formal-verification/RT-33/I64-TWO-ERROR-ORDER-01/generated/reference.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_8273db5f253f26c6eef3a94009ce5eb59c9370934ba68bf9d82bba8b0967fd73": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_8273db5f253f26c6eef3a94009ce5eb59c9370934ba68bf9d82bba8b0967fd73": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "conformance_procedure": "body_function_8273db5f253f26c6eef3a94009ce5eb59c9370934ba68bf9d82bba8b0967fd73",
+        "published": true,
+        "refinement_procedure": "refinement_function_8273db5f253f26c6eef3a94009ce5eb59c9370934ba68bf9d82bba8b0967fd73"
+      },
+      "sha256": "b03f2090944b3c8033a735744cb0bc83adabf13eb43e3f186b3e4f719bfa8c58"
+    },
+    "research/formal-verification/RT-33/I64-TWO-ERROR-ORDER-01/generated/reference.replay.bpl": {
+      "exit": 0,
+      "procedures": {
+        "declared_relation": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 4
+        },
+        "full_observation": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "only_overflow_control": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "only_zero_control": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "opposite_error_order": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "overlap_control": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "overlap_nonvacuous": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "success_control": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        }
+      },
+      "reference": {
+        "producer_derived_reference": {
+          "declared_relation": "verified",
+          "full_observation": "verified",
+          "only_overflow_control": "verified",
+          "only_zero_control": "verified",
+          "opposite_error_order": "counterexample",
+          "overlap_control": "verified",
+          "overlap_nonvacuous": "counterexample",
+          "success_control": "verified"
+        }
+      },
+      "sha256": "885552ced96379bcdfb29c041aa38bc6b6deeb297f5f35401a267e7efadcbd62"
+    },
+    "research/formal-verification/RT-33/I64-TWO-ERROR-ORDER-01/generated/weakened_provider.bpl": {
+      "exit": 0,
+      "procedures": {
+        "body_function_1ab04063fcb739df172165b0aab662d3cd34ce493a085f472010b97a6361bc91": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "body_function_fe0b9cbbbea89a24625eb4039c853ec7e9de2af0670fcc5261a34a6cbcafc5d8": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_1ab04063fcb739df172165b0aab662d3cd34ce493a085f472010b97a6361bc91": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 2
+        },
+        "refinement_function_fe0b9cbbbea89a24625eb4039c853ec7e9de2af0670fcc5261a34a6cbcafc5d8": {
+          "failure": {
+            "verifier_diagnostics": [
+              "provider weakens public guarantees"
+            ]
+          },
+          "outcome": "error",
+          "reported_assertion_count": 2
+        }
+      },
+      "reference": {
+        "conformance_procedure": "body_function_fe0b9cbbbea89a24625eb4039c853ec7e9de2af0670fcc5261a34a6cbcafc5d8",
+        "published": false,
+        "refinement_procedure": "refinement_function_fe0b9cbbbea89a24625eb4039c853ec7e9de2af0670fcc5261a34a6cbcafc5d8"
+      },
+      "sha256": "8bd584db8b60e6375d609f58b8d48f5173487548ec2aef2cbb874435ab2cbf82"
+    },
+    "research/formal-verification/RT-33/I64-TWO-ERROR-ORDER-01/generated/weakened_provider.replay.bpl": {
+      "exit": 0,
+      "procedures": {
+        "declared_relation": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 4
+        },
+        "full_observation": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "only_overflow_control": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "only_zero_control": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "opposite_error_order": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "overlap_control": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "overlap_nonvacuous": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "success_control": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        }
+      },
+      "reference": {
+        "producer_derived_reference": {
+          "declared_relation": "verified",
+          "full_observation": "verified",
+          "only_overflow_control": "verified",
+          "only_zero_control": "verified",
+          "opposite_error_order": "counterexample",
+          "overlap_control": "verified",
+          "overlap_nonvacuous": "counterexample",
+          "success_control": "verified"
+        }
+      },
+      "sha256": "b6d875dbc0ad7f9b5892c2794b09101c30593a958555c4cb6bb3f513f07c3d74"
+    },
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/generated/asymmetric_mutant.bpl": {
+      "exit": 0,
+      "procedures": {
+        "check_source": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "nonvacuity": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "reference_observation": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        }
+      },
+      "reference": {
+        "producer_derived_reference": {
+          "check_source": "verified",
+          "nonvacuity": "counterexample",
+          "reference_observation": "counterexample"
+        }
+      },
+      "sha256": "5e2ed6c5428c2067a8b739c51434e83854da767efd838d505eae337376dc9517"
+    },
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/generated/asymmetric_reference.bpl": {
+      "exit": 0,
+      "procedures": {
+        "check_source": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "nonvacuity": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        }
+      },
+      "reference": {
+        "producer_derived_reference": {
+          "check_source": "verified",
+          "nonvacuity": "counterexample"
+        }
+      },
+      "sha256": "6ceec971570995ebf97e48888fbe2026bb3ed1fbf9f757d9fa2c8909753ee76f"
+    },
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/generated/quotient_mutant.bpl": {
+      "exit": 0,
+      "procedures": {
+        "check_source": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "nonvacuity": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "reference_observation": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        }
+      },
+      "reference": {
+        "producer_derived_reference": {
+          "check_source": "verified",
+          "nonvacuity": "counterexample",
+          "reference_observation": "counterexample"
+        }
+      },
+      "sha256": "fec96a86f70ae9bd0c1cf9e490cf3cce5abc5fc0bf44ef3411812791cacb7510"
+    },
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/generated/quotient_reference.bpl": {
+      "exit": 0,
+      "procedures": {
+        "check_source": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "nonvacuity": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        }
+      },
+      "reference": {
+        "producer_derived_reference": {
+          "check_source": "verified",
+          "nonvacuity": "counterexample"
+        }
+      },
+      "sha256": "28d4eaf5f0e4e2a1eeb7c4c32b81ae7ccdbefbee99d1329b5fd9334ad0a9d05d"
+    },
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/generated/saturating_mutant.bpl": {
+      "exit": 0,
+      "procedures": {
+        "check_source": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "nonvacuity": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        },
+        "reference_observation": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        }
+      },
+      "reference": {
+        "producer_derived_reference": {
+          "check_source": "verified",
+          "nonvacuity": "counterexample",
+          "reference_observation": "counterexample"
+        }
+      },
+      "sha256": "51353bb884e7546e6cc2b6c70b2cedb015481f9974db43b79c7449a00a1b1fe5"
+    },
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/generated/saturating_reference.bpl": {
+      "exit": 0,
+      "procedures": {
+        "check_source": {
+          "failure": null,
+          "outcome": "verified",
+          "reported_assertion_count": 1
+        },
+        "nonvacuity": {
+          "failure": "postcondition",
+          "outcome": "error",
+          "reported_assertion_count": 1
+        }
+      },
+      "reference": {
+        "producer_derived_reference": {
+          "check_source": "verified",
+          "nonvacuity": "counterexample"
+        }
+      },
+      "sha256": "52afe5d26c16290350fde4d8c205d7a70d3640d250b1ea96d478cabcd292d1c2"
+    }
+  },
+  "files": 25,
+  "input_domain_witnesses": 40,
+  "outcomes": {
+    "error": 68,
+    "verified": 79
+  },
+  "pin": "ecc29f95d1e2f01d26dbdc6d0af3b700bf82efcc",
+  "previously_published_evidence": {
+    "durable_state_and_tlc": {
+      "path": "research/language-design/RT-01/T51-JOINT-LEDGER-01/evidence.json",
+      "sha256": "d1dc0624325e34f542ff47e9271c0273a9082745bff5f80889643d93aa975f3b"
+    },
+    "native_abi_and_checked_local_model": {
+      "path": "research/language-design/RT-01/T50-STEP-CORRESPONDENCE-01/evidence.json",
+      "sha256": "890ae1a733f4c81c617df46786dd313adb66e4c6d974d84224407baad40bc87e"
+    },
+    "native_guards_and_temporal_refinement": {
+      "path": "research/language-design/RT-01/T55-SCHEDULER-REFINEMENT-01/evidence.json",
+      "sha256": "db23fe0918925dd52e74ea767a582a421e0bbb46d8253d2f54734a87124d58f9"
+    },
+    "research/formal-verification/RT-33/I64-CALL-ERROR-01/evidence.json": "e76547a11099913186a20530c9e75a00bd3c1e388dfe2f0deba7a829d0c58888",
+    "research/formal-verification/RT-33/I64-ERROR-REFINEMENT-01/evidence.json": "bb4554990808b7e5a1744ab920832317174c9d8724514a1d18ee2eec14b52aba",
+    "research/formal-verification/RT-33/I64-PUBLIC-REFINEMENT-01/evidence.json": "fd645ba84725df409769c0e446122c15865416808e726bb2be593bb93aa14c51",
+    "research/formal-verification/RT-33/I64-TWO-ERROR-ORDER-01/evidence.json": "3dd79a7cceb23342d31c18c379a423d24924befe9d24a3bd67f4bb25ddde6f01",
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/evidence.json": "073df504543f332bff25d469d428070a98f12fe38770759a92a4a72e093a53e5",
+    "sequential_scalar_and_conditional_admission": {
+      "path": "research/formal-verification/RT-36/TOOLCHAIN-VERDICTS-01/evidence.json",
+      "sha256": "c70ab526a2e4fac9e3e830216b2a65f0f618c7c246e37638987d3554ab6ba0fe"
+    }
+  },
+  "procedures": 147,
+  "python": "3.12.14",
+  "reported_backend_assertion_count": 236,
+  "tools": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

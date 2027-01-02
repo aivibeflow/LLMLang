@@ -1,0 +1,74 @@
+{
+  "log": "build.log",
+  "sha256": "202ef985ca18e3d8866c9394cfb6a64dfdb8db2e7f62a75c198b7a9a2985dbde",
+  "sessions": {
+    "RT38_PC99_State": {
+      "started": 15,
+      "finished": 15,
+      "pending": [],
+      "return_code": 0,
+      "output_heap": "c94c17c2b61bf603ab6aca070587e37f27a3516c RT38_PC99_State",
+      "database_sha256": "d3d72427e564d54510ff52ec916b313f4e50e4139c7ed14096d7a5dc81c8e136",
+      "heap_sha256": "f8e1689d1f1c2de3e3cb2a4095e24f748cc4559a110b615ca1614c14ef42c639",
+      "heap_bytes": 31937473
+    },
+    "RT38_PC99_Access": {
+      "started": 13,
+      "finished": 13,
+      "pending": [],
+      "return_code": 0,
+      "output_heap": "1905ddc6bf91fc40049de9bf25fb2152c18d5fc2 RT38_PC99_Access",
+      "database_sha256": "ab93236cd35eb66f9a3b248be2f86fac7d1dc462ed91039eb03b4c7c861a70d8",
+      "heap_sha256": "9859afe271c6c5145072989ce68aae8cba7431b0d45701ae0f8fb125456c289e",
+      "heap_bytes": 16178732
+    },
+    "RT38_PC99_First": {
+      "started": 1,
+      "finished": 1,
+      "pending": [],
+      "return_code": 0,
+      "output_heap": "f0809854d431b6a43d580011d7142c8ff3399f54 RT38_PC99_First",
+      "database_sha256": "b00d48f668aebded59ab7acea04a06ecd21828d8bb8e816bbfe962e10269a5b2",
+      "heap_sha256": "a6dc729931cb3d966297fe30d5e4fcbc66d3a78ec865fe089cc4116ca7add31b",
+      "heap_bytes": 12818617
+    },
+    "RT38_PC99_Space": {
+      "started": 3,
+      "finished": 3,
+      "pending": [],
+      "return_code": 0,
+      "output_heap": "a8ea96dd54e53b61680dd1657a1ffa7ed8a98d7a RT38_PC99_Space",
+      "database_sha256": "5c55025d14b818895bf891a7bf50bc2f73857cb57ecac26ddf2656c74c91b4e2",
+      "heap_sha256": "f0dce971f856af734c33998582a144bcc9620d138ced0bf3bed706d180b2144b",
+      "heap_bytes": 15172280
+    },
+    "RT38_PC99_Retype": {
+      "started": 8,
+      "finished": 8,
+      "pending": [],
+      "return_code": 0,
+      "output_heap": "f6ab26bc5c3d434741793ae27742eae2b901c2b9 RT38_PC99_Retype",
+      "database_sha256": "5c5cca41732d1b4724fb8da6307b8e2b86d884925447553b971c6a317dbad7de",
+      "heap_sha256": "17b8df81ed1e7e5d2ce4417a1f8d064c13fcd095f1957f0ef14f759c9d432c26",
+      "heap_bytes": 28167776
+    },
+    "RT38_PC99_Untyped": {
+      "started": 6,
+      "finished": 6,
+      "pending": [],
+      "return_code": 0,
+      "output_heap": "df0511cba33e417ee6e310091b49bea38f6cfab8 RT38_PC99_Untyped",
+      "database_sha256": "51aac70e519ed5fda860f86a6973564be818eaea7b81555f18153295f0570ca6",
+      "heap_sha256": "9f40a9b03791cfefcca85ce083d74dc92995c5a88571c95bc4d391f877df8b14",
+      "heap_bytes": 19422577
+    },
+    "RT38_PC99_CNode": {
+      "started": 6,
+      "finished": 5,
+      "pending": [
+        "Refine.ArchIpc_R"
+      ],
+      "verdict": "unresolved"
+    }
+  }
+}

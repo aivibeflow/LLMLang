@@ -1,0 +1,230 @@
+1 I Index separates runtime evidence from kernel and MCU profiles|Transfer host observations to hardware|Navigation
+2 R POSIX algorithm, syscall adapter and platform assumptions need separate support|Infer ABI correctness from algorithm|Runtime boundary
+3 F Intermittently enabled task can starve under weak fairness|Require continuous enablement in witness|Liveness
+4 F Invocation terminal evidence removes 96 and 192 errors retained by acknowledgment and role-pair approaches|Rebind stale role receipt|Consumption
+5 F Split durable boundaries leave ambiguous pending invocation after worker loss|Retry without authoritative lookup|Effect recovery
+6 R Deadline semantics depend on clock domain and adjustment|Wall clock jumps|Timeout policy
+7 R Structured child lifetime requires explicit disposition on scope exit|Child uses expired parent borrow|Join
+8 R Async type alone cannot prescribe scheduler progress|Runnable task never scheduled|Execution contract
+9 R Fairness requires named participants and enabledness assumptions|Transfer worker fairness to tasks|Scheduler
+10 N Retained shielded finalizer closes before publication in eighteen schedules while preserving separate failures|Cancel during close|Terminal state
+11 N Both-zero observed relaxed and acquire-release but absent in sequentially consistent sample|Infer impossibility from finite absence|Memory order
+12 N Changing process working directory can redirect AT_FDCWD without changing pinned directory|Rebind relative lookup|Path authority
+13 N Sixteen equal probes can coexist with different provider bytes refused by exact closure|Use behavior alone to authorize|Native linkage
+14 N Successful mutex call can retain prior EINTR|Read errno after success|Error carrier
+15 N Queued cancellation preempts libc read but raw syscall returns before explicit check|Substitute syscall without cancellation contract|Adapter
+16 N Twelve x86 cases cannot establish other Linux register conventions|Reuse syscall numbers across targets|ABI
+17 N x86 read/write/exit numbers differ from AArch64 under emulation|Treat QEMU as hardware|Target selection
+18 N Ordinary and empty copy preserve bytes and create with requested 0600 in fixture|Assume atomic recovery after write failure|File API
+19 N Descriptor grant depends on actor, operation, resource and profile|Reuse across actor|Mediation
+20 N Length, NUL termination and UTF-8 scalar count differ on same buffer|Truncate embedded NUL|Value model
+21 N Nonrestarting handler interrupts blocked pipe read with EINTR|Assume unconditional restart|Signal policy
+22 N Shrink below queued capacity fails EBUSY while PIPE_BUF remains 4096 after drain|Treat capacity as atomicity bound|Pipe scope
+23 N Linux append changes pwrite result from AZCD to ABCDZ at unchanged descriptor offset|Assume positional overwrite with append|Portability
+24 N Cross-libc observations are conditional on two optimization levels and versions|Transfer layout to other libc|POSIX portability
+25 N Requested edition and feature exposure are distinct for descriptor extensions|Header advertises unsupported operation|Edition claim
+26 N Rebinding integer slot changes its referent independently of old open description|Use integer alone as identity|File lifetime
+27 N Both nonblocking adapters match fourteen calls per observed configuration|Treat temporary empty as EOF|Progress
+28 R Conformance depends on edition, operation, conditions and observer|Transfer Linux extension to portable promise|Profile
+29 H Abstract prefix continuation depends on native premises audited over 108 cases|Incorrect count or reordered bytes|Read refinement
+30 N Signal restart policy changes disposition of blocked read|Count interrupted attempt as data|Retry
+31 N Zero total request, would-block and true EOF are distinct despite no delivered bytes|Collapse zero and EOF|Vectored read
+32 N Fork inherits descriptors while exec filters marked slots|Assume independent shared offsets|Spawn
+33 N Offset-one regular input reads bcdef with counts 2,2,1,0|Restart from initial offset|Startup I/O
+34 N Worker umask affects concurrent creation beyond local task|Assume task-local mask|Permission policy
+35 N WNOWAIT separates observing child status from consuming it|Second reap succeeds after consumption|Wait lifecycle
+36 N One available page advances vectored write by exactly 4096 bytes|Replay accepted prefix|Partial writes
+37 N Libc and raw ppoll expose distinct mask and timeout boundaries|Reuse wrong signal-set width|FFI
+38 N Failure sentinel selects errno for open and read, other domains need separate decoding|Use stale errno indiscriminately|Error mapping
+39 F Same numeric flag can carry different release edges across C++ editions|Ignore selected write source|Memory profile
+40 F 14580 resumed comparisons include 13319 restorations and reject stale replies at later requests|Replay previous receipt|VM continuation
+41 N Provider label and interface do not identify exact operation behavior|Different implementation same label|Runtime pin
+42 F Source-step fuel matches effects and results across 405 trees and thirteen budgets|Meter VM instruction instead|Fuel
+43 R I/O errors should retain operation and optional platform domain|Conflate transport failure with EOF|Standard library
+44 F Early exit on request or direct body completion can leave outstanding cleanup|Child cleanup still running|Scope
+45 R Read-up-to and exact-length APIs impose different short-read contracts|Silent short completion of exact request|Synchronous I/O
+46 F Tag layout can drift under unchanged label|Decode old payload with new layout|Runtime binding
+47 N Successful wake does not guarantee available work without predicate recheck|Another waiter consumes work|Condition waits
+48 T Bounded eight-slot queue moves cross-thread ownership under separate address limits|Infer unrestricted throughput from constrained run|Allocator
+49 N Host link route matters for thread ownership evidence|Assume provider from library name|Link selection
+50 N Named mimalloc and process System can coexist with distinct buffer owners|Free through process default|Component boundary
+51 R Process symbols, runtime choice and component ownership are different scopes|Equate symbol interposition with universal ownership|Selection
+52 T Darwin packet identity replay extends workload checks only to tested hosts|Transfer Linux timing ranks|Portability
+53 T Dependency graph workload separates elapsed, live and peak measurements|Extrapolate single workload|Allocator comparison
+54 N C ABI exchange retains allocator-specific ownership obligations|Release buffer through foreign allocator|FFI
+55 T Four-provider baseline depends on pinned package identities|Conflate gperftools and Google implementation|Comparison
+56 T Thirty parallel processes per run preserve packet checks within tested workload|Equate packet equality with latency win|Parallelism
+57 R Compatibility and representative measurements are separate prerequisites|Adopt solely by microbenchmark|Allocator choice
+58 T Google TCMalloc source build differs from earlier minimal gperftools provider|Transfer earlier ranking|Benchmark identity
+59 N Rust System checks zeroing, alignment and resize on pinned Linux providers|Generalize to arbitrary replacement|Compatibility
+60 N Static override and named GlobalAlloc selection have different symbol scopes|Infer process owner from archive presence|Linking
+61 T Churn medians use seven fresh processes and separate TCMalloc implementations|Ignore observed range|Performance
+62 R Source-hashed Linux graph comparison leaves representative workload fit open|Generalize graph to whole compiler|Calibration
+63 T Six resource dimensions measured in prototype only|Claim production enforcement|Overhead
+64 N Open ordinary executor admits competing three-byte child while A held, closed scope refuses before poll|Mistake closure for budget check|Quota reachability
+65 R Maintained movable submission lacks quota grant and disclosed byte bound|Find ordinary pre-poll byte reservation|Enforcement
+66 N Early cancellation and discarded work differ from charged resumed prefix in delegated fixture|Charge undelivered worker result|Settlement
+67 P Controlled cancellation points test result-consuming poll|Move cancellation past consumption|Experiment scope
+68 P Compare useful-unit cost and tails for each resource|Exclude accounting work|Measurement
+69 F Packed CAS can combine path check and reservation given lock-free width|Unsupported 64-bit atomic|Concurrency
+70 F Closing admission at acknowledgment removes first error class but leaves four and fifteen others, terminal policy zeroes all three|Refund before terminal|Cancellation
+71 N Cancelled two- and seven-byte offloads deliver zero despite worker reads|Infer no consumption from zero delivery|Accounting
+72 N Open mappings and resident pages vary separately despite five-byte observations|Charge RSS as virtual size|Memory metric
+73 F Split check and charge risks sibling overspend|Interleave sibling checks before charge|Reservation
+74 T Worker CPU includes unrelated activity beyond logical coroutine|Charge entire worker interval|Attribution
+75 N Thread and process CPU timers have different scopes even on one CPU|Charge sibling work to task|Clock
+76 F Closing delegated admission need not release outstanding reservations|Late child settlement|Reclamation
+77 F Throttle persists until explicit tick under modeled handler|Immediate replay bypasses throttle|Limit action
+78 N Exact matching two-byte read settles once in research route|Replay wrong count|Shared budget
+79 R Hierarchical enforcement needs typed dimensions and explicit handler inputs|Apply one resource limit to another|Budget model
+80 F Delayed policy response can outlive generation or changed hard limit|Apply stale handler decision|Settlement
+81 N 3072 request against 2048 reservation short-writes 2048 before EFBIG|Refund all on later error|File charge
+82 N Six MiB virtual extent can have different resident counts under eight MiB allowance|Admit by residency alone|Mapping
+83 N EPERM leaves performance counters unavailable despite working CPU clock|Treat unavailable as zero|Observability
+84 N Soft and hard process CPU limits constrain process termination|Transfer process bound to coroutine|CPU budget
+85 N Close and descriptor reuse need not cancel original blocking read|Refund on close|Cancellation
+86 N Shared 512 pages produce different aggregate and per-process observations|Double count shared physical pages|Memory ownership
+87 N Short UDP receive can consume more than task buffer delivers|Charge only copied payload as transport|Socket budget
+88 R Ordinary task wiring and internal heavy permit do not establish task-tree resource enforcement|Find maintained grant through provider|Integration
+89 N Managed pair delivers five bytes in two deliveries, pinned cancellation retains hold through acknowledgment|Reuse cancelled credit early|Research quota
+90 T Sixteen delegated file CPU brackets measure scoped activity only|Treat host observer as enforcing meter|CPU quota
+91 T Migration can make worker clock subtraction negative despite positive task CPU|Subtract counters across workers|Scheduler
+92 N First cancellation need not refuse during paused cleanup although terminal take remains one-shot|Infer terminal from cancellation response|Cleanup
+93 N Matching grant and completion constrain delegated read settlement|Wrong invocation consumes datagram|Metric authority
+94 N Buffered write and cached read separate logical bytes from disk activity|Assume immediate physical write|Storage
+95 T Native admission medians reflect eighteen processes per route|Infer quota precision from latency|Accounting
+96 R Four copied UDP bytes can consume sixteen, so resource authority must name metric|Use task bytes as wire bound|Budget
+97 R Task switches require evidence by resource including residency and sharing|Attribute whole process to active task|Attribution
+98 N Seven TCP bytes can leave four after cancelled three-byte read and zero delivery|Recredit transport consumption|Cancellation
+99 N 32 connections yield 1104 consumed,1504 copied and 2208 summed through aliases|Count both aliases as traffic|Transport
+100 N Eighteen wakes represent groups of one, three and six expirations|Refill once per wake|Rate limiter
+101 I Hosted and freestanding profiles require different startup evidence|Assume hosted initialization|Embedded roadmap
+102 F Matching access structure alone can admit invalid register protocol|Read-modify-write on clear alias|Device gate
+103 N Checked cursor admits 148 of 676 observations versus 57 fixed slots at higher linked size|Treat successful count as smaller code|Allocator
+104 N Explicit nounwind LLVM O2 shrinks linked bytes from 492 to 472 under selected freestanding inputs|Unresolved dependency|Closure
+105 N Higher-priority unmasked nesting reaches 64 bytes versus 32 at equal priorities|Sum only one exception frame|Stack
+106 N Directed clear preserves neighboring interrupt while OR-back clears both|Treat clear alias as ordinary state|NVIC
+107 N Exception entry needs stack beyond eight-byte polling observation|Allow unaccounted padding|Stack bound
+108 N Startup copy, zeroing and retained data have separate reset behavior|Clear retained area on restart|Initialization
+109 N LLVM and Rust interrupt profiles agree on fourteen observations at 688 versus 684 bytes|Infer equal code size|GPIO
+110 N Transitive ISR inspection detects blocking through two calls|Scan only immediate handler|Effect closure
+111 N Volatile and ordinary count-flag reads can differ in count and trace even at O0|Reuse first read value|MMIO
+112 N Two STM32 simulator UART traces match six records each within board-specific setup|Project to physical GPIO timing|MCU transfer
+113 F Wrapping generation allows fifth DMA submission to repeat identity|Delayed completion after wrap|Lease
+114 N Both same-image simulations report zero calibration and eventual pre-start refusal|Claim DMA success from refusal branch|Calibration
+115 N Three ESP32 SDK builds extend prior object-only scope to linked packages|Infer physical transfer from ELF|SDK closure
+116 N Dual LX6 selects cores 0 and 1 while single-core and C3 report 0 twice|Infer radio behavior from scheduling|Topology
+117 R Execution closure and allocator permission are independent profile conditions|Reach forbidden allocation transitively|Profile
+118 N Clearing a GPIO latch differs from clearing pending while source stays asserted|Acknowledge only NVIC|Edge handling
+119 R Manufacturer register rules constrain interpretation of emulator results|Assume emulator defines silicon behavior|Part contract
+120 N Two STM32 links and 42 trace comparisons coexist with ESP32 object-only evidence at this date|Accept CCM placement or promote later SDK link retroactively|DMA
+121 R Board manifest binds MCU, ABI and clock profile|Use mismatched startup clock|Target selection
+122 F Address and width alone leave protocol and authority errors|Same layout wrong direction|MMIO
+123 N Linked STM32F103 extents are 1040 flash and 1544 SRAM within tested layout|Infer worst-case deadline from size|Resource bound
+124 N Passive versus endpoint combined APIC observations show 16 versus five ticks despite accepted vector|Use emulator ticks as physical time|Observer
+125 N Enabling SMAP changes CR4 from 0x170220 to 0x370220 under selected CPU|Ignore CPUID gate|Boot
+126 N Combined manifest and bounded ring-three marker coexist with open proof and physical status|Transfer default theorem to combined kernel|Profile
+127 N Linked LIDT installs 256 entries and zero-selector LLDT changes cached validity|Read selector alone|Descriptor state
+128 N FS preservation observations distinguish NOP and eight copied-record mutations|Corrupt saved slot or restore operand|IRQ
+129 N EFER gains LME while LMA remains clear before paging with bootstrap CR3|Treat enabling as active mode|Long mode
+130 R Operand and digest joins separate Yield return address restoration from NOP|Accept wrong user stack|M1 boundary
+131 R Each image has 448 linked sites with limited sampled effects|Classify every static site as observed|M1 coverage
+132 N Matching alias guard permits copy while mismatch returns FailedLookup before insertion|Observe mutated destination on refusal|CNode
+133 N Quanta one and four show four ticks at both tested nominal IPS settings|Assume physical clock proportionality|APIC
+134 N PAT presence yields two reads and one write, absence takes refusal without accesses|Write despite missing feature|CPU admission
+135 N Compact module matches extracted ELF with 20480 zero staging bytes|Transfer staging zeros to file bytes|Root loader
+136 N Default runtime prefix exceeds fastpath-off by 32 bytes, both span 22 subpages|Count unique pages as payload size|Runtime image
+137 N Self priority 250 succeeds, 256 leaves 250 on range refusal, 255 restores|Truncate out-of-range value|Scheduler
+138 N Moving from CPU1 to CPU0 changes affinity field, staying on CPU1 avoids store|Assume every request migrates|Affinity
+139 N Original stock setup lacks ordinary RAM, positive remote resume needs changed prerequisite|Attribute setup refusal to reschedule failure|IPI
+140 N Root suspends running remote child after six setup steps|Child already quiescent before request|Remote stall
+141 N Repeated suspend probes barrier reuse with two arrival orders allowed|Assume fixed arrival order|SMP
+142 N Selector 0x18 references available type-nine TSS before linked LTR|Use wrong descriptor extent|Task state
+143 N Two stock setups lack RAM descriptors and positive same-priority Yield uses separate profile|Transfer positive result to refused profiles|Queue
+144 I Kernel studies separate privileged profile and verification obligations|Assume freestanding implies isolation|Kernel scope
+145 F Omitting generation, revoke wake or completion preservation yields six, three and ten failures|Accept stale send|Endpoint
+146 F Mapping generation, revoke and scheduling checks protect different transition subsets|Run receiver after mapping loss|IPC
+147 F Adding device expands schedule space from 5040 to 362880 permutations|Treat CPU acknowledgment as device drain|Reuse
+148 F Missing visibility, quiescence and revoke sequencing yield ten, eight and sixteen faults|Release directly while revoking|Frame
+149 N Cooperative yield changes trace ABab versus AaBb for equal small tasks|Infer fairness beyond voluntary yields|Scheduling
+150 N Scrubbing shifts 512 stores between allocation and release with separate initialization and abort costs|Ignore allocation abort|Frame reuse
+151 R Privileged RV64 profile must fix startup and execution assumptions|Implicit hosted dependency|Freestanding
+152 R Reading stack pointer needs target-specific lowering and constraints|Reuse foreign register convention|HAL
+153 N Optimized and unoptimized HAL images compared under QEMU only|Generalize trace to hardware|Intrinsics
+154 N Slot plus generation rejects two stale sends after reuse|Match slot alone|Revocation
+155 N Shared ASID with full fence and distinct immutable ASIDs both fault peer loads in pilot|Allow global stale leaf|Isolation
+156 N Stable virtual address can conceal frame replacement during blocked receive|Wake using stale mapping|IPC
+157 N Trap handling requires machine stack switch and checked user access|Use user stack as trusted trap state|Isolation
+158 N Revocation and stale-generation refusal preserve WBCARba termination while forced stale success diverges|Ignore generation|Preemptive IPC
+159 N Timer preemption changes finite task traces relative to serial run|Infer arbitrary progress bound|Preemption
+160 H Frame reuse assumes exclusion, drain and visibility across CPU and DMA|Acknowledge before device drain|Memory lifecycle
+161 H Abstract lookup preserves valid objects or yields valid fault under stated assumptions|Remove initial validity|Lookup proof
+162 H Capability lookup comparison distinguishes wrong fault variant|Check success path alone|Correspondence
+163 H Eight-byte decoder proof covers accepted wrapper language only|Supply unmodeled format|Source transfer
+164 H Wrong fault and extra state mutation challenge lookup transfer independently|Compare value alone|Refinement
+165 H RISCV64 Refine and eight prerequisites support scoped executable lookup correspondence|Transfer to X64 without proof|Architecture
+166 R Generated X64 bitfield definitions supply theory inputs|Treat generated lemmas as checked sessions|Proof readiness
+167 N Both Bochs images reach pause at 0x40000a in ring three|Use loader success as execution|Boot
+168 N Two exact profiles exercise Yield user ABI roundtrip|Conflate return with queue fairness|System call
+169 N Direct QEMU loader refuses ELF64 and GRUB exposes feature-specific barriers|Infer universal boot failure|Qualification
+170 N Two PC99 builds isolate fastpath configuration|Apply one build identity to other|Kernel build
+171 N Generated C identity depends on domain and fastpath settings|Reuse normalized C across profiles|Proof input
+172 R Upstream X64 baseline leaves target-specific LLMLang proof obligations|Claim full composition from upstream|Architecture
+173 R Explicit X64 selection needed to avoid ARM defaults and runner drift|Omit architecture variable|Reproducibility
+174 N Fresh one-domain changes 16 to one while reused default config can stay stale|Assume incremental regeneration|Build freshness
+175 H Load composition depends on per-segment RAM equality|Apply without observed bytes|Loader proof
+176 N Dump comparisons separate copied file and zero extension|Alter zero-filled tail|Loader
+177 N Matching handoff frames block from 0x7179b0 to 0x717e98 without validating every tag payload|Missing terminator|Multiboot
+178 R Both official X64 variants report 38 passes including sixteen selected targets|Use CI status as local heap proof|Provenance
+179 N Breakpoint on six-byte INVPCID needs separate retirement evidence|Infer execution from PC alone|Translation
+180 N Physical table reads bind CR3 and probe address to sampled translation|Use different address space|Page walk
+181 N Local APIC timer entry and return observed on two images only|Conflate one interrupt with M1 closure|IRQ
+182 R Four explicit target groups select sixteen of 57 runner tests|Count unselected tests as run|Proof scope
+183 R Unqualified launcher selects ARM configuration|Attribute default run to X64|Preflight
+184 F Boundary encodings yield 480 head,288 idle,3552 refusal plus 1024 priority cases with zero differences|Ignore list order|Ready queue
+185 F Priority projection depends on current domain and ready bitmap|Select from another domain|Scheduling
+186 H Composition assumes coherent bitmap and nonempty queue relationship|Introduce stale bit|Scheduler proof
+187 R Three comparator routes cover eight sampled imports but X64 has at most seven|Claim security transfer across missing path|Policy
+188 N Singleton observations bind actual TCB to queue head|Extrapolate multi-thread rotation|Queue state
+189 N Syscall flag and selector observations depend on exact return path|Assume unchanged flags across boundary|ABI
+190 H Upstream refinement statements concern named abstract and C views|Extend to unverified binaries|Baseline
+191 R Public workflows record default and one-domain Proofs successes|Claim independent local reproduction|CI
+192 N XSAVE boot admission depends on consistent feature profile|Transfer enabled observations to restricted CPU|Feature gate
+193 N Linked Yield table index one reaches target case on two images|Infer dispatch from ABI alone|Kernel route
+194 N Fenced remap and revoke yield A then B then load page fault|Assume omitted fence safe|Sv39
+195 F Higher-half ELF admission rejects fifteen metadata corruptions|Accept truncated program headers|Loader
+196 R Two ISA model sources differ in system coverage|Treat source inspection as refinement|Model selection
+197 N Two-node image includes AP and lock paths absent from one-node control|Conflate linked symbols with startup proof|SMP
+198 F Exact PC99 composition comparison joins 58 links and refuses nine substitutions|Transfer mismatched profile|Evidence scope
+199 F Payload and completion protocol analyzed under x86 TSO assumptions|Relax memory model|Two-core handoff
+200 N Verified configuration suppresses requested VT-x and VT-d across four combinations|Infer realized features from requested matrix|Virtualization
+201 N Two prepared ASpec input runs follow missing default CMake discovery|Count preparation as heap completion|Readiness
+202 P Optional cold ASpec run has unverified original freeze order|Treat intended request as successful session|Proof admission
+203 P ASpec qualification requires sufficient resources and completed session|Exhausted run promoted|Execution gate
+204 R Word_Lib PDF option overrides global document suppression and motivates targeted retry|Assume global flag sufficient|Document dependency
+205 P Retry must distinguish document failure from theorem failure|Enable proof shortcuts|Retry protocol
+206 N First hosted job fails at PDF with ExecSpec cancelled despite theory progress|Read 100 percent marker as success|Proof status
+207 R Session dependency graph and theorem inspection answer distinct questions|Infer axiom closure from build graph|Trust
+208 N Hosted retry completes Word_Lib and ExecSpec in 135 and 343 seconds|Credit failed predecessor as success|Hosted build
+209 P One-shot design retains unverified preparation order and subsequent PDF diagnostic|Retroactive preregistration|Provenance
+210 N Shallow checkouts qualify explicit ExecSpec inputs only|Credit generated inputs as proof|Readiness
+211 P Hosted ExecSpec requires exact options and complete logs|Treat partial log as success|Session gate
+212 P Cold input protocol isolates checkout and generation|Reuse stale prepared tree|Inputs
+213 P Fresh runner plan requires explicit pinned dependencies|Assume available host environment|Feasibility
+214 N Hosted smoke accepts positive HOL and rejects unfinished False in 59-second job|Treat generic exit one as expected rejection|Provisioning
+215 P Exact opt-in PR trigger rejects wrong parent topology|Accept unrelated merge|Run attribution
+216 P Smoke requires positive and intentional proof failure|Missing failure diagnostic|Provisioning
+217 P Sixteen regression steps and witness needed under exact profile|Stop at Refine|M0 gate
+218 P Refine resource retry changes execution constraints after failure|Pool different configurations|Resource budget
+219 N Four attempts reach six, eight, eleven and twelve steps, final timeout at CKernel|Aggregate partials into completion|M0
+220 P Reproduction instructions preserve exact proof environment and failure status|Reuse unverifiable heap|Replay
+221 P C-chain continuation separates CKernel verdict from downstream oracle inspection|Ignore unfinished ancestor|C proof
+222 N CKernel succeeds in continuation, CBaseRefine lacks verdict after 174 markers and CRefine and witness remain unrun|Treat marker count as verdict|Refinement
+223 P Parent heap split preserves CSpec ancestry and excludes failed database|Reuse failed heap|Session design
+224 N Split completes 120 cut theories, then 153 of 218 before CBaseRefine OOM|Infer remaining theories from parent success|Resource retry
+225 R Census distinguishes 168 direct,385 imported,71 regenerated theories and 86 ML files|Infer actual oracle dependency from syntax|Trust
+226 P Classify source assumptions separately from theorem dependencies|Count every occurrence as active|Proof census
+227 I Guide distinguishes microcontroller and kernel targets|Infer device support|Navigation
+228 I Guide links executor and POSIX studies|Claim broad conformance|Navigation
+229 I Guide separates allocator and accounting questions|Infer quota coverage|Navigation
+230 F Candidate ownership model reaches seventeen states while mutants stop at counterexamples|Publish before result or release|Pthread

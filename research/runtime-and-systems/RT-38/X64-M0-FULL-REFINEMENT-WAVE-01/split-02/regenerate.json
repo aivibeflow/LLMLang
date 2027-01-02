@@ -1,0 +1,16 @@
+{
+  "log": "regenerate.log",
+  "sha256": "47e4ca6f9428127278c2372da62efcdcfae80743850bf96541eabecb107dd091",
+  "sessions": {
+    "UmmTypes": {
+      "started": 1,
+      "finished": 1,
+      "pending": [],
+      "return_code": 0,
+      "output_heap": "d12736c9c3fcded7bd9e53661686d4f637a26589 UmmTypes",
+      "database_sha256": "002289747ec3ec04a9e19ae251d3ed5b4aadaba8e9a7ffc38e74b298e78d2df1",
+      "heap_sha256": "f32f535c52ada039f81d47bc80dd89f283ea039c3e6784076b2bf5fc760ec5e3",
+      "heap_bytes": 2625816
+    }
+  }
+}

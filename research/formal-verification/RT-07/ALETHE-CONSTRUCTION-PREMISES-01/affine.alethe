@@ -1,0 +1,7 @@
+(assume creditLower (>= arg_0 0))
+(assume debitUpper (<= arg_1 127))
+(assume failedGoal (not (>= (- arg_0 arg_1) (- 127))))
+(step affine (cl (not (>= arg_0 0)) (not (<= arg_1 127)) (>= (- arg_0 arg_1) (- 127))) :rule la_generic :args (1 1 1))
+(step boundCredit (cl (not (<= arg_1 127)) (>= (- arg_0 arg_1) (- 127))) :rule resolution :premises (creditLower affine) :args ((>= arg_0 0) true))
+(step guaranteed (cl (>= (- arg_0 arg_1) (- 127))) :rule resolution :premises (debitUpper boundCredit) :args ((<= arg_1 127) true))
+(step contradiction (cl) :rule resolution :premises (guaranteed failedGoal) :args ((>= (- arg_0 arg_1) (- 127)) true))

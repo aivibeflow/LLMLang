@@ -1,0 +1,81 @@
+{
+  "revision": "2d39b2d52a74862890b31a5c8e3a61b14f2d16fc",
+  "output": "/workspace/scratch/42dda6eb8825/rt38-cost-2d39b2d5-out",
+  "uid": 1000,
+  "kernel": "6.18.64",
+  "arch": "x86_64",
+  "python": "3.13.5",
+  "nofile": [
+    16384,
+    16384
+  ],
+  "runs": [
+    {
+      "command": [
+        "timeout",
+        "-k",
+        "2s",
+        "45s",
+        "/usr/bin/python3",
+        "-B",
+        "host.py",
+        "2d39b2d52a74862890b31a5c8e3a61b14f2d16fc",
+        "first"
+      ],
+      "cwd": "/workspace/scratch/42dda6eb8825/rt38-wake-reg/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01",
+      "exit": 0,
+      "elapsed_ns": 2303589819,
+      "stdout": "first.jsonl",
+      "stderr": "first.stderr",
+      "sha256": {
+        "first.jsonl": "a02fbf0ed347b3ac7a4cf65e3e9a527e9058735ddb75113afa2d583b13861877",
+        "first.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "command": [
+        "timeout",
+        "-k",
+        "2s",
+        "45s",
+        "/usr/bin/python3",
+        "-B",
+        "host.py",
+        "2d39b2d52a74862890b31a5c8e3a61b14f2d16fc",
+        "clean"
+      ],
+      "cwd": "/workspace/scratch/42dda6eb8825/rt38-cost-clean/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01",
+      "exit": 0,
+      "elapsed_ns": 2155958554,
+      "stdout": "clean.jsonl",
+      "stderr": "clean.stderr",
+      "sha256": {
+        "clean.jsonl": "9892963e76f1e63696c2fb8d356ec3cf841cf98d8fd3ce42f52e76414b95ff37",
+        "clean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "command": [
+        "timeout",
+        "-k",
+        "2s",
+        "30s",
+        "/usr/bin/python3",
+        "-B",
+        "check.py",
+        "2d39b2d52a74862890b31a5c8e3a61b14f2d16fc",
+        "/workspace/scratch/42dda6eb8825/rt38-cost-2d39b2d5-out/first.jsonl",
+        "/workspace/scratch/42dda6eb8825/rt38-cost-2d39b2d5-out/clean.jsonl"
+      ],
+      "cwd": "/workspace/scratch/42dda6eb8825/rt38-cost-clean/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01",
+      "exit": 0,
+      "elapsed_ns": 497948659,
+      "stdout": "checks.jsonl",
+      "stderr": "check.stderr",
+      "sha256": {
+        "checks.jsonl": "f147a015bbfae0c73c20b8a4d8b6eebd035743d5706deacd2492be25abf097f5",
+        "check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

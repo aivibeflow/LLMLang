@@ -1,0 +1,254 @@
+{
+  "baseline": "173e7ecd67c28ca9717d7d94750e199bdf6d7bc9",
+  "bodies": "5bc9ca9428df0ce25ac0afabf85c026809005b7e37ca4f40514a7668705544a4",
+  "checker": "20d4bb256f2340defa9bfd169e770572deac80febbb5645fcd088520802fbb02",
+  "measure_check": {
+    "low_output_one": "3/4",
+    "weights": [
+      "1/8",
+      "3/8",
+      "1/8",
+      "3/8"
+    ]
+  },
+  "protocol": "5888b6039c0bdf4fd43d010849f41130afb3659fa253aed870c3a9e6f5ebae4f",
+  "results": {
+    "biased": {
+      "body_checks": {
+        "46c7a30555e5bd74dbf86bd8f2c72e8a85f9c06703e6be5a44e40762d9f2319c": {
+          "body": "error",
+          "body_counterexamples": [
+            {
+              "arguments": {},
+              "kind": "body-postcondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 1
+              },
+              "status": "confirmed-source"
+            }
+          ],
+          "body_procedure": "body_function_66f3d7a2246f3e3fc3a07ca73b09b68397d08172a39c78e04c7ff3cd2ae84307",
+          "domains": {
+            "provided": {
+              "arguments": {},
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {},
+              "status": "inhabited"
+            }
+          },
+          "function": "function_66f3d7a2246f3e3fc3a07ca73b09b68397d08172a39c78e04c7ff3cd2ae84307",
+          "impl_hash": "sha256:6987251d6676bc4dc111a76d510fad3c74303281382eddf8e12022cd6f8586bb",
+          "provided_contract_hash": "sha256:f19bfb7807e4c20df6a09e4d90ccc563800027edbcbc0332962042e1fb0353b1",
+          "public_contract_hash": "sha256:f19bfb7807e4c20df6a09e4d90ccc563800027edbcbc0332962042e1fb0353b1",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_66f3d7a2246f3e3fc3a07ca73b09b68397d08172a39c78e04c7ff3cd2ae84307"
+        },
+        "c209e49cb3e0eda69a3db3960828ad679d74552cb8c3ce351871fa50cdff27b9": {
+          "body": "verified",
+          "body_procedure": "body_function_308318ebbe57a0607efac0b5224127a5524494657d682a1368e9f034fa908acf",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "n": 0
+              },
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "n": 0
+              },
+              "status": "inhabited"
+            }
+          },
+          "function": "function_308318ebbe57a0607efac0b5224127a5524494657d682a1368e9f034fa908acf",
+          "impl_hash": "sha256:342bb5b797e5cb36f8ad506b3fa3203f9eeab6810d26504df8858d5c5d05dcc2",
+          "provided_contract_hash": "sha256:78d93345f235b7fc372792b9ade3d6aa0e3540f2bee4a75c4414daf674bb0268",
+          "public_contract_hash": "sha256:78d93345f235b7fc372792b9ade3d6aa0e3540f2bee4a75c4414daf674bb0268",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_308318ebbe57a0607efac0b5224127a5524494657d682a1368e9f034fa908acf"
+        }
+      },
+      "exact_occurrence_count": 4,
+      "mass": {
+        "0": "3/4",
+        "1": "1/4"
+      },
+      "ordinary_commit": "VerificationFailed",
+      "stored_edge_count": 1,
+      "subjects": {
+        "half_mass": "d5e131d220412d62eccacab7143bb9f0bf6a47e590ea34c7801afc0c20f84f82",
+        "mapper": "c209e49cb3e0eda69a3db3960828ad679d74552cb8c3ce351871fa50cdff27b9",
+        "mapper_api": "2ab966c0bc4037a50fc538eef6155dfdbe2c2a948fb4f1e70b3db8ab86f11ce5",
+        "table": "cc0a65a3fe8591e01e4b341c1e19b7098e8973853f56d560232f606cda353e1f",
+        "tally": "46c7a30555e5bd74dbf86bd8f2c72e8a85f9c06703e6be5a44e40762d9f2319c",
+        "tally_api": "baa00a0c92c662f42ae8f60829f7e02c62990e4a28fb787b166dd808b032e0b5"
+      },
+      "wire_sha256": "f8a3abe07b3e6b3edb3690cb38ea2d3ff93a1befe7d0030a2d975c4d834afe0f"
+    },
+    "high": {
+      "body_checks": {
+        "42dbccad3ec404c7095eb668b0b3e33da58068925203ee9434758be605901efb": {
+          "body": "verified",
+          "body_procedure": "body_function_afbdc89a1076add314e7453953081b14c50a729dbb69b79abed884d2dc362c8b",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "n": 0
+              },
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "n": 0
+              },
+              "status": "inhabited"
+            }
+          },
+          "function": "function_afbdc89a1076add314e7453953081b14c50a729dbb69b79abed884d2dc362c8b",
+          "impl_hash": "sha256:ea56b56b3b82304b9d979b7af2a9c7ac4a8353e58fd40cb9793612230037704c",
+          "provided_contract_hash": "sha256:98a94ffe9ea443128d1e0774345805815be25d30a0c610207c97208a2435f049",
+          "public_contract_hash": "sha256:98a94ffe9ea443128d1e0774345805815be25d30a0c610207c97208a2435f049",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_afbdc89a1076add314e7453953081b14c50a729dbb69b79abed884d2dc362c8b"
+        },
+        "eac0bbd35ffe7830ec7506ff3996c7ec4065e4adc49e42259c33f36f048e45f9": {
+          "body": "verified",
+          "body_procedure": "body_function_2d8839b4727624c2eb5981aa1f42b6346436a158d39c519fc0a2714a06068669",
+          "domains": {
+            "provided": {
+              "arguments": {},
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {},
+              "status": "inhabited"
+            }
+          },
+          "function": "function_2d8839b4727624c2eb5981aa1f42b6346436a158d39c519fc0a2714a06068669",
+          "impl_hash": "sha256:2f92f1a08c7e50ed7426989a76d44fe7240a2bb0c6b953df0dd9f66d90b64765",
+          "provided_contract_hash": "sha256:f19bfb7807e4c20df6a09e4d90ccc563800027edbcbc0332962042e1fb0353b1",
+          "public_contract_hash": "sha256:f19bfb7807e4c20df6a09e4d90ccc563800027edbcbc0332962042e1fb0353b1",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_2d8839b4727624c2eb5981aa1f42b6346436a158d39c519fc0a2714a06068669"
+        }
+      },
+      "exact_occurrence_count": 4,
+      "mass": {
+        "0": "1/2",
+        "1": "1/2"
+      },
+      "native": {
+        "artifact_status": "unchecked",
+        "bytes": 3550312,
+        "count": 2,
+        "digest": "87b878a7100f6b420e7302cd361bf51c581c0f545c833a33a8bd44401c8e1c2a",
+        "mapping": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "stored_edge_count": 1,
+      "subjects": {
+        "half_mass": "d5e131d220412d62eccacab7143bb9f0bf6a47e590ea34c7801afc0c20f84f82",
+        "mapper": "42dbccad3ec404c7095eb668b0b3e33da58068925203ee9434758be605901efb",
+        "mapper_api": "463089090cdae10586d339fda6dfb4479b584d411cf70ce04c0df84eb80460fe",
+        "table": "eb5452ba8b3812c9f8fb45ca66930c3fba36f3b9f90a9db8800a2328dbef7544",
+        "tally": "eac0bbd35ffe7830ec7506ff3996c7ec4065e4adc49e42259c33f36f048e45f9",
+        "tally_api": "baa00a0c92c662f42ae8f60829f7e02c62990e4a28fb787b166dd808b032e0b5"
+      },
+      "wire_sha256": "803314e2b7653c9efc8bd873c0af499b311f98ed4cb9b3b468ebe90683112b07"
+    },
+    "low": {
+      "body_checks": {
+        "425d7fb98a51984235b20c1f1c00575e1d71b1b08b3188573b9c4fa85d2bb0f7": {
+          "body": "verified",
+          "body_procedure": "body_function_beb65143841fba0616c442da4cf9a2b9e9f8bbbb31b9b69cc347e0cb6c399292",
+          "domains": {
+            "provided": {
+              "arguments": {},
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {},
+              "status": "inhabited"
+            }
+          },
+          "function": "function_beb65143841fba0616c442da4cf9a2b9e9f8bbbb31b9b69cc347e0cb6c399292",
+          "impl_hash": "sha256:386aed58ac1a2a15353e7ee5606ac9ee1c4fbf13e619ccaf68a97356a3d2fbed",
+          "provided_contract_hash": "sha256:f19bfb7807e4c20df6a09e4d90ccc563800027edbcbc0332962042e1fb0353b1",
+          "public_contract_hash": "sha256:f19bfb7807e4c20df6a09e4d90ccc563800027edbcbc0332962042e1fb0353b1",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_beb65143841fba0616c442da4cf9a2b9e9f8bbbb31b9b69cc347e0cb6c399292"
+        },
+        "e091b46498d78bade088021498565e58c1bee0eb76c1a0ffcd50144bb3539b94": {
+          "body": "verified",
+          "body_procedure": "body_function_53089af5e7a2228febae8c6383f44ea1d5baccd6a1a6fce29797f0aea81b4a0c",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "n": 0
+              },
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "n": 0
+              },
+              "status": "inhabited"
+            }
+          },
+          "function": "function_53089af5e7a2228febae8c6383f44ea1d5baccd6a1a6fce29797f0aea81b4a0c",
+          "impl_hash": "sha256:5f3af2cb5a13e5f2d2b42cb84a8a15907f64f08d97a8635b2bd2d2a0cf9ccf93",
+          "provided_contract_hash": "sha256:04deecc9a2c7b4b781e9129b4ce9534c39b8aff469fddc4469d6aaa57b99fd71",
+          "public_contract_hash": "sha256:04deecc9a2c7b4b781e9129b4ce9534c39b8aff469fddc4469d6aaa57b99fd71",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_53089af5e7a2228febae8c6383f44ea1d5baccd6a1a6fce29797f0aea81b4a0c"
+        }
+      },
+      "exact_occurrence_count": 4,
+      "mass": {
+        "0": "1/2",
+        "1": "1/2"
+      },
+      "native": {
+        "artifact_status": "unchecked",
+        "bytes": 3550312,
+        "count": 2,
+        "digest": "4060d26ece557c1134423ba4a56298b7d71c40f216e57a608d00593edf01d0a8",
+        "mapping": [
+          0,
+          1,
+          0,
+          1
+        ]
+      },
+      "stored_edge_count": 1,
+      "subjects": {
+        "half_mass": "d5e131d220412d62eccacab7143bb9f0bf6a47e590ea34c7801afc0c20f84f82",
+        "mapper": "e091b46498d78bade088021498565e58c1bee0eb76c1a0ffcd50144bb3539b94",
+        "mapper_api": "50042fff5c71d86baa2de92a15cc1c4f3fd90a005ccc7b95bc45a9a4bc0b2e48",
+        "table": "fc43c284e36eb624d0fa680112c4c35c3a34e6e42ad0b3447e6589bb8af5bbbd",
+        "tally": "425d7fb98a51984235b20c1f1c00575e1d71b1b08b3188573b9c4fa85d2bb0f7",
+        "tally_api": "baa00a0c92c662f42ae8f60829f7e02c62990e4a28fb787b166dd808b032e0b5"
+      },
+      "wire_sha256": "cc05cdde3444ac3796f27718aa779ac25d5860fb83d12f446e131cc7ffd92bdb"
+    }
+  },
+  "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_hashes": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-019.json": "8937d0c134bbf07272d2263bbc55102ef206c863c806a1ab269011b1a3115ae6",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "verifiers": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

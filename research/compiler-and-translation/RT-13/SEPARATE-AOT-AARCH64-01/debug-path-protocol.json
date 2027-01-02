@@ -1,0 +1,6 @@
+{
+  "scope": "The two original GNU Debug launcher digests differ although both link identical observed callback PCs and sources. Original Rust Release and its detached debug digest agree.",
+  "question": "Does a consistent guest include-root prefix map remove the GNU Debug executable difference across otherwise matching guest roots?",
+  "test": "Repeat both real builds with only an additional guest sysroot file prefix map for GNU Debug. Check the launcher identity, exact origins, native outputs and loader dependencies. Retain original and mapped receipts separately.",
+  "falsifier": "The mapped GNU launchers still differ, or any accepted observation, linked callback origin or dependency identity changes."
+}

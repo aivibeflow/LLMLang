@@ -1,0 +1,43 @@
+{
+  "cohorts": {
+    "37": {
+      "files_per_view": {
+        "head": 94,
+        "index": 94,
+        "worktree": 94
+      },
+      "matching_store_and_client_cells": 4,
+      "missing_code": "IoError",
+      "versions": {
+        "git": "git version 2.56.1",
+        "mcp": "1.29.0",
+        "python": "3.12.14"
+      }
+    },
+    "91": {
+      "files_per_view": {
+        "head": 94,
+        "index": 94,
+        "worktree": 94
+      },
+      "matching_store_and_client_cells": 4,
+      "missing_code": "IoError",
+      "versions": {
+        "git": "git version 2.56.1",
+        "mcp": "1.29.0",
+        "python": "3.12.14"
+      }
+    }
+  },
+  "counts": {
+    "actual_daemon_interruptions": 8,
+    "exact_retries": 8,
+    "missing_input_refusals": 8,
+    "observed_files_in_missing_view": 376,
+    "retained_workspaces": 16,
+    "stale_refusals": 8,
+    "store_frontend_cells": 8,
+    "unchanged_git_projections": 8,
+    "worktree_imports": 16
+  }
+}

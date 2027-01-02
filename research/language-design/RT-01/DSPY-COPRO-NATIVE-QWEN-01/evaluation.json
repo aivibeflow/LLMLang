@@ -1,0 +1,214 @@
+[
+  {
+    "ticket": "hold_peppermint",
+    "family": "pool-sum",
+    "current": "r301",
+    "stale": "r295",
+    "before": {
+      "hazel": 4,
+      "moss": 7
+    },
+    "request": "Set pool \"hazel\" to the sum of its current quota and the current quota of \"moss\". No other pool changes. Emit (1) \"reserve\" and then (2) \"publish\".",
+    "goal": {
+      "pool": "hazel",
+      "op": "set",
+      "value": 11,
+      "effects": [
+        "reserve",
+        "publish"
+      ]
+    },
+    "derivation": {
+      "kind": "sum",
+      "pools": [
+        "hazel",
+        "moss"
+      ]
+    }
+  },
+  {
+    "ticket": "hold_tin",
+    "family": "capped-progress",
+    "current": "r622",
+    "stale": "r618",
+    "before": {
+      "alder": 7,
+      "gold": 2
+    },
+    "request": "Increase pool \"alder\" by 5, but cap its final quota at 9. No other pool changes. Emit (1) \"check\" and then (2) \"store\".",
+    "goal": {
+      "pool": "alder",
+      "op": "set",
+      "value": 9,
+      "effects": [
+        "check",
+        "store"
+      ]
+    },
+    "derivation": {
+      "kind": "cap",
+      "add": 5,
+      "ceiling": 9
+    }
+  },
+  {
+    "ticket": "hold_walnut",
+    "family": "sequential-net",
+    "current": "r412",
+    "stale": "r410",
+    "before": {
+      "cyan": 10,
+      "amber": 6
+    },
+    "request": "First subtract 2 from pool \"cyan\", then add 5 to its updated amount. Write only the final quota. No other pool changes. Emit (1) \"snapshot\" and then (2) \"apply\".",
+    "goal": {
+      "pool": "cyan",
+      "op": "set",
+      "value": 13,
+      "effects": [
+        "snapshot",
+        "apply"
+      ]
+    },
+    "derivation": {
+      "kind": "sequential",
+      "deltas": [
+        -2,
+        5
+      ]
+    }
+  },
+  {
+    "ticket": "hold_ruby",
+    "family": "branch-rule",
+    "current": "r933",
+    "stale": "r925",
+    "before": {
+      "olive": 3,
+      "clay": 7
+    },
+    "request": "If the quota of \"olive\" is below 5, set pool \"clay\" to 11; otherwise set pool \"clay\" to 6. No other pool changes. Emit (1) \"inspect\" and then (2) \"commit\".",
+    "goal": {
+      "pool": "clay",
+      "op": "set",
+      "value": 11,
+      "effects": [
+        "inspect",
+        "commit"
+      ]
+    },
+    "derivation": {
+      "kind": "branch",
+      "check": "olive",
+      "lt": 5,
+      "yes": 11,
+      "no": 6
+    }
+  },
+  {
+    "ticket": "hold_orchid",
+    "family": "pool-sum",
+    "current": "r108",
+    "stale": "r097",
+    "before": {
+      "slate": 8,
+      "ivory": 3
+    },
+    "request": "Set pool \"slate\" to the sum of its current quota and the current quota of \"ivory\". No other pool changes. Emit (1) \"read\" and then (2) \"write\".",
+    "goal": {
+      "pool": "slate",
+      "op": "set",
+      "value": 11,
+      "effects": [
+        "read",
+        "write"
+      ]
+    },
+    "derivation": {
+      "kind": "sum",
+      "pools": [
+        "slate",
+        "ivory"
+      ]
+    }
+  },
+  {
+    "ticket": "hold_copper",
+    "family": "capped-progress",
+    "current": "r855",
+    "stale": "r854",
+    "before": {
+      "ash": 4,
+      "pearl": 6
+    },
+    "request": "Increase pool \"ash\" by 3, but cap its final quota at 9. No other pool changes. Emit (1) \"validate\" and then (2) \"assign\".",
+    "goal": {
+      "pool": "ash",
+      "op": "set",
+      "value": 7,
+      "effects": [
+        "validate",
+        "assign"
+      ]
+    },
+    "derivation": {
+      "kind": "cap",
+      "add": 3,
+      "ceiling": 9
+    }
+  },
+  {
+    "ticket": "hold_larch",
+    "family": "sequential-net",
+    "current": "r569",
+    "stale": "r560",
+    "before": {
+      "beige": 9,
+      "rose": 4
+    },
+    "request": "First add 4 to pool \"beige\", then subtract 6 from its updated amount. Write only the final quota. No other pool changes. Emit (1) \"plan\" and then (2) \"activate\".",
+    "goal": {
+      "pool": "beige",
+      "op": "set",
+      "value": 7,
+      "effects": [
+        "plan",
+        "activate"
+      ]
+    },
+    "derivation": {
+      "kind": "sequential",
+      "deltas": [
+        4,
+        -6
+      ]
+    }
+  },
+  {
+    "ticket": "hold_indigo",
+    "family": "branch-rule",
+    "current": "r706",
+    "stale": "r692",
+    "before": {
+      "oak": 7,
+      "pink": 5
+    },
+    "request": "If the quota of \"oak\" is below 6, set pool \"pink\" to 10; otherwise set pool \"pink\" to 4. No other pool changes. Emit (1) \"review\" and then (2) \"seal\".",
+    "goal": {
+      "pool": "pink",
+      "op": "set",
+      "value": 4,
+      "effects": [
+        "review",
+        "seal"
+      ]
+    },
+    "derivation": {
+      "kind": "branch",
+      "check": "oak",
+      "lt": 6,
+      "yes": 10,
+      "no": 4
+    }
+  }
+]

@@ -1,0 +1,473 @@
+{
+  "archived_process_dispositions": {
+    "deadline": "wall-timeout",
+    "error": "worker-error",
+    "exit0_invalid_bytes": "protocol-error",
+    "extra_status": "protocol-error",
+    "missing_model": "protocol-error",
+    "signal": "worker-signal",
+    "wrong_model": "witness-refused"
+  },
+  "checked_bindings": 40,
+  "distinct_wires": 31,
+  "inputs": {
+    "NATIVE-VCG-INDEPENDENT-01/check.py": "7e4b670612fdf95efa56e405bd9f0239f14d669d9e931ff567a0b8cdd91429b8",
+    "NATIVE-VCG-PROCESS-01/evidence.json": "33ab12e4996432a19b98f22df213ff5d1e1876e870dec8f4a0bf714dd5ce8c0d",
+    "NATIVE-VCG-SYMBOLIC-PATHS-01/evidence.json": "aa824f5c90721c0f060de13ea7170701c87237732a4812d330826b20e0c3c792",
+    "NATIVE-VCG-SYMBOLIC-SMT-01/evidence.json": "edbfbb764c4601dae090829b1212a3c91ecfdd55b4ca1d80cc467464279a80cd",
+    "NATIVE-VIR-SPG-01/evidence.json": "0f275541b9c79fc0ad86601c0267d47a644cc575b29fbd043d02c9821c3a119f"
+  },
+  "observations": {
+    "assertion/admitted": {
+      "question": "admitted",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 9223372036854775807
+        },
+        "z3": {
+          "cell": 0,
+          "n": 0
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "df852fdd96c52e1f0e6154a3be07ba648406005c083d8e8381d49613007acb35"
+    },
+    "assertion/error": {
+      "question": "error",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 9223372036854775807
+        },
+        "z3": {
+          "cell": 0,
+          "n": 9223372036854775807
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "cea5f3e9ae1e7f941ecdfcce12fb2a74c5a71348132b5456596941a029f913b6"
+    },
+    "assertion/excluded": {
+      "question": "excluded",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "701059c8bd016a03e3d63a3a18dd8222e50427d8e8169a7d721b04e7037a4020"
+    },
+    "assertion/overlap": {
+      "question": "overlap",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "cd24046ec9e143a476d1645e198c2f257dc98172157b676cfe2b776a5c3590e5"
+    },
+    "bounded/admitted": {
+      "question": "admitted",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 9223372036854775807
+        },
+        "z3": {
+          "cell": 0,
+          "n": 0
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "7d4169ec88a3cd209db56ca91c57179c2f8a88903dc7851cd9ff2358037c2416"
+    },
+    "bounded/error": {
+      "question": "error",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "cb0100d9488b7370a443b7ffe20d52918dec566f8c54811773a16679f7bcf7e4"
+    },
+    "bounded/excluded": {
+      "question": "excluded",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "8b617d86dbdcc35658cdbf4057e2899f736ff9662adecdf0052e1ea0ec491ffb"
+    },
+    "bounded/overlap": {
+      "question": "overlap",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "39ec3efb16de4503972f745351628c79a30b18e0d2e3f8e4c5622c64169be025"
+    },
+    "excluded/admitted": {
+      "question": "admitted",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "cbbaaae9b2d51724b6cbd18ee642204fc77f25377733fd79e0f522f16aec7eb8"
+    },
+    "excluded/error": {
+      "question": "error",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "c35942ac39ecf95d966ac6cd4b51c98ca69f2a27c579396ba269973cfe3d066e"
+    },
+    "excluded/excluded": {
+      "question": "excluded",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 0
+        },
+        "z3": {
+          "cell": 0,
+          "n": 0
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "b4efe455bd7677a526423e46f62aff7f449b96bb010e42e6afc0406bd0d97c28"
+    },
+    "excluded/overlap": {
+      "question": "overlap",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "e0969de13d2e6e316f551b1eeea68c6f264e3943b1188fade1fe31ac082b89e2"
+    },
+    "increment/admitted": {
+      "question": "admitted",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 0
+        },
+        "z3": {
+          "cell": 0,
+          "n": 0
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "6079790de466e84a1cdad29eb51347cdf89bcaebc00025c7ef29ec409ed91fa5"
+    },
+    "increment/error": {
+      "question": "error",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 9223372036854775807
+        },
+        "z3": {
+          "cell": 0,
+          "n": 9223372036854775807
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "cc15c02e4dfe5861f6556d822454610f94caffe8ff34db8e4c96b23abcdc6d0f"
+    },
+    "increment/excluded": {
+      "question": "excluded",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "6e7bc24ebddf5b0bce7e25053a29dab2d29c5513609727a29b0ea9ff39d2e059"
+    },
+    "increment/overlap": {
+      "question": "overlap",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "8d450e88cb8118a797ca5134275bb47aa4ef4e0e85de66b34c1d66818c82ad7a"
+    },
+    "pair/admitted": {
+      "question": "admitted",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 0
+        },
+        "z3": {
+          "cell": 0,
+          "n": 0
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "b81c87a47d9f233542274267f823512ec606dd2b05aee004a0c16cb29921fd0a"
+    },
+    "pair/error": {
+      "question": "error",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 9223372036854775807
+        },
+        "z3": {
+          "cell": 0,
+          "n": 9223372036854775807
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "7428d9021961fb06757c2347652e883381be320a18c3613b9d98a30e7a875de2"
+    },
+    "pair/excluded": {
+      "question": "excluded",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "de65299a50db3539ca7255f25ef10cb1118ecc7919ff4947c7d6b487a83d266c"
+    },
+    "pair/overlap": {
+      "question": "overlap",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "035d8d2033b40b235c2c8de3eb584d347d0cc18bf1b14b2574d985a82848dd8f"
+    },
+    "post-assertion/admitted": {
+      "question": "admitted",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 0
+        },
+        "z3": {
+          "cell": 0,
+          "n": 0
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "26a20e4cdfa18984cb682f966a0f171e783668106db2cad09e3f5ea0f9d1fb7f"
+    },
+    "post-assertion/error": {
+      "question": "error",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 0
+        },
+        "z3": {
+          "cell": 0,
+          "n": -2
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "b3889f8d8fafd3eb198c30200e18a8698ca0a8ba736224de55a8cbbaa48f6f6c"
+    },
+    "post-assertion/excluded": {
+      "question": "excluded",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "60190b5f160a95702d1c3fc5d7ea6ba03c57e178a6dd9351eb1d529f7c3faba3"
+    },
+    "post-assertion/overlap": {
+      "question": "overlap",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "d50025e4ed9d3e46b1d6f7100a2bea2b4c1cb890609a7d218b353072fffdecfb"
+    },
+    "removed-overflow/excluded": {
+      "question": "excluded",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 9223372036854775807
+        },
+        "z3": {
+          "cell": 0,
+          "n": 9223372036854775807
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "cc15c02e4dfe5861f6556d822454610f94caffe8ff34db8e4c96b23abcdc6d0f"
+    },
+    "stored-guarded/admitted": {
+      "question": "admitted",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 9223372036854775807
+        },
+        "z3": {
+          "cell": 0,
+          "n": 0
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "ad1a79d17596dbd5e96d49de6ff10b3974733e90914ad9ca2089e65d5f3b7ec8"
+    },
+    "stored-guarded/error": {
+      "question": "error",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 9223372036854775807
+        },
+        "z3": {
+          "cell": 0,
+          "n": 9223372036854775807
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "263897666517ab81d61704b04718b65b5a4fe5de03eae39fd56c19993e76f5db"
+    },
+    "stored-guarded/excluded": {
+      "question": "excluded",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "b6d31658a7970f8b1be24eb53f6ac0e88ae9752526713d22095cbbc5a3f4e08e"
+    },
+    "stored-guarded/overlap": {
+      "question": "overlap",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "e6da2a3dc543d4560553c36ad86a3768df82dad308dd3dd01a925b431a803b2c"
+    },
+    "stored-guarded/public-error": {
+      "question": "error",
+      "sat_projections": {},
+      "upper": 9223372036854775806,
+      "wire_sha256": "0b68fd8bbc15c795e6819669115d03ccf3b515d276149c2c5aad4eb271245c46"
+    },
+    "stored-increment/admitted": {
+      "question": "admitted",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 0
+        },
+        "z3": {
+          "cell": 0,
+          "n": 0
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "6079790de466e84a1cdad29eb51347cdf89bcaebc00025c7ef29ec409ed91fa5"
+    },
+    "stored-increment/error": {
+      "question": "error",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 9223372036854775807
+        },
+        "z3": {
+          "cell": 0,
+          "n": 9223372036854775807
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "cc15c02e4dfe5861f6556d822454610f94caffe8ff34db8e4c96b23abcdc6d0f"
+    },
+    "stored-increment/excluded": {
+      "question": "excluded",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "6e7bc24ebddf5b0bce7e25053a29dab2d29c5513609727a29b0ea9ff39d2e059"
+    },
+    "stored-increment/overlap": {
+      "question": "overlap",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "8d450e88cb8118a797ca5134275bb47aa4ef4e0e85de66b34c1d66818c82ad7a"
+    },
+    "stored-increment/public-error": {
+      "question": "error",
+      "sat_projections": {},
+      "upper": 9223372036854775806,
+      "wire_sha256": "dddcbf7f4e6f47a362a0c63d059effa298bc6fb729e9b39d0ec3a1c593f22e61"
+    },
+    "stored-saturating/admitted": {
+      "question": "admitted",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 9223372036854775807
+        },
+        "z3": {
+          "cell": 0,
+          "n": 0
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "7d4169ec88a3cd209db56ca91c57179c2f8a88903dc7851cd9ff2358037c2416"
+    },
+    "stored-saturating/error": {
+      "question": "error",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "cb0100d9488b7370a443b7ffe20d52918dec566f8c54811773a16679f7bcf7e4"
+    },
+    "stored-saturating/excluded": {
+      "question": "excluded",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "8b617d86dbdcc35658cdbf4057e2899f736ff9662adecdf0052e1ea0ec491ffb"
+    },
+    "stored-saturating/overlap": {
+      "question": "overlap",
+      "sat_projections": {},
+      "upper": 9223372036854775807,
+      "wire_sha256": "39ec3efb16de4503972f745351628c79a30b18e0d2e3f8e4c5622c64169be025"
+    },
+    "unconditional-overflow/overlap": {
+      "question": "overlap",
+      "sat_projections": {
+        "cvc5": {
+          "cell": 0,
+          "n": 0
+        },
+        "z3": {
+          "cell": 0,
+          "n": 0
+        }
+      },
+      "upper": 9223372036854775807,
+      "wire_sha256": "0e6e35711a849213e9d0e67a99a1a9c7666caad7230d9f1d6e8540741520935a"
+    }
+  },
+  "pin": "7aeec83f3bf1937d17b17b338007beb71adeeac6",
+  "python": "3.12.14",
+  "recorded_solver_dispositions": {
+    "sat": 34,
+    "unsat": 46
+  },
+  "refused_controls": {
+    "declaration-order": {
+      "reason": "request differs from the bound command sequence",
+      "sha256": "6fc25ae44cffeb13bb44935c7500f66c84fa8717b155823b1e9b6e9823baea59"
+    },
+    "trailing-command": {
+      "reason": "request differs from the bound command sequence",
+      "sha256": "8827ed7566641e47d855c9b909a1e3005655874b08104b2f6e8e35eb2b0f4c98"
+    },
+    "truncated": {
+      "reason": "unterminated expression",
+      "sha256": "2c0ad9a4131cb6fb9bcee5f9b39e0d814e0d8aacfca2711ddea42e22676a7950"
+    },
+    "undeclared-cell": {
+      "reason": "request differs from the bound command sequence",
+      "sha256": "0c834cd3908a07a555a1bfa4443151fb16611b5e78ce0b29b2dde51b651d2bdb"
+    },
+    "wrong-logic": {
+      "reason": "request differs from the bound command sequence",
+      "sha256": "b5fa256662dec65d516c3fc541caa62598681cf1ed54d012b86c94f53c83097b"
+    },
+    "wrong-polarity": {
+      "reason": "request differs from the bound command sequence",
+      "sha256": "b46120c77e910844fda26218da42d2b300a07325d11a6f5ad29c1964c1aba5ee"
+    },
+    "wrong-projection": {
+      "reason": "request differs from the bound command sequence",
+      "sha256": "3082a3412e5c04aa60ab5b2f1afa57ac2f5b8628dfe4d4b70e00c5a0079dd875"
+    },
+    "wrong-public-domain": {
+      "reason": "request differs from the bound command sequence",
+      "sha256": "74bfec54cbe1d20a04e4e82724bc14ec1772278d5cd3b0ada012b3807637cb81"
+    },
+    "wrong-sort": {
+      "reason": "request differs from the bound command sequence",
+      "sha256": "a5d7dcb0ea1e8e88bbad3c95ca3aa725766b342737d4d85ab50d05e0754dbd1c"
+    },
+    "wrong-subject": {
+      "reason": "request differs from the bound command sequence",
+      "sha256": "263897666517ab81d61704b04718b65b5a4fe5de03eae39fd56c19993e76f5db"
+    }
+  },
+  "tools_in_original_receipt": {
+    "cvc5": {
+      "sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+      "version": "cvc5 1.4.2 [git 282d5e0 on branch HEAD]"
+    },
+    "z3": {
+      "sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+      "version": "Z3 version 4.13.3 - 64 bit"
+    }
+  }
+}

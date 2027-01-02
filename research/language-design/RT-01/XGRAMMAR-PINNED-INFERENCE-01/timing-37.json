@@ -1,0 +1,243 @@
+{
+  "affinity": [
+    0
+  ],
+  "common_compilation_and_setup_ns": 583135900,
+  "host": "6.18.64",
+  "samples": [
+    {
+      "intervals": {
+        "encode_ns": 13532666,
+        "generation_ns": 2021470228,
+        "mask_build_apply_ns": 0,
+        "model_forward_ns": 4411060390,
+        "prefill_and_setup_ns": 2418516469,
+        "total_ns": 4453519363
+      },
+      "replay": 0,
+      "route": "unconstrained",
+      "task": "held-rebind-04"
+    },
+    {
+      "intervals": {
+        "encode_ns": 12390668,
+        "generation_ns": 2642446282,
+        "mask_build_apply_ns": 42672056,
+        "model_forward_ns": 4795634582,
+        "prefill_and_setup_ns": 2230596841,
+        "total_ns": 4885433791
+      },
+      "replay": 0,
+      "route": "xgrammar",
+      "task": "held-rebind-04"
+    },
+    {
+      "intervals": {
+        "encode_ns": 14571272,
+        "generation_ns": 2904933656,
+        "mask_build_apply_ns": 47528850,
+        "model_forward_ns": 5010268333,
+        "prefill_and_setup_ns": 2193294581,
+        "total_ns": 5112799509
+      },
+      "replay": 1,
+      "route": "xgrammar",
+      "task": "held-rebind-04"
+    },
+    {
+      "intervals": {
+        "encode_ns": 15061447,
+        "generation_ns": 1989101896,
+        "mask_build_apply_ns": 0,
+        "model_forward_ns": 4549495409,
+        "prefill_and_setup_ns": 2588243426,
+        "total_ns": 4592406769
+      },
+      "replay": 1,
+      "route": "unconstrained",
+      "task": "held-rebind-04"
+    },
+    {
+      "intervals": {
+        "encode_ns": 12075580,
+        "generation_ns": 1955253431,
+        "mask_build_apply_ns": 0,
+        "model_forward_ns": 4276457178,
+        "prefill_and_setup_ns": 2347097898,
+        "total_ns": 4314426909
+      },
+      "replay": 2,
+      "route": "unconstrained",
+      "task": "held-rebind-04"
+    },
+    {
+      "intervals": {
+        "encode_ns": 12939417,
+        "generation_ns": 2552415201,
+        "mask_build_apply_ns": 42173399,
+        "model_forward_ns": 4794726262,
+        "prefill_and_setup_ns": 2318424402,
+        "total_ns": 4883779020
+      },
+      "replay": 2,
+      "route": "xgrammar",
+      "task": "held-rebind-04"
+    },
+    {
+      "intervals": {
+        "encode_ns": 16417208,
+        "generation_ns": 1732695240,
+        "mask_build_apply_ns": 0,
+        "model_forward_ns": 4052755617,
+        "prefill_and_setup_ns": 2340770447,
+        "total_ns": 4089882895
+      },
+      "replay": 0,
+      "route": "unconstrained",
+      "task": "held-pin-06"
+    },
+    {
+      "intervals": {
+        "encode_ns": 16203242,
+        "generation_ns": 2502205510,
+        "mask_build_apply_ns": 41076450,
+        "model_forward_ns": 4788527341,
+        "prefill_and_setup_ns": 2360140170,
+        "total_ns": 4878548922
+      },
+      "replay": 0,
+      "route": "xgrammar",
+      "task": "held-pin-06"
+    },
+    {
+      "intervals": {
+        "encode_ns": 17954504,
+        "generation_ns": 2460711301,
+        "mask_build_apply_ns": 42740798,
+        "model_forward_ns": 4756964471,
+        "prefill_and_setup_ns": 2372540802,
+        "total_ns": 4851206607
+      },
+      "replay": 1,
+      "route": "xgrammar",
+      "task": "held-pin-06"
+    },
+    {
+      "intervals": {
+        "encode_ns": 22068474,
+        "generation_ns": 1833327462,
+        "mask_build_apply_ns": 0,
+        "model_forward_ns": 4126810311,
+        "prefill_and_setup_ns": 2316818810,
+        "total_ns": 4172214746
+      },
+      "replay": 1,
+      "route": "unconstrained",
+      "task": "held-pin-06"
+    },
+    {
+      "intervals": {
+        "encode_ns": 16175665,
+        "generation_ns": 1776045155,
+        "mask_build_apply_ns": 0,
+        "model_forward_ns": 4685878387,
+        "prefill_and_setup_ns": 2939766421,
+        "total_ns": 4731987241
+      },
+      "replay": 2,
+      "route": "unconstrained",
+      "task": "held-pin-06"
+    },
+    {
+      "intervals": {
+        "encode_ns": 15738708,
+        "generation_ns": 2305083248,
+        "mask_build_apply_ns": 37818318,
+        "model_forward_ns": 4553034129,
+        "prefill_and_setup_ns": 2315636066,
+        "total_ns": 4636458022
+      },
+      "replay": 2,
+      "route": "xgrammar",
+      "task": "held-pin-06"
+    },
+    {
+      "intervals": {
+        "encode_ns": 24269967,
+        "generation_ns": 846871575,
+        "mask_build_apply_ns": 0,
+        "model_forward_ns": 3591054047,
+        "prefill_and_setup_ns": 2755750865,
+        "total_ns": 3626892407
+      },
+      "replay": 0,
+      "route": "unconstrained",
+      "task": "held-order-07"
+    },
+    {
+      "intervals": {
+        "encode_ns": 20777627,
+        "generation_ns": 2040129098,
+        "mask_build_apply_ns": 35068612,
+        "model_forward_ns": 4836039815,
+        "prefill_and_setup_ns": 2856487924,
+        "total_ns": 4917394649
+      },
+      "replay": 0,
+      "route": "xgrammar",
+      "task": "held-order-07"
+    },
+    {
+      "intervals": {
+        "encode_ns": 20271305,
+        "generation_ns": 2111108640,
+        "mask_build_apply_ns": 35558509,
+        "model_forward_ns": 4901229407,
+        "prefill_and_setup_ns": 2853149668,
+        "total_ns": 4984529613
+      },
+      "replay": 1,
+      "route": "xgrammar",
+      "task": "held-order-07"
+    },
+    {
+      "intervals": {
+        "encode_ns": 20738998,
+        "generation_ns": 937753184,
+        "mask_build_apply_ns": 0,
+        "model_forward_ns": 3673704584,
+        "prefill_and_setup_ns": 2749336809,
+        "total_ns": 3707828991
+      },
+      "replay": 1,
+      "route": "unconstrained",
+      "task": "held-order-07"
+    },
+    {
+      "intervals": {
+        "encode_ns": 23716639,
+        "generation_ns": 909171415,
+        "mask_build_apply_ns": 0,
+        "model_forward_ns": 3629440462,
+        "prefill_and_setup_ns": 2732279263,
+        "total_ns": 3665167317
+      },
+      "replay": 2,
+      "route": "unconstrained",
+      "task": "held-order-07"
+    },
+    {
+      "intervals": {
+        "encode_ns": 22129827,
+        "generation_ns": 2101009483,
+        "mask_build_apply_ns": 37697412,
+        "model_forward_ns": 4877817792,
+        "prefill_and_setup_ns": 2844060839,
+        "total_ns": 4967200149
+      },
+      "replay": 2,
+      "route": "xgrammar",
+      "task": "held-order-07"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "study": "sealed-assignment-calibration",
+  "experiment": "T01-NATIVE-SPLIT-CALIBRATION-01",
+  "source_commit": "d2f666da4f4bb7cb84c3a8be6277c52367cf7df6",
+  "parent": "T01",
+  "parent_brief_git_blob": "8310ad638cd7cc21968335e909393de5ad4b3b2d",
+  "server_build": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "reference": "Verified ordinary native linux-x86_64 C ABI, exact per-cell contract, and arbitrary-precision repeated-addition table",
+  "axes": ["unit_bounds", "minimum_lot", "signed_returns", "pack_size", "max_line"],
+  "starters": ["empty", "legacy"],
+  "splits": {
+    "development": "Ten public cells, fixture values public, checked natively",
+    "sealed_preparation": "Ten separately generated cells in one private mode-0700 organizer directory outside all Git and participant workspaces, unit-price envelopes disjoint from both the original published T01 rectangle and the ten development cases, independently chosen policy parameters, no private rows in public outputs. Raw manifests and salts remain in ephemeral local custody pending review; no participant runs or release admission."
+  },
+  "criteria": {
+    "c2": "Calibrate each assignment on disjoint development cases and prepare 10–20 sealed variants per task outside participant workspaces.",
+    "c3": "Review each starter and independently exercise reference solutions and negative controls before admitting the sealed variants."
+  },
+  "falsifier": "A branch cannot verify or reflect its proposed domain, a native answer disagrees with the independent oracle, a seeded defect has no admitted distinguishing input, private inputs overlap public inputs or escape local custody, or the replacement changes the predecessor's frozen identity.",
+  "publication": "Public development rules, observations and independently repeatable audit, then only cohort sizes, confirmed gates and salted commitments for private cases. Separate maintainer review and durable restricted transfer are prerequisites for eventual use."
+}

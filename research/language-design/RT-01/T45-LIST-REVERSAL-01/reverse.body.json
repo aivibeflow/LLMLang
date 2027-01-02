@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    unsafe {\n        let entry_head = *ends;\n        let entry_tail = *c_offset(ends, 1i64);\n        let mut node = entry_head;\n        while node != 0u64 {\n            let slot = ((node - 1u64) * 2u64) as I64;\n            let previous = *c_offset(links, slot);\n            let next = *c_offset(links, slot + 1i64);\n            *c_offset(links, slot) = next;\n            *c_offset(links, slot + 1i64) = previous;\n            node = next;\n        }\n        *ends = entry_tail;\n        *c_offset(ends, 1i64) = entry_head;\n    }\n}\n"
+}

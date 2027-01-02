@@ -1,0 +1,44 @@
+{
+  "ge": {
+    "bytes": 100,
+    "first_ns_by_process": [
+      10766,
+      7528,
+      6909,
+      9624,
+      7847,
+      9488
+    ],
+    "steady_ns_per_call_by_process": [
+      2606.142,
+      1920.417,
+      1783.5065,
+      2690.9565,
+      1433.152,
+      2659.373
+    ],
+    "median_first_ns": 8667.5,
+    "median_steady_ns_per_call": 2263.2794999999996
+  },
+  "gt": {
+    "bytes": 99,
+    "first_ns_by_process": [
+      7044,
+      10255,
+      9545,
+      9136,
+      10884,
+      9047
+    ],
+    "steady_ns_per_call_by_process": [
+      1874.4945,
+      2464.5335,
+      2383.139,
+      1780.299,
+      2542.322,
+      3180.6175
+    ],
+    "median_first_ns": 9340.5,
+    "median_steady_ns_per_call": 2423.8362500000003
+  }
+}

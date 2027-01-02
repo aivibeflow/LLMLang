@@ -1,0 +1,26 @@
+{
+  "study": "sealed-assignment-calibration",
+  "criteria": ["c2", "c3"],
+  "experiment": "T12-SEALED-RECOVERY-01",
+  "baseline": "526c21d5f04f326be34cda3009377d90fd5528e0",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can the actual durable batch distinguish each registered T12 changed rule after a real before-commit or after-commit process exit while computing stock and order transitions afresh from persisted data through the exact native T08 runner?",
+  "axes": [
+    {"name": "acknowledgment", "rule": "A first-key acknowledgement carries its original durable commit index and committed event cursor. A replay after unrelated commits returns that exact stored receipt. Control derives the receipt from the current commit instead."},
+    {"name": "event_numbering", "rule": "The immutable configured event sequence origin starts one global contiguous durable sequence. Omission starts at the original default one."},
+    {"name": "checkpoint_interval", "rule": "Persist full application checkpoints only at the configured accepted commit interval. Reopen by folding only the later committed deltas and compare reconstructed versus materialized state. Omission keeps only the genesis checkpoint."},
+    {"name": "journal_recovery", "rule": "Build a fresh lookup index from first-key records across all durable committed deltas and compare the materialized journal. Control only reconstructs the most recent delta's index, detects a missing known key and refuses safely before dispatch."},
+    {"name": "replay_boundary", "rule": "An older-tick submission with a known key can read its exact stored reply or conflict without advancing time, appending an event or changing state; a fresh older-tick key is still refused. Omission refuses every older tick."}
+  ],
+  "starters": ["before_commit", "after_commit"],
+  "scope": "Ten held development cases, one SQLite WAL/synchronous FULL single-writer host per case and variant. Both initial product stocks outside the public T08 grid. Real source-linked native T08 domain calls compute from each recovered snapshot. The operation that crashes expires an already Held order before attempting a fresh now-Closed shipment. In the acknowledgment cells, the second order has a later deadline so an unrelated commit advances both the commit index and event cursor. In the other cells both orders expire in the target batch. Explicit before/after commit child exits emit no acknowledgement.",
+  "checks": [
+    "Freeze exact private manifests and salted case commitments before native execution, with private observations staying outside the repository.",
+    "Compute target transitions anew from the database, not from archived reference state. Verify exact stock and verified checkout pins and observe native effect calls separately from durable logical visibility.",
+    "Compare worker's reached crash boundary, commit versus no commit, twice-reopened exact snapshots, original acknowledgement absence, retry and post-retry rule witnesses against an independent model.",
+    "Check immutable first replies, global expiry numbers and one committed logical retirement per order. Contrast each policy with its own deliberately faulty control in the same crash branch.",
+    "Account for checkpoint-based recovery and authoritative read metadata, but do not claim power-loss, concurrency, external subscriber delivery, or proof-backed persistence."
+  ],
+  "falsifier": "A recovered stock/order/event/journal state matches neither prefix, a premature acknowledgement or duplicate durable expiry appears, the independently derived rule witness cannot distinguish its fault, native results are injected as precomputed state, or private material escapes organizer custody."
+}

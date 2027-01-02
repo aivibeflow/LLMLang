@@ -1,0 +1,11 @@
+{
+  "missing_pair": {
+    "canonicalBody": "{\n    let mut left = left;\n    let mut right = iterator::into_iter(right);\n    iterator::from_fn(move || {\n        for a in &mut left {\n            for b in &mut right { return None; }\n            return None;\n        }\n        None\n    })\n}"
+  },
+  "reference": {
+    "canonicalBody": "{\n    let mut left = left;\n    let mut right = iterator::into_iter(right);\n    iterator::from_fn(move || {\n        for a in &mut left {\n            for b in &mut right { return Some((a, b)); }\n            return None;\n        }\n        None\n    })\n}"
+  },
+  "right_first": {
+    "canonicalBody": "{\n    let mut left = left;\n    let mut right = iterator::into_iter(right);\n    iterator::from_fn(move || {\n        for a in &mut right {\n            for b in &mut left { return Some((a, b)); }\n            return None;\n        }\n        None\n    })\n}"
+  }
+}

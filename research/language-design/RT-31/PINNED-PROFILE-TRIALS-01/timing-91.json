@@ -1,0 +1,344 @@
+{
+  "affinity": [
+    2
+  ],
+  "host": "6.18.64",
+  "samples": [
+    {
+      "block": 0,
+      "first_ns": 2398537064,
+      "id": "bind-pin",
+      "native_forward_ns": 2720082871,
+      "profile": "infix/1",
+      "retry_ns": 639302710
+    },
+    {
+      "block": 0,
+      "first_ns": 2576851741,
+      "id": "bind-pin",
+      "native_forward_ns": 3307299579,
+      "profile": "json-tree/1",
+      "retry_ns": 1270018866
+    },
+    {
+      "block": 0,
+      "first_ns": 3535193369,
+      "id": "bind-pin",
+      "native_forward_ns": 3835969596,
+      "profile": "s-expression/1",
+      "retry_ns": 576303380
+    },
+    {
+      "block": 1,
+      "first_ns": 2485976200,
+      "id": "bind-pin",
+      "native_forward_ns": 3065445406,
+      "profile": "s-expression/1",
+      "retry_ns": 774160760
+    },
+    {
+      "block": 1,
+      "first_ns": 3125562504,
+      "id": "bind-pin",
+      "native_forward_ns": 4178582829,
+      "profile": "json-tree/1",
+      "retry_ns": 1663376214
+    },
+    {
+      "block": 1,
+      "first_ns": 7457044871,
+      "id": "bind-pin",
+      "native_forward_ns": 8551641248,
+      "profile": "infix/1",
+      "retry_ns": 1664304739
+    },
+    {
+      "block": 0,
+      "first_ns": 2974874408,
+      "id": "bind-unpin",
+      "native_forward_ns": 3518590148,
+      "profile": "infix/1",
+      "retry_ns": 834936610
+    },
+    {
+      "block": 0,
+      "first_ns": 8942261242,
+      "id": "bind-unpin",
+      "native_forward_ns": 9350529895,
+      "profile": "json-tree/1",
+      "retry_ns": 682212813
+    },
+    {
+      "block": 0,
+      "first_ns": 2851091806,
+      "id": "bind-unpin",
+      "native_forward_ns": 3129799763,
+      "profile": "s-expression/1",
+      "retry_ns": 730837664
+    },
+    {
+      "block": 1,
+      "first_ns": 2639865246,
+      "id": "bind-unpin",
+      "native_forward_ns": 3070842413,
+      "profile": "s-expression/1",
+      "retry_ns": 604127531
+    },
+    {
+      "block": 1,
+      "first_ns": 2457702181,
+      "id": "bind-unpin",
+      "native_forward_ns": 3024596610,
+      "profile": "json-tree/1",
+      "retry_ns": 737423691
+    },
+    {
+      "block": 1,
+      "first_ns": 1929127679,
+      "id": "bind-unpin",
+      "native_forward_ns": 2451854344,
+      "profile": "infix/1",
+      "retry_ns": 701986590
+    },
+    {
+      "block": 0,
+      "first_ns": 1904914452,
+      "id": "value-false",
+      "native_forward_ns": 2405408921,
+      "profile": "infix/1",
+      "retry_ns": 688649779
+    },
+    {
+      "block": 0,
+      "first_ns": 2273726569,
+      "id": "value-false",
+      "native_forward_ns": 2706218857,
+      "profile": "json-tree/1",
+      "retry_ns": 581320249
+    },
+    {
+      "block": 0,
+      "first_ns": 3228767571,
+      "id": "value-false",
+      "native_forward_ns": 3660342183,
+      "profile": "s-expression/1",
+      "retry_ns": 593429473
+    },
+    {
+      "block": 1,
+      "first_ns": 2214032453,
+      "id": "value-false",
+      "native_forward_ns": 2681796858,
+      "profile": "s-expression/1",
+      "retry_ns": 692010733
+    },
+    {
+      "block": 1,
+      "first_ns": 2327240147,
+      "id": "value-false",
+      "native_forward_ns": 2806698049,
+      "profile": "json-tree/1",
+      "retry_ns": 654841278
+    },
+    {
+      "block": 1,
+      "first_ns": 1769051148,
+      "id": "value-false",
+      "native_forward_ns": 2166444521,
+      "profile": "infix/1",
+      "retry_ns": 502811309
+    },
+    {
+      "block": 0,
+      "first_ns": 1783422004,
+      "id": "value-true",
+      "native_forward_ns": 2180464499,
+      "profile": "infix/1",
+      "retry_ns": 513980223
+    },
+    {
+      "block": 0,
+      "first_ns": 2363978635,
+      "id": "value-true",
+      "native_forward_ns": 2759844667,
+      "profile": "json-tree/1",
+      "retry_ns": 527814723
+    },
+    {
+      "block": 0,
+      "first_ns": 2196492449,
+      "id": "value-true",
+      "native_forward_ns": 2664423538,
+      "profile": "s-expression/1",
+      "retry_ns": 602285996
+    },
+    {
+      "block": 1,
+      "first_ns": 2136335424,
+      "id": "value-true",
+      "native_forward_ns": 2538489771,
+      "profile": "s-expression/1",
+      "retry_ns": 535488097
+    },
+    {
+      "block": 1,
+      "first_ns": 2257107845,
+      "id": "value-true",
+      "native_forward_ns": 2646150073,
+      "profile": "json-tree/1",
+      "retry_ns": 541664483
+    },
+    {
+      "block": 1,
+      "first_ns": 1998526961,
+      "id": "value-true",
+      "native_forward_ns": 2718740962,
+      "profile": "infix/1",
+      "retry_ns": 931592736
+    },
+    {
+      "block": 0,
+      "first_ns": 3061001946,
+      "id": "trace-reverse",
+      "native_forward_ns": 3492300616,
+      "profile": "infix/1",
+      "retry_ns": 716247187
+    },
+    {
+      "block": 0,
+      "first_ns": 3033990774,
+      "id": "trace-reverse",
+      "native_forward_ns": 4223006724,
+      "profile": "json-tree/1",
+      "retry_ns": 1738662651
+    },
+    {
+      "block": 0,
+      "first_ns": 5259730599,
+      "id": "trace-reverse",
+      "native_forward_ns": 6244002646,
+      "profile": "s-expression/1",
+      "retry_ns": 1487859462
+    },
+    {
+      "block": 1,
+      "first_ns": 3156055066,
+      "id": "trace-reverse",
+      "native_forward_ns": 4005001045,
+      "profile": "s-expression/1",
+      "retry_ns": 1146332921
+    },
+    {
+      "block": 1,
+      "first_ns": 3436552858,
+      "id": "trace-reverse",
+      "native_forward_ns": 4302321254,
+      "profile": "json-tree/1",
+      "retry_ns": 1248409835
+    },
+    {
+      "block": 1,
+      "first_ns": 3195938666,
+      "id": "trace-reverse",
+      "native_forward_ns": 3835488555,
+      "profile": "infix/1",
+      "retry_ns": 914006833
+    },
+    {
+      "block": 0,
+      "first_ns": 2616050009,
+      "id": "trace-forward",
+      "native_forward_ns": 3133061303,
+      "profile": "infix/1",
+      "retry_ns": 785273009
+    },
+    {
+      "block": 0,
+      "first_ns": 4765030548,
+      "id": "trace-forward",
+      "native_forward_ns": 6639204479,
+      "profile": "json-tree/1",
+      "retry_ns": 2810201036
+    },
+    {
+      "block": 0,
+      "first_ns": 4814876612,
+      "id": "trace-forward",
+      "native_forward_ns": 5429767380,
+      "profile": "s-expression/1",
+      "retry_ns": 1004417276
+    },
+    {
+      "block": 1,
+      "first_ns": 9394394639,
+      "id": "trace-forward",
+      "native_forward_ns": 10571817342,
+      "profile": "s-expression/1",
+      "retry_ns": 2540085991
+    },
+    {
+      "block": 1,
+      "first_ns": 5003252822,
+      "id": "trace-forward",
+      "native_forward_ns": 6071268349,
+      "profile": "json-tree/1",
+      "retry_ns": 1589860757
+    },
+    {
+      "block": 1,
+      "first_ns": 5314537574,
+      "id": "trace-forward",
+      "native_forward_ns": 6187890032,
+      "profile": "infix/1",
+      "retry_ns": 1100478807
+    },
+    {
+      "block": 0,
+      "first_ns": 2943342988,
+      "id": "unsupported-async",
+      "native_forward_ns": 2843262883,
+      "profile": "infix/1",
+      "retry_ns": null
+    },
+    {
+      "block": 0,
+      "first_ns": 4135323028,
+      "id": "unsupported-async",
+      "native_forward_ns": 3964933020,
+      "profile": "json-tree/1",
+      "retry_ns": null
+    },
+    {
+      "block": 0,
+      "first_ns": 4265127372,
+      "id": "unsupported-async",
+      "native_forward_ns": 3964031411,
+      "profile": "s-expression/1",
+      "retry_ns": null
+    },
+    {
+      "block": 1,
+      "first_ns": 4340796434,
+      "id": "unsupported-async",
+      "native_forward_ns": 4144385233,
+      "profile": "s-expression/1",
+      "retry_ns": null
+    },
+    {
+      "block": 1,
+      "first_ns": 4009950036,
+      "id": "unsupported-async",
+      "native_forward_ns": 3869930625,
+      "profile": "json-tree/1",
+      "retry_ns": null
+    },
+    {
+      "block": 1,
+      "first_ns": 2839331038,
+      "id": "unsupported-async",
+      "native_forward_ns": 2733177437,
+      "profile": "infix/1",
+      "retry_ns": null
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "media": {
+    "combined": {
+      "iso_sha256": "80497a56cd6acdefb9022ecdac9108974ce76f4fc68458f9c459fec6849ebd5a",
+      "kernel_sha256": "fbf0770559f38bb4afd628c86bbaa023b7c19a6ef658539b7a048158f31e8df4",
+      "load_module": true,
+      "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+      "probe_bytes": 12582912,
+      "probe_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+      "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+    },
+    "verification-control": {
+      "iso_sha256": "c0b2693c58924b8cb39fff937fcdf17a8f61aea446841544c3975a4407faa68e",
+      "kernel_sha256": "b9bfdc2c46d1ea1d9aa705853a72d4c3eb763e780b9a46ee0b42e4a7fd3e2cb3",
+      "load_module": true,
+      "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+      "probe_bytes": 12582912,
+      "probe_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+      "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+    }
+  },
+  "refused": [
+    "bios-vector-as-kernel-start",
+    "kernel-vector-before-sipi",
+    "wrong-user-marker",
+    "passive-as-user-endpoint"
+  ],
+  "runs": {
+    "combined/ap-one-stop": [
+      {
+        "init_tick": 504150374,
+        "kernel_trampoline_accepted": true,
+        "prior_breakpoint_reached": true,
+        "repeat": 0,
+        "reset_precedes_sipi": true,
+        "sipi_before_halt": false,
+        "sipi_minus_init_ticks": 5,
+        "sipi_tick": 504150379,
+        "stepped_vmxon": false,
+        "terminal": "user-endpoint",
+        "user_marker": "0x4c4c4d4c50433939",
+        "wait_precedes_sipi": true
+      },
+      {
+        "init_tick": 504150374,
+        "kernel_trampoline_accepted": true,
+        "prior_breakpoint_reached": true,
+        "repeat": 1,
+        "reset_precedes_sipi": true,
+        "sipi_before_halt": false,
+        "sipi_minus_init_ticks": 5,
+        "sipi_tick": 504150379,
+        "stepped_vmxon": false,
+        "terminal": "user-endpoint",
+        "user_marker": "0x4c4c4d4c50433939",
+        "wait_precedes_sipi": true
+      }
+    ],
+    "combined/passive": [
+      {
+        "init_tick": 753849274,
+        "kernel_trampoline_accepted": true,
+        "prior_breakpoint_reached": false,
+        "repeat": 0,
+        "reset_precedes_sipi": true,
+        "sipi_before_halt": false,
+        "sipi_minus_init_ticks": 16,
+        "sipi_tick": 753849290,
+        "stepped_vmxon": false,
+        "terminal": "passive-after-kernel-sipi",
+        "user_marker": null,
+        "wait_precedes_sipi": true
+      },
+      {
+        "init_tick": 753849274,
+        "kernel_trampoline_accepted": true,
+        "prior_breakpoint_reached": false,
+        "repeat": 1,
+        "reset_precedes_sipi": true,
+        "sipi_before_halt": false,
+        "sipi_minus_init_ticks": 16,
+        "sipi_tick": 753849290,
+        "stepped_vmxon": false,
+        "terminal": "passive-after-kernel-sipi",
+        "user_marker": null,
+        "wait_precedes_sipi": true
+      }
+    ],
+    "combined/user-only": [
+      {
+        "init_tick": 504150375,
+        "kernel_trampoline_accepted": true,
+        "prior_breakpoint_reached": false,
+        "repeat": 0,
+        "reset_precedes_sipi": true,
+        "sipi_before_halt": false,
+        "sipi_minus_init_ticks": 5,
+        "sipi_tick": 504150380,
+        "stepped_vmxon": false,
+        "terminal": "user-endpoint",
+        "user_marker": "0x4c4c4d4c50433939",
+        "wait_precedes_sipi": true
+      },
+      {
+        "init_tick": 504150375,
+        "kernel_trampoline_accepted": true,
+        "prior_breakpoint_reached": false,
+        "repeat": 1,
+        "reset_precedes_sipi": true,
+        "sipi_before_halt": false,
+        "sipi_minus_init_ticks": 5,
+        "sipi_tick": 504150380,
+        "stepped_vmxon": false,
+        "terminal": "user-endpoint",
+        "user_marker": "0x4c4c4d4c50433939",
+        "wait_precedes_sipi": true
+      }
+    ],
+    "combined/vmxon-step": [
+      {
+        "init_tick": 504150399,
+        "kernel_trampoline_accepted": true,
+        "prior_breakpoint_reached": true,
+        "repeat": 0,
+        "reset_precedes_sipi": true,
+        "sipi_before_halt": false,
+        "sipi_minus_init_ticks": 5,
+        "sipi_tick": 504150404,
+        "stepped_vmxon": true,
+        "terminal": "user-endpoint",
+        "user_marker": "0x4c4c4d4c50433939",
+        "wait_precedes_sipi": true
+      },
+      {
+        "init_tick": 504150399,
+        "kernel_trampoline_accepted": true,
+        "prior_breakpoint_reached": true,
+        "repeat": 1,
+        "reset_precedes_sipi": true,
+        "sipi_before_halt": false,
+        "sipi_minus_init_ticks": 5,
+        "sipi_tick": 504150404,
+        "stepped_vmxon": true,
+        "terminal": "user-endpoint",
+        "user_marker": "0x4c4c4d4c50433939",
+        "wait_precedes_sipi": true
+      }
+    ],
+    "combined/vmxon-stop": [
+      {
+        "init_tick": 504150404,
+        "kernel_trampoline_accepted": false,
+        "prior_breakpoint_reached": true,
+        "repeat": 0,
+        "reset_precedes_sipi": false,
+        "sipi_before_halt": true,
+        "sipi_minus_init_ticks": 0,
+        "sipi_tick": 504150404,
+        "stepped_vmxon": false,
+        "terminal": "wall-timeout",
+        "user_marker": null,
+        "wait_precedes_sipi": false
+      },
+      {
+        "init_tick": 504150404,
+        "kernel_trampoline_accepted": false,
+        "prior_breakpoint_reached": true,
+        "repeat": 1,
+        "reset_precedes_sipi": false,
+        "sipi_before_halt": true,
+        "sipi_minus_init_ticks": 0,
+        "sipi_tick": 504150404,
+        "stepped_vmxon": false,
+        "terminal": "wall-timeout",
+        "user_marker": null,
+        "wait_precedes_sipi": false
+      }
+    ],
+    "combined/vtd-one-stop": [
+      {
+        "init_tick": 504150374,
+        "kernel_trampoline_accepted": true,
+        "prior_breakpoint_reached": true,
+        "repeat": 0,
+        "reset_precedes_sipi": true,
+        "sipi_before_halt": false,
+        "sipi_minus_init_ticks": 5,
+        "sipi_tick": 504150379,
+        "stepped_vmxon": false,
+        "terminal": "user-endpoint",
+        "user_marker": "0x4c4c4d4c50433939",
+        "wait_precedes_sipi": true
+      },
+      {
+        "init_tick": 504150374,
+        "kernel_trampoline_accepted": true,
+        "prior_breakpoint_reached": true,
+        "repeat": 1,
+        "reset_precedes_sipi": true,
+        "sipi_before_halt": false,
+        "sipi_minus_init_ticks": 5,
+        "sipi_tick": 504150379,
+        "stepped_vmxon": false,
+        "terminal": "user-endpoint",
+        "user_marker": "0x4c4c4d4c50433939",
+        "wait_precedes_sipi": true
+      }
+    ],
+    "verification-control/passive": [
+      {
+        "init_tick": 717074796,
+        "kernel_trampoline_accepted": true,
+        "prior_breakpoint_reached": false,
+        "repeat": 0,
+        "reset_precedes_sipi": true,
+        "sipi_before_halt": false,
+        "sipi_minus_init_ticks": 16,
+        "sipi_tick": 717074812,
+        "stepped_vmxon": false,
+        "terminal": "passive-after-kernel-sipi",
+        "user_marker": null,
+        "wait_precedes_sipi": true
+      },
+      {
+        "init_tick": 717074796,
+        "kernel_trampoline_accepted": true,
+        "prior_breakpoint_reached": false,
+        "repeat": 1,
+        "reset_precedes_sipi": true,
+        "sipi_before_halt": false,
+        "sipi_minus_init_ticks": 16,
+        "sipi_tick": 717074812,
+        "stepped_vmxon": false,
+        "terminal": "passive-after-kernel-sipi",
+        "user_marker": null,
+        "wait_precedes_sipi": true
+      }
+    ],
+    "verification-control/user-only": [
+      {
+        "init_tick": 487407935,
+        "kernel_trampoline_accepted": false,
+        "prior_breakpoint_reached": false,
+        "repeat": 0,
+        "reset_precedes_sipi": false,
+        "sipi_before_halt": true,
+        "sipi_minus_init_ticks": 0,
+        "sipi_tick": 487407935,
+        "stepped_vmxon": false,
+        "terminal": "wall-timeout",
+        "user_marker": null,
+        "wait_precedes_sipi": false
+      },
+      {
+        "init_tick": 487407935,
+        "kernel_trampoline_accepted": false,
+        "prior_breakpoint_reached": false,
+        "repeat": 1,
+        "reset_precedes_sipi": false,
+        "sipi_before_halt": true,
+        "sipi_minus_init_ticks": 0,
+        "sipi_tick": 487407935,
+        "stepped_vmxon": false,
+        "terminal": "wall-timeout",
+        "user_marker": null,
+        "wait_precedes_sipi": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "overlap_with_public_input_rectangles": false,
+  "prior_native_calls": 800400,
+  "prior_public_development_cells": 10,
+  "private_commitments_opened": 10,
+  "public_additional_calls_per_replay": 45,
+  "public_first_witness": [
+    255,
+    4,
+    1020,
+    920
+  ],
+  "public_starter_control_replays": 2,
+  "sealed_native_cells_audited": 10,
+  "stale_binding_witnesses_per_replay": 7
+}

@@ -1,0 +1,8 @@
+{
+  "writer": {
+    "canonicalBody": "{\n    let mut output = match stdlib::io::stdout() {\n        Ok(output) => output,\n        Err(_) => return 1i32,\n    };\n    match stdlib::io::write_all(&mut output, b\"\") {\n        Ok(()) => (),\n        Err(_) => return 2i32,\n    }\n    match stdlib::io::write_all(&mut output, b\"\\x00LLM\") {\n        Ok(()) => (),\n        Err(progress) => {\n            if progress.transferred != 0u64 { return 3i32; }\n            match progress.cause {\n                constant::stdlib::IoError::StorageFull => return 4i32,\n                constant::stdlib::IoError::Other => return 5i32,\n                _ => return 6i32,\n            }\n        }\n    }\n    match stdlib::io::write_all(&mut output, b\"\\xfflang\\n\") {\n        Ok(()) => 0i32,\n        Err(_) => 7i32,\n    }\n}"
+  },
+  "main": {
+    "canonicalBody": "{\n    match rt_synthesis_stdio::writer() {\n        0i32 => 0,\n        1i32 => 1,\n        2i32 => 2,\n        3i32 => 3,\n        4i32 => 4,\n        5i32 => 5,\n        6i32 => 6,\n        7i32 => 7,\n        _ => 126,\n    }\n}"
+  }
+}

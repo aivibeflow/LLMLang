@@ -1,0 +1,292 @@
+{
+  "fastpath-disabled": {
+    "other_cpuid_words_equal": true,
+    "results": {
+      "baseline": {
+        "cpuid_07_0": {
+          "rax": "0x0",
+          "rbx": "0x27ab",
+          "rcx": "0x0",
+          "rdx": "0x0"
+        },
+        "cr4_writes": {
+          "smap": {
+            "branch_target": "0xffffffff8010e917",
+            "cr4_after": "0x30020",
+            "cr4_before": "0x30020",
+            "wrote": false
+          },
+          "smep": {
+            "branch_target": "0xffffffff8010e91f",
+            "cr4_after": "0x130020",
+            "cr4_before": "0x30020",
+            "wrote": true
+          }
+        },
+        "rejected_mutations": [
+          "linked-bytes",
+          "wrong-leaf",
+          "wrong-cpuid-bit",
+          "wrong-branch",
+          "unrelated-wp-bit",
+          "wrong-user-cr4"
+        ],
+        "user_cr4": "0x170220",
+        "user_ring": 3,
+        "user_wp": true,
+        "wp_after": "0xe0010011",
+        "wp_before": "0xe0000011"
+      },
+      "smap-enabled": {
+        "cpuid_07_0": {
+          "rax": "0x0",
+          "rbx": "0x1027ab",
+          "rcx": "0x0",
+          "rdx": "0x0"
+        },
+        "cr4_writes": {
+          "smap": {
+            "branch_target": "0xffffffff8010e90b",
+            "cr4_after": "0x230020",
+            "cr4_before": "0x30020",
+            "wrote": true
+          },
+          "smep": {
+            "branch_target": "0xffffffff8010e91f",
+            "cr4_after": "0x330020",
+            "cr4_before": "0x230020",
+            "wrote": true
+          }
+        },
+        "rejected_mutations": [
+          "linked-bytes",
+          "wrong-leaf",
+          "wrong-cpuid-bit",
+          "wrong-branch",
+          "unrelated-wp-bit",
+          "wrong-user-cr4"
+        ],
+        "user_cr4": "0x370220",
+        "user_ring": 3,
+        "user_wp": true,
+        "wp_after": "0xe0010011",
+        "wp_before": "0xe0000011"
+      },
+      "smap-only": {
+        "cpuid_07_0": {
+          "rax": "0x0",
+          "rbx": "0x10272b",
+          "rcx": "0x0",
+          "rdx": "0x0"
+        },
+        "cr4_writes": {
+          "smap": {
+            "branch_target": "0xffffffff8010e90b",
+            "cr4_after": "0x230020",
+            "cr4_before": "0x30020",
+            "wrote": true
+          },
+          "smep": {
+            "branch_target": "0xffffffff8010e92b",
+            "cr4_after": "0x230020",
+            "cr4_before": "0x230020",
+            "wrote": false
+          }
+        },
+        "rejected_mutations": [
+          "linked-bytes",
+          "wrong-leaf",
+          "wrong-cpuid-bit",
+          "wrong-branch",
+          "unrelated-wp-bit",
+          "wrong-user-cr4"
+        ],
+        "user_cr4": "0x270220",
+        "user_ring": 3,
+        "user_wp": true,
+        "wp_after": "0xe0010011",
+        "wp_before": "0xe0000011"
+      },
+      "smep-absent": {
+        "cpuid_07_0": {
+          "rax": "0x0",
+          "rbx": "0x272b",
+          "rcx": "0x0",
+          "rdx": "0x0"
+        },
+        "cr4_writes": {
+          "smap": {
+            "branch_target": "0xffffffff8010e917",
+            "cr4_after": "0x30020",
+            "cr4_before": "0x30020",
+            "wrote": false
+          },
+          "smep": {
+            "branch_target": "0xffffffff8010e92b",
+            "cr4_after": "0x30020",
+            "cr4_before": "0x30020",
+            "wrote": false
+          }
+        },
+        "rejected_mutations": [
+          "linked-bytes",
+          "wrong-leaf",
+          "wrong-cpuid-bit",
+          "wrong-branch",
+          "unrelated-wp-bit",
+          "wrong-user-cr4"
+        ],
+        "user_cr4": "0x70220",
+        "user_ring": 3,
+        "user_wp": true,
+        "wp_after": "0xe0010011",
+        "wp_before": "0xe0000011"
+      }
+    }
+  },
+  "upstream-default": {
+    "other_cpuid_words_equal": true,
+    "results": {
+      "baseline": {
+        "cpuid_07_0": {
+          "rax": "0x0",
+          "rbx": "0x27ab",
+          "rcx": "0x0",
+          "rdx": "0x0"
+        },
+        "cr4_writes": {
+          "smap": {
+            "branch_target": "0xffffffff8010e917",
+            "cr4_after": "0x30020",
+            "cr4_before": "0x30020",
+            "wrote": false
+          },
+          "smep": {
+            "branch_target": "0xffffffff8010e91f",
+            "cr4_after": "0x130020",
+            "cr4_before": "0x30020",
+            "wrote": true
+          }
+        },
+        "rejected_mutations": [
+          "linked-bytes",
+          "wrong-leaf",
+          "wrong-cpuid-bit",
+          "wrong-branch",
+          "unrelated-wp-bit",
+          "wrong-user-cr4"
+        ],
+        "user_cr4": "0x170220",
+        "user_ring": 3,
+        "user_wp": true,
+        "wp_after": "0xe0010011",
+        "wp_before": "0xe0000011"
+      },
+      "smap-enabled": {
+        "cpuid_07_0": {
+          "rax": "0x0",
+          "rbx": "0x1027ab",
+          "rcx": "0x0",
+          "rdx": "0x0"
+        },
+        "cr4_writes": {
+          "smap": {
+            "branch_target": "0xffffffff8010e90b",
+            "cr4_after": "0x230020",
+            "cr4_before": "0x30020",
+            "wrote": true
+          },
+          "smep": {
+            "branch_target": "0xffffffff8010e91f",
+            "cr4_after": "0x330020",
+            "cr4_before": "0x230020",
+            "wrote": true
+          }
+        },
+        "rejected_mutations": [
+          "linked-bytes",
+          "wrong-leaf",
+          "wrong-cpuid-bit",
+          "wrong-branch",
+          "unrelated-wp-bit",
+          "wrong-user-cr4"
+        ],
+        "user_cr4": "0x370220",
+        "user_ring": 3,
+        "user_wp": true,
+        "wp_after": "0xe0010011",
+        "wp_before": "0xe0000011"
+      },
+      "smap-only": {
+        "cpuid_07_0": {
+          "rax": "0x0",
+          "rbx": "0x10272b",
+          "rcx": "0x0",
+          "rdx": "0x0"
+        },
+        "cr4_writes": {
+          "smap": {
+            "branch_target": "0xffffffff8010e90b",
+            "cr4_after": "0x230020",
+            "cr4_before": "0x30020",
+            "wrote": true
+          },
+          "smep": {
+            "branch_target": "0xffffffff8010e92b",
+            "cr4_after": "0x230020",
+            "cr4_before": "0x230020",
+            "wrote": false
+          }
+        },
+        "rejected_mutations": [
+          "linked-bytes",
+          "wrong-leaf",
+          "wrong-cpuid-bit",
+          "wrong-branch",
+          "unrelated-wp-bit",
+          "wrong-user-cr4"
+        ],
+        "user_cr4": "0x270220",
+        "user_ring": 3,
+        "user_wp": true,
+        "wp_after": "0xe0010011",
+        "wp_before": "0xe0000011"
+      },
+      "smep-absent": {
+        "cpuid_07_0": {
+          "rax": "0x0",
+          "rbx": "0x272b",
+          "rcx": "0x0",
+          "rdx": "0x0"
+        },
+        "cr4_writes": {
+          "smap": {
+            "branch_target": "0xffffffff8010e917",
+            "cr4_after": "0x30020",
+            "cr4_before": "0x30020",
+            "wrote": false
+          },
+          "smep": {
+            "branch_target": "0xffffffff8010e92b",
+            "cr4_after": "0x30020",
+            "cr4_before": "0x30020",
+            "wrote": false
+          }
+        },
+        "rejected_mutations": [
+          "linked-bytes",
+          "wrong-leaf",
+          "wrong-cpuid-bit",
+          "wrong-branch",
+          "unrelated-wp-bit",
+          "wrong-user-cr4"
+        ],
+        "user_cr4": "0x70220",
+        "user_ring": 3,
+        "user_wp": true,
+        "wp_after": "0xe0010011",
+        "wp_before": "0xe0000011"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "VCG-VECTOR-TAIL-FRAME-01",
+  "study": "vcg-04-modular-generation",
+  "criteria": [
+    "c3",
+    "c4"
+  ],
+  "baseline": "49759f5d61aa5b67f3c2facf296bab3777e38148",
+  "question": "For an ordinary generic move into a vector, do the maintained body, public and consumed-call roles carry the exact length, tail and prefix effects as distinct conjuncts under one selected binding?",
+  "subject": "Maintained PUSH_VALUE_BODY with moves_to_vector_tail(output,value), same-contract overwrite of output[0], and a source-equivalent vector::reserve(output,1+0) variant outside the normalized shape. Existing ordinary builtin package pinned.",
+  "wire": "Exact Int probes and uninterpreted Element sort with before/after value maps. Independently evaluate the length, destination and old-prefix conjuncts on whole finite groundings. Replay the full exact wires separately in pinned Z3.",
+  "finite_domain": "Lengths from 0 through 3; all sequences over opaque labels A and B; each moved label and the uninterpreted before-tail default also in A/B; every probe from 0 through the initial length. The independent source model distinguishes overwrite on empty input from a valid append and never runs that write as native code.",
+  "ordinary_controls": "Publish the exact positive under its provided/public obligations. Refuse the changed write path and equivalent unsupported reserve expression under required normal publication. Attempt a separate ordinary generic caller forwarding to the exact supported provider; record supported roles and exact selected call occurrence, or explicit maintained refusal if unresolved.",
+  "falsifiers": [
+    "A wrong length, moved destination, or previously occupied index is silently omitted from the captured formula.",
+    "A mutant is accepted or an unresolved role treated as evidence.",
+    "Any independent finite valuation disagrees with the exact emitted formula.",
+    "A recorded call uses a different provider, rule or required scope than the observed selection."
+  ],
+  "limits": "One generic vector-tail source shape and optional supported exact call. No ABI/executable element ownership, unconstrained equality theory, compiler or termination soundness claim. Both grouped criteria remain open.",
+  "caller_follow_up": "If the non-stdlib generic caller is refused at ordinary authoring, preserve the exact diagnostic and try a separate explicitly typed U8 caller to the same generic library binding. Keep the two source-admission decisions separate."
+}

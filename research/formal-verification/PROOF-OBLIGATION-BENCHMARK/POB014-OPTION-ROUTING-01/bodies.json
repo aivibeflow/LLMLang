@@ -1,0 +1,5 @@
+{
+  "typed": {"canonicalBody":"{ let option = if tag == 0i64 { None } else { Some(n) }; match option { Some(value) => value, None => -2i64 } }"},
+  "tagged": {"canonicalBody":"{ if tag == 0 { return -2; } else { return n; } }"},
+  "truthiness": {"canonicalBody":"{ let option = if tag == 0i64 { None } else { Some(n) }; match option { Some(value) if value != 0i64 => value, _ => -2i64 } }"}
+}

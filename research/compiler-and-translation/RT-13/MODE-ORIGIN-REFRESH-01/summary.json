@@ -1,0 +1,75 @@
+{
+  "changed_aot_outputs": 7,
+  "checked_observations_per_replay": 55152,
+  "native": {
+    "gcc-cpp-debug-Og": {
+      "carrier_lines_replaced": 1,
+      "changed_identities": [
+        "object",
+        "elf"
+      ],
+      "common_text_bytes": 734,
+      "detached_bytes": [
+        null,
+        null
+      ],
+      "elf_bytes": [
+        20112,
+        20104
+      ],
+      "external_map_rows_replaced": 0
+    },
+    "rust-release-O3": {
+      "carrier_lines_replaced": 0,
+      "changed_identities": [],
+      "common_text_bytes": 683,
+      "detached_bytes": [
+        11816,
+        11816
+      ],
+      "elf_bytes": [
+        16336,
+        16336
+      ],
+      "external_map_rows_replaced": 1
+    },
+    "shared-llvm-debug-O0": {
+      "carrier_lines_replaced": 1,
+      "changed_identities": [
+        "object",
+        "elf"
+      ],
+      "common_text_bytes": 732,
+      "detached_bytes": [
+        null,
+        null
+      ],
+      "elf_bytes": [
+        17144,
+        17144
+      ],
+      "external_map_rows_replaced": 0
+    },
+    "shared-llvm-release-O3": {
+      "carrier_lines_replaced": 1,
+      "changed_identities": [
+        "object",
+        "elf",
+        "detached"
+      ],
+      "common_text_bytes": 681,
+      "detached_bytes": [
+        9352,
+        9360
+      ],
+      "elf_bytes": [
+        16296,
+        16296
+      ],
+      "external_map_rows_replaced": 0
+    }
+  },
+  "source_lines_inserted": 2,
+  "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+  "unique_origin_carrier_replacements": 3
+}

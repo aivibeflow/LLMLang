@@ -1,0 +1,1276 @@
+{
+  "archived_tree": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+  "complete_maps": {
+    "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/evidence.json": {
+      "complete_map_fields": 5,
+      "declarations": [
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/run.py",
+          "source": "RT13 = HERE.parent"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/run.py",
+          "source": "JIT = RT13 / \"cranelift-checked-add\""
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/run.py",
+          "source": "LLVM = RT13 / \"JIT-MATERIALIZATION-01\""
+        },
+        {
+          "end": 85,
+          "line": 85,
+          "path": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/run.py",
+          "source": "    files = (HERE / \"run.py\", JIT / \"run.py\", JIT / \"Cargo.lock\", JIT / \"src/main.rs\", LLVM / \"orc.cpp\")"
+        },
+        {
+          "end": 89,
+          "line": 89,
+          "path": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/run.py",
+          "source": "        \"sources_sha256\": {str(path.relative_to(RT13)): sha256(path.read_bytes()).hexdigest() for path in files},"
+        }
+      ],
+      "field": "sources_sha256",
+      "producer": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/run.py",
+      "producer_sha256": "4450ac4c1f1d0881f469016fce4efc88adecb35a217b4b51ff6160dc31aa7d74"
+    },
+    "research/language-design/RT-31/LAYER-BOUNDARIES-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 11,
+          "line": 11,
+          "path": "research/language-design/RT-31/LAYER-BOUNDARIES-01/check.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/language-design/RT-31/LAYER-BOUNDARIES-01/check.py",
+          "source": "LEGACY = HERE.parent / \"CROSS-PROFILE-SPG-01\""
+        },
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/language-design/RT-31/LAYER-BOUNDARIES-01/check.py",
+          "source": "HYBRID = HERE.parent / \"HYBRID-PROFILE-01\""
+        },
+        {
+          "end": 31,
+          "line": 30,
+          "path": "research/language-design/RT-31/LAYER-BOUNDARIES-01/check.py",
+          "source": "def digest(value):\n    return sha256(value).hexdigest()"
+        },
+        {
+          "end": 109,
+          "line": 107,
+          "path": "research/language-design/RT-31/LAYER-BOUNDARIES-01/check.py",
+          "source": "            \"sources\": {str(path.relative_to(HERE.parent)): digest(path.read_bytes())\n                        for path in (HERE / \"check.py\", LEGACY / \"run.py\",\n                                     LEGACY / \"profiles.py\", HYBRID / \"hybrid.py\")}}"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/language-design/RT-31/LAYER-BOUNDARIES-01/check.py",
+      "producer_sha256": "0029d7397abac8e133cd83968426462b706aac4adab3e2c201a98b9a346650c2"
+    },
+    "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/check.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/check.py",
+          "source": "PACKAGE_SOURCE = HERE.parent / \"PACKAGE-CONTENT-01\" / \"check.py\""
+        },
+        {
+          "end": 19,
+          "line": 16,
+          "path": "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/check.py",
+          "source": "PACKAGE_SOURCE = HERE.parent / \"PACKAGE-CONTENT-01\" / \"check.py\"\nspec = importlib.util.spec_from_file_location(\"logical_package\", PACKAGE_SOURCE)\nPACKAGE = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(PACKAGE)"
+        },
+        {
+          "end": 176,
+          "line": 173,
+          "path": "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/check.py",
+          "source": "            \"sources\": {str(path.relative_to(HERE.parents[1])): sha256(path.read_bytes()).hexdigest()\n                        for path in (Path(__file__), PACKAGE_SOURCE,\n                                     PACKAGE.IDENTITY / \"package_identity.py\",\n                                     PACKAGE.INDEX / \"package_archive.py\")}}"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/check.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/check.py",
+          "source": "PROTOTYPES = HERE.parents[1] / \"PROTOTYPES\""
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/check.py",
+          "source": "INDEX = PROTOTYPES / \"PACKAGE-INDEX-01\""
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/check.py",
+          "source": "IDENTITY = PROTOTYPES / \"PACKAGE-IDENTITY-01\""
+        }
+      ],
+      "field": "sources",
+      "producer": "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/check.py",
+      "producer_sha256": "e315eb5a321cc73dd267eb397d930152eb3a24af8b4d034d8dc1f65d508e5c20"
+    },
+    "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/evidence.json": {
+      "complete_map_fields": 6,
+      "declarations": [
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/run.py",
+          "source": "PROTOTYPE = HERE.parents[1] / \"PROTOTYPES\" / \"PACKAGE-IDENTITY-01\""
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/check.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/check.py",
+          "source": "INDEPENDENT = HERE.parent / \"INDEPENDENT-PACKAGE-IDENTITY-01\""
+        },
+        {
+          "end": 20,
+          "line": 18,
+          "path": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/check.py",
+          "source": "spec = importlib.util.spec_from_file_location(\"independent_manifest\", INDEPENDENT / \"run.py\")\nprevious = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(previous)"
+        },
+        {
+          "end": 104,
+          "line": 103,
+          "path": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/check.py",
+          "source": "    paths = [HERE / \"check.py\", *(INDEPENDENT / name for name in (\"run.py\", \"main.go\", \"go.mod\", \"go.sum\")),\n             previous.PROTOTYPE / \"package_identity.py\"]"
+        },
+        {
+          "end": 108,
+          "line": 107,
+          "path": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/check.py",
+          "source": "            \"sources\": {str(p.relative_to(HERE.parents[1])): sha256(p.read_bytes()).hexdigest()\n                        for p in paths}}"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/check.py",
+      "producer_sha256": "b1dd27276145a77dabc2274fbf579765c9218aac3e8a005a94a5d8bca3cc61ca"
+    },
+    "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/evidence.json": {
+      "complete_map_fields": 5,
+      "declarations": [
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py",
+          "source": "FILE_PROBE = HERE.parent / \"POSIX-FILE-IDENTITY-01\""
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py",
+          "source": "SPAWN_PROBE = HERE.parent / \"POSIX-SPAWN-DESCRIPTORS-01\""
+        },
+        {
+          "end": 33,
+          "line": 32,
+          "path": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py",
+          "source": "def digest(path):\n    return sha256(path.read_bytes()).hexdigest()"
+        },
+        {
+          "end": 111,
+          "line": 108,
+          "path": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py",
+          "source": "        \"source_sha256\": {path.relative_to(HERE.parent).as_posix(): digest(path)\n                          for path in (HERE / \"run.py\", FILE_PROBE / \"probe.c\",\n                                       FILE_PROBE / \"run.py\", SPAWN_PROBE / \"probe.c\",\n                                       SPAWN_PROBE / \"run.py\")},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py",
+      "producer_sha256": "aa2f3ee51e210885edad46251ed2089eb40cef7544613c987d00c1b7719f7135"
+    },
+    "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/evidence.json": {
+      "complete_map_fields": 6,
+      "declarations": [
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/run.py",
+          "source": "FRAME = HERE.parent / \"LIVE-FRAME-QUIESCENCE-01\""
+        },
+        {
+          "end": 18,
+          "line": 18,
+          "path": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/run.py",
+          "source": "ENDPOINT = HERE.parent / \"BLOCKING-ENDPOINT-01\""
+        },
+        {
+          "end": 155,
+          "line": 154,
+          "path": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/run.py",
+          "source": "    sources = (Path(__file__), HERE / \"Compose.lean\", FRAME / \"Mapping.lean\", FRAME / \"run.py\",\n               ENDPOINT / \"Blocking.lean\", ENDPOINT / \"run.py\")"
+        },
+        {
+          "end": 157,
+          "line": 157,
+          "path": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/run.py",
+          "source": "        \"sources_sha256\": {str(path.relative_to(HERE.parent)): sha256(path.read_bytes()).hexdigest() for path in sources},"
+        }
+      ],
+      "field": "sources_sha256",
+      "producer": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/run.py",
+      "producer_sha256": "7e518a9d94ba5a0fb140ec6a94689a12f1c9cc27ac9f45b85052c687547e03d6"
+    },
+    "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json": {
+      "complete_map_fields": 7,
+      "declarations": [
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 15,
+          "line": 15,
+          "path": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/run.py",
+          "source": "BASE = HERE.parent / \"riscv-trap-isolation\""
+        },
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/run.py",
+          "source": "REMAP = HERE.parent / \"riscv-sv39-remap\""
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/run.py",
+          "source": "HAL = HERE.parent / \"RV64-HAL-INTRINSICS-01\""
+        },
+        {
+          "end": 43,
+          "line": 42,
+          "path": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/run.py",
+          "source": "def digest(path):\n    return sha256(path.read_bytes()).hexdigest()"
+        },
+        {
+          "end": 142,
+          "line": 141,
+          "path": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/run.py",
+          "source": "    sources = (BASE / \"boot.s\", BASE / \"memory.ld\", BASE / \"run.py\", REMAP / \"transform.py\",\n               HAL / \"hal.s\", HAL / \"hal.ll\", HERE / \"run.py\")"
+        },
+        {
+          "end": 150,
+          "line": 150,
+          "path": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/run.py",
+          "source": "        \"source_sha256\": {f\"{path.parent.name}/{path.name}\": digest(path) for path in sources},"
+        }
+      ],
+      "field": "source_sha256",
+      "producer": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/run.py",
+      "producer_sha256": "3971932e7931b1b32f648cbdbe7f1ae72f2ae36b3cbb191b806c183dd5e30986"
+    },
+    "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json": {
+      "complete_map_fields": 10,
+      "declarations": [
+        {
+          "end": 16,
+          "line": 16,
+          "path": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 17,
+          "line": 17,
+          "path": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/run.py",
+          "source": "COOPERATIVE = HERE.parent / \"riscv-cooperative-scheduler\""
+        },
+        {
+          "end": 18,
+          "line": 18,
+          "path": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/run.py",
+          "source": "TIMER = HERE.parent / \"RV64-TIMER-PREEMPTION-01\""
+        },
+        {
+          "end": 19,
+          "line": 19,
+          "path": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/run.py",
+          "source": "IPC = HERE.parent / \"RV64-PREEMPTIVE-IPC-01\""
+        },
+        {
+          "end": 36,
+          "line": 35,
+          "path": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/run.py",
+          "source": "def digest(path):\n    return sha256(path.read_bytes()).hexdigest()"
+        },
+        {
+          "end": 97,
+          "line": 92,
+          "path": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/run.py",
+          "source": "        \"sources\": {\n            f\"{path.parent.name}/{path.name}\": digest(path)\n            for path in (HERE / \"run.py\", HERE / \"compose.py\", HERE / \"replace.s.in\",\n                         TIMER / \"transform.py\", COOPERATIVE / \"boot.s\", COOPERATIVE / \"layout.ld\",\n                         IPC / \"compose.py\", *sorted(IPC.glob(\"*.s.in\")))\n        },"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/run.py",
+      "producer_sha256": "3ec43c0836b8a5a9f1cbb0f529872e6c625fa4b11ee90d38939747077f7365c0"
+    },
+    "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/evidence.json": {
+      "complete_map_fields": 6,
+      "declarations": [
+        {
+          "end": 18,
+          "line": 18,
+          "path": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 19,
+          "line": 19,
+          "path": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/run.py",
+          "source": "COOPERATIVE = HERE.parent / \"riscv-cooperative-scheduler\""
+        },
+        {
+          "end": 47,
+          "line": 46,
+          "path": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/run.py",
+          "source": "def digest(path):\n    return sha256(path.read_bytes()).hexdigest()"
+        },
+        {
+          "end": 110,
+          "line": 106,
+          "path": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/run.py",
+          "source": "        \"sources\": {\n            f\"{path.parent.name}/{path.name}\": digest(path)\n            for path in (HERE / \"run.py\", HERE / \"transform.py\", HERE / \"Progress.lean\", COOPERATIVE / \"boot.s\",\n                         COOPERATIVE / \"layout.ld\", COOPERATIVE / \"run.py\")\n        },"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/run.py",
+      "producer_sha256": "47c1b001899bac3a5eb43f49db495ce19e693e7fd0a1a7a4c155c0afe043bdbd"
+    },
+    "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 11,
+          "line": 11,
+          "path": "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 12,
+          "line": 12,
+          "path": "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/run.py",
+          "source": "PACKAGE = HERE.parents[2] / \"packages-and-ecosystem\" / \"PROTOTYPES\" / \"PACKAGE-IDENTITY-01\""
+        },
+        {
+          "end": 13,
+          "line": 13,
+          "path": "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/run.py",
+          "source": "HERE = Path(__file__).resolve().parent"
+        },
+        {
+          "end": 14,
+          "line": 14,
+          "path": "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/run.py",
+          "source": "PREVIOUS = HERE.parent / \"CACHE-INDEX-MERGE-01\""
+        },
+        {
+          "end": 18,
+          "line": 16,
+          "path": "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/run.py",
+          "source": "spec = spec_from_file_location(\"layered_cache_controls\", PREVIOUS / \"run.py\")\nprior = module_from_spec(spec)\nspec.loader.exec_module(prior)"
+        },
+        {
+          "end": 148,
+          "line": 145,
+          "path": "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/run.py",
+          "source": "        \"sources_sha256\": {name: sha256(path.read_bytes()).hexdigest() for name, path in {\n            \"runner\": Path(__file__), \"cache_index\": prior.PACKAGE / \"cache_index.py\",\n            \"merge\": PREVIOUS / \"merge.py\", \"fixture\": PREVIOUS / \"run.py\",\n        }.items()},"
+        }
+      ],
+      "field": "sources_sha256",
+      "producer": "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/run.py",
+      "producer_sha256": "e73135d801ebd8f6730079debe2457d8a8de141280950e54eff8329ca3a4f0c8"
+    },
+    "research/toolchain-and-collaboration/RT-24/MERGE-RESOLUTION-BOUNDARY-01/evidence.json": {
+      "complete_map_fields": 4,
+      "declarations": [
+        {
+          "end": 15,
+          "line": 10,
+          "path": "research/toolchain-and-collaboration/RT-24/MERGE-RESOLUTION-BOUNDARY-01/check.py",
+          "source": "PINS = {\n    \"CONSERVATIVE-MERGE-01\": \"ee1c4a82475a1159e22eabceb44af23fe2231418fb6e30dff5a40c19104fa42d\",\n    \"MERGE-FALLBACK-01\": \"29e779da320e7d535ed8084aaf83223ab01d61d290a6248b25d8593ebd96aa50\",\n    \"MERGE-COVERAGE-01\": \"16c74fc42ba604fea6c1649e3d1adf60e67875781116589d12f8d1f4cd900cf8\",\n    \"CONFLICT-RESOLUTION-01\": \"8b06849b3089d119276382c4100a022441f1fc2f85a47b12add7015998c45872\",\n}"
+        },
+        {
+          "end": 21,
+          "line": 18,
+          "path": "research/toolchain-and-collaboration/RT-24/MERGE-RESOLUTION-BOUNDARY-01/check.py",
+          "source": "def read(name):\n    data = (HERE.parent / name / \"evidence.json\").read_bytes()\n    assert sha256(data).hexdigest() == PINS[name]\n    return json.loads(data)"
+        },
+        {
+          "end": 42,
+          "line": 42,
+          "path": "research/toolchain-and-collaboration/RT-24/MERGE-RESOLUTION-BOUNDARY-01/check.py",
+          "source": "    return {\"sources\": PINS, \"pending_rechecks\": temporary,"
+        }
+      ],
+      "field": "sources",
+      "producer": "research/toolchain-and-collaboration/RT-24/MERGE-RESOLUTION-BOUNDARY-01/check.py",
+      "producer_sha256": "9b08a0f925ab7dbaa0b2716eb87da78c19367e2ba31028b0b46a5424fd5db831"
+    }
+  },
+  "fields": [
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/orc.cpp"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "JIT-MATERIALIZATION-01/orc.cpp",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/evidence.json",
+      "sha256": "daafdd2597d2a23e7f3816b59b0f2a7bc7ed6c4bbc365ce7f83d0fb0afee0c23",
+      "verified_producer_path": "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/orc.cpp"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "JIT-SHARED-CONFORMANCE-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/evidence.json",
+      "sha256": "4450ac4c1f1d0881f469016fce4efc88adecb35a217b4b51ff6160dc31aa7d74",
+      "verified_producer_path": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/Cargo.lock",
+        "research/compiler-and-translation/RT-13/cranelift-checked-add/Cargo.lock"
+      ],
+      "classification": "multiple-content-candidates",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "cranelift-checked-add/Cargo.lock",
+      "other_equal_content_paths": [
+        "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/Cargo.lock"
+      ],
+      "receipt": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/evidence.json",
+      "sha256": "a1e15c5bf9db982ca119a5837dd34e77c6377fa7725f1fee41300ecc6f7491b7",
+      "verified_producer_path": "research/compiler-and-translation/RT-13/cranelift-checked-add/Cargo.lock"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/cranelift-checked-add/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "cranelift-checked-add/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/evidence.json",
+      "sha256": "1842048aaa533448861792b826fc380721fedd5910989dae15e15c24fb0aa730",
+      "verified_producer_path": "research/compiler-and-translation/RT-13/cranelift-checked-add/run.py"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/cranelift-checked-add/src/main.rs"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "cranelift-checked-add/src/main.rs",
+      "other_equal_content_paths": [],
+      "receipt": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/evidence.json",
+      "sha256": "01aa9fa2b764fbb31d254ede34df3d6d978aa3e7b218940fbafb853c084609e2",
+      "verified_producer_path": "research/compiler-and-translation/RT-13/cranelift-checked-add/src/main.rs"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-31/CROSS-PROFILE-SPG-01/profiles.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "CROSS-PROFILE-SPG-01/profiles.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-31/LAYER-BOUNDARIES-01/evidence.json",
+      "sha256": "8fc88d9b8d9af652783e9f3d3c43d66edb061d1e22ff62d622d46e6d307b6dcf",
+      "verified_producer_path": "research/language-design/RT-31/CROSS-PROFILE-SPG-01/profiles.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-31/CROSS-PROFILE-SPG-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "CROSS-PROFILE-SPG-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-31/LAYER-BOUNDARIES-01/evidence.json",
+      "sha256": "344cdab493a1981021ab5d9096e473888761de4f8bcd24dd233b76301e58145a",
+      "verified_producer_path": "research/language-design/RT-31/CROSS-PROFILE-SPG-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-31/HYBRID-PROFILE-01/hybrid.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "HYBRID-PROFILE-01/hybrid.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-31/LAYER-BOUNDARIES-01/evidence.json",
+      "sha256": "5d749682e057822f0cb232e0852fe27f08f9b1cc33a542f9e992976e35f6b887",
+      "verified_producer_path": "research/language-design/RT-31/HYBRID-PROFILE-01/hybrid.py"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-31/LAYER-BOUNDARIES-01/check.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "LAYER-BOUNDARIES-01/check.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/language-design/RT-31/LAYER-BOUNDARIES-01/evidence.json",
+      "sha256": "0029d7397abac8e133cd83968426462b706aac4adab3e2c201a98b9a346650c2",
+      "verified_producer_path": "research/language-design/RT-31/LAYER-BOUNDARIES-01/check.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/evidence.json",
+      "sha256": "9e8d806e2ff916243df8190004610ac475b9a23dcba57b1e31c67f26e01fb458",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_archive.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "PROTOTYPES/PACKAGE-INDEX-01/package_archive.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/evidence.json",
+      "sha256": "01febe052788c913ebb750561e0430a9609c50cb9b86558f74ecc680499bfff1",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_archive.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/check.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-12/LIBRARY-CONTRACT-01/check.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/evidence.json",
+      "sha256": "e315eb5a321cc73dd267eb397d930152eb3a24af8b4d034d8dc1f65d508e5c20",
+      "verified_producer_path": "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/check.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/check.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-12/PACKAGE-CONTENT-01/check.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/evidence.json",
+      "sha256": "3639b7a18d0684f061fbf5d2f2126ccc3c0e628798572ca7c8ca95523a555633",
+      "verified_producer_path": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/check.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/evidence.json",
+      "sha256": "9e8d806e2ff916243df8190004610ac475b9a23dcba57b1e31c67f26e01fb458",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/go.mod"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/go.mod",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/evidence.json",
+      "sha256": "6333a1731fee600f09a274f5b54502d53c54ae0600e5395277186ff5a6ef9fc6",
+      "verified_producer_path": "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/go.mod"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/go.sum"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/go.sum",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/evidence.json",
+      "sha256": "007a964dbce64eda861a3bcff3c2c59b984c33fbcfd68b4f1f47baed16b5c1d7",
+      "verified_producer_path": "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/go.sum"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/main.go"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/main.go",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/evidence.json",
+      "sha256": "5b1f529d8874392bc629f8e2da8c2031eb05c376eb91affc5437adafdfd07577",
+      "verified_producer_path": "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/main.go"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/evidence.json",
+      "sha256": "984007b85cf368bb3ee2921d96f3a6d134f63b95990b45186d3882287d4b9e8f",
+      "verified_producer_path": "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/check.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-12/PORTABLE-MANIFEST-01/check.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/evidence.json",
+      "sha256": "b1dd27276145a77dabc2274fbf579765c9218aac3e8a005a94a5d8bca3cc61ca",
+      "verified_producer_path": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/check.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "POSIX-CROSS-LIBC-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/evidence.json",
+      "sha256": "aa2f3ee51e210885edad46251ed2089eb40cef7544613c987d00c1b7719f7135",
+      "verified_producer_path": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/POSIX-FILE-IDENTITY-01/probe.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "POSIX-FILE-IDENTITY-01/probe.c",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/evidence.json",
+      "sha256": "44e2e21a4d5e2e3107fa9fbe6165aa75cfb9da7edf905747706eac70f2f1c44f",
+      "verified_producer_path": "research/runtime-and-systems/RT-10/POSIX-FILE-IDENTITY-01/probe.c"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/POSIX-FILE-IDENTITY-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "POSIX-FILE-IDENTITY-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/evidence.json",
+      "sha256": "74e06aea65c332b2733e57233349f82ef4c754e756abcc4b7c78776860e5a6e7",
+      "verified_producer_path": "research/runtime-and-systems/RT-10/POSIX-FILE-IDENTITY-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/POSIX-SPAWN-DESCRIPTORS-01/probe.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "POSIX-SPAWN-DESCRIPTORS-01/probe.c",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/evidence.json",
+      "sha256": "ccb0058c52d1fdaa6e348a1ffb66b8dcb124e2272e582a4209e2c461599dd150",
+      "verified_producer_path": "research/runtime-and-systems/RT-10/POSIX-SPAWN-DESCRIPTORS-01/probe.c"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/POSIX-SPAWN-DESCRIPTORS-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "POSIX-SPAWN-DESCRIPTORS-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/evidence.json",
+      "sha256": "d4b448e3f8ab84926968b852e77f30b9d4c9b6ac9dcdf64452598e73cdf72e17",
+      "verified_producer_path": "research/runtime-and-systems/RT-10/POSIX-SPAWN-DESCRIPTORS-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/BLOCKING-ENDPOINT-01/Blocking.lean"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "BLOCKING-ENDPOINT-01/Blocking.lean",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/evidence.json",
+      "sha256": "64fe473e526bcf8c57fe1fabf82f5481e267989949387b6c72fd942e43439d88",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/BLOCKING-ENDPOINT-01/Blocking.lean"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/BLOCKING-ENDPOINT-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "BLOCKING-ENDPOINT-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/evidence.json",
+      "sha256": "b92530753622602ffa492399717d8f195f7d8b4da681e45d24742a775a44932d",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/BLOCKING-ENDPOINT-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/Compose.lean"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "COMPOSED-MAPPING-IPC-01/Compose.lean",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/evidence.json",
+      "sha256": "4bf5da8c662b02797eead6343c253a7095bdfebd3b904592d7efa1362c8fc88a",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/Compose.lean"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "COMPOSED-MAPPING-IPC-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/evidence.json",
+      "sha256": "7e518a9d94ba5a0fb140ec6a94689a12f1c9cc27ac9f45b85052c687547e03d6",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/LIVE-FRAME-QUIESCENCE-01/Mapping.lean"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "LIVE-FRAME-QUIESCENCE-01/Mapping.lean",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/evidence.json",
+      "sha256": "87e92e5eee9ec0b2124263dc08a87ca544954438c62ad70ecb9987e5a9f9dd3c",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/LIVE-FRAME-QUIESCENCE-01/Mapping.lean"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/LIVE-FRAME-QUIESCENCE-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "LIVE-FRAME-QUIESCENCE-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/evidence.json",
+      "sha256": "672348a65767763594a7569c2cb2484bbb632456ecbbe284ba27ae44594f493c",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/LIVE-FRAME-QUIESCENCE-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-HAL-INTRINSICS-01/hal.ll"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "RV64-HAL-INTRINSICS-01/hal.ll",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json",
+      "sha256": "01155dcc253ed78afbe4dea2cba56f86b23a5e31f3474854af92c82345d0ce8b",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/RV64-HAL-INTRINSICS-01/hal.ll"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-HAL-INTRINSICS-01/hal.s"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "RV64-HAL-INTRINSICS-01/hal.s",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json",
+      "sha256": "31ab98d476f622d34985cf8143921f9588090f9e3a32fdf29946d553cf37b5b6",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/RV64-HAL-INTRINSICS-01/hal.s"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "RV64-HAL-QEMU-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json",
+      "sha256": "3971932e7931b1b32f648cbdbe7f1ae72f2ae36b3cbb191b806c183dd5e30986",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-sv39-remap/transform.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "riscv-sv39-remap/transform.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json",
+      "sha256": "318fbb4fe31da7a90d0fe69b719d6da3a0c6fd01d616b84989fb01e235c16e38",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/riscv-sv39-remap/transform.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-trap-isolation/boot.s"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "riscv-trap-isolation/boot.s",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json",
+      "sha256": "0ed50ccfffcb015f87aa28a13a011b93dd1418561d1b95ff9d4411246b417115",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/riscv-trap-isolation/boot.s"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-trap-isolation/memory.ld"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "riscv-trap-isolation/memory.ld",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json",
+      "sha256": "e49d28407dab80a8fa229ac985c51444d374dda042a44b80fc69d073dd51d338",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/riscv-trap-isolation/memory.ld"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-trap-isolation/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "riscv-trap-isolation/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json",
+      "sha256": "82e7a733660f259da0df298a146abf06ff2915aad0ea1a07defdc185d7dc589b",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/riscv-trap-isolation/run.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/compose.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-LIVE-FRAME-IPC-01/compose.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "26674739bc03553780dfdc4a0c201b5f043227fd2f87792eea1b64c50c811fac",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/compose.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/replace.s.in"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-LIVE-FRAME-IPC-01/replace.s.in",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "51bcc39c5e8f2f5492f34c4799924ab26c2e71688a8a61e9e80354221665d35d",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/replace.s.in"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-LIVE-FRAME-IPC-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "3ec43c0836b8a5a9f1cbb0f529872e6c625fa4b11ee90d38939747077f7365c0",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-PREEMPTIVE-IPC-01/compose.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-PREEMPTIVE-IPC-01/compose.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "f5a25dd8652c25ee096e456d45fdd9f711b3aa63b3f1829e85aeb05dc73f2577",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/RV64-PREEMPTIVE-IPC-01/compose.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-PREEMPTIVE-IPC-01/dispatch.s.in"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-PREEMPTIVE-IPC-01/dispatch.s.in",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "0aa0b5e81d45134e7ccc82f3fb80c56fac0275fcd57bfa486b87fde8d14acf5c",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/RV64-PREEMPTIVE-IPC-01/dispatch.s.in"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-PREEMPTIVE-IPC-01/mapping.s.in"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-PREEMPTIVE-IPC-01/mapping.s.in",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "975f249b88f78779a8dae2ab667091326c1829728b67ab92b693fde8221b52a9",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/RV64-PREEMPTIVE-IPC-01/mapping.s.in"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-PREEMPTIVE-IPC-01/tasks.s.in"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-PREEMPTIVE-IPC-01/tasks.s.in",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "9e1e61ea54895f033e1929762904cc874a14138733137d5e69f2d9a5c7380bf4",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/RV64-PREEMPTIVE-IPC-01/tasks.s.in"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/transform.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-TIMER-PREEMPTION-01/transform.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "1b8e760b24c6ae26a635d7a90d03465ac51bbcef687dd006ae24a117ea3aa91d",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/transform.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/boot.s"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "riscv-cooperative-scheduler/boot.s",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "cc872c1bedf92e86c5ee116dabbff5529a4524fa21bb29d20ac010d2d60bef27",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/boot.s"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/layout.ld"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "riscv-cooperative-scheduler/layout.ld",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "e192428aee29f2a09cbdbd670b1dc42156277b032d7ca4a4772363839d481f1c",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/layout.ld"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/Progress.lean"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-TIMER-PREEMPTION-01/Progress.lean",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/evidence.json",
+      "sha256": "637a3b5addf140f900c282ec67c8e3da22e1a28439e7cb0540c458c7d5e99317",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/Progress.lean"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-TIMER-PREEMPTION-01/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/evidence.json",
+      "sha256": "47c1b001899bac3a5eb43f49db495ce19e693e7fd0a1a7a4c155c0afe043bdbd",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/transform.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-TIMER-PREEMPTION-01/transform.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/evidence.json",
+      "sha256": "1b8e760b24c6ae26a635d7a90d03465ac51bbcef687dd006ae24a117ea3aa91d",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/transform.py"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/boot.s"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "riscv-cooperative-scheduler/boot.s",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/evidence.json",
+      "sha256": "cc872c1bedf92e86c5ee116dabbff5529a4524fa21bb29d20ac010d2d60bef27",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/boot.s"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/layout.ld"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "riscv-cooperative-scheduler/layout.ld",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/evidence.json",
+      "sha256": "e192428aee29f2a09cbdbd670b1dc42156277b032d7ca4a4772363839d481f1c",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/layout.ld"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "riscv-cooperative-scheduler/run.py",
+      "other_equal_content_paths": [],
+      "receipt": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/evidence.json",
+      "sha256": "e6d1f13de085b31bcff663497005ca3459470fcab4102852ee54524ceb225603",
+      "verified_producer_path": "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/run.py"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/cache_index.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "cache_index",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/evidence.json",
+      "sha256": "2662ffa87450e05f075218b5593222262ff724e785ce512436bfa40443329b3b",
+      "verified_producer_path": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/cache_index.py"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "fixture",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/evidence.json",
+      "sha256": "68d19e9a9b871bb84e922dd6c2f40ded8675dc4e46cc9efd29aec0729d66f53f",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/merge.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "merge",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/evidence.json",
+      "sha256": "c2de1b239b7cc4b5ba4b15d10e6ee1db9e555395b488248de4363b8704149e6c",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/merge.py"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "runner",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/evidence.json",
+      "sha256": "e73135d801ebd8f6730079debe2457d8a8de141280950e54eff8329ca3a4f0c8",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/run.py"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/CONFLICT-RESOLUTION-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "CONFLICT-RESOLUTION-01",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-24/MERGE-RESOLUTION-BOUNDARY-01/evidence.json",
+      "sha256": "8b06849b3089d119276382c4100a022441f1fc2f85a47b12add7015998c45872",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-24/CONFLICT-RESOLUTION-01/evidence.json"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/CONSERVATIVE-MERGE-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "CONSERVATIVE-MERGE-01",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-24/MERGE-RESOLUTION-BOUNDARY-01/evidence.json",
+      "sha256": "ee1c4a82475a1159e22eabceb44af23fe2231418fb6e30dff5a40c19104fa42d",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-24/CONSERVATIVE-MERGE-01/evidence.json"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/MERGE-COVERAGE-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "MERGE-COVERAGE-01",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-24/MERGE-RESOLUTION-BOUNDARY-01/evidence.json",
+      "sha256": "16c74fc42ba604fea6c1649e3d1adf60e67875781116589d12f8d1f4cd900cf8",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-24/MERGE-COVERAGE-01/evidence.json"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/MERGE-FALLBACK-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "MERGE-FALLBACK-01",
+      "other_equal_content_paths": [],
+      "receipt": "research/toolchain-and-collaboration/RT-24/MERGE-RESOLUTION-BOUNDARY-01/evidence.json",
+      "sha256": "29e779da320e7d535ed8084aaf83223ab01d61d290a6248b25d8593ebd96aa50",
+      "verified_producer_path": "research/toolchain-and-collaboration/RT-24/MERGE-FALLBACK-01/evidence.json"
+    }
+  ],
+  "git": "git version 2.56.1",
+  "previous_audit_sha256": "40c2cbf4366b4281c0e089384a4fd450cd277d453f1e0fbba1bd704873f6b2fc",
+  "previous_candidates": 189,
+  "python": "3.12.14",
+  "remaining_candidates": 128,
+  "results_by_direction": {
+    "compiler-and-translation": 5,
+    "language-design": 4,
+    "packages-and-ecosystem": 10,
+    "runtime-and-systems": 34,
+    "toolchain-and-collaboration": 8
+  },
+  "verified_paths": 61
+}

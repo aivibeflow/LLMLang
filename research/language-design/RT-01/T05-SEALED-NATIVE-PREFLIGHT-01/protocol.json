@@ -1,0 +1,20 @@
+{
+  "study": "sealed-assignment-calibration",
+  "experiment": "T05-SEALED-NATIVE-PREFLIGHT-01",
+  "baseline": "0bbb18f085bb698f70aa097c48a192b5d7f0ee54",
+  "parent": "T05",
+  "server_build": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "criteria": {"c2": "Calibrate each assignment on disjoint development cases and prepare 10–20 sealed variants per task outside participant workspaces.", "c3": "Review each starter and independently exercise reference solutions and negative controls before admitting the sealed variants."},
+  "axes": ["export_domain", "result_shape", "tag", "member_rule", "discount_cap"],
+  "starters": ["fresh_dependency", "duplicate_local_policy"],
+  "scope": "Ten disjoint organizer-only scalar pricing cases, with two exact compatible clients per changed specification. All private quote and gross intervals are outside the disclosed T05–T06 domains. One new provider version per case changes domain, Bool-versus-amount result form, packed-tag observation, member rule, or cap.",
+  "checks": [
+    "Publish v1 and v2 of the provider with distinct exact exported contracts. For the duplicate-policy starter, publish standalone checkout and receipt first and move each to one external call while removing the obsolete local row.",
+    "Independently validate native provider, checkout and receipt results over all declared bounded inputs. Compare exact manifest dependency, external SPG and verifier edges, selected client export and provider subject. Rebuild exact v2 snapshots from an empty catalog.",
+    "Before importing pricing, require missing dependency refusals for both clients. While only v2 is selected, try using stale v1 hash/contract pairs and require rejection. In one case publish a local shadow that matches all native checkout values, yet independently exclude it because the required external edge is absent.",
+    "Only opaque commitments and sanitized aggregate audit leave ephemeral organizer custody. If a required route is unsupported, record it separately and do not replace it with a superficially similar route."
+  ],
+  "falsifier": "The updated native graph disagrees with independent arithmetic or a typed form cannot verify, one client resolves an unexpected provider or requirement, old pin or absent dependency is accepted, a value-equivalent local shadow appears externally bound, or the sealed grid intersects the public calibration inputs.",
+  "limits": ["No repeated public T05–T06 measurement", "Exact hash calls only; no byte-preserving qualified-name replacement or multi-package atomicity claim", "No participant runs, independently signed approval or durable private custody"]
+}

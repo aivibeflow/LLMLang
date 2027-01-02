@@ -1,0 +1,13 @@
+{
+  "study": "synthesis-aspect-coverage",
+  "criterion": "c2",
+  "id": "CANDIDATE-ASPECT-MAP-01",
+  "source": "5a2c4f882d21ec1762543102c81a3f91a9ff2870",
+  "test": "For each candidate map the semantics, type, ownership, effect and security requirements to the same workload and assumptions. Identify gaps and withhold claims where evidence applies to a different profile.",
+  "question": "Can every requirement be traced to a bounded observation or specific gap without transferring a claim across profiles?",
+  "inputs": "Relative to research/research-management, RESEARCH-OPTION-MATRIX-01.md sections 3-4 (all integrated rows and their alternatives), planning-and-synthesis/{PARSED-PROFILE-PUBLICATION-COMPARISON,TWO-ORDER-ACTOR-PUBLICATION,SAME-WORKLOAD-ASPECT-COMPOSITION,END-TO-END-FIXED-ORDER-PUBLICATION}.md and their recorded protocols, runners and archives including SAME-WORKLOAD-ASPECT-COMPOSITION-01/raw.json.gz. Use ../language-design/RT-03/PARSED-RESOURCE-PROFILES-01/{workload.py,evidence.json} and applicable ADRs. Pin any contextual exclusions at source too.",
+  "roster": "All four bundles times five aspects on the parsed resource workload. Split C3 into full, guarded pair and singleton. Keep all 768 semantic cases separate from local selection and timing subsets. Map every bundle component as requirement or dependency. No new enumeration, timing, product execution, operational security, verification, scoring or held-out testing.",
+  "budget": "Exhaustive source audit and offline archive checks, no sampling. Two Python hash seeds 37 and 91. No paid calls. Retain failures and disclose repairs.",
+  "decision": "Met for inventory only iff exact source roster, assumptions, aspect requirements, bounded support, exclusions and missing tests for every cell are independently accounted for. Withhold whole-bundle claims unless all required evidence has the same subject and authority. An unknown, incompatible or absent result requires explicit withholding. A lost candidate, unsupported attribution, disagreement left unresolved or surviving control falsifies closure.",
+  "check": "Independently reconstruct candidate/options from source and case/scope rosters from RT-03 and raw archives. Recompute primitive availability, local admission and coverage counts independently of producer summaries. Check exact source bindings. Reject omitted, duplicate, stale, wrong-profile, wrong-roster and promoted verdict mutations. Review narrative against pinned implementation. Historical registration remains historical."
+}

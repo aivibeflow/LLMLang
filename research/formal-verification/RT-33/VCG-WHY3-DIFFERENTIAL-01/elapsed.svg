@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 304" role="img" aria-labelledby="title desc">
+<title id="title">Elapsed command time for four scalar verification routes</title>
+<desc id="desc">Each route shows the median and minimum to maximum across 18 local CLI invocations.</desc>
+<rect width="800" height="304" fill="white"/>
+<g font-family="sans-serif" fill="#172133">
+<text x="26" y="34" font-size="20" font-weight="bold">Elapsed command time by route</text>
+<text x="26" y="58" font-size="13">6 subjects × 3 repeats per route. Dot shows median. Line shows range.</text>
+<path d="M142.0 80v157" stroke="#d5dce7"/>
+<text x="142.0" y="255" text-anchor="middle" font-size="12">0</text>
+<path d="M214.6 80v157" stroke="#d5dce7"/>
+<text x="214.6" y="255" text-anchor="middle" font-size="12">100</text>
+<path d="M287.1 80v157" stroke="#d5dce7"/>
+<text x="287.1" y="255" text-anchor="middle" font-size="12">200</text>
+<path d="M359.7 80v157" stroke="#d5dce7"/>
+<text x="359.7" y="255" text-anchor="middle" font-size="12">300</text>
+<path d="M432.3 80v157" stroke="#d5dce7"/>
+<text x="432.3" y="255" text-anchor="middle" font-size="12">400</text>
+<path d="M504.9 80v157" stroke="#d5dce7"/>
+<text x="504.9" y="255" text-anchor="middle" font-size="12">500</text>
+<path d="M577.4 80v157" stroke="#d5dce7"/>
+<text x="577.4" y="255" text-anchor="middle" font-size="12">600</text>
+<path d="M650.0 80v157" stroke="#d5dce7"/>
+<text x="650.0" y="255" text-anchor="middle" font-size="12">700</text>
+<text x="26" y="103" font-size="15">Boogie</text>
+<path d="M483.0 98H596.8" stroke="#245a88" stroke-width="3"/>
+<circle cx="501.0" cy="98" r="6" fill="#123858"/>
+<text x="669" y="103" font-size="14">494.7 ms</text>
+<text x="26" y="142" font-size="15">Why3</text>
+<path d="M420.0 137H534.8" stroke="#245a88" stroke-width="3"/>
+<circle cx="438.5" cy="137" r="6" fill="#123858"/>
+<text x="669" y="142" font-size="14">408.6 ms</text>
+<text x="26" y="181" font-size="15">Direct Z3</text>
+<path d="M151.6 176H282.1" stroke="#245a88" stroke-width="3"/>
+<circle cx="155.4" cy="176" r="6" fill="#123858"/>
+<text x="669" y="181" font-size="14">18.5 ms</text>
+<text x="26" y="220" font-size="15">Direct cvc5</text>
+<path d="M146.2 215H148.7" stroke="#245a88" stroke-width="3"/>
+<circle cx="147.1" cy="215" r="6" fill="#123858"/>
+<text x="669" y="220" font-size="14">7.0 ms</text>
+<text x="396" y="283" text-anchor="middle" font-size="13">Elapsed milliseconds</text>
+</g>
+</svg>

@@ -1,0 +1,1777 @@
+{
+  "python": "3.12.14",
+  "source_sha256": {
+    "original_runner": "0cd786d00578c78a768ca09cb5a87f3304d376f80890624a4d21f603eedd2a7b",
+    "differential_runner": "36be515b4f855619c4e7aac077cb85cb54042553d2a143c3ae444afb92a7bb6f"
+  },
+  "form_checks": [
+    {
+      "predicate": "indexed-result",
+      "argument": "pre",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "c8843d123706fda67335c96ec3b08a1a590e78285faa2775650a2144bd02cc7e"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "pre",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "c8843d123706fda67335c96ec3b08a1a590e78285faa2775650a2144bd02cc7e"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "pre",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "a817866e8322b8ec3408535535df9ed7f01773e1901108526f72ff034904168f"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "pre",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "a817866e8322b8ec3408535535df9ed7f01773e1901108526f72ff034904168f"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "pre",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "1c43bb35922a08852735046567af12d32d63f1fdcf82ae0d291b2605cf95fe79"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "pre",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "1c43bb35922a08852735046567af12d32d63f1fdcf82ae0d291b2605cf95fe79"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "pre",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "060ef4b6c8a253b4dd9765f938d3dae2ef0adf81f56a3311f9411d8292adb59b"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "pre",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "060ef4b6c8a253b4dd9765f938d3dae2ef0adf81f56a3311f9411d8292adb59b"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "pre",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "7c095292ab7d0ae032107127086b9d0ebfe021b7d5073369da8f7bdf8af49994"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "pre",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "7c095292ab7d0ae032107127086b9d0ebfe021b7d5073369da8f7bdf8af49994"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "pre",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "29def4d61db45d10e7fba32ce4b0de1bc0fecf82ff89a2c69fdef0b41459cdc2"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "pre",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "29def4d61db45d10e7fba32ce4b0de1bc0fecf82ff89a2c69fdef0b41459cdc2"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "post",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "20009e165e89a912935f25e7d2657f1254e9707564471f94e16bbb3f01521973"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "post",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "20009e165e89a912935f25e7d2657f1254e9707564471f94e16bbb3f01521973"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "post",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "7a94637fdddbdc2b58140531515ccf5da8c843b61ca56b23f4611d351b9a1e6d"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "post",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "7a94637fdddbdc2b58140531515ccf5da8c843b61ca56b23f4611d351b9a1e6d"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "post",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "99bdd611750fb6aed1526b3f0872b71dc197c5c2575a7d33d78f3dc57d3f217e"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "post",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "99bdd611750fb6aed1526b3f0872b71dc197c5c2575a7d33d78f3dc57d3f217e"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "post",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "7445b65befb3b96851042c42141c7b58b237955d4024c5d7ae9146da357aaee1"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "post",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "7445b65befb3b96851042c42141c7b58b237955d4024c5d7ae9146da357aaee1"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "post",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "e528dad3322dd4df7e91c1cd580ff6a16e4be048a6d6b6457e45f7895a9829ec"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "post",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "e528dad3322dd4df7e91c1cd580ff6a16e4be048a6d6b6457e45f7895a9829ec"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "post",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "68428ae6a7cb5ff02e3a3afb8c1fdeefda48788fc534650e08dbcfed866c8fa1"
+    },
+    {
+      "predicate": "indexed-result",
+      "argument": "post",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "68428ae6a7cb5ff02e3a3afb8c1fdeefda48788fc534650e08dbcfed866c8fa1"
+    },
+    {
+      "predicate": "preserve-array",
+      "argument": "-",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "8069233780c12b2a07e42955e3f44705aa555266cfeb59cc11476a8816ad0df2"
+    },
+    {
+      "predicate": "preserve-array",
+      "argument": "-",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "8069233780c12b2a07e42955e3f44705aa555266cfeb59cc11476a8816ad0df2"
+    },
+    {
+      "predicate": "preserve-array",
+      "argument": "-",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "dc289cb3f4ccca5dbca1ca34e409c29d0508b2d973e34dac497e0c64e560ac4c"
+    },
+    {
+      "predicate": "preserve-array",
+      "argument": "-",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "dc289cb3f4ccca5dbca1ca34e409c29d0508b2d973e34dac497e0c64e560ac4c"
+    },
+    {
+      "predicate": "preserve-array",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "8865ae8324dee738053fa1dd4ca73706ad15e585777f27fd77474a4c0b4fc9f8"
+    },
+    {
+      "predicate": "preserve-array",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "8865ae8324dee738053fa1dd4ca73706ad15e585777f27fd77474a4c0b4fc9f8"
+    },
+    {
+      "predicate": "preserve-array",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "bc5318cd6b44138947529e1a11f6d6fe9db953d25865d577d409f12b178a9008"
+    },
+    {
+      "predicate": "preserve-array",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "bc5318cd6b44138947529e1a11f6d6fe9db953d25865d577d409f12b178a9008"
+    },
+    {
+      "predicate": "preserve-array",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "a8ac2f1fd2988d22939b1a5dcc2e55e5243daa5bff8256a9d0982e705447c4b9"
+    },
+    {
+      "predicate": "preserve-array",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "a8ac2f1fd2988d22939b1a5dcc2e55e5243daa5bff8256a9d0982e705447c4b9"
+    },
+    {
+      "predicate": "preserve-array",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "1cc2a558f2a4c36216126cf5aa009369e633d16a5aa0c8cb26584614f0c7d565"
+    },
+    {
+      "predicate": "preserve-array",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "1cc2a558f2a4c36216126cf5aa009369e633d16a5aa0c8cb26584614f0c7d565"
+    },
+    {
+      "predicate": "release-once",
+      "argument": "-",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "4c1bae9d9026cdc247c1d74c748da3e5343b4fc93f6294d8dde3d8b3c53e82f8"
+    },
+    {
+      "predicate": "release-once",
+      "argument": "-",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "e4cca685d94d3d9a9d62f4dac8e85ee6b4b7af9d2b64e1a68760527f37b55cec"
+    },
+    {
+      "predicate": "release-once",
+      "argument": "-",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "01055737b1fcfdfe6c2d16419a6fa48a407dd950939bb180f5f3d25e9fbd3625"
+    },
+    {
+      "predicate": "release-once",
+      "argument": "-",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "1a03189c7b5af1300936d3c2afb9f179847c2adec0d6ff52cfc0a552f3868276"
+    },
+    {
+      "predicate": "release-once",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "bf9e7e2c3376f9c4051beba1aecb82ecaf54419400841e67ca750f5aac3b7026"
+    },
+    {
+      "predicate": "release-once",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "0f2fac3692ae2839bbc077e83e87a9bb20f43973d7c0ced89822c31d28ca994d"
+    },
+    {
+      "predicate": "release-once",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "c6f4c476361b44dd567a234018c87afd86a45d6170f0e925f70eedb64f71faf5"
+    },
+    {
+      "predicate": "release-once",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "9b652da66277568dd0d2068fcbcbdd82d43e93baf3b676664d4eafc528b498ad"
+    },
+    {
+      "predicate": "release-once",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "f09ea0372ca14f7105cb8076214757bdc896a72a2d7a673c3d07e3db4e6db523"
+    },
+    {
+      "predicate": "release-once",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "6af8b2bfce9f8b1fba42e80a14911f4e5175ce15daff86311ad64efffb016b3e"
+    },
+    {
+      "predicate": "release-once",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "a8ce1a9b39bd6d4bb7372a03cfba184add3272a180cfd5fce3f5ca0b10cd6b2e"
+    },
+    {
+      "predicate": "release-once",
+      "argument": "-",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "d3bb05c0bcac8c58d3ad62fc1a6876f9e229c0398831c7dfdad754c1e3e806ea"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "1",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "d5601df87eea4bb3ea4bbfe88995a13dfa936f8ab724c52ef664a4f52c814aac"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "1",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "c5062c2cd862e1f5b81f0fc65ae5b2935632975c0ccc626a79a02346afcce69c"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "1",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "6376c51a911ca3fb93d86c803701f08f8e1ffcd2b08945a95b485479d5c7e5dd"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "1",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "35016d0aa286aa641a2d63ce215c9ef9ee55298500a3f87dd682a5cdffbb8166"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "21af66f75fc71203f18e193acf3c0aef5c8e7323bd26564c25279d188daa29ee"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "5b7dcc3453207276c7ba4fd46e6397c72802f7269d862f5e5fff995a82a16319"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "294a4649af6b330f7ca278dddbe29c0651d3b20ecb3eccd1781aa2fc051f2244"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "c5049e2a454f07a6e35226da230ec6481048881ff74b9215bd0411c19ea02242"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "7717fddcd1e1bd797888d95acde6ba13c6bbbabeb21e8ce69ccfb9628141ad58"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "af515413d3d3c15ea7827f0ba9f5cb194271a25392b415bb0df2d5997a6641fc"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "c0a2b4e0c2f80db930ab6889dc6946f4fd691c981eca456cdadb826e103d258f"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "2ae7167937b7a2bd8da0ac8d2f229942c3ba332ca0937ec74a46f163ba499ba1"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "2",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "6c506861199bba01f640bf873b2c22a570484e1796d602182da7fb4cbc1e1ffa"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "2",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "3624e1358bc775fe5a4f843d4088d268f94b752b2ce15a29c49440d26b98ef16"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "2",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "209846e4d1ec32e582292cd2cf6a65ac32910155d673ffc00256d5eae5049e5e"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "2",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "34da9071fa68ab3c4578a6b834c2646822b446e4c7313e7f286efe1c84797e4e"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "f3b12ce5b9fe68413cecdac5c3f8f206ff0d2cdcff5bb07b13b74e69bbe55daf"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "3d2d833dbbcbd5d17888cafe24644c532eacd07ee66fff3cc9c54576c08efa61"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "483719f8241209292291c022e81ad816e099ba9f457539eac6b3358448bb187f"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "99f8b8464baba41d67ffdf8ac2a7b778ee7ed04283a84989b84c9a651657ace7"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "bc3d89feab90aa482ae1651db5acb597b7b28c7f58b5837133495e4559a60da5"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "e44ec9f00f58c462adc23683a4696314538d3a03d3c4687b727578f227ec5fa4"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "edf41bf540b9b28a9d54c4c92cc8b1d8684284b0b34b6b3771aa6ee34d453c6f"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "a43a872359f05a97930ee6007c3b37de966eaa0fc6eb7b2340b5c517d7a98f84"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "3",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "7de69ce355fea7993610593fab7dddfa80e61d1dc836250141c6fad30cea5687"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "3",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "3b3664439b572d4e00987871ba4cf29e7cba7c6eac944f6d8c86aa17b01d678d"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "3",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "7ace0f5f6cdb9cd3e5b229faf4a1dd34e02ca26b6ab1b9c24756b8f39519775c"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "3",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "306b81a449f0a32336bacdfce6fe8a5a812f592c67c7ac0af2d5076e3772494d"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "a867a179e7ea568a8e2ec7fd7f8316cff54c73d24637f639083b235d1d6d8bc0"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "ea6a5a9a08e19812ba7eba4dd8789626f3767939a0a0ec82889ad8dd0acccf89"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "5060c05d435ac07e03c9254c1c531a629d8c321b930fb77e23d2098d246c8ef5"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "180fe04b92ded5f1104acff36c6dbb1e0d511288efdae8b6b4265d9078182ed8"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "93ff9defe1c6d996bb361ab39bb646f3ffeadbd6edb5f437fe167fb3eb324a1c"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "08ef5aea74320baed40ad68d73cf117be220df963be44709c29bf0b27bc596e1"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "a164b65fcee6b3af8d11d4a0df676c10565eeba4042117df463d9a321b6d81d3"
+    },
+    {
+      "predicate": "service-opportunity",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "b36299e7fa92097d9877093302bca745f829eab2f56f5b3cc4ca7ef952d597ab"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "1",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "a5fe1f36efd248facf6fdf4dfda1415c3f13956a2776afeec285e01af4ed69e3"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "1",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "f5045996fc3bdd9ee05a4e8cab81fa9816dfbba252bbe7b0f6927842585f4abd"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "1",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "5b447225df3a6d219ae0daf70649d48e481a5667aff787a16fcd20b1ecf4095d"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "1",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "6933c9aee03a9c305236438dd4ac021e0cf56339a5bb2a3fd44df9ee0960c21e"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "be1ba7c0b56ab8355db565f1f557a81ea7d47446f67ff3f480dc791ebc7ae60d"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "01a0b6ad3a8137c3943c769e45f8085c2b66f3ebe7810049e8128ffb155c5f53"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "df28d5e6efa5be777c3e28237a61fd09e64ae0cd1fbb841f84b10d18c84112a7"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "9b1b9af4fffca0c8a8539870d50c89dd8cfb3528790a1dc430ef5cc92e191346"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "c903b2df59c108dbf372c75bc792b6c059955517d590bd509b403bb614c03dc3"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "ca108af9069a1696c17249a8121808d5488fa2febff94e13bacee04b18a43d55"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "72170889b82d235260d5637aec8da6d789de4422edf2b808263486b57d858af6"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "1",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "89b2c187b37abe4c551f0ab709960d4c1122a6cbeaed253d87b88b52ef589220"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "2",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "347c1f17d51d50b916431681f7acb5e061b7b9bf5c4d23bc751ffca23a06049e"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "2",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "1e1265106bd59c6a025799e9274232c1dd1aa4f37c4d5ff778934ec89f42ebc9"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "2",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "094f5ffd17e3f64b4d30101fe07b949d7bb015204b3c37a177201af474a9058e"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "2",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "06cd47220dfe03bc1d487f1d0c6b7aa512c5beda0a9000bff51743fb5a88133c"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "ca8251432301f0f693816f4f8c567e3fd0780fff55f82411b10a4fe979a759b0"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "a0bb8202a603796a62f450241a8daa0654ecb9056e96bbe08c94d29a9244003e"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "487aae6f01f5df431ce889e76b1f990201b4df9b1277e29b1c5218ba2477410c"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "30edc76e8875def2ca494dde38ac7b160a3204dc1c8c76dbd3953e346b7a8737"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "8f78b0c99ab6f22b493eb37d64248d1e5bb43803f78eabaf9097be65e55679f8"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "7a3c579c70113c24a8f29956419de5fbd9b3a0a6eacb1e1b3d91bf39670a4206"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "eff561560da8989037d07166ba83ca0103389a86feb737cf6cd714f0cbbbcd64"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "2",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "0aaec747d8760569f0f0ff49f0777e5f3f99ebaec4891f473db785d9cd233bdc"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "3",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "4fc107b57a5cf135c4d9caeba6b0bc59265ae4de4cb110d6bc5eb850b80a81e2"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "3",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "f4cc3a39180bf3ffdd32309077b1604da510c2a9dfc7f44005b43a0a1b9e1d59"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "3",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "e4456c2e0f86b9c087213a51f1aeb8ac57275b806309f9a53b8655ecc1ee89b3"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "3",
+      "role": "assume",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "282838f605bf7eeb735ed7363bb2a25511a1fb983861fd9063e67fb899f424fb"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "88190c940fd3a5e7a6f4afabef963fdd2fffa810c9f2df47bc615b53e56e435d"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "a2368ea111dc4080f457a12b97ffe3fd4538faad09084257d01ca8665aa46750"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "bc4470994db5db385dc58526af49073bb631efc67af172d413842704a2c1514b"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "every",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "939d797a7f088e81cecc10dac13077a56abecadc0bcbab5a561ad1a85e555398"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "sentence",
+      "packet_sha256": "671bdf254ae4767295f6e13959e41934e2f15a6211d1f5a5432379a8cb294e35"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "affirm",
+      "form": "hybrid",
+      "packet_sha256": "271f8b3c9a53b338b33285caf098967151d3fa4924874869b3675ebb06df7260"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "sentence",
+      "packet_sha256": "e929a644f837189ff4f26584b9633c34c591402173abf1ee2baf25663780f698"
+    },
+    {
+      "predicate": "service-completion",
+      "argument": "3",
+      "role": "ensure",
+      "quantifier": "some",
+      "polarity": "negate",
+      "form": "hybrid",
+      "packet_sha256": "7ab2e1ef24f05fd40a57f8b70b4cd1bdef2c4363f3e37ca5ba67adff1d358544"
+    }
+  ],
+  "family_checks": {
+    "lookup": {
+      "case_results": [
+        {
+          "case": "baseline",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "82209b9270209f78ffc91c781f444fa35a2edd4e0c1fd0be87149d435d0bc206",
+          "round_trip": true,
+          "scenarios": true,
+          "exact_packet": true
+        },
+        {
+          "case": "baseline",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "82209b9270209f78ffc91c781f444fa35a2edd4e0c1fd0be87149d435d0bc206",
+          "round_trip": true,
+          "scenarios": true,
+          "exact_packet": true
+        },
+        {
+          "case": "L1:omit",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "ff29cf56b0a617b5e11bd65fab2cfdf4e1c72d3ebf65868c93b23fd51966e3bc",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L1:omit",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "ff29cf56b0a617b5e11bd65fab2cfdf4e1c72d3ebf65868c93b23fd51966e3bc",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L1:retain-plus-inverse",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "3871c0822fa3d4000112897fa4acc60161c6611ee54061715c01525ab9d44540",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L1:retain-plus-inverse",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "3871c0822fa3d4000112897fa4acc60161c6611ee54061715c01525ab9d44540",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L1:flip-polarity",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "7f2efb81d9f505fa27d3892c58edf28438c4150fa486964e8f57ded1c0ece2d6",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L1:flip-polarity",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "7f2efb81d9f505fa27d3892c58edf28438c4150fa486964e8f57ded1c0ece2d6",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L1:weaken-quantifier",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "523472b3ebb6d43fd6ed74f7fa28c758e49f404e038a470e03fe44a3a32ce83c",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L1:weaken-quantifier",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "523472b3ebb6d43fd6ed74f7fa28c758e49f404e038a470e03fe44a3a32ce83c",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L1:change-argument-to-post",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "94854fc6bc6e22a8cb45a21b9983f3a8fe0abcb0e4ceb0326496918960fdabfb",
+          "round_trip": true,
+          "scenarios": true,
+          "exact_packet": false
+        },
+        {
+          "case": "L1:change-argument-to-post",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "94854fc6bc6e22a8cb45a21b9983f3a8fe0abcb0e4ceb0326496918960fdabfb",
+          "round_trip": true,
+          "scenarios": true,
+          "exact_packet": false
+        },
+        {
+          "case": "L2:omit",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "4e721ca036afdc469a15ec6e023449ae1e27a8678def9a6cbf913af74123544b",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L2:omit",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "4e721ca036afdc469a15ec6e023449ae1e27a8678def9a6cbf913af74123544b",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L2:retain-plus-inverse",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "3191e79215d03acbfe8470c0ffe7f1120f6c91dbdaf7fe13b28102dbcddf8350",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L2:retain-plus-inverse",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "3191e79215d03acbfe8470c0ffe7f1120f6c91dbdaf7fe13b28102dbcddf8350",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L2:flip-polarity",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "6cb12b6b399e3fc699053b1322675dde300730686a3c76c2fb5de797459b2f02",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L2:flip-polarity",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "6cb12b6b399e3fc699053b1322675dde300730686a3c76c2fb5de797459b2f02",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L2:weaken-quantifier",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "e8be17d73ced3a7af2a2e1097bae5088b7fc7c222a3b78d168c795808888dc37",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "L2:weaken-quantifier",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "e8be17d73ced3a7af2a2e1097bae5088b7fc7c222a3b78d168c795808888dc37",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:omitted-frame",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "4e721ca036afdc469a15ec6e023449ae1e27a8678def9a6cbf913af74123544b",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:omitted-frame",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "4e721ca036afdc469a15ec6e023449ae1e27a8678def9a6cbf913af74123544b",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:extra-inverted-frame",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "dd38e69818e330832d35f08ab17a968534907a5639a3cbd175632789a1df22a7",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:extra-inverted-frame",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "dd38e69818e330832d35f08ab17a968534907a5639a3cbd175632789a1df22a7",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:wrong-state",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "94854fc6bc6e22a8cb45a21b9983f3a8fe0abcb0e4ceb0326496918960fdabfb",
+          "round_trip": true,
+          "scenarios": true,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:wrong-state",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "94854fc6bc6e22a8cb45a21b9983f3a8fe0abcb0e4ceb0326496918960fdabfb",
+          "round_trip": true,
+          "scenarios": true,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:wrong-state-omitted-frame",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "e16d496dc0e7899706a025837e47f59ffbbcf177c480d279ec9225e70a4f550b",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:wrong-state-omitted-frame",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "e16d496dc0e7899706a025837e47f59ffbbcf177c480d279ec9225e70a4f550b",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:changed-quantifier",
+          "form": "sentence",
+          "expected_observations": 140,
+          "packet_sha256": "523472b3ebb6d43fd6ed74f7fa28c758e49f404e038a470e03fe44a3a32ce83c",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:changed-quantifier",
+          "form": "hybrid",
+          "expected_observations": 140,
+          "packet_sha256": "523472b3ebb6d43fd6ed74f7fa28c758e49f404e038a470e03fe44a3a32ce83c",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        }
+      ],
+      "totals": {
+        "parsed_packets": 30,
+        "changed_typed_packets": 28,
+        "scenario_detected": 24,
+        "scenario_indistinguishable": 4,
+        "exact_roster_refused": 28
+      }
+    },
+    "cleanup": {
+      "case_results": [
+        {
+          "case": "baseline",
+          "form": "sentence",
+          "expected_observations": 24,
+          "packet_sha256": "58c1f5ac68ca2309ac860df6a0f9a93cd1fe6ff9433da5d811c0859e8b1975e4",
+          "round_trip": true,
+          "scenarios": true,
+          "exact_packet": true
+        },
+        {
+          "case": "baseline",
+          "form": "hybrid",
+          "expected_observations": 24,
+          "packet_sha256": "44dcb4a4cc450012f4e8cf4651ae4baaadb4bcb3d86db90c3b68087268f6b43b",
+          "round_trip": true,
+          "scenarios": true,
+          "exact_packet": true
+        },
+        {
+          "case": "C1:omit",
+          "packet": "refused-empty-clause-roster"
+        },
+        {
+          "case": "C1:retain-plus-inverse",
+          "form": "sentence",
+          "expected_observations": 24,
+          "packet_sha256": "6bdb4db13d1c5b258ebba9be8021404c014b99c2af8bd7610fc0fd5282e01ba7",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "C1:retain-plus-inverse",
+          "form": "hybrid",
+          "expected_observations": 24,
+          "packet_sha256": "d5cd884cb2436f1009cf054605a2ecfb3ce870ea30fd37b253d2df14811c7e9c",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "C1:flip-polarity",
+          "form": "sentence",
+          "expected_observations": 24,
+          "packet_sha256": "68d72f704d19f91012dea3b7c679837e389394674407c0ec50f699e6d329ec20",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "C1:flip-polarity",
+          "form": "hybrid",
+          "expected_observations": 24,
+          "packet_sha256": "2b337a1ba269656aa796a723abd94b553cc19c262be08d477d026f64d70c1494",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "C1:weaken-quantifier",
+          "form": "sentence",
+          "expected_observations": 24,
+          "packet_sha256": "2a397343ff692b6b250aa8a48cbdf9c8f0f5a62310544d521b11e03914354e4e",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "C1:weaken-quantifier",
+          "form": "hybrid",
+          "expected_observations": 24,
+          "packet_sha256": "7667c551e2968dc7f7992a708cbb3d9416c1dfe6e2c8bb5edb6af7b4f5b67c62",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:weakened-quantifier",
+          "form": "sentence",
+          "expected_observations": 24,
+          "packet_sha256": "2a397343ff692b6b250aa8a48cbdf9c8f0f5a62310544d521b11e03914354e4e",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:weakened-quantifier",
+          "form": "hybrid",
+          "expected_observations": 24,
+          "packet_sha256": "7667c551e2968dc7f7992a708cbb3d9416c1dfe6e2c8bb5edb6af7b4f5b67c62",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:inverted-polarity",
+          "form": "sentence",
+          "expected_observations": 24,
+          "packet_sha256": "68d72f704d19f91012dea3b7c679837e389394674407c0ec50f699e6d329ec20",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:inverted-polarity",
+          "form": "hybrid",
+          "expected_observations": 24,
+          "packet_sha256": "2b337a1ba269656aa796a723abd94b553cc19c262be08d477d026f64d70c1494",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        }
+      ],
+      "totals": {
+        "parsed_packets": 12,
+        "empty_roster_refused": 1,
+        "changed_typed_packets": 10,
+        "scenario_detected": 10,
+        "scenario_indistinguishable": 0,
+        "exact_roster_refused": 10
+      }
+    },
+    "progress": {
+      "case_results": [
+        {
+          "case": "baseline",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "5b5950e6af67248b3e61ef0fa5a64a751cda7b1d855070fb3a926264d1754ef7",
+          "round_trip": true,
+          "scenarios": true,
+          "exact_packet": true
+        },
+        {
+          "case": "baseline",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "785d2893111f6a59c8acf258f2d944551266055d45c8da839c428ea2f5938fa9",
+          "round_trip": true,
+          "scenarios": true,
+          "exact_packet": true
+        },
+        {
+          "case": "P1:omit",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "0a15469dd9be36c1fd71765392d443775f33504d9bcc1ba151400392d00d67f2",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P1:omit",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "7c99c21457dfdedf4f26e3d6de2f4b9247b850a0f2787be3618722bd10cb4a4c",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P1:retain-plus-inverse",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "f81892e864a1cf54ec94bf4b4919bc1fedce3bb78bde72240bf4f5ef13698903",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P1:retain-plus-inverse",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "52b8e1c81bb3cf649ecbd0a64278c8100a18d9668aebc92fb23b60b2757d24fc",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P1:flip-polarity",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "c06afe966c796421715152ea8236f47cca97a4423a44fb95974dd57ce8c06cd3",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P1:flip-polarity",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "8cb02cfcca4d3e450975f841183883e76fabb0938b3c59dea4a107db6428acfa",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P1:change-argument-to-1",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "230495f14c025624e83ed6d7df9a21733548ee3da6fdfaff823fb692c8d8724b",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P1:change-argument-to-1",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "c614acc3b83517f4390189fde9a2807633d3e09682808129f7fd549680290943",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P1:change-argument-to-3",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "720f9148f9dcca8db56cc5814fef61b5323065a33ee5b6819fd43ad5e4b8beac",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P1:change-argument-to-3",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "76ad8397be44b3ccbd32622aeb3a79ad0a8bfd74a859975620de7310ae0ca848",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P2:omit",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "0451aef4905164129d646a27c4c38a98f81fcbdc2f4b5e2de297c4d3da9839e5",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P2:omit",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "64552221504f334f87636bd962aa99c875758cfba535d80cf5903747cd7facd2",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P2:retain-plus-inverse",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "ecc8d30a3c4930fff8a281f2afa555c9db93f0d08dc981e2dcc1c7f00e3a266a",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P2:retain-plus-inverse",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "7c170b6ad6c2504c8b6bf45e1c36e6c1485cee29304d55d9f1be79ca703212ee",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P2:flip-polarity",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "8b70f99fcd20d45a4e5e7f7445b02d01a52537c415eb3bf8d7dc04fed64ffc1d",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P2:flip-polarity",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "8d1bef1db77c734535c71028df27d88638db4bd57202064c597b72b6735a8132",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P2:weaken-quantifier",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "c182f1c5788755beb5008d0e9eca05dabe8efd3de980a17cec8b01be7aec92dc",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P2:weaken-quantifier",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "c957a6eb367c301d0d94dc5d88eaff3424370f85d2ad87c121b471430f9a1cb0",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P2:change-argument-to-1",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "b5acdecfa8026d6631e0286b1995957b34022005c58069bda72fe25ff8e13cf8",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P2:change-argument-to-1",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "c63b06328a610bdd511fb4912ee597f95e02c1d8f51667c0e6513c9b2f798303",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P2:change-argument-to-3",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "34f3c2026324edf2a695cc502122f6557f0ed6ef2cd508ee106e4782cce7e3de",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "P2:change-argument-to-3",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "7c6a6fa096bb9bc83086ba86f30f4745929fe7f978b382d83794a894d541cca6",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:shifted-deadline",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "34f3c2026324edf2a695cc502122f6557f0ed6ef2cd508ee106e4782cce7e3de",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:shifted-deadline",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "7c6a6fa096bb9bc83086ba86f30f4745929fe7f978b382d83794a894d541cca6",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:swapped-roles",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "eb0c11b565cf56883c92c9c93ac248762387593a2395e1daabd1644254eb507a",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:swapped-roles",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "097cb2706776709e7f4f306cb33ac36b01e3c66faf8a86e0553f98d91064448e",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:missing-premise",
+          "form": "sentence",
+          "expected_observations": 16,
+          "packet_sha256": "0a15469dd9be36c1fd71765392d443775f33504d9bcc1ba151400392d00d67f2",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        },
+        {
+          "case": "historical:missing-premise",
+          "form": "hybrid",
+          "expected_observations": 16,
+          "packet_sha256": "7c99c21457dfdedf4f26e3d6de2f4b9247b850a0f2787be3618722bd10cb4a4c",
+          "round_trip": true,
+          "scenarios": false,
+          "exact_packet": false
+        }
+      ],
+      "totals": {
+        "parsed_packets": 30,
+        "changed_typed_packets": 28,
+        "scenario_detected": 28,
+        "scenario_indistinguishable": 0,
+        "exact_roster_refused": 28
+      }
+    }
+  }
+}

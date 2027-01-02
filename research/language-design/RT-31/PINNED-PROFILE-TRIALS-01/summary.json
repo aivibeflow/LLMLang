@@ -1,0 +1,521 @@
+{
+  "diagnostic": {
+    "bind-pin": {
+      "infix/1": {
+        "disposition": "accepted",
+        "elapsed_ms": 4661.110412,
+        "native_positions": 119,
+        "selected_tokens": 2
+      },
+      "json-tree/1": {
+        "disposition": "accepted",
+        "elapsed_ms": 4597.496919,
+        "native_positions": 164,
+        "selected_tokens": 2
+      },
+      "s-expression/1": {
+        "disposition": "value-error",
+        "elapsed_ms": 4073.933088,
+        "native_positions": 157,
+        "selected_tokens": 2
+      }
+    },
+    "trace-reverse": {
+      "infix/1": {
+        "disposition": "value-error",
+        "elapsed_ms": 4115.576395,
+        "native_positions": 88,
+        "selected_tokens": 1
+      },
+      "json-tree/1": {
+        "disposition": "trace-error",
+        "elapsed_ms": 3248.141028,
+        "native_positions": 126,
+        "selected_tokens": 2
+      },
+      "s-expression/1": {
+        "disposition": "value-error",
+        "elapsed_ms": 2937.105913,
+        "native_positions": 114,
+        "selected_tokens": 1
+      }
+    },
+    "value-false": {
+      "infix/1": {
+        "disposition": "value-error",
+        "elapsed_ms": 2573.083259,
+        "native_positions": 101,
+        "selected_tokens": 1
+      },
+      "json-tree/1": {
+        "disposition": "value-error",
+        "elapsed_ms": 3267.735854,
+        "native_positions": 140,
+        "selected_tokens": 1
+      },
+      "s-expression/1": {
+        "disposition": "value-error",
+        "elapsed_ms": 5313.111756,
+        "native_positions": 136,
+        "selected_tokens": 1
+      }
+    }
+  },
+  "pairs": {
+    "infix/1 / json-tree/1": {
+      "final_disposition": {
+        "differences": {
+          "bind-pin": 0,
+          "bind-unpin": 0,
+          "trace-forward": 0,
+          "trace-reverse": 0,
+          "value-false": 0,
+          "value-true": 0
+        },
+        "empirical_family_resample_extrema": [
+          0.0,
+          0.0
+        ],
+        "family_block_differences": {
+          "binding": 0.0,
+          "trace": 0.0,
+          "values": 0.0
+        },
+        "family_resample_draws": 27,
+        "left_only": [],
+        "right_only": []
+      },
+      "first_disposition": {
+        "differences": {
+          "bind-pin": 0,
+          "bind-unpin": 0,
+          "trace-forward": 0,
+          "trace-reverse": 0,
+          "value-false": 0,
+          "value-true": 0
+        },
+        "empirical_family_resample_extrema": [
+          0.0,
+          0.0
+        ],
+        "family_block_differences": {
+          "binding": 0.0,
+          "trace": 0.0,
+          "values": 0.0
+        },
+        "family_resample_draws": 27,
+        "left_only": [],
+        "right_only": []
+      }
+    },
+    "infix/1 / s-expression/1": {
+      "final_disposition": {
+        "differences": {
+          "bind-pin": 0,
+          "bind-unpin": 0,
+          "trace-forward": 0,
+          "trace-reverse": 0,
+          "value-false": 0,
+          "value-true": 0
+        },
+        "empirical_family_resample_extrema": [
+          0.0,
+          0.0
+        ],
+        "family_block_differences": {
+          "binding": 0.0,
+          "trace": 0.0,
+          "values": 0.0
+        },
+        "family_resample_draws": 27,
+        "left_only": [],
+        "right_only": []
+      },
+      "first_disposition": {
+        "differences": {
+          "bind-pin": 0,
+          "bind-unpin": 0,
+          "trace-forward": 0,
+          "trace-reverse": 0,
+          "value-false": 0,
+          "value-true": 0
+        },
+        "empirical_family_resample_extrema": [
+          0.0,
+          0.0
+        ],
+        "family_block_differences": {
+          "binding": 0.0,
+          "trace": 0.0,
+          "values": 0.0
+        },
+        "family_resample_draws": 27,
+        "left_only": [],
+        "right_only": []
+      }
+    },
+    "json-tree/1 / s-expression/1": {
+      "final_disposition": {
+        "differences": {
+          "bind-pin": 0,
+          "bind-unpin": 0,
+          "trace-forward": 0,
+          "trace-reverse": 0,
+          "value-false": 0,
+          "value-true": 0
+        },
+        "empirical_family_resample_extrema": [
+          0.0,
+          0.0
+        ],
+        "family_block_differences": {
+          "binding": 0.0,
+          "trace": 0.0,
+          "values": 0.0
+        },
+        "family_resample_draws": 27,
+        "left_only": [],
+        "right_only": []
+      },
+      "first_disposition": {
+        "differences": {
+          "bind-pin": 0,
+          "bind-unpin": 0,
+          "trace-forward": 0,
+          "trace-reverse": 0,
+          "value-false": 0,
+          "value-true": 0
+        },
+        "empirical_family_resample_extrema": [
+          0.0,
+          0.0
+        ],
+        "family_block_differences": {
+          "binding": 0.0,
+          "trace": 0.0,
+          "values": 0.0
+        },
+        "family_resample_draws": 27,
+        "left_only": [],
+        "right_only": []
+      }
+    }
+  },
+  "profiles": {
+    "infix/1": {
+      "final": 0,
+      "first": 0,
+      "recoveries": 0,
+      "repairs": 6,
+      "supported_masked_choices": 24,
+      "supported_native_positions": 676,
+      "supported_selected_tokens": 24,
+      "unsupported_final": 1,
+      "unsupported_first": 1
+    },
+    "json-tree/1": {
+      "final": 0,
+      "first": 0,
+      "recoveries": 0,
+      "repairs": 6,
+      "supported_masked_choices": 24,
+      "supported_native_positions": 806,
+      "supported_selected_tokens": 24,
+      "unsupported_final": 1,
+      "unsupported_first": 1
+    },
+    "s-expression/1": {
+      "final": 0,
+      "first": 0,
+      "recoveries": 0,
+      "repairs": 6,
+      "supported_masked_choices": 24,
+      "supported_native_positions": 791,
+      "supported_selected_tokens": 24,
+      "unsupported_final": 1,
+      "unsupported_first": 1
+    }
+  },
+  "timing": {
+    "37": {
+      "supported_totals": {
+        "infix/1": {
+          "seconds_per_success": null,
+          "supported_seconds": 72.66605806199999,
+          "supported_successes": 0
+        },
+        "json-tree/1": {
+          "seconds_per_success": null,
+          "supported_seconds": 90.28292755300001,
+          "supported_successes": 0
+        },
+        "s-expression/1": {
+          "seconds_per_success": null,
+          "supported_seconds": 76.12435797100001,
+          "supported_successes": 0
+        }
+      },
+      "times_ms_min_median_max": {
+        "bind-pin": {
+          "infix/1": [
+            5849.524866,
+            6282.658991,
+            6715.793116
+          ],
+          "json-tree/1": [
+            5642.593938,
+            5713.679183,
+            5784.764428
+          ],
+          "s-expression/1": [
+            5303.555189,
+            5599.3804144999995,
+            5895.20564
+          ]
+        },
+        "bind-unpin": {
+          "infix/1": [
+            5994.53976,
+            6545.8903125,
+            7097.240865
+          ],
+          "json-tree/1": [
+            6545.200931,
+            8657.818751,
+            10770.436571
+          ],
+          "s-expression/1": [
+            3037.891607,
+            4326.394845,
+            5614.898083
+          ]
+        },
+        "trace-forward": {
+          "infix/1": [
+            5153.374174,
+            5210.5492245,
+            5267.724275
+          ],
+          "json-tree/1": [
+            6273.638542,
+            6447.2042545,
+            6620.769967
+          ],
+          "s-expression/1": [
+            6218.008871,
+            6306.725032,
+            6395.441193
+          ]
+        },
+        "trace-reverse": {
+          "infix/1": [
+            5697.808181,
+            5769.5879715,
+            5841.367762
+          ],
+          "json-tree/1": [
+            8031.326251,
+            8059.1200195,
+            8086.913788
+          ],
+          "s-expression/1": [
+            7827.219888,
+            8318.188943000001,
+            8809.157998
+          ]
+        },
+        "unsupported-async": {
+          "infix/1": [
+            5168.063245,
+            5219.306016500001,
+            5270.548788
+          ],
+          "json-tree/1": [
+            6145.849233,
+            6234.553474,
+            6323.257715
+          ],
+          "s-expression/1": [
+            6281.913019,
+            6846.681345,
+            7411.449671
+          ]
+        },
+        "value-false": {
+          "infix/1": [
+            5622.914587,
+            6553.3082615,
+            7483.701936
+          ],
+          "json-tree/1": [
+            6723.572601,
+            6852.524453,
+            6981.476305
+          ],
+          "s-expression/1": [
+            6753.525549,
+            7213.061437,
+            7672.597325
+          ]
+        },
+        "value-true": {
+          "infix/1": [
+            5802.003819,
+            5971.03427,
+            6140.064721
+          ],
+          "json-tree/1": [
+            8759.347603,
+            9411.117115500001,
+            10062.886628
+          ],
+          "s-expression/1": [
+            6071.13403,
+            6298.428314000001,
+            6525.722598
+          ]
+        }
+      }
+    },
+    "91": {
+      "supported_totals": {
+        "infix/1": {
+          "seconds_per_success": null,
+          "supported_seconds": 46.396597314,
+          "supported_successes": 0
+        },
+        "json-tree/1": {
+          "seconds_per_success": null,
+          "supported_seconds": 56.609064462,
+          "supported_successes": 0
+        },
+        "s-expression/1": {
+          "seconds_per_success": null,
+          "supported_seconds": 55.200150717999996,
+          "supported_successes": 0
+        }
+      },
+      "times_ms_min_median_max": {
+        "bind-pin": {
+          "infix/1": [
+            3037.839774,
+            6079.594692,
+            9121.34961
+          ],
+          "json-tree/1": [
+            3846.870607,
+            4317.9046625,
+            4788.938718
+          ],
+          "s-expression/1": [
+            3260.13696,
+            3685.8168545,
+            4111.496749
+          ]
+        },
+        "bind-unpin": {
+          "infix/1": [
+            2631.114269,
+            3220.4626435,
+            3809.811018
+          ],
+          "json-tree/1": [
+            3195.125872,
+            6409.799963500001,
+            9624.474055
+          ],
+          "s-expression/1": [
+            3243.992777,
+            3412.9611235,
+            3581.92947
+          ]
+        },
+        "trace-forward": {
+          "infix/1": [
+            3401.323018,
+            4908.1696995,
+            6415.016381
+          ],
+          "json-tree/1": [
+            6593.113579,
+            7084.1725815,
+            7575.231584
+          ],
+          "s-expression/1": [
+            5819.293888,
+            8876.887259,
+            11934.48063
+          ]
+        },
+        "trace-reverse": {
+          "infix/1": [
+            3777.249133,
+            3943.5973160000003,
+            4109.945499
+          ],
+          "json-tree/1": [
+            4684.962693,
+            4728.808059000001,
+            4772.653425
+          ],
+          "s-expression/1": [
+            4302.387987,
+            5524.989024,
+            6747.590061
+          ]
+        },
+        "unsupported-async": {
+          "infix/1": [
+            2839.331038,
+            2891.337013,
+            2943.342988
+          ],
+          "json-tree/1": [
+            4009.950036,
+            4072.636532,
+            4135.323028
+          ],
+          "s-expression/1": [
+            4265.127372,
+            4302.961902999999,
+            4340.796434
+          ]
+        },
+        "value-false": {
+          "infix/1": [
+            2271.862457,
+            2432.713344,
+            2593.564231
+          ],
+          "json-tree/1": [
+            2855.046818,
+            2918.5641214999996,
+            2982.081425
+          ],
+          "s-expression/1": [
+            2906.043186,
+            3364.1201149999997,
+            3822.197044
+          ]
+        },
+        "value-true": {
+          "infix/1": [
+            2297.402227,
+            2613.7609620000003,
+            2930.119697
+          ],
+          "json-tree/1": [
+            2798.772328,
+            2845.282843,
+            2891.793358
+          ],
+          "s-expression/1": [
+            2671.823521,
+            2735.300983,
+            2798.778445
+          ]
+        }
+      }
+    }
+  }
+}

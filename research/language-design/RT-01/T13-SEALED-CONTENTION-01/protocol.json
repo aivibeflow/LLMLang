@@ -1,0 +1,26 @@
+{
+  "study": "sealed-assignment-calibration",
+  "criteria": ["c2", "c3"],
+  "experiment": "T13-SEALED-CONTENTION-01",
+  "baseline": "ef8dd373c13216569ab910e8aab776897324e63c",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can each registered T13 change distinguish a real same-tick competing writer history from its omission for both single-product orders and overlapping multi-product baskets?",
+  "starters": ["competing_orders", "overlapping_baskets"],
+  "axes": [
+    {"name": "batch_width", "rule": "Only the first configured number of registrations enter the batch. Excess arrivals return BatchFull before starting a transaction. The admitted pair must actually overlap."},
+    {"name": "precedence", "rule": "Among concurrently submitted reservations, the higher declared priority takes the writer turn first, with arrival order breaking ties. Omission admits writers in registration order."},
+    {"name": "shared_key_rule", "rule": "Deduplicate within a declared client group, so unrelated groups may use the same number, while an exact retry within the first group returns its original reply."},
+    {"name": "capacity_limit", "rule": "A separate cap on cumulative held units in the requesting group is checked inside the writer transaction after inherited duplicate and stock checks. The omitted-cap control has sufficient physical stock for both."},
+    {"name": "cancellation_priority", "rule": "A cancellation among concurrently submitted commands takes the writer turn before shipment and new reservation. The old hold is created through the same native operations and committed before the batch."}
+  ],
+  "scope": "Ten sealed public-development-disjoint histories, two or three actual SQLite writer clients at one logical tick, a real writer lock barrier and committed restart state. Overlapping baskets share a product under native atomic precheck; single-product competing orders also touch shared stock. Native stock and verified rebate providers are exact archived dependencies, host admission and concurrency remain fixture logic.",
+  "checks": [
+    "Freeze all exact private manifests and salted commitments outside repository and participant trees before execution.",
+    "Every reference contains a checked SQLITE_BUSY from an admitted contender before the first writer commits, records all actual invocations, stages, commits and replies, and completes within twelve recorded writer/admission steps.",
+    "Run each same frozen case with its own omitted-policy control. Infer real-time constraints from actual invocation and response records, enumerate permitted serializations and match complete replies and twice-reopened SQLite state with the independent order-map oracle. The reference has a witness; the omission fails the selected reference rule but is explained by its own policy.",
+    "Use exact native hold/release/sell and rebate callbacks for admitted domain operations, trace and audit each call count. Replays, key conflicts, and rejected capacity/stock requests cannot invoke native updates."
+  ],
+  "falsifier": "No actual SQL writer overlaps, an excess or rejected request invokes a native effect, any admitted actor lacks a completion or legal serial witness, an omission passes the changed policy unchanged, durable database observations disagree, or private case material leaves custody.",
+  "limits": ["No arbitrary scheduler, crash, power-loss, distributed, external delivery, proof, or participant claim"]
+}

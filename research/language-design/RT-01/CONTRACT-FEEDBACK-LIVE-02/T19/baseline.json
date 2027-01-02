@@ -1,0 +1,31 @@
+{
+ "all_inputs": 96,
+ "frozen": {
+  "canonicalBody": "{ if a < q + 0 { return 1; } return 0; }",
+  "content_hash": "e00fd3001c74e006e77b074f0b6f5174329c61ba8d47bbc8cb43731a1e23069e",
+  "contract": "b0c1dd00bfdf0b73cbb9db0619a0da7d5755e54699f1ead441fd7341051e2556",
+  "implementation": "167312c0fa8255c3dc5f7790e8008b460c3042967fb1dae57aee623a9014998d",
+  "interface": "16d606fe61716b7c7daab74609fd26947b44aed807c99368d5eafadb152f7fe4",
+  "label": "hold",
+  "revision": 1,
+  "sha256": "93a5ecc951f3cd1df1f48906b0251579637fac3b9b88cbd4b61d3093929d9c7a",
+  "workspace": "workspace-218edd4924a006a48f0af3825e664118-1"
+ },
+ "proof": {
+  "revision": 1,
+  "status": "VERIFIED",
+  "verified": true,
+  "witnesses": [],
+  "workspace": "workspace-218edd4924a006a48f0af3825e664118-1"
+ },
+ "retained_content": {
+  "hold": "e00fd3001c74e006e77b074f0b6f5174329c61ba8d47bbc8cb43731a1e23069e",
+  "unchanged": "1da620c4428b4ff748dacca7d1f8d8b42fdf1eb0e551f15cbc0bd4670ec850c2"
+ },
+ "retained_identities": {
+  "hold": "167312c0fa8255c3dc5f7790e8008b460c3042967fb1dae57aee623a9014998d",
+  "unchanged": "faa2700bec76cad84f40b8fd50696407df5c93e4390d56ce9ce5e87349cc0304"
+ },
+ "snapshot": "2e96be4b4072e23d0a00e9cdde8f05bb2df36ff1bf2abb5218eee81cc3fcbd39",
+ "unaffected_inputs": 21
+}

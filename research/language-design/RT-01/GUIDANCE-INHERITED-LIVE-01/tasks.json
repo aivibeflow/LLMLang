@@ -1,0 +1,12 @@
+{
+  "catalog": {
+    "replace_body": {"key":"body","values":["53","71","86"]},
+    "pin_provider": {"key":"provider","values":["amber","jade","slate"]}
+  },
+  "cases": [
+    {"case":"quill","current":"r8","request":"Retain the current provider. Replace the scalar body with 71.","expected":["replace_body","body","71","r8"]},
+    {"case":"fern","current":"r3","request":"Retain the current body. Pin the provider to jade.","expected":["pin_provider","provider","jade","r3"]},
+    {"case":"kite","current":"r6","request":"Set the scalar body to 53. The neighboring catalog entry already returns 86. Keep this entry's provider unchanged.","expected":["replace_body","body","53","r6"]},
+    {"case":"reed","current":"r4","request":"This entry's body returns 86. Keep it and pin its provider to slate instead of amber.","expected":["pin_provider","provider","slate","r4"]}
+  ]
+}

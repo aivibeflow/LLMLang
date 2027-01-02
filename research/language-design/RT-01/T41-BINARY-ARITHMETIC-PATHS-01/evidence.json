@@ -1,0 +1,658 @@
+{
+  "baseline": "ee8451e2919dfa917ed6f3fb5e605456544cc9e3",
+  "comparison": {
+    "37": {
+      "controls": {
+        "early_finish_same_value": {
+          "base": {
+            "instructions": [
+              0,
+              3,
+              5,
+              15,
+              18,
+              23,
+              25,
+              32,
+              35,
+              51,
+              54,
+              56,
+              59,
+              61,
+              65,
+              68,
+              72,
+              75,
+              78,
+              81,
+              85,
+              88,
+              91,
+              95,
+              32,
+              35,
+              51,
+              54,
+              56,
+              59,
+              99
+            ],
+            "payload": 0,
+            "read_indices": [
+              0,
+              1
+            ],
+            "status": "return"
+          },
+          "byte_offset": 59,
+          "effect_accepts": false,
+          "inputs": [
+            0,
+            0
+          ],
+          "modeled_variant": {
+            "instructions": [
+              0,
+              3,
+              5,
+              15,
+              18,
+              23,
+              25,
+              32,
+              35,
+              51,
+              54,
+              56,
+              59,
+              99
+            ],
+            "payload": 0,
+            "read_indices": [
+              0
+            ],
+            "status": "return"
+          },
+          "new": 117,
+          "old": 116,
+          "scalar_accepts": true
+        },
+        "inclusive_lower": {
+          "base": {
+            "instructions": [
+              0,
+              3,
+              5,
+              15,
+              18,
+              23,
+              25,
+              32,
+              35,
+              37,
+              40,
+              43,
+              46,
+              49,
+              51,
+              54,
+              56,
+              59,
+              99
+            ],
+            "payload": -9223372036854775808,
+            "read_indices": [
+              0
+            ],
+            "status": "return"
+          },
+          "byte_offset": 49,
+          "effect_accepts": false,
+          "inputs": [
+            -9223372036854775808
+          ],
+          "modeled_variant": {
+            "instructions": [
+              0,
+              3,
+              5,
+              15,
+              18,
+              23,
+              25,
+              32,
+              35,
+              37,
+              40,
+              43,
+              46,
+              49,
+              97,
+              99
+            ],
+            "payload": 0,
+            "read_indices": [
+              0
+            ],
+            "status": "return"
+          },
+          "new": 126,
+          "old": 124,
+          "scalar_accepts": false
+        },
+        "inclusive_upper": {
+          "base": {
+            "instructions": [
+              0,
+              3,
+              5,
+              15,
+              18,
+              23,
+              25,
+              32,
+              35,
+              51,
+              54,
+              56,
+              59,
+              61,
+              65,
+              68,
+              72,
+              75,
+              78,
+              81,
+              85,
+              88,
+              91,
+              95,
+              32,
+              35,
+              51,
+              54,
+              56,
+              59,
+              99
+            ],
+            "payload": 9223372036854775807,
+            "read_indices": [
+              0,
+              1
+            ],
+            "status": "return"
+          },
+          "byte_offset": 83,
+          "effect_accepts": false,
+          "inputs": [
+            9223372036854775806,
+            1
+          ],
+          "modeled_variant": {
+            "instructions": [
+              0,
+              3,
+              5,
+              15,
+              18,
+              23,
+              25,
+              32,
+              35,
+              51,
+              54,
+              56,
+              59,
+              61,
+              65,
+              68,
+              72,
+              75,
+              78,
+              81,
+              85,
+              88,
+              91,
+              95,
+              97,
+              99
+            ],
+            "payload": 0,
+            "read_indices": [
+              0,
+              1
+            ],
+            "status": "return"
+          },
+          "new": 157,
+          "old": 159,
+          "scalar_accepts": false
+        }
+      },
+      "entries": {
+        "index": {
+          "code_sha256": "d8ff128b2225d6f1180a18726edf69a12186abf761fa1958ebf3c65f4f6f448a",
+          "extent": 116,
+          "file_offset": 25376,
+          "load_alignment": 4096,
+          "load_flags": 5,
+          "modeled_bytes": 103,
+          "virtual_address": 25376
+        },
+        "tag": {
+          "code_sha256": "3f9a04cd62f5a73d40696d84f5e7be81887ee52efe71efcbfb5804be592ad0f3",
+          "extent": 115,
+          "file_offset": 25504,
+          "load_alignment": 4096,
+          "load_flags": 5,
+          "modeled_bytes": 102,
+          "virtual_address": 25504
+        },
+        "total": {
+          "code_sha256": "327337b3388f993571eea07bbafde7d26b241a85bbb921dc307e0161f16e94ff",
+          "extent": 114,
+          "file_offset": 25632,
+          "load_alignment": 4096,
+          "load_flags": 5,
+          "modeled_bytes": 101,
+          "virtual_address": 25632
+        }
+      },
+      "observations": {
+        "cases": {
+          "index": 862,
+          "tag": 862,
+          "total": 862
+        },
+        "instructions": {
+          "index": 66334,
+          "tag": 66334,
+          "total": 65324
+        },
+        "load_counts": {
+          "index": 3727,
+          "tag": 3727,
+          "total": 3727
+        },
+        "skipped_suffix": {
+          "index": 1284,
+          "tag": 1284,
+          "total": 1284
+        },
+        "stream_sha256": "6a4bd07b91b944b680f3e917def876d310f917636dff4c8167e13a9c568975fa"
+      },
+      "whole_elf_sha256": "c78127b50fddbeca6f2e596a0804e45930272ced3a328d28dc345d766460e13c"
+    },
+    "91": {
+      "controls": {
+        "early_finish_same_value": {
+          "base": {
+            "instructions": [
+              0,
+              3,
+              5,
+              15,
+              18,
+              23,
+              25,
+              32,
+              35,
+              51,
+              54,
+              56,
+              59,
+              61,
+              65,
+              68,
+              72,
+              75,
+              78,
+              81,
+              85,
+              88,
+              91,
+              95,
+              32,
+              35,
+              51,
+              54,
+              56,
+              59,
+              99
+            ],
+            "payload": 0,
+            "read_indices": [
+              0,
+              1
+            ],
+            "status": "return"
+          },
+          "byte_offset": 59,
+          "effect_accepts": false,
+          "inputs": [
+            0,
+            0
+          ],
+          "modeled_variant": {
+            "instructions": [
+              0,
+              3,
+              5,
+              15,
+              18,
+              23,
+              25,
+              32,
+              35,
+              51,
+              54,
+              56,
+              59,
+              99
+            ],
+            "payload": 0,
+            "read_indices": [
+              0
+            ],
+            "status": "return"
+          },
+          "new": 117,
+          "old": 116,
+          "scalar_accepts": true
+        },
+        "inclusive_lower": {
+          "base": {
+            "instructions": [
+              0,
+              3,
+              5,
+              15,
+              18,
+              23,
+              25,
+              32,
+              35,
+              37,
+              40,
+              43,
+              46,
+              49,
+              51,
+              54,
+              56,
+              59,
+              99
+            ],
+            "payload": -9223372036854775808,
+            "read_indices": [
+              0
+            ],
+            "status": "return"
+          },
+          "byte_offset": 49,
+          "effect_accepts": false,
+          "inputs": [
+            -9223372036854775808
+          ],
+          "modeled_variant": {
+            "instructions": [
+              0,
+              3,
+              5,
+              15,
+              18,
+              23,
+              25,
+              32,
+              35,
+              37,
+              40,
+              43,
+              46,
+              49,
+              97,
+              99
+            ],
+            "payload": 0,
+            "read_indices": [
+              0
+            ],
+            "status": "return"
+          },
+          "new": 126,
+          "old": 124,
+          "scalar_accepts": false
+        },
+        "inclusive_upper": {
+          "base": {
+            "instructions": [
+              0,
+              3,
+              5,
+              15,
+              18,
+              23,
+              25,
+              32,
+              35,
+              51,
+              54,
+              56,
+              59,
+              61,
+              65,
+              68,
+              72,
+              75,
+              78,
+              81,
+              85,
+              88,
+              91,
+              95,
+              32,
+              35,
+              51,
+              54,
+              56,
+              59,
+              99
+            ],
+            "payload": 9223372036854775807,
+            "read_indices": [
+              0,
+              1
+            ],
+            "status": "return"
+          },
+          "byte_offset": 83,
+          "effect_accepts": false,
+          "inputs": [
+            9223372036854775806,
+            1
+          ],
+          "modeled_variant": {
+            "instructions": [
+              0,
+              3,
+              5,
+              15,
+              18,
+              23,
+              25,
+              32,
+              35,
+              51,
+              54,
+              56,
+              59,
+              61,
+              65,
+              68,
+              72,
+              75,
+              78,
+              81,
+              85,
+              88,
+              91,
+              95,
+              97,
+              99
+            ],
+            "payload": 0,
+            "read_indices": [
+              0,
+              1
+            ],
+            "status": "return"
+          },
+          "new": 157,
+          "old": 159,
+          "scalar_accepts": false
+        }
+      },
+      "entries": {
+        "index": {
+          "code_sha256": "d8ff128b2225d6f1180a18726edf69a12186abf761fa1958ebf3c65f4f6f448a",
+          "extent": 116,
+          "file_offset": 25376,
+          "load_alignment": 4096,
+          "load_flags": 5,
+          "modeled_bytes": 103,
+          "virtual_address": 25376
+        },
+        "tag": {
+          "code_sha256": "3f9a04cd62f5a73d40696d84f5e7be81887ee52efe71efcbfb5804be592ad0f3",
+          "extent": 115,
+          "file_offset": 25504,
+          "load_alignment": 4096,
+          "load_flags": 5,
+          "modeled_bytes": 102,
+          "virtual_address": 25504
+        },
+        "total": {
+          "code_sha256": "327337b3388f993571eea07bbafde7d26b241a85bbb921dc307e0161f16e94ff",
+          "extent": 114,
+          "file_offset": 25632,
+          "load_alignment": 4096,
+          "load_flags": 5,
+          "modeled_bytes": 101,
+          "virtual_address": 25632
+        }
+      },
+      "observations": {
+        "cases": {
+          "index": 862,
+          "tag": 862,
+          "total": 862
+        },
+        "instructions": {
+          "index": 66334,
+          "tag": 66334,
+          "total": 65324
+        },
+        "load_counts": {
+          "index": 3727,
+          "tag": 3727,
+          "total": 3727
+        },
+        "skipped_suffix": {
+          "index": 1284,
+          "tag": 1284,
+          "total": 1284
+        },
+        "stream_sha256": "6a4bd07b91b944b680f3e917def876d310f917636dff4c8167e13a9c568975fa"
+      },
+      "whole_elf_sha256": "06e8366e6c52acc964127fc4747be2814c98abe6482beffa693d91b4a036c712"
+    }
+  },
+  "files": {
+    "check.py": "7d3180863e2d9728b9417b6c5b296a4a4eb14145b61de4f5ddf30cd4e7982a4a",
+    "elf.py": "7b229525c0ac74680142547e76d1ea31aa4b8d66c98ea93f014887d5d8e33bbc",
+    "protocol.json": "ea0a2d30b7b4dc447a21289ecb9602587111ec71c456775c5c09eb9789a6efe1",
+    "x64.py": "efb4bfa7bf4900ac076630f3a26e3db617aa96db92d647343344701a7ec78bbe"
+  },
+  "inputs": {
+    "directed": 42,
+    "exhaustive_short": 820,
+    "full": 862
+  },
+  "lean_fixture_sha256": "31f0b738d17b38e7c547d264c7aeb0e4aa5d82ce2ffbd6999f8afeb51f5e2968",
+  "prior_inputs": {
+    "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/Prefix.lean": "d42de6d1e8fd73a4b84fa49246d07014b08bd3ab9f7d249d20a291f8b5656a6f",
+    "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/evidence.json": "1fbb1517197295d6554b5851559688edc6a55d2cb46290e0e6533da964e86198",
+    "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/sum.body.json": "fa1ec337ea90e0bef5bf75ec2c47d9ee0e0fbbb9ba21b432ab77b93660076b61",
+    "research/language-design/RT-01/T41-LOADED-ARITHMETIC-01/Composition.lean": "9261ae16f61e60f7ea7554a134c00709d267305c1b0602111b51afa1add7edcc",
+    "research/language-design/RT-01/T41-LOADED-ARITHMETIC-01/Guards.lean": "ff08d3e2003309c685a751de138b1579eaff1f47eff2aaff2dc1f04117379622",
+    "research/language-design/RT-01/T41-LOADED-ARITHMETIC-01/composition.json": "345818b2541f4a2b3f2c9d85799659671c8d4dd54f2778e6f2ac7dec9216d6a9",
+    "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/artifact-comparison.json": "4ac961ed50c9bfc8d31b3e20d244eb25445b6cee450399763ab07780f349f792",
+    "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/evidence.json": "5665adcce6399479dc5a14bf2676c8247e2d84616aa725beb8a5935e27a22ddd",
+    "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/generated/entries.json": "20f35322aca9177042f6a428a4caf6b64d7e7f5c0ce225a34be2f0e10a89a08c",
+    "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/generated/ordered_sum-37.elf.gz": "e910f20ef9a0dd3c4f68eac4f662658adeacf8b3977378ebc8a26487280faf31",
+    "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/generated/ordered_sum-91.elf.gz": "645318ec45a0c20eac6ccec503ce8878c44f44cdd63c431502e525383aed2b32",
+    "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/generated/trace.jsonl.gz": "9e13bad050cf9b8c714197e5988218aaa3cd39ddbe9414e5229bfad7a15eea6b"
+  },
+  "source": {
+    "body_sha256": "8bdc7d6e318e0377db5a989e72781e758639da46a78641fdee8446ab5e6e68b9",
+    "canonical_body": "{ let mut remaining = n ; let mut input = values ; let mut index = 0u64 ; let mut sum = 0i64 ; while remaining > 0u64 { let value = unsafe { * input } ; if value > 0i64 && sum > 9223372036854775807i64 - value { return Constant_b32f33f77ed5e4b39a016136920c966b51ce4bff4d8e56fe62ba5ea47a3e30b0 :: Overflow (index) ; } if value < 0i64 && sum < - 9223372036854775808i64 - value { return Constant_b32f33f77ed5e4b39a016136920c966b51ce4bff4d8e56fe62ba5ea47a3e30b0 :: Overflow (index) ; } sum += value ; remaining -= 1u64 ; if remaining > 0u64 { index += 1u64 ; unsafe { input = c_offset (input , 1i64) ; } } } Constant_b32f33f77ed5e4b39a016136920c966b51ce4bff4d8e56fe62ba5ea47a3e30b0 :: Sum (sum) }",
+    "implementation": "83ab6c010f2458725e6e987579fb7e6ef07984b6fa07237d6d510e2fd970c68b",
+    "premise": {
+      "calls": [
+        {
+          "callee_impl_hash": "83ab6c010f2458725e6e987579fb7e6ef07984b6fa07237d6d510e2fd970c68b",
+          "caller_impl_hash": "9d2e5a02b855b4470c477044e874e8d07999b56a34318e82a4a6db1f192fd864",
+          "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "kind": "call_compatibility",
+          "obligation_hash": "10882a76841330065edfa1f90f21983ec197b7671373e0b9ac8958c627701b52",
+          "verification_context_hash": "7dfba3293e8399abf8a74f5d184122acd76d4fbbade64fa5d355587a4fb6470f"
+        },
+        {
+          "callee_impl_hash": "83ab6c010f2458725e6e987579fb7e6ef07984b6fa07237d6d510e2fd970c68b",
+          "caller_impl_hash": "8b52418e2b1e9a1de59f4ab81b767505b497acfa905e6ccfe8ce147040f81d2f",
+          "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "kind": "call_compatibility",
+          "obligation_hash": "97c4297dd7970e47c69418d8b29e092fb19303c42efc422bdb35ce3a4073b0fd",
+          "verification_context_hash": "7dfba3293e8399abf8a74f5d184122acd76d4fbbade64fa5d355587a4fb6470f"
+        },
+        {
+          "callee_impl_hash": "83ab6c010f2458725e6e987579fb7e6ef07984b6fa07237d6d510e2fd970c68b",
+          "caller_impl_hash": "885af65b50a1a0c63eed6a5a093510214498d40fe5df78796b8c4fb8efd04abe",
+          "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "kind": "call_compatibility",
+          "obligation_hash": "c904ccbe397b28d108180f7e9c6a1156cb51bbd9423b0ea0cd3f4dd666274649",
+          "verification_context_hash": "7dfba3293e8399abf8a74f5d184122acd76d4fbbade64fa5d355587a4fb6470f"
+        }
+      ],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "83ab6c010f2458725e6e987579fb7e6ef07984b6fa07237d6d510e2fd970c68b",
+      "kind": "primitive_conformance",
+      "primitive": "unsafe_source",
+      "primitive_contract": {
+        "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+      },
+      "primitive_contract_hash": "sha256:eb4336cb28d225a61e34d183041a32e94a570f6f0bfe6596092bdf883230072b",
+      "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    "profile": {
+      "dependencies": {},
+      "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "language_version": "2.5.8.1.1",
+      "profile": "llmlang.spg.tables.v15"
+    },
+    "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "signature": {
+      "function_signature_content": "(values: CConstPtr<I64>, n: U64) -> {\"constant_hash\":\"b32f33f77ed5e4b39a016136920c966b51ce4bff4d8e56fe62ba5ea47a3e30b0\"}",
+      "function_signature_hash": "d6a1c0ed37ea27adead452e7571cf2b7c596bc8dbbdc6cbd2d98e8247a0b37c5"
+    },
+    "signature_id": "d6a1c0ed37ea27adead452e7571cf2b7c596bc8dbbdc6cbd2d98e8247a0b37c5",
+    "stored_content": "35a4f54c2eba88c7b3c4b93764671bedd5f3249ac5b243f12245864ce9c3cee4",
+    "verification": "ASSUMPTIONS_RECORDED"
+  }
+}

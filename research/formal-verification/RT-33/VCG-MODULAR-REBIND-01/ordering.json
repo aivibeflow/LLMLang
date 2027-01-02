@@ -1,0 +1,6 @@
+{
+  "priorCapture": "2310d4179d85b432d0b22a62ecb29d6752a51eb8",
+  "observation": "call_safe_provider emits caller a0b9 before provider f938. The old oracle assumes provider-first and failed at the first state row. The four other arms have lexically smaller provider identities.",
+  "correction": "For the repeat, order the expected subject blocks by ascending implementation hash from apply_change_set. Keep strict within-subject order, all roles, formulas and decision tests. Address the provider mutation by nested step rather than an offset. Exclude the old positional input-count summary. Both initial traces used in developing this correction remain available. No independent held-out claim.",
+  "repeat": "Same budget and subjects for both seeds, compare the entire normalized output with the initial traces."
+}

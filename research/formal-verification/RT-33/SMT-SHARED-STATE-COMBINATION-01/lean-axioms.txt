@@ -1,0 +1,5 @@
+'individualLeaf' does not depend on any axioms
+'individualRoot' does not depend on any axioms
+'jointConflict' does not depend on any axioms
+'dropBooleanHasModel' does not depend on any axioms
+'relaxArithmeticHasModel' does not depend on any axioms

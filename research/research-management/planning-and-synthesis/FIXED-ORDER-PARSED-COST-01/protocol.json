@@ -1,0 +1,51 @@
+{
+  "registry_study_id": "synthesis-candidate-comparison",
+  "criterion": "c2",
+  "local_experiment_id": "FIXED-ORDER-PARSED-COST-01",
+  "source_revision": "2c4fecc94ca989f2fc2994f4e8e3df7f38f589f0",
+  "workload": {
+    "source": "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/workload.py",
+    "corpus": "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/evidence.json",
+    "cases": 768,
+    "order": ["a", "x", "b"],
+    "fixed_routes": {"C1": "pure", "C2": "linear_owner", "C4": "handler"},
+    "scope_only_control": "C3 has six declared schedules and may not enter a one-order ranking, even if its one-order full observation agrees"
+  },
+  "independent_semantic_controls": [
+    "Reconstruct every case and validate all fixed-order live traces with the earlier separately written reference plus the archived per-order full digest.",
+    "Check encoded selected view against the parsed trace and returned settlements. Recompute canonical action hash from the selected route, case, source, provider and order.",
+    "Exercise one C3 mailbox path per case against the same independent checker, without using those observations as its complete six-order envelope."
+  ],
+  "measurement": {
+    "runtime": "CPython 3.12.14",
+    "boundaries": ["interpret", "encode_publication"],
+    "timed_work": "warm full 768-case sweep, no assertions beyond existing evaluator assertions, live trace representation always produced; publication boundary adds canonical encoded evidence envelope",
+    "excluded_work": ["interpreter startup", "source parsing", "fixture loading and subject digest setup", "independent checks", "Git reads and writes", "SQLite authority and verification", "production runtime", "cold and incremental workloads"],
+    "process_and_wall_clocks": ["process_time_ns", "perf_counter_ns"],
+    "memory": "separate warmed sweep with tracemalloc depth one, peak live Python heap increase above tracing baseline, not allocation traffic, RSS or total heap",
+    "route_order": "all six permutations of the three routes, repeated twice for clocks and once for separately traced peak",
+    "boundary_order": "alternate the two boundary orders by pass parity, starting with interpret for hash seed 37 and encode_publication for hash seed 91",
+    "warmup": "one full sweep per route/boundary before measured rounds",
+    "cpu_affinity": "pin Linux process to explicitly passed single allowed CPU, same CPU for both recorded replays",
+    "hash_seeds": [37, 91],
+    "gc": "enabled during sweeps, force a gc.collect before each measured route sweep",
+    "timing_claim_bound": "median and observed range of paired round ratios; no independent-case inference or confidence interval"
+  },
+  "scoring": {
+    "scope": "exploratory performance only, separately for each boundary and replay; positive utility is lower cost",
+    "anchor": "C2, use ratios within identical rounds",
+    "cpu_weights": [0, 0.25, 0.5, 0.75, 1],
+    "heap_weight": "1 minus CPU weight",
+    "formula": "weighted negative natural logarithm of median paired CPU and peak heap ratios",
+    "practical_tie_ratio": 1.03,
+    "missing_measurement": "unknown relative pairwise utility bounded illustratively by plus/minus ln(1.25), not an empirical bound",
+    "missing_weights": [0, 0.25, 0.5, 0.75],
+    "missing_measurement_formula": "multiplying observed pairwise score gap by (1-m) and allowing ±m*ln(1.25) tests an illustrative missing-axis sensitivity, without imputing observations",
+    "omission_control": "separately drop CPU or heap and recompute on the remaining axis at its full surviving weight"
+  },
+  "falsifiers": [
+    "Match failures against the reference trace, exact archived digest or publication envelope prevent measurement of that route cohort.",
+    "Unpaired, unbalanced, incomplete, mixed clock/tracing or nonpositive sweeps prevent scoring.",
+    "Route preferences that change by replay, boundary, metric weight or plausible missing-axis contribution must not become integrated ranking claims."
+  ]
+}

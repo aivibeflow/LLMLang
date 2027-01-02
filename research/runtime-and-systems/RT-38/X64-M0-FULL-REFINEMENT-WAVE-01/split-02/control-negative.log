@@ -1,0 +1,25 @@
+Started at Fri Dec 25 12:52:19 GMT 2026 (polyml-5.9.2_x86_64_32-linux on a5b0c3dacc4b)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms512m -Xmx4g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/exp/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500"
+
+Session Pure/Pure
+Session Misc/Tools
+Session HOL/HOL (main)
+Session Unsorted/RT38_negative
+Building RT38_negative ...
+RT38_negative: theory RT38_negative.Control
+RT38_negative: theory RT38_negative.Control 100% (0.140s cumulated time)
+RT38_negative FAILED (see also "isabelle build_log -H Error RT38_negative")
+*** Failed to apply initial proof method (line 2 of "/workspace/exp/control-negative/Control.thy"):
+*** goal (1 subgoal):
+***  1. False
+*** At command "by" (line 2 of "/workspace/exp/control-negative/Control.thy")
+Unfinished session(s): RT38_negative
+
+Finished at Fri Dec 25 12:52:26 GMT 2026
+0:00:06 elapsed time

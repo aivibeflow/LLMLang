@@ -1,0 +1,4118 @@
+{
+  "after": {
+    "content-candidates": 189,
+    "direct-path-at-review-tree": 113,
+    "external-server-binary": 2,
+    "external-source-archive": 4,
+    "regenerated-source": 25,
+    "self-source-checker": 34,
+    "verified-historical-path": 3,
+    "verified-producer-alias": 6
+  },
+  "baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "baseline_regular_files": 6538,
+  "before": {
+    "multiple-content-candidates": 1,
+    "no-content-candidate": 163,
+    "single-content-candidate": 203,
+    "verified-historical-path": 3,
+    "verified-producer-alias": 6
+  },
+  "current_regular_files": 6989,
+  "prior_receipt_sha256": "8487334738c0ec21f1fd84cfac211bce2072d9e257db60789e4fc3417469f35b",
+  "restored_direct_path_by_suffix": {
+    ".S": 4,
+    ".bazel": 1,
+    ".cjs": 1,
+    ".cpp": 1,
+    ".fixture": 1,
+    ".in": 30,
+    ".java": 2,
+    ".js": 6,
+    ".jsonl": 1,
+    ".ld": 4,
+    ".ll": 8,
+    ".mjs": 6,
+    ".mod": 1,
+    ".rc": 1,
+    ".s": 3,
+    ".sh": 1,
+    ".sum": 1,
+    ".txt": 39,
+    ".wat": 2
+  },
+  "results": [
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_files",
+      "label": "check.mjs",
+      "path": "research/compiler-and-translation/RT-09/WASM-CHECKED-DIVISION-01/check.mjs",
+      "receipt": "research/compiler-and-translation/RT-09/WASM-CHECKED-DIVISION-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "ac068ad702e07253c82419f7038f2619bbc567dbaa481cc1f5313b0b9b7848a3"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "Probe.java",
+      "path": "research/compiler-and-translation/RT-13/BINARY64-CONTRACTION-01/Probe.java",
+      "receipt": "research/compiler-and-translation/RT-13/BINARY64-CONTRACTION-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "fca9beb29b778cbefcb1f255cb918432bf86831190b21c1260b892647cacd1fa"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.c.in",
+      "path": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.c.in",
+      "receipt": "research/compiler-and-translation/RT-13/DISPATCH-TIMING-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "d0a6dfba468e637f4b1e2daeef8977d0b78eb277141d10147f852102852f0d5f"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.cc.in",
+      "path": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.cc.in",
+      "receipt": "research/compiler-and-translation/RT-13/DISPATCH-TIMING-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "af958181400cf2bfc939278c7b510cc0060ada04b90e24b7d410cffc9f76f9ea"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.go.in",
+      "path": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.go.in",
+      "receipt": "research/compiler-and-translation/RT-13/DISPATCH-TIMING-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "b6de4c0db44fed7dcddedf1f1c116cbbb491949883a56d2d42cda66b83c7682e"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.rs.in",
+      "path": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.rs.in",
+      "receipt": "research/compiler-and-translation/RT-13/DISPATCH-TIMING-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "c40010931dad7c6ee0a2f4c8d7b8fafee7dcc099326e72a1180270297008b1a8"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/compiler-and-translation/RT-13/EXHAUSTIVE-EVIDENCE-01/axioms.txt",
+      "receipt": "research/compiler-and-translation/RT-13/EXHAUSTIVE-EVIDENCE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "15c9faaec4a37e1cdd0d32d1b7a88628acf5fbde57b593c5d4fc43cc3baa6451"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "input_sha256",
+      "label": "consumer.ll.in",
+      "path": "research/compiler-and-translation/RT-13/FFI-BIDIRECTIONAL-HOSTED-01/consumer.ll.in",
+      "receipt": "research/compiler-and-translation/RT-13/FFI-BIDIRECTIONAL-HOSTED-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "87d3b5a0efb19dafabe38784d3bf13400381d19461ad98b0c7edc1966453a2e7"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "input_sha256",
+      "label": "provider.ll.in",
+      "path": "research/compiler-and-translation/RT-13/FFI-BIDIRECTIONAL-HOSTED-01/provider.ll.in",
+      "receipt": "research/compiler-and-translation/RT-13/FFI-BIDIRECTIONAL-HOSTED-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "5e76525c405aa9850cc6e78020742b5f0b2828c786ad34960e93f4ad08ef12e2"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/FFI-LINUX-TRIPLE-REPLAY-01/abi.h"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "abi.h",
+      "receipt": "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/evidence.json",
+      "sha256": "51554a98baa48a90613c1f316e413bb6d293d9a8c8b6726d602eed0bf099312d"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/FFI-LINUX-TRIPLE-REPLAY-01/provider.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "provider.c",
+      "receipt": "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/evidence.json",
+      "sha256": "3217c68a235602045a154380546d006401d78a5985c629da84a3f6f28d264d83"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/compiler-and-translation/RT-13/FFI-EMBEDDED-CPYTHON-01/check.py",
+      "producer_line": 47,
+      "receipt": "research/compiler-and-translation/RT-13/FFI-EMBEDDED-CPYTHON-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "f2c4db30865b820527dbd495b9b729594cb5040376fe20f7d37e74f12f20b3d4"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "arm.S",
+      "path": "research/compiler-and-translation/RT-13/FFI-FREESTANDING-ARCHIVE-01/arm.S",
+      "receipt": "research/compiler-and-translation/RT-13/FFI-FREESTANDING-ARCHIVE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "9d970ca13ec9bdb63dbe11c4fc096a925d581a93f6c0392128bea19e549b8b3f"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "arm.ld",
+      "path": "research/compiler-and-translation/RT-13/FFI-FREESTANDING-ARCHIVE-01/arm.ld",
+      "receipt": "research/compiler-and-translation/RT-13/FFI-FREESTANDING-ARCHIVE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "ba2e9ebcb241bdfd9cd319833fe388007d8295e0fadb96eeecb03c100e77b81a"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "riscv.S",
+      "path": "research/compiler-and-translation/RT-13/FFI-FREESTANDING-ARCHIVE-01/riscv.S",
+      "receipt": "research/compiler-and-translation/RT-13/FFI-FREESTANDING-ARCHIVE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "0fe2e64360a86fbd3d669020d3349b70306b5c9c18a409d254bb33be390a4967"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "riscv.ld",
+      "path": "research/compiler-and-translation/RT-13/FFI-FREESTANDING-ARCHIVE-01/riscv.ld",
+      "receipt": "research/compiler-and-translation/RT-13/FFI-FREESTANDING-ARCHIVE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "b76a80b9aa451a70819cca305d3a009fd23333dd29954bbdcc6a89ceb00a3a5e"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "xtensa.s",
+      "path": "research/compiler-and-translation/RT-13/FFI-FREESTANDING-ARCHIVE-01/xtensa.s",
+      "receipt": "research/compiler-and-translation/RT-13/FFI-FREESTANDING-ARCHIVE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "f13719b4bbda357fcb96ac3989247dcfb7bca1fc0da44c606b00df909c272246"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/compiler-and-translation/RT-13/FFI-HOSTED-PROFILE-MATRIX-01/check.py",
+      "producer_line": 105,
+      "receipt": "research/compiler-and-translation/RT-13/FFI-HOSTED-PROFILE-MATRIX-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "aa1002ecc45485e862b3ee711794a962a0706a47f84f53e5c8d678d6e4e26f70"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/compiler-and-translation/RT-13/FFI-MACHO-CODE-DIRECTORY-01/check.py",
+      "producer_line": 117,
+      "receipt": "research/compiler-and-translation/RT-13/FFI-MACHO-CODE-DIRECTORY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "c4de629451d0465c9d458f321722586112bb81235a55e68cadc3f6184ef245a5"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "Consumer.java",
+      "path": "research/compiler-and-translation/RT-13/FFI-SIX-LANGUAGE-EXPORT-01/Consumer.java",
+      "receipt": "research/compiler-and-translation/RT-13/FFI-SIX-LANGUAGE-EXPORT-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "c818e9da14d3c45ae2b56df8ee648131623cf7ca0b6ad75fc5b07b9a4f9694db"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "provider.c.in",
+      "path": "research/compiler-and-translation/RT-13/FFI-SIX-LANGUAGE-EXPORT-01/provider.c.in",
+      "receipt": "research/compiler-and-translation/RT-13/FFI-SIX-LANGUAGE-EXPORT-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "fac5d9ba752f7bb2d35a466d4c1dfa64f2a448a054c7b318b75c37e9c564ddeb"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "adapter.h.in",
+      "path": "research/compiler-and-translation/RT-13/FFI-TYPED-HEADER-IMPORT-01/adapter.h.in",
+      "receipt": "research/compiler-and-translation/RT-13/FFI-TYPED-HEADER-IMPORT-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "387c2ae8551a864aabd431c683ccb55cbf41cb72e405d419201a60830de6ff49"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/integer_fixture.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "integer_fixture.py",
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-CPP-INTEGERS-01/evidence.json",
+      "sha256": "6bed6b7656e9da90f82c14d8fa8d14cf0e560ec3f5d315cc231b979fcfdd020e"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/llvm_integer_probe.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "llvm_integer_probe.py",
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-CPP-INTEGERS-01/evidence.json",
+      "sha256": "7f73edf6053bab7e39312af51b06e02611bb9ddcef6734befb749296ed30901a"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/integer_fixture.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "integer_fixture.py",
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-GO-INTEGERS-01/evidence.json",
+      "sha256": "6bed6b7656e9da90f82c14d8fa8d14cf0e560ec3f5d315cc231b979fcfdd020e"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/llvm_integer_probe.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "llvm_integer_probe.py",
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-GO-INTEGERS-01/evidence.json",
+      "sha256": "7f73edf6053bab7e39312af51b06e02611bb9ddcef6734befb749296ed30901a"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "input_sha256",
+      "label": "host.java.in",
+      "path": "research/compiler-and-translation/RT-13/GENERATED-JAVA-INTEGERS-01/host.java.in",
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-JAVA-INTEGERS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "afc622eafb4081ad43629cc450e1b55ed85a287ecd0a8bd37a99f3596b2d0494"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/integer_fixture.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "integer_fixture.py",
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-JAVA-INTEGERS-01/evidence.json",
+      "sha256": "6bed6b7656e9da90f82c14d8fa8d14cf0e560ec3f5d315cc231b979fcfdd020e"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/llvm_integer_probe.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "llvm_integer_probe.py",
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-JAVA-INTEGERS-01/evidence.json",
+      "sha256": "7f73edf6053bab7e39312af51b06e02611bb9ddcef6734befb749296ed30901a"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/integer_fixture.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sources_sha256",
+      "label": "integer_fixture.py",
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-RUST-INTEGERS-01/evidence.json",
+      "sha256": "6bed6b7656e9da90f82c14d8fa8d14cf0e560ec3f5d315cc231b979fcfdd020e"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/llvm_integer_probe.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sources_sha256",
+      "label": "llvm_integer_probe.py",
+      "receipt": "research/compiler-and-translation/RT-13/GENERATED-RUST-INTEGERS-01/evidence.json",
+      "sha256": "7f73edf6053bab7e39312af51b06e02611bb9ddcef6734befb749296ed30901a"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/compiler-and-translation/RT-13/GRAPH-OCCURRENCE-01/axioms.txt",
+      "receipt": "research/compiler-and-translation/RT-13/GRAPH-OCCURRENCE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "51a513a7dfd9cd4c05905251e4d569b2fbf1ae308f45e8fd437cc4c7c16d4e7e"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/orc.cpp"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "JIT-MATERIALIZATION-01/orc.cpp",
+      "receipt": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/evidence.json",
+      "sha256": "daafdd2597d2a23e7f3816b59b0f2a7bc7ed6c4bbc365ce7f83d0fb0afee0c23"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "JIT-SHARED-CONFORMANCE-01/run.py",
+      "receipt": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/evidence.json",
+      "sha256": "4450ac4c1f1d0881f469016fce4efc88adecb35a217b4b51ff6160dc31aa7d74"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/Cargo.lock",
+        "research/compiler-and-translation/RT-13/cranelift-checked-add/Cargo.lock"
+      ],
+      "classification": "multiple-content-candidates",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "cranelift-checked-add/Cargo.lock",
+      "receipt": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/evidence.json",
+      "sha256": "a1e15c5bf9db982ca119a5837dd34e77c6377fa7725f1fee41300ecc6f7491b7"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/cranelift-checked-add/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "cranelift-checked-add/run.py",
+      "receipt": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/evidence.json",
+      "sha256": "1842048aaa533448861792b826fc380721fedd5910989dae15e15c24fb0aa730"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/cranelift-checked-add/src/main.rs"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "cranelift-checked-add/src/main.rs",
+      "receipt": "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/evidence.json",
+      "sha256": "01aa9fa2b764fbb31d254ede34df3d6d978aa3e7b218940fbafb853c084609e2"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "jit.ll",
+      "path": "research/compiler-and-translation/RT-13/JIT-UNWIND-01/jit.ll",
+      "receipt": "research/compiler-and-translation/RT-13/JIT-UNWIND-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "9a18e159590b1ee76826a4cd346a727e11d629e534e6504c21b06b3228da9abe"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "orc.cpp",
+      "path": "research/compiler-and-translation/RT-13/JIT-UNWIND-01/orc.cpp",
+      "receipt": "research/compiler-and-translation/RT-13/JIT-UNWIND-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "832cc2c6206494772a027e4a2af03e30df1c2989eacf2b7dac583729acc3f14e"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/compiler-and-translation/RT-13/LLVM-CHOICE-REFINEMENT-01/axioms.txt",
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-CHOICE-REFINEMENT-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "2f47a42e5595dcd8175f9e94ab8d3335f72b39d2d2b35dd223bc4896bca42125"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "freeze.ll",
+      "path": "research/compiler-and-translation/RT-13/LLVM-CHOICE-REFINEMENT-01/freeze.ll",
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-CHOICE-REFINEMENT-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "d5aa810da7b5a90e1940891b3cd378e6cdea4f91b1e75c1cab93e1b70978592a"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "source_sha256",
+      "generated_sha256": "844e56ad44e8f30fc9eacf3d1e25a294fdd9c05140926f15ca8734c9848ec1cb",
+      "label": "generated_header",
+      "producer": "research/compiler-and-translation/RT-13/LLVM-DYNAMIC-ROUNDING-01/run.py",
+      "producer_sha256": "4925a4df4c5577ee167bed8df9a347f03a33c8196ff9a6d0b6aabeb664c6bb43",
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-DYNAMIC-ROUNDING-01/evidence.json",
+      "sha256": "844e56ad44e8f30fc9eacf3d1e25a294fdd9c05140926f15ca8734c9848ec1cb"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "source_sha256",
+      "generated_sha256": "2fdcc9ebf3a569a9e340a5f32c270a5017e4d433edda3d6df85b35ab0d5e9b3d",
+      "label": "generated_ir",
+      "producer": "research/compiler-and-translation/RT-13/LLVM-DYNAMIC-ROUNDING-01/run.py",
+      "producer_sha256": "4925a4df4c5577ee167bed8df9a347f03a33c8196ff9a6d0b6aabeb664c6bb43",
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-DYNAMIC-ROUNDING-01/evidence.json",
+      "sha256": "2fdcc9ebf3a569a9e340a5f32c270a5017e4d433edda3d6df85b35ab0d5e9b3d"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/LLVM-DYNAMIC-ROUNDING-01/host.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "host_c",
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-DYNAMIC-ROUNDING-01/evidence.json",
+      "sha256": "4d7d3ca0ff343c7652efdfb04983b78be33ab6257cbadbc2760b015057450cac"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-05/F64-I64-CONVERSION-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "evidence.json",
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-F64-I64-LOWERING-01/evidence.json",
+      "sha256": "5990c6083f41c058ef36e2aef6b07cd648a6b57f5c111e5aef0c782e0476e260"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "lowerings.ll",
+      "path": "research/compiler-and-translation/RT-13/LLVM-F64-I64-LOWERING-01/lowerings.ll",
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-F64-I64-LOWERING-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "33da72f3d42886fb06ba19578c466d7c576409b38456af03710b338bdffc7063"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "operations.ll",
+      "path": "research/compiler-and-translation/RT-13/LLVM-FP-FLAGS-01/operations.ll",
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-FP-FLAGS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "138f20fb669b86806a00e56d0ca54b9ea3337a4581b469ee0e47577281973ecc"
+    },
+    {
+      "candidates": [
+        "research/compiler-and-translation/RT-13/BINARY64-CONTRACTION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "run.py",
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-FP-FLAGS-01/evidence.json",
+      "sha256": "a1c280d533073037061b313c8cd68c55dbbcfc303cd618be10efcbf21cab23ce"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "fixture.ll",
+      "path": "research/compiler-and-translation/RT-13/LLVM-INBOUNDS-LOAD-01/fixture.ll",
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-INBOUNDS-LOAD-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "b01d828a3f95ed122374f016ad0fa2336579df50e7da23e87e26fffc10c5dff0"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "operation.ll",
+      "path": "research/compiler-and-translation/RT-13/LLVM-ROUNDING-LTO-01/operation.ll",
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-ROUNDING-LTO-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "7fc305509151bc44fca082b8f96f7c0f56bdca13fa97571e7b8f26c1e27c4a69"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "wrappers.ll",
+      "path": "research/compiler-and-translation/RT-13/LLVM-ROUNDING-LTO-01/wrappers.ll",
+      "receipt": "research/compiler-and-translation/RT-13/LLVM-ROUNDING-LTO-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "1f3dac13ee440cbb57a63bc14a77a8a12804ba95cb1adf3d4f7d7710c7607152"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "Observer.java.in",
+      "path": "research/compiler-and-translation/RT-13/ORDERED-ROLLBACK-CROSS-BACKEND-01/Observer.java.in",
+      "receipt": "research/compiler-and-translation/RT-13/ORDERED-ROLLBACK-CROSS-BACKEND-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "d26e57c4720ebd9e7f14c7e145198116d591fb2998bdfa19e9da0d26a999bd97"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "observer.cpp.in",
+      "path": "research/compiler-and-translation/RT-13/ORDERED-ROLLBACK-CROSS-BACKEND-01/observer.cpp.in",
+      "receipt": "research/compiler-and-translation/RT-13/ORDERED-ROLLBACK-CROSS-BACKEND-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "a3869016b3e57a8637b41cf4d7f22fcd34f935d0d6caf37a26e9a122d13bc159"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "observer.go.in",
+      "path": "research/compiler-and-translation/RT-13/ORDERED-ROLLBACK-CROSS-BACKEND-01/observer.go.in",
+      "receipt": "research/compiler-and-translation/RT-13/ORDERED-ROLLBACK-CROSS-BACKEND-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "e5e053dc196b85ea2aabb8eb75eb6c6ea60ab52d9b3aef7cb0aa278c891da651"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "observer.py.in",
+      "path": "research/compiler-and-translation/RT-13/ORDERED-ROLLBACK-CROSS-BACKEND-01/observer.py.in",
+      "receipt": "research/compiler-and-translation/RT-13/ORDERED-ROLLBACK-CROSS-BACKEND-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "0ddc65612283ff7dc1196c7c56a55e3932008e364a2accebdd05aa1ebb3a23f5"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "observer.rs.in",
+      "path": "research/compiler-and-translation/RT-13/ORDERED-ROLLBACK-CROSS-BACKEND-01/observer.rs.in",
+      "receipt": "research/compiler-and-translation/RT-13/ORDERED-ROLLBACK-CROSS-BACKEND-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "a6fe633764e475f3e1c2ffb0a229d7420ed76884ef7c42a6c7bc6174f524a41e"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/compiler-and-translation/RT-13/PASS-COMPOSITION-01/axioms.txt",
+      "receipt": "research/compiler-and-translation/RT-13/PASS-COMPOSITION-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "8a39b98055454a90f814baf068968727613ad51a09e789c6ac7ac2eed1ce308a"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_files",
+      "label": "host.mjs",
+      "path": "research/compiler-and-translation/RT-13/WASI-REACTOR-WRITE-01/host.mjs",
+      "receipt": "research/compiler-and-translation/RT-13/WASI-REACTOR-WRITE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "ff6d0ee8e0f36bfc95526401559d2e4349015ddf232f1c8a1ce91e960046c87a"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_files",
+      "label": "write.wat",
+      "path": "research/compiler-and-translation/RT-13/WASI-REACTOR-WRITE-01/write.wat",
+      "receipt": "research/compiler-and-translation/RT-13/WASI-REACTOR-WRITE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "a369e091a55c62a8d28ecdb824201c14747cc1b435b31bc4dd42478b35e8a397"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "check.mjs",
+      "path": "research/compiler-and-translation/RT-13/WASM-MEMORY64-01/check.mjs",
+      "receipt": "research/compiler-and-translation/RT-13/WASM-MEMORY64-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "f6aac5181731d2ee867d9fb15718ec6cc78c53ca395ced0e5ef5c5c7f95341dc"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "view.wat",
+      "path": "research/compiler-and-translation/RT-13/WASM-MEMORY64-01/view.wat",
+      "receipt": "research/compiler-and-translation/RT-13/WASM-MEMORY64-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "a9622a89f4aefa8580ae61ce901bd74620625ba462732bc0dae73ff1caad5791"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/check.py",
+      "producer_line": 149,
+      "receipt": "research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "7fb2c9c5eee6fed9a7795d5de4d4be8cb5953ee002a81659870e68dcc152ba9b"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "Makefile.fixture",
+      "path": "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/Makefile.fixture",
+      "receipt": "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "b6a79787040f69a4600d8dea4a2e3fb7971dad81e01d638e19eaf51930fe0bc0"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "research/compiler-and-translation/RT-30/C-FAMILY-ROUNDTRIP-01/original.c.in",
+      "path": "research/compiler-and-translation/RT-30/C-FAMILY-ROUNDTRIP-01/original.c.in",
+      "receipt": "research/compiler-and-translation/RT-30/C-FAMILY-ROUNDTRIP-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "c33f8423c1656ca764b1a84f6f6092663267c5f845715e247799cd144a958b1c"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "research/compiler-and-translation/RT-30/GO-ROUNDTRIP-01/original.go.in",
+      "path": "research/compiler-and-translation/RT-30/GO-ROUNDTRIP-01/original.go.in",
+      "receipt": "research/compiler-and-translation/RT-30/GO-ROUNDTRIP-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "04fe663e39cd614cb3fa9501f6c8fd5516b796c5f519d1530c1b14cbe51cec8e"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/host.rs.in",
+      "path": "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/host.rs.in",
+      "receipt": "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "57cffe8baa58360c4832ea88293a43d385fe6ebba9a0d7787268507d66e358ea"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/original.rs.in",
+      "path": "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/original.rs.in",
+      "receipt": "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "369417d26e73c00226c7ab351e6d7ee1a758417015d037259e4315faa11fbe46"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "adapter.c.in",
+      "path": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.c.in",
+      "receipt": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "d0a6dfba468e637f4b1e2daeef8977d0b78eb277141d10147f852102852f0d5f"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "adapter.cc.in",
+      "path": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.cc.in",
+      "receipt": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "af958181400cf2bfc939278c7b510cc0060ada04b90e24b7d410cffc9f76f9ea"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "adapter.go.in",
+      "path": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.go.in",
+      "receipt": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "b6de4c0db44fed7dcddedf1f1c116cbbb491949883a56d2d42cda66b83c7682e"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "adapter.rs.in",
+      "path": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/adapter.rs.in",
+      "receipt": "research/compiler-and-translation/RT-30/SHARED-C-RUNTIME-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "c40010931dad7c6ee0a2f4c8d7b8fafee7dcc099326e72a1180270297008b1a8"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "research/compiler-and-translation/RT-30/C-FAMILY-ROUNDTRIP-01/original.c.in",
+      "path": "research/compiler-and-translation/RT-30/C-FAMILY-ROUNDTRIP-01/original.c.in",
+      "receipt": "research/compiler-and-translation/RT-30/WRAPPING-TRANSLATION-MATRIX-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "c33f8423c1656ca764b1a84f6f6092663267c5f845715e247799cd144a958b1c"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "research/compiler-and-translation/RT-30/GO-ROUNDTRIP-01/original.go.in",
+      "path": "research/compiler-and-translation/RT-30/GO-ROUNDTRIP-01/original.go.in",
+      "receipt": "research/compiler-and-translation/RT-30/WRAPPING-TRANSLATION-MATRIX-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "04fe663e39cd614cb3fa9501f6c8fd5516b796c5f519d1530c1b14cbe51cec8e"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/host.rs.in",
+      "path": "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/host.rs.in",
+      "receipt": "research/compiler-and-translation/RT-30/WRAPPING-TRANSLATION-MATRIX-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "57cffe8baa58360c4832ea88293a43d385fe6ebba9a0d7787268507d66e358ea"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/original.rs.in",
+      "path": "research/compiler-and-translation/RT-30/RUST-WRAPPING-ROUNDTRIP-01/original.rs.in",
+      "receipt": "research/compiler-and-translation/RT-30/WRAPPING-TRANSLATION-MATRIX-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "369417d26e73c00226c7ab351e6d7ee1a758417015d037259e4315faa11fbe46"
+    },
+    {
+      "classification": "verified-producer-alias",
+      "disposition": "verified-producer-alias",
+      "field": "source_sha256",
+      "label": "differential_runner",
+      "path": "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX-01/run.py",
+      "receipt": "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "36be515b4f855619c4e7aac077cb85cb54042553d2a143c3ae444afb92a7bb6f"
+    },
+    {
+      "classification": "verified-producer-alias",
+      "disposition": "verified-producer-alias",
+      "field": "source_sha256",
+      "label": "original_runner",
+      "path": "research/formal-verification/CONTRACT-CNL-01/run.py",
+      "receipt": "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "0cd786d00578c78a768ca09cb5a87f3304d376f80890624a4d21f603eedd2a7b"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/BOOLEAN-EFFECT-ORDER-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/BOOLEAN-EFFECT-ORDER-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "e7a5117fe01982b5b46896960713e5d0aefb30c1a5c8f34205604c1a8579977d"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/CALL-EVALUATION-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/CALL-EVALUATION-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "d4b0c83f789d0c8003418ee033d04d37a4907b5b21f3f7a6d91a1e37c9f3fa0e"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/CHECKED-BYTE-PROOF-ROUTES-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/CHECKED-BYTE-PROOF-ROUTES-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "0285a7d8762a1180049a5feca37518b31c3eec7a92ac0ada9745bdf2da57782e"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/COHERENT-ENVIRONMENT-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/COHERENT-ENVIRONMENT-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "34fe4b25b0c11cc6cb1800d4e74325df3b3f6a6e365157f358edfe7826952d65"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/CONTROL-SEMANTIC-ACCOUNTS-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/CONTROL-SEMANTIC-ACCOUNTS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "fcfdb55c4f8e1392881c2dfb0c0bd3b17b0ced3c725ca50cd4ab311d8bfb0ffe"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/formal-verification/RT-07/DAFNY-INVARIANT-SCOPE-01/check.py",
+      "producer_line": 171,
+      "receipt": "research/formal-verification/RT-07/DAFNY-INVARIANT-SCOPE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "11b14e97868d149a918c4ae5385eae084b70b1b02562ac1b79da870465eca364"
+    },
+    {
+      "candidates": [
+        "research/formal-verification/RT-07/DAFNY-ACCEPTANCE-01/Cases.dfy"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "Cases.dfy",
+      "receipt": "research/formal-verification/RT-07/DAFNY-TRANSFER-BOUNDARIES-01/evidence.json",
+      "sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/DEAD-STORE-BOUNDARY-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/DEAD-STORE-BOUNDARY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "3456a185e1980cd81dab031d2fb874988e445e9c52efd9e6fafb599479625263"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/DECLARED-OBSERVATIONS-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/DECLARED-OBSERVATIONS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "beb3d851fafcd86a0810b55d3157fe76bb3e0131d630d83de47d1cc3ef4593b2"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/ENVIRONMENT-BOUNDARY-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/ENVIRONMENT-BOUNDARY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "17c14cd28832f5b50793db729ecf8f425cc178006efc92bcc0034280c64d0279"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/IDENTICAL-BRANCH-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/IDENTICAL-BRANCH-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "bf4250ac484c06b0c6f52c50568f0569bfd3046da2ab4947864a1af135d3f66d"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/JOINT-OBSERVATION-REFINEMENT-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/JOINT-OBSERVATION-REFINEMENT-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "3eaf91a706091340cee14a569f919702cd26d4834babf87ad98502bbd47ea595"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/NONDETERMINISTIC-REFINEMENT-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/NONDETERMINISTIC-REFINEMENT-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "edf30ddf82af5746449c50e508aa8dc7401a5c1f095a4b980131017d95de5935"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/NONVACUOUS-CONTRACTS-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/NONVACUOUS-CONTRACTS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "4dc0f606274d135827a24629eb75d129078d83a30474ed5aa2c03b0a72476051"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/PARTIAL-OUTPUT-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/PARTIAL-OUTPUT-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "ff274af3bc870e1bd89ce41c53884ebbc1a29b84da4b0f19ce81387e945f78a0"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/PROOF-ADEQUACY-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/PROOF-ADEQUACY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "63f84553cb5e3550b6f579866c54170b195acb2e34ff48e841fd0c677dcee1cf"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/PROOF-STATUS-HISTORY-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/PROOF-STATUS-HISTORY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "ac71706bfb686848fbf3f4aaba20341e9a01dbe35e2bc2250880b46904bf206c"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/RECOVERY-CONTRACTS-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/RECOVERY-CONTRACTS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "15a7b31eb3adf1e121e4a6821a439f516655c87ed484c24b64b1189491e766f6"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-07/SEQUENTIAL-CONTRACTS-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/SEQUENTIAL-CONTRACTS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "5eb9a3cc17e05cdc71d04a423b10c8d314b1c263671f669bbaa2211e9a622202"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LLMLangLogosBinding.lean"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "LLMLangLogosBinding.lean",
+      "receipt": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/evidence.json",
+      "sha256": "d97967f3743afce4e6c8d427e0fa9fed537a7d310ac8699b3745a12b598eea00"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/qf_lia_ir.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "qf_lia_ir.py",
+      "receipt": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/evidence.json",
+      "sha256": "54f71963d3bcfd5bf6a9549001ad4febeb96b8e6c11a9ce5febf2ae569fb3f01"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/qf_lia_profile.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "qf_lia_profile.py",
+      "receipt": "research/formal-verification/RT-07/STRICT-QFLIA-ADMISSION-01/evidence.json",
+      "sha256": "5adc1f7bc40a2f59b4439a2a3572d7e2e37043511907034f91dbe52ce948699c"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/RT-04-01/rt03_reference.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "rt03_reference.py",
+      "receipt": "research/formal-verification/RT-07/THREE-SEMANTICS-01/evidence.json",
+      "sha256": "9aa14d41f837c3c0bae137f6732b72ff9edb0b70a31f1f966639124be98ed8d8"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/RT-04-01/rt03_smallstep.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "rt03_smallstep.py",
+      "receipt": "research/formal-verification/RT-07/THREE-SEMANTICS-01/evidence.json",
+      "sha256": "79516cb51e8ec6f505ab8833646f42415eb1e5f46171aac399b41c6652ed7459"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "input_sha256",
+      "label": "research/formal-verification/RT-07/CHECKED-BYTE-PROOF-ROUTES-01/axioms.txt",
+      "path": "research/formal-verification/RT-07/CHECKED-BYTE-PROOF-ROUTES-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-07/TRUST-CROSSWALK-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "0285a7d8762a1180049a5feca37518b31c3eec7a92ac0ada9745bdf2da57782e"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-32/CALLER-EVIDENCE-STATES-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-32/CALLER-EVIDENCE-STATES-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "366ae31410ba3b5a74a783aa6dcfaaa68004f012d13c6d587e002bd2a3062272"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-32/CONDITIONAL-EMBEDDINGS-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-32/CONDITIONAL-EMBEDDINGS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "6d9da687cd195e91e9d512cf22ad3ad895e7db96126ac7538793b4bdbc7823fd"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "22e4676ea701222e18e120a87c39faf6c8b7a05aa23611811aaa11b4402f25f5",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay0.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "22e4676ea701222e18e120a87c39faf6c8b7a05aa23611811aaa11b4402f25f5"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "eea4741572956ca9aba29d6ca9bd1a921578c2c9e763c7396c562057b1c5ae78",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay128.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "eea4741572956ca9aba29d6ca9bd1a921578c2c9e763c7396c562057b1c5ae78"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "c56bb8c9676be4385a5ed187253fec1f194aa559d9c4aab3924dc51b0a0e9881",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay192.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "c56bb8c9676be4385a5ed187253fec1f194aa559d9c4aab3924dc51b0a0e9881"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "b60f92df314d1fe8ddf2304fe4780335881ba3f65d3b44808c5a09d63db4b732",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay256.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "b60f92df314d1fe8ddf2304fe4780335881ba3f65d3b44808c5a09d63db4b732"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "9668d065d4962b074456711668c6de1ac09a6bbddb885be53797a6645d1fff39",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay320.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "9668d065d4962b074456711668c6de1ac09a6bbddb885be53797a6645d1fff39"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "39663c66074f0a54dd7f0c36e7a049029cb364e74414661132bd9d9b5e9bd284",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay384.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "39663c66074f0a54dd7f0c36e7a049029cb364e74414661132bd9d9b5e9bd284"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "d49396e69cbb80812a276a73b6bb90976e58476a9244cfa55269a15f49e37e19",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay448.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "d49396e69cbb80812a276a73b6bb90976e58476a9244cfa55269a15f49e37e19"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "2f923197871406c1fed387f3ea6adcbc99cbd0d7a149d4020bba8b5e298e5f3a",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay512.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "2f923197871406c1fed387f3ea6adcbc99cbd0d7a149d4020bba8b5e298e5f3a"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "88eb756bde7659ac0fbf0cc9d1238fefb9ee84bcae91ad391871a3f754d3ef07",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay576.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "88eb756bde7659ac0fbf0cc9d1238fefb9ee84bcae91ad391871a3f754d3ef07"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "037cb8438956a1bc43793a0302eee927dadf367b7957346b116f9fefa35b28b0",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay64.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "037cb8438956a1bc43793a0302eee927dadf367b7957346b116f9fefa35b28b0"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "67975da76e7c15b35e7720da7964187e8e1622bfde85a4afeddb84f4863fa2ab",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay640.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "67975da76e7c15b35e7720da7964187e8e1622bfde85a4afeddb84f4863fa2ab"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "b5fc3ba09e44914f56a2b63d89d4aaf9504d4c5e8cc9f241104eab09c8b92732",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay704.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "b5fc3ba09e44914f56a2b63d89d4aaf9504d4c5e8cc9f241104eab09c8b92732"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "9ed852165f66d18031a79534dff806019a0762354df99875a913c1f1aff6eced",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay768.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "9ed852165f66d18031a79534dff806019a0762354df99875a913c1f1aff6eced"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "be98ec07b63f205d7423f21ec65ada1dd7e89bf00d1ded9f4fe1d22228a0a9d8",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay832.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "be98ec07b63f205d7423f21ec65ada1dd7e89bf00d1ded9f4fe1d22228a0a9d8"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "270d11e3564699af31be7c558ffdbe6d4d4a8e9d1c87d00974bd3d3775714d8f",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay896.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "270d11e3564699af31be7c558ffdbe6d4d4a8e9d1c87d00974bd3d3775714d8f"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "archive_replay_sources_sha256",
+      "generated_sha256": "aa7003e226022cd3a1bd8e4c7483ce2fd7ba057d9c5973a3bbd29fb80f5b42f4",
+      "input_archive": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "input_archive_sha256": "d6bb67b8007e34185cebfbecccf0c318dfda471b124084a5fb2f39899aab63e5",
+      "label": "Replay960.lean",
+      "producer": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/run.py",
+      "producer_sha256": "60967639352bbc191dfb18212063c508ddc48423dedda57823d630a0412a62c3",
+      "receipt": "research/formal-verification/RT-32/F64-EXTREMA-GUARD-01/evidence.json",
+      "sha256": "aa7003e226022cd3a1bd8e4c7483ce2fd7ba057d9c5973a3bbd29fb80f5b42f4"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/formal-verification/RT-32/SPG-PDG-OCCURRENCES-01/axioms.txt",
+      "receipt": "research/formal-verification/RT-32/SPG-PDG-OCCURRENCES-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "395bb3da230dba30d837068ac6673bcab2bd718ef0787950cab73ee069b8444a"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "capture-boogie.sh",
+      "path": "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh",
+      "receipt": "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/baml_src/main.baml"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "baml_source",
+      "receipt": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/evidence.json",
+      "sha256": "f986a7fee1f79c8db3c6f52a780b29d6ea572e8288ec1c5f147dcde258860050"
+    },
+    {
+      "classification": "verified-producer-alias",
+      "disposition": "verified-producer-alias",
+      "field": "source_sha256",
+      "label": "runner",
+      "path": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/run.py",
+      "receipt": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "85b3c4a1c4f97fc1095a7161cea5bf0947e60e15fd9f7c0373848bbe16a3a096"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "external-server-binary",
+      "field": "source_sha256",
+      "input_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+      "label": "server",
+      "receipt": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/evidence.json",
+      "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+    },
+    {
+      "classification": "verified-producer-alias",
+      "disposition": "verified-producer-alias",
+      "field": "source_sha256",
+      "label": "toolchain_control",
+      "path": "research/language-design/RT-01/XGRAMMAR-SCALAR-REPLAY-01/verify_scalar.py",
+      "receipt": "research/language-design/RT-01/BAML-SCALAR-REPLAY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "afb7c091d35837692ca808cbbc16e4c11a67ad79e8dcad06fec2ab5f182e0fb6"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "agent-test-tasks/examples/synthetic.jsonl",
+      "path": "agent-test-tasks/examples/synthetic.jsonl",
+      "receipt": "research/language-design/RT-01/CONTRACT-STUDY-HARNESS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "d1168e63d061bcb84dff90dd00c95a74bb7394be6b4180b4027b2d6cb15efd4d"
+    },
+    {
+      "classification": "verified-producer-alias",
+      "disposition": "verified-producer-alias",
+      "field": "sources",
+      "label": "runner",
+      "path": "research/language-design/RT-01/GUIDANCE-DEPENDENT-EDITS-01/run.py",
+      "receipt": "research/language-design/RT-01/GUIDANCE-DEPENDENT-EDITS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "2d280f5c685f726bbc8bed266f72d7a3d490f3e878936cd75c1841fe4fb2380f"
+    },
+    {
+      "classification": "verified-producer-alias",
+      "disposition": "verified-producer-alias",
+      "field": "sources",
+      "label": "scalar_fixture",
+      "path": "research/language-design/RT-01/XGRAMMAR-SCALAR-REPLAY-01/verify_scalar.py",
+      "receipt": "research/language-design/RT-01/GUIDANCE-DEPENDENT-EDITS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "afb7c091d35837692ca808cbbc16e4c11a67ad79e8dcad06fec2ab5f182e0fb6"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "external-server-binary",
+      "field": "sources",
+      "input_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+      "label": "server",
+      "receipt": "research/language-design/RT-01/GUIDANCE-DEPENDENT-EDITS-01/evidence.json",
+      "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/quote.go.in",
+      "path": "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/quote.go.in",
+      "receipt": "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "4aef0360b91509316c7e0f39dfc74b6201bc9018e46b3c71948af2e8752c915a"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/quote.rs.in",
+      "path": "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/quote.rs.in",
+      "receipt": "research/language-design/RT-01/MATCHED-SCALAR-BUILDS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "7f9dfecb3e469a6b740eb7341cb533807915a4e1a41c351a50b72d68c0f36ef0"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "external-source-archive",
+      "field": "source_sha256",
+      "input_sha256": "4edfca46371b3de699d15299119f35489399ce9b3620b06a02fe0f561c96d174",
+      "label": "lang/api.py",
+      "path": "python/sglang/lang/api.py",
+      "receipt": "research/language-design/RT-01/SGLANG-FRONTEND-REPLAY-01/evidence.json",
+      "revision": "40fa10022ceab0c782dd59ce956b70551fbb5c1c",
+      "sha256": "4edfca46371b3de699d15299119f35489399ce9b3620b06a02fe0f561c96d174"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "external-source-archive",
+      "field": "source_sha256",
+      "input_sha256": "2009b31cb172cbaf7e99d8010dc5a1f6a87f9ecba4652a031f56f949f6f2db16",
+      "label": "lang/backend/runtime_endpoint.py",
+      "path": "python/sglang/lang/backend/runtime_endpoint.py",
+      "receipt": "research/language-design/RT-01/SGLANG-FRONTEND-REPLAY-01/evidence.json",
+      "revision": "40fa10022ceab0c782dd59ce956b70551fbb5c1c",
+      "sha256": "2009b31cb172cbaf7e99d8010dc5a1f6a87f9ecba4652a031f56f949f6f2db16"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "external-source-archive",
+      "field": "source_sha256",
+      "input_sha256": "c70b53112689e6df4ce65062f72fbbf570bf4ac4bd8d8b9ee9ca32a4a6989d66",
+      "label": "lang/interpreter.py",
+      "path": "python/sglang/lang/interpreter.py",
+      "receipt": "research/language-design/RT-01/SGLANG-FRONTEND-REPLAY-01/evidence.json",
+      "revision": "40fa10022ceab0c782dd59ce956b70551fbb5c1c",
+      "sha256": "c70b53112689e6df4ce65062f72fbbf570bf4ac4bd8d8b9ee9ca32a4a6989d66"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "external-source-archive",
+      "field": "source_sha256",
+      "input_sha256": "64d00230c51290620fc84061cab08aa63e9b917eb5fa55d6d095c99d04a7ad87",
+      "label": "lang/ir.py",
+      "path": "python/sglang/lang/ir.py",
+      "receipt": "research/language-design/RT-01/SGLANG-FRONTEND-REPLAY-01/evidence.json",
+      "revision": "40fa10022ceab0c782dd59ce956b70551fbb5c1c",
+      "sha256": "64d00230c51290620fc84061cab08aa63e9b917eb5fa55d6d095c99d04a7ad87"
+    },
+    {
+      "candidates": [
+        "agent-test-tasks/t04_mutations.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "t04_mutations.py",
+      "receipt": "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/evidence.json",
+      "sha256": "249f432e65c308ff659d4894fe20a74d12ef42df40c593a93a9b21f73fe77547"
+    },
+    {
+      "candidates": [
+        "agent-test-tasks/t51_control.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "t51_control.py",
+      "receipt": "research/language-design/RT-01/T51-PUBLICATION-QUALIFICATION-01/evidence.json",
+      "sha256": "b223bce8eb874b4490e2164a0731ca7ebf5a1c2f41b4fa0b760061ff63b17e53"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/business_intent.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "business_intent.py",
+      "receipt": "research/language-design/RT-02/REQUIREMENT-APPROVAL-01/evidence.json",
+      "sha256": "2ec0d63d95a8432baa23ecd678e974ff670d26a9fbfbbcc640d92f8502845f2a"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "semantic_graph.py",
+      "receipt": "research/language-design/RT-02/REQUIREMENT-APPROVAL-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "fret.cjs",
+      "path": "research/language-design/RT-02/REQUIREMENT-BACKENDS-01/fret.cjs",
+      "receipt": "research/language-design/RT-02/REQUIREMENT-BACKENDS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "13e3a1dfc762ed54fdb486ae9b50f1461b2afef82bf41215c6683c30ad1985f5"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/RT-04-01/rt03_feasibility_outcomes.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "rt03_feasibility_outcomes.py",
+      "receipt": "research/language-design/RT-03/DIFFERENCE-CERTIFICATE-01/evidence.json",
+      "sha256": "8a385428324a59fd35c7600c980acfe716d00968c277ddcbe36eea260ed5366b"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/RT-04-01/rt03_feasibility_outcomes.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "rt03_feasibility_outcomes.py",
+      "receipt": "research/language-design/RT-03/QFLIA-RESOURCE-CONTROLS-01/evidence.json",
+      "sha256": "8a385428324a59fd35c7600c980acfe716d00968c277ddcbe36eea260ed5366b"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-03/DIFFERENCE-CERTIFICATE-01/checker.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "checker.py",
+      "receipt": "research/language-design/RT-03/ROUTE-RESOURCE-GATE-01/evidence.json",
+      "sha256": "cd3dc0e230639c9e86deb8cb95de1cdc8093dba35a4e2851dfdb9167e57423a1"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-03/SOURCE-DIFFERENCE-ROUTES-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "run.py",
+      "receipt": "research/language-design/RT-03/ROUTE-RESOURCE-GATE-01/evidence.json",
+      "sha256": "89ebfaea305404651c56fcb80be342873515974f93186a77874923a1a1832bf5"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-03/DIFFERENCE-CERTIFICATE-01/checker.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "checker.py",
+      "receipt": "research/language-design/RT-03/SOURCE-DIFFERENCE-ROUTES-01/evidence.json",
+      "sha256": "cd3dc0e230639c9e86deb8cb95de1cdc8093dba35a4e2851dfdb9167e57423a1"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/RT-04-01/rt03_feasibility_outcomes.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "rt03_feasibility_outcomes.py",
+      "receipt": "research/language-design/RT-03/SOURCE-DIFFERENCE-ROUTES-01/evidence.json",
+      "sha256": "8a385428324a59fd35c7600c980acfe716d00968c277ddcbe36eea260ed5366b"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/JOINT-CONTRACTS-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "joint_contract_runner",
+      "receipt": "research/language-design/RT-04/ANALOGUE-DISPATCH-01/evidence.json",
+      "sha256": "33ce6716d61e4c54b441abf619f1c7150d31bdc25ad71b82ed3b5ed5b1d43817"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/JOINT-CONTRACTS-01/probe.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "native_provider_probe",
+      "receipt": "research/language-design/RT-04/ANALOGUE-DISPATCH-01/evidence.json",
+      "sha256": "73601941f32830b8ec8d71fc2509c8d1e800818694a68fff5f39c4697fc3dea6"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/language-design/RT-04/CALLBACK-INVARIANT-01/axioms.txt",
+      "receipt": "research/language-design/RT-04/CALLBACK-INVARIANT-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "c0138168811727f0ec4ec26e1cf7bf9e99ad3eaad64aeb4e59cb19e515a1483c"
+    },
+    {
+      "candidates": [
+        "research/formal-verification/RT-32/SOURCE-CLEANUP-KERNEL-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "formal-verification/RT-32/SOURCE-CLEANUP-KERNEL-01/evidence.json",
+      "receipt": "research/language-design/RT-04/CLEANUP-IDENTITY-01/evidence.json",
+      "sha256": "5114232b42d656c7184d3a4727a97af790e57e72c4e3feffa1295b25cd9d0f7f"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/CLEANUP-IDENTITY-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "language-design/RT-04/CLEANUP-IDENTITY-01/run.py",
+      "receipt": "research/language-design/RT-04/CLEANUP-IDENTITY-01/evidence.json",
+      "sha256": "3b935372e142bc9f7a0ab4acd109d9b518e23bfe5aeec99469abe25bd4fe900a"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/owned-contract-replay/results.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "language-design/RT-04/owned-contract-replay/results.json",
+      "receipt": "research/language-design/RT-04/CLEANUP-IDENTITY-01/evidence.json",
+      "sha256": "af5b4ef377c707f9f604a75f70d0ee41a517b8da7fb3334a0cb3b5ac8314b044"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/language-design/RT-04/CONTEXTUAL-SUBSTITUTION-01/axioms.txt",
+      "receipt": "research/language-design/RT-04/CONTEXTUAL-SUBSTITUTION-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "47e182b02d487eece9d58bf065ae34c4f3560f8d25669e63d52461433993567d"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/JOINT-CONTRACTS-01/probe.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "native_probe",
+      "receipt": "research/language-design/RT-04/CONTEXTUAL-SUBSTITUTION-01/evidence.json",
+      "sha256": "73601941f32830b8ec8d71fc2509c8d1e800818694a68fff5f39c4697fc3dea6"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/JOINT-CONTRACTS-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "native_reference_runner",
+      "receipt": "research/language-design/RT-04/CONTEXTUAL-SUBSTITUTION-01/evidence.json",
+      "sha256": "33ce6716d61e4c54b441abf619f1c7150d31bdc25ad71b82ed3b5ed5b1d43817"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/language-design/RT-04/CONTRACT-INFERENCE-01/axioms.txt",
+      "receipt": "research/language-design/RT-04/CONTRACT-INFERENCE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "40246ef9b02ee5c9f4e85e31108a3a61c66b2adcc875d5a7793625a3d505e071"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/JOINT-CONTRACTS-01/probe.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "joint_native_probe",
+      "receipt": "research/language-design/RT-04/CONTRACT-INFERENCE-01/evidence.json",
+      "sha256": "73601941f32830b8ec8d71fc2509c8d1e800818694a68fff5f39c4697fc3dea6"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-04/JOINT-CONTRACTS-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "joint_native_runner",
+      "receipt": "research/language-design/RT-04/CONTRACT-INFERENCE-01/evidence.json",
+      "sha256": "33ce6716d61e4c54b441abf619f1c7150d31bdc25ad71b82ed3b5ed5b1d43817"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/language-design/RT-04/EUCLIDEAN-DIVISION-ADAPTER-01/axioms.txt",
+      "receipt": "research/language-design/RT-04/EUCLIDEAN-DIVISION-ADAPTER-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "7d4c86b863f5d2958d9f221b6e5421eb37b41cb7c86c05ac3a708c0d1cbee8c5"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/language-design/RT-04/IDENTITY-PROOF-BOUNDARY-01/check.py",
+      "producer_line": 79,
+      "receipt": "research/language-design/RT-04/IDENTITY-PROOF-BOUNDARY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "16dc27f5394db7e2686d13c2c7b7c314d696d778ac08e9e98daf9c5172769a45"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/language-design/RT-04/JOINT-CONTRACTS-01/axioms.txt",
+      "receipt": "research/language-design/RT-04/JOINT-CONTRACTS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "3fae297a7e11d14271356729365d710fdad915fbfefdbbf9da7bd23e854d1a96"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "research/language-design/RT-04/PLATFORM-ISSUER-01/start.S",
+      "path": "research/language-design/RT-04/PLATFORM-ISSUER-01/start.S",
+      "receipt": "research/language-design/RT-04/PLATFORM-ISSUER-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "eb6f86a0b2b5d407c5cddf18a198bc6d13545d6491cabb00bb11e68f56502c32"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "research/runtime-and-systems/RT-37/cortex-m3-startup-retention/memory.ld",
+      "path": "research/runtime-and-systems/RT-37/cortex-m3-startup-retention/memory.ld",
+      "receipt": "research/language-design/RT-04/PLATFORM-ISSUER-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "f70f527b749b58c3ac152d4b041db7927ef35d6339b53ab01bc7b29f751b9845"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/language-design/RT-04/RECONCILIATION-GUARDS-01/check.py",
+      "producer_line": 110,
+      "receipt": "research/language-design/RT-04/RECONCILIATION-GUARDS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "8a2bdc355897fe7089d83a11b55f0ce24c788db22c5e1b283a43375ffc1382c8"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-03/SOURCE-CLEANUP-CFG-01/flow.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "flow.py",
+      "receipt": "research/language-design/RT-04/SOURCE-OWNERSHIP-GRANT-01/evidence.json",
+      "sha256": "6b2e052c617d16cd37e4d4fa55770351da299fb70fa3a340f441fa83d5ca768b"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-03/SOURCE-CLEANUP-CFG-01/reference.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "reference.py",
+      "receipt": "research/language-design/RT-04/SOURCE-OWNERSHIP-GRANT-01/evidence.json",
+      "sha256": "138915528f312e10b2d8939ba6e5b8c26cef70556cf54f68f1ac329bb55acce9"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-03/SOURCE-CLEANUP-CFG-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "run.py",
+      "receipt": "research/language-design/RT-04/SOURCE-OWNERSHIP-GRANT-01/evidence.json",
+      "sha256": "b7fd11eddc9ef95e8084d7b9833632ea4b3b865f7193e533dea4d6a349a69002"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-31/MCP-ATTRIBUTION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "MCP-ATTRIBUTION-01/run.py",
+      "receipt": "research/language-design/RT-31/ATTRIBUTION-CAPTURE-LIMITS-01/evidence.json",
+      "sha256": "7dbcaf82a7511c3211bcc77f68e5537efaa15c4c8400a92e5af75d52efce0527"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-31/CROSS-PROFILE-SPG-01/profiles.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "CROSS-PROFILE-SPG-01/profiles.py",
+      "receipt": "research/language-design/RT-31/LAYER-BOUNDARIES-01/evidence.json",
+      "sha256": "8fc88d9b8d9af652783e9f3d3c43d66edb061d1e22ff62d622d46e6d307b6dcf"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-31/CROSS-PROFILE-SPG-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "CROSS-PROFILE-SPG-01/run.py",
+      "receipt": "research/language-design/RT-31/LAYER-BOUNDARIES-01/evidence.json",
+      "sha256": "344cdab493a1981021ab5d9096e473888761de4f8bcd24dd233b76301e58145a"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-31/HYBRID-PROFILE-01/hybrid.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "HYBRID-PROFILE-01/hybrid.py",
+      "receipt": "research/language-design/RT-31/LAYER-BOUNDARIES-01/evidence.json",
+      "sha256": "5d749682e057822f0cb232e0852fe27f08f9b1cc33a542f9e992976e35f6b887"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-31/LAYER-BOUNDARIES-01/check.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "LAYER-BOUNDARIES-01/check.py",
+      "receipt": "research/language-design/RT-31/LAYER-BOUNDARIES-01/evidence.json",
+      "sha256": "0029d7397abac8e133cd83968426462b706aac4adab3e2c201a98b9a346650c2"
+    },
+    {
+      "candidates": [
+        "research/security/RT-16/BUILD-ATTESTATION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "signing",
+      "receipt": "research/packages-and-ecosystem/RT-12/AUTHORIZED-INDEX-01/evidence.json",
+      "sha256": "226c4316aa95db2b1600fcc9efbb2ba636747c6ce363b8b6d2d33f670372fbef"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/sparse.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "sparse.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/AUTHORIZED-INDEX-01/evidence.json",
+      "sha256": "f4f523f26d156febe9116ef8d1580f3d85f0603478cea2b08f0c665aa6c13293"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/go.mod",
+      "path": "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/go.mod",
+      "receipt": "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "6333a1731fee600f09a274f5b54502d53c54ae0600e5395277186ff5a6ef9fc6"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/go.sum",
+      "path": "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/go.sum",
+      "receipt": "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "007a964dbce64eda861a3bcff3c2c59b984c33fbcfd68b4f1f47baed16b5c1d7"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/INDEX-COMPRESSION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "INDEX-COMPRESSION-01/run.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/evidence.json",
+      "sha256": "cce13c2f831be60e74d1fe227df47e68758fc9ebf9a42720605f9ab7d10365e5"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/sparse.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "INDEX-INTEGRITY-01/sparse.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/INDEX-INTEGRITY-01/evidence.json",
+      "sha256": "f4f523f26d156febe9116ef8d1580f3d85f0603478cea2b08f0c665aa6c13293"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/evidence.json",
+      "sha256": "9e8d806e2ff916243df8190004610ac475b9a23dcba57b1e31c67f26e01fb458"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_archive.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "PROTOTYPES/PACKAGE-INDEX-01/package_archive.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/evidence.json",
+      "sha256": "01febe052788c913ebb750561e0430a9609c50cb9b86558f74ecc680499bfff1"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/check.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-12/LIBRARY-CONTRACT-01/check.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/evidence.json",
+      "sha256": "e315eb5a321cc73dd267eb397d930152eb3a24af8b4d034d8dc1f65d508e5c20"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/check.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-12/PACKAGE-CONTENT-01/check.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/LIBRARY-CONTRACT-01/evidence.json",
+      "sha256": "3639b7a18d0684f061fbf5d2f2126ccc3c0e628798572ca7c8ca95523a555633"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "fixture_sha256",
+      "label": "contracts.S",
+      "path": "research/packages-and-ecosystem/RT-12/NATIVE-CONTRACT-CARRIER-01/contracts.S",
+      "receipt": "research/packages-and-ecosystem/RT-12/NATIVE-CONTRACT-CARRIER-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "6f287f2416a6437b6b82b32b6eb853a38634022fe1d8281c58c0064e939fe8da"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "fixture_sha256",
+      "label": "contracts.rc",
+      "path": "research/packages-and-ecosystem/RT-12/NATIVE-CONTRACT-CARRIER-01/contracts.rc",
+      "receipt": "research/packages-and-ecosystem/RT-12/NATIVE-CONTRACT-CARRIER-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "1561e32156aa79a1efc753946c88328eb882ac7a46f64e775321628c9bcd02cf"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/CLOSED-GRAPH-BACKUP-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "closed_graph_reader",
+      "receipt": "research/packages-and-ecosystem/RT-12/OFFLINE-SEMANTIC-CLONE-01/evidence.json",
+      "sha256": "ef334ca1f35c0c24fb58847cb20328462ed656c7e5a6e6a71796f1f50532d170"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_archive.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "package_archive.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/evidence.json",
+      "sha256": "01febe052788c913ebb750561e0430a9609c50cb9b86558f74ecc680499bfff1"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "package_identity.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/evidence.json",
+      "sha256": "9e8d806e2ff916243df8190004610ac475b9a23dcba57b1e31c67f26e01fb458"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_index.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "package_index.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PACKAGE-CONTENT-01/evidence.json",
+      "sha256": "e03e977aef9a7dd9764854468bf0c43875236dae700bcdc498b2286e1de6ae3c"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/evidence.json",
+      "sha256": "9e8d806e2ff916243df8190004610ac475b9a23dcba57b1e31c67f26e01fb458"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/go.mod"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/go.mod",
+      "receipt": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/evidence.json",
+      "sha256": "6333a1731fee600f09a274f5b54502d53c54ae0600e5395277186ff5a6ef9fc6"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/go.sum"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/go.sum",
+      "receipt": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/evidence.json",
+      "sha256": "007a964dbce64eda861a3bcff3c2c59b984c33fbcfd68b4f1f47baed16b5c1d7"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/main.go"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/main.go",
+      "receipt": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/evidence.json",
+      "sha256": "5b1f529d8874392bc629f8e2da8c2031eb05c376eb91affc5437adafdfd07577"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-12/INDEPENDENT-PACKAGE-IDENTITY-01/run.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/evidence.json",
+      "sha256": "984007b85cf368bb3ee2921d96f3a6d134f63b95990b45186d3882287d4b9e8f"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/check.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-12/PORTABLE-MANIFEST-01/check.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PORTABLE-MANIFEST-01/evidence.json",
+      "sha256": "b1dd27276145a77dabc2274fbf579765c9218aac3e8a005a94a5d8bca3cc61ca"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/content_store.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "content_store.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "8f6d7ed6cdae98c752f467accde214e163eb17b0566011be57c941469ff2657c"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_archive.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "package_archive.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "01febe052788c913ebb750561e0430a9609c50cb9b86558f74ecc680499bfff1"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "package_identity.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "9e8d806e2ff916243df8190004610ac475b9a23dcba57b1e31c67f26e01fb458"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_index.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "package_index.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "e03e977aef9a7dd9764854468bf0c43875236dae700bcdc498b2286e1de6ae3c"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/package_provider.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "package_provider.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "09a3ef8a07b38e72590e35d15a468cb7d167b10e59f4f429d072da9499813440"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-REPLAY-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "run.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "9ec239b3fdc1b01b15377c40266d3f59af02a1fca9b60b3ba6a74e422dcbda4d"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/test_content_store.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "test_content_store.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/PUBLIC-SNAPSHOT-SCALE-01/evidence.json",
+      "sha256": "9dad06f160b5107a7cde08b5b0cb22b2e4140b80dcfc2defd25484c87f7df4db"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/content_store.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "content_store.py",
+      "receipt": "research/packages-and-ecosystem/RT-12/SCOPED-REGISTRY-01/evidence.json",
+      "sha256": "8f6d7ed6cdae98c752f467accde214e163eb17b0566011be57c941469ff2657c"
+    },
+    {
+      "classification": "verified-historical-path",
+      "disposition": "verified-historical-path",
+      "field": "input_sha256",
+      "label": "draft/ARCHITECTURE-DECISIONS.md",
+      "path": "draft/ARCHITECTURE-DECISIONS.md",
+      "receipt": "research/research-management/RT-00/EVIDENCE-PROTOCOL-BOUNDARY-01/evidence.json",
+      "revision": "1ec32a8c356a1a44c3531a59e25d73a60120313b",
+      "sha256": "d21e952c9f54b103d2ecb0dd0d3e36df02a5228b87670413e5528ab382b344d9"
+    },
+    {
+      "classification": "verified-historical-path",
+      "disposition": "verified-historical-path",
+      "field": "input_sha256",
+      "label": "research/research-management/QUALITY-REVIEW-PROTOCOL.md",
+      "path": "research/research-management/QUALITY-REVIEW-PROTOCOL.md",
+      "receipt": "research/research-management/RT-00/EVIDENCE-PROTOCOL-BOUNDARY-01/evidence.json",
+      "revision": "1ec32a8c356a1a44c3531a59e25d73a60120313b",
+      "sha256": "c41ae6bf4b8482bc5b44d76e1bb6a2f7db8358ca6ca182f2ea2cf4f1e8f0d394"
+    },
+    {
+      "classification": "verified-historical-path",
+      "disposition": "verified-historical-path",
+      "field": "input_sha256",
+      "label": "research/templates/REPORT-TEMPLATE.md",
+      "path": "research/templates/REPORT-TEMPLATE.md",
+      "receipt": "research/research-management/RT-00/EVIDENCE-PROTOCOL-BOUNDARY-01/evidence.json",
+      "revision": "1ec32a8c356a1a44c3531a59e25d73a60120313b",
+      "sha256": "b25efe541d5b1447d14a50fd0236848e409f065ce282369977ba956bda621066"
+    },
+    {
+      "candidates": [
+        ".github/scripts/audit_research_index_coverage.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "audit_research_index_coverage.py",
+      "receipt": "research/research-management/RT-00/NAVIGATION-DELTA-01/evidence.json",
+      "sha256": "d2fcb40f5e3a94b05facefdf2c2d83fe06bc2cf3c3a69bdc4bff5d8e5feb3399"
+    },
+    {
+      "candidates": [
+        ".github/scripts/audit_research_index_reachability.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "audit_research_index_reachability.py",
+      "receipt": "research/research-management/RT-00/NAVIGATION-DELTA-01/evidence.json",
+      "sha256": "e37f162d8fe6e37387cea4b37729f6bb9902e4513b39ca9752063fb9170932ec"
+    },
+    {
+      "candidates": [
+        ".github/scripts/audit_research_index_coverage.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "audit_research_index_coverage.py",
+      "receipt": "research/research-management/RT-00/PLAN-NAVIGATION-01/evidence.json",
+      "sha256": "d2fcb40f5e3a94b05facefdf2c2d83fe06bc2cf3c3a69bdc4bff5d8e5feb3399"
+    },
+    {
+      "candidates": [
+        ".github/scripts/audit_research_index_reachability.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "audit_research_index_reachability.py",
+      "receipt": "research/research-management/RT-00/PLAN-NAVIGATION-01/evidence.json",
+      "sha256": "e37f162d8fe6e37387cea4b37729f6bb9902e4513b39ca9752063fb9170932ec"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-03/COMMON-RESOURCE-PROFILES-01/check.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "check.py",
+      "receipt": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-AUDIT-01/evidence.json",
+      "sha256": "2d1c7fdc3d9754fac531b1ed2cad42462e7ae17f317fe26dd7286117b505d751"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/runtime-and-systems/RT-10/LINUX-SYSCALL-RV64-01/check.py",
+      "producer_line": 49,
+      "receipt": "research/runtime-and-systems/RT-10/LINUX-SYSCALL-RV64-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "657df02b13e64fbf7222343f4d21894f387da4af1e228ce67c8f7e3466acf026"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "POSIX-CROSS-LIBC-01/run.py",
+      "receipt": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/evidence.json",
+      "sha256": "aa2f3ee51e210885edad46251ed2089eb40cef7544613c987d00c1b7719f7135"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/POSIX-FILE-IDENTITY-01/probe.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "POSIX-FILE-IDENTITY-01/probe.c",
+      "receipt": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/evidence.json",
+      "sha256": "44e2e21a4d5e2e3107fa9fbe6165aa75cfb9da7edf905747706eac70f2f1c44f"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/POSIX-FILE-IDENTITY-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "POSIX-FILE-IDENTITY-01/run.py",
+      "receipt": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/evidence.json",
+      "sha256": "74e06aea65c332b2733e57233349f82ef4c754e756abcc4b7c78776860e5a6e7"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/POSIX-SPAWN-DESCRIPTORS-01/probe.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "POSIX-SPAWN-DESCRIPTORS-01/probe.c",
+      "receipt": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/evidence.json",
+      "sha256": "ccb0058c52d1fdaa6e348a1ffb66b8dcb124e2272e582a4209e2c461599dd150"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/POSIX-SPAWN-DESCRIPTORS-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "POSIX-SPAWN-DESCRIPTORS-01/run.py",
+      "receipt": "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/evidence.json",
+      "sha256": "d4b448e3f8ab84926968b852e77f30b9d4c9b6ac9dcdf64452598e73cdf72e17"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/POSIX-CROSS-LIBC-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "POSIX-CROSS-LIBC-01/run.py",
+      "receipt": "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/evidence.json",
+      "sha256": "aa2f3ee51e210885edad46251ed2089eb40cef7544613c987d00c1b7719f7135"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/probe.c"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "PRIMITIVE-ERROR-DOMAINS-01/probe.c",
+      "receipt": "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/evidence.json",
+      "sha256": "cac08e8bdb4941565934074be712b4a8eb84cc11773c338296895c2f6f7db071"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "PRIMITIVE-ERROR-DOMAINS-01/run.py",
+      "receipt": "research/runtime-and-systems/RT-10/PRIMITIVE-ERROR-DOMAINS-01/evidence.json",
+      "sha256": "d7f75472f6adcbf8d00f7eca445133592581afb4dbe8f43668c37fcb1d2fe5a5"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "compatibility_probe",
+      "receipt": "research/runtime-and-systems/RT-25/ALLOCATOR-CONCURRENT-01/evidence.json",
+      "sha256": "f19188d110aa54729a159812067644c939859dd47c29731c964ee96fd02774dc"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs",
+      "receipt": "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/evidence.json",
+      "sha256": "f19188d110aa54729a159812067644c939859dd47c29731c964ee96fd02774dc"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/probe.rs"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-25/COMPONENT-ALLOCATOR-01/probe.rs",
+      "receipt": "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/evidence.json",
+      "sha256": "14a1aa6389d0df870bae9805bf8a1cc35bb255fda75afce808fc9ea5c348ece8"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RT-25/COMPONENT-ALLOCATOR-01/run.py",
+      "receipt": "research/runtime-and-systems/RT-25/COMPONENT-ALLOCATOR-01/evidence.json",
+      "sha256": "25095a95097c99077b8ee8185abad98d6eb254b01623d747a9c218ed12d5f997"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "BUILD.bazel",
+      "path": "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/BUILD.bazel",
+      "receipt": "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "753aac618a5008cf4b558dbda1f97858c144a4e183f754fbcc1160b97de3d617"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-BENCH-01/graph.rs"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "graph",
+      "receipt": "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/evidence.json",
+      "sha256": "a23123a51683160c9b35f179c3a778da07bf8326144ee84ed67544584f3e6c51"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/PROTOTYPES/ALLOCATOR-COMPAT-01/probe.rs"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "probe",
+      "receipt": "research/runtime-and-systems/RT-25/MODERN-TCMALLOC-01/evidence.json",
+      "sha256": "f19188d110aa54729a159812067644c939859dd47c29731c964ee96fd02774dc"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/runtime-and-systems/RT-26/TASK-SWITCH-ACCOUNTING-01/check.py",
+      "producer_line": 99,
+      "receipt": "research/runtime-and-systems/RT-26/TASK-SWITCH-ACCOUNTING-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "64ce3d5f87f9ad7376e4b5d67e7092a9eacde036027c33f151070d5d91415d99"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/runtime-and-systems/RT-37/COMPOSED-DEVICE-BOUNDARY-01/check.py",
+      "producer_line": 73,
+      "receipt": "research/runtime-and-systems/RT-37/COMPOSED-DEVICE-BOUNDARY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "89514196d6f04ce902ed3ddf909d2e7fa814b998654c68cda6252d4f580b0e34"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/runtime-and-systems/RT-37/MCU-TARGET-MANIFESTS-01/check.py",
+      "producer_line": 115,
+      "receipt": "research/runtime-and-systems/RT-37/MCU-TARGET-MANIFESTS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "ce6a298b4a230616173947f1fc4008e09b54c1f22c323d9e3b60c17c16907267"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/BLOCKING-ENDPOINT-01/Blocking.lean"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "BLOCKING-ENDPOINT-01/Blocking.lean",
+      "receipt": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/evidence.json",
+      "sha256": "64fe473e526bcf8c57fe1fabf82f5481e267989949387b6c72fd942e43439d88"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/BLOCKING-ENDPOINT-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "BLOCKING-ENDPOINT-01/run.py",
+      "receipt": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/evidence.json",
+      "sha256": "b92530753622602ffa492399717d8f195f7d8b4da681e45d24742a775a44932d"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/Compose.lean"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "COMPOSED-MAPPING-IPC-01/Compose.lean",
+      "receipt": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/evidence.json",
+      "sha256": "4bf5da8c662b02797eead6343c253a7095bdfebd3b904592d7efa1362c8fc88a"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "COMPOSED-MAPPING-IPC-01/run.py",
+      "receipt": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/evidence.json",
+      "sha256": "7e518a9d94ba5a0fb140ec6a94689a12f1c9cc27ac9f45b85052c687547e03d6"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/LIVE-FRAME-QUIESCENCE-01/Mapping.lean"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "LIVE-FRAME-QUIESCENCE-01/Mapping.lean",
+      "receipt": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/evidence.json",
+      "sha256": "87e92e5eee9ec0b2124263dc08a87ca544954438c62ad70ecb9987e5a9f9dd3c"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/LIVE-FRAME-QUIESCENCE-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "LIVE-FRAME-QUIESCENCE-01/run.py",
+      "receipt": "research/runtime-and-systems/RT-38/COMPOSED-MAPPING-IPC-01/evidence.json",
+      "sha256": "672348a65767763594a7569c2cb2484bbb632456ecbbe284ba27ae44594f493c"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "hal.ll",
+      "path": "research/runtime-and-systems/RT-38/RV64-HAL-INTRINSICS-01/hal.ll",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-INTRINSICS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "01155dcc253ed78afbe4dea2cba56f86b23a5e31f3474854af92c82345d0ce8b"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "hal.s",
+      "path": "research/runtime-and-systems/RT-38/RV64-HAL-INTRINSICS-01/hal.s",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-INTRINSICS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "31ab98d476f622d34985cf8143921f9588090f9e3a32fdf29946d553cf37b5b6"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "layout.ld",
+      "path": "research/runtime-and-systems/RT-38/RV64-HAL-INTRINSICS-01/layout.ld",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-INTRINSICS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "dcdf54c0ed8aa9c69c4c5eb46e2ec4df1fc17ac1087f69f3d1e973017da9fa44"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "start.s",
+      "path": "research/runtime-and-systems/RT-38/RV64-HAL-INTRINSICS-01/start.s",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-INTRINSICS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "a237c65016bd5357f0de99cbd2a6f2d8a0dd3a45b2363228e9033f5f355f56da"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-HAL-INTRINSICS-01/hal.ll"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "RV64-HAL-INTRINSICS-01/hal.ll",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json",
+      "sha256": "01155dcc253ed78afbe4dea2cba56f86b23a5e31f3474854af92c82345d0ce8b"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-HAL-INTRINSICS-01/hal.s"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "RV64-HAL-INTRINSICS-01/hal.s",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json",
+      "sha256": "31ab98d476f622d34985cf8143921f9588090f9e3a32fdf29946d553cf37b5b6"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "RV64-HAL-QEMU-01/run.py",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json",
+      "sha256": "3971932e7931b1b32f648cbdbe7f1ae72f2ae36b3cbb191b806c183dd5e30986"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-sv39-remap/transform.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "riscv-sv39-remap/transform.py",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json",
+      "sha256": "318fbb4fe31da7a90d0fe69b719d6da3a0c6fd01d616b84989fb01e235c16e38"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-trap-isolation/boot.s"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "riscv-trap-isolation/boot.s",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json",
+      "sha256": "0ed50ccfffcb015f87aa28a13a011b93dd1418561d1b95ff9d4411246b417115"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-trap-isolation/memory.ld"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "riscv-trap-isolation/memory.ld",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json",
+      "sha256": "e49d28407dab80a8fa229ac985c51444d374dda042a44b80fc69d073dd51d338"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-trap-isolation/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "riscv-trap-isolation/run.py",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-HAL-QEMU-01/evidence.json",
+      "sha256": "82e7a733660f259da0df298a146abf06ff2915aad0ea1a07defdc185d7dc589b"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/compose.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-LIVE-FRAME-IPC-01/compose.py",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "26674739bc03553780dfdc4a0c201b5f043227fd2f87792eea1b64c50c811fac"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/replace.s.in"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-LIVE-FRAME-IPC-01/replace.s.in",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "51bcc39c5e8f2f5492f34c4799924ab26c2e71688a8a61e9e80354221665d35d"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-LIVE-FRAME-IPC-01/run.py",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "3ec43c0836b8a5a9f1cbb0f529872e6c625fa4b11ee90d38939747077f7365c0"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-PREEMPTIVE-IPC-01/compose.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-PREEMPTIVE-IPC-01/compose.py",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "f5a25dd8652c25ee096e456d45fdd9f711b3aa63b3f1829e85aeb05dc73f2577"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-PREEMPTIVE-IPC-01/dispatch.s.in"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-PREEMPTIVE-IPC-01/dispatch.s.in",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "0aa0b5e81d45134e7ccc82f3fb80c56fac0275fcd57bfa486b87fde8d14acf5c"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-PREEMPTIVE-IPC-01/mapping.s.in"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-PREEMPTIVE-IPC-01/mapping.s.in",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "975f249b88f78779a8dae2ab667091326c1829728b67ab92b693fde8221b52a9"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-PREEMPTIVE-IPC-01/tasks.s.in"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-PREEMPTIVE-IPC-01/tasks.s.in",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "9e1e61ea54895f033e1929762904cc874a14138733137d5e69f2d9a5c7380bf4"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/transform.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-TIMER-PREEMPTION-01/transform.py",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "1b8e760b24c6ae26a635d7a90d03465ac51bbcef687dd006ae24a117ea3aa91d"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/boot.s"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "riscv-cooperative-scheduler/boot.s",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "cc872c1bedf92e86c5ee116dabbff5529a4524fa21bb29d20ac010d2d60bef27"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/layout.ld"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "riscv-cooperative-scheduler/layout.ld",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-LIVE-FRAME-IPC-01/evidence.json",
+      "sha256": "e192428aee29f2a09cbdbd670b1dc42156277b032d7ca4a4772363839d481f1c"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/Progress.lean"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-TIMER-PREEMPTION-01/Progress.lean",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/evidence.json",
+      "sha256": "637a3b5addf140f900c282ec67c8e3da22e1a28439e7cb0540c458c7d5e99317"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-TIMER-PREEMPTION-01/run.py",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/evidence.json",
+      "sha256": "47c1b001899bac3a5eb43f49db495ce19e693e7fd0a1a7a4c155c0afe043bdbd"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/transform.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "RV64-TIMER-PREEMPTION-01/transform.py",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/evidence.json",
+      "sha256": "1b8e760b24c6ae26a635d7a90d03465ac51bbcef687dd006ae24a117ea3aa91d"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/boot.s"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "riscv-cooperative-scheduler/boot.s",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/evidence.json",
+      "sha256": "cc872c1bedf92e86c5ee116dabbff5529a4524fa21bb29d20ac010d2d60bef27"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/layout.ld"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "riscv-cooperative-scheduler/layout.ld",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/evidence.json",
+      "sha256": "e192428aee29f2a09cbdbd670b1dc42156277b032d7ca4a4772363839d481f1c"
+    },
+    {
+      "candidates": [
+        "research/runtime-and-systems/RT-38/riscv-cooperative-scheduler/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "riscv-cooperative-scheduler/run.py",
+      "receipt": "research/runtime-and-systems/RT-38/RV64-TIMER-PREEMPTION-01/evidence.json",
+      "sha256": "e6d1f13de085b31bcff663497005ca3459470fcab4102852ee54524ceb225603"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/RT-12/DECLARED-PACKAGE-RIGHTS-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "inputs",
+      "label": "packages-and-ecosystem/RT-12/DECLARED-PACKAGE-RIGHTS-01",
+      "receipt": "research/security/RT-16/PROVENANCE-BOUNDARY-01/evidence.json",
+      "sha256": "96cd6a2a14deed87811b3c01107bf6630947e84068ac4d3ad88d02cb499f5611"
+    },
+    {
+      "candidates": [
+        "research/security/RT-16/BUILD-ATTESTATION-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "inputs",
+      "label": "security/RT-16/BUILD-ATTESTATION-01",
+      "receipt": "research/security/RT-16/PROVENANCE-BOUNDARY-01/evidence.json",
+      "sha256": "f406ebdf2215eb7390b5b70f4677ffd31ad396a8a2f74f4053c0e51b3ee79d8f"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-11/SIGNED-REBUILD-ADMISSION-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "inputs",
+      "label": "toolchain-and-collaboration/RT-11/SIGNED-REBUILD-ADMISSION-01",
+      "receipt": "research/security/RT-16/PROVENANCE-BOUNDARY-01/evidence.json",
+      "sha256": "a50fbd3d3068b82867a5e8e8c13da6b6c2bf8583f120c208e13edb697d9a218c"
+    },
+    {
+      "candidates": [
+        "research/security/RT-16/BUILD-ATTESTATION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "BUILD-ATTESTATION-01/run.py",
+      "receipt": "research/security/RT-16/SIGNED-PUBLICATION-LEDGER-01/evidence.json",
+      "sha256": "226c4316aa95db2b1600fcc9efbb2ba636747c6ce363b8b6d2d33f670372fbef"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/semantic-representation/RT-05/CANDIDATE-ENVELOPES-01/check.py",
+      "producer_line": 107,
+      "receipt": "research/semantic-representation/RT-05/CANDIDATE-ENVELOPES-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "566685f22bce75b6370fca3af5a26d2825098a4fd2147bd4287fa862c2f8c733"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/PROTOTYPES/IDENTITY-BYTES-01/compare.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "compare.py",
+      "receipt": "research/semantic-representation/RT-05/CANONICAL-WIRE-01/evidence.json",
+      "sha256": "ea6479107ea9aa0bbd666e118764ad7db3cb4d36cd57d99881c88d085ee661d5"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "decode.mjs",
+      "path": "research/semantic-representation/RT-05/CANONICAL-WIRE-01/decode.mjs",
+      "receipt": "research/semantic-representation/RT-05/CANONICAL-WIRE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "688ae3f4ac8039224e2aa6aa89930a747596227f1552871358923eb86e1a737f"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/PROTOTYPES/IDENTITY-BYTES-01/encode.mjs"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "encode.mjs",
+      "receipt": "research/semantic-representation/RT-05/CANONICAL-WIRE-01/evidence.json",
+      "sha256": "c842b566a055e9e073d0aa41f34821dbab8201b0d9f5fe1c7d856e6929ba3c61"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "fixture_sha256",
+      "label": "research/semantic-representation/PROTOTYPES/IDENTITY-BYTES-01/encode.mjs",
+      "path": "research/semantic-representation/PROTOTYPES/IDENTITY-BYTES-01/encode.mjs",
+      "receipt": "research/semantic-representation/RT-05/CBOR-IDENTITY-VECTORS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "c842b566a055e9e073d0aa41f34821dbab8201b0d9f5fe1c7d856e6929ba3c61"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "fixture_sha256",
+      "label": "research/semantic-representation/RT-05/CBOR-IDENTITY-VECTORS-01/encode.mjs",
+      "path": "research/semantic-representation/RT-05/CBOR-IDENTITY-VECTORS-01/encode.mjs",
+      "receipt": "research/semantic-representation/RT-05/CBOR-IDENTITY-VECTORS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "38a2558e93b87fcf4a4f4f29999d1cba28e27dc2c54fad5cd63d15f9dcdfa6ae"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "source_sha256",
+      "generated_sha256": "9380bc83f6ec424e461225940b218cf0beb0897c4472163929a7015fccd9b736",
+      "generator_dependencies": {
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py": "78d838d4216ed21bf85f5d5610bf5167dba718a1296ee2c5b381fdb308d24356",
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+      },
+      "label": "cpp",
+      "producer": "research/semantic-representation/RT-05/CROSS-PROFILE-CLEANUP-01/run.py",
+      "producer_sha256": "5707db4ccd9bdfb6d216d26cf09b41e39b34c4e89757225819cf22df89f94195",
+      "receipt": "research/semantic-representation/RT-05/CROSS-PROFILE-CLEANUP-01/evidence.json",
+      "sha256": "9380bc83f6ec424e461225940b218cf0beb0897c4472163929a7015fccd9b736"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "source_sha256",
+      "generated_sha256": "73e4b27b627cde2bb98697f962c99d7e59b530174055eb77ebfadac9cc01d3b9",
+      "generator_dependencies": {
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py": "78d838d4216ed21bf85f5d5610bf5167dba718a1296ee2c5b381fdb308d24356",
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+      },
+      "label": "rust",
+      "producer": "research/semantic-representation/RT-05/CROSS-PROFILE-CLEANUP-01/run.py",
+      "producer_sha256": "5707db4ccd9bdfb6d216d26cf09b41e39b34c4e89757225819cf22df89f94195",
+      "receipt": "research/semantic-representation/RT-05/CROSS-PROFILE-CLEANUP-01/evidence.json",
+      "sha256": "73e4b27b627cde2bb98697f962c99d7e59b530174055eb77ebfadac9cc01d3b9"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "observe.js",
+      "path": "research/semantic-representation/RT-05/CROSS-RUNTIME-F64-01/observe.js",
+      "receipt": "research/semantic-representation/RT-05/CROSS-RUNTIME-F64-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "4c419955185b21ec87040e9c361743e310e6d466d42977c8fb0ac5bf627117cd"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "decode.js",
+      "path": "research/semantic-representation/RT-05/CROSS-RUNTIME-I64-01/decode.js",
+      "receipt": "research/semantic-representation/RT-05/CROSS-RUNTIME-I64-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "819c30ae316b83189ad9b70dc2ee1208fb1ccd9f7aee76224a31bf32f03deb36"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-31/CROSS-PROFILE-SPG-01/profiles.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "label": "profiles.py",
+      "receipt": "research/semantic-representation/RT-05/CROSS-SYNTAX-SPG-01/evidence.json",
+      "sha256": "8fc88d9b8d9af652783e9f3d3c43d66edb061d1e22ff62d622d46e6d307b6dcf"
+    },
+    {
+      "candidates": [
+        "research/language-design/RT-31/CROSS-PROFILE-SPG-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "label": "run.py",
+      "receipt": "research/semantic-representation/RT-05/CROSS-SYNTAX-SPG-01/evidence.json",
+      "sha256": "344cdab493a1981021ab5d9096e473888761de4f8bcd24dd233b76301e58145a"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "copy.dfy.in",
+      "path": "research/semantic-representation/RT-05/DAFNY-SPG-COPY-FRAME-01/copy.dfy.in",
+      "receipt": "research/semantic-representation/RT-05/DAFNY-SPG-COPY-FRAME-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "05b34a67523b23f1a7b545b2019836be0d1989778e6ad2e26b0f3e44ded49539"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/semantic-representation/RT-05/DEPENDENCY-PROPAGATION-01/axioms.txt",
+      "receipt": "research/semantic-representation/RT-05/DEPENDENCY-PROPAGATION-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "42c384b6873a99df9289bd2b290c35aa1c02d89e2567e38c2ce161f375ddbdd8"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "semantic_graph.py",
+      "receipt": "research/semantic-representation/RT-05/DIGEST-MIGRATION-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-05/DIGEST-MIGRATION-01/migration.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "migration.py",
+      "receipt": "research/semantic-representation/RT-05/DURABLE-MIGRATION-01/evidence.json",
+      "sha256": "4b9fd7c0a87a87761793a78c2198654e771f2dfe928815797992061a842e6958"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-05/DIGEST-MIGRATION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "run.py",
+      "receipt": "research/semantic-representation/RT-05/DURABLE-MIGRATION-01/evidence.json",
+      "sha256": "a3411411649e71791286b5dc254ffda5dbc66e32a132fa89005554e5451c8f14"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/semantic-representation/RT-05/EVOLUTION-BOUNDARY-01/check.py",
+      "producer_line": 98,
+      "receipt": "research/semantic-representation/RT-05/EVOLUTION-BOUNDARY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "7d7d48d8f6836d55738e31dac998d6529601d8edf6deed704f72bf9d2ce58f52"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "observe.js",
+      "path": "research/semantic-representation/RT-05/F64-I64-CONVERSION-01/observe.js",
+      "receipt": "research/semantic-representation/RT-05/F64-I64-CONVERSION-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "771bb7ccae2b623faa0d66db8f074aefb8feb9cf24e3d6a1b5863404bc2d0e18"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "provider.rs.in",
+      "path": "research/semantic-representation/RT-05/GENERIC-PROVIDER-BINDING-01/provider.rs.in",
+      "receipt": "research/semantic-representation/RT-05/GENERIC-PROVIDER-BINDING-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "30e4cb241b4b49b622c3b84599c7b703cc806b8e38438c580b03754f71ec806d"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/semantic-representation/RT-05/IMPLEMENTATION-BOUNDARIES-01/check.py",
+      "producer_line": 93,
+      "receipt": "research/semantic-representation/RT-05/IMPLEMENTATION-BOUNDARIES-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "fc95b5dd5469e4a4baa78fada58b61bf4bf6c60e8c085e5f1e458164e0d436d5"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/semantic-representation/RT-05/LAYER-AUTHORITY-01/check.py",
+      "producer_line": 105,
+      "receipt": "research/semantic-representation/RT-05/LAYER-AUTHORITY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "d26002ab6f71a1fc7f86051cd88e5b051fbf146cc065d8d720de02b6db072857"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "observe.js",
+      "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/observe.js",
+      "receipt": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "4545c0336cbd1440424ddfc23a07ef99039096c250de837632f2a8fd66f4b1ff"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "source_sha256",
+      "generated_sha256": "fa093521c06e2c2d47b74f44685c523af51ca78cfb33499c193ba1a98ba78c52",
+      "generator_dependencies": {
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py": "78d838d4216ed21bf85f5d5610bf5167dba718a1296ee2c5b381fdb308d24356",
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+      },
+      "label": "python",
+      "producer": "research/semantic-representation/RT-05/NAMED-RECORD-01/run.py",
+      "producer_sha256": "07bbf0dcda220f31905c31e1cca6a7584c9c16af6eb7eddf67f5896de90b4c2a",
+      "receipt": "research/semantic-representation/RT-05/NAMED-RECORD-01/evidence.json",
+      "sha256": "fa093521c06e2c2d47b74f44685c523af51ca78cfb33499c193ba1a98ba78c52"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "source_sha256",
+      "generated_sha256": "1e8719f3ebeb19765a9ef7d3f8bc1f0dd7660b166c032ca8c2e840bdb40eb521",
+      "generator_dependencies": {
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py": "78d838d4216ed21bf85f5d5610bf5167dba718a1296ee2c5b381fdb308d24356",
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+      },
+      "label": "rust",
+      "producer": "research/semantic-representation/RT-05/NAMED-RECORD-01/run.py",
+      "producer_sha256": "07bbf0dcda220f31905c31e1cca6a7584c9c16af6eb7eddf67f5896de90b4c2a",
+      "receipt": "research/semantic-representation/RT-05/NAMED-RECORD-01/evidence.json",
+      "sha256": "1e8719f3ebeb19765a9ef7d3f8bc1f0dd7660b166c032ca8c2e840bdb40eb521"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "observe.js",
+      "path": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/observe.js",
+      "receipt": "research/semantic-representation/RT-05/NATIVE-F64-MINMAX-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "c97aba6f5f60238065d873739924a8bb8fc26d97f34b9589cebd48a84ec2c243"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/semantic-representation/RT-05/NORMALIZATION-BOUNDARY-01/check.py",
+      "producer_line": 102,
+      "receipt": "research/semantic-representation/RT-05/NORMALIZATION-BOUNDARY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "daedf2d4ec5eba5398cb14c6e5b279e9b43e2ce8e70f542fe64c826a5cf55ce5"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-05/OPERATION-LIFETIME-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "runner",
+      "receipt": "research/semantic-representation/RT-05/OPERATION-LIFETIME-01/evidence.json",
+      "sha256": "0ac30d1e8a15b9b164816d72b86d5111696eac89a8b0b5bb7744a78a33dedda0"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "semantic_graph",
+      "receipt": "research/semantic-representation/RT-05/OPERATION-LIFETIME-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "source_sha256",
+      "label": "axioms.txt",
+      "path": "research/semantic-representation/RT-05/PROVIDED-CONTRACT-IDENTITY-01/axioms.txt",
+      "receipt": "research/semantic-representation/RT-05/PROVIDED-CONTRACT-IDENTITY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "aee94058b53599c74005acac9405a87b97c366ae34c3f92a68943bfb95bf6df4"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/semantic-representation/RT-05/PUBLIC-EVOLUTION-01/check.py",
+      "producer_line": 119,
+      "receipt": "research/semantic-representation/RT-05/PUBLIC-EVOLUTION-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "d5cd16651fa766c51dc01c63412397ab7567ead91f1842d7516a818f79a50caa"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/semantic-representation/RT-05/PUBLIC-EXPORT-BINDING-01/check.py",
+      "producer_line": 114,
+      "receipt": "research/semantic-representation/RT-05/PUBLIC-EXPORT-BINDING-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "fc6cb486632886bc34a7593cc6dee8451ea6d6aeca633ef4eb8bf76f85618491"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/semantic-representation/RT-05/PUBLIC-OBLIGATIONS-01/check.py",
+      "producer_line": 113,
+      "receipt": "research/semantic-representation/RT-05/PUBLIC-OBLIGATIONS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "65e09c36f863d67f7885e7821dfcbed4616245902d57b3fb3b497fe4ecb45d3d"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/semantic-representation/RT-05/PUBLIC-RESOLUTION-01/check.py",
+      "producer_line": 87,
+      "receipt": "research/semantic-representation/RT-05/PUBLIC-RESOLUTION-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "07f8d29f58f3c37543b31847f7d816fae61e0f21efa423839910e79a61ae31fe"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/semantic-representation/RT-05/RECURSIVE-BOUNDARY-01/check.py",
+      "producer_line": 110,
+      "receipt": "research/semantic-representation/RT-05/RECURSIVE-BOUNDARY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "f39aa9d539369469a4a848a4820862b020cb6fe4d6c575db50ec1bd88d535ee4"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "recursive_identity.py",
+      "receipt": "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/evidence.json",
+      "sha256": "9fbdf8dca6f3b15a7866ec1855cc9f8f94e52d64f78e056c11aea70440d2e556"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "runner",
+      "receipt": "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/evidence.json",
+      "sha256": "9f5ae495bf0bab9dcb543e3556f306f75eba68067baa50f09f139dafeaf526ec"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "semantic_graph.py",
+      "receipt": "research/semantic-representation/RT-05/RECURSIVE-TOPOLOGY-EDITS-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/semantic-representation/RT-05/REFERENCE-BOUNDARY-01/check.py",
+      "producer_line": 98,
+      "receipt": "research/semantic-representation/RT-05/REFERENCE-BOUNDARY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "836cda0d12da279221b4ac5fcfa3746a02888de230ece0f0a1c62f1088234e4c"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/semantic-representation/RT-05/ROLE-CYCLE-BOUNDARY-01/check.py",
+      "producer_line": 91,
+      "receipt": "research/semantic-representation/RT-05/ROLE-CYCLE-BOUNDARY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "2b7609e2ab23691b19240969d8aaf3fff4ea41bc6efcaf58a29bd0da692ffedb"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/persistence.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "src/persistence.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "9a3aaeae773808d2195253e2cb0e3f2c39cc140a53c94080b7644f1854ac7da3"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "src/recursive_identity.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "9fbdf8dca6f3b15a7866ec1855cc9f8f94e52d64f78e056c11aea70440d2e556"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "src/semantic_graph.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "src/spg_admission.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "052548b2741958aebd9e5cd6faffc7ca83dae41792db8fed8ea55b54669bae0e"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "src/spg_representation.py",
+      "receipt": "research/semantic-representation/RT-05/SOURCE-OCCURRENCE-01/evidence.json",
+      "sha256": "44c61db14a6b4bd467c85382174020216dacdb5749dfd436f162cd3e053e1517"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/semantic-representation/RT-05/STABLE-ID-PUBLICATION-01/check.py",
+      "producer_line": 83,
+      "receipt": "research/semantic-representation/RT-05/STABLE-ID-PUBLICATION-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "9628de977bd7e5c6b43d65d1a390176c4b10ad74249bc04899fc7fb2776d7c39"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "source_sha256",
+      "generated_sha256": "20002292c07cfa85b22a29fa56dcfa510a9485c4d14fe68d7bc5b5f148754a11",
+      "generator_dependencies": {
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py": "78d838d4216ed21bf85f5d5610bf5167dba718a1296ee2c5b381fdb308d24356",
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+      },
+      "label": "node",
+      "producer": "research/semantic-representation/RT-05/UNICODE-BINDING-01/run.py",
+      "producer_sha256": "234224cbfaee3772cc85ab1d4b178e7b84141baad19528d016c0e43c026710bd",
+      "receipt": "research/semantic-representation/RT-05/UNICODE-BINDING-01/evidence.json",
+      "sha256": "20002292c07cfa85b22a29fa56dcfa510a9485c4d14fe68d7bc5b5f148754a11"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "source_sha256",
+      "generated_sha256": "57fabc20b92ab882387c4b112f0ac7ddcc7b9968e0720b74b8f40be16cd8f2c2",
+      "generator_dependencies": {
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py": "78d838d4216ed21bf85f5d5610bf5167dba718a1296ee2c5b381fdb308d24356",
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+      },
+      "label": "python",
+      "producer": "research/semantic-representation/RT-05/UNICODE-BINDING-01/run.py",
+      "producer_sha256": "234224cbfaee3772cc85ab1d4b178e7b84141baad19528d016c0e43c026710bd",
+      "receipt": "research/semantic-representation/RT-05/UNICODE-BINDING-01/evidence.json",
+      "sha256": "57fabc20b92ab882387c4b112f0ac7ddcc7b9968e0720b74b8f40be16cd8f2c2"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "regenerated-source",
+      "field": "source_sha256",
+      "generated_sha256": "6cfed4d41a63ed4f88e679a86ce26a929286bc528ce6d0b1df9a08dd3b43c460",
+      "generator_dependencies": {
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py": "78d838d4216ed21bf85f5d5610bf5167dba718a1296ee2c5b381fdb308d24356",
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+      },
+      "label": "rust",
+      "producer": "research/semantic-representation/RT-05/UNICODE-BINDING-01/run.py",
+      "producer_sha256": "234224cbfaee3772cc85ab1d4b178e7b84141baad19528d016c0e43c026710bd",
+      "receipt": "research/semantic-representation/RT-05/UNICODE-BINDING-01/evidence.json",
+      "sha256": "6cfed4d41a63ed4f88e679a86ce26a929286bc528ce6d0b1df9a08dd3b43c460"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/semantic-representation/RT-05/WIRE-SUITE-01/check.py",
+      "producer_line": 104,
+      "receipt": "research/semantic-representation/RT-05/WIRE-SUITE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "99397b4ea227279445cad8601545d30c2480291e6d263f8a7380c3a4fd4c5442"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-05/CANONICAL-WIRE-01/decode.mjs"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "decode.mjs",
+      "receipt": "research/semantic-representation/RT-05/WIRE-SUITE-01/evidence.json",
+      "sha256": "688ae3f4ac8039224e2aa6aa89930a747596227f1552871358923eb86e1a737f"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-05/CANONICAL-WIRE-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "run.py",
+      "receipt": "research/semantic-representation/RT-05/WIRE-SUITE-01/evidence.json",
+      "sha256": "7910cba595f146a8728ccd91b8b3d7e36fd5883f6e688a9cd7b824f35de5b081"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-06/DIAMOND-TRAVERSAL-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "diamond_fixture",
+      "receipt": "research/semantic-representation/RT-06/BOUNDED-TRAVERSAL-FALLBACK-01/evidence.json",
+      "sha256": "aad6506dfb989c4c7a0a2cce03d750046883652dcfd794b04be8c556afb2392d"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-06/BOUNDED-TRAVERSAL-FALLBACK-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "runner",
+      "receipt": "research/semantic-representation/RT-06/BOUNDED-TRAVERSAL-FALLBACK-01/evidence.json",
+      "sha256": "daf03631e974e3a0025985fb472d15682678276ad5d4448e78a971e0ef0079bc"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/semantic-representation/RT-06/DEPENDENCY-ROLES-01/axioms.txt",
+      "receipt": "research/semantic-representation/RT-06/DEPENDENCY-ROLES-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "05f617a1fac5c7b72ad94d797ec88ebd0e6ea7cb7e14d94886c94ec862641546"
+    },
+    {
+      "candidates": [
+        "draft/build/server/tests/c_import_target.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "c_import_target.py",
+      "receipt": "research/semantic-representation/RT-06/NATIVE-INPUT-RECOMPUTATION-01/evidence.json",
+      "sha256": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/semantic-representation/RT-06/SCC-SCHEDULING-01/axioms.txt",
+      "receipt": "research/semantic-representation/RT-06/SCC-SCHEDULING-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "41cf382a0b10c1e96feb04b7d59c2b5edf7824e3d3379a20c9fe4c7770c28d37"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/semantic-representation/RT-06/SPG-GUARDED-DISCOVERY-01/axioms.txt",
+      "receipt": "research/semantic-representation/RT-06/SPG-GUARDED-DISCOVERY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "454325ff2ec2d1da1a0d1a09c1ef9c8c8134a99c66b6a2943388850e55fef03b"
+    },
+    {
+      "candidates": [
+        "research/semantic-representation/RT-35/SCOPED-RETRIEVAL-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "fixture",
+      "receipt": "research/semantic-representation/RT-35/CHANNEL-COST-01/evidence.json",
+      "sha256": "e2c957ff05d8f56c9264211e22cbbc328f825d5296c835674c0a8c61118c2527"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/cache_index.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "cache_index.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/evidence.json",
+      "sha256": "2662ffa87450e05f075218b5593222262ff724e785ce512436bfa40443329b3b"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/language_version.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "language_version.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/evidence.json",
+      "sha256": "ef95a3198b49a6bd72db48aa600a50a2db2bf8fa922be3229e450ac57ab0d406"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/package_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "package_identity.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/evidence.json",
+      "sha256": "9e8d806e2ff916243df8190004610ac475b9a23dcba57b1e31c67f26e01fb458"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/toolchain-and-collaboration/RT-11/CACHE-WORK-SPAN-01/check.py",
+      "producer_line": 78,
+      "receipt": "research/toolchain-and-collaboration/RT-11/CACHE-WORK-SPAN-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "9a066bd3a18106fc8fd0963ed5fdd83cccc4effa01758f5bf7145e1c62a6e52c"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/toolchain-and-collaboration/RT-11/HEADER-LOOKUP-FALLBACK-01/axioms.txt",
+      "receipt": "research/toolchain-and-collaboration/RT-11/HEADER-LOOKUP-FALLBACK-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "11554b62c3b46a0ba22c6278d7047f2e76726794aa2bf0e19168604b2a12c1ab"
+    },
+    {
+      "candidates": [
+        "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/cache_index.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "cache_index",
+      "receipt": "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/evidence.json",
+      "sha256": "2662ffa87450e05f075218b5593222262ff724e785ce512436bfa40443329b3b"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "fixture",
+      "receipt": "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/evidence.json",
+      "sha256": "68d19e9a9b871bb84e922dd6c2f40ded8675dc4e46cc9efd29aec0729d66f53f"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-11/CACHE-INDEX-MERGE-01/merge.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "merge",
+      "receipt": "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/evidence.json",
+      "sha256": "c2de1b239b7cc4b5ba4b15d10e6ee1db9e555395b488248de4363b8704149e6c"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "runner",
+      "receipt": "research/toolchain-and-collaboration/RT-11/LAYERED-CACHE-01/evidence.json",
+      "sha256": "e73135d801ebd8f6730079debe2457d8a8de141280950e54eff8329ca3a4f0c8"
+    },
+    {
+      "candidates": [
+        "language-components.toml"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "language-components.toml",
+      "receipt": "research/toolchain-and-collaboration/RT-11/REGISTRY-ACTION-BOUNDARIES-01/evidence.json",
+      "sha256": "cb6d5948122a01dd876d02174151e42c5d8cf6ed43615b7e63a830d4b80731ca"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "recursive_identity.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/evidence.json",
+      "sha256": "9fbdf8dca6f3b15a7866ec1855cc9f8f94e52d64f78e056c11aea70440d2e556"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "semantic_graph.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "spg_admission.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/evidence.json",
+      "sha256": "052548b2741958aebd9e5cd6faffc7ca83dae41792db8fed8ea55b54669bae0e"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "spg_representation.py",
+      "receipt": "research/toolchain-and-collaboration/RT-11/SEMANTIC-IMPACT-AND-EVIDENCE-01/evidence.json",
+      "sha256": "44c61db14a6b4bd467c85382174020216dacdb5749dfd436f162cd3e053e1517"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/toolchain-and-collaboration/RT-11/SIX-STAGE-PROPAGATION-01/axioms.txt",
+      "receipt": "research/toolchain-and-collaboration/RT-11/SIX-STAGE-PROPAGATION-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "81bf608ac2372a344b12be023d56b7518f99f6240380c17d11b1447da95891d4"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources_sha256",
+      "label": "axioms.txt",
+      "path": "research/toolchain-and-collaboration/RT-11/THREE-EDIT-INTERFERENCE-01/axioms.txt",
+      "receipt": "research/toolchain-and-collaboration/RT-11/THREE-EDIT-INTERFERENCE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "31349af664d8100a69ec6b45f57d9e7b5aa8cc6b4696be1f9ec853025d8d96f5"
+    },
+    {
+      "candidates": [
+        "research/security/PROTOTYPES/RT-16-AUTHORIZATION-01/policy.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "policy.py",
+      "receipt": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/evidence.json",
+      "sha256": "9bde40efd58f19ff9fbd79d3bef49bfba4d13e887aff04a283e9ca03cad12b86"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-19/TOOLCHAIN-ROUNDTRIP-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "run.py",
+      "receipt": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/evidence.json",
+      "sha256": "2fbd003716096089802c4938cc6562b93cfa70d8ab8e677d69745fca04175a08"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/PROTOTYPES/TOOLCHAIN-SERVER-01/toolchain.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "toolchain.py",
+      "receipt": "research/toolchain-and-collaboration/RT-19/BOUNDARY-TESTS-01/evidence.json",
+      "sha256": "94c6277697f872be4fcfc967f1ca80597027f82853b2ad4e03232ff4a664d167"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_rt23_commit_recovery.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_digests",
+      "label": "test_rt23_commit_recovery.py",
+      "receipt": "research/toolchain-and-collaboration/RT-23/INDEXED-JOURNAL-RECOVERY-01/evidence.json",
+      "sha256": "100cc263dc500abe7f2dcbeb5e16e0645c1300248bd132110e8f8e2d47a006e3"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_rt24_merge_tree_gate.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_digests",
+      "label": "test_rt24_merge_tree_gate.py",
+      "receipt": "research/toolchain-and-collaboration/RT-23/INDEXED-JOURNAL-RECOVERY-01/evidence.json",
+      "sha256": "aa6aa6f76cb0632160bcc06bfd42cb2b640171a554e484c0b2ad90c2fc617cba"
+    },
+    {
+      "candidates": [
+        "research/security/RT-16/BUILD-ATTESTATION-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources_sha256",
+      "label": "signing_fixture",
+      "receipt": "research/toolchain-and-collaboration/RT-24/AUDIT-CHAIN-01/evidence.json",
+      "sha256": "226c4316aa95db2b1600fcc9efbb2ba636747c6ce363b8b6d2d33f670372fbef"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "axioms.txt",
+      "path": "research/toolchain-and-collaboration/RT-24/CALLER-CONTRACT-COMPOSITION-01/axioms.txt",
+      "receipt": "research/toolchain-and-collaboration/RT-24/CALLER-CONTRACT-COMPOSITION-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "b782cde71de195e1d7979df403724fbf0ba42dec1dd35b2729e90b470cc486f8"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "recursive_identity.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/evidence.json",
+      "sha256": "9fbdf8dca6f3b15a7866ec1855cc9f8f94e52d64f78e056c11aea70440d2e556"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "semantic_graph.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/evidence.json",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "spg_admission.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/evidence.json",
+      "sha256": "052548b2741958aebd9e5cd6faffc7ca83dae41792db8fed8ea55b54669bae0e"
+    },
+    {
+      "candidates": [
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "prototype_sha256",
+      "label": "spg_representation.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/COMMIT-TREE-SEMANTIC-ROOT-01/evidence.json",
+      "sha256": "44c61db14a6b4bd467c85382174020216dacdb5749dfd436f162cd3e053e1517"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/CONTRACT-BODY-MERGES-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "CONTRACT-BODY-MERGES-01/run.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/CONTRACT-BODY-MERGES-01/evidence.json",
+      "sha256": "097a32d612a9895cb41d4fdb4e4ebae66449562ba4519c06dc93f1659b9d4f00"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/CONTRIBUTOR-MERGES-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "source_sha256",
+      "label": "CONTRIBUTOR-MERGES-01/run.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/CONTRACT-BODY-MERGES-01/evidence.json",
+      "sha256": "3b06f7406c10a89bb5da1747e5749c45f6392e97223dc599f3c0add4d3141b12"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/toolchain-and-collaboration/RT-24/GIT-COORDINATOR-DOCTOR-01/check.py",
+      "producer_line": 104,
+      "receipt": "research/toolchain-and-collaboration/RT-24/GIT-COORDINATOR-DOCTOR-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "e58901a85cfc4830576ba70d049502e0604ed0d362be9f6dc0f2f890f421ada2"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/toolchain-and-collaboration/RT-24/GIT-WORKFLOW-GATE-01/check.py",
+      "producer_line": 106,
+      "receipt": "research/toolchain-and-collaboration/RT-24/GIT-WORKFLOW-GATE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "dc4b0eb245b71474b25f7d1c38706abcdff5031345978a4d8ae337db0dc03020"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/toolchain-and-collaboration/RT-24/MERGE-IDENTITY-LOCKS-01/check.py",
+      "producer_line": 138,
+      "receipt": "research/toolchain-and-collaboration/RT-24/MERGE-IDENTITY-LOCKS-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "6c23968ed23c7f341904907ee047ed5198e1b0d41c0ecd0b651589aa4a76673a"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/toolchain-and-collaboration/RT-24/MERGE-PUBLICATION-BOUNDARIES-01/check.py",
+      "producer_line": 82,
+      "receipt": "research/toolchain-and-collaboration/RT-24/MERGE-PUBLICATION-BOUNDARIES-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "a69119934908e670d51d19e592301012d2cc12991de3e7c00d4ddcd522860a75"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/CONFLICT-RESOLUTION-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "CONFLICT-RESOLUTION-01",
+      "receipt": "research/toolchain-and-collaboration/RT-24/MERGE-RESOLUTION-BOUNDARY-01/evidence.json",
+      "sha256": "8b06849b3089d119276382c4100a022441f1fc2f85a47b12add7015998c45872"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/CONSERVATIVE-MERGE-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "CONSERVATIVE-MERGE-01",
+      "receipt": "research/toolchain-and-collaboration/RT-24/MERGE-RESOLUTION-BOUNDARY-01/evidence.json",
+      "sha256": "ee1c4a82475a1159e22eabceb44af23fe2231418fb6e30dff5a40c19104fa42d"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/MERGE-COVERAGE-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "MERGE-COVERAGE-01",
+      "receipt": "research/toolchain-and-collaboration/RT-24/MERGE-RESOLUTION-BOUNDARY-01/evidence.json",
+      "sha256": "16c74fc42ba604fea6c1649e3d1adf60e67875781116589d12f8d1f4cd900cf8"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/MERGE-FALLBACK-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "MERGE-FALLBACK-01",
+      "receipt": "research/toolchain-and-collaboration/RT-24/MERGE-RESOLUTION-BOUNDARY-01/evidence.json",
+      "sha256": "29e779da320e7d535ed8084aaf83223ab01d61d290a6248b25d8593ebd96aa50"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/chart.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "label": "chart.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-REPLAY-01/evidence.json",
+      "sha256": "d3fa53820d5949c9d9f08d4d31d3cdf800c7639703e056f2ad251ba8dbb6742f"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/driver.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "label": "driver.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-REPLAY-01/evidence.json",
+      "sha256": "0192d330e2816138f6d78644c2807916eb7369699bfcf1c149e33a3138ea837a"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "label": "evidence.json",
+      "receipt": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-REPLAY-01/evidence.json",
+      "sha256": "868e39c0fea5fbec6e6bfc02a82c7079850e9a163833cf1393e2075b868e34dc"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-01/run.py"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "fixture_sha256",
+      "label": "run.py",
+      "receipt": "research/toolchain-and-collaboration/RT-24/NATIVE-MERGE-DRIVER-REPLAY-01/evidence.json",
+      "sha256": "dd41382ba2a80db13a2a7824f359c387f30199f9c37e8bea8cc1158f23658c61"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/CHANGESET-REVIEW-SCOPE-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "CHANGESET-REVIEW-SCOPE-01",
+      "receipt": "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-BOUNDARY-01/evidence.json",
+      "sha256": "e8d42a3cc9bee3efb763e48f945f20d5d35466b8c38f768adefad68c25ccbfc2"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/GIT-REVIEW-PROJECTION-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "GIT-REVIEW-PROJECTION-01",
+      "receipt": "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-BOUNDARY-01/evidence.json",
+      "sha256": "8308b0f6fcc83513dd469aef3635ce8e3bd053e6f45388b25b2a008d5277daf4"
+    },
+    {
+      "candidates": [
+        "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-01/evidence.json"
+      ],
+      "classification": "single-content-candidate",
+      "disposition": "content-candidates",
+      "field": "input_sha256",
+      "label": "REVIEW-PACKET-01",
+      "receipt": "research/toolchain-and-collaboration/RT-24/REVIEW-PACKET-BOUNDARY-01/evidence.json",
+      "sha256": "2edd1a76377025b6455d0b4d9fd7282a8cb6fee922a8176e0005c1f70fc305e4"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/toolchain-and-collaboration/RT-24/SEMANTIC-MERGE-CLASSIFICATION-01/check.py",
+      "producer_line": 74,
+      "receipt": "research/toolchain-and-collaboration/RT-24/SEMANTIC-MERGE-CLASSIFICATION-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "a3902946598c9d09e8a6e9cda8f94b5e4bdbeb7b39bcc74c6298db13107e5c99"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/toolchain-and-collaboration/RT-24/SYNCHRONIZED-WORKTREE-RECOVERY-01/check.py",
+      "producer_line": 182,
+      "receipt": "research/toolchain-and-collaboration/RT-24/SYNCHRONIZED-WORKTREE-RECOVERY-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "3fbb825991c66885f2fdaecb3056c0e014e67cfa589076b9685599ff78f4f48a"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/toolchain-and-collaboration/RT-24/TEXTUAL-SPG-CLONE-01/check.py",
+      "producer_line": 158,
+      "receipt": "research/toolchain-and-collaboration/RT-24/TEXTUAL-SPG-CLONE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "031864ec7076269838684465f2b38b1bb0ae16288ff981a5e71182c665b127fe"
+    },
+    {
+      "classification": "no-content-candidate",
+      "disposition": "direct-path-at-review-tree",
+      "field": "sources",
+      "label": "read.js",
+      "path": "research/toolchain-and-collaboration/RT-24/VERSIONED-I64-MERGE-01/read.js",
+      "receipt": "research/toolchain-and-collaboration/RT-24/VERSIONED-I64-MERGE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "bc7efa4dd486d982ee55d5d8e0e5d28494fdbe37b117297c67ca5347b485294c"
+    },
+    {
+      "classification": "single-content-candidate",
+      "disposition": "self-source-checker",
+      "field": "runner_sha256",
+      "label": "run.py",
+      "path": "research/toolchain-and-collaboration/RT-27/GIT-LOGICAL-ENVELOPE-01/check.py",
+      "producer_line": 75,
+      "receipt": "research/toolchain-and-collaboration/RT-27/GIT-LOGICAL-ENVELOPE-01/evidence.json",
+      "revision": "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+      "sha256": "b8f4aa0b767f27a417d99b1f1329306bb1aefb26bcc1c5b5c0fe40f35cdf7e2a"
+    },
+    {
+      "candidates": [
+        "draft/build/library/proto/spg.proto"
+      ],
+      "classification": "no-content-candidate",
+      "disposition": "content-candidates",
+      "field": "sources",
+      "label": "spg.proto",
+      "receipt": "research/toolchain-and-collaboration/RT-27/REPOSITORY-RANGE-01/evidence.json",
+      "sha256": "57f28ace16afddbfd5fc97c67e1eec974c95bda52ff06e5ee25b035379661ed1"
+    }
+  ],
+  "review_tree": "6361ff9c47719d6feb24b5839236895a4e2dd55b"
+}

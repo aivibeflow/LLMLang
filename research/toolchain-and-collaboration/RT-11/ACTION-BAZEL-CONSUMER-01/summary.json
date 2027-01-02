@@ -1,0 +1,92 @@
+{
+  "authority_get_status": {
+    "retained_reader": 200,
+    "revoked": 401
+  },
+  "complete_ordinary_toolchain_remote_authority": "open",
+  "fresh_reader_hits": 4,
+  "local_producer_cache_misses": 4,
+  "retained_reader_cache_hit": true,
+  "revoked_client": "local fallback",
+  "revoked_client_exit": 0,
+  "routes": {
+    "baseline": {
+      "command_digest": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+      "distinct_observed_host_files": 14,
+      "http_action_digest": "5fefdab1dfa5fa4152c1ea99ed5348868099f0ee502793cedf4475d7dfdcd395",
+      "input_root_digest": "b54cb65530a34618dcb53d7dfd07f3d596b34a7b04423e768c421efda9062e0d",
+      "named_input_digest": "4c4dd2605f3f60c42cdb717f58e2d9dbc85268170fdd1413700ef6f8ff08ca34",
+      "object": {
+        "bytes": 992,
+        "sha256": "6c2dff6d8928364b2f6ec9d77d1a9b0ebab75359a8d388d7bbc5618b29dd9650"
+      },
+      "probe": [
+        14,
+        66,
+        67,
+        68,
+        128
+      ]
+    },
+    "header": {
+      "command_digest": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+      "distinct_observed_host_files": 14,
+      "http_action_digest": "33009208dc003bfcfd959d05a6d5d8e40ffbaaaf8d5643505a7843db3b087008",
+      "input_root_digest": "f296bf424b6eb40bfe327dec3815438e86dacc2fe57d1ecd984b85c51bdcae5f",
+      "named_input_digest": "a12580e348d4ca41faab787336938eb71fe42db72b6b3ebc548f55133bfc8c61",
+      "object": {
+        "bytes": 992,
+        "sha256": "95906eae03d08cbfd7fac6f36e49449f1108281c1aa9ab09da55b6314721bf14"
+      },
+      "only_changed_declared_input": "choice.h",
+      "probe": [
+        23,
+        75,
+        76,
+        77,
+        137
+      ],
+      "projection_omitting_changed_input_aliases_baseline": true
+    },
+    "registry": {
+      "command_digest": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+      "distinct_observed_host_files": 14,
+      "http_action_digest": "d1ac129c8906d9bf8c7bf8ce3e6f82d442fbc35a5d20aad3924a5f428e2703d2",
+      "input_root_digest": "2f7b6bed76b11bfda8fad4f5b17636e2e2c180bed18d994bec96a9aee6adc61d",
+      "named_input_digest": "e280a39628fa0724ee99a4e1921e5c3353e7cb3b7a613f424b2c6dcc0579c570",
+      "object": {
+        "bytes": 992,
+        "sha256": "be5d7aa56aee1c997dd54733a85493b68d188df89717cd20078b96cdab180283"
+      },
+      "only_changed_declared_input": "registry.txt",
+      "probe": [
+        13,
+        65,
+        66,
+        67,
+        127
+      ],
+      "projection_omitting_changed_input_aliases_baseline": true
+    },
+    "tool": {
+      "command_digest": "8ff904fd013379b26028648679fc78d53dfe58db08604fdbbad5563c75bd8aff",
+      "distinct_observed_host_files": 20,
+      "http_action_digest": "4ddb6101b33f510889f8954cbfefe0593d4d33b795784aeb9cbcc3d849372fe6",
+      "input_root_digest": "ddd45d7aa062ebc2e8379f55d85cc1d685605fe102797e319fc1df323c1ed235",
+      "named_input_digest": "4ff2ce4efa7f2432d130252b992fbf4a91ec7719b60c7c4550c991ad9383fc6e",
+      "object": {
+        "bytes": 616,
+        "sha256": "77538733df4ef9ef2d346577707851b5604a5c039f59ec7243155cbbcb3e93e9"
+      },
+      "only_changed_declared_input": "tool.json",
+      "probe": [
+        14,
+        66,
+        67,
+        68,
+        128
+      ],
+      "projection_omitting_changed_input_aliases_baseline": true
+    }
+  }
+}

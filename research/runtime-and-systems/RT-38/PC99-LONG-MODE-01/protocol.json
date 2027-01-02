@@ -1,0 +1,40 @@
+{
+  "baseline": "341e984f3976185cbcd00f98bedc462025aeb7d9",
+  "checks": {
+    "activation": "At linked WRMSR and CR0 write immediately before and after a single step, observe CR3 bound to linked PML4, CR4.PAE, EFER.LME and EFER.LMA, CR0.PG and CS.L. LME alone must not set LMA; setting PG establishes LMA with CS.L still clear.",
+    "control-transfer": "At the linked far jump and immediately after it, bind selector and target to file bytes and check CS.L switches on while paging and LMA remain active. At first linked high entry match the emulator physical PC, independently projected address from raw bootstrap 2-MiB page-table entries, and exact ELF physical load segment and entry instruction bytes.",
+    "controls": "No artificial trapping or guest state mutation. Reject offline LMA early, CS.L early, a nonpresent high path and changed large-leaf physical frame."
+  },
+  "criteria": [
+    "c3"
+  ],
+  "id": "RT38-PC99-LONG-MODE-01",
+  "inputs": {
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BOOT-QUALIFICATION-01/probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+    "SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006",
+    "SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b",
+    "SEL4-X64-LOADER-MATERIAL-01/debugger.json": "a5abc1a309f6cfda8ee26d2eb166b8c74fb5ddd41ed65fe5db52b0b54a4e2132",
+    "SEL4-X64-XSAVE-BOOT-01/check.py": "53bc871a6c7f3109007929cf0fae9f8eb64cdc4b611d97e4f35baef6f132b63a",
+    "SEL4-X64-YIELD-DISPATCH-01/check.py": "664ac8a0c179b7d2374199a9ed23898913f8b43f6eb3c3c6be4b114c51a98bec"
+  },
+  "limits": "Two exact stock uniprocessor ELF images and inert GRUB module under the same Bochs profile. No real hardware, all-path paging proof, user fault, exploit, general ELF theorem, or completed parent criterion.",
+  "profiles": [
+    "upstream-default",
+    "fastpath-disabled"
+  ],
+  "question": "Does exact PC99 boot establish EFER.LME while paging is disabled, enter long mode compatibility on CR0.PG, then enter 64-bit code only at the far jump, using a bootstrap translation that resolves the first high-half linked instruction to its loaded physical bytes?",
+  "related": "x64-m3-binary-refinement/c3",
+  "source_archive_sha256": "8cb77d4b4966874c51083d120d6ad39c98d62fa684f709ec3ff478b9fb1d05ae",
+  "source_blobs": {
+    "include/arch/x86/arch/64/mode/machine.h": "19f031e5b7b047bb5833c4ec91c3dad3d9effe65",
+    "src/arch/x86/64/head.S": "f489757fbd8e33971ad5965c4f40f5489b7b3ff0",
+    "src/arch/x86/64/traps.S": "7bcc07f2ab07af6aa83866ef0b733c86c98b91b4"
+  },
+  "source_tree_sha256": "9e5ba7946aa633c1b7af41f2c2e48714c8cd6bde216fe1fdf13c5775ef747143",
+  "study": "x64-m1-machine-model",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

@@ -1,0 +1,192 @@
+{
+  "baseline": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+  "cases": {
+    "managed": {
+      "authoring_refusals": {
+        "errno-pointer": {
+          "code": "ValidationFailed",
+          "message": "movable fiber requires an explicitly movable direct provider"
+        },
+        "ordinary-c": {
+          "code": "ValidationFailed",
+          "message": "movable fiber requires an explicitly movable direct provider"
+        }
+      },
+      "builds": {
+        "O0": {
+          "elf_bytes": 817960,
+          "provider_sha256": "f480d27cb1d522c8979a622d67fbbd04e28305c1e04ef48a073ec9a0dbf78c89",
+          "provider_soname": "libllmlang_context_v1_200167b3fc86f7ba9a57ba82fde62f1964f46221ab54f6bacd553266241ca70d.so",
+          "verification_status": "unchecked"
+        },
+        "O3": {
+          "elf_bytes": 506672,
+          "provider_sha256": "f480d27cb1d522c8979a622d67fbbd04e28305c1e04ef48a073ec9a0dbf78c89",
+          "provider_soname": "libllmlang_context_v1_200167b3fc86f7ba9a57ba82fde62f1964f46221ab54f6bacd553266241ca70d.so",
+          "verification_status": "unchecked"
+        }
+      },
+      "disposition": "leaf-published-and-observed",
+      "leaf_preview": "PARTIALLY_VERIFIED",
+      "positive_subjects": {
+        "entry": "cefc47c3eab15157d66e3c806329372c66b0b5044e212996379d96233f0864a9",
+        "main": "e31022d522d9a9742b875f6271d30c9e807795c078b58bea8cb6c2371c4e6f6c"
+      },
+      "reimport_verification_status": "unchecked",
+      "runs": {
+        "O0": {
+          "exit": 0,
+          "maintained_observer": "a0ee912080e8082ae49692ef334e129586a02b8d11ee06ab22c6ecab84ed6f1f"
+        },
+        "O3": {
+          "exit": 0,
+          "maintained_observer": "a0ee912080e8082ae49692ef334e129586a02b8d11ee06ab22c6ecab84ed6f1f"
+        }
+      },
+      "verification": [
+        {
+          "diagnostic": "",
+          "primitive_statuses": [
+            "ASSUMED"
+          ],
+          "status": "PARTIALLY_VERIFIED",
+          "syscall_statuses": []
+        }
+      ]
+    },
+    "restricted": {
+      "authoring_refusals": {
+        "errno-pointer": {
+          "code": "ValidationFailed",
+          "message": "movable fiber requires an explicitly movable direct provider"
+        },
+        "ordinary-c": {
+          "code": "ValidationFailed",
+          "message": "movable fiber requires an explicitly movable direct provider"
+        }
+      },
+      "build_refusal": {
+        "code": "VerificationFailed",
+        "diagnostic": "Boogie was not found through the BOOGIE environment variable or as boogie on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+        "message": "a total scalar body requires a proof before compilation",
+        "optimization": "O0",
+        "report_status": "ERROR",
+        "scalar_checks": [
+          {
+            "body_procedure": "body_function_332cc147df0daaa0977eda0d2ea0d845087d64d5d4c0a46c088e4ff664f92087",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "output_present": false,
+                  "status": 0
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "output_present": false,
+                  "status": 0
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_332cc147df0daaa0977eda0d2ea0d845087d64d5d4c0a46c088e4ff664f92087",
+            "impl_hash": "sha256:965d885a2cc95c54c2e5f7eed7cb25e7a72ea1fee58338e0b8f2785955640aee",
+            "provided_contract_hash": "sha256:2c408caee3bf08b20169f70900ea39e981ec976b32d113193035febdf01bef5c",
+            "public_contract_hash": "sha256:2c408caee3bf08b20169f70900ea39e981ec976b32d113193035febdf01bef5c",
+            "refinement_procedure": "refinement_function_332cc147df0daaa0977eda0d2ea0d845087d64d5d4c0a46c088e4ff664f92087"
+          },
+          {
+            "body_procedure": "body_function_622700ca12b8e839620e34addaf50fab41be82b0a1ebe24edaaa3d4b12956a5b",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "self_join": false
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "self_join": false
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_622700ca12b8e839620e34addaf50fab41be82b0a1ebe24edaaa3d4b12956a5b",
+            "impl_hash": "sha256:5cf5a623304248e181b033bdcb37d0958f4553beef825851b3b7bffd294a5fe8",
+            "provided_contract_hash": "sha256:0d6e4cc5b4d2d26e5967d97ed275e2e8c5b994fb92d5432c5b24dacbd3ab44cc",
+            "public_contract_hash": "sha256:0d6e4cc5b4d2d26e5967d97ed275e2e8c5b994fb92d5432c5b24dacbd3ab44cc",
+            "refinement_procedure": "refinement_function_622700ca12b8e839620e34addaf50fab41be82b0a1ebe24edaaa3d4b12956a5b"
+          },
+          {
+            "body_procedure": "body_function_9c939e966568dfa58bccf63695fc6d326600225cb7d02979e36e3cbe3a7cd373",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "entry_present": false,
+                  "handle_present": false,
+                  "has_attributes": false
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "entry_present": false,
+                  "handle_present": false,
+                  "has_attributes": false
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_9c939e966568dfa58bccf63695fc6d326600225cb7d02979e36e3cbe3a7cd373",
+            "impl_hash": "sha256:b5afb75f68bac89ebc9b2e98afd7d9dba48e3bf3d73b95ef872223fd0f17e574",
+            "provided_contract_hash": "sha256:a9915bc1e9b9debeebd05af43b452ed3c3ad4baa68280d330713d845d5023532",
+            "public_contract_hash": "sha256:a9915bc1e9b9debeebd05af43b452ed3c3ad4baa68280d330713d845d5023532",
+            "refinement_procedure": "refinement_function_9c939e966568dfa58bccf63695fc6d326600225cb7d02979e36e3cbe3a7cd373"
+          }
+        ],
+        "stage": "libc-c-shared",
+        "wire_sha256": "d9744d9e024e271e62536eafd67ee20e6b0d6e6caa285e21abeeb52b6516aed4"
+      },
+      "builds": {},
+      "disposition": "leaf-published-libc-build-refused",
+      "leaf_preview": "PARTIALLY_VERIFIED",
+      "positive_subjects": {
+        "entry": "cefc47c3eab15157d66e3c806329372c66b0b5044e212996379d96233f0864a9",
+        "main": "e31022d522d9a9742b875f6271d30c9e807795c078b58bea8cb6c2371c4e6f6c"
+      },
+      "reimport_verification_status": "unchecked",
+      "runs": {},
+      "verification": [
+        {
+          "diagnostic": "",
+          "primitive_statuses": [
+            "ASSUMED"
+          ],
+          "status": "PARTIALLY_VERIFIED",
+          "syscall_statuses": []
+        }
+      ]
+    }
+  },
+  "package_tree": "6a6cd31c2f1e8aa6a398390bc355b673a22f262d",
+  "python": "3.12.14",
+  "source_hashes": {
+    ".github/workflows/llmlang-server.yml": "a3123f3d0303d8072f8c51683e374be6a87973b5ed0c77e87614fda84507d05c",
+    "c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "fixtures/movable_errno_destination.c": "a0ee912080e8082ae49692ef334e129586a02b8d11ee06ab22c6ecab84ed6f1f",
+    "fixtures/stackless_handoff.c": "9a0f215de99ab41bd018cfd12aaf6fa3ec3f50d3390378dd86238b4def824430",
+    "libc_fixtures.py": "7361df4a4334daf72e900b6401f27b92613d97e41750f4c407f548ab351764ab",
+    "mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "shared_errno_target.py": "b384b60265110c17d8b64265ac1eac2855a3530f45707dbe7e7df3477b972d8d"
+  },
+  "tools": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "dotnet": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

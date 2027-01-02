@@ -1,0 +1,30 @@
+{
+  "observation": "read-only startup-step and reached root fixture marker prior to API test",
+  "trace": [
+    "(0) [0x0000fffffff0] f000:fff0 (unk. ctxt): jmpf 0xf000:e05b          ; ea5be000f0",
+    "(1) [0x0000fffffff0] f000:fff0 (unk. ctxt): jmpf 0xf000:e05b          ; ea5be000f0",
+    "(0) Breakpoint 1, 0xffffffff80108f30 in ?? ()",
+    "(0) [0x000000108f30] 0008:ffffffff80108f30 (unk. ctxt): mov rdx, qword ptr ds:[rip+6326545] ; 488b1511896000",
+    "(1) [0x00000009f048] 9f00:0048 (unk. ctxt): jmp .-3  (0x0009f047)     ; ebfd (halted)",
+    "(0) Breakpoint 2, 0xffffffff80108fc9 in ?? ()",
+    "(0) [0x000000108fc9] 0008:ffffffff80108fc9 (unk. ctxt): mov dword ptr ds:0xffffffffc0000310, eax ; 890425100300c0",
+    "(1) [0x0000fffffff0] f000:fff0 (unk. ctxt): jmpf 0xf000:e05b          ; ea5be000f0 (halted)",
+    "(0) [0x000000108fd0] 0008:ffffffff80108fd0 (unk. ctxt): mov dword ptr ds:0xffffffffc0000300, 0x00000601 ; c70425000300c001060000",
+    "(1) [0x0000fffffff0] f000:fff0 (unk. ctxt): jmpf 0xf000:e05b          ; ea5be000f0 (halted)",
+    "(0) Breakpoint 4, 0x0000000000400014 in ?? ()",
+    "(0) [0x000000a14014] 003b:0000000000400014 (unk. ctxt): ret                       ; c3",
+    "(1) [0x000000a14033] 002b:0000000000400033 (unk. ctxt): jnz .+4  (0x00400039)     ; 7504",
+    "CPU0:",
+    "rsp: 00000000_00404f38",
+    "rdi: 00000000_00000005",
+    "r15: 00000000_00000000",
+    "rip: 00000000_00400014",
+    "cs:0x003b, dh=0x00affb00, dl=0x0000ffff, valid=31",
+    "CPU1:",
+    "rsp: 00000000_00406000",
+    "rdi: 00000000_00000000",
+    "r15: 534d5053_5553504e",
+    "rip: 00000000_00400033",
+    "cs:0x002b, dh=0x00affb00, dl=0x0000ffff, valid=1"
+  ]
+}

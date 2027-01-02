@@ -1,0 +1,3432 @@
+{
+  "axioms": [
+    "'WideAllocation.product_identity' depends on axioms: [propext, Quot.sound]",
+    "'WideAllocation.limb_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'WideAllocation.step_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'WideAllocation.divide_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'WideAllocation.remainder_fits' depends on axioms: [propext, Quot.sound]",
+    "'WideAllocation.half_even' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'WideAllocation.nearest_neighbor' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'WideAllocation.min_magnitude' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'WideAllocation.overflow_examples' does not depend on any axioms",
+    "'WideAllocation.weight_bound' depends on axioms: [propext, Quot.sound]",
+    "'WideAllocation.quota_partition' depends on axioms: [propext, Quot.sound]",
+    "'WideAllocation.leftovers' depends on axioms: [propext, Quot.sound]",
+    "'WideAllocation.winners_exclude_zero' depends on axioms: [propext, Quot.sound]",
+    "'WideAllocation.exchange' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'WideAllocation.conserve_shares' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "python": "3.12.14",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T47-rounded-allocation.md": "e7a5697a0dd92aabcd341a5287b4e237c7b6f266ef7432ccfb6b7b2df5ec220e",
+    "research/language-design/RT-01/T47-WIDE-ALLOCATION-01/Wide.lean": "7fd814961f54e1b9d80fafbb10ead8e054f005746377e39d5c61cde951ad5289",
+    "research/language-design/RT-01/T47-WIDE-ALLOCATION-01/allocate.llmlang": "70298e335641d6cb4b1fe91809ace9a63b95d629a475ef6b3b86c334bad7e09e",
+    "research/language-design/RT-01/T47-WIDE-ALLOCATION-01/divide.llmlang": "78f91ae3f6cb31de18d62ba2000b29ed1b7edc3c737dfe2a6d066225ce962936",
+    "research/language-design/RT-01/T47-WIDE-ALLOCATION-01/round.llmlang": "77643cad4e1204fea6eafb71b89a460a6b7c6502e5c30eaa958df7b8f3b66038",
+    "research/language-design/RT-01/T47-WIDE-ALLOCATION-01/run.py": "ae7a5ca38cced37370fd4e44513cffae098addc5210bd7d54722349c99e9e4c1",
+    "research/language-design/RT-01/T47-WIDE-ALLOCATION-01/signed.llmlang": "8c3167af8a85a3c9234e3b39132812ca790ce0d34b8cd9fc703bc8f73dab41b5"
+  },
+  "tools": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  },
+  "variants": {
+    "midpoint_toward_zero": {
+      "binding": "1a853e55c2f49d1363adc68b76bed821b222f1f822d558964c361c40acb62c54",
+      "builds": {
+        "O0": {
+          "counts": {
+            "cases": 1863,
+            "disagreement": 140,
+            "midpoint": 294,
+            "over_u32_weight": 279,
+            "over_u64_product": 230,
+            "overflow": 114,
+            "quota_enumeration_cases": 1736,
+            "reordered": 1863
+          },
+          "digest": "ed00c07d5038baac8436151c832adcc69c6838570954dea15d892744b196df0a",
+          "examples": {
+            "-1": [
+              -1,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                0,
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "-7": [
+              -7,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -3,
+                [
+                  -1,
+                  -1,
+                  -1
+                ]
+              ]
+            ],
+            "5": [
+              5,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                2,
+                [
+                  0,
+                  1,
+                  1
+                ]
+              ]
+            ],
+            "minimum": [
+              -9223372036854775808,
+              1,
+              1,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -9223372036854775808,
+                [
+                  -3074457345618258602,
+                  -3074457345618258603,
+                  -3074457345618258603
+                ]
+              ]
+            ],
+            "mutant": [
+              -9223372036854775807,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -4611686018427387903,
+                [
+                  -1537228672809129301,
+                  -1537228672809129301,
+                  -1537228672809129301
+                ]
+              ]
+            ],
+            "overflow": [
+              -9223372036854775808,
+              2,
+              1,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              null
+            ],
+            "sixty_four_recipients": [
+              -9223372036854775808,
+              4294967295,
+              4294967295,
+              [
+                [
+                  1000,
+                  0
+                ],
+                [
+                  1037,
+                  4294967294
+                ],
+                [
+                  1074,
+                  4294967293
+                ],
+                [
+                  1111,
+                  4294967292
+                ],
+                [
+                  1148,
+                  4294967291
+                ],
+                [
+                  1185,
+                  0
+                ],
+                [
+                  1222,
+                  4294967289
+                ],
+                [
+                  1259,
+                  4294967288
+                ],
+                [
+                  1296,
+                  4294967287
+                ],
+                [
+                  1333,
+                  4294967286
+                ],
+                [
+                  1370,
+                  0
+                ],
+                [
+                  1407,
+                  4294967284
+                ],
+                [
+                  1444,
+                  4294967283
+                ],
+                [
+                  1481,
+                  4294967282
+                ],
+                [
+                  1518,
+                  4294967281
+                ],
+                [
+                  1555,
+                  0
+                ],
+                [
+                  1592,
+                  4294967279
+                ],
+                [
+                  1629,
+                  4294967278
+                ],
+                [
+                  1666,
+                  4294967277
+                ],
+                [
+                  1703,
+                  4294967276
+                ],
+                [
+                  1740,
+                  0
+                ],
+                [
+                  1777,
+                  4294967274
+                ],
+                [
+                  1814,
+                  4294967273
+                ],
+                [
+                  1851,
+                  4294967272
+                ],
+                [
+                  1888,
+                  4294967271
+                ],
+                [
+                  1925,
+                  0
+                ],
+                [
+                  1962,
+                  4294967269
+                ],
+                [
+                  1999,
+                  4294967268
+                ],
+                [
+                  2036,
+                  4294967267
+                ],
+                [
+                  2073,
+                  4294967266
+                ],
+                [
+                  2110,
+                  0
+                ],
+                [
+                  2147,
+                  4294967264
+                ],
+                [
+                  2184,
+                  4294967263
+                ],
+                [
+                  2221,
+                  4294967262
+                ],
+                [
+                  2258,
+                  4294967261
+                ],
+                [
+                  2295,
+                  0
+                ],
+                [
+                  2332,
+                  4294967259
+                ],
+                [
+                  2369,
+                  4294967258
+                ],
+                [
+                  2406,
+                  4294967257
+                ],
+                [
+                  2443,
+                  4294967256
+                ],
+                [
+                  2480,
+                  0
+                ],
+                [
+                  2517,
+                  4294967254
+                ],
+                [
+                  2554,
+                  4294967253
+                ],
+                [
+                  2591,
+                  4294967252
+                ],
+                [
+                  2628,
+                  4294967251
+                ],
+                [
+                  2665,
+                  0
+                ],
+                [
+                  2702,
+                  4294967249
+                ],
+                [
+                  2739,
+                  4294967248
+                ],
+                [
+                  2776,
+                  4294967247
+                ],
+                [
+                  2813,
+                  4294967246
+                ],
+                [
+                  2850,
+                  0
+                ],
+                [
+                  2887,
+                  4294967244
+                ],
+                [
+                  2924,
+                  4294967243
+                ],
+                [
+                  2961,
+                  4294967242
+                ],
+                [
+                  2998,
+                  4294967241
+                ],
+                [
+                  3035,
+                  0
+                ],
+                [
+                  3072,
+                  4294967239
+                ],
+                [
+                  3109,
+                  4294967238
+                ],
+                [
+                  3146,
+                  4294967237
+                ],
+                [
+                  3183,
+                  4294967236
+                ],
+                [
+                  3220,
+                  0
+                ],
+                [
+                  3257,
+                  4294967234
+                ],
+                [
+                  3294,
+                  4294967233
+                ],
+                [
+                  3331,
+                  4294967232
+                ]
+              ],
+              [
+                -9223372036854775808,
+                [
+                  0,
+                  -180850433395571064,
+                  -180850433353463541,
+                  -180850433311356018,
+                  -180850433269248496,
+                  0,
+                  -180850433185033450,
+                  -180850433142925927,
+                  -180850433100818404,
+                  -180850433058710881,
+                  0,
+                  -180850432974495836,
+                  -180850432932388313,
+                  -180850432890280790,
+                  -180850432848173267,
+                  0,
+                  -180850432763958222,
+                  -180850432721850699,
+                  -180850432679743176,
+                  -180850432637635653,
+                  0,
+                  -180850432553420607,
+                  -180850432511313085,
+                  -180850432469205562,
+                  -180850432427098039,
+                  0,
+                  -180850432342882993,
+                  -180850432300775470,
+                  -180850432258667948,
+                  -180850432216560425,
+                  0,
+                  -180850432132345379,
+                  -180850432090237856,
+                  -180850432048130333,
+                  -180850432006022811,
+                  0,
+                  -180850431921807765,
+                  -180850431879700242,
+                  -180850431837592719,
+                  -180850431795485196,
+                  0,
+                  -180850431711270151,
+                  -180850431669162628,
+                  -180850431627055105,
+                  -180850431584947582,
+                  0,
+                  -180850431500732537,
+                  -180850431458625014,
+                  -180850431416517491,
+                  -180850431374409968,
+                  0,
+                  -180850431290194923,
+                  -180850431248087400,
+                  -180850431205979877,
+                  -180850431163872354,
+                  0,
+                  -180850431079657308,
+                  -180850431037549786,
+                  -180850430995442263,
+                  -180850430953334740,
+                  0,
+                  -180850430869119694,
+                  -180850430827012171,
+                  -180850430784904649
+                ]
+              ]
+            ]
+          }
+        },
+        "O3": {
+          "counts": {
+            "cases": 1863,
+            "disagreement": 140,
+            "midpoint": 294,
+            "over_u32_weight": 279,
+            "over_u64_product": 230,
+            "overflow": 114,
+            "quota_enumeration_cases": 1736,
+            "reordered": 1863
+          },
+          "digest": "ed00c07d5038baac8436151c832adcc69c6838570954dea15d892744b196df0a",
+          "examples": {
+            "-1": [
+              -1,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                0,
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "-7": [
+              -7,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -3,
+                [
+                  -1,
+                  -1,
+                  -1
+                ]
+              ]
+            ],
+            "5": [
+              5,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                2,
+                [
+                  0,
+                  1,
+                  1
+                ]
+              ]
+            ],
+            "minimum": [
+              -9223372036854775808,
+              1,
+              1,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -9223372036854775808,
+                [
+                  -3074457345618258602,
+                  -3074457345618258603,
+                  -3074457345618258603
+                ]
+              ]
+            ],
+            "mutant": [
+              -9223372036854775807,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -4611686018427387903,
+                [
+                  -1537228672809129301,
+                  -1537228672809129301,
+                  -1537228672809129301
+                ]
+              ]
+            ],
+            "overflow": [
+              -9223372036854775808,
+              2,
+              1,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              null
+            ],
+            "sixty_four_recipients": [
+              -9223372036854775808,
+              4294967295,
+              4294967295,
+              [
+                [
+                  1000,
+                  0
+                ],
+                [
+                  1037,
+                  4294967294
+                ],
+                [
+                  1074,
+                  4294967293
+                ],
+                [
+                  1111,
+                  4294967292
+                ],
+                [
+                  1148,
+                  4294967291
+                ],
+                [
+                  1185,
+                  0
+                ],
+                [
+                  1222,
+                  4294967289
+                ],
+                [
+                  1259,
+                  4294967288
+                ],
+                [
+                  1296,
+                  4294967287
+                ],
+                [
+                  1333,
+                  4294967286
+                ],
+                [
+                  1370,
+                  0
+                ],
+                [
+                  1407,
+                  4294967284
+                ],
+                [
+                  1444,
+                  4294967283
+                ],
+                [
+                  1481,
+                  4294967282
+                ],
+                [
+                  1518,
+                  4294967281
+                ],
+                [
+                  1555,
+                  0
+                ],
+                [
+                  1592,
+                  4294967279
+                ],
+                [
+                  1629,
+                  4294967278
+                ],
+                [
+                  1666,
+                  4294967277
+                ],
+                [
+                  1703,
+                  4294967276
+                ],
+                [
+                  1740,
+                  0
+                ],
+                [
+                  1777,
+                  4294967274
+                ],
+                [
+                  1814,
+                  4294967273
+                ],
+                [
+                  1851,
+                  4294967272
+                ],
+                [
+                  1888,
+                  4294967271
+                ],
+                [
+                  1925,
+                  0
+                ],
+                [
+                  1962,
+                  4294967269
+                ],
+                [
+                  1999,
+                  4294967268
+                ],
+                [
+                  2036,
+                  4294967267
+                ],
+                [
+                  2073,
+                  4294967266
+                ],
+                [
+                  2110,
+                  0
+                ],
+                [
+                  2147,
+                  4294967264
+                ],
+                [
+                  2184,
+                  4294967263
+                ],
+                [
+                  2221,
+                  4294967262
+                ],
+                [
+                  2258,
+                  4294967261
+                ],
+                [
+                  2295,
+                  0
+                ],
+                [
+                  2332,
+                  4294967259
+                ],
+                [
+                  2369,
+                  4294967258
+                ],
+                [
+                  2406,
+                  4294967257
+                ],
+                [
+                  2443,
+                  4294967256
+                ],
+                [
+                  2480,
+                  0
+                ],
+                [
+                  2517,
+                  4294967254
+                ],
+                [
+                  2554,
+                  4294967253
+                ],
+                [
+                  2591,
+                  4294967252
+                ],
+                [
+                  2628,
+                  4294967251
+                ],
+                [
+                  2665,
+                  0
+                ],
+                [
+                  2702,
+                  4294967249
+                ],
+                [
+                  2739,
+                  4294967248
+                ],
+                [
+                  2776,
+                  4294967247
+                ],
+                [
+                  2813,
+                  4294967246
+                ],
+                [
+                  2850,
+                  0
+                ],
+                [
+                  2887,
+                  4294967244
+                ],
+                [
+                  2924,
+                  4294967243
+                ],
+                [
+                  2961,
+                  4294967242
+                ],
+                [
+                  2998,
+                  4294967241
+                ],
+                [
+                  3035,
+                  0
+                ],
+                [
+                  3072,
+                  4294967239
+                ],
+                [
+                  3109,
+                  4294967238
+                ],
+                [
+                  3146,
+                  4294967237
+                ],
+                [
+                  3183,
+                  4294967236
+                ],
+                [
+                  3220,
+                  0
+                ],
+                [
+                  3257,
+                  4294967234
+                ],
+                [
+                  3294,
+                  4294967233
+                ],
+                [
+                  3331,
+                  4294967232
+                ]
+              ],
+              [
+                -9223372036854775808,
+                [
+                  0,
+                  -180850433395571064,
+                  -180850433353463541,
+                  -180850433311356018,
+                  -180850433269248496,
+                  0,
+                  -180850433185033450,
+                  -180850433142925927,
+                  -180850433100818404,
+                  -180850433058710881,
+                  0,
+                  -180850432974495836,
+                  -180850432932388313,
+                  -180850432890280790,
+                  -180850432848173267,
+                  0,
+                  -180850432763958222,
+                  -180850432721850699,
+                  -180850432679743176,
+                  -180850432637635653,
+                  0,
+                  -180850432553420607,
+                  -180850432511313085,
+                  -180850432469205562,
+                  -180850432427098039,
+                  0,
+                  -180850432342882993,
+                  -180850432300775470,
+                  -180850432258667948,
+                  -180850432216560425,
+                  0,
+                  -180850432132345379,
+                  -180850432090237856,
+                  -180850432048130333,
+                  -180850432006022811,
+                  0,
+                  -180850431921807765,
+                  -180850431879700242,
+                  -180850431837592719,
+                  -180850431795485196,
+                  0,
+                  -180850431711270151,
+                  -180850431669162628,
+                  -180850431627055105,
+                  -180850431584947582,
+                  0,
+                  -180850431500732537,
+                  -180850431458625014,
+                  -180850431416517491,
+                  -180850431374409968,
+                  0,
+                  -180850431290194923,
+                  -180850431248087400,
+                  -180850431205979877,
+                  -180850431163872354,
+                  0,
+                  -180850431079657308,
+                  -180850431037549786,
+                  -180850430995442263,
+                  -180850430953334740,
+                  0,
+                  -180850430869119694,
+                  -180850430827012171,
+                  -180850430784904649
+                ]
+              ]
+            ]
+          }
+        }
+      },
+      "objects": {
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1",
+          "profile": "llmlang.spg.tables.v15"
+        },
+        "status": "ASSUMPTIONS_RECORDED",
+        "subject": {
+          "allocate": {
+            "callee": [
+              "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+              "596189d37b8ab0c65896ff87337685fa63f2d29f227633e73375f3cca430ba7a",
+              "63acce85aa6d1f03c1ad1a8406baedde1eabf02b972e694737a386a6d641ae3e"
+            ],
+            "identity": "159c7c6fb8cf6a8145e158f993b4b5856fd64fe160435d3714dc80d1ec18eaa6",
+            "primitive": [
+              {
+                "calls": [],
+                "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "implementation_hash": "159c7c6fb8cf6a8145e158f993b4b5856fd64fe160435d3714dc80d1ec18eaa6",
+                "kind": "primitive_conformance",
+                "primitive": "unsafe_source",
+                "primitive_contract": {
+                  "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+                },
+                "primitive_contract_hash": "sha256:bfb1d3a2067ff39cbdae6d2d1e3b3cf234e6be308ececefb2be5c8eb7b3b165f",
+                "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+                "status": "ASSUMED",
+                "target": {
+                  "arch": "x86_64",
+                  "os": "linux"
+                }
+              }
+            ],
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "signature": {
+              "function_signature_content": "(amount: I64, rate_n: U64, rate_d: U64, ids: CConstPtr<U64>, weights: CConstPtr<U64>, count: U64, out: CMutPtr<I64>) -> I32",
+              "function_signature_hash": "31cf7ef4e8e215b3e21cbe42f50eab1ef6015c0f61911bebb81782ac5f789593"
+            },
+            "source": "{\n    let total = unsafe { t47_wide::round(amount, rate_n, rate_d) };\n    if total == 18446744073709551615u64 { return 0i32; }\n    unsafe {\n        let mut weight_sum = 0u64;\n        let mut offset = 0u64;\n        while offset < count {\n            weight_sum += *c_offset(weights, offset as I64);\n            offset += 1u64;\n        }\n        let mut credited = 0u64;\n        offset = 0u64;\n        while offset < count {\n            let mut remainder = 0u64;\n            credited += t47_wide::divide(total, *c_offset(weights, offset as I64), weight_sum,\n                                         &mut remainder as CMutPtr<U64>);\n            offset += 1u64;\n        }\n        let extras = total - credited;\n        *out = t47_wide::signed(total, amount < 0i64);\n        offset = 0u64;\n        while offset < count {\n            let mut remainder = 0u64;\n            let base = t47_wide::divide(total, *c_offset(weights, offset as I64), weight_sum,\n                                       &mut remainder as CMutPtr<U64>);\n            let id = *c_offset(ids, offset as I64);\n            let mut rank = 0u64;\n            let mut other = 0u64;\n            while other < count {\n                let mut compared = 0u64;\n                t47_wide::divide(total, *c_offset(weights, other as I64), weight_sum,\n                                 &mut compared as CMutPtr<U64>);\n                let other_id = *c_offset(ids, other as I64);\n                if compared > remainder || (compared == remainder && other_id < id) {\n                    rank += 1u64;\n                }\n                other += 1u64;\n            }\n            let share = base + if rank < extras { 1u64 } else { 0u64 };\n            *c_offset(out, offset as I64 + 1i64) = t47_wide::signed(share, amount < 0i64);\n            offset += 1u64;\n        }\n    }\n    1i32\n}"
+          },
+          "divide": {
+            "callee": [],
+            "identity": "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+            "primitive": [
+              {
+                "calls": [
+                  {
+                    "callee_impl_hash": "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+                    "caller_impl_hash": "63acce85aa6d1f03c1ad1a8406baedde1eabf02b972e694737a386a6d641ae3e",
+                    "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "kind": "call_compatibility",
+                    "obligation_hash": "873b035a5004a4b09a8cf9a33a785b79dedd94607f2e48d18e1d35ae2a23d9e3",
+                    "verification_context_hash": "1ab93ab583392d5d7421cb315476dfad41f29cd75cda3a9d1de538b4a573479b"
+                  },
+                  {
+                    "callee_impl_hash": "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+                    "caller_impl_hash": "159c7c6fb8cf6a8145e158f993b4b5856fd64fe160435d3714dc80d1ec18eaa6",
+                    "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "kind": "call_compatibility",
+                    "obligation_hash": "938723c2040cc41d6bb8b44099840de3b536299f86e40d8533c9184ce60e4ffd",
+                    "verification_context_hash": "1ab93ab583392d5d7421cb315476dfad41f29cd75cda3a9d1de538b4a573479b"
+                  }
+                ],
+                "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "implementation_hash": "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+                "kind": "primitive_conformance",
+                "primitive": "unsafe_source",
+                "primitive_contract": {
+                  "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+                },
+                "primitive_contract_hash": "sha256:fbe00978ce017c92d7795ddfa80dd93a95a377ccbeffc88db5ddc4eea2357c18",
+                "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+                "status": "ASSUMED",
+                "target": {
+                  "arch": "x86_64",
+                  "os": "linux"
+                }
+              }
+            ],
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "signature": {
+              "function_signature_content": "(magnitude: U64, factor: U64, divisor: U64, remainder: CMutPtr<U64>) -> U64",
+              "function_signature_hash": "e4f712ff8d70f600d18453c9a51bfc43f286ba26a415206764f9cca804353a81"
+            },
+            "source": "{\n    let base = 4294967296u64;\n    let lower = (magnitude % base) * factor;\n    let upper = (magnitude / base) * factor + lower / base;\n    let mut pos = 96u64;\n    let mut q = 0u64;\n    let mut r = 0u64;\n    while pos > 0u64 {\n        pos -= 1u64;\n        let bit = if pos >= 32u64 { (upper >> (pos - 32u64)) & 1u64 } else { (lower >> pos) & 1u64 };\n        r = r * 2u64 + bit;\n        if r >= divisor {\n            r -= divisor;\n            if pos >= 64u64 { return 18446744073709551615u64; }\n            q = q | (1u64 << pos);\n        }\n    }\n    unsafe { *remainder = r; }\n    q\n}"
+          },
+          "round": {
+            "callee": [
+              "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d"
+            ],
+            "identity": "63acce85aa6d1f03c1ad1a8406baedde1eabf02b972e694737a386a6d641ae3e",
+            "primitive": [
+              {
+                "calls": [
+                  {
+                    "callee_impl_hash": "63acce85aa6d1f03c1ad1a8406baedde1eabf02b972e694737a386a6d641ae3e",
+                    "caller_impl_hash": "159c7c6fb8cf6a8145e158f993b4b5856fd64fe160435d3714dc80d1ec18eaa6",
+                    "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "kind": "call_compatibility",
+                    "obligation_hash": "13e1d626d2b6c35f1a3ca90680855ba4208959b9275e9c67a57e8d821b1af7a0",
+                    "verification_context_hash": "ca014cb98b904774f0ba46fd1bf3f58566337e0a4a8b8d897986d690924fe869"
+                  }
+                ],
+                "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "implementation_hash": "63acce85aa6d1f03c1ad1a8406baedde1eabf02b972e694737a386a6d641ae3e",
+                "kind": "primitive_conformance",
+                "primitive": "unsafe_source",
+                "primitive_contract": {
+                  "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+                },
+                "primitive_contract_hash": "sha256:5b9f2ccee7cf7a0eaaf7ef0328d28cdd8fc58b22639295ce5947e4761d3c984d",
+                "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+                "status": "ASSUMED",
+                "target": {
+                  "arch": "x86_64",
+                  "os": "linux"
+                }
+              }
+            ],
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "signature": {
+              "function_signature_content": "(amount: I64, rate_n: U64, rate_d: U64) -> U64",
+              "function_signature_hash": "f35ee0fe93e565f3710417fa69ac01120122eb161c2b3919394ce28501a5ff8e"
+            },
+            "source": "{\n    let magnitude = if amount < 0i64 { (-(amount + 1i64)) as U64 + 1u64 } else { amount as U64 };\n    let mut remainder = 0u64;\n    let mut q = unsafe { t47_wide::divide(magnitude, rate_n, rate_d, &mut remainder as CMutPtr<U64>) };\n    let limit = if amount < 0i64 { 9223372036854775808u64 } else { 9223372036854775807u64 };\n    if q > limit { return 18446744073709551615u64; }\n    if remainder * 2u64 > rate_d {\n        q += 1u64;\n    }\n    if q > limit { return 18446744073709551615u64; }\n    q\n}"
+          },
+          "signed": {
+            "callee": [],
+            "identity": "596189d37b8ab0c65896ff87337685fa63f2d29f227633e73375f3cca430ba7a",
+            "primitive": [],
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "signature": {
+              "function_signature_content": "(magnitude: U64, negative: Bool) -> I64",
+              "function_signature_hash": "7fd4a5e2381fe31ccf7b299aef2bdb6d6e8caaffdb079baf5b0477fdada2163c"
+            },
+            "source": "{\n    if negative && magnitude > 0u64 {\n        -((magnitude - 1u64) as I64) - 1i64\n    } else {\n        magnitude as I64\n    }\n}"
+          }
+        }
+      }
+    },
+    "reference": {
+      "binding": "bc561ca4ae2a281ad6e50512a0ec40bd55f9de680ccfd4c18d5fe48ada4b061e",
+      "builds": {
+        "O0": {
+          "counts": {
+            "cases": 1863,
+            "disagreement": 0,
+            "midpoint": 294,
+            "over_u32_weight": 279,
+            "over_u64_product": 230,
+            "overflow": 114,
+            "quota_enumeration_cases": 1736,
+            "reordered": 1863
+          },
+          "digest": "50ff786b6e6e401f67809bb6750c5bdb322cdfadff3a829e3fe9bc75aeccdbb3",
+          "examples": {
+            "-1": [
+              -1,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                0,
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "-7": [
+              -7,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -4,
+                [
+                  -1,
+                  -2,
+                  -1
+                ]
+              ]
+            ],
+            "5": [
+              5,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                2,
+                [
+                  0,
+                  1,
+                  1
+                ]
+              ]
+            ],
+            "minimum": [
+              -9223372036854775808,
+              1,
+              1,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -9223372036854775808,
+                [
+                  -3074457345618258602,
+                  -3074457345618258603,
+                  -3074457345618258603
+                ]
+              ]
+            ],
+            "overflow": [
+              -9223372036854775808,
+              2,
+              1,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              null
+            ],
+            "sixty_four_recipients": [
+              -9223372036854775808,
+              4294967295,
+              4294967295,
+              [
+                [
+                  1000,
+                  0
+                ],
+                [
+                  1037,
+                  4294967294
+                ],
+                [
+                  1074,
+                  4294967293
+                ],
+                [
+                  1111,
+                  4294967292
+                ],
+                [
+                  1148,
+                  4294967291
+                ],
+                [
+                  1185,
+                  0
+                ],
+                [
+                  1222,
+                  4294967289
+                ],
+                [
+                  1259,
+                  4294967288
+                ],
+                [
+                  1296,
+                  4294967287
+                ],
+                [
+                  1333,
+                  4294967286
+                ],
+                [
+                  1370,
+                  0
+                ],
+                [
+                  1407,
+                  4294967284
+                ],
+                [
+                  1444,
+                  4294967283
+                ],
+                [
+                  1481,
+                  4294967282
+                ],
+                [
+                  1518,
+                  4294967281
+                ],
+                [
+                  1555,
+                  0
+                ],
+                [
+                  1592,
+                  4294967279
+                ],
+                [
+                  1629,
+                  4294967278
+                ],
+                [
+                  1666,
+                  4294967277
+                ],
+                [
+                  1703,
+                  4294967276
+                ],
+                [
+                  1740,
+                  0
+                ],
+                [
+                  1777,
+                  4294967274
+                ],
+                [
+                  1814,
+                  4294967273
+                ],
+                [
+                  1851,
+                  4294967272
+                ],
+                [
+                  1888,
+                  4294967271
+                ],
+                [
+                  1925,
+                  0
+                ],
+                [
+                  1962,
+                  4294967269
+                ],
+                [
+                  1999,
+                  4294967268
+                ],
+                [
+                  2036,
+                  4294967267
+                ],
+                [
+                  2073,
+                  4294967266
+                ],
+                [
+                  2110,
+                  0
+                ],
+                [
+                  2147,
+                  4294967264
+                ],
+                [
+                  2184,
+                  4294967263
+                ],
+                [
+                  2221,
+                  4294967262
+                ],
+                [
+                  2258,
+                  4294967261
+                ],
+                [
+                  2295,
+                  0
+                ],
+                [
+                  2332,
+                  4294967259
+                ],
+                [
+                  2369,
+                  4294967258
+                ],
+                [
+                  2406,
+                  4294967257
+                ],
+                [
+                  2443,
+                  4294967256
+                ],
+                [
+                  2480,
+                  0
+                ],
+                [
+                  2517,
+                  4294967254
+                ],
+                [
+                  2554,
+                  4294967253
+                ],
+                [
+                  2591,
+                  4294967252
+                ],
+                [
+                  2628,
+                  4294967251
+                ],
+                [
+                  2665,
+                  0
+                ],
+                [
+                  2702,
+                  4294967249
+                ],
+                [
+                  2739,
+                  4294967248
+                ],
+                [
+                  2776,
+                  4294967247
+                ],
+                [
+                  2813,
+                  4294967246
+                ],
+                [
+                  2850,
+                  0
+                ],
+                [
+                  2887,
+                  4294967244
+                ],
+                [
+                  2924,
+                  4294967243
+                ],
+                [
+                  2961,
+                  4294967242
+                ],
+                [
+                  2998,
+                  4294967241
+                ],
+                [
+                  3035,
+                  0
+                ],
+                [
+                  3072,
+                  4294967239
+                ],
+                [
+                  3109,
+                  4294967238
+                ],
+                [
+                  3146,
+                  4294967237
+                ],
+                [
+                  3183,
+                  4294967236
+                ],
+                [
+                  3220,
+                  0
+                ],
+                [
+                  3257,
+                  4294967234
+                ],
+                [
+                  3294,
+                  4294967233
+                ],
+                [
+                  3331,
+                  4294967232
+                ]
+              ],
+              [
+                -9223372036854775808,
+                [
+                  0,
+                  -180850433395571064,
+                  -180850433353463541,
+                  -180850433311356018,
+                  -180850433269248496,
+                  0,
+                  -180850433185033450,
+                  -180850433142925927,
+                  -180850433100818404,
+                  -180850433058710881,
+                  0,
+                  -180850432974495836,
+                  -180850432932388313,
+                  -180850432890280790,
+                  -180850432848173267,
+                  0,
+                  -180850432763958222,
+                  -180850432721850699,
+                  -180850432679743176,
+                  -180850432637635653,
+                  0,
+                  -180850432553420607,
+                  -180850432511313085,
+                  -180850432469205562,
+                  -180850432427098039,
+                  0,
+                  -180850432342882993,
+                  -180850432300775470,
+                  -180850432258667948,
+                  -180850432216560425,
+                  0,
+                  -180850432132345379,
+                  -180850432090237856,
+                  -180850432048130333,
+                  -180850432006022811,
+                  0,
+                  -180850431921807765,
+                  -180850431879700242,
+                  -180850431837592719,
+                  -180850431795485196,
+                  0,
+                  -180850431711270151,
+                  -180850431669162628,
+                  -180850431627055105,
+                  -180850431584947582,
+                  0,
+                  -180850431500732537,
+                  -180850431458625014,
+                  -180850431416517491,
+                  -180850431374409968,
+                  0,
+                  -180850431290194923,
+                  -180850431248087400,
+                  -180850431205979877,
+                  -180850431163872354,
+                  0,
+                  -180850431079657308,
+                  -180850431037549786,
+                  -180850430995442263,
+                  -180850430953334740,
+                  0,
+                  -180850430869119694,
+                  -180850430827012171,
+                  -180850430784904649
+                ]
+              ]
+            ]
+          }
+        },
+        "O3": {
+          "counts": {
+            "cases": 1863,
+            "disagreement": 0,
+            "midpoint": 294,
+            "over_u32_weight": 279,
+            "over_u64_product": 230,
+            "overflow": 114,
+            "quota_enumeration_cases": 1736,
+            "reordered": 1863
+          },
+          "digest": "50ff786b6e6e401f67809bb6750c5bdb322cdfadff3a829e3fe9bc75aeccdbb3",
+          "examples": {
+            "-1": [
+              -1,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                0,
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "-7": [
+              -7,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -4,
+                [
+                  -1,
+                  -2,
+                  -1
+                ]
+              ]
+            ],
+            "5": [
+              5,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                2,
+                [
+                  0,
+                  1,
+                  1
+                ]
+              ]
+            ],
+            "minimum": [
+              -9223372036854775808,
+              1,
+              1,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -9223372036854775808,
+                [
+                  -3074457345618258602,
+                  -3074457345618258603,
+                  -3074457345618258603
+                ]
+              ]
+            ],
+            "overflow": [
+              -9223372036854775808,
+              2,
+              1,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              null
+            ],
+            "sixty_four_recipients": [
+              -9223372036854775808,
+              4294967295,
+              4294967295,
+              [
+                [
+                  1000,
+                  0
+                ],
+                [
+                  1037,
+                  4294967294
+                ],
+                [
+                  1074,
+                  4294967293
+                ],
+                [
+                  1111,
+                  4294967292
+                ],
+                [
+                  1148,
+                  4294967291
+                ],
+                [
+                  1185,
+                  0
+                ],
+                [
+                  1222,
+                  4294967289
+                ],
+                [
+                  1259,
+                  4294967288
+                ],
+                [
+                  1296,
+                  4294967287
+                ],
+                [
+                  1333,
+                  4294967286
+                ],
+                [
+                  1370,
+                  0
+                ],
+                [
+                  1407,
+                  4294967284
+                ],
+                [
+                  1444,
+                  4294967283
+                ],
+                [
+                  1481,
+                  4294967282
+                ],
+                [
+                  1518,
+                  4294967281
+                ],
+                [
+                  1555,
+                  0
+                ],
+                [
+                  1592,
+                  4294967279
+                ],
+                [
+                  1629,
+                  4294967278
+                ],
+                [
+                  1666,
+                  4294967277
+                ],
+                [
+                  1703,
+                  4294967276
+                ],
+                [
+                  1740,
+                  0
+                ],
+                [
+                  1777,
+                  4294967274
+                ],
+                [
+                  1814,
+                  4294967273
+                ],
+                [
+                  1851,
+                  4294967272
+                ],
+                [
+                  1888,
+                  4294967271
+                ],
+                [
+                  1925,
+                  0
+                ],
+                [
+                  1962,
+                  4294967269
+                ],
+                [
+                  1999,
+                  4294967268
+                ],
+                [
+                  2036,
+                  4294967267
+                ],
+                [
+                  2073,
+                  4294967266
+                ],
+                [
+                  2110,
+                  0
+                ],
+                [
+                  2147,
+                  4294967264
+                ],
+                [
+                  2184,
+                  4294967263
+                ],
+                [
+                  2221,
+                  4294967262
+                ],
+                [
+                  2258,
+                  4294967261
+                ],
+                [
+                  2295,
+                  0
+                ],
+                [
+                  2332,
+                  4294967259
+                ],
+                [
+                  2369,
+                  4294967258
+                ],
+                [
+                  2406,
+                  4294967257
+                ],
+                [
+                  2443,
+                  4294967256
+                ],
+                [
+                  2480,
+                  0
+                ],
+                [
+                  2517,
+                  4294967254
+                ],
+                [
+                  2554,
+                  4294967253
+                ],
+                [
+                  2591,
+                  4294967252
+                ],
+                [
+                  2628,
+                  4294967251
+                ],
+                [
+                  2665,
+                  0
+                ],
+                [
+                  2702,
+                  4294967249
+                ],
+                [
+                  2739,
+                  4294967248
+                ],
+                [
+                  2776,
+                  4294967247
+                ],
+                [
+                  2813,
+                  4294967246
+                ],
+                [
+                  2850,
+                  0
+                ],
+                [
+                  2887,
+                  4294967244
+                ],
+                [
+                  2924,
+                  4294967243
+                ],
+                [
+                  2961,
+                  4294967242
+                ],
+                [
+                  2998,
+                  4294967241
+                ],
+                [
+                  3035,
+                  0
+                ],
+                [
+                  3072,
+                  4294967239
+                ],
+                [
+                  3109,
+                  4294967238
+                ],
+                [
+                  3146,
+                  4294967237
+                ],
+                [
+                  3183,
+                  4294967236
+                ],
+                [
+                  3220,
+                  0
+                ],
+                [
+                  3257,
+                  4294967234
+                ],
+                [
+                  3294,
+                  4294967233
+                ],
+                [
+                  3331,
+                  4294967232
+                ]
+              ],
+              [
+                -9223372036854775808,
+                [
+                  0,
+                  -180850433395571064,
+                  -180850433353463541,
+                  -180850433311356018,
+                  -180850433269248496,
+                  0,
+                  -180850433185033450,
+                  -180850433142925927,
+                  -180850433100818404,
+                  -180850433058710881,
+                  0,
+                  -180850432974495836,
+                  -180850432932388313,
+                  -180850432890280790,
+                  -180850432848173267,
+                  0,
+                  -180850432763958222,
+                  -180850432721850699,
+                  -180850432679743176,
+                  -180850432637635653,
+                  0,
+                  -180850432553420607,
+                  -180850432511313085,
+                  -180850432469205562,
+                  -180850432427098039,
+                  0,
+                  -180850432342882993,
+                  -180850432300775470,
+                  -180850432258667948,
+                  -180850432216560425,
+                  0,
+                  -180850432132345379,
+                  -180850432090237856,
+                  -180850432048130333,
+                  -180850432006022811,
+                  0,
+                  -180850431921807765,
+                  -180850431879700242,
+                  -180850431837592719,
+                  -180850431795485196,
+                  0,
+                  -180850431711270151,
+                  -180850431669162628,
+                  -180850431627055105,
+                  -180850431584947582,
+                  0,
+                  -180850431500732537,
+                  -180850431458625014,
+                  -180850431416517491,
+                  -180850431374409968,
+                  0,
+                  -180850431290194923,
+                  -180850431248087400,
+                  -180850431205979877,
+                  -180850431163872354,
+                  0,
+                  -180850431079657308,
+                  -180850431037549786,
+                  -180850430995442263,
+                  -180850430953334740,
+                  0,
+                  -180850430869119694,
+                  -180850430827012171,
+                  -180850430784904649
+                ]
+              ]
+            ]
+          }
+        }
+      },
+      "objects": {
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1",
+          "profile": "llmlang.spg.tables.v15"
+        },
+        "status": "ASSUMPTIONS_RECORDED",
+        "subject": {
+          "allocate": {
+            "callee": [
+              "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+              "596189d37b8ab0c65896ff87337685fa63f2d29f227633e73375f3cca430ba7a",
+              "d249617e31c5a9244220460eaf4acb63ca8ca6af50df9c08f8aa2f69ec7379cd"
+            ],
+            "identity": "159c7c6fb8cf6a8145e158f993b4b5856fd64fe160435d3714dc80d1ec18eaa6",
+            "primitive": [
+              {
+                "calls": [],
+                "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "implementation_hash": "159c7c6fb8cf6a8145e158f993b4b5856fd64fe160435d3714dc80d1ec18eaa6",
+                "kind": "primitive_conformance",
+                "primitive": "unsafe_source",
+                "primitive_contract": {
+                  "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+                },
+                "primitive_contract_hash": "sha256:bfb1d3a2067ff39cbdae6d2d1e3b3cf234e6be308ececefb2be5c8eb7b3b165f",
+                "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+                "status": "ASSUMED",
+                "target": {
+                  "arch": "x86_64",
+                  "os": "linux"
+                }
+              }
+            ],
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "signature": {
+              "function_signature_content": "(amount: I64, rate_n: U64, rate_d: U64, ids: CConstPtr<U64>, weights: CConstPtr<U64>, count: U64, out: CMutPtr<I64>) -> I32",
+              "function_signature_hash": "31cf7ef4e8e215b3e21cbe42f50eab1ef6015c0f61911bebb81782ac5f789593"
+            },
+            "source": "{\n    let total = unsafe { t47_wide::round(amount, rate_n, rate_d) };\n    if total == 18446744073709551615u64 { return 0i32; }\n    unsafe {\n        let mut weight_sum = 0u64;\n        let mut offset = 0u64;\n        while offset < count {\n            weight_sum += *c_offset(weights, offset as I64);\n            offset += 1u64;\n        }\n        let mut credited = 0u64;\n        offset = 0u64;\n        while offset < count {\n            let mut remainder = 0u64;\n            credited += t47_wide::divide(total, *c_offset(weights, offset as I64), weight_sum,\n                                         &mut remainder as CMutPtr<U64>);\n            offset += 1u64;\n        }\n        let extras = total - credited;\n        *out = t47_wide::signed(total, amount < 0i64);\n        offset = 0u64;\n        while offset < count {\n            let mut remainder = 0u64;\n            let base = t47_wide::divide(total, *c_offset(weights, offset as I64), weight_sum,\n                                       &mut remainder as CMutPtr<U64>);\n            let id = *c_offset(ids, offset as I64);\n            let mut rank = 0u64;\n            let mut other = 0u64;\n            while other < count {\n                let mut compared = 0u64;\n                t47_wide::divide(total, *c_offset(weights, other as I64), weight_sum,\n                                 &mut compared as CMutPtr<U64>);\n                let other_id = *c_offset(ids, other as I64);\n                if compared > remainder || (compared == remainder && other_id < id) {\n                    rank += 1u64;\n                }\n                other += 1u64;\n            }\n            let share = base + if rank < extras { 1u64 } else { 0u64 };\n            *c_offset(out, offset as I64 + 1i64) = t47_wide::signed(share, amount < 0i64);\n            offset += 1u64;\n        }\n    }\n    1i32\n}"
+          },
+          "divide": {
+            "callee": [],
+            "identity": "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+            "primitive": [
+              {
+                "calls": [
+                  {
+                    "callee_impl_hash": "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+                    "caller_impl_hash": "d249617e31c5a9244220460eaf4acb63ca8ca6af50df9c08f8aa2f69ec7379cd",
+                    "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "kind": "call_compatibility",
+                    "obligation_hash": "91dc1629fb6f9c7cb66c503c32cfdd40731d2a06461b29af1325b596f7c1fecf",
+                    "verification_context_hash": "1ab93ab583392d5d7421cb315476dfad41f29cd75cda3a9d1de538b4a573479b"
+                  },
+                  {
+                    "callee_impl_hash": "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+                    "caller_impl_hash": "159c7c6fb8cf6a8145e158f993b4b5856fd64fe160435d3714dc80d1ec18eaa6",
+                    "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "kind": "call_compatibility",
+                    "obligation_hash": "938723c2040cc41d6bb8b44099840de3b536299f86e40d8533c9184ce60e4ffd",
+                    "verification_context_hash": "1ab93ab583392d5d7421cb315476dfad41f29cd75cda3a9d1de538b4a573479b"
+                  }
+                ],
+                "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "implementation_hash": "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+                "kind": "primitive_conformance",
+                "primitive": "unsafe_source",
+                "primitive_contract": {
+                  "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+                },
+                "primitive_contract_hash": "sha256:fbe00978ce017c92d7795ddfa80dd93a95a377ccbeffc88db5ddc4eea2357c18",
+                "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+                "status": "ASSUMED",
+                "target": {
+                  "arch": "x86_64",
+                  "os": "linux"
+                }
+              }
+            ],
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "signature": {
+              "function_signature_content": "(magnitude: U64, factor: U64, divisor: U64, remainder: CMutPtr<U64>) -> U64",
+              "function_signature_hash": "e4f712ff8d70f600d18453c9a51bfc43f286ba26a415206764f9cca804353a81"
+            },
+            "source": "{\n    let base = 4294967296u64;\n    let lower = (magnitude % base) * factor;\n    let upper = (magnitude / base) * factor + lower / base;\n    let mut pos = 96u64;\n    let mut q = 0u64;\n    let mut r = 0u64;\n    while pos > 0u64 {\n        pos -= 1u64;\n        let bit = if pos >= 32u64 { (upper >> (pos - 32u64)) & 1u64 } else { (lower >> pos) & 1u64 };\n        r = r * 2u64 + bit;\n        if r >= divisor {\n            r -= divisor;\n            if pos >= 64u64 { return 18446744073709551615u64; }\n            q = q | (1u64 << pos);\n        }\n    }\n    unsafe { *remainder = r; }\n    q\n}"
+          },
+          "round": {
+            "callee": [
+              "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d"
+            ],
+            "identity": "d249617e31c5a9244220460eaf4acb63ca8ca6af50df9c08f8aa2f69ec7379cd",
+            "primitive": [
+              {
+                "calls": [
+                  {
+                    "callee_impl_hash": "d249617e31c5a9244220460eaf4acb63ca8ca6af50df9c08f8aa2f69ec7379cd",
+                    "caller_impl_hash": "159c7c6fb8cf6a8145e158f993b4b5856fd64fe160435d3714dc80d1ec18eaa6",
+                    "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "kind": "call_compatibility",
+                    "obligation_hash": "15c771ee025c4d5664a73fec842ec3d769e5e46f9787d94adb85c2fab05eca7e",
+                    "verification_context_hash": "ca014cb98b904774f0ba46fd1bf3f58566337e0a4a8b8d897986d690924fe869"
+                  }
+                ],
+                "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "implementation_hash": "d249617e31c5a9244220460eaf4acb63ca8ca6af50df9c08f8aa2f69ec7379cd",
+                "kind": "primitive_conformance",
+                "primitive": "unsafe_source",
+                "primitive_contract": {
+                  "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+                },
+                "primitive_contract_hash": "sha256:9ce2dca1f3bc66fe81694faabb0aa41d4cd039c4d9b265fd3a108bcad9f4054c",
+                "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+                "status": "ASSUMED",
+                "target": {
+                  "arch": "x86_64",
+                  "os": "linux"
+                }
+              }
+            ],
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "signature": {
+              "function_signature_content": "(amount: I64, rate_n: U64, rate_d: U64) -> U64",
+              "function_signature_hash": "f35ee0fe93e565f3710417fa69ac01120122eb161c2b3919394ce28501a5ff8e"
+            },
+            "source": "{\n    let magnitude = if amount < 0i64 { (-(amount + 1i64)) as U64 + 1u64 } else { amount as U64 };\n    let mut remainder = 0u64;\n    let mut q = unsafe { t47_wide::divide(magnitude, rate_n, rate_d, &mut remainder as CMutPtr<U64>) };\n    let limit = if amount < 0i64 { 9223372036854775808u64 } else { 9223372036854775807u64 };\n    if q > limit { return 18446744073709551615u64; }\n    if remainder * 2u64 > rate_d || (remainder * 2u64 == rate_d && q % 2u64 == 1u64) {\n        q += 1u64;\n    }\n    if q > limit { return 18446744073709551615u64; }\n    q\n}"
+          },
+          "signed": {
+            "callee": [],
+            "identity": "596189d37b8ab0c65896ff87337685fa63f2d29f227633e73375f3cca430ba7a",
+            "primitive": [],
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "signature": {
+              "function_signature_content": "(magnitude: U64, negative: Bool) -> I64",
+              "function_signature_hash": "7fd4a5e2381fe31ccf7b299aef2bdb6d6e8caaffdb079baf5b0477fdada2163c"
+            },
+            "source": "{\n    if negative && magnitude > 0u64 {\n        -((magnitude - 1u64) as I64) - 1i64\n    } else {\n        magnitude as I64\n    }\n}"
+          }
+        }
+      }
+    },
+    "ties_descending": {
+      "binding": "ee3bfd17afa334652fb508e23d50848bda94c8a9ba8e284cbfac6b23003d095b",
+      "builds": {
+        "O0": {
+          "counts": {
+            "cases": 1863,
+            "disagreement": 447,
+            "midpoint": 294,
+            "over_u32_weight": 279,
+            "over_u64_product": 230,
+            "overflow": 114,
+            "quota_enumeration_cases": 1736,
+            "reordered": 1863
+          },
+          "digest": "2836eea9ece64f70250f9337311b53c9838ae771df66b8186bc231691f0c7e96",
+          "examples": {
+            "-1": [
+              -1,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                0,
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "-7": [
+              -7,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -4,
+                [
+                  -2,
+                  -1,
+                  -1
+                ]
+              ]
+            ],
+            "5": [
+              5,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                2,
+                [
+                  1,
+                  0,
+                  1
+                ]
+              ]
+            ],
+            "minimum": [
+              -9223372036854775808,
+              1,
+              1,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -9223372036854775808,
+                [
+                  -3074457345618258603,
+                  -3074457345618258602,
+                  -3074457345618258603
+                ]
+              ]
+            ],
+            "mutant": [
+              -9223372036854775808,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -4611686018427387904,
+                [
+                  -1537228672809129302,
+                  -1537228672809129301,
+                  -1537228672809129301
+                ]
+              ]
+            ],
+            "overflow": [
+              -9223372036854775808,
+              2,
+              1,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              null
+            ],
+            "sixty_four_recipients": [
+              -9223372036854775808,
+              4294967295,
+              4294967295,
+              [
+                [
+                  1000,
+                  0
+                ],
+                [
+                  1037,
+                  4294967294
+                ],
+                [
+                  1074,
+                  4294967293
+                ],
+                [
+                  1111,
+                  4294967292
+                ],
+                [
+                  1148,
+                  4294967291
+                ],
+                [
+                  1185,
+                  0
+                ],
+                [
+                  1222,
+                  4294967289
+                ],
+                [
+                  1259,
+                  4294967288
+                ],
+                [
+                  1296,
+                  4294967287
+                ],
+                [
+                  1333,
+                  4294967286
+                ],
+                [
+                  1370,
+                  0
+                ],
+                [
+                  1407,
+                  4294967284
+                ],
+                [
+                  1444,
+                  4294967283
+                ],
+                [
+                  1481,
+                  4294967282
+                ],
+                [
+                  1518,
+                  4294967281
+                ],
+                [
+                  1555,
+                  0
+                ],
+                [
+                  1592,
+                  4294967279
+                ],
+                [
+                  1629,
+                  4294967278
+                ],
+                [
+                  1666,
+                  4294967277
+                ],
+                [
+                  1703,
+                  4294967276
+                ],
+                [
+                  1740,
+                  0
+                ],
+                [
+                  1777,
+                  4294967274
+                ],
+                [
+                  1814,
+                  4294967273
+                ],
+                [
+                  1851,
+                  4294967272
+                ],
+                [
+                  1888,
+                  4294967271
+                ],
+                [
+                  1925,
+                  0
+                ],
+                [
+                  1962,
+                  4294967269
+                ],
+                [
+                  1999,
+                  4294967268
+                ],
+                [
+                  2036,
+                  4294967267
+                ],
+                [
+                  2073,
+                  4294967266
+                ],
+                [
+                  2110,
+                  0
+                ],
+                [
+                  2147,
+                  4294967264
+                ],
+                [
+                  2184,
+                  4294967263
+                ],
+                [
+                  2221,
+                  4294967262
+                ],
+                [
+                  2258,
+                  4294967261
+                ],
+                [
+                  2295,
+                  0
+                ],
+                [
+                  2332,
+                  4294967259
+                ],
+                [
+                  2369,
+                  4294967258
+                ],
+                [
+                  2406,
+                  4294967257
+                ],
+                [
+                  2443,
+                  4294967256
+                ],
+                [
+                  2480,
+                  0
+                ],
+                [
+                  2517,
+                  4294967254
+                ],
+                [
+                  2554,
+                  4294967253
+                ],
+                [
+                  2591,
+                  4294967252
+                ],
+                [
+                  2628,
+                  4294967251
+                ],
+                [
+                  2665,
+                  0
+                ],
+                [
+                  2702,
+                  4294967249
+                ],
+                [
+                  2739,
+                  4294967248
+                ],
+                [
+                  2776,
+                  4294967247
+                ],
+                [
+                  2813,
+                  4294967246
+                ],
+                [
+                  2850,
+                  0
+                ],
+                [
+                  2887,
+                  4294967244
+                ],
+                [
+                  2924,
+                  4294967243
+                ],
+                [
+                  2961,
+                  4294967242
+                ],
+                [
+                  2998,
+                  4294967241
+                ],
+                [
+                  3035,
+                  0
+                ],
+                [
+                  3072,
+                  4294967239
+                ],
+                [
+                  3109,
+                  4294967238
+                ],
+                [
+                  3146,
+                  4294967237
+                ],
+                [
+                  3183,
+                  4294967236
+                ],
+                [
+                  3220,
+                  0
+                ],
+                [
+                  3257,
+                  4294967234
+                ],
+                [
+                  3294,
+                  4294967233
+                ],
+                [
+                  3331,
+                  4294967232
+                ]
+              ],
+              [
+                -9223372036854775808,
+                [
+                  0,
+                  -180850433395571064,
+                  -180850433353463541,
+                  -180850433311356018,
+                  -180850433269248496,
+                  0,
+                  -180850433185033450,
+                  -180850433142925927,
+                  -180850433100818404,
+                  -180850433058710881,
+                  0,
+                  -180850432974495836,
+                  -180850432932388313,
+                  -180850432890280790,
+                  -180850432848173267,
+                  0,
+                  -180850432763958222,
+                  -180850432721850699,
+                  -180850432679743176,
+                  -180850432637635653,
+                  0,
+                  -180850432553420607,
+                  -180850432511313085,
+                  -180850432469205562,
+                  -180850432427098039,
+                  0,
+                  -180850432342882993,
+                  -180850432300775470,
+                  -180850432258667948,
+                  -180850432216560425,
+                  0,
+                  -180850432132345379,
+                  -180850432090237856,
+                  -180850432048130333,
+                  -180850432006022811,
+                  0,
+                  -180850431921807765,
+                  -180850431879700242,
+                  -180850431837592719,
+                  -180850431795485196,
+                  0,
+                  -180850431711270151,
+                  -180850431669162628,
+                  -180850431627055105,
+                  -180850431584947582,
+                  0,
+                  -180850431500732537,
+                  -180850431458625014,
+                  -180850431416517491,
+                  -180850431374409968,
+                  0,
+                  -180850431290194923,
+                  -180850431248087400,
+                  -180850431205979877,
+                  -180850431163872354,
+                  0,
+                  -180850431079657308,
+                  -180850431037549786,
+                  -180850430995442263,
+                  -180850430953334740,
+                  0,
+                  -180850430869119694,
+                  -180850430827012171,
+                  -180850430784904649
+                ]
+              ]
+            ]
+          }
+        },
+        "O3": {
+          "counts": {
+            "cases": 1863,
+            "disagreement": 447,
+            "midpoint": 294,
+            "over_u32_weight": 279,
+            "over_u64_product": 230,
+            "overflow": 114,
+            "quota_enumeration_cases": 1736,
+            "reordered": 1863
+          },
+          "digest": "2836eea9ece64f70250f9337311b53c9838ae771df66b8186bc231691f0c7e96",
+          "examples": {
+            "-1": [
+              -1,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                0,
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "-7": [
+              -7,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -4,
+                [
+                  -2,
+                  -1,
+                  -1
+                ]
+              ]
+            ],
+            "5": [
+              5,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                2,
+                [
+                  1,
+                  0,
+                  1
+                ]
+              ]
+            ],
+            "minimum": [
+              -9223372036854775808,
+              1,
+              1,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -9223372036854775808,
+                [
+                  -3074457345618258603,
+                  -3074457345618258602,
+                  -3074457345618258603
+                ]
+              ]
+            ],
+            "mutant": [
+              -9223372036854775808,
+              1,
+              2,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              [
+                -4611686018427387904,
+                [
+                  -1537228672809129302,
+                  -1537228672809129301,
+                  -1537228672809129301
+                ]
+              ]
+            ],
+            "overflow": [
+              -9223372036854775808,
+              2,
+              1,
+              [
+                [
+                  8,
+                  1
+                ],
+                [
+                  3,
+                  1
+                ],
+                [
+                  5,
+                  1
+                ]
+              ],
+              null
+            ],
+            "sixty_four_recipients": [
+              -9223372036854775808,
+              4294967295,
+              4294967295,
+              [
+                [
+                  1000,
+                  0
+                ],
+                [
+                  1037,
+                  4294967294
+                ],
+                [
+                  1074,
+                  4294967293
+                ],
+                [
+                  1111,
+                  4294967292
+                ],
+                [
+                  1148,
+                  4294967291
+                ],
+                [
+                  1185,
+                  0
+                ],
+                [
+                  1222,
+                  4294967289
+                ],
+                [
+                  1259,
+                  4294967288
+                ],
+                [
+                  1296,
+                  4294967287
+                ],
+                [
+                  1333,
+                  4294967286
+                ],
+                [
+                  1370,
+                  0
+                ],
+                [
+                  1407,
+                  4294967284
+                ],
+                [
+                  1444,
+                  4294967283
+                ],
+                [
+                  1481,
+                  4294967282
+                ],
+                [
+                  1518,
+                  4294967281
+                ],
+                [
+                  1555,
+                  0
+                ],
+                [
+                  1592,
+                  4294967279
+                ],
+                [
+                  1629,
+                  4294967278
+                ],
+                [
+                  1666,
+                  4294967277
+                ],
+                [
+                  1703,
+                  4294967276
+                ],
+                [
+                  1740,
+                  0
+                ],
+                [
+                  1777,
+                  4294967274
+                ],
+                [
+                  1814,
+                  4294967273
+                ],
+                [
+                  1851,
+                  4294967272
+                ],
+                [
+                  1888,
+                  4294967271
+                ],
+                [
+                  1925,
+                  0
+                ],
+                [
+                  1962,
+                  4294967269
+                ],
+                [
+                  1999,
+                  4294967268
+                ],
+                [
+                  2036,
+                  4294967267
+                ],
+                [
+                  2073,
+                  4294967266
+                ],
+                [
+                  2110,
+                  0
+                ],
+                [
+                  2147,
+                  4294967264
+                ],
+                [
+                  2184,
+                  4294967263
+                ],
+                [
+                  2221,
+                  4294967262
+                ],
+                [
+                  2258,
+                  4294967261
+                ],
+                [
+                  2295,
+                  0
+                ],
+                [
+                  2332,
+                  4294967259
+                ],
+                [
+                  2369,
+                  4294967258
+                ],
+                [
+                  2406,
+                  4294967257
+                ],
+                [
+                  2443,
+                  4294967256
+                ],
+                [
+                  2480,
+                  0
+                ],
+                [
+                  2517,
+                  4294967254
+                ],
+                [
+                  2554,
+                  4294967253
+                ],
+                [
+                  2591,
+                  4294967252
+                ],
+                [
+                  2628,
+                  4294967251
+                ],
+                [
+                  2665,
+                  0
+                ],
+                [
+                  2702,
+                  4294967249
+                ],
+                [
+                  2739,
+                  4294967248
+                ],
+                [
+                  2776,
+                  4294967247
+                ],
+                [
+                  2813,
+                  4294967246
+                ],
+                [
+                  2850,
+                  0
+                ],
+                [
+                  2887,
+                  4294967244
+                ],
+                [
+                  2924,
+                  4294967243
+                ],
+                [
+                  2961,
+                  4294967242
+                ],
+                [
+                  2998,
+                  4294967241
+                ],
+                [
+                  3035,
+                  0
+                ],
+                [
+                  3072,
+                  4294967239
+                ],
+                [
+                  3109,
+                  4294967238
+                ],
+                [
+                  3146,
+                  4294967237
+                ],
+                [
+                  3183,
+                  4294967236
+                ],
+                [
+                  3220,
+                  0
+                ],
+                [
+                  3257,
+                  4294967234
+                ],
+                [
+                  3294,
+                  4294967233
+                ],
+                [
+                  3331,
+                  4294967232
+                ]
+              ],
+              [
+                -9223372036854775808,
+                [
+                  0,
+                  -180850433395571064,
+                  -180850433353463541,
+                  -180850433311356018,
+                  -180850433269248496,
+                  0,
+                  -180850433185033450,
+                  -180850433142925927,
+                  -180850433100818404,
+                  -180850433058710881,
+                  0,
+                  -180850432974495836,
+                  -180850432932388313,
+                  -180850432890280790,
+                  -180850432848173267,
+                  0,
+                  -180850432763958222,
+                  -180850432721850699,
+                  -180850432679743176,
+                  -180850432637635653,
+                  0,
+                  -180850432553420607,
+                  -180850432511313085,
+                  -180850432469205562,
+                  -180850432427098039,
+                  0,
+                  -180850432342882993,
+                  -180850432300775470,
+                  -180850432258667948,
+                  -180850432216560425,
+                  0,
+                  -180850432132345379,
+                  -180850432090237856,
+                  -180850432048130333,
+                  -180850432006022811,
+                  0,
+                  -180850431921807765,
+                  -180850431879700242,
+                  -180850431837592719,
+                  -180850431795485196,
+                  0,
+                  -180850431711270151,
+                  -180850431669162628,
+                  -180850431627055105,
+                  -180850431584947582,
+                  0,
+                  -180850431500732537,
+                  -180850431458625014,
+                  -180850431416517491,
+                  -180850431374409968,
+                  0,
+                  -180850431290194923,
+                  -180850431248087400,
+                  -180850431205979877,
+                  -180850431163872354,
+                  0,
+                  -180850431079657308,
+                  -180850431037549786,
+                  -180850430995442263,
+                  -180850430953334740,
+                  0,
+                  -180850430869119694,
+                  -180850430827012171,
+                  -180850430784904649
+                ]
+              ]
+            ]
+          }
+        }
+      },
+      "objects": {
+        "manifest": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1",
+          "profile": "llmlang.spg.tables.v15"
+        },
+        "status": "ASSUMPTIONS_RECORDED",
+        "subject": {
+          "allocate": {
+            "callee": [
+              "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+              "596189d37b8ab0c65896ff87337685fa63f2d29f227633e73375f3cca430ba7a",
+              "d249617e31c5a9244220460eaf4acb63ca8ca6af50df9c08f8aa2f69ec7379cd"
+            ],
+            "identity": "e7b0040174f668df1c9153c9365a1bd2bcd2aab3bf7adf237c922ecceae856d8",
+            "primitive": [
+              {
+                "calls": [],
+                "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "implementation_hash": "e7b0040174f668df1c9153c9365a1bd2bcd2aab3bf7adf237c922ecceae856d8",
+                "kind": "primitive_conformance",
+                "primitive": "unsafe_source",
+                "primitive_contract": {
+                  "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+                },
+                "primitive_contract_hash": "sha256:db66b0c41ad666e4f479782921af5b9fde0cafb7fe9373c16c2b3efd7e6e8908",
+                "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+                "status": "ASSUMED",
+                "target": {
+                  "arch": "x86_64",
+                  "os": "linux"
+                }
+              }
+            ],
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "signature": {
+              "function_signature_content": "(amount: I64, rate_n: U64, rate_d: U64, ids: CConstPtr<U64>, weights: CConstPtr<U64>, count: U64, out: CMutPtr<I64>) -> I32",
+              "function_signature_hash": "31cf7ef4e8e215b3e21cbe42f50eab1ef6015c0f61911bebb81782ac5f789593"
+            },
+            "source": "{\n    let total = unsafe { t47_wide::round(amount, rate_n, rate_d) };\n    if total == 18446744073709551615u64 { return 0i32; }\n    unsafe {\n        let mut weight_sum = 0u64;\n        let mut offset = 0u64;\n        while offset < count {\n            weight_sum += *c_offset(weights, offset as I64);\n            offset += 1u64;\n        }\n        let mut credited = 0u64;\n        offset = 0u64;\n        while offset < count {\n            let mut remainder = 0u64;\n            credited += t47_wide::divide(total, *c_offset(weights, offset as I64), weight_sum,\n                                         &mut remainder as CMutPtr<U64>);\n            offset += 1u64;\n        }\n        let extras = total - credited;\n        *out = t47_wide::signed(total, amount < 0i64);\n        offset = 0u64;\n        while offset < count {\n            let mut remainder = 0u64;\n            let base = t47_wide::divide(total, *c_offset(weights, offset as I64), weight_sum,\n                                       &mut remainder as CMutPtr<U64>);\n            let id = *c_offset(ids, offset as I64);\n            let mut rank = 0u64;\n            let mut other = 0u64;\n            while other < count {\n                let mut compared = 0u64;\n                t47_wide::divide(total, *c_offset(weights, other as I64), weight_sum,\n                                 &mut compared as CMutPtr<U64>);\n                let other_id = *c_offset(ids, other as I64);\n                if compared > remainder || (compared == remainder && other_id > id) {\n                    rank += 1u64;\n                }\n                other += 1u64;\n            }\n            let share = base + if rank < extras { 1u64 } else { 0u64 };\n            *c_offset(out, offset as I64 + 1i64) = t47_wide::signed(share, amount < 0i64);\n            offset += 1u64;\n        }\n    }\n    1i32\n}"
+          },
+          "divide": {
+            "callee": [],
+            "identity": "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+            "primitive": [
+              {
+                "calls": [
+                  {
+                    "callee_impl_hash": "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+                    "caller_impl_hash": "e7b0040174f668df1c9153c9365a1bd2bcd2aab3bf7adf237c922ecceae856d8",
+                    "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "kind": "call_compatibility",
+                    "obligation_hash": "4c5d867c19264adbec07ccd6dee1ba6552783375d54305f32075f38faecd1fe7",
+                    "verification_context_hash": "1ab93ab583392d5d7421cb315476dfad41f29cd75cda3a9d1de538b4a573479b"
+                  },
+                  {
+                    "callee_impl_hash": "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+                    "caller_impl_hash": "d249617e31c5a9244220460eaf4acb63ca8ca6af50df9c08f8aa2f69ec7379cd",
+                    "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "kind": "call_compatibility",
+                    "obligation_hash": "91dc1629fb6f9c7cb66c503c32cfdd40731d2a06461b29af1325b596f7c1fecf",
+                    "verification_context_hash": "1ab93ab583392d5d7421cb315476dfad41f29cd75cda3a9d1de538b4a573479b"
+                  }
+                ],
+                "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "implementation_hash": "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d",
+                "kind": "primitive_conformance",
+                "primitive": "unsafe_source",
+                "primitive_contract": {
+                  "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+                },
+                "primitive_contract_hash": "sha256:fbe00978ce017c92d7795ddfa80dd93a95a377ccbeffc88db5ddc4eea2357c18",
+                "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+                "status": "ASSUMED",
+                "target": {
+                  "arch": "x86_64",
+                  "os": "linux"
+                }
+              }
+            ],
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "signature": {
+              "function_signature_content": "(magnitude: U64, factor: U64, divisor: U64, remainder: CMutPtr<U64>) -> U64",
+              "function_signature_hash": "e4f712ff8d70f600d18453c9a51bfc43f286ba26a415206764f9cca804353a81"
+            },
+            "source": "{\n    let base = 4294967296u64;\n    let lower = (magnitude % base) * factor;\n    let upper = (magnitude / base) * factor + lower / base;\n    let mut pos = 96u64;\n    let mut q = 0u64;\n    let mut r = 0u64;\n    while pos > 0u64 {\n        pos -= 1u64;\n        let bit = if pos >= 32u64 { (upper >> (pos - 32u64)) & 1u64 } else { (lower >> pos) & 1u64 };\n        r = r * 2u64 + bit;\n        if r >= divisor {\n            r -= divisor;\n            if pos >= 64u64 { return 18446744073709551615u64; }\n            q = q | (1u64 << pos);\n        }\n    }\n    unsafe { *remainder = r; }\n    q\n}"
+          },
+          "round": {
+            "callee": [
+              "396b32770a898cd2045e0eddd7d13dc6539a66b3dae4a81b5336e1f4df368d5d"
+            ],
+            "identity": "d249617e31c5a9244220460eaf4acb63ca8ca6af50df9c08f8aa2f69ec7379cd",
+            "primitive": [
+              {
+                "calls": [
+                  {
+                    "callee_impl_hash": "d249617e31c5a9244220460eaf4acb63ca8ca6af50df9c08f8aa2f69ec7379cd",
+                    "caller_impl_hash": "e7b0040174f668df1c9153c9365a1bd2bcd2aab3bf7adf237c922ecceae856d8",
+                    "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "kind": "call_compatibility",
+                    "obligation_hash": "ec8d76bfd8ec077326226bcfdbc114c05d26f061bb5f3b625575f7cf5c7a1d9a",
+                    "verification_context_hash": "ca014cb98b904774f0ba46fd1bf3f58566337e0a4a8b8d897986d690924fe869"
+                  }
+                ],
+                "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "implementation_hash": "d249617e31c5a9244220460eaf4acb63ca8ca6af50df9c08f8aa2f69ec7379cd",
+                "kind": "primitive_conformance",
+                "primitive": "unsafe_source",
+                "primitive_contract": {
+                  "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+                },
+                "primitive_contract_hash": "sha256:9ce2dca1f3bc66fe81694faabb0aa41d4cd039c4d9b265fd3a108bcad9f4054c",
+                "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+                "status": "ASSUMED",
+                "target": {
+                  "arch": "x86_64",
+                  "os": "linux"
+                }
+              }
+            ],
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "signature": {
+              "function_signature_content": "(amount: I64, rate_n: U64, rate_d: U64) -> U64",
+              "function_signature_hash": "f35ee0fe93e565f3710417fa69ac01120122eb161c2b3919394ce28501a5ff8e"
+            },
+            "source": "{\n    let magnitude = if amount < 0i64 { (-(amount + 1i64)) as U64 + 1u64 } else { amount as U64 };\n    let mut remainder = 0u64;\n    let mut q = unsafe { t47_wide::divide(magnitude, rate_n, rate_d, &mut remainder as CMutPtr<U64>) };\n    let limit = if amount < 0i64 { 9223372036854775808u64 } else { 9223372036854775807u64 };\n    if q > limit { return 18446744073709551615u64; }\n    if remainder * 2u64 > rate_d || (remainder * 2u64 == rate_d && q % 2u64 == 1u64) {\n        q += 1u64;\n    }\n    if q > limit { return 18446744073709551615u64; }\n    q\n}"
+          },
+          "signed": {
+            "callee": [],
+            "identity": "596189d37b8ab0c65896ff87337685fa63f2d29f227633e73375f3cca430ba7a",
+            "primitive": [],
+            "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "signature": {
+              "function_signature_content": "(magnitude: U64, negative: Bool) -> I64",
+              "function_signature_hash": "7fd4a5e2381fe31ccf7b299aef2bdb6d6e8caaffdb079baf5b0477fdada2163c"
+            },
+            "source": "{\n    if negative && magnitude > 0u64 {\n        -((magnitude - 1u64) as I64) - 1i64\n    } else {\n        magnitude as I64\n    }\n}"
+          }
+        }
+      }
+    }
+  }
+}

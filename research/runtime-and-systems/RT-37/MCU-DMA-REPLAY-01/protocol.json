@@ -1,0 +1,22 @@
+{
+  "id": "RT-37-MCU-DMA-REPLAY-01",
+  "registry": "firmware-target-replay/c3",
+  "baseline": "9048fc90632ccc58660bcb3f3eebf4dd26ed01c6",
+  "question": "Can each pinned MCU board use a reproducible DMA fixture with independently specified transfer, readback, calibration and handback observations?",
+  "scope": "Two STM32 SRAM copies and ESP32 SPI2 DMA-backed local loopback. Run safe host adapter and decoder checks, and inspect pinned upstream interface and configuration sources. Board target builds, electrical traces, flashing and timing measurements are outside this environment.",
+  "criteria": {
+    "board-parameters": {
+      "test": "Pin each board and SDK with a channel, direction, memory constraints, buffer bytes, transfer units, cache and handback policy, timeout, calibration and exact expected readback.",
+      "falsifier": "An applicable board is missing, selected channel or flags contradict pinned vendor source, transfer counts or memory ranges disagree, or a capture cannot separate timeout from completion."
+    },
+    "positive-readback": {
+      "test": "Exercise the normal host-side transfer coordinator for each board profile and compare both exact length and bytes against an independent fixed oracle.",
+      "falsifier": "Any changed input or sentinel overlap is accepted, any byte differs on a valid capture, or an incomplete/error capture appears successful."
+    },
+    "premature-reuse": {
+      "test": "Insert a held handback before successful confirmation, request an ordinary buffer reuse while the previous transfer lease is still active, and require the coordinator to reject it without modifying the buffer.",
+      "falsifier": "The coordinator permits candidate reuse, changes bytes before handback or accepts unknown completion or timeout as permission for buffer reuse."
+    }
+  },
+  "independent_check": "Compare hosted C coordinator traces with an independently encoded Python oracle and separately inspect board and SDK vendor identities. Emulation is not required by this criterion; physical observations remain unmeasured."
+}

@@ -1,0 +1,27 @@
+{
+  "candidate_self_conformance_verified": 10,
+  "observations": {
+    "baseline_native_calls": 1100,
+    "candidate_native_calls": 356,
+    "distinct_provider_frozen_caller_refusals": 20,
+    "error_provider_abi_refusals": 0,
+    "error_provider_outcomes_withheld": 2,
+    "identity_only_frozen_client_activations": 5,
+    "identity_only_graphs": 2,
+    "identity_only_native_calls": 234,
+    "incompatible_tentative_commits_refused": 16
+  },
+  "prior_public_T05_T06_native_calls": 1280180,
+  "prior_public_replayed_here": false,
+  "private_commitments_opened": 10,
+  "public_input_overlap": {
+    "quote": false,
+    "receipt_or_provider": false
+  },
+  "rebound_diagnostic_verdicts": {
+    "REJECTED": 12,
+    "UNKNOWN": 4,
+    "VERIFIED": 4
+  },
+  "sealed_cases_audited": 10
+}

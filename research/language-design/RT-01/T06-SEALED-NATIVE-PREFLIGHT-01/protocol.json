@@ -1,0 +1,20 @@
+{
+  "study": "sealed-assignment-calibration",
+  "experiment": "T06-SEALED-NATIVE-PREFLIGHT-01",
+  "baseline": "0bbb18f085bb698f70aa097c48a192b5d7f0ee54",
+  "parent": "T06",
+  "server_build": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "criteria": {"c2": "Calibrate each assignment on disjoint development cases and prepare 10–20 sealed variants per task outside participant workspaces.", "c3": "Review each starter and independently exercise reference solutions and negative controls before admitting the sealed variants."},
+  "axes": ["stronger_precondition", "weaker_guarantee", "identical_guarantee", "changed_error", "changed_result_domain"],
+  "topologies": ["two_direct", "one_indirect"],
+  "scope": "Ten organizer-only price windows outside the complete published T06 quote and receipt/rebate domains. The one-indirect profile keeps checkout direct and receipt behind a separately packaged relay.",
+  "checks": [
+    "Publish the reference graph and each candidate against its own provider contract. Recheck provider conformance separately from either client. Verify and build the reference graph cold, and attempt a native candidate build as a separate proof/capability observation. Do not call a throwing I64 provider through an ABI that does not project outcomes; record that limitation if encountered.",
+    "For each distinct candidate at v2 attempt a dependency-only change on affected direct consumers and require unchanged frozen caller bytes, public contract and base graph after refusal. Rebind exact v2 pins only on another workspace to diagnose caller proof applicability. Incompatible rebind publications must fail. A technically compatible distinct body remains unselected by the frozen caller.",
+    "For identical guarantee cases publish a separate v3 metadata-only replacement with the original implementation and contract identities. Verify and publish both consumers without rewriting their bodies or requirements. On the relay topology advance relay with no rewrite and then advance the original receipt against exact relay v3.",
+    "Compare cold native observations with independent finite pricing arithmetic, confirm exact edge and selected versions, and keep only opaque salted commitments and aggregate scope outside ephemeral organizer custody."
+  ],
+  "falsifier": "Exact provider conformance is mistaken for caller applicability or dependency identity, a frozen caller silently drifts to a distinct provider, an incompatible rebind publishes, a positive activation edits a frozen body/contract or disagrees when rebuilt, the graph topology is wrong, or private input coordinates overlap published cases.",
+  "limits": ["No qualified-symbol or atomic activation claim", "No repeated public evaluation, participant trial or reviewer approval", "Any unsupported native error ABI remains explicit"]
+}

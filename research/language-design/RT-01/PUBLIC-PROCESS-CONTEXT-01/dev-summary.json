@@ -1,0 +1,48 @@
+{
+  "accepted": {
+    "expanded": false,
+    "focused": false
+  },
+  "any_accepted": false,
+  "attempts": {
+    "expanded": [
+      {
+        "forwards": 767,
+        "judge_ns": 0,
+        "model_ns": 14508427013,
+        "sampled": 16,
+        "status": "invalid-reply",
+        "tool_ns": 5438785874
+      },
+      {
+        "forwards": 816,
+        "judge_ns": 0,
+        "model_ns": 15057848683,
+        "sampled": 16,
+        "status": "invalid-reply",
+        "tool_ns": 5607624791
+      }
+    ],
+    "focused": [
+      {
+        "forwards": 528,
+        "judge_ns": 0,
+        "model_ns": 12559641452,
+        "sampled": 151,
+        "status": "invalid-reply",
+        "tool_ns": 5508358967
+      },
+      {
+        "forwards": 712,
+        "judge_ns": 0,
+        "model_ns": 17820158547,
+        "sampled": 151,
+        "status": "invalid-reply",
+        "tool_ns": 5145762294
+      }
+    ]
+  },
+  "paired_delta": 0,
+  "public_project": "0001-hello-world",
+  "split": "dev"
+}

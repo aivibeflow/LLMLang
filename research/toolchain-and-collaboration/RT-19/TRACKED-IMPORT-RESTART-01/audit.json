@@ -1,0 +1,13 @@
+{
+  "counts": {
+    "endpoint_mode_observations": 8,
+    "git_to_spg_matches": 16,
+    "route_fixture_sequences": 4,
+    "stale_refusals": 4,
+    "tracked_blob_observations": 752,
+    "workspace_retention_matches": 8
+  },
+  "filesystem_modes": {
+    "0600": 752
+  }
+}

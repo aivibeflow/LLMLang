@@ -1,0 +1,37 @@
+{
+  "ignored_only_for_repeat_comparison": [
+    "strong.scalar.native[*].artifact_sha256",
+    "plain_experiment.native[*].artifact_sha256"
+  ],
+  "replays": [
+    {
+      "exact_artifacts": {
+        "plain": {
+          "false": "8d600df3c4a03435c180ed9eb15eb62b786b7254c0cebf8eb215d50f6e58f86f",
+          "true": "0db8b4f9e8a8c02dab66c56372fa99774196edbc21aa17891da4f554bd5751ed"
+        },
+        "strong": {
+          "false": "e27d4e39b42c7d2261fd2ac9b515d09d787760981aa3da35dc2cc10ae6548f58",
+          "true": "95cab017d688bc560b92ff2336eea3be5fd40219de0136f2ef184863d698c40e"
+        }
+      },
+      "receipt_sha256": "793dd74348c20a2158b56f8bbdf3ba399c6d3472ff8cc991eaf51b8b082f6b3f",
+      "seed": 37
+    },
+    {
+      "exact_artifacts": {
+        "plain": {
+          "false": "434d7054fbe1eb7f4bd7ac81cfffe08641538c022290de7c400eca5809fabf26",
+          "true": "e5e68a3f5f92584311511cc373e539d91fad742c1921ff11a3847df36b0474f9"
+        },
+        "strong": {
+          "false": "257e37b1ccc95a44a120a2fbd07f664b9f9c68a4930015431a2d85420bb0d000",
+          "true": "95cab017d688bc560b92ff2336eea3be5fd40219de0136f2ef184863d698c40e"
+        }
+      },
+      "receipt_sha256": "0f1887a425cde50e35e97e2c604ade1ff7eb6b0f00f36db9abd87f0cfc636006",
+      "seed": 91
+    }
+  ],
+  "stable_projection_sha256": "03ca46f985be9ce328177519e39b39163353de6cde063703d5ef5909028860f7"
+}

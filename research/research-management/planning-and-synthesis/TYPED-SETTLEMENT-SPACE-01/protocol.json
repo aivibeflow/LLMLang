@@ -1,0 +1,115 @@
+{
+  "study": "synthesis-specification-space",
+  "criterion": "c2",
+  "test": "Extend enumeration to the remaining language vectors. Document constraints, sampling or equivalence classes and preserve reasons for excluding each family of combinations.",
+  "experiment": "TYPED-SETTLEMENT-SPACE-01",
+  "baseline": "a8b17c5fa5732578d8f44e280ce654d1656a8831",
+  "question": "Which local cleanup specifications compose typed captures, cleanup scheduling effects, an affine release result and terminal publication for one structured operation?",
+  "scope": "One parent, one invocation, one cleanup dispatch and one affine resource, with a distinct captured parent buffer or owned value. The resource itself is transferable and no borrow aliases it. No production authoring, deployment or performance inference. Every coordinate is declared before output.",
+  "axes": {
+    "context": [
+      "os-thread",
+      "stackless",
+      "stackful"
+    ],
+    "route": [
+      "sync-inline",
+      "suspending-inline",
+      "cooperative-offload"
+    ],
+    "capture": [
+      "owned-send",
+      "owned-affine",
+      "shared-sync",
+      "shared-nonsync",
+      "exclusive-send",
+      "exclusive-nonsend"
+    ],
+    "lifetime": [
+      "through-settlement",
+      "ends-before-settlement"
+    ],
+    "provider_effect": [
+      "no-scheduling",
+      "thread-block",
+      "unknown"
+    ],
+    "bound": [
+      "none",
+      "task-wait",
+      "all"
+    ],
+    "exit": [
+      "normal",
+      "domain-error",
+      "body-cancel",
+      "cleanup-cancel"
+    ],
+    "release": [
+      "success-consumes",
+      "error-consumes",
+      "error-retains",
+      "error-unknown"
+    ],
+    "result_channel": [
+      "no-owner",
+      "typed-owner"
+    ],
+    "publication": [
+      "after-settlement",
+      "on-cancel-request"
+    ]
+  },
+  "rules": [
+    "Enumerate the full labelled Cartesian product in axis order. Keep every coordinate and compare its classification, reason, caller effects, helper effects, ordered events, terminal value and owner disposition. Measure equivalence by equality of the complete row projection within an identical background coordinate.",
+    "The plain OS-thread fixture has no task cancellation or cooperative task offload; classify these routes as outside-fixture. The suspending-inline cleanup is a direct stackful suspending callable, requiring a stackful caller. Each cooperative offload runs a synchronous helper on a different OS thread, with a cooperative wait by the caller. Suspend/cancel concerns structured settlement, not a suspending destructor. sync-inline has no inherent scheduling.",
+    "Local captures have no thread-transfer requirement. Offload requires Send on an owned capture, Sync on a shared referent and Send on an exclusive referent. Each parent loan must remain valid through settlement. Owned captures are invariant under the parent-lifetime label.",
+    "The complete known caller effects are the sorted union of coroutine_switch and coroutine_wait for the two waiting routes, plus provider effects on inline paths. Offload records provider effects in a separate helper context with a fixed admitted broad bound. Use explicit declared effect sets none = empty, task-wait = coroutine_switch and coroutine_wait, all = every ADR-070 effect. Inline thread_block is disallowed for either coroutine regardless of declared bound. No actual kernel work is modeled. An unknown provider bound is unavailable evidence for this matrix, including a worker effect when unknown. Known bounds and intrinsic restrictions do not depend on the chosen run-time release branch.",
+    "Check preflight in this order: outside fixture, forbidden callable shape, expired loan, failed transfer, forbidden inline blocking, insufficient known caller bound, unknown provider effect. A known bound check uses the known effects even when provider evidence is absent. Preflight rows have no modeled execution and identify the first reason; preserve known caller/helper effects, use null at unknown boundaries, and retain the known caller fragment.",
+    "For executable rows select Completed(normal) or Completed(domain-error), except body-cancel selects Cancelled. An observed cancellation during cleanup leaves the already selected normal outcome. Body cancellation requests occur before cleanup dispatch and late requests after its dispatch and before release settles. The single release attempt reports one of the four declared dispositions. Consumed succeeds or errors with no owner. A retaining error requires a typed owner channel and a Completed outcome; otherwise this fixture has no designated owned location and cannot publish. Unknown release quarantines the identity and leaves applicability unavailable. Include release status in the trace independently of owner disposition.",
+    "After-settlement publication occurs only after consumed disposition or after forwarding the retained owner to the Completed result. In the deliberate on-cancel-request control a task that sees either request publishes its selected outcome early, and the trace still records ensuing cleanup and disposition without a second terminal publication. An already published result cannot receive a late owner, so a retaining error on this path leaves the owner at cleanup. Classify that observation as conflict even if release is unknown or retaining. With no request, this policy behaves like after-settlement.",
+    "Trace vocabulary: select:<terminal>, cancel-request, dispatch:<route>, publish:<terminal>, release:<disposition>, settle:consumed, forward:owner, quarantine:owner, retain:owner. A deferred owner is observed at the exact result location only after valid forwarding; quarantine leaves owner unavailable. Resource status when preflight refuses is not-executed. Model-only admissions have no compiler or native evidence."
+  ],
+  "controls": [
+    "Positive: stackless cooperative-offload, owned-send, valid lifetime, independently bounded thread-block provider, task-wait bound, body-cancel, consumed error, no-owner channel and after-settlement. Helper blocking is visible in the helper and absent from the task bound. Cancellation precedes dispatch and terminal publication follows release.",
+    "Context control: the same blocking provider inline under all effects conflicts in stackless and stackful contexts and is admissible on an ordinary OS thread with normal exit.",
+    "Type and lifetime controls: same-thread shared-nonsync is valid with a live loan, offloading it conflicts even with the same lifetime. A transferable shared borrow outliving its allowed loan conflicts. Compare corresponding exclusive Send/non-Send pairs. Owned local or Send inputs do not change when an irrelevant parent lifetime changes.",
+    "Effect control: task-wait is required for a cooperative offload even when the helper does no scheduling. A stackless direct call of a suspending stackful callable is rejected even under all effects. Missing effect evidence remains unavailable unless a known earlier conflict settles the request.",
+    "Ownership/control-flow control: change consumed error to retaining error on normal completion. A typed owner channel forwards the exact owner, whereas no-owner conflicts. Cancellation cannot export the owner through a Completed result. Unknown release is quarantined and leaves terminal absent. Cancel-on-cleanup remains Completed(normal) only once cleanup is validly settled.",
+    "Projection controls: same visible terminal label can coexist with reversed terminal-versus-release ordering or differing ownership. Compare ordinary no-request paired publication modes as equivalent on the full row projection; do not collapse the cancellation rows.",
+    "Audit must independently build the exact roster and recompute every row using a relation/decision table independent of the producer. Plant omitted, duplicated, reordered, wrong-baseline, wrong-same-input-verdict and changed-trace cases. Reject all. Any unexpected member, outcome, trace or plant acceptance falsifies the finite result."
+  ],
+  "exclusions": {
+    "typed-surface": "No parser, LLMLang lowering, public callback subtyping, generic inference, layout, signature encoding, dynamic effect handlers or resumptions. Signature checks are the pinned stackful example only.",
+    "capture-lifetime": "Only one disjoint capture and one resource. No overlapping borrows, interior mutability, reborrow, live dependents on the released resource, process abort, numeric handle reuse or reconciliation protocol.",
+    "concurrency": "One operation, no competing request or queue, no actor/schedule enumeration, task-frame migration, wake aliases, fairness, deadline, sibling failure, progress guarantee, or memory-order simulation.",
+    "effects": "Only no scheduling, a potential blocking provider, and unknown. No kernel entry, OS yield, cancellation transport, user handlers, transitive compiler inference, independent OS observer or target policy validation.",
+    "recovery": "One branch disposition, no caller follow-up discharge or defaulting, no retained-owning designated external location on cancellation, no actual release/provider, wire format, FFI, authentication, persistence or security evaluation.",
+    "breadth": "No sampling outside this product or extrapolation to other normalized decisions. Prior enumerations remain distinct. No comprehensive compatibility audit, candidate scoring or architecture choice."
+  },
+  "replay": {
+    "runtime": "Python 3.12 standard library only, repository Git objects and public fixture",
+    "seeds": [
+      37,
+      91
+    ],
+    "per_process_timeout_seconds": 30,
+    "data": "Exact JSON-lines roster; deterministic gzip delivery; audit compares raw rows and emits a machine summary"
+  },
+  "source_blobs": {
+    "research/research-management/registry/synthesis.json": "0b92dd33e01e32c324bc2c4ae5a1abe2a39b776d",
+    "research/research-management/RESEARCH-OPTION-MATRIX-01.md": "9e51dcb94c4b64572b8ef53654d9976042862669",
+    "research/research-management/planning-and-synthesis/RESIDUAL-LANGUAGE-VECTORS.md": "a5610d62a1d8472c8e264af0d7d4a98115131c2c",
+    "research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md": "1dda6fc0108baaf82d5bdbd2cdf8d3a5720b824d",
+    "research/research-management/planning-and-synthesis/OWNED-PROVIDER-SPECIFICATION-SPACE.md": "cd9e52ed6c1aa0becfab3c8a7ed3874461f65161",
+    "research/research-management/planning-and-synthesis/VERSIONED-OWNED-WIRE-SPECIFICATION.md": "71a76d5d1c6d792a1690c63c08f5d393bac9a741",
+    "research/research-management/planning-and-synthesis/CONSTRUCTION-PUBLICATION-SPECIFICATION.md": "5efcdf90d234c21501c47fac1ee572c1ae00bf29",
+    "research/runtime-and-systems/RT-10/RT-10-ASYNC-TERMINAL-SETTLEMENT-2026-11-25.md": "7c92892cabca4a04c66232f18c511b23cbef029b",
+    "research/language-design/RT-04/RT-04-ASYNC-RESOURCE-CANCELLATION-2026-11-25.md": "a5eb836029294374689d7abc269c727f6a71e60b",
+    "draft/adr/052-ownership-and-memory-model.md": "1ba1089707c30350df9449409e085269eeb7717a",
+    "draft/adr/053-threads-coroutines-and-local-storage.md": "035ffeedd006d626d73cb4ea88940e0f79b2ab02",
+    "draft/adr/063-structure-cleanup.md": "c5b38e63f73c89da86640cf23365db99607ee98a",
+    "draft/adr/065-affine-resource-contracts.md": "1d2594ac081dceaabee236f3d84cccd2e808e351",
+    "draft/adr/070-scheduling-effect-contracts.md": "092cc07b380cd98d09cf9273fffa1e7aa4beb1ad"
+  }
+}

@@ -1,0 +1,907 @@
+{
+  "independent_checks": {
+    "binding": {
+      "selected_tree_cases": {
+        "build_profile": {
+          "classification": "blocked",
+          "impacted_units": [
+            "leaf",
+            "root",
+            "spare"
+          ]
+        },
+        "dependency": {
+          "classification": "affected",
+          "impacted_units": [
+            "root"
+          ]
+        },
+        "duplicate_binding": {
+          "classification": "blocked",
+          "impacted_units": [
+            "leaf",
+            "root",
+            "spare"
+          ]
+        },
+        "implementation": {
+          "classification": "affected",
+          "impacted_units": [
+            "leaf",
+            "root"
+          ]
+        },
+        "interface": {
+          "classification": "affected",
+          "impacted_units": [
+            "root"
+          ]
+        },
+        "macro": {
+          "classification": "blocked",
+          "impacted_units": [
+            "leaf",
+            "root",
+            "spare"
+          ]
+        },
+        "operand": {
+          "classification": "affected",
+          "impacted_units": [
+            "root"
+          ]
+        },
+        "reflection": {
+          "classification": "blocked",
+          "impacted_units": [
+            "leaf",
+            "root",
+            "spare"
+          ]
+        },
+        "rename": {
+          "classification": "affected",
+          "impacted_units": [
+            "leaf",
+            "root"
+          ]
+        },
+        "shadowed_call": {
+          "classification": "blocked",
+          "impacted_units": [
+            "leaf",
+            "root",
+            "spare"
+          ]
+        },
+        "trivia": {
+          "classification": "trivia",
+          "impacted_units": []
+        },
+        "uncorrelated_rename": {
+          "classification": "blocked",
+          "impacted_units": [
+            "leaf",
+            "root",
+            "spare"
+          ]
+        },
+        "unreviewed_removal": {
+          "classification": "blocked",
+          "impacted_units": [
+            "leaf",
+            "root",
+            "spare"
+          ]
+        },
+        "untracked_source": {
+          "classification": "blocked",
+          "impacted_units": [
+            "leaf",
+            "root",
+            "spare"
+          ]
+        }
+      },
+      "summary": {
+        "affected": 5,
+        "blocked": 8,
+        "trivia": 1
+      }
+    },
+    "cutover": {
+      "outcomes": {
+        "accepted/cutover-and-rollback": 1,
+        "accepted/held-original": 11,
+        "deferred/held-original": 12,
+        "modified/cutover-and-rollback": 1,
+        "modified/held-original": 11,
+        "rejected/held-original": 12
+      },
+      "receipt_bound_source_substudies": 3,
+      "scope": "independent policy matrix and receipt identity; per-case live state from producer"
+    },
+    "handoff": {
+      "actual_issues": {
+        "declared_build_option": "rebuilt",
+        "same_time_header_change": "make-current-receipt-refused",
+        "unrelated_file": "preserves-exact-build-key",
+        "wrong_target": "refused"
+      },
+      "archived_typed_values": 51,
+      "controls_reproduced_as": "archived producer observations",
+      "distinct_build_keys": 3
+    },
+    "mixed": {
+      "cc": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0",
+      "cc_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+      "counts_per_build": {
+        "0": 500,
+        "1": 391,
+        "2": 198
+      },
+      "fresh_native_stdout_sha256": {
+        "0": "278eb4a609919d5eb9acc4b8f3fd7b9b081568f957023b2fde2f3de0f78e1692",
+        "3": "278eb4a609919d5eb9acc4b8f3fd7b9b081568f957023b2fde2f3de0f78e1692"
+      },
+      "fresh_rows_per_level": 1089,
+      "fresh_total_native_observations": 2178,
+      "independent_driver_sha256": "093ca9940a1dd03c056803af2bdf977e245d2b5edf308ce5453912d30da0bfb2",
+      "original_profile_rows": 4356,
+      "original_profiles": 4
+    },
+    "zlib": {
+      "alternate_modulus_mismatches": 124,
+      "nonnull_checksum_columns_all_providers": 1680,
+      "normal_trace_sha256": "938ca711ba42055f85757dd640f5759b20a6caccffec8a3e1916330ba4d418aa",
+      "paired_results_per_provider": 208,
+      "preserving_provider_case_rows": 848,
+      "rows_per_provider": 212
+    }
+  },
+  "negative_controls": {
+    "invalid_coordinate_refused": true
+  },
+  "pinned_revision": "010724e976153ef454fc5ba687a252983eac7222",
+  "quality_screen": {
+    "blob": "28e2969b99d9c155abda3cfb7fa126f9597e6fb4",
+    "path": ".github/scripts/check_research_quality.py",
+    "revision": "010724e976153ef454fc5ba687a252983eac7222",
+    "sha256": "0b43d1a147912aa99347922c1c7ce9abbca2b9b1425c3c856a96f5caba129429",
+    "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/.github/scripts/check_research_quality.py"
+  },
+  "reports": {
+    "INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING": {
+      "blob": "b3af117c27505fd3e046a13795246a3a130fee4e",
+      "path": "research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "a2d86f3d6ed1b32dc9449be3b90dfa94dc669a4d5f8d39a69c76e8548a78d3d3",
+      "structural_warning_status": [
+        "missing section for hypotheses/alternatives",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for draft impact/traceability",
+        "missing metadata: Baseline"
+      ],
+      "units": [
+        {
+          "class": "proposal",
+          "decision_scope": "Migration architecture",
+          "falsifier": "A manuscript requirement is attributed to an accepted language rule or universal equivalence result.",
+          "id": "INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING/01",
+          "limitations": "Incremental engineering goals and explicit non-goals. No source importer or migration architecture is accepted.",
+          "locations": [
+            {
+              "lines": [
+                11,
+                15
+              ],
+              "text": "Large, actively developed software systems cannot generally be rewritten in one migration. Their existing implementation must continue to build, ship, receive fixes, and evolve while selected functionality is progressively reimplemented in LLMLang.\n\nThe research must establish a deterministic, incremental, evidence-backed process that selects independently migratable parts; imports and analyzes source-language code without assuming a complete LLMLang compiler/runtime already exists; creates and maintains semantic mirrors; preserves source-to-mirror correspondence across edits, moves, renames, splits, merges, and version changes; detects upstream changes and computes impact; supports mixed-language execution; verifies behavioral compatibility to a stated evidence level; discovers and attributes defects; contributes appropriate fixes upstream; and supports shadowing, cutover, rollback, and long-term maintenance.\n\nUpstream change is a normal continuous input, not an exceptional re-import event.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md#L11-L15"
+            },
+            {
+              "lines": [
+                34,
+                40
+              ],
+              "text": "- Guaranteed automatic translation of arbitrary languages.\n- Universal behavioral-equivalence claims from finite tests.\n- Mechanical reverse translation of LLMLang changes into the source language.\n- Replacing upstream maintainers, review policy, or release process.\n- Requiring an entire repository or package to migrate at once.\n- Treating Git textual equality, AST similarity, or matching unit-test outcomes as proof of equivalence.\n- Silently changing authoritative implementation or production routing.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md#L34-L40"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md"
+          ],
+          "test": "source"
+        },
+        {
+          "class": "proposal",
+          "decision_scope": "Source and binding identity",
+          "falsifier": "Two different scoped sources or binding revisions are treated as one identity without evidence.",
+          "id": "INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING/02",
+          "limitations": "Source occurrence, governed unit, binding and baseline envelope are independently scoped candidate records.",
+          "locations": [
+            {
+              "lines": [
+                52,
+                65
+              ],
+              "text": "A Migration Unit is the smallest independently governed migration scope whose behavior and dependencies can be described and verified sufficiently for its intended use. It may contain one or more source symbols and need not match a file or directory. Candidate granularities include function, method, type, module, package, library, service, and subsystem.\n\nEach MU records:\n- stable MU identity and revision;\n- exact source entity set and source baseline;\n- dependency and caller/callee closure with completeness evidence;\n- public and relevant internal interfaces;\n- contracts, invariants, effects, errors, and observable side effects;\n- tests, fixtures, build targets, and runtime assumptions;\n- corresponding LLMLang semantic objects and versions;\n- adapters and foreign-language boundaries;\n- migration state, verification evidence, and decision provenance.\n\nA unit boundary is acceptable only when dependencies, shared mutable state, initialization/lifecycle, and external effects can be accounted for. Otherwise enlarge, constrain, or block it. Research must define selection criteria, not mandate one universal granularity.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md#L52-L65"
+            },
+            {
+              "lines": [
+                69,
+                79
+              ],
+              "text": "A Mirror Binding is a separately versioned relation between source entities and LLMLang semantic entities. It is not the identity of either side; source identity, SPG content identity, and binding identity must remain distinct.\n\nA binding revision should record source repository/entity identity and revision, extractor/toolchain identity, LLMLang repository/snapshot/entity identity, mapping cardinality and role (one-to-one, one-to-many, many-to-one, split, merged, wrapper, adapter, generated), contract revision/compatibility relation, provenance, validity/supersession, confidence, and unresolved questions.\n\nResearch stable identity options per language: compiler symbol IDs, AST-derived identities, qualified names plus structural anchors, debug/index metadata, and lineage evidence. Renames, overloads, macros, generated code, templates/generics, dynamic dispatch, reflection, and split/merge are mandatory discriminators. A content hash alone is not stable entity identity.\n\n### 3.4 Source Baseline and evidence envelope\n\nEvery analysis, patch, test result, and migration decision is bound to an immutable baseline envelope: source commit/tree; submodules and dependency locks; compiler/interpreter and toolchain versions; build flags, target, features and environment; extractor/frontend/schema versions; test selection and fixture versions; and LLMLang snapshot/Mirror Binding revision where relevant.\n\nEvidence with an incomplete envelope must be explicitly marked partial and cannot authorize automatic advancement.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md#L69-L79"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md"
+          ],
+          "test": "source"
+        },
+        {
+          "class": "proposal",
+          "decision_scope": "Toolchain and rollout governance",
+          "falsifier": "An unmeasured lifecycle promotion is reported as a verified integration outcome.",
+          "id": "INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING/03",
+          "limitations": "The lifecycle and opaque boundary rules articulate future policy. They supply no authorization or frontend soundness proof.",
+          "locations": [
+            {
+              "lines": [
+                83,
+                95
+              ],
+              "text": "Research a per-MU state machine. Candidate states (provisional):\n- DISCOVERED — source scope found, not baselined.\n- BASELINED — source tree, toolchain, dependencies, reproducible build/test baseline captured.\n- ANALYZED — symbols, dependencies, effects, interfaces, analysis limits recorded.\n- CONTRACTED — behavioral contract and observation boundary reviewed.\n- MIRRORED — LLMLang implementation and Mirror Binding exist.\n- VERIFIED — required checks pass for the pinned baseline.\n- SHADOW — both implementations evaluated without mirror-controlled authoritative effects.\n- CANARY — policy-defined subset of eligible executions uses the mirror.\n- LLMLANG_PRIMARY — LLMLang is authoritative for the declared MU scope.\n- SOURCE_RETIRED — source implementation no longer required for this scope under explicit policy.\n\nException states should include STALE, SOURCE_DRIFT, MIRROR_DRIFT, CONFLICTED, BLOCKED, REGRESSION, QUARANTINED, and CONTRIBUTION_PENDING. Transitions must be explicit, versioned, auditable, and evidence-guarded. One MU must not silently advance dependent MUs. Determine whether SHADOW/CANARY are states or deployment modes orthogonal to implementation authority.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md#L83-L95"
+            },
+            {
+              "lines": [
+                101,
+                107
+              ],
+              "text": "Study compiler-native frontends/semantic APIs, AST/parser import, compiler IR, language-server indexes/symbol databases, build-system integration/generated-code discovery, runtime instrumentation, and test/trace-derived behavioral constraints.\n\nSeparate syntax, resolved symbols/types, control/data/effect dependencies, contracts, and source provenance. Preserve unsupported constructs as explicit opaque/foreign boundaries rather than inventing LLMLang semantics.\n\nFor every supported language/profile define supported language/compiler versions, build configurations/features, extraction completeness/blind spots, identity/occurrence rules, macro/template/generic/generated-code behavior, dynamic dispatch/reflection/plugin/runtime-loading limits, external dependency/FFI behavior, and deterministic replay/versioning.\n\nA partial frontend must declare its soundness/completeness envelope. Missing evidence must conservatively enlarge the affected set or block automatic migration; it must not be interpreted as absence of dependencies.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md#L101-L107"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md"
+          ],
+          "test": "source"
+        },
+        {
+          "class": "proposal",
+          "decision_scope": "Research acceptance",
+          "falsifier": "The headline is promoted despite missing live contribution, rollback or representative workload evidence.",
+          "id": "INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING/04",
+          "limitations": "The experimental plan requires different positive and negative discriminators. Finite cases do not answer the entire brief.",
+          "locations": [
+            {
+              "lines": [
+                274,
+                290
+              ],
+              "text": "Use at least two languages with materially different semantics (recommended initial pair: Rust and Go; add Python or C++ as dynamic/template-heavy or ABI-heavy discriminator). Select real, actively maintained repositories with tests, dependencies, module boundaries, and upstream history.\n\nPrototype:\n1. import a bounded source subset and produce symbol/dependency inventory;\n2. capture reproducible build/test baseline;\n3. create MUs and Mirror Bindings;\n4. implement a small LLMLang mirror and adapter boundary;\n5. introduce upstream implementation-only, API, move/rename, add/remove, dependency, generated-code, and conflicting changes;\n6. compare incremental analysis with a clean full-analysis oracle;\n7. seed source, mirror, adapter, and oracle defects and test attribution;\n8. prepare native upstream patch and simulate accepted/rejected/modified PR outcomes;\n9. exercise shadow/canary/cutover/rollback with stateful and side-effecting fixtures;\n10. interrupt jobs and event delivery to test recovery/replay.\n\nMandatory negative controls: incomplete symbol index; missing dependency edge; stale binding revision; lost/duplicated/out-of-order events; same-name collision and rename; source split/merge; nondeterministic oracle; hidden shadow side effect; FFI ownership/error mismatch; rejected/modified upstream fix; baseline changes during patch preparation; tests passing despite seeded semantic defect.\n\nCompare incremental results with fresh analysis of the same pinned baseline. Unexplained under-approximation, silent binding reassignment, untracked downstream patch, or unsafe duplicate side effect falsifies the relevant approach.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md#L274-L290"
+            },
+            {
+              "lines": [
+                294,
+                299
+              ],
+              "text": "Layered responsibility map; terminology/domain model; alternatives and decision matrices; source frontend/Toolchain capability matrix; identity and Mirror Binding proposal; MU selection method; lifecycle/state transitions; incremental source-change/reconciliation protocol; contract/equivalence evidence model; ABI/adapter comparison; defect taxonomy and reproducer record; upstream contribution/downstream divergence protocol; external workflow contract; threat model/authorization matrix; executable prototypes, fixtures, tests, benchmarks, negative controls; explicit evidence for any proposed language-core change; traceability from conclusions to sources/experiments/limitations; implementation roadmap with prerequisites and unresolved decisions.\n\n## 17. Acceptance criteria for the research\n\nReady for integrated review only when every required question has an evidence-backed answer or explicit unresolved decision; alternatives have been compared; incremental analysis is checked against full-analysis oracles; identity/binding covers rename, move, split, merge, ambiguity; differential tests include stateful effects and negative controls; defect attribution distinguishes seeded source/mirror/adapter/oracle defects or records uncertainty; contribution replay covers accepted/rejected/deferred/modified patches; cutover/rollback and shadow safety are prototyped; security/publication authority are explicit; finite tests are not claimed as universal proof; and cross-links/dependencies are reviewed against RT-19/20/22/23/24/27; every capability is assigned to the correct architectural layer; no migration-domain record or workflow is placed in language core without demonstrated semantic necessity.\n",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md#L294-L299"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md"
+          ],
+          "test": "source"
+        }
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md"
+    },
+    "LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25": {
+      "blob": "251ab12dd0048b199c603204eeb0b3bd3f35cb64",
+      "path": "research/compiler-and-translation/RT-28/RT-28-LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25.md",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "ccd6143ccac90668b50ecbe0fa3c2fb16c0680c0d63d7a5c3b0ebecab6728c8d",
+      "structural_warning_status": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for experiments/method",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline"
+      ],
+      "units": [
+        {
+          "class": "native-prototype",
+          "decision_scope": "Upstream contribution workflow",
+          "falsifier": "A case denominator or synthetic disposition allows an archived external acceptance assertion.",
+          "id": "LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25/01",
+          "limitations": "The 48 original repositories and databases were disposable and entirely local. Aggregate outcomes and runner survive.",
+          "locations": [
+            {
+              "lines": [
+                16,
+                16
+              ],
+              "text": "The fixture builds 48 independent Git repositories and SQLite WAL databases. Each repository retains a proposal branch and its exact source history. Accepted patches fast-forward the local upstream branch. Modified patches have different committed bytes, and the old proposal's receipt is stale. Deferred and rejected cases keep the prior upstream ref and record their distinct decisions. All outcome labels are synthetic and local.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25.md#L16"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/check.py",
+            "research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/evidence.json"
+          ],
+          "test": "cutover"
+        },
+        {
+          "class": "native-prototype",
+          "decision_scope": "Cutover and rollback",
+          "falsifier": "A case outside exact evidence, matching schema and no pending work cuts over.",
+          "id": "LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25/02",
+          "limitations": "Shadow means SQLite savepoint effects here. Eligible canaries persist before routing rollback.",
+          "locations": [
+            {
+              "lines": [
+                18,
+                25
+              ],
+              "text": "The shadow call inserts one transactional effect then rolls back its savepoint. Every case verifies an empty effect table after shadow. Cutover requires current source evidence, unchanged state schema, an accepted or modified result and no incomplete old request. The two eligible cases independently commit a canary effect, switch back to the original provider and preserve that effect. Repeating the rollback changes zero additional rows. Fresh SQLite reads verify the final provider, effect and contribution receipt.\n\n| Contribution disposition | Cut over then roll back | Keep original routing |\n|---|---:|---:|\n| Accepted | 1 | 11 |\n| Modified | 1 | 11 |\n| Deferred | 0 | 12 |\n| Rejected | 0 | 12 |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25.md#L18-L25"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/check.py",
+            "research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/evidence.json"
+          ],
+          "test": "cutover"
+        },
+        {
+          "class": "evidence-limit",
+          "decision_scope": "Production authority",
+          "falsifier": "The fixture actually exercises a corresponding external authority or writes externally.",
+          "id": "LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25/03",
+          "limitations": "External effects, production approval, distributed quiescence and maintainer participation remain separate.",
+          "locations": [
+            {
+              "lines": [
+                27,
+                27
+              ],
+              "text": "The guarded route makes a source update, effect publication and rollback separately observable within their local scopes. Shadow isolation applies to the modeled transactional database effect. Real external effects, authorization, distributed quiescence, state conversion and multi-writer recovery need separate proofs or evidence.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25.md#L27"
+            },
+            {
+              "lines": [
+                39,
+                39
+              ],
+              "text": "The candidate keeps the migration and contribution workflow in an orchestration and Toolchain layer. Semantic correspondence and foreign effect boundaries remain explicit source and runtime evidence. Maintainer participation, live patch submission, representative workloads and production cutover stay human-gated.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25.md#L39"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/check.py",
+            "research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/evidence.json"
+          ],
+          "test": "cutover"
+        },
+        {
+          "class": "evidence-crosswalk",
+          "decision_scope": "Migration evidence transfer",
+          "falsifier": "A cited artifact hash or joined denominator does not match its exact source.",
+          "id": "LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25/04",
+          "limitations": "The linked images count rows with different observation shapes. Similar proof vocabulary does not compose across all routes.",
+          "locations": [
+            {
+              "lines": [
+                33,
+                37
+              ],
+              "text": "| Frontend occurrence, unit and mirror identity | Fourteen pinned source revisions distinguish formatting, enrolled rename, exact changes and incomplete evidence. [Source occurrence and mirror binding](RT-28-SOURCE-OCCURRENCE-AND-MIRROR-BINDING-2026-11-25.md) |\n| Real upstream release reconciliation and differential mirror | Three exact zlib releases retain 848 matched checksums and original rollback. An altered Rust mirror fails 124 rows. [Zlib release mirror](RT-28-ZLIB-RELEASE-MIRROR-2026-11-25.md) |\n| Mixed-language execution, output ownership and defect attribution | A scoped C/Python fixture checks 4,356 baseline results and distinguishes source, adapter and mirror controls. [Mixed-language settlement](RT-28-MIXED-LANGUAGE-SETTLEMENT-2026-11-25.md) |\n| Build handoff, accepted release and maintained history | The native handoff and current contribution fixture bind the selected provider to exact source and retained evidence. [Native build handoff](RT-28-NATIVE-BUILD-HANDOFF-2026-11-25.md) |\n| Orchestration, lifecycle and authority | Workspace changes, caller plans, repository operations, semantic admission, safe Git publication and retained objects supply separate Toolchain/store contracts. [Toolchain research](../../toolchain-and-collaboration/README.md) |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25.md#L33-L37"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/check.py",
+            "research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/evidence.json"
+          ],
+          "test": "cutover"
+        }
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-LOCAL-CONTRIBUTION-AND-CUTOVER-2026-11-25.md"
+    },
+    "MIXED-LANGUAGE-SETTLEMENT-2026-11-25": {
+      "blob": "687856110b71fe1c50594b93c864bf89f4d50d34",
+      "path": "research/compiler-and-translation/RT-28/RT-28-MIXED-LANGUAGE-SETTLEMENT-2026-11-25.md",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "c4a506b1583711a81af7578bb371e80e37da4885caa18b8abc331216c302892e",
+      "structural_warning_status": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for experiments/method",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ],
+      "units": [
+        {
+          "class": "native-fixture",
+          "decision_scope": "Foreign execution and ownership",
+          "falsifier": "An allowed factor and mathematical result in range produce wrong tag or output.",
+          "id": "MIXED-LANGUAGE-SETTLEMENT-2026-11-25/01",
+          "limitations": "A finite scalar C/Python ABI fixture validates tags and output effects. No maintained LLMLang mirror is executed.",
+          "locations": [
+            {
+              "lines": [
+                3,
+                3
+              ],
+              "text": "An isolated C migration unit and a candidate Python mirror agree with an independent contract across 4,356 baseline observations. The checked outcome includes both the return tag and caller-owned output. Three single-fault controls identify divergences in the source build, the Python adapter and the mirror, with the same counts in four compiler profiles.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-MIXED-LANGUAGE-SETTLEMENT-2026-11-25.md#L3"
+            },
+            {
+              "lines": [
+                7,
+                7
+              ],
+              "text": "The unit applies an affine update to a signed 32-bit value. It accepts factors from −8 to 8 and uses a widened intermediate for the product and offset. An out-of-range result or invalid factor returns a distinct tag and leaves caller-owned output unchanged. Each case starts with a known output value. The separate contract evaluates membership in the shifted unsigned 32-bit interval. No observation relies on signed overflow.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-MIXED-LANGUAGE-SETTLEMENT-2026-11-25.md#L7"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/check.py",
+            "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/evidence.json",
+            "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/unit.c"
+          ],
+          "test": "mixed"
+        },
+        {
+          "class": "native-measurement",
+          "decision_scope": "Finite compatibility evidence",
+          "falsifier": "Any raw observation or derived accepted/range/policy count differs.",
+          "id": "MIXED-LANGUAGE-SETTLEMENT-2026-11-25/02",
+          "limitations": "The archived denominator covers four builds. The fresh independent observer exercises two GCC builds.",
+          "locations": [
+            {
+              "lines": [
+                30,
+                30
+              ],
+              "text": "The full Cartesian input set covers 11 input values, 11 factors and 9 offsets. Per compiler profile it yields 500 successes, 391 range refusals and 198 policy refusals. GCC 14.2.0 and Clang 23.1.1 each match all 1,089 cases at both `-O0` and `-O3`.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-MIXED-LANGUAGE-SETTLEMENT-2026-11-25.md#L30"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/check.py",
+            "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/evidence.json",
+            "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/unit.c"
+          ],
+          "test": "mixed"
+        },
+        {
+          "class": "controlled-observation",
+          "decision_scope": "Defect attribution",
+          "falsifier": "An injected example disagrees with the contract's independent arithmetic or the expected scope of its mutation.",
+          "id": "MIXED-LANGUAGE-SETTLEMENT-2026-11-25/03",
+          "limitations": "Attribution is to three controlled single faults. Only original archive examples and counts survive, and the fresh baseline adds no new fault evidence.",
+          "locations": [
+            {
+              "lines": [
+                34,
+                38
+              ],
+              "text": "| C writes to caller storage before returning the range error | 391 | Native return tags still match the contract. The output check detects the write. |\n| Adapter discards the C output and returns the unchanged value | 500 | Native C matches the contract. Successful adapter observations lose the output. |\n| Mirror omits the signed range gate | 391 | The two source routes match the contract. The mirror accepts out-of-range results. |\n\nThe classification is valid for these controlled single-fault profiles with trusted fixture inputs. One divergent pair in an active repository can also arise from a wrong contract, multiple faults or environment drift. Such cases need provenance and independent evidence before attribution. The Python mirror is a prototype for the fixture. Executable LLMLang bindings, asynchronous effects, ownership transfer and production cutover remain open. [Source and binding reconciliation](RT-28-SOURCE-OCCURRENCE-AND-MIRROR-BINDING-2026-11-25.md)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-MIXED-LANGUAGE-SETTLEMENT-2026-11-25.md#L34-L38"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/check.py",
+            "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/evidence.json",
+            "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/unit.c"
+          ],
+          "test": "mixed"
+        }
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-MIXED-LANGUAGE-SETTLEMENT-2026-11-25.md"
+    },
+    "NATIVE-BUILD-HANDOFF-2026-11-25": {
+      "blob": "e94c397b3cd6765c0a7b0e9456e4bfc122208078",
+      "path": "research/compiler-and-translation/RT-28/RT-28-NATIVE-BUILD-HANDOFF-2026-11-25.md",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "b59730e7718c63eedc1fa9eaefe335c3f2b31482c7b512be1d910799501e2783",
+      "structural_warning_status": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for experiments/method",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ],
+      "units": [
+        {
+          "class": "source-prototype",
+          "decision_scope": "Build handoff admission",
+          "falsifier": "A source/material or artifact changes and the corresponding expected identity stays unchanged.",
+          "id": "NATIVE-BUILD-HANDOFF-2026-11-25/01",
+          "limitations": "Declared four-input Build Key and typed C/Python boundary. Issuer trust and discovery are fixture assumptions.",
+          "locations": [
+            {
+              "lines": [
+                9,
+                14
+              ],
+              "text": "| Source migration | Exact upstream baseline, immutable source occurrences, stable unit and reviewed mirror binding |\n| Existing build system | Declared target, complete relevant input closure, toolchain and configuration |\n| Native interoperability | Exact shared artifact, ABI types, error and ownership contract, and checked observations |\n| Handoff | Current material hashes and produced artifact must match the verified receipt before adoption |\n\nThe fixture uses a C shared library, GNU Make and a typed Python `ctypes` consumer. The build key binds source, header, Makefile, declared option file, compiler fingerprint and target. The local receipt also binds the output digest and 17 observed results. [Source reconciliation](RT-28-SOURCE-OCCURRENCE-AND-MIRROR-BINDING-2026-11-25.md) · [Mixed-language settlement](RT-28-MIXED-LANGUAGE-SETTLEMENT-2026-11-25.md)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-NATIVE-BUILD-HANDOFF-2026-11-25.md#L9-L14"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/check.py",
+            "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/evidence.json",
+            "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/Makefile.fixture",
+            "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/provider.c"
+          ],
+          "test": "handoff"
+        },
+        {
+          "class": "controlled-observation",
+          "decision_scope": "Build freshness and artifact relevance",
+          "falsifier": "Freshness, declared option or changed target claims disagree with archived control or bound build values.",
+          "id": "NATIVE-BUILD-HANDOFF-2026-11-25/02",
+          "limitations": "Observation statuses are archived, with content-key versus timestamp behavior scoped to GNU Make fixture.",
+          "locations": [
+            {
+              "lines": [
+                29,
+                33
+              ],
+              "text": "| Unrelated documentation | Make stays current and the exact key is unchanged. |\n| Changed header with preserved mtime | Make stays current and the native observations still reflect the old header. The current content key refuses the old receipt. |\n| Explicit rebuild | The exact new artifact produces the new contract observations. |\n| Declared option file changes | Make rebuilds the target and both artifact and input key change. The former receipt is refused. |\n| Different target profile | The exact current artifact still requires a receipt for that target. |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-NATIVE-BUILD-HANDOFF-2026-11-25.md#L29-L33"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/check.py",
+            "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/evidence.json",
+            "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/Makefile.fixture",
+            "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/provider.c"
+          ],
+          "test": "handoff"
+        },
+        {
+          "class": "native-observation",
+          "decision_scope": "Artifact semantics",
+          "falsifier": "Any vector entry violates the exact transform for its declared header and option pair.",
+          "id": "NATIVE-BUILD-HANDOFF-2026-11-25/03",
+          "limitations": "Three produced artifacts and 17 affine inputs each. All 51 typed values survive in the original receipt.",
+          "locations": [
+            {
+              "lines": [
+                35,
+                35
+              ],
+              "text": "All 51 typed observations across the three built revisions match their expected affine result. The receipt assumes an already trusted issuer and a complete fixture input list. Production build discovery needs transitive headers, tool and environment closure, generated and external dependencies, and broader ABI evidence. The replay does not select a production migration or cutover policy.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-NATIVE-BUILD-HANDOFF-2026-11-25.md#L35"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/check.py",
+            "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/evidence.json",
+            "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/Makefile.fixture",
+            "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/provider.c"
+          ],
+          "test": "handoff"
+        }
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-NATIVE-BUILD-HANDOFF-2026-11-25.md"
+    },
+    "SOURCE-OCCURRENCE-AND-MIRROR-BINDING-2026-11-25": {
+      "blob": "ff31f84246fc65be903fe0852d0f6963f369e076",
+      "path": "research/compiler-and-translation/RT-28/RT-28-SOURCE-OCCURRENCE-AND-MIRROR-BINDING-2026-11-25.md",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "418d40a3a486bef66c34538a54be9d2a65e2db479784ecf1f1c5357f8ba7680e",
+      "structural_warning_status": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for experiments/method",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "no recognizable evidence class; human claim-level review required",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ],
+      "units": [
+        {
+          "class": "source-prototype",
+          "decision_scope": "Semantic import scope",
+          "falsifier": "A change to only source occurrence alters unchanged semantic or binding facts unexpectedly.",
+          "id": "SOURCE-OCCURRENCE-AND-MIRROR-BINDING-2026-11-25/01",
+          "limitations": "Three enrolled units and closed C/Python frontend shape. Facts, occurrence and lineage are recorded separately.",
+          "locations": [
+            {
+              "lines": [
+                9,
+                14
+              ],
+              "text": "| Source occurrence | Commit, path, compiler symbol and exact Git blob object | Reproduce the frontend input for one baseline. |\n| Migration unit | Stable unit identifier in a declared correspondence table | Identify a governed unit across source changes. |\n| Mirror binding revision | Unit, source language, path, symbol, interface and named mirror endpoint | Track correspondence changes separately from the exact source occurrence. |\n| Extracted facts | Language, normalized interface, supported body and resolved dependency unit IDs | Plan re-analysis over old and new reverse dependencies. |\n\nThe fixture uses three approved, synthetic unit IDs. Its C profile checks one scalar function with Clang 23.1.1's AST dump and a closed input grammar. Its Python profile checks one undecorated function with the CPython 3.12.14 AST. Supported Python calls resolve directly to the fixture's declared symbols, including the C leaf. That correspondence is an input to analysis. The fixture does not execute the call or establish an ABI. Reflection, locally shadowed calls, preprocessor changes and build-profile changes leave the supported fragment. An incomplete inventory or duplicate binding also blocks the fixture.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-SOURCE-OCCURRENCE-AND-MIRROR-BINDING-2026-11-25.md#L9-L14"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/SOURCE-BINDING-01/check.py",
+            "research/compiler-and-translation/RT-28/SOURCE-BINDING-01/evidence.json"
+          ],
+          "test": "binding"
+        },
+        {
+          "class": "native-prototype",
+          "decision_scope": "Impact and review scope",
+          "falsifier": "Independent reverse closure or binding comparison differs from the recorded case table.",
+          "id": "SOURCE-OCCURRENCE-AND-MIRROR-BINDING-2026-11-25/02",
+          "limitations": "Fourteen archived revisions, with blocked rows lacking after-state facts and no new bindings.",
+          "locations": [
+            {
+              "lines": [
+                29,
+                34
+              ],
+              "text": "| C formatting | Trivia. All exact occurrences change because they include the new commit. | None |\n| C increment changes from one to two | Recheck the leaf and its Python caller. | None |\n| Approved C move and rename, with Python call updated | Keep the leaf unit and its extracted facts. Recheck the leaf and its caller. | Leaf |\n| Python switches dependency from C leaf to another Python unit | Recheck the caller. | None |\n| Python changes its signature or changes signature and referenced operand | Recheck the affected Python unit. | Python unit |\n| Missing or untracked source, uncorrelated rename, duplicate binding, reflection, shadowed call, macro, or build-profile change | Block all three units. | None issued |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-SOURCE-OCCURRENCE-AND-MIRROR-BINDING-2026-11-25.md#L29-L34"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/SOURCE-BINDING-01/check.py",
+            "research/compiler-and-translation/RT-28/SOURCE-BINDING-01/evidence.json"
+          ],
+          "test": "binding"
+        },
+        {
+          "class": "evidence-limit",
+          "decision_scope": "Relational identity",
+          "falsifier": "Mirror binding and stored semantic fact are wrongly treated as the same identity.",
+          "id": "SOURCE-OCCURRENCE-AND-MIRROR-BINDING-2026-11-25/03",
+          "limitations": "Fact preservation covers the tested normalized frontend profile. Cross-language behavioral equivalence remains unmeasured.",
+          "locations": [
+            {
+              "lines": [
+                36,
+                36
+              ],
+              "text": "The C rename preserves the extracted leaf fact hash and changes its binding hash. The implementation-only change preserves its binding hash and requires new verification evidence. The trivia revision preserves both hashes for each unit. These are comparisons of explicitly bounded frontend facts. Signed C arithmetic, Python's arbitrary-precision arithmetic and cross-language effects are outside the tested equivalence scope. Real repository tracking also needs complete build and generated-source discovery, explicit split/merge review, cross-language execution, and authoritative publication gates. [RT-28 research brief](RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-SOURCE-OCCURRENCE-AND-MIRROR-BINDING-2026-11-25.md#L36"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/SOURCE-BINDING-01/check.py",
+            "research/compiler-and-translation/RT-28/SOURCE-BINDING-01/evidence.json"
+          ],
+          "test": "binding"
+        }
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-SOURCE-OCCURRENCE-AND-MIRROR-BINDING-2026-11-25.md"
+    },
+    "ZLIB-RELEASE-MIRROR-2026-11-25": {
+      "blob": "ec124c5b6aab9f4895e40f8ba29d893d42a6fdd3",
+      "path": "research/compiler-and-translation/RT-28/RT-28-ZLIB-RELEASE-MIRROR-2026-11-25.md",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "6827be03e7548333a4ffc1685f1054c327693d28aa668f61e57ef430d40bd9bc",
+      "structural_warning_status": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for experiments/method",
+        "missing section for results",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ],
+      "units": [
+        {
+          "class": "archived-source",
+          "decision_scope": "Release reconciliation",
+          "falsifier": "One release uses a different bound source closure or produces a distinct recorded semantic projection.",
+          "id": "ZLIB-RELEASE-MIRROR-2026-11-25/01",
+          "limitations": "The release and typed selected function projection are archival metadata. New source archive or frontend re-extraction is outside this audit.",
+          "locations": [
+            {
+              "lines": [
+                5,
+                7
+              ],
+              "text": "The fixture retrieves three exact upstream release archives and compares the C `adler32_z` operation with a standalone Rust realization. It separately records the release, header closure, source occurrence, projected typed body, native ELF, mirror ELF and observation scope. Each non-system source dependency emitted by the compiler matches the exact archived member before the fixture uses it.\n\nThe 1.2.13 release uses a K&R function definition. Releases 1.3.1 and 1.3.2 use a prototype definition. Clang 19.1.7 supplies a typed function body and parameter inventory. The fixture's projection ignores source locations and compiler-local AST IDs. All three releases produce one projected body identity and, in the selected native GCC build, one exact shared library digest. Their source and release material records remain distinct.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-ZLIB-RELEASE-MIRROR-2026-11-25.md#L5-L7"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/run.py",
+            "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/evidence.json",
+            "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/mirror.rs"
+          ],
+          "test": "zlib"
+        },
+        {
+          "class": "archived-native",
+          "decision_scope": "Bounded behavioral preservation",
+          "falsifier": "The entire ordered digest or 124-row fault count differs.",
+          "id": "ZLIB-RELEASE-MIRROR-2026-11-25/02",
+          "limitations": "One scalar checksum operation, exact seed/grid, preserving Rust mirror plus alternate-modulus control. Values reconstructed independently from ordered digest.",
+          "locations": [
+            {
+              "lines": [
+                11,
+                15
+              ],
+              "text": "| Exact C provider in each of three releases | 212 cases per release |\n| Independent Rust mirror | 212 matching cases |\n| Wrong-modulus Rust control | 124 divergent cases |\n\nEach ordinary case checks the exact whole-buffer and independently chunked checksum. The corpus spans empty, short, large and block-boundary lengths, as well as valid starting sums and the null initialization call. The Python oracle computes the closed-form weighted byte sum, independently of the upstream loops and the Rust mirror.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-ZLIB-RELEASE-MIRROR-2026-11-25.md#L11-L15"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/run.py",
+            "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/evidence.json",
+            "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/mirror.rs"
+          ],
+          "test": "zlib"
+        },
+        {
+          "class": "publication-boundary",
+          "decision_scope": "Review and rollback",
+          "falsifier": "Equal artifact digests cause a different source release to be declared admitted with stale evidence.",
+          "id": "ZLIB-RELEASE-MIRROR-2026-11-25/03",
+          "limitations": "One serialized local binding. Middle release with unchanged artifact needs its own receipt.",
+          "locations": [
+            {
+              "lines": [
+                19,
+                21
+              ],
+              "text": "The fixture applies an exact receipt to the original binding. It refuses the old receipt for the middle release even though the native ELF is unchanged. It leaves the most recent release unresolved if fresh observations are missing. After the preserving comparison it atomically replaces the local selected-binding record with the exact new scope. A mirror with the same ABI and a changed checksum modulus fails the comparison and leaves that selection intact. Restoring the original exact record recovers the previous release, input closure and mirror association.\n\nThe source projection covers one fixed C function, not general C semantics. Binding and rollback use a local file with a serialized writer. Repository integration, authenticated source correspondence, independent review, broader zlib APIs, live upstream participation and production cutover remain open.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-ZLIB-RELEASE-MIRROR-2026-11-25.md#L19-L21"
+            }
+          ],
+          "sources": [
+            "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/run.py",
+            "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/evidence.json",
+            "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/mirror.rs"
+          ],
+          "test": "zlib"
+        }
+      ],
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-ZLIB-RELEASE-MIRROR-2026-11-25.md"
+    }
+  },
+  "sources": {
+    "research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/check.py": {
+      "blob": "b4e0b824010e9997ede09d2850c6933a0b5964f5",
+      "path": "research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/check.py",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "7fb2c9c5eee6fed9a7795d5de4d4be8cb5953ee002a81659870e68dcc152ba9b",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/check.py"
+    },
+    "research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/evidence.json": {
+      "blob": "722c857d4261fc73620ff42f6fc61cc52fd93b83",
+      "path": "research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/evidence.json",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "579fe3cea5459ecedfdbeef93c1216d3c507e92f4dc12ab321dc9691f67604cb",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/CONTRIBUTION-AND-CUTOVER-01/evidence.json"
+    },
+    "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/check.py": {
+      "blob": "cce786678922cfb06694860d019e100c763a3f46",
+      "path": "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/check.py",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "d98687f1455e8eb911db8aeea1699c8a4f2989de9e71da2a52d2d1314cce2a96",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/check.py"
+    },
+    "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/evidence.json": {
+      "blob": "3671924a8ec51c921bfa896e66e98e3b6962c9c7",
+      "path": "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/evidence.json",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "2f4a0f3970b29518c3b58b39c4f038c317491e8461a4f403ecda5488e172bdef",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/evidence.json"
+    },
+    "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/unit.c": {
+      "blob": "0c05592565fb60417d26a1e311fb462fd38597f0",
+      "path": "research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/unit.c",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "2444254d8d49e9602170cef38c5d438b4c41bee0a993a11716610207994f7764",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/MIXED-SETTLEMENT-01/unit.c"
+    },
+    "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/Makefile.fixture": {
+      "blob": "87ada41476e8c4f8e30bf07d899da5254fc4e061",
+      "path": "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/Makefile.fixture",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "b6a79787040f69a4600d8dea4a2e3fb7971dad81e01d638e19eaf51930fe0bc0",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/Makefile.fixture"
+    },
+    "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/check.py": {
+      "blob": "5f3e6935cdd1aaaf08fef4a28caee86bdf33009c",
+      "path": "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/check.py",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "7a5b21e85c2778db713ad33d2b724eada84d0a85d79e1f3c4616a474ead22842",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/check.py"
+    },
+    "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/evidence.json": {
+      "blob": "0e0ffae6e1073008f83c31073f7f3da264701cbd",
+      "path": "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/evidence.json",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "28e136e4e1b7847c2bead721dcdcf8beb358a45374b9797781793de4c59ea27d",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/evidence.json"
+    },
+    "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/provider.c": {
+      "blob": "24ddd328498dc730558e37361776c8c4429160cc",
+      "path": "research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/provider.c",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "c5361ad3d6aa7a1aa575b25bfda10f333c2c4133fcc0d6508095fa233ebf6a45",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/NATIVE-BUILD-HANDOFF-01/provider.c"
+    },
+    "research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md": {
+      "blob": "b3af117c27505fd3e046a13795246a3a130fee4e",
+      "path": "research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "a2d86f3d6ed1b32dc9449be3b90dfa94dc669a4d5f8d39a69c76e8548a78d3d3",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md"
+    },
+    "research/compiler-and-translation/RT-28/SOURCE-BINDING-01/check.py": {
+      "blob": "7c647f6f5ef3af66b2c99569d057829035a68163",
+      "path": "research/compiler-and-translation/RT-28/SOURCE-BINDING-01/check.py",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "05a6d457efea1de8e0f8b7e2ad4bb057cd7a452d233b42e945f06cb76b1d0e98",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/SOURCE-BINDING-01/check.py"
+    },
+    "research/compiler-and-translation/RT-28/SOURCE-BINDING-01/evidence.json": {
+      "blob": "1a5db21d2401faacf710d4aa49af2132a86bfd83",
+      "path": "research/compiler-and-translation/RT-28/SOURCE-BINDING-01/evidence.json",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "0b5caf16619021e71a077d978b3ab20c1422fb4050b7f8b21422e07761a6656c",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/SOURCE-BINDING-01/evidence.json"
+    },
+    "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/evidence.json": {
+      "blob": "27e15b8f51357c3e8e6849ac4bbf53bca8f5932a",
+      "path": "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/evidence.json",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "aaf2263080c71049de1facb45107be36c45673130afb452915aeaedaa9f512fe",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/evidence.json"
+    },
+    "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/mirror.rs": {
+      "blob": "869e24799e6b209a760fa7398b74eff349061647",
+      "path": "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/mirror.rs",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "09066c93143b0343ac837da43e41fa50afca3bbb149aad690fa59a3606e0c2b6",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/mirror.rs"
+    },
+    "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/run.py": {
+      "blob": "4ca2784c42fcc53d4bf09f029332b127c9bad649",
+      "path": "research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/run.py",
+      "revision": "010724e976153ef454fc5ba687a252983eac7222",
+      "sha256": "7c488f3d926aaa94c2113fc20800470f1d92700db22a817648e3378c2fd79f27",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/010724e976153ef454fc5ba687a252983eac7222/research/compiler-and-translation/RT-28/ZLIB-RELEASE-MIRROR-01/run.py"
+    }
+  }
+}

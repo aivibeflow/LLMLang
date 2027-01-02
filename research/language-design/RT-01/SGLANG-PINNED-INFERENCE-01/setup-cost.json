@@ -1,0 +1,22 @@
+{
+  "affinity": [
+    4
+  ],
+  "samples": [
+    {
+      "case": "held-rebind-04",
+      "schema_sha256": "0da96f239ebf04cd22f73966d2b964fb0f3e47f05f99534fcb2d0cd0142ef3e3",
+      "compile_ns": 13019701
+    },
+    {
+      "case": "held-pin-06",
+      "schema_sha256": "00720dc85a0b5969bee78f1f576b5fcc29b516e1f9beb8999d79626fba3f7800",
+      "compile_ns": 7753825
+    },
+    {
+      "case": "held-order-07",
+      "schema_sha256": "1c37c021d97a1145e3a6797a7bb4a931e24cf82d84020e14eed39b10ce0c0fc7",
+      "compile_ns": 5640886
+    }
+  ]
+}

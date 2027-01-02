@@ -1,0 +1,153 @@
+{
+  "study": "corpus-claim-evidence",
+  "criteria": [
+    "c3",
+    "c4"
+  ],
+  "experiment": "OBSERVATIONAL-PROOF-CLAIM-AUDIT-01",
+  "baseline": "177bc554cf9553ba13c4c1878bf10200becc8f9f",
+  "cohort": [
+    {
+      "path": "research/formal-verification/RT-07/RT-07-BOOLEAN-EFFECT-ORDER-2026-11-25.md",
+      "blob": "af9a85567a9cb1fb85e958cef9841360d1ff845e"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-CALL-EVALUATION-2026-11-25.md",
+      "blob": "0c295388aab4f9c7019d25a116b22e437796f417"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-COHERENT-ENVIRONMENT-2026-11-25.md",
+      "blob": "6115d0c664dfd4062feb3fef82487e85fcb95f67"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DEAD-STORE-ALIAS-BOUNDARY-2026-11-25.md",
+      "blob": "e5ee38871fbeddde2895d99e84a322dba0def7ec"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-DECLARED-OBSERVATION-PROFILE-2026-11-25.md",
+      "blob": "55bb5ca9d5b63867d0e701ecb84e5073b22e55f8"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-EXPLICIT-ENVIRONMENT-BOUNDARY-2026-11-25.md",
+      "blob": "0e7845ae9605f91390319d565731290e7e62b9c9"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-FINITE-CONTROL-SEMANTIC-ACCOUNTS-2026-11-25.md",
+      "blob": "34332511cc90b2abb6a42defc775c7a66b0cf422"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-FOUR-COUNTER-HISTORIES-2026-11-25.md",
+      "blob": "8fe921a621267ae702c4910a9ef832d658b70a53"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-IDENTICAL-BRANCH-GUARD-2026-11-25.md",
+      "blob": "994be04682b4b5ff245eefbd14613ddbcd8cba43"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-JOINT-OBSERVATION-REFINEMENT-2026-11-25.md",
+      "blob": "bd8fb886f29b31b0649b0c0b20770dbf9d19e383"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-NONDETERMINISTIC-REFINEMENT-2026-11-25.md",
+      "blob": "ce9cce0a7740df4a9327f9e27677a9b248b021e4"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-NONVACUOUS-CONTRACT-COMPOSITION-2026-11-25.md",
+      "blob": "0d66b3acd8df4377e2d74d11afcfb26a8a0224df"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-OBSERVABLE-REWRITE-CORRECTNESS.md",
+      "blob": "33c3e1bd6efaeba178d5c63324bdd40bcf1ad1d7"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-PARTIAL-OUTPUT-OBSERVATIONS-2026-11-25.md",
+      "blob": "637fceb1bb0ac02f6148375b9b57bcd88c0cff94"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-PER-CLAIM-LEAN-TRUST-2026-11-25.md",
+      "blob": "d8843246eb6da1dc8da34c5d3a80d2d354070dea"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-PROOF-VALIDITY-AND-ADEQUACY-2026-11-25.md",
+      "blob": "4a2188be79ee3a4495f6ffb06cdff70eb6dddc04"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-RECOVERY-CONTRACT-COMPOSITION-2026-11-25.md",
+      "blob": "009444f20724517fd500beb81dddc0a53f16fb3f"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-SEQUENTIAL-CONTRACT-COMPOSITION-2026-11-25.md",
+      "blob": "4704c06da4c1922e7735f07a35c921810ed6fa89"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-STATE-RESULT-OBSERVATIONAL-EQUIVALENCE-2026-11-25.md",
+      "blob": "00faad9399d434e51c2078ca7f3fc6593f3f956b"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-STATE-RESULT-REFERENCE-ENTRY-2026-11-25.md",
+      "blob": "b1b3d3c0da753d5049a55a9b8b7ce4d44500e50b"
+    },
+    {
+      "path": "research/formal-verification/RT-07/RT-07-THREE-SEMANTICS-STATE-RESULT-2026-11-25.md",
+      "blob": "cbc2afaa1ccb6cea477f923e7e2ee86d776759b7"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-BOUND-METHOD-OBSERVATION-COMPLETENESS-2026-11-25.md",
+      "blob": "77a812569dd4d3a29913f4b00910e2fc46bf1785"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md",
+      "blob": "ac1c768f683874d923c38fcafcced6fbd40101eb"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-CONDITIONAL-EMBEDDING-CORRESPONDENCE-2026-11-25.md",
+      "blob": "0aa2bcc8327d2989156319c4bc14ed60e9f3c647"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-COUNTDOWN-LOOP-OBLIGATIONS-2026-11-24.md",
+      "blob": "046e3db819b2fdc718d196b19d68266361a4242d"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-DEEP-RECURSION-FUEL-2026-11-24.md",
+      "blob": "f1c37635d4b09fbf04428868309ffe170ba94417"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-GENERATED-CALL-CONTRACTS-2026-11-24.md",
+      "blob": "d628751165bb578e009b226262cf1e4ede04c105"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md",
+      "blob": "66e793ccfcfa1c258c89068d46727467c022d7ae"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-LEAN-ARTIFACT-REPLAY-2026-11-25.md",
+      "blob": "19c79eb24b46d7395137114971b6c0c3be7f9dd5"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-LEAN-COMPILED-DEPENDENCIES-2026-11-24.md",
+      "blob": "5bbc2e0fb40da7add6d70155336f64571173c2b3"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-MUTUAL-RECURSIVE-EFFECTS-2026-11-24.md",
+      "blob": "41657d4f84c6cbfb9f4d6a4e432cd5a98a8009b0"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-TRANSITIVE-PROOF-CLOSURE-2026-11-24.md",
+      "blob": "8a8df20076a77a2b047af25a79c9afc36df57f7c"
+    },
+    {
+      "path": "research/formal-verification/RT-32/RT-32-WORKER-CANCEL-KERNEL-2026-11-25.md",
+      "blob": "6a0128ff1054cfca43e517128ba408a76ec4dc90"
+    }
+  ],
+  "selection": "Named pure or benign state/trace, corresponding environment, local call/termination and Lean artifact evidence across RT-07/RT-32. Excludes previously integrated RT-03/04/25/26, RT-19/20/24 and RT-35 cohorts, SGLang, RT14, live seL4, native VCG, certificates/cryptanalysis and any offensive or protected inputs.",
+  "expected": "Bind each material claim to exact report blob and section, exact proof or data artifact, evidence type, independent reproduction result, limits and falsifier, and affected design/criteria. Independently recalculate broad raw finite cohorts where available. Run installed Lean on closed, inspected benign proof source with exact version noted if feasible; else retain honest historical proof receipt or own independent finite check, never insinuate source-to-native or formal coverage.",
+  "controls": [
+    "wrong proposition/claim source coordinate",
+    "fake fresh proof status",
+    "omitted or duplicate finite case",
+    "ordered trace difference despite equal final value",
+    "proof axioms or missing imports not silently ignored"
+  ],
+  "remaining": "List all other exact direct RT-07 and RT-32 paths separately; outside a named stratum is not proof unaudited globally or automatically verified."
+}

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/42dda6eb8825/client-bool-result/research/formal-verification/RT-33/CLIENT-BOOL-01/audit.py", line 100, in <module>
+    main(*sys.argv[1:])
+  File "/workspace/scratch/42dda6eb8825/client-bool-result/research/formal-verification/RT-33/CLIENT-BOOL-01/audit.py", line 84, in main
+    verify(records, sha)
+  File "/workspace/scratch/42dda6eb8825/client-bool-result/research/formal-verification/RT-33/CLIENT-BOOL-01/audit.py", line 79, in verify
+    check(same(row["raw"], oracle(case, route, data)))
+  File "/workspace/scratch/42dda6eb8825/client-bool-result/research/formal-verification/RT-33/CLIENT-BOOL-01/audit.py", line 15, in check
+    raise ValueError("observation mismatch")
+ValueError: observation mismatch

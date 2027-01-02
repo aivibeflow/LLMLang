@@ -1,0 +1,2670 @@
+{
+  "bindings": {
+    "commit": {
+      "contract_ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "first",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "second",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "name": "first",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "1"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "second",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "1"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "and",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "first",
+            "type": "I64"
+          },
+          {
+            "name": "second",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "first",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "first",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "second",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "second",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "ids": {
+        "contract": "7d689af9ce4cc1633e8b63987e1926fc734534d6a0b920cf27ec83b9f7b6280b",
+        "function": "0a512b7c9576ff0dcfa129f5ed299e51099a76e57abf56c42849565c4a85e481",
+        "interface": "32311e547cde34807e45f02959d822888a81710f4066db17867da707dbab1ffa"
+      }
+    },
+    "prepare": {
+      "contract_ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "vote",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "terminal",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "name": "vote",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "0"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "terminal",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "0"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "and",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "vote",
+            "type": "I64"
+          },
+          {
+            "name": "terminal",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "vote",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "vote",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "terminal",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "terminal",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "ids": {
+        "contract": "36f7e51a2ce6e9551c4976a7cf5faf9dd1491eb5e38e74137a89c6b6a2485f02",
+        "function": "21dfb4aaf0221e92682393b768e1572763d1211c9e4421abef810075e82ad8ea",
+        "interface": "cd87c7b8a9676d38beda28faf09cb4f88ca410457538be566d880b3e171d2f31"
+      }
+    }
+  },
+  "graph": {
+    "by_action": {
+      "Cancel": 96,
+      "Deliver": 2480,
+      "Retry": 3080
+    },
+    "edge_rows": 5656,
+    "edges": 5656,
+    "states": 2596
+  },
+  "model_sha256": "aff7e434410a088381ba25b466d6b472ce71fb5e5d605020b2b70467d2a0560d",
+  "python": "3.12.14",
+  "runtime": {
+    "abort_before_prepare": {
+      "before_drain": {
+        "acks": [],
+        "decision": "Abort",
+        "local": [
+          [
+            1,
+            0,
+            0,
+            1,
+            1,
+            "Abort"
+          ],
+          [
+            1,
+            0,
+            0,
+            null,
+            null,
+            "Abort"
+          ]
+        ],
+        "pending": [],
+        "result": "Pending",
+        "votes": []
+      },
+      "cancel_reply": "Accepted",
+      "final": {
+        "acks": [
+          [
+            1,
+            "Abort"
+          ],
+          [
+            2,
+            "Abort"
+          ]
+        ],
+        "decision": "Abort",
+        "local": [
+          [
+            1,
+            0,
+            0,
+            1,
+            1,
+            "Abort"
+          ],
+          [
+            1,
+            0,
+            0,
+            null,
+            null,
+            "Abort"
+          ]
+        ],
+        "pending": [],
+        "result": "Abort",
+        "votes": []
+      },
+      "metrics": {
+        "closed_late_prepare": 1,
+        "cut:decision": 2,
+        "cut:prepare": 1,
+        "cut_before_send:ack": 2,
+        "cut_before_send:vote": 1,
+        "deliver:ack": 4,
+        "deliver:decision": 4,
+        "deliver:prepare": 1,
+        "restart:0": 1,
+        "restart:1": 2,
+        "restart:2": 1,
+        "sent:ack": 4,
+        "sent:decision": 11,
+        "sent:prepare": 2
+      },
+      "observed": [
+        [
+          "cut",
+          [
+            "prepare",
+            1,
+            1
+          ],
+          {
+            "acks": [],
+            "decision": null,
+            "local": [
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ],
+              [
+                1,
+                0,
+                0,
+                null,
+                null,
+                null
+              ]
+            ],
+            "pending": [
+              [
+                "prepare",
+                2,
+                1
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "cut",
+          [
+            "decision",
+            2,
+            "Abort"
+          ],
+          {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ],
+              [
+                1,
+                0,
+                0,
+                null,
+                null,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "prepare",
+                2,
+                1
+              ],
+              [
+                "decision",
+                1,
+                "Abort"
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "deliver",
+          [
+            "prepare",
+            2,
+            1
+          ],
+          {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ],
+              [
+                1,
+                0,
+                0,
+                null,
+                null,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                1,
+                "Abort"
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "cut",
+          [
+            "decision",
+            1,
+            "Abort"
+          ],
+          {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                null,
+                null,
+                "Abort"
+              ]
+            ],
+            "pending": [],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                null,
+                null,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                2,
+                "Abort"
+              ],
+              [
+                "ack",
+                1,
+                "Abort"
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                null,
+                null,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "ack",
+                1,
+                "Abort"
+              ],
+              [
+                "decision",
+                1,
+                "Abort"
+              ],
+              [
+                "ack",
+                2,
+                "Abort"
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Abort"
+              ]
+            ],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                null,
+                null,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                1,
+                "Abort"
+              ],
+              [
+                "ack",
+                2,
+                "Abort"
+              ],
+              [
+                "decision",
+                2,
+                "Abort"
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Abort"
+              ]
+            ],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                null,
+                null,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "ack",
+                2,
+                "Abort"
+              ],
+              [
+                "decision",
+                2,
+                "Abort"
+              ],
+              [
+                "ack",
+                1,
+                "Abort"
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Abort"
+              ],
+              [
+                2,
+                "Abort"
+              ]
+            ],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                null,
+                null,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                2,
+                "Abort"
+              ],
+              [
+                "ack",
+                1,
+                "Abort"
+              ]
+            ],
+            "result": "Abort",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Abort"
+              ],
+              [
+                2,
+                "Abort"
+              ]
+            ],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                null,
+                null,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "ack",
+                1,
+                "Abort"
+              ],
+              [
+                "ack",
+                2,
+                "Abort"
+              ]
+            ],
+            "result": "Abort",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Abort"
+              ],
+              [
+                2,
+                "Abort"
+              ]
+            ],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                null,
+                null,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "ack",
+                2,
+                "Abort"
+              ]
+            ],
+            "result": "Abort",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Abort"
+              ],
+              [
+                2,
+                "Abort"
+              ]
+            ],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                null,
+                null,
+                "Abort"
+              ]
+            ],
+            "pending": [],
+            "result": "Abort",
+            "votes": []
+          }
+        ]
+      ]
+    },
+    "prepare_before_abort": {
+      "before_drain": {
+        "acks": [],
+        "decision": "Abort",
+        "local": [
+          [
+            1,
+            0,
+            0,
+            1,
+            1,
+            "Abort"
+          ],
+          [
+            1,
+            0,
+            0,
+            1,
+            1,
+            "Abort"
+          ]
+        ],
+        "pending": [],
+        "result": "Pending",
+        "votes": []
+      },
+      "cancel_reply": "Accepted",
+      "final": {
+        "acks": [
+          [
+            1,
+            "Abort"
+          ],
+          [
+            2,
+            "Abort"
+          ]
+        ],
+        "decision": "Abort",
+        "local": [
+          [
+            1,
+            0,
+            0,
+            1,
+            1,
+            "Abort"
+          ],
+          [
+            1,
+            0,
+            0,
+            1,
+            1,
+            "Abort"
+          ]
+        ],
+        "pending": [],
+        "result": "Abort",
+        "votes": []
+      },
+      "metrics": {
+        "cut:decision": 2,
+        "cut:prepare": 1,
+        "cut_before_send:ack": 2,
+        "cut_before_send:vote": 1,
+        "deliver:ack": 4,
+        "deliver:decision": 4,
+        "deliver:prepare": 1,
+        "deliver:vote": 1,
+        "ignored_late_vote": 1,
+        "restart:0": 1,
+        "restart:1": 2,
+        "restart:2": 1,
+        "sent:ack": 4,
+        "sent:decision": 13,
+        "sent:prepare": 2,
+        "sent:vote": 1
+      },
+      "observed": [
+        [
+          "cut",
+          [
+            "prepare",
+            1,
+            1
+          ],
+          {
+            "acks": [],
+            "decision": null,
+            "local": [
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ],
+              [
+                1,
+                0,
+                0,
+                null,
+                null,
+                null
+              ]
+            ],
+            "pending": [
+              [
+                "prepare",
+                2,
+                1
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "deliver",
+          [
+            "prepare",
+            2,
+            1
+          ],
+          {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ],
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                1,
+                "Abort"
+              ],
+              [
+                "decision",
+                2,
+                "Abort"
+              ],
+              [
+                "vote",
+                2,
+                1
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "deliver",
+          [
+            "vote",
+            2,
+            1
+          ],
+          {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ],
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                1,
+                "Abort"
+              ],
+              [
+                "decision",
+                2,
+                "Abort"
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "cut",
+          [
+            "decision",
+            2,
+            "Abort"
+          ],
+          {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                1,
+                "Abort"
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "cut",
+          [
+            "decision",
+            1,
+            "Abort"
+          ],
+          {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ]
+            ],
+            "pending": [],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                2,
+                "Abort"
+              ],
+              [
+                "ack",
+                1,
+                "Abort"
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "ack",
+                1,
+                "Abort"
+              ],
+              [
+                "decision",
+                1,
+                "Abort"
+              ],
+              [
+                "ack",
+                2,
+                "Abort"
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Abort"
+              ]
+            ],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                1,
+                "Abort"
+              ],
+              [
+                "ack",
+                2,
+                "Abort"
+              ],
+              [
+                "decision",
+                2,
+                "Abort"
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Abort"
+              ]
+            ],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "ack",
+                2,
+                "Abort"
+              ],
+              [
+                "decision",
+                2,
+                "Abort"
+              ],
+              [
+                "ack",
+                1,
+                "Abort"
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Abort"
+              ],
+              [
+                2,
+                "Abort"
+              ]
+            ],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                2,
+                "Abort"
+              ],
+              [
+                "ack",
+                1,
+                "Abort"
+              ]
+            ],
+            "result": "Abort",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Abort"
+              ],
+              [
+                2,
+                "Abort"
+              ]
+            ],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "ack",
+                1,
+                "Abort"
+              ],
+              [
+                "ack",
+                2,
+                "Abort"
+              ]
+            ],
+            "result": "Abort",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Abort"
+              ],
+              [
+                2,
+                "Abort"
+              ]
+            ],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ]
+            ],
+            "pending": [
+              [
+                "ack",
+                2,
+                "Abort"
+              ]
+            ],
+            "result": "Abort",
+            "votes": []
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Abort"
+              ],
+              [
+                2,
+                "Abort"
+              ]
+            ],
+            "decision": "Abort",
+            "local": [
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ],
+              [
+                1,
+                0,
+                0,
+                1,
+                1,
+                "Abort"
+              ]
+            ],
+            "pending": [],
+            "result": "Abort",
+            "votes": []
+          }
+        ]
+      ]
+    },
+    "vote_first": {
+      "before_drain": {
+        "acks": [],
+        "decision": "Commit",
+        "local": [
+          [
+            0,
+            1,
+            0,
+            1,
+            1,
+            null
+          ],
+          [
+            0,
+            1,
+            0,
+            1,
+            1,
+            null
+          ]
+        ],
+        "pending": [],
+        "result": "Pending",
+        "votes": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "cancel_reply": "TooLate",
+      "final": {
+        "acks": [
+          [
+            1,
+            "Commit"
+          ],
+          [
+            2,
+            "Commit"
+          ]
+        ],
+        "decision": "Commit",
+        "local": [
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            "Commit"
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            1,
+            "Commit"
+          ]
+        ],
+        "pending": [],
+        "result": "Commit",
+        "votes": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "metrics": {
+        "cut:vote": 2,
+        "cut_before_send:decision": 1,
+        "deliver:ack": 4,
+        "deliver:decision": 4,
+        "deliver:prepare": 2,
+        "restart:0": 2,
+        "sent:ack": 4,
+        "sent:decision": 9,
+        "sent:prepare": 2,
+        "sent:vote": 2
+      },
+      "observed": [
+        [
+          "deliver",
+          [
+            "prepare",
+            1,
+            1
+          ],
+          {
+            "acks": [],
+            "decision": null,
+            "local": [
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ],
+              [
+                1,
+                0,
+                0,
+                null,
+                null,
+                null
+              ]
+            ],
+            "pending": [
+              [
+                "prepare",
+                2,
+                1
+              ],
+              [
+                "vote",
+                1,
+                1
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "deliver",
+          [
+            "prepare",
+            2,
+            1
+          ],
+          {
+            "acks": [],
+            "decision": null,
+            "local": [
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ],
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ]
+            ],
+            "pending": [
+              [
+                "vote",
+                1,
+                1
+              ],
+              [
+                "vote",
+                2,
+                1
+              ]
+            ],
+            "result": "Pending",
+            "votes": []
+          }
+        ],
+        [
+          "cut",
+          [
+            "vote",
+            1,
+            1
+          ],
+          {
+            "acks": [],
+            "decision": null,
+            "local": [
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ],
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ]
+            ],
+            "pending": [
+              [
+                "vote",
+                2,
+                1
+              ]
+            ],
+            "result": "Pending",
+            "votes": [
+              [
+                1,
+                1
+              ]
+            ]
+          }
+        ],
+        [
+          "cut",
+          [
+            "vote",
+            2,
+            1
+          ],
+          {
+            "acks": [],
+            "decision": "Commit",
+            "local": [
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ],
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ]
+            ],
+            "pending": [],
+            "result": "Pending",
+            "votes": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [],
+            "decision": "Commit",
+            "local": [
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ],
+              [
+                0,
+                1,
+                0,
+                1,
+                1,
+                null
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                2,
+                "Commit"
+              ],
+              [
+                "ack",
+                1,
+                "Commit"
+              ]
+            ],
+            "result": "Pending",
+            "votes": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [],
+            "decision": "Commit",
+            "local": [
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ],
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ]
+            ],
+            "pending": [
+              [
+                "ack",
+                1,
+                "Commit"
+              ],
+              [
+                "decision",
+                1,
+                "Commit"
+              ],
+              [
+                "ack",
+                2,
+                "Commit"
+              ]
+            ],
+            "result": "Pending",
+            "votes": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Commit"
+              ]
+            ],
+            "decision": "Commit",
+            "local": [
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ],
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                1,
+                "Commit"
+              ],
+              [
+                "ack",
+                2,
+                "Commit"
+              ],
+              [
+                "decision",
+                2,
+                "Commit"
+              ]
+            ],
+            "result": "Pending",
+            "votes": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Commit"
+              ]
+            ],
+            "decision": "Commit",
+            "local": [
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ],
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ]
+            ],
+            "pending": [
+              [
+                "ack",
+                2,
+                "Commit"
+              ],
+              [
+                "decision",
+                2,
+                "Commit"
+              ],
+              [
+                "ack",
+                1,
+                "Commit"
+              ]
+            ],
+            "result": "Pending",
+            "votes": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Commit"
+              ],
+              [
+                2,
+                "Commit"
+              ]
+            ],
+            "decision": "Commit",
+            "local": [
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ],
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ]
+            ],
+            "pending": [
+              [
+                "decision",
+                2,
+                "Commit"
+              ],
+              [
+                "ack",
+                1,
+                "Commit"
+              ]
+            ],
+            "result": "Commit",
+            "votes": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Commit"
+              ],
+              [
+                2,
+                "Commit"
+              ]
+            ],
+            "decision": "Commit",
+            "local": [
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ],
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ]
+            ],
+            "pending": [
+              [
+                "ack",
+                1,
+                "Commit"
+              ],
+              [
+                "ack",
+                2,
+                "Commit"
+              ]
+            ],
+            "result": "Commit",
+            "votes": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Commit"
+              ],
+              [
+                2,
+                "Commit"
+              ]
+            ],
+            "decision": "Commit",
+            "local": [
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ],
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ]
+            ],
+            "pending": [
+              [
+                "ack",
+                2,
+                "Commit"
+              ]
+            ],
+            "result": "Commit",
+            "votes": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        ],
+        [
+          "drain",
+          null,
+          {
+            "acks": [
+              [
+                1,
+                "Commit"
+              ],
+              [
+                2,
+                "Commit"
+              ]
+            ],
+            "decision": "Commit",
+            "local": [
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ],
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                "Commit"
+              ]
+            ],
+            "pending": [],
+            "result": "Commit",
+            "votes": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T37-two-phase-commit.md": "679b76f6ab962043e85c877f72bf1a210875372154822fc51a5e0bacec680496",
+    "research/language-design/RT-01/T24-DISTRIBUTED-RESERVATIONS-01/run.py": "7984320754b97484e5a0fc45f7e561633926a1aa0aaed29453a498746939bfdc",
+    "research/language-design/RT-01/T31-FIFO-MUTEX-01/run.py": "19cdee0645158f5f2a128987e9acbefec2b421dd58d99008a42cb88d72b663e0",
+    "research/language-design/RT-01/T37-TWO-PHASE-COMMIT-01/TwoPhase.template.tla": "23208b049982759a99cc33b701615fd4a75ba0fcbdf1bb69bba1a26f589287cc",
+    "research/language-design/RT-01/T37-TWO-PHASE-COMMIT-01/run.py": "9c66b10699c2f2f584d6c91b85e68cd6d7992b25aeb2805a6d4589fde1f5fb1e"
+  },
+  "sqlite": "3.53.1",
+  "tlc": {
+    "no_delivery": {
+      "distinct": 2596,
+      "exit": 13,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Temporal properties were violated.",
+        "",
+        "Error: The following behavior constitutes a counter-example:",
+        "",
+        "State 1: <Initial predicate>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 0",
+        "/\\ sent = {}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<0, 0>>",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 2: <Retry line 36, col 5 to line 39, col 86 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 0",
+        "/\\ sent = {2}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<0, 0>>",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 3: <Deliver line 77, col 5 to line 80, col 33 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 0",
+        "/\\ sent = {2}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<0, 0>>",
+        "/\\ votes = <<0, 2>>",
+        "",
+        "State 4: <Retry line 36, col 5 to line 39, col 86 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 0",
+        "/\\ sent = {2, 4}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<0, 0>>",
+        "/\\ votes = <<0, 2>>",
+        "",
+        "State 5: <Retry line 36, col 5 to line 39, col 86 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 0",
+        "/\\ sent = {1, 2, 4}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<0, 0>>",
+        "/\\ votes = <<0, 2>>",
+        "",
+        "State 6: <Cancel line 42, col 5 to line 44, col 82 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 2",
+        "/\\ sent = {1, 2, 4}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<0, 0>>",
+        "/\\ votes = <<0, 2>>",
+        "",
+        "State 7: <Retry line 36, col 5 to line 39, col 86 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 2",
+        "/\\ sent = {1, 2, 4, 6}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<0, 0>>",
+        "/\\ votes = <<0, 2>>",
+        "",
+        "State 8: <Deliver line 77, col 5 to line 80, col 33 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 2",
+        "/\\ sent = {1, 2, 4, 6}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<0, 2>>",
+        "/\\ votes = <<0, 2>>",
+        "",
+        "State 9: <Deliver line 77, col 5 to line 80, col 33 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 2",
+        "/\\ sent = {1, 2, 4, 6}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<0, 2>>",
+        "/\\ votes = <<2, 2>>",
+        "",
+        "State 10: <Retry line 36, col 5 to line 39, col 86 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 2",
+        "/\\ sent = {1, 2, 3, 4, 6}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<0, 2>>",
+        "/\\ votes = <<2, 2>>",
+        "",
+        "State 11: <Retry line 36, col 5 to line 39, col 86 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 2",
+        "/\\ sent = {1, 2, 3, 4, 6, 8}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<0, 2>>",
+        "/\\ votes = <<2, 2>>",
+        "",
+        "State 12: <Retry line 36, col 5 to line 39, col 86 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 2",
+        "/\\ sent = {1, 2, 3, 4, 5, 6, 8}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<0, 2>>",
+        "/\\ votes = <<2, 2>>",
+        "",
+        "State 13: <Deliver line 77, col 5 to line 80, col 33 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 2",
+        "/\\ sent = {1, 2, 3, 4, 5, 6, 8}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {2}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<0, 2>>",
+        "/\\ votes = <<2, 2>>",
+        "",
+        "State 14: <Deliver line 77, col 5 to line 80, col 33 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 2",
+        "/\\ sent = {1, 2, 3, 4, 5, 6, 8}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {2}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<2, 2>>",
+        "/\\ votes = <<2, 2>>",
+        "",
+        "State 15: <Retry line 36, col 5 to line 39, col 86 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 2",
+        "/\\ sent = {1, 2, 3, 4, 5, 6, 7, 8}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {2}",
+        "/\\ stock = <<0, 0>>",
+        "/\\ settled = <<2, 2>>",
+        "/\\ votes = <<2, 2>>",
+        "",
+        "State 16: Stuttering"
+      ]
+    },
+    "omit_abort": {
+      "distinct": 274,
+      "exit": 12,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Invariant Safety is violated.",
+        "Error: The behavior up to this point is:",
+        "State 1: <Initial predicate>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 0",
+        "/\\ sent = {}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 1>>",
+        "/\\ settled = <<0, 0>>",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 2: <Retry line 36, col 5 to line 39, col 86 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 0",
+        "/\\ sent = {2}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 1>>",
+        "/\\ settled = <<0, 0>>",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 3: <Cancel line 42, col 5 to line 44, col 82 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 2",
+        "/\\ sent = {2}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 1>>",
+        "/\\ settled = <<0, 0>>",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 4: <Retry line 36, col 5 to line 39, col 86 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 2",
+        "/\\ sent = {2, 6}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 1>>",
+        "/\\ settled = <<0, 0>>",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 5: <Deliver line 77, col 5 to line 80, col 33 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 0>>",
+        "/\\ decision = 2",
+        "/\\ sent = {2, 6}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 1>>",
+        "/\\ settled = <<0, 2>>",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 6: <Deliver line 77, col 5 to line 80, col 33 of module TwoPhase>",
+        "/\\ recorded = <<0, 0>>",
+        "/\\ held = <<0, 1>>",
+        "/\\ decision = 2",
+        "/\\ sent = {2, 6}",
+        "/\\ confirmed = <<0, 0>>",
+        "/\\ acknowledged = {}",
+        "/\\ stock = <<0, 1>>",
+        "/\\ settled = <<0, 2>>",
+        "/\\ votes = <<0, 1>>",
+        ""
+      ]
+    },
+    "progress": {
+      "distinct": 2596,
+      "exit": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    },
+    "safety": {
+      "distinct": 2596,
+      "exit": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    }
+  },
+  "tlc_sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+}

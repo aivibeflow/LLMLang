@@ -1,0 +1,380 @@
+{
+  "controls": {
+    "empty_guard_foreign": {
+      "proof": "3434316531373665363436636430366164646530333838306466653066303465393337383136353362613032656561316630303130643863616461326130343800000000",
+      "reply": {
+        "key": "9e02118024b8ed26a240cac8d3d534e0543ce141eea166e73a5f9032bc746bcc",
+        "report": {},
+        "valid": false
+      },
+      "wire": "(declare-const yielded Bool)\n        (assert (or (and yielded (not yielded)) (and true (not (not yielded)))))"
+    },
+    "empty_guard_short": {
+      "proof": "3965303231313830323462386564323661323430636163386433643533346530353433636531343165656131363665373361356639303332626337343662636300",
+      "reply": {
+        "key": "9e02118024b8ed26a240cac8d3d534e0543ce141eea166e73a5f9032bc746bcc",
+        "report": {},
+        "valid": false
+      },
+      "wire": "(declare-const yielded Bool)\n        (assert (or (and yielded (not yielded)) (and true (not (not yielded)))))"
+    },
+    "first_foreign": {
+      "proof": "3434316531373665363436636430366164646530333838306466653066303465393337383136353362613032656561316630303130643863616461326130343800000000",
+      "reply": {
+        "key": "d5728530ab9acfe4d8481a62fff4c89a1a83a8901e6a7a019f05dcacf70f1fa8",
+        "report": {},
+        "valid": false
+      },
+      "wire": "(declare-const yielded Bool)\n        (assert (or (and yielded (not yielded)) (and (not yielded) (not (not yielded)))))"
+    },
+    "first_short": {
+      "proof": "6435373238353330616239616366653464383438316136326666663463383961316138336138393031653661376130313966303564636163663730663166613800",
+      "reply": {
+        "key": "d5728530ab9acfe4d8481a62fff4c89a1a83a8901e6a7a019f05dcacf70f1fa8",
+        "report": {},
+        "valid": false
+      },
+      "wire": "(declare-const yielded Bool)\n        (assert (or (and yielded (not yielded)) (and (not yielded) (not (not yielded)))))"
+    },
+    "large_peak_foreign": {
+      "exit": 1,
+      "proof_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+      "stderr": "error: could not match term to any of the original problem premises: (not (>= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 0))\n(assert (<= arg_1 255))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n"
+    },
+    "large_peak_short": {
+      "exit": 1,
+      "proof_sha256": "3061639b05333f2d9b7f300486c44a1b6b3f4426b08daf5d5cf7827d54ef76b8",
+      "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:7:107\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 0))\n(assert (<= arg_1 255))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n"
+    },
+    "leaf_False_omit_False_foreign": {
+      "exit": 1,
+      "proof_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+      "stderr": "error: could not match term to any of the original problem premises: (not (>= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(assert (not (<= 0 0)))\n(check-sat)\n(exit)\n"
+    },
+    "leaf_False_omit_False_original": {
+      "exit": 0,
+      "proof_sha256": "9210791405f7ab76a8cb778b26cfdb104f1e14121108804c6c2c2a99d5723cc0",
+      "stderr": "",
+      "stdout": "valid\n",
+      "wire": "(set-logic QF_LIA)\n(assert (not (<= 0 0)))\n(check-sat)\n(exit)\n"
+    },
+    "leaf_False_omit_False_short": {
+      "exit": 1,
+      "proof_sha256": "2cc5b1b2f0d9eb12875c1dc4f68dc344cfeca096a062986a7502196a5531f198",
+      "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:3:92\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(assert (not (<= 0 0)))\n(check-sat)\n(exit)\n"
+    },
+    "leaf_False_omit_True_foreign": {
+      "exit": 1,
+      "proof_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+      "stderr": "error: could not match term to any of the original problem premises: (not (>= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(check-sat)\n(exit)\n"
+    },
+    "leaf_False_omit_True_original": {
+      "exit": 1,
+      "proof_sha256": "9210791405f7ab76a8cb778b26cfdb104f1e14121108804c6c2c2a99d5723cc0",
+      "stderr": "error: could not match term to any of the original problem premises: (not (<= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(check-sat)\n(exit)\n"
+    },
+    "leaf_False_omit_True_short": {
+      "exit": 1,
+      "proof_sha256": "2cc5b1b2f0d9eb12875c1dc4f68dc344cfeca096a062986a7502196a5531f198",
+      "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:3:92\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(check-sat)\n(exit)\n"
+    },
+    "leaf_True_omit_False_foreign": {
+      "exit": 1,
+      "proof_sha256": "9210791405f7ab76a8cb778b26cfdb104f1e14121108804c6c2c2a99d5723cc0",
+      "stderr": "error: could not match term to any of the original problem premises: (not (<= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+    },
+    "leaf_True_omit_False_original": {
+      "exit": 0,
+      "proof_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+      "stderr": "",
+      "stdout": "valid\n",
+      "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+    },
+    "leaf_True_omit_False_short": {
+      "exit": 1,
+      "proof_sha256": "b1b4d9acf713d60708c3b5c8bfe7771d3fa958fb33988d96dcfbb5c1b6a48410",
+      "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:3:92\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+    },
+    "leaf_True_omit_True_foreign": {
+      "exit": 1,
+      "proof_sha256": "9210791405f7ab76a8cb778b26cfdb104f1e14121108804c6c2c2a99d5723cc0",
+      "stderr": "error: could not match term to any of the original problem premises: (not (<= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(check-sat)\n(exit)\n"
+    },
+    "leaf_True_omit_True_original": {
+      "exit": 1,
+      "proof_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+      "stderr": "error: could not match term to any of the original problem premises: (not (>= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(check-sat)\n(exit)\n"
+    },
+    "leaf_True_omit_True_short": {
+      "exit": 1,
+      "proof_sha256": "b1b4d9acf713d60708c3b5c8bfe7771d3fa958fb33988d96dcfbb5c1b6a48410",
+      "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:3:92\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(check-sat)\n(exit)\n"
+    },
+    "negative_floor_foreign": {
+      "exit": 1,
+      "proof_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+      "stderr": "error: could not match term to any of the original problem premises: (not (>= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 (- 128)))\n(assert (<= arg_0 127))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n"
+    },
+    "negative_floor_short": {
+      "exit": 1,
+      "proof_sha256": "3061639b05333f2d9b7f300486c44a1b6b3f4426b08daf5d5cf7827d54ef76b8",
+      "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:7:107\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 (- 128)))\n(assert (<= arg_0 127))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n"
+    },
+    "omit_0_foreign": {
+      "exit": 1,
+      "proof_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+      "stderr": "error: could not match term to any of the original problem premises: (not (>= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n"
+    },
+    "omit_0_short": {
+      "exit": 1,
+      "proof_sha256": "3061639b05333f2d9b7f300486c44a1b6b3f4426b08daf5d5cf7827d54ef76b8",
+      "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:7:107\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n"
+    },
+    "omit_1_foreign": {
+      "exit": 1,
+      "proof_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+      "stderr": "error: could not match term to any of the original problem premises: (not (>= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n"
+    },
+    "omit_1_short": {
+      "exit": 1,
+      "proof_sha256": "3061639b05333f2d9b7f300486c44a1b6b3f4426b08daf5d5cf7827d54ef76b8",
+      "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:7:107\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n"
+    },
+    "omit_2_foreign": {
+      "exit": 1,
+      "proof_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+      "stderr": "error: could not match term to any of the original problem premises: (not (>= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n"
+    },
+    "omit_2_short": {
+      "exit": 1,
+      "proof_sha256": "3061639b05333f2d9b7f300486c44a1b6b3f4426b08daf5d5cf7827d54ef76b8",
+      "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:7:107\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n"
+    },
+    "omit_3_foreign": {
+      "exit": 1,
+      "proof_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+      "stderr": "error: could not match term to any of the original problem premises: (not (>= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n"
+    },
+    "omit_3_short": {
+      "exit": 1,
+      "proof_sha256": "3061639b05333f2d9b7f300486c44a1b6b3f4426b08daf5d5cf7827d54ef76b8",
+      "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:7:107\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n"
+    },
+    "omit_4_foreign": {
+      "exit": 1,
+      "proof_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+      "stderr": "error: could not match term to any of the original problem premises: (not (>= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(check-sat)\n(exit)\n"
+    },
+    "omit_4_short": {
+      "exit": 1,
+      "proof_sha256": "3061639b05333f2d9b7f300486c44a1b6b3f4426b08daf5d5cf7827d54ef76b8",
+      "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:7:107\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(check-sat)\n(exit)\n"
+    },
+    "order_foreign": {
+      "proof": "643537323835333061623961636665346438343831613632666666346338396131613833613839303165366137613031396630356463616366373066316661380000",
+      "reply": {
+        "key": "e0d6cc5676c7113988b40bcf34bb03eca98f643837b6868c1de1cf11946db810",
+        "report": {},
+        "valid": false
+      },
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not false)\n                     (not (= left_yields left_yields))\n                     (and left_yields right_yields (not true))))"
+    },
+    "order_short": {
+      "proof": "65306436636335363736633731313339383862343062636633346262303365636139386636343338333762363836386331646531636631313934366462383130000000",
+      "reply": {
+        "key": "e0d6cc5676c7113988b40bcf34bb03eca98f643837b6868c1de1cf11946db810",
+        "report": {},
+        "valid": false
+      },
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not false)\n                     (not (= left_yields left_yields))\n                     (and left_yields right_yields (not true))))"
+    },
+    "pair_foreign": {
+      "proof": "643537323835333061623961636665346438343831613632666666346338396131613833613839303165366137613031396630356463616366373066316661380000",
+      "reply": {
+        "key": "f2b2aec604f7a4db06cb0e55927c818fb8535737b93ad79551fa48dd4ce39a89",
+        "report": {},
+        "valid": false
+      },
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not true)\n                     (not (= left_yields left_yields))\n                     (and left_yields right_yields (not false))))"
+    },
+    "pair_short": {
+      "proof": "66326232616563363034663761346462303663623065353539323763383138666238353335373337623933616437393535316661343864643463653339613839000000",
+      "reply": {
+        "key": "f2b2aec604f7a4db06cb0e55927c818fb8535737b93ad79551fa48dd4ce39a89",
+        "report": {},
+        "valid": false
+      },
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not true)\n                     (not (= left_yields left_yields))\n                     (and left_yields right_yields (not false))))"
+    },
+    "paired_foreign": {
+      "exit": 1,
+      "proof_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+      "stderr": "error: could not match term to any of the original problem premises: (not (>= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n"
+    },
+    "paired_short": {
+      "exit": 1,
+      "proof_sha256": "3061639b05333f2d9b7f300486c44a1b6b3f4426b08daf5d5cf7827d54ef76b8",
+      "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:7:107\n\n",
+      "stdout": "invalid\n",
+      "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 128)))\n(assert (<= arg_1 127))\n(assert (not (and (>= arg_0 0) (<= arg_1 127))))\n(check-sat)\n(exit)\n"
+    },
+    "second_pull_foreign": {
+      "proof": "643537323835333061623961636665346438343831613632666666346338396131613833613839303165366137613031396630356463616366373066316661380000",
+      "reply": {
+        "key": "3475d28e89d4e5f3920e341211d96f72cba4b245a9654efa4fbd3bf9054b5400",
+        "report": {},
+        "valid": false
+      },
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not true)\n                     (not (= left_yields right_yields))\n                     (and left_yields right_yields (not true))))"
+    },
+    "second_pull_short": {
+      "proof": "33343735643238653839643465356633393230653334313231316439366637326362613462323435613936353465666134666264336266393035346235343030000000",
+      "reply": {
+        "key": "3475d28e89d4e5f3920e341211d96f72cba4b245a9654efa4fbd3bf9054b5400",
+        "report": {},
+        "valid": false
+      },
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not true)\n                     (not (= left_yields right_yields))\n                     (and left_yields right_yields (not true))))"
+    },
+    "yield_guard_foreign": {
+      "proof": "3434316531373665363436636430366164646530333838306466653066303465393337383136353362613032656561316630303130643863616461326130343800000000",
+      "reply": {
+        "key": "f1c247f09fde4c795e7ee64c099244c3dc6b612c8119965bc5e2891dbbd82aaf",
+        "report": {},
+        "valid": false
+      },
+      "wire": "(declare-const yielded Bool)\n        (assert (or (and true (not yielded)) (and (not yielded) (not (not yielded)))))"
+    },
+    "yield_guard_short": {
+      "proof": "6631633234376630396664653463373935653765653634633039393234346333646336623631326338313139393635626335653238393164626264383261616600",
+      "reply": {
+        "key": "f1c247f09fde4c795e7ee64c099244c3dc6b612c8119965bc5e2891dbbd82aaf",
+        "report": {},
+        "valid": false
+      },
+      "wire": "(declare-const yielded Bool)\n        (assert (or (and true (not yielded)) (and (not yielded) (not (not yielded)))))"
+    },
+    "zip_foreign": {
+      "proof": "643537323835333061623961636665346438343831613632666666346338396131613833613839303165366137613031396630356463616366373066316661380000",
+      "reply": {
+        "key": "441e176e646cd06adde03880dfe0f04e93781653ba02eea1f0010d8cada2a048",
+        "report": {},
+        "valid": false
+      },
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not true)\n                     (not (= left_yields left_yields))\n                     (and left_yields right_yields (not true))))"
+    },
+    "zip_short": {
+      "proof": "34343165313736653634366364303661646465303338383064666530663034653933373831363533626130326565613166303031306438636164613261303438000000",
+      "reply": {
+        "key": "441e176e646cd06adde03880dfe0f04e93781653ba02eea1f0010d8cada2a048",
+        "report": {},
+        "valid": false
+      },
+      "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not true)\n                     (not (= left_yields left_yields))\n                     (and left_yields right_yields (not true))))"
+    }
+  },
+  "inventory": {
+    "shipped": {
+      "draft/packages/bootstrap_rust_compiller/verification_runs.json": [],
+      "draft/packages/bootstrap_scalar_stdio/verification_runs.json": [],
+      "draft/packages/bootstrap_spg_framing/verification_runs.json": [],
+      "draft/packages/builtin/verification_runs.json": [],
+      "draft/packages/darwin_io/verification_runs.json": [],
+      "draft/packages/libc/verification_runs.json": [],
+      "draft/packages/libm/verification_runs.json": [],
+      "draft/packages/linux_net/verification_runs.json": [],
+      "draft/packages/stdlib/verification_runs.json": [
+        "1d946a0cb6df5dae1ef601b9800b7472dceb7f11e7edb58173a410c10254963e",
+        "4623f530ca1b40f8e3021b1588487b3c9908b87b44dec8fd48dfa0d7b5857511"
+      ],
+      "draft/packages/syscalls/verification_runs.json": []
+    },
+    "writers": {
+      "boolean_certificates.rs": [
+        190,
+        "if let Ok(Some(certificate)) = VerificationCertificate::for_local_run(FORMAT, payload) {"
+      ],
+      "proof_certificates.rs": [
+        128,
+        "if let Ok(Some(certificate)) = VerificationCertificate::for_local_run(FORMAT, &checked.payload) {"
+      ],
+      "verification_runs.rs": [
+        804,
+        "let certificate = VerificationCertificate::for_local_run(\"example-proof/v1\", &raw).unwrap();"
+      ]
+    }
+  },
+  "subjects": {
+    "['left']": {
+      "callerImplHash": "698bb47d0ff16e9557bad499fdd475b2208042ca4a80d21e144bfa4987b2f137",
+      "kind": "structure_contract_check",
+      "obligationHash": "df9925a53da968292b59fab77c30103a462c22311c683f95d27f70ccf29456a7",
+      "structImplHash": "2d761fe07615304bc1355f548f14968799c5189a85bd3f6da5dd289b936a98ed",
+      "verificationContextHash": "474a1ce648750e4494a1dcd447fb2df209a854ddd9f2ab1853f7d654480021fb"
+    },
+    "['right']": {
+      "callerImplHash": "698bb47d0ff16e9557bad499fdd475b2208042ca4a80d21e144bfa4987b2f137",
+      "kind": "structure_contract_check",
+      "obligationHash": "42b98e9ff459c708c94111a3f2c1730acd76b94940e1e43cd5d9795f6a4be727",
+      "structImplHash": "2d761fe07615304bc1355f548f14968799c5189a85bd3f6da5dd289b936a98ed",
+      "verificationContextHash": "bccd8f0d9bf5a8d1b87369cbfa8e125409d5fbe6dbaec5c1d17956003122bacf"
+    },
+    "[]": {
+      "callerImplHash": "698bb47d0ff16e9557bad499fdd475b2208042ca4a80d21e144bfa4987b2f137",
+      "kind": "structure_contract_check",
+      "obligationHash": "c2164cd40ee8c4988dc8c04a280c87f4b75aaa1b145340a6f5ccc42879c39e24",
+      "structImplHash": "77c45787e1b4ed9647e321ee7a4f3b85300a04a3dcd3950d0de402dbea166e84",
+      "verificationContextHash": "085b71fa130b10444fa889203837d07163888a999da21625a48364fc572671f7"
+    }
+  }
+}

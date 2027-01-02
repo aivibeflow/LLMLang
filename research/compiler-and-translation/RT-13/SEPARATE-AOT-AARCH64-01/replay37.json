@@ -1,0 +1,84 @@
+{
+  "calls": 4596000,
+  "cases": 4596,
+  "controls": {
+    "gnu_debug": {
+      "reverse_mismatches": 3661
+    },
+    "rust_release": {
+      "crossed_debuglink_refused": true,
+      "reverse_mismatches": 3661,
+      "undelivered_sidecar_origins_unavailable": true
+    }
+  },
+  "driver_sha256": "0aaec771f0bb2aca0ddeb21b1b9166e6e6ed361bb5d8324bd77eb73ad3a17107",
+  "fixture_sha256": "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+  "guest_loader_sha256": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+  "oracle_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+  "profiles": {
+    "gnu_debug": {
+      "binary_sha256": "2d3743220bbf6083da2f3ceee2e856b6eb144900c287e48d308614683da7d503",
+      "callback_pcs": [
+        "210b24",
+        "210b58"
+      ],
+      "debug_link": null,
+      "llmlang_origin_lines": [
+        2,
+        7
+      ],
+      "origins": [
+        "/llmlang/source/checked_add.fixture:2",
+        "/llmlang/source/checked_add.fixture:7 (discriminator 1)"
+      ],
+      "runtime_dependencies": {
+        "/lib/ld-linux-aarch64.so.1": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "libc.so.6": "8ca3645e66bacafe8f1f0d3a1919ec2b1f3931ec99015beec432a88ec5a4704e"
+      },
+      "source_sha256": "25fbd75d1b1c69a9cf2fa24e4d13f10c5ef914fd8d41b91768418c20154de9a6",
+      "timed_checksum": 165448370733903000,
+      "warm_checksum": 82724185366951500,
+      "warm_emulated_ns": 551015142
+    },
+    "rust_release": {
+      "binary_sha256": "3e180e3a2a78c01346901d43ef5a465e5e2ce1ce3d922ef5c371f7bee0850ea5",
+      "callback_pcs": [
+        "210b1c",
+        "210b30"
+      ],
+      "debug_link": {
+        "crc32": "ed1b04af",
+        "filename": "candidate.debug",
+        "sidecar": {
+          "bytes": 10352,
+          "sha256": "e758b173f5717f5308e5043b2c5652b764ad54fbe7a6407a5e2b6de55121b942"
+        }
+      },
+      "llmlang_origin_lines": [
+        2,
+        7
+      ],
+      "origins": [
+        "/llmlang/generated/probe.rs:9",
+        "/llmlang/generated/probe.rs:13"
+      ],
+      "runtime_dependencies": {
+        "/lib/ld-linux-aarch64.so.1": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "libc.so.6": "8ca3645e66bacafe8f1f0d3a1919ec2b1f3931ec99015beec432a88ec5a4704e"
+      },
+      "source_sha256": "1b59f053ab1ff98eaf6cd053e7640901822a29924e5cf623799640e1503ab0fd",
+      "timed_checksum": 165448370733903000,
+      "warm_checksum": 82724185366951500,
+      "warm_emulated_ns": 531699047
+    }
+  },
+  "target": "aarch64-unknown-linux-gnu",
+  "tools": {
+    "aarch64-linux-gnu-g++-14": "ebf50622610283dd2a7ad6b50947bebccb33f994e3e9ba8c11d04d5ab6bd4850",
+    "clang": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a",
+    "ld.lld": "7a2fd87d82662beac4371a1a21067b37cd4b7d43777aa61c089d85c45f772f6e",
+    "llvm-addr2line": "3e6e368a778787eda7cefc0ad6a08573fdc2ee5fd14823de05c34d36bcdb1ae8",
+    "qemu-aarch64": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed"
+  }
+}

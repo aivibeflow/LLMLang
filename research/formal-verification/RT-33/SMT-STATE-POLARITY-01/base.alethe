@@ -1,0 +1,6 @@
+(assume a0 (! (>= arg_0 0) :named @p_1))
+(assume a1 (<= arg_0 18446744073709551615))
+(assume a2 (>= arg_1 0))
+(assume a3 (<= arg_1 18446744073709551615))
+(assume a4 (! (not @p_1) :named @p_2))
+(step t0 (cl) :rule resolution :premises (a0 a4) :args (@p_1 true))

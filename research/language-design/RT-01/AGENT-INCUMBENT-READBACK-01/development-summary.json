@@ -1,0 +1,87 @@
+{
+  "accepted_positive_controls": 1,
+  "arm_costs": {
+    "automatic": {
+      "accepted": 1,
+      "forward_positions": 425,
+      "judge_ns": 49935387,
+      "model_ns": 7814832534,
+      "sampled_positions": 22,
+      "tool_ns": 2283802341,
+      "total_ns_per_accepted": 10148570262.0
+    },
+    "on-request": {
+      "accepted": 1,
+      "forward_positions": 377,
+      "judge_ns": 38710871,
+      "model_ns": 7084541969,
+      "sampled_positions": 22,
+      "tool_ns": 2321720789,
+      "total_ns_per_accepted": 9444973629.0
+    }
+  },
+  "dev_gate": true,
+  "empirical_full_resample_range": [
+    0,
+    0
+  ],
+  "live": {
+    "dev-river": {
+      "automatic": {
+        "actions": [
+          "READ",
+          "EDIT"
+        ],
+        "forward_positions": 425,
+        "judge_ns": 49935387,
+        "model_ns": 7814832534,
+        "sampled_positions": 22,
+        "status": "accepted",
+        "tool_ns": 2283802341
+      },
+      "on-request": {
+        "actions": [
+          "READ",
+          "EDIT"
+        ],
+        "forward_positions": 377,
+        "judge_ns": 38710871,
+        "model_ns": 7084541969,
+        "sampled_positions": 22,
+        "status": "accepted",
+        "tool_ns": 2321720789
+      }
+    }
+  },
+  "model_setup": {
+    "cpus": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "elapsed_ns": 1991792104,
+    "kind": "model-setup",
+    "model_tokenizer": {
+      "nonordinary": 526,
+      "piece_sha256": "4cc002014bb43cd1de0c05a4a2617ae1ec62e4b0676d88db2614c77a8605bae2",
+      "stops": [
+        128247,
+        151643,
+        151645,
+        151662,
+        151663,
+        151664
+      ],
+      "vocab_size": 151936
+    },
+    "phase": "dev",
+    "server_sha256": "54c44787f1867483036717251693a39d325849f6870aa89d5b8fac0329865d3a"
+  },
+  "n_matched_cases": 1,
+  "paired_deltas": [
+    0
+  ],
+  "paired_mean": 0,
+  "phase": "dev"
+}

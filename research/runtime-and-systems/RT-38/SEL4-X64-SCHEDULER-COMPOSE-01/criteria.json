@@ -1,0 +1,11 @@
+{
+  "id": "SEL4-X64-SCHEDULER-COMPOSE-01",
+  "baseline": "5d9a94b1bc54b5f8cd81224f10817a56d6011035",
+  "dependencies": ["SEL4-X64-READY-PRIORITY-01", "SEL4-X64-QUEUE-HEAD-01"],
+  "scope": "A single selected domain with at most two nonempty ordered queues. Hosted caller takes an exact priority view and two projected records, and observes idle or the opaque head identity before switching.",
+  "oracle": "Select max priority on a Python list of nonempty queue lists and take the eligible first entry. Generate wire bitmap and slot payloads separately from this expected result.",
+  "cases": "Empty; each singleton in both slots; every unordered pair 0..255 in both input orders; additionally both eligible phases at each record of one boundary pair; five synthetically malformed or unsupported scalar views.",
+  "mutant": "Keep priority labels and dispatch, but choose the other record payload in both nonidle branches; the two distinct eligible IDs must expose wrong wiring in both orders.",
+  "criteria": ["Recreate both prior source and contract identities exactly and resolve new call edges through ordinary C-shared O3 build.", "Check and report each oracle class and control outcome, full per-ordered trace digest, and exact artifact/compiler identities.", "Check a Lean proof using the same preceding model modules, given coherent bitmap-to-two-queue membership and head/state inputs."],
+  "remaining": "Actual queues, domain, bitmap and TCB providers, idle identity, architectural switch effects, complete source semantic applicability, all remaining X64-M2 components."
+}

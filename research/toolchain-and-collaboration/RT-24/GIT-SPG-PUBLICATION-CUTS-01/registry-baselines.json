@@ -1,0 +1,132 @@
+{
+  "153976c60f209f761da543f3a8b7e3e3760287f9": {
+    "criterion": {
+      "evidence": [
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9",
+        "r10",
+        "r11"
+      ],
+      "id": "c2",
+      "status": "open",
+      "test": "Against the same histories check snapshot mapping, required caller changes and recovery after each interrupted update across RT-19, RT-20, RT-22 and RT-23. Preserve unresolved conflicts in synthesis and respect the ADR-014 implementation deferral."
+    },
+    "reports": {
+      "r1": {
+        "blob": "a409b329cf263f800f51bae56f8e6a25ae383d34",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md"
+      },
+      "r10": {
+        "blob": "0554681c6f5986eb4360886655eece08fc58ba40",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-SHALLOW-DIVERGENT-LINEAGE.md"
+      },
+      "r11": {
+        "blob": "e6e6cf856eceed242b724a0b3005118e841867be",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md"
+      },
+      "r2": {
+        "blob": "f683fc45c163e1f57320fec12e3d433d3fa86476",
+        "path": "research/toolchain-and-collaboration/RT-23/RT-23-EXACT-TREE-COMMIT-RECOVERY.md"
+      },
+      "r3": {
+        "blob": "a01918b6ef16ae74a5f78a2b99a411d0be025aad",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-SNAPSHOT-MAPPING-RECOVERY.md"
+      },
+      "r4": {
+        "blob": "02681aa4f5ecf4c1a1e932f1d1a6c8f464c788fe",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md"
+      },
+      "r5": {
+        "blob": "587555d9628d3d71fb5002d87c66f236878e68fe",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-GIT-TRACKED-PACKAGE-RECOVERY.md"
+      },
+      "r6": {
+        "blob": "e289a73331b8db2e8bfe88636ca73c6b9e39f2d7",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-DIVERGENT-ORDINARY-PACKAGE.md"
+      },
+      "r7": {
+        "blob": "9527855d03ae4702122dc2737d84cc10ce0f722d",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-HISTORIES.md"
+      },
+      "r8": {
+        "blob": "91540f312a02ec8e634e9276b8b4cffd4c87185f",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-COMPOSITION-CUTS.md"
+      },
+      "r9": {
+        "blob": "7426662a80c2eb63d4a727ae99a93e7577d5468e",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md"
+      }
+    },
+    "status": "partial"
+  },
+  "b617cd30bd2c407cb17679585d8855d7b9f540eb": {
+    "criterion": {
+      "evidence": [
+        "r3",
+        "r4",
+        "r5",
+        "r6",
+        "r7",
+        "r8",
+        "r9",
+        "r10",
+        "r11"
+      ],
+      "id": "c2",
+      "status": "open",
+      "test": "Against the same histories check snapshot mapping, required caller changes and recovery after each interrupted update across RT-19, RT-20, RT-22 and RT-23. Preserve unresolved conflicts in synthesis and respect the ADR-014 implementation deferral."
+    },
+    "reports": {
+      "r1": {
+        "blob": "a409b329cf263f800f51bae56f8e6a25ae383d34",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md"
+      },
+      "r10": {
+        "blob": "0554681c6f5986eb4360886655eece08fc58ba40",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-SHALLOW-DIVERGENT-LINEAGE.md"
+      },
+      "r11": {
+        "blob": "e6e6cf856eceed242b724a0b3005118e841867be",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md"
+      },
+      "r2": {
+        "blob": "f683fc45c163e1f57320fec12e3d433d3fa86476",
+        "path": "research/toolchain-and-collaboration/RT-23/RT-23-EXACT-TREE-COMMIT-RECOVERY.md"
+      },
+      "r3": {
+        "blob": "a01918b6ef16ae74a5f78a2b99a411d0be025aad",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-SNAPSHOT-MAPPING-RECOVERY.md"
+      },
+      "r4": {
+        "blob": "02681aa4f5ecf4c1a1e932f1d1a6c8f464c788fe",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md"
+      },
+      "r5": {
+        "blob": "587555d9628d3d71fb5002d87c66f236878e68fe",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-GIT-TRACKED-PACKAGE-RECOVERY.md"
+      },
+      "r6": {
+        "blob": "e289a73331b8db2e8bfe88636ca73c6b9e39f2d7",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-DIVERGENT-ORDINARY-PACKAGE.md"
+      },
+      "r7": {
+        "blob": "9527855d03ae4702122dc2737d84cc10ce0f722d",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-HISTORIES.md"
+      },
+      "r8": {
+        "blob": "91540f312a02ec8e634e9276b8b4cffd4c87185f",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-COMPOSITION-CUTS.md"
+      },
+      "r9": {
+        "blob": "7426662a80c2eb63d4a727ae99a93e7577d5468e",
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md"
+      }
+    },
+    "status": "partial"
+  }
+}

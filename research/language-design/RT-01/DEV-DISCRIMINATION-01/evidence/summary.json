@@ -1,0 +1,899 @@
+{
+  "classes": {
+    "explicit-empty-start": [
+      "T01",
+      "T46",
+      "T47",
+      "T48",
+      "T49"
+    ],
+    "depends-on-public-assignment": [
+      "T02",
+      "T03",
+      "T04",
+      "T05",
+      "T06",
+      "T08",
+      "T09",
+      "T10",
+      "T11",
+      "T12",
+      "T13",
+      "T14",
+      "T15",
+      "T16",
+      "T17",
+      "T18",
+      "T19",
+      "T22",
+      "T26",
+      "T27",
+      "T28",
+      "T29",
+      "T30",
+      "T37",
+      "T39",
+      "T40",
+      "T50"
+    ],
+    "described-starter": [
+      "T07",
+      "T20",
+      "T21",
+      "T23",
+      "T24",
+      "T25",
+      "T31",
+      "T32",
+      "T33",
+      "T34",
+      "T35",
+      "T36",
+      "T38",
+      "T41",
+      "T42",
+      "T43",
+      "T44",
+      "T45",
+      "T51",
+      "T52",
+      "T53",
+      "T54",
+      "T55"
+    ],
+    "public-artifact-link": [
+      "T56",
+      "T57",
+      "T58",
+      "T59",
+      "T60",
+      "T61",
+      "T62",
+      "T63",
+      "T64",
+      "T65",
+      "T66",
+      "T67",
+      "T68",
+      "T69"
+    ]
+  },
+  "dispatch": {
+    "T01": {
+      "card": "130b1ac5a787c21b428afedbed99ff1f26bc203cf4b77d7ea1bfd9e55126e704",
+      "A": {
+        "order": 1,
+        "status": "missing"
+      },
+      "B": {
+        "order": 69,
+        "status": "missing"
+      }
+    },
+    "T02": {
+      "card": "d8b73877f44a0618679c2af617c4fa119513b7b563567ddb7e02e6126e2f7fcc",
+      "A": {
+        "order": 2,
+        "status": "missing"
+      },
+      "B": {
+        "order": 68,
+        "status": "missing"
+      }
+    },
+    "T03": {
+      "card": "fadf17ab22e102d71784b2d81fa9e9c3ff2c42a35d97adc8a04881f0c5091366",
+      "A": {
+        "order": 3,
+        "status": "missing"
+      },
+      "B": {
+        "order": 67,
+        "status": "missing"
+      }
+    },
+    "T04": {
+      "card": "63fc51401637e4666dbaa93a20882843175b0f05eea165c8ee3f2ddb9a953838",
+      "A": {
+        "order": 4,
+        "status": "missing"
+      },
+      "B": {
+        "order": 66,
+        "status": "missing"
+      }
+    },
+    "T05": {
+      "card": "5962f32128fea23938ff117a7828472e4d29a0783e1a6225ce4b5e04a0a34d97",
+      "A": {
+        "order": 5,
+        "status": "missing"
+      },
+      "B": {
+        "order": 65,
+        "status": "missing"
+      }
+    },
+    "T06": {
+      "card": "f978c20abb85295bad1e6292de835a98df410849c3b49103a61e8e5876744bde",
+      "A": {
+        "order": 6,
+        "status": "missing"
+      },
+      "B": {
+        "order": 64,
+        "status": "missing"
+      }
+    },
+    "T07": {
+      "card": "12abc5c1b2db6c693ee933a83a0c73870fd42988a82f0417035de55f5ab1ba93",
+      "A": {
+        "order": 7,
+        "status": "missing"
+      },
+      "B": {
+        "order": 63,
+        "status": "missing"
+      }
+    },
+    "T08": {
+      "card": "2b148999f7453f4e08fbbcfbc45cd8293f38fe3818fb5a92ee30360d34f8aaa7",
+      "A": {
+        "order": 8,
+        "status": "missing"
+      },
+      "B": {
+        "order": 62,
+        "status": "missing"
+      }
+    },
+    "T09": {
+      "card": "7077286a1720217390ff26b1dca81a04101d94852d4900e1ed8328590ed05e17",
+      "A": {
+        "order": 9,
+        "status": "missing"
+      },
+      "B": {
+        "order": 61,
+        "status": "missing"
+      }
+    },
+    "T10": {
+      "card": "8dd43e5131a80c8731fe4cd83fae7b935dc778f0e8300177cdc23f7095c54fa2",
+      "A": {
+        "order": 10,
+        "status": "missing"
+      },
+      "B": {
+        "order": 60,
+        "status": "missing"
+      }
+    },
+    "T11": {
+      "card": "f9729696aa7c53772d80c18b2d6d588eb8a9ed6ee459877dfa7397c151be9a64",
+      "A": {
+        "order": 11,
+        "status": "missing"
+      },
+      "B": {
+        "order": 59,
+        "status": "missing"
+      }
+    },
+    "T12": {
+      "card": "f2f991dacceedafdc6dd446963ad2ac474c42fc963d002b4a0260623f4f6dcfa",
+      "A": {
+        "order": 12,
+        "status": "missing"
+      },
+      "B": {
+        "order": 58,
+        "status": "missing"
+      }
+    },
+    "T13": {
+      "card": "50982b2cae39d8c3d178a108c98831ea61251100124827b0e40b4b6246825774",
+      "A": {
+        "order": 13,
+        "status": "missing"
+      },
+      "B": {
+        "order": 57,
+        "status": "missing"
+      }
+    },
+    "T14": {
+      "card": "0c41d90f65f16dd9a8f9ff32bb67b871ce2676465005bf66799454cbe389709f",
+      "A": {
+        "order": 14,
+        "status": "missing"
+      },
+      "B": {
+        "order": 56,
+        "status": "missing"
+      }
+    },
+    "T15": {
+      "card": "1d2e3e7a886eba5362cacd35db78dfdf340fddd612fb0abe88eeb632a11eefb0",
+      "A": {
+        "order": 15,
+        "status": "missing"
+      },
+      "B": {
+        "order": 55,
+        "status": "missing"
+      }
+    },
+    "T16": {
+      "card": "a206143c0a5055551386eea7e1e90cd11e7d12138bc398cd801c1123cd3c0b57",
+      "A": {
+        "order": 16,
+        "status": "missing"
+      },
+      "B": {
+        "order": 54,
+        "status": "missing"
+      }
+    },
+    "T17": {
+      "card": "194536da738a23971e200e0e6eab65ee33a6cf9bc01a29b4c183d898e9a00418",
+      "A": {
+        "order": 17,
+        "status": "missing"
+      },
+      "B": {
+        "order": 53,
+        "status": "missing"
+      }
+    },
+    "T18": {
+      "card": "c63385e72f3a340f736cef5d6e238425acb0564eac5655b0894d97e36cc10f81",
+      "A": {
+        "order": 18,
+        "status": "missing"
+      },
+      "B": {
+        "order": 52,
+        "status": "missing"
+      }
+    },
+    "T19": {
+      "card": "260dd5a84b46bf35bb72ae6b535208e85d23cca6feadec3dcd38a8179102382f",
+      "A": {
+        "order": 19,
+        "status": "missing"
+      },
+      "B": {
+        "order": 51,
+        "status": "missing"
+      }
+    },
+    "T20": {
+      "card": "69fb8f575de7d35f468aa0357c5d3fc9f4fd4ac51fc09be02f9ba9dd31d4504b",
+      "A": {
+        "order": 20,
+        "status": "missing"
+      },
+      "B": {
+        "order": 50,
+        "status": "missing"
+      }
+    },
+    "T21": {
+      "card": "2c3ba3587f529a4440790235db386ffe723a3c1cdedbc93c33d072f34e3fb575",
+      "A": {
+        "order": 21,
+        "status": "missing"
+      },
+      "B": {
+        "order": 49,
+        "status": "missing"
+      }
+    },
+    "T22": {
+      "card": "80ae17f5709af9f89b482da3e7d31512e327c4fff43f12898709af5c92494930",
+      "A": {
+        "order": 22,
+        "status": "missing"
+      },
+      "B": {
+        "order": 48,
+        "status": "missing"
+      }
+    },
+    "T23": {
+      "card": "944905a7f885475572a0ac15cbcd1eb4383c57e51646d4f1c90560f5c0e9bfe1",
+      "A": {
+        "order": 23,
+        "status": "missing"
+      },
+      "B": {
+        "order": 47,
+        "status": "missing"
+      }
+    },
+    "T24": {
+      "card": "1c9e74b3aaec338adfcee3c9f518bb70a42811a53c289c1b4e44a5892d1ad500",
+      "A": {
+        "order": 24,
+        "status": "missing"
+      },
+      "B": {
+        "order": 46,
+        "status": "missing"
+      }
+    },
+    "T25": {
+      "card": "16fabcced94a7cb3f1d10544edd295ac296e2c792d797fdf8e58bca1556ba455",
+      "A": {
+        "order": 25,
+        "status": "missing"
+      },
+      "B": {
+        "order": 45,
+        "status": "missing"
+      }
+    },
+    "T26": {
+      "card": "345bbeafcfb4e46698a696457a94942a82f2f0265fd42e070e3aacef8341e847",
+      "A": {
+        "order": 26,
+        "status": "missing"
+      },
+      "B": {
+        "order": 44,
+        "status": "missing"
+      }
+    },
+    "T27": {
+      "card": "b535c77cde6e395eb10cea22a2262ee9b02e24e4550840af3c56e3991c2cc22d",
+      "A": {
+        "order": 27,
+        "status": "missing"
+      },
+      "B": {
+        "order": 43,
+        "status": "missing"
+      }
+    },
+    "T28": {
+      "card": "da46960b4fa1ba93727335be0bedec5552390081f9e8cc92395562942ecb22f1",
+      "A": {
+        "order": 28,
+        "status": "missing"
+      },
+      "B": {
+        "order": 42,
+        "status": "missing"
+      }
+    },
+    "T29": {
+      "card": "bf6ac94271b251f20bb36c13f288343cb6d978ac580fc00612abf1b36dce644a",
+      "A": {
+        "order": 29,
+        "status": "missing"
+      },
+      "B": {
+        "order": 41,
+        "status": "missing"
+      }
+    },
+    "T30": {
+      "card": "3c1277578b7052fe60ec7b8a5b934cc888a8061c8525d3872779fa9a02542f5d",
+      "A": {
+        "order": 30,
+        "status": "missing"
+      },
+      "B": {
+        "order": 40,
+        "status": "missing"
+      }
+    },
+    "T31": {
+      "card": "7123eba486779d44afde3d884a9a3cece1f81280f007fcf265d54fc095f363d8",
+      "A": {
+        "order": 31,
+        "status": "missing"
+      },
+      "B": {
+        "order": 39,
+        "status": "missing"
+      }
+    },
+    "T32": {
+      "card": "dcf6286b1ebfe77cf761f094f204dc7a5b21d5f03ad4d08d65d8f486fc2c8241",
+      "A": {
+        "order": 32,
+        "status": "missing"
+      },
+      "B": {
+        "order": 38,
+        "status": "missing"
+      }
+    },
+    "T33": {
+      "card": "743aec4943fa0d940d6726a3e4849373787ed5ea3692271c57038e75f90e0616",
+      "A": {
+        "order": 33,
+        "status": "missing"
+      },
+      "B": {
+        "order": 37,
+        "status": "missing"
+      }
+    },
+    "T34": {
+      "card": "f23a803b757ec15a86358f3dfab580fa542b938e2f8a6d4866d8f42a22682c2e",
+      "A": {
+        "order": 34,
+        "status": "missing"
+      },
+      "B": {
+        "order": 36,
+        "status": "missing"
+      }
+    },
+    "T35": {
+      "card": "cff9546673f4bf3decf574ebdb06a528bbef32b0d90cdad9b2c20ed44f682794",
+      "A": {
+        "order": 35,
+        "status": "missing"
+      },
+      "B": {
+        "order": 35,
+        "status": "missing"
+      }
+    },
+    "T36": {
+      "card": "9e2c505af1f7ba8b811836f7de098a59d13c3d767d45e6b9ce3fb26520a34872",
+      "A": {
+        "order": 36,
+        "status": "missing"
+      },
+      "B": {
+        "order": 34,
+        "status": "missing"
+      }
+    },
+    "T37": {
+      "card": "3e91fb99d300ce9c144e90f24127126c176ffc9badb19bbcbdef2196fdcc9d09",
+      "A": {
+        "order": 37,
+        "status": "missing"
+      },
+      "B": {
+        "order": 33,
+        "status": "missing"
+      }
+    },
+    "T38": {
+      "card": "8abea611c4ae0939a936eb72a2bcd714d4f6750fbbf3bef7ca94f96d86efb516",
+      "A": {
+        "order": 38,
+        "status": "missing"
+      },
+      "B": {
+        "order": 32,
+        "status": "missing"
+      }
+    },
+    "T39": {
+      "card": "30770245531b120658fe2c25ce5b4bf5743136b175b6274d58baa68044b798c3",
+      "A": {
+        "order": 39,
+        "status": "missing"
+      },
+      "B": {
+        "order": 31,
+        "status": "missing"
+      }
+    },
+    "T40": {
+      "card": "fd9039ad2b23f5ea67bd46739863f0a245afe6dc9f69c884ca994b81a6606d77",
+      "A": {
+        "order": 40,
+        "status": "missing"
+      },
+      "B": {
+        "order": 30,
+        "status": "missing"
+      }
+    },
+    "T41": {
+      "card": "148eaf58884580ffb7203ea3dfdedefe7ff4603c4b3561e6d224862c6b635e8e",
+      "A": {
+        "order": 41,
+        "status": "missing"
+      },
+      "B": {
+        "order": 29,
+        "status": "missing"
+      }
+    },
+    "T42": {
+      "card": "351481c1664a25f55be696beb7abb44899db68ec671366eaa45846e6b3cbc954",
+      "A": {
+        "order": 42,
+        "status": "missing"
+      },
+      "B": {
+        "order": 28,
+        "status": "missing"
+      }
+    },
+    "T43": {
+      "card": "0f88d07b1a498e0326b9fc3b1190d3371bac8103ecca3decbdb8950663f1a00c",
+      "A": {
+        "order": 43,
+        "status": "missing"
+      },
+      "B": {
+        "order": 27,
+        "status": "missing"
+      }
+    },
+    "T44": {
+      "card": "c6cdad120d72ea2d08a3b40de027352205db45f738434278076ad8c24eaba606",
+      "A": {
+        "order": 44,
+        "status": "missing"
+      },
+      "B": {
+        "order": 26,
+        "status": "missing"
+      }
+    },
+    "T45": {
+      "card": "5c83ce2726f19a1d04801b0620b13ef9d6b3c1e07162b70d7baf91c8ba32c8da",
+      "A": {
+        "order": 45,
+        "status": "missing"
+      },
+      "B": {
+        "order": 25,
+        "status": "missing"
+      }
+    },
+    "T46": {
+      "card": "fe0bbc0950a5e3bcae8690c4f21779c3d5762ef745c65a1cc814c838c5d2069a",
+      "A": {
+        "order": 46,
+        "status": "missing"
+      },
+      "B": {
+        "order": 24,
+        "status": "missing"
+      }
+    },
+    "T47": {
+      "card": "fe2bd294af46078e84223e5f3c5ce0a1269cd59d076e54232406a7681c1c602b",
+      "A": {
+        "order": 47,
+        "status": "missing"
+      },
+      "B": {
+        "order": 23,
+        "status": "missing"
+      }
+    },
+    "T48": {
+      "card": "0f1b01fe7a1119e0aec73eb52bef1713f8cc7a79343e175806e75c1f38b4fc3a",
+      "A": {
+        "order": 48,
+        "status": "missing"
+      },
+      "B": {
+        "order": 22,
+        "status": "missing"
+      }
+    },
+    "T49": {
+      "card": "e285891a073101edcde89392873021acdf4f6b40d70adaf3d38c63f8f723af2d",
+      "A": {
+        "order": 49,
+        "status": "missing"
+      },
+      "B": {
+        "order": 21,
+        "status": "missing"
+      }
+    },
+    "T50": {
+      "card": "19ac2a7d47584c81f782fe20054bcd9285ab7a578b340be661d375608ca7e81f",
+      "A": {
+        "order": 50,
+        "status": "missing"
+      },
+      "B": {
+        "order": 20,
+        "status": "missing"
+      }
+    },
+    "T51": {
+      "card": "f69f33d2fcddf2a14ed2f708cdf3af4406d637db7fc37b0f1894e1376605ef76",
+      "A": {
+        "order": 51,
+        "status": "missing"
+      },
+      "B": {
+        "order": 19,
+        "status": "missing"
+      }
+    },
+    "T52": {
+      "card": "b84a5542c1bf13db4be0982193ab505d70d1955b12912ebce5d1f38b4c07950a",
+      "A": {
+        "order": 52,
+        "status": "missing"
+      },
+      "B": {
+        "order": 18,
+        "status": "missing"
+      }
+    },
+    "T53": {
+      "card": "c40c1c1262e8339bb658e673ea1b18e52598579120d6b2962a65dc59f62b1305",
+      "A": {
+        "order": 53,
+        "status": "missing"
+      },
+      "B": {
+        "order": 17,
+        "status": "missing"
+      }
+    },
+    "T54": {
+      "card": "2a16f20ee9bad37bd63ff260db736e4b66d641df30835836cc25c5f6c565f799",
+      "A": {
+        "order": 54,
+        "status": "missing"
+      },
+      "B": {
+        "order": 16,
+        "status": "missing"
+      }
+    },
+    "T55": {
+      "card": "30716d2bf5a37577920abccf7401e059bc94b2b9c30fd5be2c5f22249ce28750",
+      "A": {
+        "order": 55,
+        "status": "missing"
+      },
+      "B": {
+        "order": 15,
+        "status": "missing"
+      }
+    },
+    "T56": {
+      "card": "6248d81f25ea7511eef803b52974a5093954475398792383858259c10695e3b0",
+      "A": {
+        "order": 56,
+        "status": "missing"
+      },
+      "B": {
+        "order": 14,
+        "status": "missing"
+      }
+    },
+    "T57": {
+      "card": "e13242afcaec3fa0af74c75a5bc0f6aee7549bb6defd91a6b525632be9b30db1",
+      "A": {
+        "order": 57,
+        "status": "missing"
+      },
+      "B": {
+        "order": 13,
+        "status": "missing"
+      }
+    },
+    "T58": {
+      "card": "d05a99eafaae05718db162d3c68cbcbf9ab313592dfffd1d9e67b87b27018ce4",
+      "A": {
+        "order": 58,
+        "status": "missing"
+      },
+      "B": {
+        "order": 12,
+        "status": "missing"
+      }
+    },
+    "T59": {
+      "card": "5e772abd85100a5bace61edf9a20fc11c67933efc4fbec128162b9eba9dc0d85",
+      "A": {
+        "order": 59,
+        "status": "missing"
+      },
+      "B": {
+        "order": 11,
+        "status": "missing"
+      }
+    },
+    "T60": {
+      "card": "d1aaebf8eea8119d88e6d482b405c6c790ff054a2d6cc404961b6d4ee8de371c",
+      "A": {
+        "order": 60,
+        "status": "missing"
+      },
+      "B": {
+        "order": 10,
+        "status": "missing"
+      }
+    },
+    "T61": {
+      "card": "f36b68fb9ad1754ce8538e5a81f3d831131703723fb10b1ac98810d6b70563c1",
+      "A": {
+        "order": 61,
+        "status": "missing"
+      },
+      "B": {
+        "order": 9,
+        "status": "missing"
+      }
+    },
+    "T62": {
+      "card": "1b009d5418346e46b316fc75a556e9e8de2400b27dd1a7aef29514b88a1b8b0a",
+      "A": {
+        "order": 62,
+        "status": "missing"
+      },
+      "B": {
+        "order": 8,
+        "status": "missing"
+      }
+    },
+    "T63": {
+      "card": "06a8e338f21e2cc5145f3ddfa6ae24eb4bc5760c71c48f1bd2bb0646182dfcdf",
+      "A": {
+        "order": 63,
+        "status": "missing"
+      },
+      "B": {
+        "order": 7,
+        "status": "missing"
+      }
+    },
+    "T64": {
+      "card": "8dcbe9036ab3c5955497307bc0bbd4b5c74aa50bd507f67bc3a677224522e0d7",
+      "A": {
+        "order": 64,
+        "status": "missing"
+      },
+      "B": {
+        "order": 6,
+        "status": "missing"
+      }
+    },
+    "T65": {
+      "card": "4ad6389acd80033383cf2999964daa79356690ddaace49e8f50bdc6cb1082ce1",
+      "A": {
+        "order": 65,
+        "status": "missing"
+      },
+      "B": {
+        "order": 5,
+        "status": "missing"
+      }
+    },
+    "T66": {
+      "card": "b354b966cf5a46767be8160ff9f2b7804bc5d255483b5d8e32957eb58c52c01d",
+      "A": {
+        "order": 66,
+        "status": "missing"
+      },
+      "B": {
+        "order": 4,
+        "status": "missing"
+      }
+    },
+    "T67": {
+      "card": "97a12c719348163636609f669a748a372ad87ab0a3419235e44ef6320f1e5845",
+      "A": {
+        "order": 67,
+        "status": "missing"
+      },
+      "B": {
+        "order": 3,
+        "status": "missing"
+      }
+    },
+    "T68": {
+      "card": "5194a69234ef1c70dd20fdd206eca18765c9cb77bcb4110329dc70035afd80da",
+      "A": {
+        "order": 68,
+        "status": "missing"
+      },
+      "B": {
+        "order": 2,
+        "status": "missing"
+      }
+    },
+    "T69": {
+      "card": "61c3c2fcedaaa476db31fdec27faf84905d0d23ecdff3408c42b1349f5e6a484",
+      "A": {
+        "order": 69,
+        "status": "missing"
+      },
+      "B": {
+        "order": 1,
+        "status": "missing"
+      }
+    }
+  },
+  "bytes": 247862,
+  "fields": {
+    "position": {
+      "discount": [
+        1,
+        2
+      ],
+      "paid": [
+        1,
+        2
+      ],
+      "total": [],
+      "target": [
+        2
+      ],
+      "refund": [
+        2
+      ]
+    },
+    "line": {
+      "discount": [],
+      "paid": [],
+      "total": [
+        1,
+        2,
+        3,
+        9
+      ],
+      "target": [
+        1,
+        2,
+        3,
+        9
+      ],
+      "refund": [
+        1,
+        2,
+        3,
+        9
+      ]
+    },
+    "increment": {
+      "discount": [],
+      "paid": [],
+      "total": [],
+      "target": [],
+      "refund": [
+        1,
+        2,
+        3,
+        6,
+        7,
+        9,
+        10
+      ]
+    }
+  }
+}

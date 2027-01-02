@@ -1,0 +1,48 @@
+{
+  "id": "VCG-REPEATED-OBSERVATION-01",
+  "study": "vcg-04-modular-generation/c3,c4",
+  "baseline": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+  "serverSource": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "Does the ordinary native composed state generator preserve separately checked obligations for repeated uses of one exact shared-callee pin when an intervening store changes its observed state without changing the final state?",
+  "scope": "Linux x86-64 ordinary MCP, nested I64 parent projection left.base, exact pinned shared provider reading upper, static leaf and enclosing invariants, two staged observations amid scalar literal stores. Z3 over captured exact state assertions, independent mathematical entry-state interpretation of the fixed grammar and detached exact roster controls. No changes to production or admission.",
+  "shape": "Owner.left: Branch, Branch.base: Leaf, Leaf.lower: I64, Leaf.upper: I64",
+  "predicates": {
+    "owner_exit_order": "left.base.lower <= left.base.upper",
+    "leaf_write_upper": "upper <= 2",
+    "leaf_exit_lower": "0 <= lower"
+  },
+  "arms": {
+    "reference": {
+      "canonicalBody": "{ self.left.base.upper = 1i64; self.left.base.lower = 1i64; call(\"@observer@\", \"@contract@\", &self.left.base); self.left.base.upper = 2i64; call(\"@observer@\", \"@contract@\", &self.left.base); self.left.base.upper = 2i64; self.left.base.lower = 2i64; }",
+      "observationSteps": [3, 5],
+      "failingRoles": [],
+      "commit": "published"
+    },
+    "redirected_store": {
+      "canonicalBody": "{ self.left.base.upper = 1i64; self.left.base.lower = 1i64; call(\"@observer@\", \"@contract@\", &self.left.base); self.left.base.lower = 2i64; call(\"@observer@\", \"@contract@\", &self.left.base); self.left.base.upper = 2i64; self.left.base.lower = 2i64; }",
+      "observationSteps": [3, 5],
+      "failingRoles": [[5, "owner_exit_order"]],
+      "commit": "VerificationFailed"
+    },
+    "omitted_observation_source": {
+      "canonicalBody": "{ self.left.base.upper = 1i64; self.left.base.lower = 1i64; call(\"@observer@\", \"@contract@\", &self.left.base); self.left.base.upper = 2i64; self.left.base.upper = 2i64; self.left.base.lower = 2i64; }",
+      "observationSteps": [3],
+      "failingRoles": [],
+      "commit": "published"
+    }
+  },
+  "canonicalProviders": {
+    "observe": {"canonicalBody": "{ self.upper }"},
+    "make": {"canonicalBody": "{ record::repeated_observation::Owner { left: record::repeated_observation::Branch { base: record::repeated_observation::Leaf { lower: 0i64, upper: 0i64 } } } }"}
+  },
+  "acceptance": [
+    "Decode exact stored caller body, absolute repeated call pins, shared receiver and read footprint, and stored state rules. The two staged calls share provider, required contract, projection and field; they must occupy distinct source positions and obligation identities.",
+    "Derive each expected rule by source event and check exact ordinary raw assertion text and verifier roles. Check all signed bound assumptions and model each fixture on the Cartesian product [-1,0,1,2,3]^2, retaining only legal entry values. A full solver rejection must be witnessed by the same predicate on the modeled state; every source variant ends at (2,2).",
+    "The changed source redirects step four from upper to lower at the same leaf, leaves the final state unaffected, and is rejected for the owner order only at the second observation. The ordinary source with one observable event emits a smaller roster and can publish on its own scope. Detached deletion or merging of the later observation from the full exact reference roster must fail an independent equality check."
+  ],
+  "falsifier": "Any unexplained mismatch in source, exact solver assertion, observed write/observation role, required call pin, component binding, role identity, publication gate, or observed witness. Production refusal for an unsupported profile must remain separate from the finite model; no missing-row control is to be put into ordinary evidence storage.",
+  "toolSha256": {
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

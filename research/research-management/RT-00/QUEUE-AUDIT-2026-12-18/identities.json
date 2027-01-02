@@ -1,0 +1,332 @@
+{
+  "archived_baseline": "627c70878863b519a358815f8a96ddbae1303136",
+  "navigation_baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "queue": [
+    {
+      "blob": "9fdb7298597965299ab9add721e46650c798492c",
+      "human_review": "NOT REVIEWED",
+      "kind": "scenario",
+      "path": "research/RESEARCH-SCENARIO-130-DURABLE-INVOCATION-RESULTS.md",
+      "selection_rank": 1,
+      "warning_count": 7,
+      "archived_bytes": 5449,
+      "navigation": {
+        "research/runtime-and-systems/RT-10/RESEARCH-SCENARIO-130-DURABLE-INVOCATION-RESULTS.md": "c477699a1241e712fa2ded513784333d5e3ec06a"
+      }
+    },
+    {
+      "blob": "dfa5e9e24bc621936896a1a55f267cc9a8f82659",
+      "human_review": "NOT REVIEWED",
+      "kind": "scenario",
+      "path": "research/RESEARCH-SCENARIO-04-VERIFICATION-REUSE.md",
+      "selection_rank": 2,
+      "warning_count": 6,
+      "archived_bytes": 15660,
+      "navigation": {
+        "research/formal-verification/RT-07/RESEARCH-SCENARIO-04-VERIFICATION-REUSE.md": "9868a1939c077c085077997555cf94b0b924d616"
+      }
+    },
+    {
+      "blob": "f22e5cc96df8ba893e93fe9ac1616713e5160c34",
+      "human_review": "NOT REVIEWED",
+      "kind": "scenario",
+      "path": "research/RESEARCH-SCENARIO-128-FOREIGN-RESERVATION-OUTCOMES.md",
+      "selection_rank": 3,
+      "warning_count": 8,
+      "archived_bytes": 5363,
+      "navigation": {
+        "research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-128-FOREIGN-RESERVATION-OUTCOMES.md": "23ea93db7456aeaa43d63be83c6437d602cf381c"
+      }
+    },
+    {
+      "blob": "6f1326a86509fa154e09405dcbd91ed543f94e9c",
+      "human_review": "NOT REVIEWED",
+      "kind": "scenario",
+      "path": "research/RESEARCH-SCENARIO-45-NUMERIC-SEMANTICS-AND-OVERFLOW.md",
+      "selection_rank": 4,
+      "warning_count": 5,
+      "archived_bytes": 11120,
+      "navigation": {
+        "research/language-design/RT-03/RESEARCH-SCENARIO-45-NUMERIC-SEMANTICS-AND-OVERFLOW.md": "d96bc4f52731748677c159354454d93b996ee016"
+      }
+    },
+    {
+      "blob": "4123a1ca3ec3e60365c5d9f67178e679d35e188b",
+      "human_review": "NOT REVIEWED",
+      "kind": "scenario",
+      "path": "research/RESEARCH-SCENARIO-52-UNICODE-IDENTIFIERS-AND-SOURCE-SAFETY.md",
+      "selection_rank": 5,
+      "warning_count": 6,
+      "archived_bytes": 11040,
+      "navigation": {
+        "research/language-design/RT-03/RESEARCH-SCENARIO-52-UNICODE-IDENTIFIERS-AND-SOURCE-SAFETY.md": "4123a1ca3ec3e60365c5d9f67178e679d35e188b"
+      }
+    },
+    {
+      "blob": "ff75d89f0ccb2202875270a42a12924753346ccb",
+      "human_review": "NOT REVIEWED",
+      "kind": "scenario",
+      "path": "research/RESEARCH-SCENARIO-56-CLOSURE-CAPTURE-AND-ESCAPE.md",
+      "selection_rank": 6,
+      "warning_count": 5,
+      "archived_bytes": 10351,
+      "navigation": {
+        "research/language-design/RT-04/RESEARCH-SCENARIO-56-CLOSURE-CAPTURE-AND-ESCAPE.md": "ff75d89f0ccb2202875270a42a12924753346ccb"
+      }
+    },
+    {
+      "blob": "c1dfa564c5e35a9d7da650c1d0fed2f0e4e71a0e",
+      "human_review": "NOT REVIEWED",
+      "kind": "scenario",
+      "path": "research/RESEARCH-SCENARIO-41-TYPED-ERRORS-AND-API-EVOLUTION.md",
+      "selection_rank": 7,
+      "warning_count": 6,
+      "archived_bytes": 13552,
+      "navigation": {
+        "research/language-design/RT-04/RESEARCH-SCENARIO-41-TYPED-ERRORS-AND-API-EVOLUTION.md": "119cd4ce3aba38094b0efb9b619985015e7efae9"
+      }
+    },
+    {
+      "blob": "8e4a3180fbd0ff3ac63cf597ea734292807ec555",
+      "human_review": "NOT REVIEWED",
+      "kind": "scenario",
+      "path": "research/RESEARCH-SCENARIO-40-ASYNC-CANCELLATION-AND-CLEANUP.md",
+      "selection_rank": 8,
+      "warning_count": 6,
+      "archived_bytes": 8052,
+      "navigation": {
+        "research/language-design/RT-04/RESEARCH-SCENARIO-40-ASYNC-CANCELLATION-AND-CLEANUP.md": "8e4a3180fbd0ff3ac63cf597ea734292807ec555"
+      }
+    },
+    {
+      "blob": "487a20167267b4c22784b483be8e419a753a55ce",
+      "human_review": "NOT REVIEWED",
+      "kind": "rt",
+      "path": "research/RT-13-LLVM-WASM-BYTE-VIEW-LOWERING.md",
+      "selection_rank": 1,
+      "warning_count": 6,
+      "archived_bytes": 3564,
+      "navigation": {
+        "research/compiler-and-translation/RT-13/RT-13-LLVM-WASM-BYTE-VIEW-LOWERING.md": "95c0b753baee85a6ff57937190771812d9fbe8c3"
+      }
+    },
+    {
+      "blob": "4da1df2c672cc944fece93847e1bf6ede986e15e",
+      "human_review": "NOT REVIEWED",
+      "kind": "rt",
+      "path": "research/RT-00-DEP-006-TYPE-IDENTITY-EVIDENCE-RECHECK-2026-11-23.md",
+      "selection_rank": 2,
+      "warning_count": 11,
+      "archived_bytes": 6809,
+      "navigation": {
+        "research/research-management/RT-00/RT-00-DEP-006-TYPE-IDENTITY-EVIDENCE-RECHECK-2026-11-23.md": "4da1df2c672cc944fece93847e1bf6ede986e15e"
+      }
+    },
+    {
+      "blob": "2b48e4b9991a032de3530068b9d491e9c487f6d3",
+      "human_review": "NOT REVIEWED",
+      "kind": "rt",
+      "path": "research/RT-04-RT-03-CROSS-PROFILE-TRACES.md",
+      "selection_rank": 3,
+      "warning_count": 5,
+      "archived_bytes": 14417,
+      "navigation": {
+        "research/language-design/RT-04/RT-04-RT-03-CROSS-PROFILE-TRACES.md": "5180ce1b887290d799685290ad5453778b52081a"
+      }
+    },
+    {
+      "blob": "b7707c7bf21fa23ba913814723fbdd8419019655",
+      "human_review": "NOT REVIEWED",
+      "kind": "rt",
+      "path": "research/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md",
+      "selection_rank": 4,
+      "warning_count": 10,
+      "archived_bytes": 2552,
+      "navigation": {
+        "research/research-management/RT-00/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md": "b7707c7bf21fa23ba913814723fbdd8419019655"
+      }
+    },
+    {
+      "blob": "2be7ddb8c530127e3c20a2bd383236afdc70e8df",
+      "human_review": "NOT REVIEWED",
+      "kind": "rt",
+      "path": "research/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md",
+      "selection_rank": 5,
+      "warning_count": 5,
+      "archived_bytes": 29948,
+      "navigation": {
+        "research/toolchain-and-collaboration/RT-24/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md": "899998d825cf15700cf0fb0c188e52a9540590d7"
+      }
+    },
+    {
+      "blob": "7174f961c56599e00a3283322c6a0ef16a22e6b8",
+      "human_review": "NOT REVIEWED",
+      "kind": "rt",
+      "path": "research/RT-00-A-CONTENT-ROLE-TRIAGE-2026-11-22.md",
+      "selection_rank": 6,
+      "warning_count": 8,
+      "archived_bytes": 10192,
+      "navigation": {
+        "research/research-management/RT-00/RT-00-A-CONTENT-ROLE-TRIAGE-2026-11-22.md": "7174f961c56599e00a3283322c6a0ef16a22e6b8"
+      }
+    },
+    {
+      "blob": "df899fb22439f42b989f059a6852ad26644d4cd4",
+      "human_review": "NOT REVIEWED",
+      "kind": "rt",
+      "path": "research/RT-09-ORDERED-SPG-LOWERING.md",
+      "selection_rank": 7,
+      "warning_count": 4,
+      "archived_bytes": 5114,
+      "navigation": {
+        "research/compiler-and-translation/RT-09/RT-09-ORDERED-SPG-LOWERING.md": "d8e5ead09e86488e440168f11c7a7ee789ba1a66"
+      }
+    },
+    {
+      "blob": "72bc95a195b9fc52132ab3323d680034c7324485",
+      "human_review": "NOT REVIEWED",
+      "kind": "rt",
+      "path": "research/RT-01-REFERENCE-WORKLOADS.md",
+      "selection_rank": 8,
+      "warning_count": 9,
+      "archived_bytes": 10182,
+      "navigation": {
+        "research/language-design/RT-01/RT-01-REFERENCE-WORKLOADS.md": "3d0f871850fff2b1c603b6756a6fb83977310b36"
+      }
+    },
+    {
+      "blob": "955e0e1b86d17965f328a07da59f1521bfd3649f",
+      "human_review": "NOT REVIEWED",
+      "kind": "other-root",
+      "path": "research/LLVM-BACKEND-ARCHITECTURE.md",
+      "selection_rank": 1,
+      "warning_count": 6,
+      "archived_bytes": 14160,
+      "navigation": {
+        "research/compiler-and-translation/RT-13/LLVM-BACKEND-ARCHITECTURE.md": "f3b9fc94f4041d725a0061feeb7e53a6af0fc102"
+      }
+    },
+    {
+      "blob": "7bd3d839e28133da8f70601e32cb5698403282f3",
+      "human_review": "NOT REVIEWED",
+      "kind": "other-root",
+      "path": "research/RESEARCH-CORPUS-PROTOTYPE-EVIDENCE-RT04-01-2026-11-20.md",
+      "selection_rank": 2,
+      "warning_count": 8,
+      "archived_bytes": 10346,
+      "navigation": {
+        "research/research-management/RESEARCH-CORPUS-PROTOTYPE-EVIDENCE-RT04-01-2026-11-20.md": "7bd3d839e28133da8f70601e32cb5698403282f3"
+      }
+    },
+    {
+      "blob": "2bb8bcbd90430a578d3ceab85846afbbd970c8e6",
+      "human_review": "NOT REVIEWED",
+      "kind": "other-root",
+      "path": "research/TOKEN_EFFICIENCY.md",
+      "selection_rank": 3,
+      "warning_count": 10,
+      "archived_bytes": 7452,
+      "navigation": {
+        "research/language-design/RT-31/TOKEN_EFFICIENCY.md": "2bb8bcbd90430a578d3ceab85846afbbd970c8e6"
+      }
+    },
+    {
+      "blob": "880cada71c7db00855fc6799ad14c89669c616f1",
+      "human_review": "NOT REVIEWED",
+      "kind": "other-root",
+      "path": "research/RESEARCH-QUALITY-AND-DECISION-RULES-2026-11-20.md",
+      "selection_rank": 4,
+      "warning_count": 4,
+      "archived_bytes": 16426,
+      "navigation": {
+        "research/research-management/RESEARCH-QUALITY-AND-DECISION-RULES-2026-11-20.md": "880cada71c7db00855fc6799ad14c89669c616f1"
+      }
+    },
+    {
+      "blob": "0b641287474ca59f9ec24f3ac3770824c0c479de",
+      "human_review": "NOT REVIEWED",
+      "kind": "other-root",
+      "path": "research/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md",
+      "selection_rank": 5,
+      "warning_count": 4,
+      "archived_bytes": 19939,
+      "navigation": {
+        "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md": "17bc5e1db448627c28a20db0c182d9dbc2444912"
+      }
+    },
+    {
+      "blob": "1bbb9342531c9d1391b1fec8b90774fd67aeb125",
+      "human_review": "NOT REVIEWED",
+      "kind": "other-root",
+      "path": "research/REPOSITORY-AUDIT-2026-11-17.md",
+      "selection_rank": 6,
+      "warning_count": 7,
+      "archived_bytes": 8880,
+      "navigation": {
+        "research/research-management/REPOSITORY-AUDIT-2026-11-17.md": "1bbb9342531c9d1391b1fec8b90774fd67aeb125"
+      }
+    },
+    {
+      "blob": "c3ea40d331c113a4cba5d077edba1846694f5799",
+      "human_review": "NOT REVIEWED",
+      "kind": "other-root",
+      "path": "research/COMPILATION-CACHE-SPEEDUP-ESTIMATE.md",
+      "selection_rank": 7,
+      "warning_count": 7,
+      "archived_bytes": 10209,
+      "navigation": {
+        "research/toolchain-and-collaboration/RT-11/COMPILATION-CACHE-SPEEDUP-ESTIMATE.md": "c3ea40d331c113a4cba5d077edba1846694f5799"
+      }
+    },
+    {
+      "blob": "498ba7102f8b825e37a736bde7bdc6edb4a1df16",
+      "human_review": "NOT REVIEWED",
+      "kind": "other-root",
+      "path": "research/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md",
+      "selection_rank": 8,
+      "warning_count": 6,
+      "archived_bytes": 71401,
+      "navigation": {
+        "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md": "5c478f482f0d6f321d3407fddbe6e9ed85542199"
+      }
+    }
+  ],
+  "O7_cache_estimate": {
+    "avoided_basis_points": [
+      8835,
+      5895,
+      9810,
+      0
+    ],
+    "speedups": [
+      [
+        "7.91",
+        "7.33",
+        "6.39"
+      ],
+      [
+        "2.38",
+        "2.32",
+        "2.22"
+      ],
+      [
+        "34.48",
+        "25.64",
+        "16.95"
+      ],
+      [
+        "0.99",
+        "0.98",
+        "0.96"
+      ]
+    ]
+  },
+  "R4_crosswalk": {
+    "revision": "3fb0a1ac8f652cacf21c486b1b0cc26789b2ad2f",
+    "broad": 137,
+    "strict": 136,
+    "broad_only": [
+      "research/RT-00-B-05-01-SCENARIO-130-CLAIM-TRACEABILITY-PILOT-2026-11-21.md"
+    ]
+  }
+}

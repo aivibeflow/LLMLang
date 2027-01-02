@@ -1,0 +1,146 @@
+{
+  "checks": {
+    "T40": {
+      "controls": [
+        "worker-scoped double dispatch",
+        "stuttering with receipt available"
+      ],
+      "durable": {
+        "5": {
+          "dispatches": 0,
+          "journal_records": 7,
+          "status": "Cancelled"
+        },
+        "6": {
+          "dispatches": 1,
+          "journal_records": 7,
+          "status": "Fulfilled"
+        }
+      },
+      "labeled_edges": 5980,
+      "state_count": 2427
+    },
+    "T41": {
+      "guard_status_records": 8,
+      "per_build_counts": {
+        "cases": 7381,
+        "expected_Overflow": 3882,
+        "expected_Sum": 3499,
+        "overflow_with_in_range_final_sum": 934
+      },
+      "stream_digests_match": 4
+    },
+    "T43": {
+      "per_build_counts": {
+        "cases": 30030,
+        "duplicate_hits": 1980,
+        "hits": 6435,
+        "misses": 23595,
+        "probes": 71375
+      },
+      "stall_reports": 2,
+      "stream_digests_match": 2
+    }
+  },
+  "exact_inputs": {
+    "agent-test-tasks/examples/T40-distributed-order-service.md": {
+      "blob": "6726206d8ff2cad5428f227a10eff741423acecd",
+      "sha256": "948b0807c1ad9ed5d76560ec83ae92b9a2a4e66adc5f897abc628a68fc4f9ff8"
+    },
+    "agent-test-tasks/examples/T41-checked-array-sum.md": {
+      "blob": "2a1beb0d4ca0253d18efcb3476f055aa0cebc8b2",
+      "sha256": "f78ee182feede3866429d452ce9909711486c7ab30e2e151dbabab53abe801ae"
+    },
+    "agent-test-tasks/examples/T43-binary-search.md": {
+      "blob": "671f7276af6f78e0b07a6cb20492005683940539",
+      "sha256": "3dc5a39ca3752f339da2e6775cb6c1b0f89d48e4a0658548bc837c64e13305d9"
+    },
+    "research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01/Search.lean": {
+      "blob": "2fa78735603ed715ce2aa98ee1493e448f2ea7fe",
+      "sha256": "12309a82efb4beca1bc38e3a2122d8b927a173090e4903e4fd6c6e9d89a12fc6"
+    },
+    "research/language-design/RT-01/RT-01-T40-DISTRIBUTED-ORDER.md": {
+      "blob": "463e4f20596d5d0dd1346191c1fd0c618761a8e2",
+      "sha256": "5caa07f1f4ced81349b45899b0a8806e296f7c9f178aa60642d38d741da25081"
+    },
+    "research/language-design/RT-01/RT-01-T41-CHECKED-ARRAY-SUM.md": {
+      "blob": "6ae612df52c74eaeddf13fab3ddc1e756ee24556",
+      "sha256": "7a2fa23b96f257ab3ea630e273625829723fc3176b9cf4731709449f88613c30"
+    },
+    "research/language-design/RT-01/RT-01-T43-UNSIGNED-SEARCH.md": {
+      "blob": "598535777ce9fe62baa02ebcf19e293d28c1bf3d",
+      "sha256": "138229ca7f4f018c926e2fe9cf32e2acdd18dd5ee90091628cac21d623fd0ffb"
+    },
+    "research/language-design/RT-01/T31-FIFO-MUTEX-01/run.py": {
+      "blob": "cc6bb79535c9d45868bdcf6534c572615e042612",
+      "sha256": "19cdee0645158f5f2a128987e9acbefec2b421dd58d99008a42cb88d72b663e0"
+    },
+    "research/language-design/RT-01/T37-TWO-PHASE-COMMIT-01/run.py": {
+      "blob": "28d0cab91e809a7fbf9140d88534a577007ca377",
+      "sha256": "9c66b10699c2f2f584d6c91b85e68cd6d7992b25aeb2805a6d4589fde1f5fb1e"
+    },
+    "research/language-design/RT-01/T39-CONSENSUS-RECONFIGURATION-01/evidence.json": {
+      "blob": "bf3cc21157d49450929368d7ecd9f4aa2815a9b9",
+      "sha256": "629caba134f432993da02f7f66ad0f994ae9a4a22c5062e62dcb516a0f41bda1"
+    },
+    "research/language-design/RT-01/T40-DISTRIBUTED-ORDER-01/Order.template.tla": {
+      "blob": "8c13c26787f61bf2d6d9fde196fd90a44029ad88",
+      "sha256": "0d04abe9c1e9110c601d80b894b81d4fab70404d13b280facaf549f0b1f0c79c"
+    },
+    "research/language-design/RT-01/T40-DISTRIBUTED-ORDER-01/evidence.json": {
+      "blob": "18ecdbaefbe8f91d9afd398ca0b7d6a26315c22d",
+      "sha256": "25bcb563c5ab805431895f92f1c0a1ee0adc8a9eaeeeefc6d8b694a5cc8f8770"
+    },
+    "research/language-design/RT-01/T40-DISTRIBUTED-ORDER-01/generated/Order.tla": {
+      "blob": "cd531952e779f686b81f37594327efbaec0638aa",
+      "sha256": "ec528c305d0165f9807be708b3b9b21bd056dfe2dec760290ca07b687925e86b"
+    },
+    "research/language-design/RT-01/T40-DISTRIBUTED-ORDER-01/generated/no_receipt.cfg": {
+      "blob": "3196c28e3e1de34fecb3f1870da5a6e6af84a079",
+      "sha256": "b103f0a8f923af761900690076fd8834f4c15205514b2a3ba55c481e3d23c67b"
+    },
+    "research/language-design/RT-01/T40-DISTRIBUTED-ORDER-01/generated/worker_key.cfg": {
+      "blob": "c6d862763556b105efe03489ec8433ebddf91fcf",
+      "sha256": "fccf780d43e34b8f3fabd6ede2aca552f4f85e826ae928202bf8ce4ab4919d47"
+    },
+    "research/language-design/RT-01/T40-DISTRIBUTED-ORDER-01/run.py": {
+      "blob": "d8b3ae77db691f7e9fc186cc7004aac647150f8e",
+      "sha256": "49ecbd043d6718624d7fa18721bdb55a788705ea73af61045815f4adf748d651"
+    },
+    "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/Prefix.lean": {
+      "blob": "f1656533a7c5f75f2e5dbe2bcadf6f142bfd6522",
+      "sha256": "d42de6d1e8fd73a4b84fa49246d07014b08bd3ab9f7d249d20a291f8b5656a6f"
+    },
+    "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/evidence.json": {
+      "blob": "cae17c68cc894a2801e68fcfd3f7536339db3bbb",
+      "sha256": "1fbb1517197295d6554b5851559688edc6a55d2cb46290e0e6533da964e86198"
+    },
+    "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/run.py": {
+      "blob": "b5e009ec040b96ea0c9d3994f81df08322c9858c",
+      "sha256": "876b2e6830cf28965088067c32c1f4551624f52b87764b679fd4e9f9a4e2b0ea"
+    },
+    "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/sum.llmlang": {
+      "blob": "9b011569228cdaf7418e7419e97f1b61c578641f",
+      "sha256": "0c645048c56aa8c6ca8f4420610e2890f0fb41fd2c66571855b106a7297a23fc"
+    },
+    "research/language-design/RT-01/T43-UNSIGNED-SEARCH-01/Unsigned.lean": {
+      "blob": "66e50f139f5c4d973fab491306598160446e3a63",
+      "sha256": "d3766d1fded5d1324f68169537354a272daef8a398249f2b661f79d8e2dbbbdc"
+    },
+    "research/language-design/RT-01/T43-UNSIGNED-SEARCH-01/evidence.json": {
+      "blob": "12586b6b1a466a705cfd21efdcbd313be783e45c",
+      "sha256": "9796f6382999e4f7601a969f9c08280f606f0a26e0e2d30e163dc6bbd506e49c"
+    },
+    "research/language-design/RT-01/T43-UNSIGNED-SEARCH-01/run.py": {
+      "blob": "74e246550aee5b92c05ffdcedf29865d2803e86e",
+      "sha256": "7ac7ff6b1c46331b8edbee523d17d2ad4e26ee8f66d1b67f6c135c825bdfa53b"
+    },
+    "research/language-design/RT-01/T43-UNSIGNED-SEARCH-01/search.llmlang": {
+      "blob": "3935ff989e28b7bfbcb64f239ead08aed64aee4a",
+      "sha256": "f6f41ca41762df37cfa23682e6d201f7754373041464ad4a914642dc1a0b56ed"
+    }
+  },
+  "git": "git version 2.56.1",
+  "pin": "5c2e84b2a8c1ac81a21c18a2d2b6df30998f2e26",
+  "python": "3.12.14"
+}

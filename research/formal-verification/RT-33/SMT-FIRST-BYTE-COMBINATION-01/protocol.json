@@ -1,0 +1,15 @@
+{
+  "id": "SMT-FIRST-BYTE-COMBINATION-01",
+  "study": "smt-20-31-theory-combination",
+  "criteria": ["c3", "c4"],
+  "baseline": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+  "question": "For one ordinary first_byte candidate, does the production encoding keep integer cursor arithmetic and indexed byte equality consistent under the prefix invariant?",
+  "subject": "Ordinary first_byte(bytes, needle) contract, maintained ByteSlice/U8 body, Int length/cursor/calls, actual Array Int BV8/needle BV8, scoped universal integer-prefix premise; no newly implemented solver.",
+  "finite_rows": "Lengths 0..2, every list of values from [0,128,255] and every needle from the same alphabet. Include every cursor from zero through length if all earlier bytes miss. Calls equal cursor, observed indices identify each earlier index. The decoder must accept bounded forall only in the exact guard form 0 <= j < limit.",
+  "source_oracle": "Independently interpret one source step and its first-byte observation: a matching byte returns the current index, a nonmatch advances one recorded read, and the terminal head returns no match. Compare exact candidate observations with this source specification.",
+  "cases": ["reference", "wrong_comparison", "wrong_position", "skipped_byte", "unsupported_needle_expression"],
+  "wire_checks": "Capture actual ordinary Z3 assertions for each supported body, evaluate all four supported scripts in a separately written typed expression reader, and compare each finite violation to source-step observations. Replay detached exact reference and one encoded Int/BV8 mismatch in Z3 separately.",
+  "required_refusal": "Each faulty supported body must report a countermodel and refuse a normal required commit. Ordinary authoring or proof selection must leave the same-value needle + 0u8 source unverified before required publication. No independently checked proof certificate is expected from this route.",
+  "falsifiers": ["Missing reference proof/commit or a required commit admitting a faulty or unresolved body.", "A source prediction differs from the actual wire on a finite row.", "The exact decoder accepts an unaccounted quantifier or compares differently sorted values as equal.", "The synthetic sort mismatch is accepted by real Z3."],
+  "limits": "Bounded explicit head-state model and one exact ordinary backend only. No arbitrary quantifier binding or type checking, array extensional proof, independent certificate, target observation, or closure of either criterion."
+}

@@ -1,0 +1,22 @@
+{
+  "fee": {
+    "signature": "(amount: I64) -> I64",
+    "canonical_body": "{ let raw = (amount + 99i64) / 100i64; let fee = if raw > 50i64 { 50i64 } else { raw }; let _ = cf007_native::record_hook(1i64, 0i64, 0i64, amount, fee, 1i64); fee }"
+  },
+  "reserve": {
+    "signature": "(state: I64, total: I64) -> I64",
+    "canonical_body": "{ if state % 16384i64 < total { let _ = cf007_native::record_hook(2i64, state, state, total, 0i64, 0i64); return -1i64; } let reserved = state - total + total * 268435456i64; let _ = cf007_native::record_hook(2i64, state, reserved, total, 0i64, 1i64); reserved }"
+  },
+  "refund": {
+    "signature": "(state: I64, total: I64) -> I64",
+    "canonical_body": "{ let restored = state - total * 268435456i64 + total; let _ = cf007_native::record_hook(4i64, state, restored, total, 0i64, 1i64); restored }"
+  },
+  "settle": {
+    "signature": "(state: I64, amount: I64, fee: I64) -> I64",
+    "canonical_body": "{ let settled = state - (amount + fee) * 268435456i64 + amount * 16384i64 + fee * 4398046511104i64; let _ = cf007_native::record_hook(5i64, state, settled, amount, fee, 1i64); settled }"
+  },
+  "transfer": {
+    "signature": "(state: I64, amount: I64) -> I64",
+    "canonical_body": "{ let fee = cf007_native::fee(amount); let total = amount + fee; let reserved = cf007_native::reserve(state, total); if reserved < 0i64 { return state * 2i64; } if cf007_native::risk_hook(reserved, amount) == 0i64 { return cf007_native::refund(reserved, total) * 2i64; } cf007_native::settle(reserved, amount, fee) * 2i64 + 1i64 }"
+  }
+}

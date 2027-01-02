@@ -1,0 +1,29 @@
+{
+  "blockers": [
+    {
+      "control": "baseline",
+      "frozen_extra_expected_exit": 0,
+      "independent_gate": "refused",
+      "observed_exit": 1,
+      "public_process_gate": "passed",
+      "release": "balance-release-refusal-marker"
+    },
+    {
+      "control": "positive",
+      "frozen_extra_expected_exit": 0,
+      "independent_gate": "refused",
+      "observed_exit": 1,
+      "public_process_gate": "passed",
+      "release": "balance-release-refusal-marker"
+    }
+  ],
+  "control_rows": 8,
+  "heldout_runs": 0,
+  "independent_control_rows_passed": 6,
+  "model_forward_calls": 0,
+  "native_executions": 60,
+  "ordinary_one_unit_refusals": 4,
+  "ordinary_positive_controls_committed": 2,
+  "qualified_dev_controls": false,
+  "scope": "Dev controls only; public projections only, no alternate auditing verdict."
+}

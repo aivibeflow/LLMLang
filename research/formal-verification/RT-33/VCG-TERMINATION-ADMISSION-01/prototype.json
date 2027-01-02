@@ -1,0 +1,133 @@
+{
+  "changed_verdict": {
+    "status": "refused_evidence"
+  },
+  "duplicate": {
+    "status": "refused_inventory"
+  },
+  "inverse": {
+    "rows": [
+      {
+        "identity": "7387c42274a36cff1a3dd5344dcdef90a313492914726393c727fab2c8fc87bd",
+        "role": "guard_progress",
+        "status": "verified",
+        "witness": null
+      },
+      {
+        "identity": "e4bd33edd849c8d74215fb011f2b0a3ced4716c524ffe1ce131b78ca9ca2d8b9",
+        "role": "rank_nonnegative",
+        "status": "verified",
+        "witness": null
+      },
+      {
+        "identity": "16e906d04a0cbd977fb5381a1f1a8b404ac6a4ce6d20069edb27cc58dc114ef3",
+        "role": "rank_decrease",
+        "status": "refuted",
+        "witness": 1
+      },
+      {
+        "identity": "0b34d7d654c02aec90f0420df52ec725c8ed10ab27fbae4aabd67271ddff513d",
+        "role": "functional_exit",
+        "status": "verified",
+        "witness": null
+      }
+    ],
+    "status": "refused_obligation"
+  },
+  "omit": {
+    "status": "refused_inventory"
+  },
+  "reference": {
+    "rows": [
+      {
+        "identity": "e9d2ebf6dae53bb6cb08aab936e3d8e23fe5ff198161ae650472bb42c5c44b25",
+        "role": "guard_progress",
+        "status": "verified",
+        "witness": null
+      },
+      {
+        "identity": "211544bb46b8470320062b5ffdfe09cf7c5d56229e0a8ba1de439e9fc37d2993",
+        "role": "rank_nonnegative",
+        "status": "verified",
+        "witness": null
+      },
+      {
+        "identity": "0d5dc7e1344494987ba1416fff312c1cd7c027f719dca8727a65f92f8aef626e",
+        "role": "rank_decrease",
+        "status": "verified",
+        "witness": null
+      },
+      {
+        "identity": "5c58a16945b1a081bd8954daedc1855d4a8d3acca77207ddf3485f2e6761b41e",
+        "role": "functional_exit",
+        "status": "verified",
+        "witness": null
+      }
+    ],
+    "status": "admitted"
+  },
+  "stale_body": {
+    "status": "refused_inventory"
+  },
+  "stale_rank": {
+    "status": "refused_inventory"
+  },
+  "stutter": {
+    "rows": [
+      {
+        "identity": "948b2f219b75e10f2eeee7391700b406080330a4d7e4469f1032352f4aa37083",
+        "role": "guard_progress",
+        "status": "verified",
+        "witness": null
+      },
+      {
+        "identity": "91d6e52d43a2954090f2dd16b54ec10bfba4ca937df0c3f9abf035f80f0d2978",
+        "role": "rank_nonnegative",
+        "status": "verified",
+        "witness": null
+      },
+      {
+        "identity": "d4eab3ff105fb248a306db33c50980cb4b5a4c0d65dbd6d059b28f5569b78974",
+        "role": "rank_decrease",
+        "status": "refuted",
+        "witness": 1
+      },
+      {
+        "identity": "ef248b4699a0c9c57fc8e659af4152fc3c32d3f77dd62a347057ede0d6773aeb",
+        "role": "functional_exit",
+        "status": "verified",
+        "witness": null
+      }
+    ],
+    "status": "refused_obligation"
+  },
+  "wrong_exit": {
+    "rows": [
+      {
+        "identity": "428c69870ef0e9e437c6ae43e44eb936f19fdbe3b98b8c754b3ff80324fd4c1e",
+        "role": "guard_progress",
+        "status": "verified",
+        "witness": null
+      },
+      {
+        "identity": "6551cb7ef4d7fd33172053b4c3ddd1ad7dacb1bc35b69f921bed15542eec2a68",
+        "role": "rank_nonnegative",
+        "status": "verified",
+        "witness": null
+      },
+      {
+        "identity": "bad95765185712d16e82abcb55285cda3dfbf349572eb9589206fd592b4e6972",
+        "role": "rank_decrease",
+        "status": "verified",
+        "witness": null
+      },
+      {
+        "identity": "1cd90f2498c46f2fe481fd4dc7f5ddb5ec2922937007d9965e35f47e6c94b7f9",
+        "role": "functional_exit",
+        "status": "refuted",
+        "witness": 0
+      }
+    ],
+    "status": "refused_obligation"
+  }
+}

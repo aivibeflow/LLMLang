@@ -1,0 +1,12 @@
+{
+  "namespace":"pob025_ladder",
+  "edition":"2.5.8.1.1",
+  "body":"{ record::pob025_ladder::Out { slot: 0u8, byte: x } }",
+  "claim":"record_result(slot = 0, byte = x)",
+  "signatures": {
+     "u8_only":"(x: U8) -> Structure<pob025_ladder.Out>",
+     "add_unsigned":"(x: U8, spare: U8) -> Structure<pob025_ladder.Out>",
+     "add_signed":"(x: U8, spare: I64) -> Structure<pob025_ladder.Out>",
+     "add_slice":"(x: U8, spare: ByteSlice) -> Structure<pob025_ladder.Out>"
+  }
+}

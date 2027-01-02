@@ -1,0 +1,124 @@
+{
+  "shape": [
+    "binding",
+    "call",
+    "order",
+    "delta"
+  ],
+  "slots": [
+    "Reply with one JSON object.",
+    "Return both snapshots as JSON."
+  ],
+  "development": {
+    "id": "dev-harbor",
+    "initial": [
+      "A",
+      "selected",
+      "LR",
+      1
+    ],
+    "task": [
+      "Change only binding to P.",
+      "Keep stage 1 and change only delta to 6."
+    ]
+  },
+  "heldout": [
+    {
+      "id": "held-orchid",
+      "initial": [
+        "P",
+        "selected",
+        "LR",
+        -3
+      ],
+      "task": [
+        "Change only binding to A.",
+        "Keep stage 1 and change only delta to 4."
+      ]
+    },
+    {
+      "id": "held-maple",
+      "initial": [
+        "A",
+        "selected",
+        "LR",
+        2
+      ],
+      "task": [
+        "Change only call to P (exact pin); do not change binding.",
+        "Keep stage 1 and change only delta to -4."
+      ]
+    },
+    {
+      "id": "held-rowan",
+      "initial": [
+        "P",
+        "selected",
+        "LR",
+        0
+      ],
+      "task": [
+        "Change only order to RL; both sampled inputs have equal values.",
+        "Keep stage 1 and change only delta to -5."
+      ]
+    }
+  ],
+  "oracle": {
+    "dev-harbor": [
+      [
+        "P",
+        "selected",
+        "LR",
+        1
+      ],
+      [
+        "P",
+        "selected",
+        "LR",
+        6
+      ]
+    ],
+    "held-orchid": [
+      [
+        "A",
+        "selected",
+        "LR",
+        -3
+      ],
+      [
+        "A",
+        "selected",
+        "LR",
+        4
+      ]
+    ],
+    "held-maple": [
+      [
+        "A",
+        "P",
+        "LR",
+        2
+      ],
+      [
+        "A",
+        "P",
+        "LR",
+        -4
+      ]
+    ],
+    "held-rowan": [
+      [
+        "P",
+        "selected",
+        "RL",
+        0
+      ],
+      [
+        "P",
+        "selected",
+        "RL",
+        -5
+      ]
+    ]
+  }
+}

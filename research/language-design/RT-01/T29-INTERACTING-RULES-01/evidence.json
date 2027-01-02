@@ -1,0 +1,3634 @@
+{
+  "cases_per_variant_and_build": 80002,
+  "host_controls": {
+    "none": {
+      "first_divergence": null,
+      "trace": [
+        {
+          "command": [
+            "hold",
+            1,
+            true,
+            [
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            1650
+          ],
+          "step": 1,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              2,
+              0,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            2,
+            true,
+            [
+              [
+                2,
+                1
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            1661
+          ],
+          "step": 2,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            3,
+            false,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Shortage"
+          ],
+          "step": 3,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            1,
+            false,
+            [
+              [
+                3,
+                3
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Duplicate"
+          ],
+          "step": 4,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            3,
+            false,
+            [
+              [
+                3,
+                1
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Held",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            80
+          ],
+          "step": 5,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              1,
+              1,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            1,
+            true,
+            [
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "expiry": [
+            1,
+            3
+          ],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            1650
+          ],
+          "step": 6,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        },
+        {
+          "command": [
+            "hold",
+            1,
+            false,
+            [
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Conflict"
+          ],
+          "step": 7,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        },
+        {
+          "command": [
+            "ship",
+            2
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Shipped",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Shipped"
+          ],
+          "step": 8,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              0,
+              1
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        },
+        {
+          "command": [
+            "receipt",
+            2
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Shipped",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Receipt",
+            1661
+          ],
+          "step": 9,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              0,
+              1
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        },
+        {
+          "command": [
+            "receipt",
+            8
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Shipped",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Receipt",
+            1112
+          ],
+          "step": 10,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              0,
+              1
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        },
+        {
+          "command": [
+            "hold",
+            8,
+            false,
+            [
+              [
+                4,
+                2
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Shipped",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            1112
+          ],
+          "step": 11,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              0,
+              1
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        },
+        {
+          "command": [
+            "receipt",
+            10
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Shipped",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Receipt",
+            1212
+          ],
+          "step": 12,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              0,
+              1
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        },
+        {
+          "command": [
+            "hold",
+            10,
+            false,
+            [
+              [
+                4,
+                2
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Shipped",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            1212
+          ],
+          "step": 13,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              0,
+              1
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        },
+        {
+          "command": [
+            "receipt",
+            7
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Shipped",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Missing"
+          ],
+          "step": 14,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              0,
+              1
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        },
+        {
+          "command": [
+            "hold",
+            4,
+            true,
+            [
+              [
+                2,
+                1
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Shipped",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "4": {
+              "deadline": 1008,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            1661
+          ],
+          "step": 15,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              0,
+              1,
+              1
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 1000
+        },
+        {
+          "command": [
+            "cancel",
+            4
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Shipped",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "4": {
+              "deadline": 1008,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Cancelled",
+              "policy": 3,
+              "price": 1661
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Cancelled"
+          ],
+          "step": 16,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              0,
+              1
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 1000
+        },
+        {
+          "command": [
+            "receipt",
+            4
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Shipped",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "4": {
+              "deadline": 1008,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Cancelled",
+              "policy": 3,
+              "price": 1661
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Receipt",
+            1661
+          ],
+          "step": 17,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              0,
+              1
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 1000
+        }
+      ]
+    },
+    "reprice_receipt": {
+      "first_divergence": 10,
+      "trace": [
+        {
+          "command": [
+            "hold",
+            1,
+            true,
+            [
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            1650
+          ],
+          "step": 1,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              2,
+              0,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            2,
+            true,
+            [
+              [
+                2,
+                1
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            1661
+          ],
+          "step": 2,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            3,
+            false,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Shortage"
+          ],
+          "step": 3,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            1,
+            false,
+            [
+              [
+                3,
+                3
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Duplicate"
+          ],
+          "step": 4,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            3,
+            false,
+            [
+              [
+                3,
+                1
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Held",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            80
+          ],
+          "step": 5,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              1,
+              1,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            1,
+            true,
+            [
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "expiry": [
+            1,
+            3
+          ],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            1650
+          ],
+          "step": 6,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        },
+        {
+          "command": [
+            "hold",
+            1,
+            false,
+            [
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Conflict"
+          ],
+          "step": 7,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        },
+        {
+          "command": [
+            "ship",
+            2
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Shipped",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Shipped"
+          ],
+          "step": 8,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              0,
+              1
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        },
+        {
+          "command": [
+            "receipt",
+            2
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Shipped",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Receipt",
+            1661
+          ],
+          "step": 9,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              0,
+              1
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        },
+        {
+          "command": [
+            "receipt",
+            8
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Shipped",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Receipt",
+            1292
+          ],
+          "step": 10,
+          "stock": {
+            "1": [
+              2,
+              0,
+              0
+            ],
+            "2": [
+              1,
+              0,
+              1
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        }
+      ]
+    },
+    "skip_expiry_on_replay": {
+      "first_divergence": 6,
+      "trace": [
+        {
+          "command": [
+            "hold",
+            1,
+            true,
+            [
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            1650
+          ],
+          "step": 1,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              2,
+              0,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            2,
+            true,
+            [
+              [
+                2,
+                1
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            1661
+          ],
+          "step": 2,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            3,
+            false,
+            [
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                2
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Shortage"
+          ],
+          "step": 3,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            1,
+            false,
+            [
+              [
+                3,
+                3
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Duplicate"
+          ],
+          "step": 4,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              2,
+              0,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            3,
+            false,
+            [
+              [
+                3,
+                1
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Held",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            80
+          ],
+          "step": 5,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              1,
+              1,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 4
+        },
+        {
+          "command": [
+            "hold",
+            1,
+            true,
+            [
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "expiry": [],
+          "orders": {
+            "1": {
+              "deadline": 9,
+              "lines": [
+                [
+                  1,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1650
+            },
+            "2": {
+              "deadline": 12,
+              "lines": [
+                [
+                  2,
+                  1
+                ]
+              ],
+              "member": true,
+              "phase": "Held",
+              "policy": 3,
+              "price": 1661
+            },
+            "3": {
+              "deadline": 9,
+              "lines": [
+                [
+                  3,
+                  1
+                ]
+              ],
+              "member": false,
+              "phase": "Held",
+              "policy": 3,
+              "price": 80
+            },
+            "8": {
+              "deadline": 6,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Expired",
+              "policy": 1,
+              "price": 1112
+            },
+            "10": {
+              "deadline": 7,
+              "lines": [
+                [
+                  4,
+                  2
+                ]
+              ],
+              "member": false,
+              "phase": "Shipped",
+              "policy": 2,
+              "price": 1212
+            }
+          },
+          "reply": [
+            "Held",
+            1650
+          ],
+          "step": 6,
+          "stock": {
+            "1": [
+              1,
+              1,
+              0
+            ],
+            "2": [
+              1,
+              1,
+              0
+            ],
+            "3": [
+              1,
+              1,
+              0
+            ],
+            "4": [
+              2,
+              0,
+              2
+            ]
+          },
+          "tick": 9
+        }
+      ]
+    }
+  },
+  "outcomes": {
+    "extend_tie": {
+      "contracted": {
+        "calls": [
+          {
+            "callee_impl_hash": "05b56324902964bdfcca9641df797326ef0dfcb3b849b970921ee5c69b3761ee",
+            "caller_impl_hash": "2bba1907802b0853fe8b677b58c1cdfc569731375938535fd801211464951619",
+            "required_contract_hash": "e72233933183cbc21c93c5ae385cc49449c348c7b2926d121446573982f875c0"
+          }
+        ],
+        "checks": [
+          {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "gross": 11,
+                  "member": true
+                },
+                "kind": "body-postcondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 100091
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_e5c2f0c69187ef8a339a4c3356f9d78e3eb30710058a0fff65ee1faa7be16ca7",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "gross": 0,
+                  "member": false
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "gross": 0,
+                  "member": false
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_e5c2f0c69187ef8a339a4c3356f9d78e3eb30710058a0fff65ee1faa7be16ca7",
+            "impl_hash": "sha256:76ba280a435b4965ae443bd886e005be3c123f13fe61d51fdcedde23a5f29b46",
+            "provided_contract_hash": "sha256:29e11e27abbd7ef9ce2df3f1b214c1c9f40da62a671a4ff466b03348495d305b",
+            "public_contract_hash": "sha256:29e11e27abbd7ef9ce2df3f1b214c1c9f40da62a671a4ff466b03348495d305b",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_e5c2f0c69187ef8a339a4c3356f9d78e3eb30710058a0fff65ee1faa7be16ca7"
+          }
+        ],
+        "ids": {
+          "contract": "8f9c28b90bbc0701ebb748541cbaf5cf3cf2308a81cedfd4dfe7c7ac4a426892",
+          "function": "2bba1907802b0853fe8b677b58c1cdfc569731375938535fd801211464951619",
+          "interface": "56c9c12946ed2e791e3ff6239caf6bef8ff2740e168ed45cd1a1a710b9ead3dd"
+        },
+        "proof": "REJECTED",
+        "publication": "VerificationFailed"
+      },
+      "first": {
+        "duration": {
+          "actual": [
+            80,
+            8
+          ],
+          "expected": [
+            80,
+            5
+          ],
+          "gross": 0,
+          "member": true
+        }
+      },
+      "mismatches": {
+        "duration": 324
+      },
+      "native": {
+        "contract": "52574d67b7719bb0d8b8164e89e97d9e54f5321d4880b24d12ea4df2401dcf92",
+        "function": "e381d812f85f49fab76d2a630be37cef4f47379c4eec4a7d3ece43cac903a526",
+        "interface": "8ca5153323ccdd4a7f936395a9467968683a55bf39e4d61400f1edb08f13cfa7"
+      },
+      "sha256": "44e35398620d8dbf5a923c0552422cdcb633069a5aa5f90133f2078c78b7457b"
+    },
+    "fee_on_gross": {
+      "contracted": {
+        "calls": [
+          {
+            "callee_impl_hash": "05b56324902964bdfcca9641df797326ef0dfcb3b849b970921ee5c69b3761ee",
+            "caller_impl_hash": "51bafe26f0efb82bff29b2bad73fc815cbf4a139ce7655a9f9a18d988ba809cc",
+            "required_contract_hash": "e72233933183cbc21c93c5ae385cc49449c348c7b2926d121446573982f875c0"
+          }
+        ],
+        "checks": [
+          {
+            "body": "error",
+            "body_counterexamples": [
+              {
+                "arguments": {
+                  "gross": 1500,
+                  "member": false
+                },
+                "kind": "body-postcondition",
+                "observed_outcome": {
+                  "error": null,
+                  "value": 1350
+                },
+                "status": "confirmed-source"
+              }
+            ],
+            "body_procedure": "body_function_620e04e9b9d8fc2320f115041051de478fece4d7c8aaa8bf380ee3728e332085",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "gross": 0,
+                  "member": false
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "gross": 0,
+                  "member": false
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_620e04e9b9d8fc2320f115041051de478fece4d7c8aaa8bf380ee3728e332085",
+            "impl_hash": "sha256:6dcd71c95355ca6a1eec061014c61596700137b562f1aad653fd756d66134125",
+            "provided_contract_hash": "sha256:29e11e27abbd7ef9ce2df3f1b214c1c9f40da62a671a4ff466b03348495d305b",
+            "public_contract_hash": "sha256:29e11e27abbd7ef9ce2df3f1b214c1c9f40da62a671a4ff466b03348495d305b",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_620e04e9b9d8fc2320f115041051de478fece4d7c8aaa8bf380ee3728e332085"
+          }
+        ],
+        "ids": {
+          "contract": "8f9c28b90bbc0701ebb748541cbaf5cf3cf2308a81cedfd4dfe7c7ac4a426892",
+          "function": "51bafe26f0efb82bff29b2bad73fc815cbf4a139ce7655a9f9a18d988ba809cc",
+          "interface": "c841f8f4a574725fad50e9712175f11b823196ad820f438912720c4b7c84997f"
+        },
+        "proof": "REJECTED",
+        "publication": "VerificationFailed"
+      },
+      "first": {
+        "price": {
+          "actual": [
+            1350,
+            5
+          ],
+          "expected": [
+            1430,
+            5
+          ],
+          "gross": 1500,
+          "member": false
+        }
+      },
+      "mismatches": {
+        "price": 300
+      },
+      "native": {
+        "contract": "52574d67b7719bb0d8b8164e89e97d9e54f5321d4880b24d12ea4df2401dcf92",
+        "function": "add13b1876d2d1d265126a790b44adf0bf800dfa2bde1d5b01d294ac95e313e8",
+        "interface": "550c9276d59cca8de9749239535fad7e757891a054a09f682ab53074e64833be"
+      },
+      "sha256": "8a3fff15c19a9b9195c6486617fa9c0f465cbe47ca42042ec916ef4741e7ce58"
+    },
+    "reference": {
+      "contracted": {
+        "calls": [
+          {
+            "callee_impl_hash": "05b56324902964bdfcca9641df797326ef0dfcb3b849b970921ee5c69b3761ee",
+            "caller_impl_hash": "ea5a86c3ce9ccf25f42473e2376a781a088f113b0c771a4867447598518d067c",
+            "required_contract_hash": "e72233933183cbc21c93c5ae385cc49449c348c7b2926d121446573982f875c0"
+          }
+        ],
+        "checks": [
+          {
+            "body": "verified",
+            "body_procedure": "body_function_2456bc4fe803ba3289409c68aa3806cc1fcd26663c868abadb1a9438641139ae",
+            "domains": {
+              "provided": {
+                "arguments": {
+                  "gross": 0,
+                  "member": false
+                },
+                "status": "inhabited"
+              },
+              "public": {
+                "arguments": {
+                  "gross": 0,
+                  "member": false
+                },
+                "status": "inhabited"
+              }
+            },
+            "function": "function_2456bc4fe803ba3289409c68aa3806cc1fcd26663c868abadb1a9438641139ae",
+            "impl_hash": "sha256:be7f540ec0388041171b326759f35582b765e15507ec33a2a34e57d71167cdb1",
+            "provided_contract_hash": "sha256:29e11e27abbd7ef9ce2df3f1b214c1c9f40da62a671a4ff466b03348495d305b",
+            "public_contract_hash": "sha256:29e11e27abbd7ef9ce2df3f1b214c1c9f40da62a671a4ff466b03348495d305b",
+            "refinement": "verified",
+            "refinement_procedure": "refinement_function_2456bc4fe803ba3289409c68aa3806cc1fcd26663c868abadb1a9438641139ae"
+          }
+        ],
+        "ids": {
+          "contract": "8f9c28b90bbc0701ebb748541cbaf5cf3cf2308a81cedfd4dfe7c7ac4a426892",
+          "function": "ea5a86c3ce9ccf25f42473e2376a781a088f113b0c771a4867447598518d067c",
+          "interface": "5bc65175a5e77e2e5fc20a3efe2fea0005b6e3d20d110163add0d240f2c9679d"
+        },
+        "proof": "VERIFIED",
+        "publication": "accepted"
+      },
+      "first": {},
+      "mismatches": {},
+      "native": {
+        "contract": "8f9c28b90bbc0701ebb748541cbaf5cf3cf2308a81cedfd4dfe7c7ac4a426892",
+        "function": "ea5a86c3ce9ccf25f42473e2376a781a088f113b0c771a4867447598518d067c",
+        "interface": "5bc65175a5e77e2e5fc20a3efe2fea0005b6e3d20d110163add0d240f2c9679d"
+      },
+      "sha256": "881701be2440f711248d1ac52a5e4770692a1b098cc8dd5f8bab509d8179e2c8"
+    }
+  },
+  "provider": {
+    "contract": "e72233933183cbc21c93c5ae385cc49449c348c7b2926d121446573982f875c0",
+    "function": "05b56324902964bdfcca9641df797326ef0dfcb3b849b970921ee5c69b3761ee",
+    "interface": "b0edd5c0da98a48ca655effb95b277f8f24d2704411ab067d14f560d5dbd2cf5"
+  },
+  "python": "3.12.14",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T29-interacting-rules.md": "2a6fa0bf2955d3b874c7e4a849b3a46aa6f98fccb73bc3539348fe687121c3cf",
+    "research/language-design/RT-01/T14-POLICY-CUTOVER-01/run.py": "80a2f305b33c1688fbd33ae935b42836c0f6cb1a1639916119f11d86727d381f",
+    "research/language-design/RT-01/T28-HISTORICAL-MIGRATION-01/evidence.json": "16c4fbeba4befbcdf478ac7ec5c98d23eecd0db1f1c8feec071387652c5464e7",
+    "research/language-design/RT-01/T28-HISTORICAL-MIGRATION-01/generated/migration.jsonl.gz": "85da3fb95456e209b441b0cbae86515def2da64cef275fc9c7083dd68c93f235",
+    "research/language-design/RT-01/T29-INTERACTING-RULES-01/run.py": "3c72c2e55a704dae1e2d498f580975fa4c78545f96501e8b7f6f20c05268f809"
+  }
+}

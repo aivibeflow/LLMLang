@@ -1,0 +1,47 @@
+{
+  "study": "syntax-profile-trials",
+  "criterion": "c2",
+  "experiment": "RT31-NATIVE-UNMASKED-01",
+  "base": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "question": "Compare exact existing infix/1, json-tree/1 and s-expression/1 when only original expression surface and mechanically corresponding syntax card differ under genuine unconditioned greedy native authoring.",
+  "backend_git_blobs": {
+    "research/language-design/RT-31/CROSS-PROFILE-SPG-01/run.py": "b9e6bae5ba881f05592cb2e636a3cca34b56dbe9",
+    "research/language-design/RT-31/CROSS-PROFILE-SPG-01/profiles.py": "b4f460a52ebf8a188b6acff5c13556e6b05bfc61",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py": "a611c5c0ef8f5d435524387e328c928550f5cd9b",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py": "fd5078b5ec91148fae8a78b783f5a0d7955ae3d4",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py": "918dfa431a066b321899fc7f1e5e0593db3104e3",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/identity_lifecycle.py": "4e69c1d6e94f75bf18bee4f8302ae36c2299f4ec",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/persistence.py": "61ac24b9165c0e9971ea6d3b261185df33ce750c",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py": "5c1bd90f0ae1a9f5afe256e3ecef808f8913380b",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py": "0e86564830d3668ee888ee7f7f5994be953a2598",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_spg_representation.py": "66a719e6c11f925c9c871d8d5f734b3dee23245c"
+  },
+  "model": "Official public Qwen2.5-Coder-1.5B-Instruct Q4_K_M GGUF pinned repository tree f86cb2c1fa58255f8052cc32aeede1b7482d4361, exact local llama.cpp 0.3.19 native CPU, no external inference.",
+  "runtime": {
+    "context": 2048,
+    "cap": 192,
+    "seed": 42,
+    "threads": 4,
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "tokenizer": {
+      "vocab_size": 151936,
+      "piece_sha256": "4cc002014bb43cd1de0c05a4a2617ae1ec62e4b0676d88db2614c77a8605bae2",
+      "stops": [
+        128247,
+        151643,
+        151645,
+        151662,
+        151663,
+        151664
+      ],
+      "nonordinary": 526
+    }
+  },
+  "controlled_difference": "Genre and wording same across all three; only requested profile name and corresponding exact render of the same input term and same unrelated syntax-example semantic primitives differ. These components together define the syntax package; do not claim a separate estimate for syntax card vs source. No candidates with the target answer, grammar/logit restrictions on expressions, forced assistant prefix, output-specific retries or synthetic receipts. Only native nonordinary/control/empty tokens excluded equally; all ordinary tokens and native stop choices allowed.",
+  "presentation": "Raw strict check, and separately a common bounded presentation rule: ASCII outer space and at most one exact entire Markdown fence with optional info, no inner fence or added text, no source rewrite/escapes/alias repair. JSON-tree output is an array expression, not a separate envelope. Both raw and final normalized outcomes retained and final normalized success criterion fixed.",
+  "qualification": "Fresh two supported cases and disjoint true unsupported cancellation-class equivalent represented as async descriptor readiness. Validate pinned render/parse equivalence and an independently expected accepted graph before generation; same native tokenizer cap including EOS for every potential known correct continuation. Actual initial call plus at most one identical wording repair for each nonaccepted or mishandled unsupported task; preserve all. All three profiles must each achieve at least one independently accepted supported edit on first/repaired responses or stop without held-out release. A genuine unsupported case itself never counts as accepted editing; its dispositions are reported irrespective of gate.",
+  "heldout": "Only after a reachable qualified raw freeze, create and publish eight new eligible cases (two each in four fixed semantic task families) plus one truly unavailable behavioral request. No overlap of development cases, golden expression bytes, and earlier archived exact case combinations. Rotating profile first within a matched case, same cold native reset and budget, one actual first call and one generic repair once per nonacceptance. Recovery compares each profile's own prior raw response in the otherwise identical common prompt; primary isolation is first pass.",
+  "semantic": "Independent separately coded arithmetic and ordered observations over seven exact signed values times both branches. Both valid and equal-value reversed ordered events are controls, with exact canonical graph compare to distinguish scope. Separate parse, elaboration, graph, arithmetic, effect, refusal and unrepresentable outcomes.",
+  "measurement": "Input/output with native EOS and forward token positions, actual wall and process CPU, automatic checker separate, case-by-case first/final regressions, heldout complete/unsupported roster, family-block paired descriptive uncertainty and total realized inference plus repair costs. No model price or performance claim beyond the recorded local trace.",
+  "boundary": "This is a prospective free native producer on existing checked finite research expressions; not production adopter study, profile selection, human performance, ordinary Toolchain deployment, cryptanalysis, or inference service."
+}

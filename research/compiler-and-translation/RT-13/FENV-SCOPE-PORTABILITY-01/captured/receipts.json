@@ -1,0 +1,432 @@
+{
+  "files": {
+    "host.c": "183fd5f8e2342faf0f974a0e5c191cd1b9e6f0951344dd1ba294b8b7e56707af",
+    "op.c": "2c52ffd1fe292d329dec97e4dc63dfbe44ae3b1d11d29d6ab0bd22f981aa11da",
+    "protocol.json": "f459046a192afb2cd2f1ad6d035bb67f00e0a2a2a61dbeb52d83dcd7e34b1a58"
+  },
+  "profiles": {
+    "aarch64": {
+      "cells": {
+        "O0": {
+          "add_instruction": "210f4c:      \tfadd\td0, d0, d1",
+          "artifact_sha256": "6063c4e322333c45ae244befc62c8d4bba6277b5cafc324ea65397cae7356614",
+          "headers": {
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/fenv.h": "c3917c9e49fce2589c5b163370088ba344870af7fe6a6f7872c911774b592c1e",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/floatn-common.h": "a8a1a20b3e3c9811b348f9f7c4a3825d0eae6b27615991d1ca50dd1338e32a00",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/floatn.h": "0107812ff89fac8a6ba3fe86421f0084852a95ff045d6831921ca76d2bc504c0",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/libc-header-start.h": "06256b79e2535489e5dce8c21854d3b0bd72d5479a3d013170f09261defc0a4f",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/long-double.h": "282526306b23eb61b06380eb9f4d28c5966cd5f7ac18dcfaea2f2e31f9baf783",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/stdint-intn.h": "88f639a4e588077b6edfad36b3bb045f0cc052b5f9d194f8e706ee27cd846f67",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/stdint-least.h": "f2f6cc431ef00e9182f7367cd06fb1130740c41a1f4dd1c61f146a1e761a4474",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/stdint-uintn.h": "8ce3858074e8073db1eed4d25d69b3c14d41e826fa2351c5fc5246bb546161f8",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/stdio_lim.h": "436ad57abe906d460631967c822c0622dc100da1e1bd3e0fa8879b6f7f2c6654",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/stdlib-float.h": "fdd6c94e471e2aa2e03bae449f993392a6593044490fc82601b77d7116381201",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/time64.h": "b0c5f25ce84037dda2c42408543a4616e129d70d6ebf10bd3ecc8b756466582a",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/timesize.h": "3956bd76413ece951102b22ff5e487beb9b8b8bac59e0e7ebd3282620f4ad49a",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/types.h": "74d92766725404961cc2908de587aeaf24a5a8ef49a0103c5d3fb9f9fe9dead0",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/types/FILE.h": "37515f78be386f2edad4746f2947c928f480728c56d9a94e25302ebbdaef3c96",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/types/__FILE.h": "26c909942e8a6bc82725e9c402f393aed9e32d94190257ddf71e1b5f819b4e5e",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/types/__fpos64_t.h": "8afae3abf006beb39fd9d4d4bae38745cdf08a91e6217ddf25833c8d4b04751b",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/types/__fpos_t.h": "603e58ab31ed75b7e0ab09a2ca94e99955f7fbc63310466321ce27c906227eb4",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/types/__mbstate_t.h": "c561df72d5b987ccbd022059fdb1bcb6899c3e94b403997a0576ef3e1afb0f94",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/types/struct_FILE.h": "5b1e0312496e150398e71409ffd203e00cdff92365772ffa6aa4a198c3b8ea53",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/typesizes.h": "5200f5bab1209f679456bf4b70aec2d4d94d3c551698c279312ec41738ae7415",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/wchar.h": "169453a3eb0c5e504b513fb3bad0bda7780bb84c7139c501e3deeb75ac731f35",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/wordsize.h": "bc2724bf06b708491bf9420d91dbd3a8a90f8f58580f47670d0af30483299500",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/features-time64.h": "89036fa88ac19881ddfb07d4e65beb620a083d770cbf1c925f148c9ea1ce5a63",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/features.h": "20c5358da5ab2353b26bda1b36e66400290fbd2b16d30a6a21dc16f4f22ab280",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/fenv.h": "c7041ee382571c46ad36e7bbb64bca991ae190a1dd0cc885dd7510100b6b7d17",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/gnu/stubs-lp64.h": "4e0206e34726006283e65605b9c74fa55b99a2d3bb02dffaf0b324482167985b",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/gnu/stubs.h": "4fc54fd0190796cad1125563ea8dedc53811c81bce7d79e9396afc15994a35ab",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/inttypes.h": "551dfff797d3f445de7045e134e5e7b057320febea176f9e5e0fb33ece1b8d69",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/stdc-predef.h": "82975831ea2d1f95b60225f37ddd6130225f0c3de2318674cb178fea661ad87b",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/stdint.h": "38751c3803361248b73bba3d8b48aa7015ccb94c2c31f247f587b157c4ee344a",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/stdio.h": "e5094b40bd7ab3bea3a4e80a4071069882c2e9a4488ff2b1b03174352a0db0b1",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/stdlib.h": "999cb2acafbb64984f99ee410a42dfd79815de184a0312d7c136e31795a952d2",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/string.h": "2829e08094d8e97155e863a0aa5ea37cf09d4ffcd6ce86e572571276c2e21a8a",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/sys/cdefs.h": "69a3c3625bac01b58ab781d02c7800592b5082c4ea962a456260dcf288216f68",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stdarg___gnuc_va_list.h": "feca975bfdfb254d17458a8e3d51f8ad6d9bdc9fd6287727f0f8b2fb81fcb0b0",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_null.h": "b1d71b08563ab3d2c22a1e4f8ddf4d9a1111c89e9404b859a45c307e8ebc6c69",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_size_t.h": "d86ddc0238da09b385846ebef814ffc50a44e40cf85d4e3793f485952b7e73ad",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_wchar_t.h": "1900d4998aef3698b06399ed686db0c21e26509b08638a25734fb97ae89b1001",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/stdarg.h": "ce6e43d79dc89b50208ecf259b1ffd519f5a78cd3a2c7fcaac6386f376b89fef",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/stddef.h": "b3e62a046ddf28d09eedebe6eb9461cb7060e47cad2c69964b222c4eea10347e"
+          },
+          "ir_sha256": "f209b54edaab40eaca85719cd21f2719ccf0b9da6bdc7249fb6501be2c77ca55",
+          "loaded": [
+            "libm.so.6 => /lib/libm.so.6",
+            "libc.so.6 => /lib/libc.so.6"
+          ],
+          "machine": "AArch64",
+          "raw_sha256": {
+            "37": "8543b9cb9b09fb14217ae21b0894cd5ad3f996ff116892c3ae09a551eab79427",
+            "91": "98fd486571380f83d963ddc9ce383099f3abe98d3c1b973768ba059b33d841c4"
+          }
+        },
+        "O2": {
+          "add_instruction": "210c34:      \tfadd\td0, d0, d1",
+          "artifact_sha256": "1e159fe17be218c7cd667e86be92de6d8e45cf52f87ac6348151df5fae898263",
+          "headers": {
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/fenv.h": "c3917c9e49fce2589c5b163370088ba344870af7fe6a6f7872c911774b592c1e",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/floatn-common.h": "a8a1a20b3e3c9811b348f9f7c4a3825d0eae6b27615991d1ca50dd1338e32a00",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/floatn.h": "0107812ff89fac8a6ba3fe86421f0084852a95ff045d6831921ca76d2bc504c0",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/libc-header-start.h": "06256b79e2535489e5dce8c21854d3b0bd72d5479a3d013170f09261defc0a4f",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/long-double.h": "282526306b23eb61b06380eb9f4d28c5966cd5f7ac18dcfaea2f2e31f9baf783",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/stdint-intn.h": "88f639a4e588077b6edfad36b3bb045f0cc052b5f9d194f8e706ee27cd846f67",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/stdint-least.h": "f2f6cc431ef00e9182f7367cd06fb1130740c41a1f4dd1c61f146a1e761a4474",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/stdint-uintn.h": "8ce3858074e8073db1eed4d25d69b3c14d41e826fa2351c5fc5246bb546161f8",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/stdio.h": "182891bcd563185c52e7c01f4fdbd885f943f70682dd758ceab319eeaf917c08",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/stdio_lim.h": "436ad57abe906d460631967c822c0622dc100da1e1bd3e0fa8879b6f7f2c6654",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/stdlib-bsearch.h": "231afa57a5d88ab4ede48d5d0808f7343986405ee89f85505dd06e1d31971a88",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/stdlib-float.h": "fdd6c94e471e2aa2e03bae449f993392a6593044490fc82601b77d7116381201",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/time64.h": "b0c5f25ce84037dda2c42408543a4616e129d70d6ebf10bd3ecc8b756466582a",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/timesize.h": "3956bd76413ece951102b22ff5e487beb9b8b8bac59e0e7ebd3282620f4ad49a",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/types.h": "74d92766725404961cc2908de587aeaf24a5a8ef49a0103c5d3fb9f9fe9dead0",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/types/FILE.h": "37515f78be386f2edad4746f2947c928f480728c56d9a94e25302ebbdaef3c96",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/types/__FILE.h": "26c909942e8a6bc82725e9c402f393aed9e32d94190257ddf71e1b5f819b4e5e",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/types/__fpos64_t.h": "8afae3abf006beb39fd9d4d4bae38745cdf08a91e6217ddf25833c8d4b04751b",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/types/__fpos_t.h": "603e58ab31ed75b7e0ab09a2ca94e99955f7fbc63310466321ce27c906227eb4",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/types/__mbstate_t.h": "c561df72d5b987ccbd022059fdb1bcb6899c3e94b403997a0576ef3e1afb0f94",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/types/struct_FILE.h": "5b1e0312496e150398e71409ffd203e00cdff92365772ffa6aa4a198c3b8ea53",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/typesizes.h": "5200f5bab1209f679456bf4b70aec2d4d94d3c551698c279312ec41738ae7415",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/wchar.h": "169453a3eb0c5e504b513fb3bad0bda7780bb84c7139c501e3deeb75ac731f35",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/bits/wordsize.h": "bc2724bf06b708491bf9420d91dbd3a8a90f8f58580f47670d0af30483299500",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/features-time64.h": "89036fa88ac19881ddfb07d4e65beb620a083d770cbf1c925f148c9ea1ce5a63",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/features.h": "20c5358da5ab2353b26bda1b36e66400290fbd2b16d30a6a21dc16f4f22ab280",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/fenv.h": "c7041ee382571c46ad36e7bbb64bca991ae190a1dd0cc885dd7510100b6b7d17",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/gnu/stubs-lp64.h": "4e0206e34726006283e65605b9c74fa55b99a2d3bb02dffaf0b324482167985b",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/gnu/stubs.h": "4fc54fd0190796cad1125563ea8dedc53811c81bce7d79e9396afc15994a35ab",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/inttypes.h": "551dfff797d3f445de7045e134e5e7b057320febea176f9e5e0fb33ece1b8d69",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/stdc-predef.h": "82975831ea2d1f95b60225f37ddd6130225f0c3de2318674cb178fea661ad87b",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/stdint.h": "38751c3803361248b73bba3d8b48aa7015ccb94c2c31f247f587b157c4ee344a",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/stdio.h": "e5094b40bd7ab3bea3a4e80a4071069882c2e9a4488ff2b1b03174352a0db0b1",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/stdlib.h": "999cb2acafbb64984f99ee410a42dfd79815de184a0312d7c136e31795a952d2",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/string.h": "2829e08094d8e97155e863a0aa5ea37cf09d4ffcd6ce86e572571276c2e21a8a",
+            "llmlang-cross-sysroots/usr/aarch64-linux-gnu/include/sys/cdefs.h": "69a3c3625bac01b58ab781d02c7800592b5082c4ea962a456260dcf288216f68",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stdarg___gnuc_va_list.h": "feca975bfdfb254d17458a8e3d51f8ad6d9bdc9fd6287727f0f8b2fb81fcb0b0",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_null.h": "b1d71b08563ab3d2c22a1e4f8ddf4d9a1111c89e9404b859a45c307e8ebc6c69",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_size_t.h": "d86ddc0238da09b385846ebef814ffc50a44e40cf85d4e3793f485952b7e73ad",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_wchar_t.h": "1900d4998aef3698b06399ed686db0c21e26509b08638a25734fb97ae89b1001",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/stdarg.h": "ce6e43d79dc89b50208ecf259b1ffd519f5a78cd3a2c7fcaac6386f376b89fef",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/stddef.h": "b3e62a046ddf28d09eedebe6eb9461cb7060e47cad2c69964b222c4eea10347e"
+          },
+          "ir_sha256": "86801d3e7025a9a48424b2490253d7e3ca8d4cb166a5e6a3dad8dcd10d8d2fdc",
+          "loaded": [
+            "libm.so.6 => /lib/libm.so.6",
+            "libc.so.6 => /lib/libc.so.6"
+          ],
+          "machine": "AArch64",
+          "raw_sha256": {
+            "37": "8543b9cb9b09fb14217ae21b0894cd5ad3f996ff116892c3ae09a551eab79427",
+            "91": "98fd486571380f83d963ddc9ce383099f3abe98d3c1b973768ba059b33d841c4"
+          }
+        }
+      },
+      "crt": {
+        "crt1.o": "dcb22c83c2382211d3bf03be7dc430e45e2e902e1947e1f525c2905c3123cd40",
+        "crti.o": "4cd4fb7ae57f7925a641e857510ac8cbb5bc5d78b8586c28d8a1b788c82c63ad",
+        "crtn.o": "d215867c82f4b5b5cc82c3472b5c1500322e82798fb204e0a6bb1ead36b7d528"
+      },
+      "interpreter": "/lib/ld-linux-aarch64.so.1",
+      "runtime_libraries": {
+        "ld-linux-aarch64.so.1": "393ca646b316f6cb31dc82dc72becff344bf6491458f98c07036fea73f1db55e",
+        "libc.so.6": "ce67859ef338d8558a7fd7cff9a1effe5677ff9f7eea90641a2c051c51fab7ac",
+        "libm.so.6": "fe75028c52adec4e142318a4edc760f474cf33af841035438888fc4c9a141cf3"
+      }
+    },
+    "riscv64": {
+      "cells": {
+        "O0": {
+          "add_instruction": "11dbe:      \tfadd.d\tfa0, fa5, fa4",
+          "artifact_sha256": "502e1b69f675a42da10c012f95720f5b860e920e3646fee992238dafdfbb8c10",
+          "headers": {
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/fenv.h": "a30a57b3f24f4b7e843376d7b734ee70ffc4de8f4d305ddefa4ee148efc63f5f",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/floatn-common.h": "a8a1a20b3e3c9811b348f9f7c4a3825d0eae6b27615991d1ca50dd1338e32a00",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/floatn.h": "0107812ff89fac8a6ba3fe86421f0084852a95ff045d6831921ca76d2bc504c0",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/libc-header-start.h": "06256b79e2535489e5dce8c21854d3b0bd72d5479a3d013170f09261defc0a4f",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/long-double.h": "282526306b23eb61b06380eb9f4d28c5966cd5f7ac18dcfaea2f2e31f9baf783",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/stdint-intn.h": "88f639a4e588077b6edfad36b3bb045f0cc052b5f9d194f8e706ee27cd846f67",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/stdint-least.h": "f2f6cc431ef00e9182f7367cd06fb1130740c41a1f4dd1c61f146a1e761a4474",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/stdint-uintn.h": "8ce3858074e8073db1eed4d25d69b3c14d41e826fa2351c5fc5246bb546161f8",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/stdio_lim.h": "436ad57abe906d460631967c822c0622dc100da1e1bd3e0fa8879b6f7f2c6654",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/stdlib-float.h": "fdd6c94e471e2aa2e03bae449f993392a6593044490fc82601b77d7116381201",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/time64.h": "3f3b08f67a477815399fc1250b4bec613f4c9771d26eef0d11b6cc126caa2aff",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/timesize.h": "3956bd76413ece951102b22ff5e487beb9b8b8bac59e0e7ebd3282620f4ad49a",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/types.h": "74d92766725404961cc2908de587aeaf24a5a8ef49a0103c5d3fb9f9fe9dead0",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/types/FILE.h": "37515f78be386f2edad4746f2947c928f480728c56d9a94e25302ebbdaef3c96",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/types/__FILE.h": "26c909942e8a6bc82725e9c402f393aed9e32d94190257ddf71e1b5f819b4e5e",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/types/__fpos64_t.h": "8afae3abf006beb39fd9d4d4bae38745cdf08a91e6217ddf25833c8d4b04751b",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/types/__fpos_t.h": "603e58ab31ed75b7e0ab09a2ca94e99955f7fbc63310466321ce27c906227eb4",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/types/__mbstate_t.h": "c561df72d5b987ccbd022059fdb1bcb6899c3e94b403997a0576ef3e1afb0f94",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/types/struct_FILE.h": "5b1e0312496e150398e71409ffd203e00cdff92365772ffa6aa4a198c3b8ea53",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/typesizes.h": "5200f5bab1209f679456bf4b70aec2d4d94d3c551698c279312ec41738ae7415",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/wchar.h": "169453a3eb0c5e504b513fb3bad0bda7780bb84c7139c501e3deeb75ac731f35",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/wordsize.h": "4aba803831d034179dd4bed9393a44522b8e8a7784243661dc32550b2db1e521",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/features-time64.h": "89036fa88ac19881ddfb07d4e65beb620a083d770cbf1c925f148c9ea1ce5a63",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/features.h": "20c5358da5ab2353b26bda1b36e66400290fbd2b16d30a6a21dc16f4f22ab280",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/fenv.h": "c7041ee382571c46ad36e7bbb64bca991ae190a1dd0cc885dd7510100b6b7d17",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/gnu/stubs-lp64d.h": "ed7d5ae2987264d7280c59e43aba0804606676fa4daab438d0a48bad9dfb6662",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/gnu/stubs.h": "88615162231600f0d0663d9083ea4562f61090ea6f21173a5d74bfbaaf0e3a4c",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/inttypes.h": "551dfff797d3f445de7045e134e5e7b057320febea176f9e5e0fb33ece1b8d69",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/stdc-predef.h": "82975831ea2d1f95b60225f37ddd6130225f0c3de2318674cb178fea661ad87b",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/stdint.h": "38751c3803361248b73bba3d8b48aa7015ccb94c2c31f247f587b157c4ee344a",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/stdio.h": "e5094b40bd7ab3bea3a4e80a4071069882c2e9a4488ff2b1b03174352a0db0b1",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/stdlib.h": "999cb2acafbb64984f99ee410a42dfd79815de184a0312d7c136e31795a952d2",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/string.h": "2829e08094d8e97155e863a0aa5ea37cf09d4ffcd6ce86e572571276c2e21a8a",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/sys/cdefs.h": "69a3c3625bac01b58ab781d02c7800592b5082c4ea962a456260dcf288216f68",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stdarg___gnuc_va_list.h": "feca975bfdfb254d17458a8e3d51f8ad6d9bdc9fd6287727f0f8b2fb81fcb0b0",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_null.h": "b1d71b08563ab3d2c22a1e4f8ddf4d9a1111c89e9404b859a45c307e8ebc6c69",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_size_t.h": "d86ddc0238da09b385846ebef814ffc50a44e40cf85d4e3793f485952b7e73ad",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_wchar_t.h": "1900d4998aef3698b06399ed686db0c21e26509b08638a25734fb97ae89b1001",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/stdarg.h": "ce6e43d79dc89b50208ecf259b1ffd519f5a78cd3a2c7fcaac6386f376b89fef",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/stddef.h": "b3e62a046ddf28d09eedebe6eb9461cb7060e47cad2c69964b222c4eea10347e"
+          },
+          "ir_sha256": "64f33342503ea482e8a6725a2530cf9371f4a52b8f3c8dd61637bb2a77bade53",
+          "loaded": [
+            "libm.so.6 => /lib/libm.so.6",
+            "libc.so.6 => /lib/libc.so.6"
+          ],
+          "machine": "RISC-V",
+          "raw_sha256": {
+            "37": "8543b9cb9b09fb14217ae21b0894cd5ad3f996ff116892c3ae09a551eab79427",
+            "91": "98fd486571380f83d963ddc9ce383099f3abe98d3c1b973768ba059b33d841c4"
+          }
+        },
+        "O2": {
+          "add_instruction": "11e4e:      \tfadd.d\tfa0, fa0, fa1",
+          "artifact_sha256": "961c1f4448fe5beefa1bcebf6a661403377158aa2c90724ff8aeda56a478d618",
+          "headers": {
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/fenv.h": "a30a57b3f24f4b7e843376d7b734ee70ffc4de8f4d305ddefa4ee148efc63f5f",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/floatn-common.h": "a8a1a20b3e3c9811b348f9f7c4a3825d0eae6b27615991d1ca50dd1338e32a00",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/floatn.h": "0107812ff89fac8a6ba3fe86421f0084852a95ff045d6831921ca76d2bc504c0",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/libc-header-start.h": "06256b79e2535489e5dce8c21854d3b0bd72d5479a3d013170f09261defc0a4f",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/long-double.h": "282526306b23eb61b06380eb9f4d28c5966cd5f7ac18dcfaea2f2e31f9baf783",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/stdint-intn.h": "88f639a4e588077b6edfad36b3bb045f0cc052b5f9d194f8e706ee27cd846f67",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/stdint-least.h": "f2f6cc431ef00e9182f7367cd06fb1130740c41a1f4dd1c61f146a1e761a4474",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/stdint-uintn.h": "8ce3858074e8073db1eed4d25d69b3c14d41e826fa2351c5fc5246bb546161f8",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/stdio.h": "182891bcd563185c52e7c01f4fdbd885f943f70682dd758ceab319eeaf917c08",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/stdio_lim.h": "436ad57abe906d460631967c822c0622dc100da1e1bd3e0fa8879b6f7f2c6654",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/stdlib-bsearch.h": "231afa57a5d88ab4ede48d5d0808f7343986405ee89f85505dd06e1d31971a88",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/stdlib-float.h": "fdd6c94e471e2aa2e03bae449f993392a6593044490fc82601b77d7116381201",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/time64.h": "3f3b08f67a477815399fc1250b4bec613f4c9771d26eef0d11b6cc126caa2aff",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/timesize.h": "3956bd76413ece951102b22ff5e487beb9b8b8bac59e0e7ebd3282620f4ad49a",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/types.h": "74d92766725404961cc2908de587aeaf24a5a8ef49a0103c5d3fb9f9fe9dead0",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/types/FILE.h": "37515f78be386f2edad4746f2947c928f480728c56d9a94e25302ebbdaef3c96",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/types/__FILE.h": "26c909942e8a6bc82725e9c402f393aed9e32d94190257ddf71e1b5f819b4e5e",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/types/__fpos64_t.h": "8afae3abf006beb39fd9d4d4bae38745cdf08a91e6217ddf25833c8d4b04751b",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/types/__fpos_t.h": "603e58ab31ed75b7e0ab09a2ca94e99955f7fbc63310466321ce27c906227eb4",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/types/__mbstate_t.h": "c561df72d5b987ccbd022059fdb1bcb6899c3e94b403997a0576ef3e1afb0f94",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/types/struct_FILE.h": "5b1e0312496e150398e71409ffd203e00cdff92365772ffa6aa4a198c3b8ea53",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/typesizes.h": "5200f5bab1209f679456bf4b70aec2d4d94d3c551698c279312ec41738ae7415",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/wchar.h": "169453a3eb0c5e504b513fb3bad0bda7780bb84c7139c501e3deeb75ac731f35",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/bits/wordsize.h": "4aba803831d034179dd4bed9393a44522b8e8a7784243661dc32550b2db1e521",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/features-time64.h": "89036fa88ac19881ddfb07d4e65beb620a083d770cbf1c925f148c9ea1ce5a63",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/features.h": "20c5358da5ab2353b26bda1b36e66400290fbd2b16d30a6a21dc16f4f22ab280",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/fenv.h": "c7041ee382571c46ad36e7bbb64bca991ae190a1dd0cc885dd7510100b6b7d17",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/gnu/stubs-lp64d.h": "ed7d5ae2987264d7280c59e43aba0804606676fa4daab438d0a48bad9dfb6662",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/gnu/stubs.h": "88615162231600f0d0663d9083ea4562f61090ea6f21173a5d74bfbaaf0e3a4c",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/inttypes.h": "551dfff797d3f445de7045e134e5e7b057320febea176f9e5e0fb33ece1b8d69",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/stdc-predef.h": "82975831ea2d1f95b60225f37ddd6130225f0c3de2318674cb178fea661ad87b",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/stdint.h": "38751c3803361248b73bba3d8b48aa7015ccb94c2c31f247f587b157c4ee344a",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/stdio.h": "e5094b40bd7ab3bea3a4e80a4071069882c2e9a4488ff2b1b03174352a0db0b1",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/stdlib.h": "999cb2acafbb64984f99ee410a42dfd79815de184a0312d7c136e31795a952d2",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/string.h": "2829e08094d8e97155e863a0aa5ea37cf09d4ffcd6ce86e572571276c2e21a8a",
+            "llmlang-cross-sysroots/usr/riscv64-linux-gnu/include/sys/cdefs.h": "69a3c3625bac01b58ab781d02c7800592b5082c4ea962a456260dcf288216f68",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stdarg___gnuc_va_list.h": "feca975bfdfb254d17458a8e3d51f8ad6d9bdc9fd6287727f0f8b2fb81fcb0b0",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_null.h": "b1d71b08563ab3d2c22a1e4f8ddf4d9a1111c89e9404b859a45c307e8ebc6c69",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_size_t.h": "d86ddc0238da09b385846ebef814ffc50a44e40cf85d4e3793f485952b7e73ad",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_wchar_t.h": "1900d4998aef3698b06399ed686db0c21e26509b08638a25734fb97ae89b1001",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/stdarg.h": "ce6e43d79dc89b50208ecf259b1ffd519f5a78cd3a2c7fcaac6386f376b89fef",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/stddef.h": "b3e62a046ddf28d09eedebe6eb9461cb7060e47cad2c69964b222c4eea10347e"
+          },
+          "ir_sha256": "b35d04254ab39f18299c7b1ea151fbfde90cc6331d948628150755da1340ec9a",
+          "loaded": [
+            "libm.so.6 => /lib/libm.so.6",
+            "libc.so.6 => /lib/libc.so.6"
+          ],
+          "machine": "RISC-V",
+          "raw_sha256": {
+            "37": "8543b9cb9b09fb14217ae21b0894cd5ad3f996ff116892c3ae09a551eab79427",
+            "91": "98fd486571380f83d963ddc9ce383099f3abe98d3c1b973768ba059b33d841c4"
+          }
+        }
+      },
+      "crt": {
+        "crt1.o": "6527188eed3c2bc1bb67d4587900824bc3210255c01d1c70146bc9a6e98c6687",
+        "crti.o": "1eae9f0c551637d7c62aeb82378bf189c178aad4d79fb7f36eb5c07e2c7b459e",
+        "crtn.o": "1eae9f0c551637d7c62aeb82378bf189c178aad4d79fb7f36eb5c07e2c7b459e"
+      },
+      "interpreter": "/lib/ld-linux-riscv64-lp64d.so.1",
+      "runtime_libraries": {
+        "ld-linux-riscv64-lp64d.so.1": "7e97103205227da46cf46b338dba685e4ecc9b6b652a48bb3dd927c3ec8d666f",
+        "libc.so.6": "1e622659e9326dc1ac21ec914fa09343489c5c1341df7ec3b37b3acb0db9077f",
+        "libm.so.6": "3811c55d255255e75b7fddf0568c8ffe1d88e625d9ad442e09267576e8dc4d3f"
+      }
+    },
+    "x86_64": {
+      "cells": {
+        "O0": {
+          "add_instruction": "1668:      \taddsd\t%xmm1, %xmm0",
+          "artifact_sha256": "c82777c65f732c383a1a9307d347d0a08802882378ec3187f0ded5e5e61f7c4c",
+          "headers": {
+            "/usr/include/features-time64.h": "89036fa88ac19881ddfb07d4e65beb620a083d770cbf1c925f148c9ea1ce5a63",
+            "/usr/include/features.h": "20c5358da5ab2353b26bda1b36e66400290fbd2b16d30a6a21dc16f4f22ab280",
+            "/usr/include/fenv.h": "c7041ee382571c46ad36e7bbb64bca991ae190a1dd0cc885dd7510100b6b7d17",
+            "/usr/include/inttypes.h": "551dfff797d3f445de7045e134e5e7b057320febea176f9e5e0fb33ece1b8d69",
+            "/usr/include/stdc-predef.h": "82975831ea2d1f95b60225f37ddd6130225f0c3de2318674cb178fea661ad87b",
+            "/usr/include/stdint.h": "38751c3803361248b73bba3d8b48aa7015ccb94c2c31f247f587b157c4ee344a",
+            "/usr/include/stdio.h": "e5094b40bd7ab3bea3a4e80a4071069882c2e9a4488ff2b1b03174352a0db0b1",
+            "/usr/include/stdlib.h": "999cb2acafbb64984f99ee410a42dfd79815de184a0312d7c136e31795a952d2",
+            "/usr/include/string.h": "2829e08094d8e97155e863a0aa5ea37cf09d4ffcd6ce86e572571276c2e21a8a",
+            "/usr/include/x86_64-linux-gnu/bits/fenv.h": "66736e50e7e29aca7293e465d7fbe0d3042d4b714987d6e86f8bcbcb4a95e823",
+            "/usr/include/x86_64-linux-gnu/bits/floatn-common.h": "a8a1a20b3e3c9811b348f9f7c4a3825d0eae6b27615991d1ca50dd1338e32a00",
+            "/usr/include/x86_64-linux-gnu/bits/floatn.h": "959a6fafb663ca665daa89066124c126291603e14d727d8a1d59823e9fd92451",
+            "/usr/include/x86_64-linux-gnu/bits/libc-header-start.h": "06256b79e2535489e5dce8c21854d3b0bd72d5479a3d013170f09261defc0a4f",
+            "/usr/include/x86_64-linux-gnu/bits/long-double.h": "30f74e9207fbbbe7fafb7b5e3e54124997abc44549506c514f2adae054ee3d56",
+            "/usr/include/x86_64-linux-gnu/bits/stdint-intn.h": "88f639a4e588077b6edfad36b3bb045f0cc052b5f9d194f8e706ee27cd846f67",
+            "/usr/include/x86_64-linux-gnu/bits/stdint-least.h": "f2f6cc431ef00e9182f7367cd06fb1130740c41a1f4dd1c61f146a1e761a4474",
+            "/usr/include/x86_64-linux-gnu/bits/stdint-uintn.h": "8ce3858074e8073db1eed4d25d69b3c14d41e826fa2351c5fc5246bb546161f8",
+            "/usr/include/x86_64-linux-gnu/bits/stdio_lim.h": "436ad57abe906d460631967c822c0622dc100da1e1bd3e0fa8879b6f7f2c6654",
+            "/usr/include/x86_64-linux-gnu/bits/stdlib-float.h": "fdd6c94e471e2aa2e03bae449f993392a6593044490fc82601b77d7116381201",
+            "/usr/include/x86_64-linux-gnu/bits/time64.h": "b0c5f25ce84037dda2c42408543a4616e129d70d6ebf10bd3ecc8b756466582a",
+            "/usr/include/x86_64-linux-gnu/bits/timesize.h": "d949eed9646ca5916b338e1f02ffaf31a4c62907738805aba4ffa329a365f8f2",
+            "/usr/include/x86_64-linux-gnu/bits/types.h": "74d92766725404961cc2908de587aeaf24a5a8ef49a0103c5d3fb9f9fe9dead0",
+            "/usr/include/x86_64-linux-gnu/bits/types/FILE.h": "37515f78be386f2edad4746f2947c928f480728c56d9a94e25302ebbdaef3c96",
+            "/usr/include/x86_64-linux-gnu/bits/types/__FILE.h": "26c909942e8a6bc82725e9c402f393aed9e32d94190257ddf71e1b5f819b4e5e",
+            "/usr/include/x86_64-linux-gnu/bits/types/__fpos64_t.h": "8afae3abf006beb39fd9d4d4bae38745cdf08a91e6217ddf25833c8d4b04751b",
+            "/usr/include/x86_64-linux-gnu/bits/types/__fpos_t.h": "603e58ab31ed75b7e0ab09a2ca94e99955f7fbc63310466321ce27c906227eb4",
+            "/usr/include/x86_64-linux-gnu/bits/types/__mbstate_t.h": "c561df72d5b987ccbd022059fdb1bcb6899c3e94b403997a0576ef3e1afb0f94",
+            "/usr/include/x86_64-linux-gnu/bits/types/struct_FILE.h": "5b1e0312496e150398e71409ffd203e00cdff92365772ffa6aa4a198c3b8ea53",
+            "/usr/include/x86_64-linux-gnu/bits/typesizes.h": "49656ffcee2a7091ae16f8ad737c63c1d3e06ecdb84c3fa1c6f65b0b6784262a",
+            "/usr/include/x86_64-linux-gnu/bits/wchar.h": "169453a3eb0c5e504b513fb3bad0bda7780bb84c7139c501e3deeb75ac731f35",
+            "/usr/include/x86_64-linux-gnu/bits/wordsize.h": "948177c0fc84c4746588f62252029880ec4c6f88b743ba55d952f980303ebfbb",
+            "/usr/include/x86_64-linux-gnu/gnu/stubs-64.h": "0b6ab3e2ed3ba79b30fe6ba81a68fc41f57965b8d56662763633431b703c9289",
+            "/usr/include/x86_64-linux-gnu/gnu/stubs.h": "ef444295a0a9e8f5c40918399a00cc91ba0bd79774110cdf6e652baa6cfadb2e",
+            "/usr/include/x86_64-linux-gnu/sys/cdefs.h": "69a3c3625bac01b58ab781d02c7800592b5082c4ea962a456260dcf288216f68",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stdarg___gnuc_va_list.h": "feca975bfdfb254d17458a8e3d51f8ad6d9bdc9fd6287727f0f8b2fb81fcb0b0",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_null.h": "b1d71b08563ab3d2c22a1e4f8ddf4d9a1111c89e9404b859a45c307e8ebc6c69",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_size_t.h": "d86ddc0238da09b385846ebef814ffc50a44e40cf85d4e3793f485952b7e73ad",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_wchar_t.h": "1900d4998aef3698b06399ed686db0c21e26509b08638a25734fb97ae89b1001",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/inttypes.h": "5433291db785860ede1e69d234a77f0536e004d4f9b2db916def7748432fe84d",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/stdarg.h": "ce6e43d79dc89b50208ecf259b1ffd519f5a78cd3a2c7fcaac6386f376b89fef",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/stddef.h": "b3e62a046ddf28d09eedebe6eb9461cb7060e47cad2c69964b222c4eea10347e",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/stdint.h": "655616d8fcb2c92b38c039019685c658c2346b3dd0021aed4ea057b43f621247"
+          },
+          "ir_sha256": "af2eb9f850b11901f5fdac8d7b510b8b12da9fe683430bebe9498b1047e63134",
+          "loaded": [
+            "libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6",
+            "libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6"
+          ],
+          "machine": "Advanced Micro Devices X86-64",
+          "raw_sha256": {
+            "37": "8543b9cb9b09fb14217ae21b0894cd5ad3f996ff116892c3ae09a551eab79427",
+            "91": "98fd486571380f83d963ddc9ce383099f3abe98d3c1b973768ba059b33d841c4"
+          }
+        },
+        "O2": {
+          "add_instruction": "1510:      \taddsd\t%xmm1, %xmm0",
+          "artifact_sha256": "98e5c402c9f32149604ab869ece83b003ce70a1aed2f9420cc35858da57b9695",
+          "headers": {
+            "/usr/include/features-time64.h": "89036fa88ac19881ddfb07d4e65beb620a083d770cbf1c925f148c9ea1ce5a63",
+            "/usr/include/features.h": "20c5358da5ab2353b26bda1b36e66400290fbd2b16d30a6a21dc16f4f22ab280",
+            "/usr/include/fenv.h": "c7041ee382571c46ad36e7bbb64bca991ae190a1dd0cc885dd7510100b6b7d17",
+            "/usr/include/inttypes.h": "551dfff797d3f445de7045e134e5e7b057320febea176f9e5e0fb33ece1b8d69",
+            "/usr/include/stdc-predef.h": "82975831ea2d1f95b60225f37ddd6130225f0c3de2318674cb178fea661ad87b",
+            "/usr/include/stdint.h": "38751c3803361248b73bba3d8b48aa7015ccb94c2c31f247f587b157c4ee344a",
+            "/usr/include/stdio.h": "e5094b40bd7ab3bea3a4e80a4071069882c2e9a4488ff2b1b03174352a0db0b1",
+            "/usr/include/stdlib.h": "999cb2acafbb64984f99ee410a42dfd79815de184a0312d7c136e31795a952d2",
+            "/usr/include/string.h": "2829e08094d8e97155e863a0aa5ea37cf09d4ffcd6ce86e572571276c2e21a8a",
+            "/usr/include/x86_64-linux-gnu/bits/fenv.h": "66736e50e7e29aca7293e465d7fbe0d3042d4b714987d6e86f8bcbcb4a95e823",
+            "/usr/include/x86_64-linux-gnu/bits/floatn-common.h": "a8a1a20b3e3c9811b348f9f7c4a3825d0eae6b27615991d1ca50dd1338e32a00",
+            "/usr/include/x86_64-linux-gnu/bits/floatn.h": "959a6fafb663ca665daa89066124c126291603e14d727d8a1d59823e9fd92451",
+            "/usr/include/x86_64-linux-gnu/bits/libc-header-start.h": "06256b79e2535489e5dce8c21854d3b0bd72d5479a3d013170f09261defc0a4f",
+            "/usr/include/x86_64-linux-gnu/bits/long-double.h": "30f74e9207fbbbe7fafb7b5e3e54124997abc44549506c514f2adae054ee3d56",
+            "/usr/include/x86_64-linux-gnu/bits/stdint-intn.h": "88f639a4e588077b6edfad36b3bb045f0cc052b5f9d194f8e706ee27cd846f67",
+            "/usr/include/x86_64-linux-gnu/bits/stdint-least.h": "f2f6cc431ef00e9182f7367cd06fb1130740c41a1f4dd1c61f146a1e761a4474",
+            "/usr/include/x86_64-linux-gnu/bits/stdint-uintn.h": "8ce3858074e8073db1eed4d25d69b3c14d41e826fa2351c5fc5246bb546161f8",
+            "/usr/include/x86_64-linux-gnu/bits/stdio.h": "182891bcd563185c52e7c01f4fdbd885f943f70682dd758ceab319eeaf917c08",
+            "/usr/include/x86_64-linux-gnu/bits/stdio_lim.h": "436ad57abe906d460631967c822c0622dc100da1e1bd3e0fa8879b6f7f2c6654",
+            "/usr/include/x86_64-linux-gnu/bits/stdlib-bsearch.h": "231afa57a5d88ab4ede48d5d0808f7343986405ee89f85505dd06e1d31971a88",
+            "/usr/include/x86_64-linux-gnu/bits/stdlib-float.h": "fdd6c94e471e2aa2e03bae449f993392a6593044490fc82601b77d7116381201",
+            "/usr/include/x86_64-linux-gnu/bits/time64.h": "b0c5f25ce84037dda2c42408543a4616e129d70d6ebf10bd3ecc8b756466582a",
+            "/usr/include/x86_64-linux-gnu/bits/timesize.h": "d949eed9646ca5916b338e1f02ffaf31a4c62907738805aba4ffa329a365f8f2",
+            "/usr/include/x86_64-linux-gnu/bits/types.h": "74d92766725404961cc2908de587aeaf24a5a8ef49a0103c5d3fb9f9fe9dead0",
+            "/usr/include/x86_64-linux-gnu/bits/types/FILE.h": "37515f78be386f2edad4746f2947c928f480728c56d9a94e25302ebbdaef3c96",
+            "/usr/include/x86_64-linux-gnu/bits/types/__FILE.h": "26c909942e8a6bc82725e9c402f393aed9e32d94190257ddf71e1b5f819b4e5e",
+            "/usr/include/x86_64-linux-gnu/bits/types/__fpos64_t.h": "8afae3abf006beb39fd9d4d4bae38745cdf08a91e6217ddf25833c8d4b04751b",
+            "/usr/include/x86_64-linux-gnu/bits/types/__fpos_t.h": "603e58ab31ed75b7e0ab09a2ca94e99955f7fbc63310466321ce27c906227eb4",
+            "/usr/include/x86_64-linux-gnu/bits/types/__mbstate_t.h": "c561df72d5b987ccbd022059fdb1bcb6899c3e94b403997a0576ef3e1afb0f94",
+            "/usr/include/x86_64-linux-gnu/bits/types/struct_FILE.h": "5b1e0312496e150398e71409ffd203e00cdff92365772ffa6aa4a198c3b8ea53",
+            "/usr/include/x86_64-linux-gnu/bits/typesizes.h": "49656ffcee2a7091ae16f8ad737c63c1d3e06ecdb84c3fa1c6f65b0b6784262a",
+            "/usr/include/x86_64-linux-gnu/bits/wchar.h": "169453a3eb0c5e504b513fb3bad0bda7780bb84c7139c501e3deeb75ac731f35",
+            "/usr/include/x86_64-linux-gnu/bits/wordsize.h": "948177c0fc84c4746588f62252029880ec4c6f88b743ba55d952f980303ebfbb",
+            "/usr/include/x86_64-linux-gnu/gnu/stubs-64.h": "0b6ab3e2ed3ba79b30fe6ba81a68fc41f57965b8d56662763633431b703c9289",
+            "/usr/include/x86_64-linux-gnu/gnu/stubs.h": "ef444295a0a9e8f5c40918399a00cc91ba0bd79774110cdf6e652baa6cfadb2e",
+            "/usr/include/x86_64-linux-gnu/sys/cdefs.h": "69a3c3625bac01b58ab781d02c7800592b5082c4ea962a456260dcf288216f68",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stdarg___gnuc_va_list.h": "feca975bfdfb254d17458a8e3d51f8ad6d9bdc9fd6287727f0f8b2fb81fcb0b0",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_null.h": "b1d71b08563ab3d2c22a1e4f8ddf4d9a1111c89e9404b859a45c307e8ebc6c69",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_size_t.h": "d86ddc0238da09b385846ebef814ffc50a44e40cf85d4e3793f485952b7e73ad",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/__stddef_wchar_t.h": "1900d4998aef3698b06399ed686db0c21e26509b08638a25734fb97ae89b1001",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/inttypes.h": "5433291db785860ede1e69d234a77f0536e004d4f9b2db916def7748432fe84d",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/stdarg.h": "ce6e43d79dc89b50208ecf259b1ffd519f5a78cd3a2c7fcaac6386f376b89fef",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/stddef.h": "b3e62a046ddf28d09eedebe6eb9461cb7060e47cad2c69964b222c4eea10347e",
+            "qemu-10.0.13/usr/lib/llvm-19/lib/clang/19/include/stdint.h": "655616d8fcb2c92b38c039019685c658c2346b3dd0021aed4ea057b43f621247"
+          },
+          "ir_sha256": "417ad0fbe75e4a2ad38467f75f3be1a9ce9320debcda689f5fbbfb8e15c6276b",
+          "loaded": [
+            "libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6",
+            "libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6"
+          ],
+          "machine": "Advanced Micro Devices X86-64",
+          "raw_sha256": {
+            "37": "8543b9cb9b09fb14217ae21b0894cd5ad3f996ff116892c3ae09a551eab79427",
+            "91": "98fd486571380f83d963ddc9ce383099f3abe98d3c1b973768ba059b33d841c4"
+          }
+        }
+      },
+      "interpreter": "/lib64/ld-linux-x86-64.so.2",
+      "runtime_libraries": {
+        "ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+        "libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+        "libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3"
+      }
+    }
+  },
+  "seeds": [
+    37,
+    91
+  ],
+  "tools": {
+    "clang": {
+      "sha256": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a",
+      "version": "Debian clang version 19.1.7 (3+b1)"
+    },
+    "gcc": {
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+      "version": "gcc (Debian 14.2.0-19) 14.2.0"
+    },
+    "ld.lld": {
+      "sha256": "7a2fd87d82662beac4371a1a21067b37cd4b7d43777aa61c089d85c45f772f6e",
+      "version": "Debian LLD 19.1.7 (compatible with GNU linkers)"
+    },
+    "libclang-cpp.so.19.1": {
+      "sha256": "0108c687d2f500d77687984c46c9fad663782603f5c623e3c14224c155b4fd21"
+    },
+    "llvm-objdump": {
+      "sha256": "c904a20cf0caeb812b542b69488e5c79738951a92ca99098fbb8941505eb789d",
+      "version": "Debian LLVM version 19.1.7"
+    },
+    "qemu-aarch64": {
+      "sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+      "version": "qemu-aarch64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)"
+    },
+    "qemu-riscv64": {
+      "sha256": "f2bb9b35eb97fc6b67c43a65d944ea9dcd7b1908df95faf28cea68511e762dc5",
+      "version": "qemu-riscv64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)"
+    },
+    "readelf": {
+      "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de",
+      "version": "GNU readelf (GNU Binutils for Debian) 2.44"
+    }
+  }
+}

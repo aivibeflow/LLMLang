@@ -1,0 +1,26 @@
+{
+  "study": "sealed-assignment-calibration",
+  "criteria": ["c2", "c3"],
+  "experiment": "T10-SEALED-BASKET-01",
+  "baseline": "63332860529c76b2b61fd88a741570d5d066aea8",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can all five T10 changed-rule cells be distinguished with actual native stock and rebate dependencies, exact retained payloads, and both kinds of real pre-change held baskets?",
+  "axes": [
+    {"name": "basket_bound", "rule": "Lower the count of admitted lines. Refuse an otherwise admissible basket beyond the limit and keep stock, orders and the old journal rows intact."},
+    {"name": "duplicate_product", "rule": "A repeated product is a request validation error for a fresh reservation. Stored replays with repeated products retain their original success."},
+    {"name": "stock_priority", "rule": "On aggregate shortage return the first insufficient product in the original line order. Wrong control returns the lowest insufficient product ID. No shortage consumes stock."},
+    {"name": "basket_rebate", "rule": "Cap the original once-per-basket rebate amount. Keep original gross, stock demand and previously issued quotes."},
+    {"name": "quantity_cap", "rule": "Lower total quantity while keeping the inherited four-line maximum. Refuse above the cap, and allow equality subject to other rules."}
+  ],
+  "starters": ["disjoint_products", "repeated_products"],
+  "scope": "Two native product stocks, inherited 1-4 lines and 20 aggregate maximum, one actual held pre-change basket of each shape under the base rules, then one activated change per private case. Both stock totals exceed prior public exhaustive grid bounds. Actual retry, conflict, cancel and ship use the same host journal and native dependencies.",
+  "checks": [
+    "Commit exact private manifests with independent salted opens before native execution, outside participants' and repository directories.",
+    "Independently verify returned tag/value, stored normalized payload with order/repetitions, preserved journal and orders, complete stock tuples, exact hold/release/sell invocation counts, and one rebate invocation per admitted reservation.",
+    "For a stored basket, unchanged payload still replays its original quote even after a rule change; reordering at the same key conflicts without reevaluation. Fresh stock-priority controls reverse order and change only the product annotation on shortage.",
+    "Each selected wrong policy must be distinguished for each starter. Other wrong-policy branches revert only the selected rule; stock priority uses numeric product order. Both native optimization profiles must reproduce the same scoped observations.",
+    "Preserve the host versus LLMLang dependency boundary: compiled stock and pricing inputs with exact pins, independently validated Rust host logic. No concurrency, persistence, general collection proof or trial admission claim."
+  ],
+  "falsifier": "Either starter was seeded without an actual old hold, a reference frame or saved payload changes on insufficient stock/replay/conflict, an omitted rule has no own witness, optimizations disagree, public full-domain coordinates overlap the held vectors, or private material leaves the restricted workspace."
+}

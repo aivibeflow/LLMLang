@@ -1,0 +1,21 @@
+genrule(
+    name = "native",
+    srcs = [
+        "action.c",
+        "choice.h",
+        "registry.txt",
+        "tool.json",
+        "worker.py",
+    ],
+    outs = ["choice.o", "worker-receipt.json"],
+    cmd = " ".join([
+        "/usr/bin/python3",
+        "$(location worker.py)",
+        "$(location action.c)",
+        "$(location choice.h)",
+        "$(location registry.txt)",
+        "$(location tool.json)",
+        "$(location choice.o)",
+        "$(location worker-receipt.json)",
+    ]),
+)

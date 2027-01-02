@@ -1,0 +1,106 @@
+{
+  "declined_source_shapes": [
+    "wrong_budget_guard",
+    "wrong_comparison",
+    "wrong_first_store",
+    "wrong_head_increment",
+    "wrong_interval",
+    "wrong_pass_increment",
+    "wrong_scan_guard",
+    "wrong_scan_start"
+  ],
+  "generated_sha256": "7a3bfb73c45f3f7a6dd9b4798fc97b54e44f59a29ac524803fe740be4a0fbd3d",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "proof": {
+    "Passes": [
+      "'LLMLang.DafnyP03.Passes.scanCorrect' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.scanShift' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.writeAtLocal' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.exactPass' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.completeSelection' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.completedCount' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.allBudgets' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.completeOrder' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.signedCounters' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.duplicateWitness' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "Range": [
+      "'LLMLang.DafnyP03.selectionCorrect' depends on axioms: [propext]",
+      "'LLMLang.DafnyP03.nextPassDecreases' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.scanPreserves' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.swapInterior' depends on axioms: [propext]",
+      "'LLMLang.DafnyP03.localRangeCorrect' depends on axioms: [propext]",
+      "'LLMLang.DafnyP03.copyInsteadOfSwapWitness' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "Subjects": [
+      "'referenceSubject' depends on axioms: [propext, Quot.sound]",
+      "'duplicateSubject' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ]
+  },
+  "python": "3.12.14",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "sources_sha256": {
+    "research/formal-verification/RT-07/DAFNY-P03-NATIVE-SORT-01/Range.lean": "7ea1555876ecc1a508b295208ba77e793fd0b7754e1b6adf2b458569c0a8eaae",
+    "research/formal-verification/RT-07/DAFNY-P03-NATIVE-SORT-01/evidence.json": "4dc298ee9a16a6fb82b8f8838a9c9485f6fb0e5794c7238ba95ad5d36c6ea157",
+    "research/formal-verification/RT-07/DAFNY-P03-NATIVE-SORT-01/run.py": "24a3ee1e9bdf2c8450ed9669daee4aec83946acf4cd07bf4132c2705bb6132f1",
+    "research/formal-verification/RT-07/DAFNY-P03-NATIVE-SORT-01/sort.llmlang": "462a03ac3e958a0a37e3f452704d85403c715c25cdb9290b3db9c7ff3715bee4",
+    "research/formal-verification/RT-07/DAFNY-P03-ORDERED-PASSES-01/Passes.lean": "49df1775ba6195802cdb53b66cf22557d5c1ea3c29d6f2f305bd47421eb5afa2",
+    "research/formal-verification/RT-07/DAFNY-P03-ORDERED-PASSES-01/run.py": "7b5322d4584e31ca065ffdec183b9fbd91ae01d7b192f63ac33b3c3e91d1cf6f"
+  },
+  "subjects": {
+    "duplicate_write": {
+      "body_sha256": "17010f4e6e6c741cbdc3864c4013929321ffa0451003941aea1f6fd40cd9c3e3",
+      "boundary": {
+        "calls": [],
+        "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation_hash": "1e953e8b66a67990f0545607cd044c8803e6a372d8ff4add89e548b345c2aa4f",
+        "kind": "primitive_conformance",
+        "primitive": "unsafe_source",
+        "primitive_contract": {
+          "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+        },
+        "primitive_contract_hash": "sha256:7596ad80202e0b4b92976860f4a1a9362c2a45041e88598b1511dd412d94eead",
+        "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+        "status": "ASSUMED",
+        "target": {
+          "arch": "x86_64",
+          "os": "linux"
+        }
+      },
+      "duplicate_write": true,
+      "implementation": "1e953e8b66a67990f0545607cd044c8803e6a372d8ff4add89e548b345c2aa4f",
+      "signature_hash": "48d565da00028b0998b0bbeed0fc0017ce4ddd72885b2c336eccac17924a963e",
+      "status": "ASSUMPTIONS_RECORDED",
+      "typed_subject_sha256": "676d45e1ef939d61f82b0735aab5facc2198b14613f9f9bee1612646f5662c30"
+    },
+    "reference": {
+      "body_sha256": "8269a5c9cd7c9521483f419fb5084b7d9f38c25b27ba1d7a96eebdc8ef5fcdc2",
+      "boundary": {
+        "calls": [],
+        "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation_hash": "2c214daf6d4fbcc562f56bf2f496bb68292ef15af6c039dfe7d951496cca371e",
+        "kind": "primitive_conformance",
+        "primitive": "unsafe_source",
+        "primitive_contract": {
+          "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+        },
+        "primitive_contract_hash": "sha256:c69932eb9e42baab99d495181466b5cb313a7365feb553206729055c7517c908",
+        "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+        "status": "ASSUMED",
+        "target": {
+          "arch": "x86_64",
+          "os": "linux"
+        }
+      },
+      "duplicate_write": false,
+      "implementation": "2c214daf6d4fbcc562f56bf2f496bb68292ef15af6c039dfe7d951496cca371e",
+      "signature_hash": "48d565da00028b0998b0bbeed0fc0017ce4ddd72885b2c336eccac17924a963e",
+      "status": "ASSUMPTIONS_RECORDED",
+      "typed_subject_sha256": "81a568c7ae8bf2ee0f7b0cf14ff2213442564a8001f4cd5dcbe636ccababab6b"
+    }
+  },
+  "tools_sha256": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

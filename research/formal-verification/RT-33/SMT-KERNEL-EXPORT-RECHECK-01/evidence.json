@@ -1,0 +1,168 @@
+{
+  "built_modules": {
+    "LinearCertificate": {
+      "build": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "'LinearCertificate.combination_holds' depends on axioms: [propext, Classical.choice, Quot.sound]\n'LinearCertificate.exact_binding' depends on axioms: [propext]\n'LinearCertificate.sound' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+      },
+      "olean_bytes": 554616,
+      "olean_sha256": "d9b6b30d2f83b87cffb80e67f83b89fb73882234c9607f2acc7ffd07ef796653",
+      "source_sha256": "fffe22058cb00d213f117442e53f506c27cb6f1089215e29078a4a448d7d391a"
+    },
+    "Qualification": {
+      "build": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "'Qualification.computed' depends on axioms: [propext]\n'Qualification.checked' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Qualification.direct' depends on axioms: [propext, Quot.sound]\n'Qualification.reported' depends on axioms: [propext, Classical.choice, checkerReport, Quot.sound]\n"
+      },
+      "olean_bytes": 98008,
+      "olean_sha256": "d1e96bea828443789de0c8b885b3761e2ae7df961446f972854d9ff7b76f5476",
+      "source_sha256": "77c0a59563f6612d5f381d3527456a00f66335f32dbe759ddb18bc9f499c84c2"
+    }
+  },
+  "checker_source_revision": "9681fe4440fd0113485a8b3e98f682af66f91681",
+  "exact_prior_case": {
+    "certificate_wire": "{\"rule\":\"nonnegative-combination/v1\",\"subject\":{\"context\":\"base\",\"polarity\":\"satisfiability\",\"profile\":\"non-strict-two-real-variables/v1\",\"rows\":[[1,0,1],[0,1,2],[-1,-1,-4]]},\"weights\":[1,1,1]}",
+    "disposition": "checked_unsat",
+    "expected": "checked_unsat",
+    "expected_query": "{\"context\":\"base\",\"polarity\":\"satisfiability\",\"profile\":\"non-strict-two-real-variables/v1\",\"rows\":[[1,0,1],[0,1,2],[-1,-1,-4]]}"
+  },
+  "leanchecker_module_replay": {
+    "LinearCertificate": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "replaying LinearCertificate\n"
+    },
+    "Qualification": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "replaying Qualification\n"
+    }
+  },
+  "python": "3.12.14",
+  "restricted_config": {
+    "nat_extension": true,
+    "permitted_axioms": [
+      "Classical.choice",
+      "propext"
+    ],
+    "print_success_message": true,
+    "string_extension": true,
+    "unpermitted_axiom_hard_error": true,
+    "use_stdin": true
+  },
+  "root_exports": {
+    "Qualification.checked": {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "bytes": 5428035,
+      "lines": 105484,
+      "metadata": {
+        "exporter": {
+          "name": "lean4export",
+          "version": "3.1.0"
+        },
+        "format": {
+          "version": "3.1.0"
+        },
+        "lean": {
+          "githash": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+          "version": "4.36.0"
+        }
+      },
+      "restricted_nanoda": {
+        "exit": 1,
+        "stderr": "Error: export file declares unpermitted axiom \"Quot.sound\"\n\nrun with `-h` or `--help` for help\n",
+        "stdout": ""
+      },
+      "sha256": "33e0ca60e9b70edb0fdc67b58bac6b0fe4e9067c10f16230c25176e993e82e1f",
+      "strict_nanoda": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Checked 1992 declarations with no typechecker errors, 1 pretty printer errors: [\n    \"Unable to print axioms\",\n]\n"
+      }
+    },
+    "Qualification.direct": {
+      "axioms": [
+        "Quot.sound",
+        "propext"
+      ],
+      "bytes": 4185769,
+      "lines": 81904,
+      "metadata": {
+        "exporter": {
+          "name": "lean4export",
+          "version": "3.1.0"
+        },
+        "format": {
+          "version": "3.1.0"
+        },
+        "lean": {
+          "githash": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+          "version": "4.36.0"
+        }
+      },
+      "sha256": "258080b8b4f73b39a99b521202c2d642515dafbb03ebe717f69eeba87dc1ed8a",
+      "strict_nanoda": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "Checked 1508 declarations with no typechecker errors, 1 pretty printer errors: [\n    \"Unable to print axioms\",\n]\n"
+      }
+    },
+    "Qualification.reported": {
+      "axioms": [
+        "Classical.choice",
+        "Qualification.checkerReport",
+        "Quot.sound",
+        "propext"
+      ],
+      "bytes": 5427555,
+      "lines": 105473,
+      "metadata": {
+        "exporter": {
+          "name": "lean4export",
+          "version": "3.1.0"
+        },
+        "format": {
+          "version": "3.1.0"
+        },
+        "lean": {
+          "githash": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+          "version": "4.36.0"
+        }
+      },
+      "sha256": "31cdc97951eec89f82f9965e2d76b1335d09b419ec60f6f6dd8845fd0fe88cab",
+      "strict_nanoda": {
+        "exit": 1,
+        "stderr": "Error: export file declares unpermitted axiom \"Qualification.checkerReport\"\n\nrun with `-h` or `--help` for help\n",
+        "stdout": ""
+      }
+    }
+  },
+  "strict_config": {
+    "nat_extension": true,
+    "permitted_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "print_success_message": true,
+    "string_extension": true,
+    "unpermitted_axiom_hard_error": true,
+    "use_stdin": true
+  },
+  "tool_sha256": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+    "leanexport": "8298d4412a1f8986b5dbfd1d9925211778d8d320fc47b72040c8fdfdd5b603d5",
+    "nanoda_bin": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8"
+  },
+  "versions": {
+    "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "nanoda_bin": "nanoda_bin 0.4.17"
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "cases": {
+    "discard_lower": {
+      "native": {
+        "0": {
+          "contract_failures": 1315,
+          "executions": 11702,
+          "first": {
+            "key": -1,
+            "model": 2,
+            "observed": -1,
+            "values": [
+              -3,
+              -3,
+              -1
+            ]
+          },
+          "outputs_sha256": "b4b86f3e8a430f13876f371d378b70bca124facf50bc66c781236ae50e6eca3c"
+        },
+        "3": {
+          "contract_failures": 1315,
+          "executions": 11702,
+          "first": {
+            "key": -1,
+            "model": 2,
+            "observed": -1,
+            "values": [
+              -3,
+              -3,
+              -1
+            ]
+          },
+          "outputs_sha256": "b4b86f3e8a430f13876f371d378b70bca124facf50bc66c781236ae50e6eca3c"
+        }
+      },
+      "subject": {
+        "boundary": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "ed89786ba3b6bb41e05582705830834872470eae4f07924239d9659a72430daa",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:b9d2422ffbc7e33276a1df2de693d7bc5df3a091446df3c7779bafcddf83b02c",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "identities": {
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "search": "ed89786ba3b6bb41e05582705830834872470eae4f07924239d9659a72430daa",
+          "search_api": "70036a48b14fc6d93bd64a2023eafb47b4d3847c9ae7c35ded1c4adf484a6b0d"
+        },
+        "status": "ASSUMPTIONS_RECORDED",
+        "subject_sha256": "3881c5e7d76e2a5439b344e88b7b2cdf300e43cf86d34b3c2ac874a250219e6e"
+      }
+    },
+    "reference": {
+      "native": {
+        "0": {
+          "contract_failures": 0,
+          "executions": 11702,
+          "first": null,
+          "outputs_sha256": "83e708081259272e05d77f8d20a672016fc35eb84041afe61c99dd23ec9dd9da"
+        },
+        "3": {
+          "contract_failures": 0,
+          "executions": 11702,
+          "first": null,
+          "outputs_sha256": "83e708081259272e05d77f8d20a672016fc35eb84041afe61c99dd23ec9dd9da"
+        }
+      },
+      "subject": {
+        "boundary": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "2f43a2dadf10e2dbe303a921ce5b22fa4f839a65b84ce3ce21d597f35ff1ee6a",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:60b44bec9913ae7a29df6d16d0e1922166d852da35c5f8ae9dba1d83cfccfe99",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "identities": {
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "search": "2f43a2dadf10e2dbe303a921ce5b22fa4f839a65b84ce3ce21d597f35ff1ee6a",
+          "search_api": "70036a48b14fc6d93bd64a2023eafb47b4d3847c9ae7c35ded1c4adf484a6b0d"
+        },
+        "status": "ASSUMPTIONS_RECORDED",
+        "subject_sha256": "b85efba8d4aa29ecc062bee1b5fdf97a1a7b9e53ac5de293336dde19acfa3ac2"
+      }
+    },
+    "stalled_lower": {
+      "native": {
+        "0": {
+          "deadline_ms": 1000,
+          "key": 2,
+          "termination": "deadline-after-native-entry",
+          "values": [
+            1
+          ]
+        },
+        "3": {
+          "deadline_ms": 1000,
+          "key": 2,
+          "termination": "deadline-after-native-entry",
+          "values": [
+            1
+          ]
+        }
+      },
+      "subject": {
+        "boundary": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "6b6b04cd8ae2300653b963ca64bc4352c146d498776f7b4851c5f0e63a497b41",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:b4abf92a6e8996095d85357d0b7495a6fa4a7796074f2c262b2a35687dcecb18",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "identities": {
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "search": "6b6b04cd8ae2300653b963ca64bc4352c146d498776f7b4851c5f0e63a497b41",
+          "search_api": "70036a48b14fc6d93bd64a2023eafb47b4d3847c9ae7c35ded1c4adf484a6b0d"
+        },
+        "status": "ASSUMPTIONS_RECORDED",
+        "subject_sha256": "5bab0fbfdbc3f70eddb83810b6a16e14e52f69dceb00370eca2d0174cf14314e"
+      }
+    }
+  },
+  "machine": "x86_64",
+  "model": {
+    "checked": [
+      "'LLMLang.DafnyP02.stepBounds' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.wholePrefixCorrect' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.indexArithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP02.skipFaultWitness' depends on axioms: [propext, Quot.sound]"
+    ],
+    "inputs_sha256": "da0a14e1d04a4a1335853fa9a552850ef5f119229a250ff55bf98eaabf155503"
+  },
+  "python": "3.12.14",
+  "source_sha256": {
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/c_pointer_target.py": "f8474b864c91605d0d0f759daebab8b497a94502929830430c46c1e0232886c1",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "research/formal-verification/RT-07/DAFNY-ACCEPTANCE-01/Cases.dfy": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+    "research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01/Evaluate.lean": "735d364cce5d7e97505ed6b5ce55ffe52b6473610c16b4db2f80b682a47b59d9",
+    "research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01/Search.lean": "12309a82efb4beca1bc38e3a2122d8b927a173090e4903e4fd6c6e9d89a12fc6",
+    "research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01/run.py": "822714a9ab8be515cf42b10ceac90d072ee8942082b4ade475093ed7bff71dfe",
+    "research/formal-verification/RT-07/DAFNY-P02-NATIVE-SEARCH-01/search.llmlang": "90d7c45e7fbe1b6d2b34e719ac40d347e349e9f1ec069811ea1f1ca37e39e34a"
+  },
+  "tools_sha256": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

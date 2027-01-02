@@ -1,0 +1,9 @@
+{
+  "draft/build/server/atomic_builtins.py": "60b1e736fc01f6625baeb2fea0c0fd055f264262",
+  "draft/build/server/libc_errno_location.py": "aa2fc93bf45becf8eb59c084b0d97fea5e4ccbab",
+  "draft/build/server/local_semaphore_package.py": "127adaa78b98732d8024ff238bb7bd34011b0282",
+  "draft/build/server/tests/c_import_target.py": "c0191dc5c20415ea085b560118b997880ab59932",
+  "draft/build/server/tests/local_tasks_target.py": "5eb0ee6e46bd9b2eed3da74a4479491fc808733c",
+  "draft/packages/builtin": "90e8bac063793549390f11992d52f824e9c7506d",
+  "draft/packages/syscalls": "110aebe14271d6d690def41c1a92500fc2342d5d"
+}

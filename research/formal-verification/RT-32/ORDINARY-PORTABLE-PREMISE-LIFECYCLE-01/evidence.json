@@ -1,0 +1,68 @@
+{
+  "candidate_policy_replay": {
+    "closed-only": {
+      "active": 3,
+      "cases": 16,
+      "conflict-provider": 1,
+      "inactive": 13,
+      "missing-leaf": 1,
+      "missing-local": 1,
+      "missing-provider": 1,
+      "published": 4,
+      "revoked": 2,
+      "stale-leaf": 1,
+      "stale-parent": 1,
+      "stale-provider": 2,
+      "stale-request": 1,
+      "unknown-leaf": 1
+    },
+    "conditional-draft": {
+      "active": 3,
+      "cases": 16,
+      "conflict-provider": 1,
+      "inactive": 13,
+      "missing-leaf": 1,
+      "missing-local": 1,
+      "missing-provider": 1,
+      "published": 4,
+      "revoked": 2,
+      "stale-leaf": 1,
+      "stale-parent": 1,
+      "stale-provider": 2,
+      "stale-request": 1,
+      "unknown-leaf": 1
+    }
+  },
+  "criterion_c2_closed": false,
+  "ordinary_issuer_lifecycle_exercised": false,
+  "ordinary_per_seed": {
+    "exact_provider_versions": 4,
+    "historical_files_preserved": 47,
+    "historical_run_rows_preserved": 4,
+    "pre_proof_refusals": [
+      "MissingDependency",
+      "Conflict",
+      "StaleRevision",
+      "StaleRevision"
+    ],
+    "same_caller_binding_revisions": {
+      "1": {
+        "closure": "VERIFIED",
+        "local": "VERIFIED",
+        "publication": "prior-version-published"
+      },
+      "2": {
+        "closure": "UnsupportedProfile",
+        "local": "VERIFIED",
+        "publication": "UnsupportedProfile"
+      },
+      "3": {
+        "closure": "VERIFIED",
+        "local": "VERIFIED",
+        "publication": "published"
+      }
+    },
+    "target_selections": 56,
+    "unsupported_terminal_publications": 2
+  }
+}

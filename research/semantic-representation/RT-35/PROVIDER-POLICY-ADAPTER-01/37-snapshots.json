@@ -1,0 +1,9 @@
+{
+  "1": "9939718c08b6e763b814c21bd62e48bba33ceeeaf2bed91327af9cf0bf377e1f",
+  "incompatible-retained-snapshot-new-version": "71d1cb0fed701dc1abe2903f2817ccd1e0a4ec9aac597a2009d0965dc11d038d",
+  "tie-candidate-only": "ae608624eab29a4c32ff83e3054170e3e555d9cefea3fdb3fb802a104a8b4cf7",
+  "tie-retained-snapshot-new-version": "0ac6ac85bbc0ae9e4b1846ab8d10e05cc1c3ec45f536a65d75dc781acf88e27b",
+  "unique-active-exhaustive": "90e12b10dd4773423f12dfb47a67449de0260c22166c392022fade3126db2570",
+  "unique-candidate-only": "ba14515174098ff799eeb7389124afd782cfb60fdc39710faa2e52b5e337198e",
+  "unique-retained-snapshot-new-version": "fde76948df8c40972141e6823173bdef85ecc9953e4d46b4e3f883d52c90684c"
+}

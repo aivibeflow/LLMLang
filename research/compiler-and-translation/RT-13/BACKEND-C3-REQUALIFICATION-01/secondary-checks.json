@@ -1,0 +1,267 @@
+{
+  "orcRegisteredOrigins": {
+    "cases_per_session": 9192,
+    "closed_c3": false,
+    "registration_events_per_session": 4,
+    "shared_stable_observations": {
+      "base": {
+        "callback_return_offsets": [
+          28,
+          48
+        ],
+        "callback_sites": [
+          {
+            "file": "/llmlang/source/checked_add.fixture",
+            "line": 2,
+            "offset": 26
+          },
+          {
+            "file": "/llmlang/source/checked_add.fixture",
+            "line": 7,
+            "offset": 45
+          }
+        ],
+        "cases": 4596,
+        "line_table_bytes": 83,
+        "register_action": 1,
+        "symbol_file_bytes": 2344,
+        "text": {
+          "bytes": 61,
+          "sha256": "451b7f67cd1c1f0fcc7121e3966525b988e905d677fc7e1cc4a8145fa62cd8dd"
+        },
+        "unregister_action": 2
+      },
+      "edit": {
+        "callback_return_offsets": [
+          28,
+          48
+        ],
+        "callback_sites": [
+          {
+            "file": "/llmlang/source/checked_add.fixture",
+            "line": 2,
+            "offset": 26
+          },
+          {
+            "file": "/llmlang/source/checked_add.fixture",
+            "line": 9,
+            "offset": 45
+          }
+        ],
+        "cases": 4596,
+        "line_table_bytes": 85,
+        "register_action": 1,
+        "symbol_file_bytes": 2344,
+        "text": {
+          "bytes": 61,
+          "sha256": "451b7f67cd1c1f0fcc7121e3966525b988e905d677fc7e1cc4a8145fa62cd8dd"
+        },
+        "unregister_action": 2
+      }
+    }
+  },
+  "guestCraneliftMatched": {
+    "cranelift_timed_calls": 9192000,
+    "emulated_times_ns": {
+      "Cranelift": {
+        "materialization_ns": [
+          170031775,
+          161374706
+        ],
+        "warm_ns": [
+          845693577,
+          681333758
+        ]
+      },
+      "LLVM ORC": {
+        "materialization_ns": [
+          1282443781,
+          1329784095
+        ],
+        "warm_ns": [
+          787259960,
+          604041581
+        ]
+      }
+    },
+    "stable": {
+      "calls": 4596000,
+      "cases": 4596,
+      "driver_sha256": "0aaec771f0bb2aca0ddeb21b1b9166e6e6ed361bb5d8324bd77eb73ad3a17107",
+      "elf_sha256": "592d56821eff23d00c6122a3bf9978d575c54ec9e2f2de2943b8434c13baa8a5",
+      "fixture_sha256": "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+      "guest_dependencies": {
+        "/lib/ld-linux-aarch64.so.1": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "libc.so.6": "8ca3645e66bacafe8f1f0d3a1919ec2b1f3931ec99015beec432a88ec5a4704e",
+        "libgcc_s.so.1": "9a146967dc38c3820c5dc21c3209812655f66b6551264072b187bd0e787947e0"
+      },
+      "loader_sha256": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+      "observations": {
+        "reference": {
+          "machine_bytes": 152,
+          "machine_sha256": "bac04458211fe5b2467937f2d972cb5d94c145efd9188cbab0057ee6fad1c20f",
+          "timed_checksum": 165448370733903000,
+          "warm_checksum": 82724185366951500
+        },
+        "reverse": {
+          "machine_bytes": 152,
+          "machine_sha256": "dfbcb75a878b7986c6555bf7f9a1f4ac927fe905148fece1cf72dfa7bfae225f",
+          "mismatches": 3661
+        }
+      },
+      "oracle_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+      "qemu_sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+      "target": "aarch64-unknown-linux-gnu"
+    }
+  },
+  "originRefresh37": {
+    "changed_aot_outputs": 7,
+    "checked_observations_per_replay": 55152,
+    "native": {
+      "gcc-cpp-debug-Og": {
+        "carrier_lines_replaced": 1,
+        "changed_identities": [
+          "object",
+          "elf"
+        ],
+        "common_text_bytes": 734,
+        "detached_bytes": [
+          null,
+          null
+        ],
+        "elf_bytes": [
+          20112,
+          20104
+        ],
+        "external_map_rows_replaced": 0
+      },
+      "rust-release-O3": {
+        "carrier_lines_replaced": 0,
+        "changed_identities": [],
+        "common_text_bytes": 683,
+        "detached_bytes": [
+          11816,
+          11816
+        ],
+        "elf_bytes": [
+          16336,
+          16336
+        ],
+        "external_map_rows_replaced": 1
+      },
+      "shared-llvm-debug-O0": {
+        "carrier_lines_replaced": 1,
+        "changed_identities": [
+          "object",
+          "elf"
+        ],
+        "common_text_bytes": 732,
+        "detached_bytes": [
+          null,
+          null
+        ],
+        "elf_bytes": [
+          17144,
+          17144
+        ],
+        "external_map_rows_replaced": 0
+      },
+      "shared-llvm-release-O3": {
+        "carrier_lines_replaced": 1,
+        "changed_identities": [
+          "object",
+          "elf",
+          "detached"
+        ],
+        "common_text_bytes": 681,
+        "detached_bytes": [
+          9352,
+          9360
+        ],
+        "elf_bytes": [
+          16296,
+          16296
+        ],
+        "external_map_rows_replaced": 0
+      }
+    },
+    "source_lines_inserted": 2,
+    "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+    "unique_origin_carrier_replacements": 3
+  },
+  "originRefresh91": {
+    "changed_aot_outputs": 7,
+    "checked_observations_per_replay": 55152,
+    "native": {
+      "gcc-cpp-debug-Og": {
+        "carrier_lines_replaced": 1,
+        "changed_identities": [
+          "object",
+          "elf"
+        ],
+        "common_text_bytes": 734,
+        "detached_bytes": [
+          null,
+          null
+        ],
+        "elf_bytes": [
+          20112,
+          20104
+        ],
+        "external_map_rows_replaced": 0
+      },
+      "rust-release-O3": {
+        "carrier_lines_replaced": 0,
+        "changed_identities": [],
+        "common_text_bytes": 683,
+        "detached_bytes": [
+          11816,
+          11816
+        ],
+        "elf_bytes": [
+          16336,
+          16336
+        ],
+        "external_map_rows_replaced": 1
+      },
+      "shared-llvm-debug-O0": {
+        "carrier_lines_replaced": 1,
+        "changed_identities": [
+          "object",
+          "elf"
+        ],
+        "common_text_bytes": 732,
+        "detached_bytes": [
+          null,
+          null
+        ],
+        "elf_bytes": [
+          17144,
+          17144
+        ],
+        "external_map_rows_replaced": 0
+      },
+      "shared-llvm-release-O3": {
+        "carrier_lines_replaced": 1,
+        "changed_identities": [
+          "object",
+          "elf",
+          "detached"
+        ],
+        "common_text_bytes": 681,
+        "detached_bytes": [
+          9352,
+          9360
+        ],
+        "elf_bytes": [
+          16296,
+          16296
+        ],
+        "external_map_rows_replaced": 0
+      }
+    },
+    "source_lines_inserted": 2,
+    "trace_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+    "unique_origin_carrier_replacements": 3
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "build_receipt_sha256": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b",
+  "build_runner_sha256": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+  "diagnostic_boot": {
+    "missing_module_media": {
+      "load_module": false,
+      "loader_script_sha256": "d97afee01ba1667a02102e984ef59f9d07eeb989793834e2e01251b26d354174",
+      "probe_bytes": 4592,
+      "probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0",
+      "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+    },
+    "observed_rip_in_probe_loop": true,
+    "padded_media": {
+      "load_module": true,
+      "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+      "probe_bytes": 12582912,
+      "probe_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+      "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+    },
+    "probe_loop_addresses": [
+      4194314,
+      4194316
+    ],
+    "ring3_state": {
+      "cpl": 3,
+      "cr0": 2147549235,
+      "cr3": 251662336,
+      "cr4": 1376800,
+      "efer": 1281,
+      "r15": 5497854235271969081
+    },
+    "serial_milestones": {
+      "missing_boot_module": [
+        "Expect at least one boot module (containing a userland image)"
+      ],
+      "padded_module_enters_user": [
+        "  module #0: start=0xa17000 end=0x1617000 size=0xc00000 name=''",
+        "Kernel loaded to: start=0x100000 end=0xa13000 size=0x913000 entry=0x100361",
+        "size=0x1000 v_entry=0x400000 v_start=0x400000 v_end=0x401000 p_start=0x1617000 p_end=0x1618000",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Kernel init: Too many untyped regions for boot info",
+        "Booting all finished, dropped to user space"
+      ],
+      "padded_module_without_xsave": [
+        "  module #0: start=0xa17000 end=0x1617000 size=0xc00000 name=''",
+        "Kernel loaded to: start=0x100000 end=0xa13000 size=0x913000 entry=0x100361",
+        "size=0x1000 v_entry=0x400000 v_start=0x400000 v_end=0x401000 p_start=0x1617000 p_end=0x1618000",
+        "XSAVE not supported"
+      ]
+    }
+  },
+  "diagnostic_build": {
+    "config": {
+      "ARCH_X86_64": true,
+      "FASTPATH": false,
+      "IOMMU": false,
+      "MAX_NUM_NODES": "1",
+      "NUM_DOMAINS": "1",
+      "PLAT_PC99": true,
+      "PRINTING": true,
+      "SUPPORT_PCID": false,
+      "VERIFICATION_BUILD": false,
+      "VTX": false
+    },
+    "flags": [
+      "-DKernelFastpath=OFF",
+      "-DKernelSupportPCID=OFF",
+      "-DKernelVerificationBuild=OFF",
+      "-DKernelPrinting=ON",
+      "-DKernelNumDomains=1",
+      "-DKernelIOMMU=OFF",
+      "-DCMAKE_C_FLAGS=-ffile-prefix-map=<build-root>=/pc99-fixture"
+    ],
+    "generated_config_sha256": "95fa1be44686358dc7ed006984151a286f01e5e8e4c16888c25ee44964525184",
+    "load_image": {
+      "entry": 1049441,
+      "segments": [
+        {
+          "alignment": 4096,
+          "file_bytes": 943,
+          "flags": 7,
+          "loaded_bytes_sha256": "4eb407e09696b05b985848bf2c260f6a456825b907e5405a6eb8bd2c73a06a61",
+          "memory_bytes": 32768,
+          "offset": 0,
+          "physical": 1048576,
+          "virtual": 1048576
+        },
+        {
+          "alignment": 64,
+          "file_bytes": 34437,
+          "flags": 7,
+          "loaded_bytes_sha256": "d8d6688b08011b35268ba3570b53263fa922d7d1d5054a5068178eae37052dcc",
+          "memory_bytes": 6330433,
+          "offset": 943,
+          "physical": 1082287,
+          "virtual": 18446744071563150255
+        },
+        {
+          "alignment": 8192,
+          "file_bytes": 169874,
+          "flags": 7,
+          "loaded_bytes_sha256": "41cb9fb9b007eb6488881f97017384f55addffbe2e93911d29f465fe8a0037a3",
+          "memory_bytes": 2170316,
+          "offset": 35380,
+          "physical": 8391220,
+          "virtual": 18446744071570459188
+        }
+      ]
+    }
+  },
+  "exact_pc99": {
+    "fastpath-disabled": {
+      "cpu_controls": {
+        "missing-fsgsbase": {
+          "cpu": "Nehalem",
+          "qemu_stderr": "",
+          "serial": [
+            "Loading pinned source boot fixture",
+            "Jumping to kernel",
+            "fsgsbase instructions not supported by the processor"
+          ]
+        },
+        "missing-huge-page": {
+          "cpu": "Nehalem,+fsgsbase",
+          "qemu_stderr": "",
+          "serial": [
+            "Loading pinned source boot fixture",
+            "Jumping to kernel",
+            "Huge page not supported by the processor"
+          ]
+        },
+        "missing-pcid": {
+          "cpu": "Nehalem,+fsgsbase,+pdpe1gb",
+          "qemu_stderr": "",
+          "serial": [
+            "Loading pinned source boot fixture",
+            "Jumping to kernel",
+            "PCIDs not supported by the processor"
+          ]
+        },
+        "requested-pcid": {
+          "cpu": "Nehalem,+fsgsbase,+pdpe1gb,+pcid",
+          "qemu_stderr": "qemu-system-x86_64: warning: TCG doesn't support requested feature: CPUID.01H:ECX.pcid [bit 17]\n",
+          "serial": [
+            "Loading pinned source boot fixture",
+            "Jumping to kernel",
+            "PCIDs not supported by the processor"
+          ]
+        }
+      },
+      "direct_loader": "qemu-system-x86_64: Cannot load x86-64 image, give a 32bit one.",
+      "grub_media": {
+        "kernel_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+        "load_module": true,
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "probe_bytes": 4592,
+        "probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0",
+        "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+      }
+    },
+    "upstream-default": {
+      "cpu_controls": {
+        "missing-fsgsbase": {
+          "cpu": "Nehalem",
+          "qemu_stderr": "",
+          "serial": [
+            "Loading pinned source boot fixture",
+            "Jumping to kernel",
+            "fsgsbase instructions not supported by the processor"
+          ]
+        },
+        "missing-huge-page": {
+          "cpu": "Nehalem,+fsgsbase",
+          "qemu_stderr": "",
+          "serial": [
+            "Loading pinned source boot fixture",
+            "Jumping to kernel",
+            "Huge page not supported by the processor"
+          ]
+        },
+        "missing-pcid": {
+          "cpu": "Nehalem,+fsgsbase,+pdpe1gb",
+          "qemu_stderr": "",
+          "serial": [
+            "Loading pinned source boot fixture",
+            "Jumping to kernel",
+            "PCIDs not supported by the processor"
+          ]
+        },
+        "requested-pcid": {
+          "cpu": "Nehalem,+fsgsbase,+pdpe1gb,+pcid",
+          "qemu_stderr": "qemu-system-x86_64: warning: TCG doesn't support requested feature: CPUID.01H:ECX.pcid [bit 17]\n",
+          "serial": [
+            "Loading pinned source boot fixture",
+            "Jumping to kernel",
+            "PCIDs not supported by the processor"
+          ]
+        }
+      },
+      "direct_loader": "qemu-system-x86_64: Cannot load x86-64 image, give a 32bit one.",
+      "grub_media": {
+        "kernel_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7",
+        "load_module": true,
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "probe_bytes": 4592,
+        "probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0",
+        "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+      }
+    }
+  },
+  "fixture_sha256": {
+    "early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+    "probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006"
+  },
+  "kvm_device_available": false,
+  "pin": "3d92834d2f0a9d4a75472a490c7999851c0e265f",
+  "proof_sessions_replayed": 0,
+  "python": "3.12.14",
+  "tools_sha256": {
+    "as": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+    "bios": "fc6d2ea888862e6b26d53fb877ab712324726eb8f44eb6baf076c64a31f1c3fb",
+    "genisoimage": "48dd2cf116561683a4a4a32c51570590fc79bcc6bcce6fc806a3c3ee4f3b8118",
+    "grub-mkimage": "ba597ec7096d34e46ca32b32d0d3d8e5658ea40dd7fd55f4711ff70d822b94db",
+    "isoinfo": "ce35bed9feab3bad259030bea92a2b08c321782452a0a324d795e9ad068e3f99",
+    "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+    "qemu": "d3c1a558ad220e77a4412048c8d96b44f8c2b41c7ad2a4ecfe522a4b122fe067"
+  },
+  "verified_source_files": 1010
+}

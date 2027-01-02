@@ -1,0 +1,14 @@
+{
+  "append": {
+    "canonicalBody": "{\n    vector::reserve(output, 1);\n    vector::push(output, value);\n}"
+  },
+  "caller": {
+    "canonicalBody": "{ stdlib::push_value(output, value); }"
+  },
+  "different_reserve_spelling": {
+    "canonicalBody": "{\n    vector::reserve(output, 1 + 0);\n    vector::push(output, value);\n}"
+  },
+  "overwrite": {
+    "canonicalBody": "{\n    vector::reserve(output, 1);\n    output[0] = value;\n}"
+  }
+}

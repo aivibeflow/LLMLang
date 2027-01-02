@@ -1,0 +1,31 @@
+{
+  "id": "XGRAMMAR-PINNED-INFERENCE-01",
+  "criterion": "xgrammar-conformance/c3",
+  "baseline": "a24fdf26c692a16b28a4fa6db61fbf90ddb3a4e7",
+  "question": "On identical held-out instructions, how do actual XGrammar masks alter exact pinned llama2.c argmax results, independent staged acceptance and whole inference cost?",
+  "model": "karpathy/llama2.c stories15M.bin via official LFS pointer, model/tokenizer and upstream C runner from 350e04fe. TinyStories is a small base model, not an instruct model.",
+  "assets": {
+    "run.c": "9c4f2d5c6ae01b71726d1cc37530d71e60bff0ec7cc012565f16a43c1ca658bd",
+    "tokenizer.bin": "50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361",
+    "stories15M.bin": "cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a",
+    "stories15M.pointer": "e2559411ec963a5ed8b8f05bf0eb7418dfb1a19a2e1dd0fbc571ea6c902a57a6"
+  },
+  "inputs": {
+    "research/language-design/RT-01/BAML-INHERITED-LIVE-01/tasks.json": "35b327c2728759f17a9d97bc7f24481b31bb98b6",
+    "research/language-design/RT-01/XGRAMMAR-STAGED-MASK-01/oracle.py": "860e586c21da2cdc2c7f3074a95e01f3f7be0aef"
+  },
+  "profiles": [
+    "unconstrained",
+    "xgrammar"
+  ],
+  "design": "Same three archived held-out cases and current initial clauses, exact matching compact user prompts, native llama vocabulary, no solutions, no fresh network/provider calls. CPU, one thread, greedy next token with lowest ID tie, up to 144 generated tokens and exactly the same KV-position and stop policy (native tokenizer IDs 1 and 2). One warmup per condition, three paired timed replays, condition order alternates per case and replay. No repairs.",
+  "grammar": "Existing strict two-stage JSON field roster with whitespace enabled. Case label/profile are constrained to their issued values but no source solution or operation is supplied. Apply actual next-token mask to the full 32,000 model logits before greedy action. Reject unsupported semantics separately via pinned published held-out oracle.",
+  "cost": "Report common preparation separately. Preserve wall timings per call for full prompt encode, prompt prefill, generation with or without mask, and separate measured portions of forward and mask/application. Retain generation counts and stop reasons, original returned token IDs and bytes. If zero independently accepted: report total elapsed and zero accepts; no divided cost.",
+  "falsifiers": [
+    "A producer prompt includes a stage answer body or evaluator gold",
+    "Unconstrained/model route submits different input context or budget",
+    "Mask-admitted selections disagree with the exact matcher or decoder byte path",
+    "The report treats grammar formatting success as a verified edit or uses offline mask latency as total inference"
+  ],
+  "limits": "One small pinned storytelling model, fixed greedy decoding and one host. No generalized useful-model claim or production Toolchain integration."
+}

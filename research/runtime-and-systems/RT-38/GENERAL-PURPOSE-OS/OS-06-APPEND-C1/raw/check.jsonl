@@ -1,0 +1,14 @@
+{"clean": "accepted", "records": 18}
+{"control": "omit", "result": "length", "required": "length"}
+{"control": "duplicate", "result": "length", "required": "length"}
+{"control": "order", "result": "record 1", "required": "record 1"}
+{"control": "revision", "result": "record 1", "required": "record 1"}
+{"control": "policy", "result": "record 2", "required": "record 2"}
+{"control": "wrong-cut", "result": "record 3", "required": "record 3"}
+{"control": "false-reply", "result": "record 3", "required": "record 3"}
+{"control": "checkpoint", "result": "record 8", "required": "record 8"}
+{"control": "lost-effect", "result": "record 15", "required": "record 15"}
+{"control": "duplicated-effect", "result": "record 16", "required": "record 16"}
+{"control": "wrong-subject", "result": "record 16", "required": "record 16"}
+{"control": "false-success", "result": "record 16", "required": "record 16"}
+{"control": "wrong-exit", "result": "record 17", "required": "record 17"}

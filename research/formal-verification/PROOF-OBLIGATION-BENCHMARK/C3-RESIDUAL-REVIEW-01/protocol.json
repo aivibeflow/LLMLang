@@ -1,0 +1,22 @@
+{
+  "experiment": "C3-RESIDUAL-REVIEW-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "audit_baseline": "dcfbc6680f71f4a2845737456602857d93d42d26",
+  "question": "Which of the eight residual POB source obligations have gained exact ordinary backend comparisons, and do the new comparisons meet the original benchmark-wide generated obligation and backend routing criterion?",
+  "inputs": {
+    "source": "C3-OBLIGATION-AUDIT-01/audit.json",
+    "patches": {
+      "006": "4666249720da460105738bb57ffc11f7cc317d19a91ea36d7b31cf558c240424",
+      "023": "5ea911423d87a663dfc08916566ce47e31697fcd0905e483df152a074c3f4e5c",
+      "025": "f1a01e117431eac1686fc3242c648d935ea5feb005e239570876cf9f8ca68cb8",
+      "039": "8c231587df8bf3e6f6e2462f21671d1274e54a68281bc73d56de07aa13c06b3a",
+      "040": "14fc6ede1e32c44806852496781e01d8ef58c528b2758a65170de26186d97c7d"
+    }
+  },
+  "positive_rule": "Reclassify a row only if the maintained required route compared a role tied to the actual authored subject and an independently checkable observable relation covering that exact seed obligation. An exact finite representation may qualify when all seed inputs, named dependencies, and original observable semantics are preserved. Distinguish an ordinary supported contract from independent model, premise, or runtime relationship.",
+  "negative_rule": "A real ordinary refusal resolves the support question for its actual source and claim. It supplies no proof of the property. A newly verified projection does not qualify a missing obligation unless the relationship to the complete seed semantics is independently established and all proof assumptions are identified.",
+  "criterion_boundary": "The original c3 asks about generated obligations and chosen backend routes compared to independent expectations for the benchmark cases. Retain all 56 expected rows and prior judgments. Do not demand generalized machine, termination or concurrency proofs beyond the original exact scope. Keep c3 open if any original required comparison remains unqualified. Treat route-specific failures distinctly from original model failures.",
+  "method": "Inspect named report, exact canonical bodies, producer protocol, machine receipts and decisive independent audit outputs. Byte-pin selected files extracted from each exact candidate patch. Prefer immutable Git blobs, falling back to matching checkout files as needed. Replay the prior full audit and validate new scopes against unchanged obligation text and dependency IDs. Do not rerun native fixtures.",
+  "falsifiers": "Missing case row or dependency, proof identities mismatching runtime or source, assumptions presented as proved, undermined original control, unsupported or unmeasured scope presented as ordinarily verified, or new scope counted as completing an original unmatched obligation."
+}

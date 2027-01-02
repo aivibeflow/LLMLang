@@ -1,0 +1,23 @@
+{
+  "research_branch_at_check": "ecc29f95d1e2f01d26dbdc6d0af3b700bf82efcc",
+  "architecture": "Linux x86-64",
+  "managed_docker_server": "29.9.2",
+  "isabelle_image": "makarius/isabelle@sha256:9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc",
+  "image_layers_compressed_bytes": 2565024636,
+  "workspace_free_bytes_after_interrupt_and_follow_up": 316887040,
+  "memory_cgroup_limit_bytes": 17179869184,
+  "workspace_available_during_pull": 0,
+  "concurrent_fixture_error_during_pull": "OSError: [Errno 28] No space left on device",
+  "pull_exit_code": 130,
+  "pull_disposition": "interrupted after partial layer acquisition because writable storage reached zero",
+  "image_present_after_interrupt": false,
+  "isabelle_executable_on_host_path": false,
+  "official_rendered_configuration_https": "proxy CONNECT 403",
+  "pinned_configuration_source_accessible": true,
+  "proof_session_dispositions": {
+    "ASpec": "not run",
+    "ExecSpec": "not run",
+    "Refine": "not run",
+    "CRefine": "not run"
+  }
+}

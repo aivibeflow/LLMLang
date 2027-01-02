@@ -1,0 +1,791 @@
+{
+  "baseline": "51c6cc70fc15581d8652d68a9459fd76190bd47a",
+  "budget_limits": [
+    0,
+    2,
+    5,
+    16,
+    32
+  ],
+  "canonical_source_sha256": {
+    "budget": "7f29ef9bfed151e623c1c193ae4607ce92b49fcdd1afb219ddc9fa8cfda9e9cb",
+    "cancel": "40b2666f68ae3d89f173be189073ef022fb4da10edff3c6fa8ccb2ebb50e3e77",
+    "dispose": "36f80f451696ac39b0c91ea9bb3106a436f2b1595cb50fec9aa3510fec7587d3",
+    "event": "f65ae2bb07a12ab0a28f4218caf53466209cbaacda1012480592010c86a89655",
+    "inner": "19f19084a881401b181ef47f8a61133002f4869139d8b02bce70e8c546a90b6d",
+    "inner_error": "ca1360616506600db6cc3bb81eb7a89991e446acbdab923f12dafda58935c9f8",
+    "main": "e766438caabf08f6d26f362d6bb2646b0f01615c7aaadc7b531d6ee54e329e09",
+    "outer": "73b0f869e6d3ccc50795e17d11502d5b426976c858768617a0cef98c5b100be0",
+    "outer_error": "ad030ab0bd9f79a8c7e9e194ed4cf919a635d4e38c9cc846cb90d2a0f8d9684c",
+    "run_case": "e4ae467c891677f8b17d7568c3a61dd0328441087ecb3259b13865b0b10d1cea",
+    "worker": "fb2ccbe965db465f6d3a7d5bfe4ea18ef64275b70358455e2c64b5052b7f638c",
+    "wrapper": "b01d9467d611bd45a7696b4b0fa9ebf18b2c92b18fe6373b219c26220f44140e"
+  },
+  "controls": {
+    "changed_progress": true,
+    "missing_observer": {
+      "detail": "observer_premise_unavailable",
+      "events": [
+        104
+      ],
+      "inspected": 1,
+      "status": "UNKNOWN"
+    },
+    "plain_tag": {
+      "detail": "guard_false",
+      "events": [
+        101,
+        201
+      ],
+      "inspected": 1,
+      "status": "FINITE"
+    },
+    "released_after_two_tests": {
+      "detail": "observer_released",
+      "events": [
+        104,
+        204
+      ],
+      "inspected": 3,
+      "status": "FINITE"
+    },
+    "stale_fuel_two_rejected_against_fuel_three": true
+  },
+  "observer_sha256": "d704e75972177c7ad8fc9724c2229981d1f7a2202dd65d928fc6e230a28fea05",
+  "parsed_dispose": [
+    100,
+    4,
+    4,
+    200
+  ],
+  "seeds": {
+    "37": {
+      "ordinary_ownership_sha256": "7d96fb915f9f6199ef9790ce1b69137f6b2d64b48d98b9c33766b4ba12ca5876",
+      "ordinary_process_sha256": "a142d7c3b3b3666ea4f9ec75c1da15a3b35785f08d1c11866a7078578d4a61a9",
+      "revisions": {
+        "2": {
+          "cleanup_budget_sweep": [
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [],
+              "inspected": 0,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [
+                104
+              ],
+              "inspected": 2,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "repeat_call_4_returns_zero",
+              "events": [
+                104
+              ],
+              "inspected": 3,
+              "status": "CONDITIONAL_LASSO"
+            },
+            {
+              "detail": "repeat_call_4_returns_zero",
+              "events": [
+                104
+              ],
+              "inspected": 3,
+              "status": "CONDITIONAL_LASSO"
+            },
+            {
+              "detail": "repeat_call_4_returns_zero",
+              "events": [
+                104
+              ],
+              "inspected": 3,
+              "status": "CONDITIONAL_LASSO"
+            }
+          ],
+          "divergent_native_prefix": [
+            10,
+            20,
+            109,
+            209,
+            1002,
+            70,
+            71,
+            102,
+            202,
+            72,
+            10,
+            20,
+            109,
+            209,
+            1001,
+            81,
+            81,
+            82,
+            101,
+            201,
+            40,
+            191,
+            10,
+            20,
+            109,
+            209,
+            1004,
+            104
+          ],
+          "native_process_result": {
+            "status": "TIMEOUT"
+          },
+          "parsed_work": [
+            2,
+            3,
+            82,
+            81,
+            83
+          ],
+          "selected_work": {
+            "canonical_sha256": "7f29ef9bfed151e623c1c193ae4607ce92b49fcdd1afb219ddc9fa8cfda9e9cb",
+            "implementation": "fdc19c5b03d40e7f9e353fc127f3a919d282473728f47b1f0a239e7ba3227704"
+          },
+          "unwind_native_trace": [
+            10,
+            20,
+            109,
+            209,
+            1002,
+            70,
+            71,
+            102,
+            202,
+            72,
+            10,
+            20,
+            109,
+            209,
+            1001,
+            81,
+            81,
+            82,
+            101,
+            201,
+            91,
+            10,
+            20,
+            61,
+            101,
+            201,
+            109,
+            209
+          ],
+          "work_budget_sweep": [
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [],
+              "inspected": 0,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [
+                81,
+                81
+              ],
+              "inspected": 2,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "work_limit_reached",
+              "events": [
+                81,
+                81,
+                82
+              ],
+              "inspected": 3,
+              "status": "FINITE"
+            },
+            {
+              "detail": "work_limit_reached",
+              "events": [
+                81,
+                81,
+                82
+              ],
+              "inspected": 3,
+              "status": "FINITE"
+            },
+            {
+              "detail": "work_limit_reached",
+              "events": [
+                81,
+                81,
+                82
+              ],
+              "inspected": 3,
+              "status": "FINITE"
+            }
+          ],
+          "work_native_trace": [
+            10,
+            20,
+            109,
+            209,
+            1001,
+            81,
+            81,
+            82,
+            101,
+            201,
+            40
+          ]
+        },
+        "3": {
+          "cleanup_budget_sweep": [
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [],
+              "inspected": 0,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [
+                104
+              ],
+              "inspected": 2,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "repeat_call_4_returns_zero",
+              "events": [
+                104
+              ],
+              "inspected": 3,
+              "status": "CONDITIONAL_LASSO"
+            },
+            {
+              "detail": "repeat_call_4_returns_zero",
+              "events": [
+                104
+              ],
+              "inspected": 3,
+              "status": "CONDITIONAL_LASSO"
+            },
+            {
+              "detail": "repeat_call_4_returns_zero",
+              "events": [
+                104
+              ],
+              "inspected": 3,
+              "status": "CONDITIONAL_LASSO"
+            }
+          ],
+          "divergent_native_prefix": [
+            10,
+            20,
+            109,
+            209,
+            1002,
+            70,
+            71,
+            102,
+            202,
+            72,
+            10,
+            20,
+            109,
+            209,
+            1001,
+            81,
+            81,
+            81,
+            83,
+            101,
+            201,
+            40,
+            190,
+            10,
+            20,
+            109,
+            209,
+            1004,
+            104
+          ],
+          "native_process_result": {
+            "status": "TIMEOUT"
+          },
+          "parsed_work": [
+            3,
+            3,
+            82,
+            81,
+            83
+          ],
+          "selected_work": {
+            "canonical_sha256": "adae2392ae0726da9ba5845c108f05479db8877a4d700efff23c91ae30d263e1",
+            "implementation": "62810e20b0b115417aeb09c380b5419cd76d67a2cc6fd35850711e1bf6cb9a34"
+          },
+          "unwind_native_trace": [
+            10,
+            20,
+            109,
+            209,
+            1002,
+            70,
+            71,
+            102,
+            202,
+            72,
+            10,
+            20,
+            109,
+            209,
+            1001,
+            81,
+            81,
+            81,
+            83,
+            101,
+            201,
+            90,
+            10,
+            20,
+            61,
+            101,
+            201,
+            109,
+            209
+          ],
+          "work_budget_sweep": [
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [],
+              "inspected": 0,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [
+                81,
+                81
+              ],
+              "inspected": 2,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "work_completed",
+              "events": [
+                81,
+                81,
+                81,
+                83
+              ],
+              "inspected": 4,
+              "status": "FINITE"
+            },
+            {
+              "detail": "work_completed",
+              "events": [
+                81,
+                81,
+                81,
+                83
+              ],
+              "inspected": 4,
+              "status": "FINITE"
+            },
+            {
+              "detail": "work_completed",
+              "events": [
+                81,
+                81,
+                81,
+                83
+              ],
+              "inspected": 4,
+              "status": "FINITE"
+            }
+          ],
+          "work_native_trace": [
+            10,
+            20,
+            109,
+            209,
+            1001,
+            81,
+            81,
+            81,
+            83,
+            101,
+            201,
+            40
+          ]
+        }
+      }
+    },
+    "91": {
+      "ordinary_ownership_sha256": "e3a1e20d9dbbae30f2746226ec287a8a397d96ae5ffb3941d3207b4945348e6d",
+      "ordinary_process_sha256": "d284065dc3b52e50f94a7e4e6dfd74ad37af8c0def24334fdd43b6051b9b93b1",
+      "revisions": {
+        "2": {
+          "cleanup_budget_sweep": [
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [],
+              "inspected": 0,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [
+                104
+              ],
+              "inspected": 2,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "repeat_call_4_returns_zero",
+              "events": [
+                104
+              ],
+              "inspected": 3,
+              "status": "CONDITIONAL_LASSO"
+            },
+            {
+              "detail": "repeat_call_4_returns_zero",
+              "events": [
+                104
+              ],
+              "inspected": 3,
+              "status": "CONDITIONAL_LASSO"
+            },
+            {
+              "detail": "repeat_call_4_returns_zero",
+              "events": [
+                104
+              ],
+              "inspected": 3,
+              "status": "CONDITIONAL_LASSO"
+            }
+          ],
+          "divergent_native_prefix": [
+            10,
+            20,
+            109,
+            209,
+            1002,
+            70,
+            71,
+            102,
+            202,
+            72,
+            10,
+            20,
+            109,
+            209,
+            1001,
+            81,
+            81,
+            82,
+            101,
+            201,
+            40,
+            191,
+            10,
+            20,
+            109,
+            209,
+            1004,
+            104
+          ],
+          "native_process_result": {
+            "status": "TIMEOUT"
+          },
+          "parsed_work": [
+            2,
+            3,
+            82,
+            81,
+            83
+          ],
+          "selected_work": {
+            "canonical_sha256": "7f29ef9bfed151e623c1c193ae4607ce92b49fcdd1afb219ddc9fa8cfda9e9cb",
+            "implementation": "fdc19c5b03d40e7f9e353fc127f3a919d282473728f47b1f0a239e7ba3227704"
+          },
+          "unwind_native_trace": [
+            10,
+            20,
+            109,
+            209,
+            1002,
+            70,
+            71,
+            102,
+            202,
+            72,
+            10,
+            20,
+            109,
+            209,
+            1001,
+            81,
+            81,
+            82,
+            101,
+            201,
+            91,
+            10,
+            20,
+            61,
+            101,
+            201,
+            109,
+            209
+          ],
+          "work_budget_sweep": [
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [],
+              "inspected": 0,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [
+                81,
+                81
+              ],
+              "inspected": 2,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "work_limit_reached",
+              "events": [
+                81,
+                81,
+                82
+              ],
+              "inspected": 3,
+              "status": "FINITE"
+            },
+            {
+              "detail": "work_limit_reached",
+              "events": [
+                81,
+                81,
+                82
+              ],
+              "inspected": 3,
+              "status": "FINITE"
+            },
+            {
+              "detail": "work_limit_reached",
+              "events": [
+                81,
+                81,
+                82
+              ],
+              "inspected": 3,
+              "status": "FINITE"
+            }
+          ],
+          "work_native_trace": [
+            10,
+            20,
+            109,
+            209,
+            1001,
+            81,
+            81,
+            82,
+            101,
+            201,
+            40
+          ]
+        },
+        "3": {
+          "cleanup_budget_sweep": [
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [],
+              "inspected": 0,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [
+                104
+              ],
+              "inspected": 2,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "repeat_call_4_returns_zero",
+              "events": [
+                104
+              ],
+              "inspected": 3,
+              "status": "CONDITIONAL_LASSO"
+            },
+            {
+              "detail": "repeat_call_4_returns_zero",
+              "events": [
+                104
+              ],
+              "inspected": 3,
+              "status": "CONDITIONAL_LASSO"
+            },
+            {
+              "detail": "repeat_call_4_returns_zero",
+              "events": [
+                104
+              ],
+              "inspected": 3,
+              "status": "CONDITIONAL_LASSO"
+            }
+          ],
+          "divergent_native_prefix": [
+            10,
+            20,
+            109,
+            209,
+            1002,
+            70,
+            71,
+            102,
+            202,
+            72,
+            10,
+            20,
+            109,
+            209,
+            1001,
+            81,
+            81,
+            81,
+            83,
+            101,
+            201,
+            40,
+            190,
+            10,
+            20,
+            109,
+            209,
+            1004,
+            104
+          ],
+          "native_process_result": {
+            "status": "TIMEOUT"
+          },
+          "parsed_work": [
+            3,
+            3,
+            82,
+            81,
+            83
+          ],
+          "selected_work": {
+            "canonical_sha256": "adae2392ae0726da9ba5845c108f05479db8877a4d700efff23c91ae30d263e1",
+            "implementation": "62810e20b0b115417aeb09c380b5419cd76d67a2cc6fd35850711e1bf6cb9a34"
+          },
+          "unwind_native_trace": [
+            10,
+            20,
+            109,
+            209,
+            1002,
+            70,
+            71,
+            102,
+            202,
+            72,
+            10,
+            20,
+            109,
+            209,
+            1001,
+            81,
+            81,
+            81,
+            83,
+            101,
+            201,
+            90,
+            10,
+            20,
+            61,
+            101,
+            201,
+            109,
+            209
+          ],
+          "work_budget_sweep": [
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [],
+              "inspected": 0,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "analyzer_limit_reached",
+              "events": [
+                81,
+                81
+              ],
+              "inspected": 2,
+              "status": "UNKNOWN"
+            },
+            {
+              "detail": "work_completed",
+              "events": [
+                81,
+                81,
+                81,
+                83
+              ],
+              "inspected": 4,
+              "status": "FINITE"
+            },
+            {
+              "detail": "work_completed",
+              "events": [
+                81,
+                81,
+                81,
+                83
+              ],
+              "inspected": 4,
+              "status": "FINITE"
+            },
+            {
+              "detail": "work_completed",
+              "events": [
+                81,
+                81,
+                81,
+                83
+              ],
+              "inspected": 4,
+              "status": "FINITE"
+            }
+          ],
+          "work_native_trace": [
+            10,
+            20,
+            109,
+            209,
+            1001,
+            81,
+            81,
+            81,
+            83,
+            101,
+            201,
+            40
+          ]
+        }
+      }
+    }
+  }
+}

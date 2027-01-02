@@ -1,0 +1,45 @@
+{
+  "input_control": {
+    "typed_packets_match": 6,
+    "withheld_withdrawal_source_sentences": 3
+  },
+  "measured_local_calls": 6,
+  "observations": {
+    "order": {
+      "changed": 0,
+      "faithful": 0,
+      "fallbacks": 3,
+      "forward_calls": 643,
+      "generated_tokens": 184,
+      "hybrid_eligible": 1,
+      "hybrid_source_disagreement": 2,
+      "packets": 3,
+      "prompt_tokens": 461,
+      "raw_response_bytes": 639,
+      "unreadable": 3
+    },
+    "withdrawal": {
+      "changed": 0,
+      "faithful": 0,
+      "fallbacks": 3,
+      "forward_calls": 627,
+      "generated_tokens": 115,
+      "hybrid_eligible": 1,
+      "hybrid_source_disagreement": 2,
+      "packets": 3,
+      "prompt_tokens": 512,
+      "raw_response_bytes": 445,
+      "unreadable": 3
+    }
+  },
+  "timing_excludes_generation_controls": {
+    "37": {
+      "child_cpu_ns": 27267239000,
+      "wall_ns": 27338514092
+    },
+    "91": {
+      "child_cpu_ns": 32152676000,
+      "wall_ns": 32328048478
+    }
+  }
+}

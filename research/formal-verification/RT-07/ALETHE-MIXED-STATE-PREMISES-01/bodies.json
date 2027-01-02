@@ -1,0 +1,14 @@
+{
+  "reference": {
+    "canonicalBody": "{ record::mixed_state::Entry { amount: amount, armed: flag, confirmed: flag } }"
+  },
+  "different_bool": {
+    "canonicalBody": "{ record::mixed_state::Entry { amount: amount, armed: flag, confirmed: spare } }"
+  },
+  "signed_amount": {
+    "canonicalBody": "{ record::mixed_state::Entry { amount: amount, armed: flag, confirmed: flag } }"
+  },
+  "computed_amount": {
+    "canonicalBody": "{ record::mixed_state::Entry { amount: amount + 0u8, armed: flag, confirmed: flag } }"
+  }
+}

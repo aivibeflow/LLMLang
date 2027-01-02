@@ -1,0 +1,44 @@
+{
+  "id": "VCG-REQUIRED-FFI-LEAVES-01",
+  "study": "vcg-10-migration",
+  "criterion": "c5",
+  "baseline": "baec4d49a0e241d896e93f73ed8f31bf38046674",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "inputs": {
+    "draft/build/server/tests/borrowed_c_str_target.py": "f4e061f35948113671e004def28da053eb9b981f82bc6dd858aad3c444bbeec0",
+    "draft/build/server/tests/owned_c_string_target.py": "df01195a262b3ee85aea67a4a41fe49477e2ac4d3d9aee05b1e6a1387fc125bb",
+    "draft/build/server/tests/c_callback_target.py": "259c6559b88b27eaa02eb75e31e571cac027d1440f716b513dce20e262012b9c",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/c_pointer_target.py": "f8474b864c91605d0d0f759daebab8b497a94502929830430c46c1e0232886c1",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    ".github/workflows/llmlang-server.yml": "a3123f3d0303d8072f8c51683e374be6a87973b5ed0c77e87614fda84507d05c",
+    ".github/workflows/ci-required.yml": "5cd508e53984f2efb2c1c2cf0549b55c7661d8b910dcc0ea6875da88d69cecaa",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/build/server/stdlib_io_packages.py": "50cb96eaba2a2d05913b348b347ce3df9a0671ece180cf3b76888014f410fd3f",
+    "draft/src/server/c_string_proof.rs": "6e57999e39978e206a0cf049c25c418c34d881509421a49ca5d8295825a25932",
+    "draft/src/server/floating_native.rs": "18056e98132c7f7dcd422bb86c216d0a0f1a783349aaa0e3f94c792badc13796"
+  },
+  "archives": {
+    "draft/packages/builtin": "90e8bac063793549390f11992d52f824e9c7506d"
+  },
+  "cases": [
+    "borrowed_c_str",
+    "owned_c_string",
+    "c_callbacks"
+  ],
+  "question": "Do three retained required ABI leaves reach their exact publication, source-proof and executable ABI boundaries without managed verifier discovery on a prepared server?",
+  "design": "Select existing check_borrowed_c_str, check_owned_c_string, check_c_callbacks from exercise_abi. Use clean disposable catalog per call, matched restricted native and explicit managed discovery arms. Measure authored operations, rule identity and typed status (including owned wrapper provider proof withholding), compile refusal class, result mode and actual native tool execution. Keep original assertion bodies, runtime compiler flags and timeouts. Repeat Python hash seeds 37 and 91.",
+  "independent_check": {
+    "borrowed_c_str": "Evaluate terminal NUL uniqueness over the maintained fixture bytes, and distinguish E0505 owner movement and E0502 owner mutation refusals from native valid-data execution.",
+    "owned_c_string": "Check both exact provider rules, selected provider identities and wrapper roles. Compute modeled first-NUL and resulting capacities for the 1,036-byte transfer input and 17,390-byte controlled allocation case. Distinguish proof-gate failure from guard/allocator runtime nonzero diagnostics in the existing probes.",
+    "c_callbacks": "Compute expected branch/argument order, named return values, pointer index and bytes over the fixed C fixture. Verify both native consumers at O0/O3 with explicit System V declaration check retained. Compare ordinary type/effect refusals separately."
+  },
+  "falsifiers": [
+    "The exact required leaf or its normal publication path was changed or skipped.",
+    "Restricted discovery executes a managed program or opaque native runtime success is attributed to a missing proof.",
+    "An unproved provider satisfies required wrapper checks, a refused build is counted as run, or mismatched ABI outputs are hidden by an aggregate success."
+  ],
+  "limits": "No deployed issuer/revocation operation. Selected mandatory ABI leaves only. No general ABI theorem or clean locked build/installation; retain all existing required gates and c5 status."
+}

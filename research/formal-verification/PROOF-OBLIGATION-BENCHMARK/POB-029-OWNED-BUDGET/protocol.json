@@ -1,0 +1,32 @@
+{
+  "id": "POB-029-OWNED-BUDGET",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "case": "cases/POB-029.json",
+  "baseline": "f26265f06552d5b84cd64d3db69ffda442ce066d",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Which exact budget/cleanup rows reach ordinary finite proof and native local executor operation, and can an independent resource scan distinguish a leaked last unit from bulk or incremental cleanup?",
+  "model": "All 16 pairs (n,b) in 0..3 per original variant. Exact admission is n<=b. The observed abstract peak and acquired count are min(n,b) even outside the assumption. Live count is one only for last-unit mutant with at least one acquisition. The original oracle labels all 48 rows separately. Ten admitted and six outside per variant. The outside rows are never counted as benchmark failures.",
+  "ordinary_finite": "Scalar selector 0=peak, 1=acquired, 2=final live. Strong O1 checks peak <= b for the whole bounded domain even outside admission; record benchmark outside labeling separately. Strong O2 checks acquired==n and live==0 under n<=b for selector 1/2. Expect O1 all variants pass, O2 references pass and mutant refuses on a positive admitted n and selector 2.",
+  "ordinary_native": "Use an actual local pair; worker owns real private Linux descriptors duplicated from /dev/null in a research provider and crosses one task yield before returning. Observe actual F_GETFD states and successful closes under normal runtime Drop. Alternative asks for one grouped provider reservation and release; each unit is still an OS descriptor. The mutant suppresses the last cleanup and keeps its kernel descriptor live until the fixture final scan, then uses explicit fixture teardown. The provider owns the cap and rejects capacity increases beyond budget. Outside rows follow partial acquisition measured separately.",
+  "strong_hosted": "Attempt the same correctly implemented native ordinary executor body with postcondition on successful acquired count and final liveness for the two valid variants. Host/runtime startup or native allocation failure sentinel is permitted explicitly. Capture exact receipt of any unsupported gate. Use the exact same body for separate plain executions when strong proof is not available.",
+  "matrix": {
+    "optimization": [
+      "O0",
+      "O3"
+    ],
+    "seeds": [
+      37,
+      91
+    ],
+    "native_cases_per_mode": 48
+  },
+  "falsifiers": [
+    "Any positive fixture exceeds the applicable peak or has live resources after native task completion.",
+    "A positive admitted mutation is accepted by O2, or final native scan cannot distinguish the omitted last close.",
+    "Outside probes are counted as failures, or provider checks or scalar proof are presented as a maintained executor quota proof."
+  ],
+  "limits": "Linux x86-64 ordinary task and descriptor runtime. Single observed provider, private units and no migration, allocation fault injection, cancellation or independent executor quota. Descriptor scan and implicit Drop observations do not supply proof of ordinary hosted quota enforcement.",
+  "process_followup": "The initial ordinary C-shared native replay initialized the private provider on the first zero case, did not settle it, and stopped at its second initialization. Lexical audit found task ExecutionGuard refuses the foreign C export context. Retain one deliberate isolated C-shared (0,0) control for each optimization and repeat every resource case via an ordinary executable main calling the same native function. The main receives three digits from the fixture environment, with no changes to study predicates or task/provider bodies beyond selecting the different entry."
+}

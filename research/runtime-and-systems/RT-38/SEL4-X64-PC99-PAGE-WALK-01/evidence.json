@@ -1,0 +1,194 @@
+{
+  "fixture_source": "import Walk\nopen PC99PageWalk\nset_option maxRecDepth 4000\ntheorem upstream_default_actual_probe : walk 251662337 4194314 false [(251662336, 251678759), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .mapped 10620938 1 true true true := by decide\n#print axioms upstream_default_actual_probe\ntheorem upstream_default_actual_null : walk 251662337 0 false [(251662336, 251678759), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .nonpresent 251682816 := by decide\n#print axioms upstream_default_actual_null\ntheorem upstream_default_missing_captured_leaf : walk 251662337 4194314 false [(251662336, 251678759), (251678720, 251682855), (251682816, 0), (251682832, 251686951)] = .missing 251686912 := by decide\n#print axioms upstream_default_missing_captured_leaf\ntheorem upstream_default_noncanonical : walk 251662337 140737488355328 false [(251662336, 251678759), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .noncanonical := by decide\n#print axioms upstream_default_noncanonical\ntheorem upstream_default_unsupported_large_page : walk 251662337 4194314 false [(251662336, 251678759), (251678720, 251682855), (251682816, 0), (251682832, 251687079), (251686912, 10620967)] = .unsupportedPageSize 251682832 := by decide\n#print axioms upstream_default_unsupported_large_page\ntheorem upstream_default_supervisor_ancestor : walk 251662337 4194314 false [(251662336, 251678755), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .mapped 10620938 1 false true true := by decide\n#print axioms upstream_default_supervisor_ancestor\ntheorem upstream_default_readonly_ancestor : walk 251662337 4194314 false [(251662336, 251678757), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .mapped 10620938 1 true false true := by decide\n#print axioms upstream_default_readonly_ancestor\ntheorem upstream_default_nonexecute_ancestor : walk 251662337 4194314 true [(251662336, 9223372037106454567), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .mapped 10620938 1 true true false := by decide\n#print axioms upstream_default_nonexecute_ancestor\ntheorem upstream_default_reserved_nx : walk 251662337 4194314 false [(251662336, 9223372037106454567), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .reservedNX 251662336 := by decide\n#print axioms upstream_default_reserved_nx\ntheorem upstream_default_independent_pcid : walk 251662343 4194314 false [(251662336, 251678759), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .mapped 10620938 7 true true true := by decide\n#print axioms upstream_default_independent_pcid\ntheorem fastpath_disabled_actual_probe : walk 251662337 4194314 false [(251662336, 251678759), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .mapped 10620938 1 true true true := by decide\n#print axioms fastpath_disabled_actual_probe\ntheorem fastpath_disabled_actual_null : walk 251662337 0 false [(251662336, 251678759), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .nonpresent 251682816 := by decide\n#print axioms fastpath_disabled_actual_null\ntheorem fastpath_disabled_missing_captured_leaf : walk 251662337 4194314 false [(251662336, 251678759), (251678720, 251682855), (251682816, 0), (251682832, 251686951)] = .missing 251686912 := by decide\n#print axioms fastpath_disabled_missing_captured_leaf\ntheorem fastpath_disabled_noncanonical : walk 251662337 140737488355328 false [(251662336, 251678759), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .noncanonical := by decide\n#print axioms fastpath_disabled_noncanonical\ntheorem fastpath_disabled_unsupported_large_page : walk 251662337 4194314 false [(251662336, 251678759), (251678720, 251682855), (251682816, 0), (251682832, 251687079), (251686912, 10620967)] = .unsupportedPageSize 251682832 := by decide\n#print axioms fastpath_disabled_unsupported_large_page\ntheorem fastpath_disabled_supervisor_ancestor : walk 251662337 4194314 false [(251662336, 251678755), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .mapped 10620938 1 false true true := by decide\n#print axioms fastpath_disabled_supervisor_ancestor\ntheorem fastpath_disabled_readonly_ancestor : walk 251662337 4194314 false [(251662336, 251678757), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .mapped 10620938 1 true false true := by decide\n#print axioms fastpath_disabled_readonly_ancestor\ntheorem fastpath_disabled_nonexecute_ancestor : walk 251662337 4194314 true [(251662336, 9223372037106454567), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .mapped 10620938 1 true true false := by decide\n#print axioms fastpath_disabled_nonexecute_ancestor\ntheorem fastpath_disabled_reserved_nx : walk 251662337 4194314 false [(251662336, 9223372037106454567), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .reservedNX 251662336 := by decide\n#print axioms fastpath_disabled_reserved_nx\ntheorem fastpath_disabled_independent_pcid : walk 251662343 4194314 false [(251662336, 251678759), (251678720, 251682855), (251682816, 0), (251682832, 251686951), (251686912, 10620967)] = .mapped 10620938 7 true true true := by decide\n#print axioms fastpath_disabled_independent_pcid\n",
+  "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "model_sha256": "4f8c6a9b726fe417f10cc79cc9dd4b7141085d09020f5cf3669b99cb8bb14244",
+  "pin": "9681fe4440fd0113485a8b3e98f682af66f91681",
+  "pinned_inputs": {
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/raw-observation.json": "e91d7d5e1f50944c596e6825411abd81483e892e5af3dea6f9d595d869ae69d2",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/evidence.json": "83a3748eccf0c960eabfdc6f808c88cdfb162e4f7ea4f108c24f14d4a137dd65",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b"
+  },
+  "profiles": {
+    "fastpath-disabled": {
+      "cr3": 251662337,
+      "executing_code_hex": "49bf393943504c4d4c4cf390ebfc",
+      "kernel_elf_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+      "nxe": false,
+      "physical_words": {
+        "251662336": 251678759,
+        "251678720": 251682855,
+        "251682816": 0,
+        "251682832": 251686951,
+        "251686912": 10620967
+      },
+      "walk_states": {
+        "actual-null": {
+          "entry_address": 251682816,
+          "result": "nonpresent"
+        },
+        "actual-probe": {
+          "executable": true,
+          "pcid": 1,
+          "physical": 10620938,
+          "result": "mapped",
+          "user": true,
+          "writable": true
+        },
+        "independent-pcid": {
+          "executable": true,
+          "pcid": 7,
+          "physical": 10620938,
+          "result": "mapped",
+          "user": true,
+          "writable": true
+        },
+        "missing-captured-leaf": {
+          "entry_address": 251686912,
+          "result": "missing"
+        },
+        "noncanonical": {
+          "result": "noncanonical"
+        },
+        "nonexecute-ancestor": {
+          "executable": false,
+          "pcid": 1,
+          "physical": 10620938,
+          "result": "mapped",
+          "user": true,
+          "writable": true
+        },
+        "readonly-ancestor": {
+          "executable": true,
+          "pcid": 1,
+          "physical": 10620938,
+          "result": "mapped",
+          "user": true,
+          "writable": false
+        },
+        "reserved-nx": {
+          "entry_address": 251662336,
+          "result": "reservedNX"
+        },
+        "supervisor-ancestor": {
+          "executable": true,
+          "pcid": 1,
+          "physical": 10620938,
+          "result": "mapped",
+          "user": false,
+          "writable": true
+        },
+        "unsupported-large-page": {
+          "entry_address": 251682832,
+          "result": "unsupportedPageSize"
+        }
+      }
+    },
+    "upstream-default": {
+      "cr3": 251662337,
+      "executing_code_hex": "49bf393943504c4d4c4cf390ebfc",
+      "kernel_elf_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7",
+      "nxe": false,
+      "physical_words": {
+        "251662336": 251678759,
+        "251678720": 251682855,
+        "251682816": 0,
+        "251682832": 251686951,
+        "251686912": 10620967
+      },
+      "walk_states": {
+        "actual-null": {
+          "entry_address": 251682816,
+          "result": "nonpresent"
+        },
+        "actual-probe": {
+          "executable": true,
+          "pcid": 1,
+          "physical": 10620938,
+          "result": "mapped",
+          "user": true,
+          "writable": true
+        },
+        "independent-pcid": {
+          "executable": true,
+          "pcid": 7,
+          "physical": 10620938,
+          "result": "mapped",
+          "user": true,
+          "writable": true
+        },
+        "missing-captured-leaf": {
+          "entry_address": 251686912,
+          "result": "missing"
+        },
+        "noncanonical": {
+          "result": "noncanonical"
+        },
+        "nonexecute-ancestor": {
+          "executable": false,
+          "pcid": 1,
+          "physical": 10620938,
+          "result": "mapped",
+          "user": true,
+          "writable": true
+        },
+        "readonly-ancestor": {
+          "executable": true,
+          "pcid": 1,
+          "physical": 10620938,
+          "result": "mapped",
+          "user": true,
+          "writable": false
+        },
+        "reserved-nx": {
+          "entry_address": 251662336,
+          "result": "reservedNX"
+        },
+        "supervisor-ancestor": {
+          "executable": true,
+          "pcid": 1,
+          "physical": 10620938,
+          "result": "mapped",
+          "user": false,
+          "writable": true
+        },
+        "unsupported-large-page": {
+          "entry_address": 251682832,
+          "result": "unsupportedPageSize"
+        }
+      }
+    }
+  },
+  "proof_axioms": [
+    "'PC99PageWalk.tag_preserves_frame' depends on axioms: [propext, Quot.sound]",
+    "'PC99PageWalk.mapped_page_offset' depends on axioms: [propext]",
+    "'upstream_default_actual_probe' depends on axioms: [propext]",
+    "'upstream_default_actual_null' depends on axioms: [propext]",
+    "'upstream_default_missing_captured_leaf' depends on axioms: [propext]",
+    "'upstream_default_noncanonical' depends on axioms: [propext]",
+    "'upstream_default_unsupported_large_page' depends on axioms: [propext]",
+    "'upstream_default_supervisor_ancestor' depends on axioms: [propext]",
+    "'upstream_default_readonly_ancestor' depends on axioms: [propext]",
+    "'upstream_default_nonexecute_ancestor' depends on axioms: [propext]",
+    "'upstream_default_reserved_nx' depends on axioms: [propext]",
+    "'upstream_default_independent_pcid' depends on axioms: [propext]",
+    "'fastpath_disabled_actual_probe' depends on axioms: [propext]",
+    "'fastpath_disabled_actual_null' depends on axioms: [propext]",
+    "'fastpath_disabled_missing_captured_leaf' depends on axioms: [propext]",
+    "'fastpath_disabled_noncanonical' depends on axioms: [propext]",
+    "'fastpath_disabled_unsupported_large_page' depends on axioms: [propext]",
+    "'fastpath_disabled_supervisor_ancestor' depends on axioms: [propext]",
+    "'fastpath_disabled_readonly_ancestor' depends on axioms: [propext]",
+    "'fastpath_disabled_nonexecute_ancestor' depends on axioms: [propext]",
+    "'fastpath_disabled_reserved_nx' depends on axioms: [propext]",
+    "'fastpath_disabled_independent_pcid' depends on axioms: [propext]"
+  ],
+  "python": "3.12.14",
+  "source_files": 1010
+}

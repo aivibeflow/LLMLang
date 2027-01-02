@@ -1,0 +1,22 @@
+{
+  "id": "RT13-REAL-DESCRIPTOR-LINUX-USER-01",
+  "criterion": "backend-effect-portability/c2",
+  "question": "Does the unchanged real descriptor lifecycle preserve prior Linux-native raw and independent normalized observations on additional hosted Linux target ABIs?",
+  "engineering_baseline": "6855a0a2b6f65a743541d377dd8e5e19d8ca4232",
+  "previous_experiment": "RT13-REAL-DESCRIPTOR-LIFECYCLE-01",
+  "profiles": [
+    {"id": "aarch64-linux-gnu", "priority": "primary", "machine": 183, "dynamic_interpreter": "/lib/ld-linux-aarch64.so.1", "compiler_options": ["-march=armv8-a"]},
+    {"id": "riscv64-linux-gnu", "priority": "adjacent", "machine": 243, "dynamic_interpreter": "/lib/ld-linux-riscv64-lp64d.so.1", "compiler_options": ["-march=rv64gc", "-mabi=lp64d"]}
+  ],
+  "optimization_levels": [0, 2],
+  "emulation": "QEMU Linux user mode translating the guest ABI to the existing host Linux kernel",
+  "llvm_version": "19.1.7",
+  "trials": 2,
+  "tests": [
+    {"id": "C1", "check": "Reuse exact prior native C, cases and Python oracle. Link the selected guest machine, interpreter, glibc and startup files. Record ELF facts and the actual loader-traced libc under QEMU.", "falsifier": "An input digest changed, or a different machine, interpreter, C runtime or launch route is used."},
+    {"id": "C2", "check": "Run all seven cases for both O0 and O2. Match the prior raw Linux errno/call/count/file/file-liveness observations and the independent Python oracle.", "falsifier": "A single changed observed field or changed file byte."},
+    {"id": "C3", "check": "Run the prior skipped-close control at both levels for each target; require same successful result and bytes but different real descriptor liveness.", "falsifier": "The omitted cleanup escapes the trace/liveness observation or changes the direct write outcome."},
+    {"id": "C4", "check": "Independently inspect guest syscall tracing on complete-write and skipped-close cases; reproduce exact artifacts and case receipts in two scratch locations.", "falsifier": "Guest syscall evidence disagrees about descriptor cleanup, or replay hash/observation changes."},
+    {"id": "C5", "check": "Account for every row of the archived target matrix and keep user-mode hosted observations distinct from raw, embedded, machine-emulated, object-only and unresolved profiles.", "falsifier": "A neighboring ABI is promoted to exact profile or physical target execution."}
+  ]
+}

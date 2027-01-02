@@ -1,0 +1,8 @@
+./polyml-5.9.2_x86_64_32-linux/AInvs: OK
+./polyml-5.9.2_x86_64_32-linux/ASpec: OK
+./polyml-5.9.2_x86_64_32-linux/BaseRefine: OK
+./polyml-5.9.2_x86_64_32-linux/CParser: OK
+./polyml-5.9.2_x86_64_32-linux/ExecSpec: OK
+./polyml-5.9.2_x86_64_32-linux/Refine: OK
+./polyml-5.9.2_x86_64_32-linux/Simpl-VCG: OK
+./polyml-5.9.2_x86_64_32-linux/Word_Lib: OK

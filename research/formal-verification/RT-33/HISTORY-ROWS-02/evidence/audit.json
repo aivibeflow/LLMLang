@@ -1,0 +1,36 @@
+{
+  "application_rpcs": 22,
+  "changed_digest": "5fb59cae428c6d48d7f509f1014c3b5d03cd8cff05d8d9d250bd954ff6964b74",
+  "max_rpc_ns": 7806588059,
+  "pins": {
+    "first": {
+      "format": "llmlang-bool-enumeration/v1",
+      "implementation_hash": "64af36a1ebdac06dde640e795d66d4c77a9a6dfbefd0e891a76a1eaa5c331745",
+      "obligation_hash": "9c1210396fed8c1fc4b081e7f12c6771748196b5a037a5cedad0d493c0610135",
+      "query": {
+        "history_rows": 6,
+        "profile": "sequence-bool/v1",
+        "rows": 2,
+        "wire": "(declare-const yielded Bool)\n        (assert (or (and yielded (not yielded)) (and (not yielded) (not (not yielded)))))"
+      },
+      "query_digest": "d5728530ab9acfe4d8481a62fff4c89a1a83a8901e6a7a019f05dcacf70f1fa8",
+      "run_id": "1c96aa0780dd4888ea18ba3c31cac8db128afae751cdd4f60fd0de2e9814f2e0"
+    },
+    "zip": {
+      "format": "llmlang-bool-enumeration/v1",
+      "implementation_hash": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+      "obligation_hash": "f8c1c252856425c027e6803d899aa890f24df64e4ed9c4fa44fe58d908ae0448",
+      "query": {
+        "history_rows": 6,
+        "profile": "sequence-bool/v1",
+        "rows": 4,
+        "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not true)\n                     (not (= left_yields left_yields))\n                     (and left_yields right_yields (not true))))"
+      },
+      "query_digest": "441e176e646cd06adde03880dfe0f04e93781653ba02eea1f0010d8cada2a048",
+      "run_id": "fc18300b780ea899d6d9d627cce6d330ce811f9edd2ee05268e0b3812c97f1f3"
+    }
+  },
+  "rpc_ns": 35369338372,
+  "snapshot": "43287848c7194d47fb7f12df0f20ba83ef112a3a9de7580dc49165ed0dd0007b",
+  "status": "PARTIALLY_VERIFIED"
+}

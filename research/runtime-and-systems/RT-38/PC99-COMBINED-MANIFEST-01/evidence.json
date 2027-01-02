@@ -1,0 +1,484 @@
+{
+  "coarse_control": {
+    "observer": "coarse",
+    "profiles": {
+      "combined": {
+        "apic_events": [
+          "i[CPU1  ] CPU[1] is an application processor. Halting until SIPI.",
+          "i[APIC1 ] Deliver INIT IPI",
+          "i[APIC1 ] Deliver Start Up IPI",
+          "i[CPU1  ] CPU 1 started up at 9F00:00000000 by APIC",
+          "i[APIC1 ] Deliver INIT IPI",
+          "i[APIC1 ] Deliver Start Up IPI",
+          "i[CPU1  ] CPU 1 started up by APIC, but was not halted at that time",
+          "i[CPU1  ] cpu software reset",
+          "i[CPU1  ] CPU[1] is an application processor. Halting until SIPI."
+        ],
+        "configuration_sha256": "c6dbde9c03264663bb8ed87ee42d9824b2496b2edc1136b59f77fd68542529b6",
+        "elf_sha256": "fbf0770559f38bb4afd628c86bbaa023b7c19a6ef658539b7a048158f31e8df4",
+        "elf_size": 2162664,
+        "observed": [
+          {
+            "cpu": 0,
+            "instruction": "89c7",
+            "name": "entry",
+            "physical": "0x10041e",
+            "ring": 0,
+            "rip": "0x10041e"
+          },
+          {
+            "cpu": 0,
+            "instruction": "55",
+            "name": "init_cpu",
+            "physical": "0x10faa0",
+            "ring": 0,
+            "rip": "0xffffffff8010faa0"
+          },
+          {
+            "cpu": 0,
+            "cr4_vmxe": false,
+            "instruction": "4157",
+            "name": "vtx_init",
+            "physical": "0x10c2e0",
+            "ring": 0,
+            "rip": "0xffffffff8010c2e0"
+          },
+          {
+            "after_rip": "0xffffffff8010c7b1",
+            "cf_or_zf": false,
+            "cpu": 0,
+            "cr4_vmxe": true,
+            "instruction": "f30fc7742430",
+            "instruction_completed": true,
+            "name": "vmxon",
+            "physical": "0x10c7ab",
+            "ring": 0,
+            "rip": "0xffffffff8010c7ab"
+          },
+          {
+            "cpu": 0,
+            "discovered_remapping_units": 0,
+            "instruction": "893d92439000",
+            "name": "vtd_init_num_iopts",
+            "physical": "0x10f0e0",
+            "ring": 0,
+            "rip": "0xffffffff8010f0e0"
+          },
+          {
+            "cpu": 0,
+            "instruction": "4157",
+            "name": "vtd_init",
+            "physical": "0x10f220",
+            "ring": 0,
+            "rip": "0xffffffff8010f220"
+          }
+        ],
+        "terminal": "observer-timeout"
+      },
+      "verification-control": {
+        "apic_events": [
+          "i[CPU1  ] CPU[1] is an application processor. Halting until SIPI.",
+          "i[APIC1 ] Deliver INIT IPI",
+          "i[APIC1 ] Deliver Start Up IPI",
+          "i[CPU1  ] CPU 1 started up at 9F00:00000000 by APIC",
+          "i[APIC1 ] Deliver INIT IPI",
+          "i[CPU1  ] cpu software reset",
+          "i[CPU1  ] CPU[1] is an application processor. Halting until SIPI.",
+          "i[APIC1 ] Deliver Start Up IPI",
+          "i[CPU1  ] CPU 1 started up at 0100:00000000 by APIC"
+        ],
+        "configuration_sha256": "308bc78be43053248b1038206c8e2cf43e79d473d5b8d078ae140299f1c836d7",
+        "elf_sha256": "b9bfdc2c46d1ea1d9aa705853a72d4c3eb763e780b9a46ee0b42e4a7fd3e2cb3",
+        "elf_size": 156680,
+        "observed": [
+          {
+            "cpu": 0,
+            "instruction": "89c7",
+            "name": "entry",
+            "physical": "0x10041e",
+            "ring": 0,
+            "rip": "0x10041e"
+          },
+          {
+            "cpu": 0,
+            "instruction": "55",
+            "name": "init_cpu",
+            "physical": "0x10eb90",
+            "ring": 0,
+            "rip": "0xffffffff8010eb90"
+          },
+          {
+            "cpu": 1,
+            "instruction": "55",
+            "name": "boot_node",
+            "physical": "0x80e400",
+            "ring": 0,
+            "rip": "0xffffffff8080e400"
+          },
+          {
+            "cpu": 1,
+            "instruction": "55",
+            "name": "init_cpu",
+            "physical": "0x10eb90",
+            "ring": 0,
+            "rip": "0xffffffff8010eb90"
+          },
+          {
+            "cpu": 0,
+            "instruction": "f390",
+            "marker": "0x4c4c4d4c50433939",
+            "name": "user_probe",
+            "physical": "0xa1400a",
+            "ring": 3,
+            "rip": "0x40000a"
+          }
+        ],
+        "terminal": "user-and-ap-observed"
+      }
+    },
+    "refusals": [
+      "missing-source-file",
+      "other-smp-elf",
+      "verification-config",
+      "linked-alone-as-loaded",
+      "no-guest-scope",
+      "no-dma-scope",
+      "no-physical-scope",
+      "no-proof-scope",
+      "wrong-loaded-instruction",
+      "wrong-stopped-cpu"
+    ]
+  },
+  "observer": "detailed",
+  "observer_comparison": {
+    "combined": {
+      "coarse": {
+        "events": [
+          {
+            "message": "Deliver INIT IPI",
+            "tick": 504150403
+          },
+          {
+            "message": "Deliver Start Up IPI",
+            "tick": 504150403
+          },
+          {
+            "message": "CPU 1 started up by APIC, but was not halted at that time",
+            "tick": 504150403
+          },
+          {
+            "message": "cpu software reset",
+            "tick": 504150403
+          },
+          {
+            "message": "CPU[1] is an application processor. Halting until SIPI.",
+            "tick": 504150403
+          }
+        ],
+        "init_tick": 504150403,
+        "sipi_minus_init_ticks": 0,
+        "sipi_tick": 504150403
+      },
+      "detailed": {
+        "events": [
+          {
+            "message": "Deliver INIT IPI",
+            "tick": 504150399
+          },
+          {
+            "message": "cpu software reset",
+            "tick": 504150399
+          },
+          {
+            "message": "CPU[1] is an application processor. Halting until SIPI.",
+            "tick": 504150399
+          },
+          {
+            "message": "Deliver Start Up IPI",
+            "tick": 504150404
+          },
+          {
+            "message": "CPU 1 started up at 0100:00000000 by APIC",
+            "tick": 504150404
+          }
+        ],
+        "init_tick": 504150399,
+        "sipi_minus_init_ticks": 5,
+        "sipi_tick": 504150404
+      }
+    },
+    "verification-control": {
+      "coarse": {
+        "events": [
+          {
+            "message": "Deliver INIT IPI",
+            "tick": 487407932
+          },
+          {
+            "message": "cpu software reset",
+            "tick": 487407932
+          },
+          {
+            "message": "CPU[1] is an application processor. Halting until SIPI.",
+            "tick": 487407932
+          },
+          {
+            "message": "Deliver Start Up IPI",
+            "tick": 487407937
+          },
+          {
+            "message": "CPU 1 started up at 0100:00000000 by APIC",
+            "tick": 487407937
+          }
+        ],
+        "init_tick": 487407932,
+        "sipi_minus_init_ticks": 5,
+        "sipi_tick": 487407937
+      },
+      "detailed": {
+        "events": [
+          {
+            "message": "Deliver INIT IPI",
+            "tick": 487407931
+          },
+          {
+            "message": "cpu software reset",
+            "tick": 487407931
+          },
+          {
+            "message": "CPU[1] is an application processor. Halting until SIPI.",
+            "tick": 487407931
+          },
+          {
+            "message": "Deliver Start Up IPI",
+            "tick": 487407936
+          },
+          {
+            "message": "CPU 1 started up at 0100:00000000 by APIC",
+            "tick": 487407936
+          }
+        ],
+        "init_tick": 487407931,
+        "sipi_minus_init_ticks": 5,
+        "sipi_tick": 487407936
+      }
+    }
+  },
+  "profiles": {
+    "combined": {
+      "apic_events": [
+        "i[CPU1  ] CPU[1] is an application processor. Halting until SIPI.",
+        "i[APIC1 ] Deliver INIT IPI",
+        "i[APIC1 ] Deliver Start Up IPI",
+        "i[CPU1  ] CPU 1 started up at 9F00:00000000 by APIC",
+        "i[APIC1 ] Deliver INIT IPI",
+        "i[CPU1  ] cpu software reset",
+        "i[CPU1  ] CPU[1] is an application processor. Halting until SIPI.",
+        "i[APIC1 ] Deliver Start Up IPI",
+        "i[CPU1  ] CPU 1 started up at 0100:00000000 by APIC"
+      ],
+      "configuration_sha256": "c6dbde9c03264663bb8ed87ee42d9824b2496b2edc1136b59f77fd68542529b6",
+      "elf_sha256": "fbf0770559f38bb4afd628c86bbaa023b7c19a6ef658539b7a048158f31e8df4",
+      "elf_size": 2162664,
+      "observed": [
+        {
+          "cpu": 0,
+          "instruction": "89c7",
+          "name": "entry",
+          "physical": "0x10041e",
+          "ring": 0,
+          "rip": "0x10041e"
+        },
+        {
+          "cpu": 0,
+          "instruction": "55",
+          "name": "init_cpu",
+          "physical": "0x10faa0",
+          "ring": 0,
+          "rip": "0xffffffff8010faa0"
+        },
+        {
+          "cpu": 0,
+          "cr4_vmxe": false,
+          "instruction": "4157",
+          "name": "vtx_init",
+          "physical": "0x10c2e0",
+          "ring": 0,
+          "rip": "0xffffffff8010c2e0"
+        },
+        {
+          "after_rip": "0xffffffff8010c7b1",
+          "cf_or_zf": false,
+          "cpu": 0,
+          "cr4_vmxe": true,
+          "instruction": "f30fc7742430",
+          "instruction_completed": true,
+          "name": "vmxon",
+          "physical": "0x10c7ab",
+          "ring": 0,
+          "rip": "0xffffffff8010c7ab"
+        },
+        {
+          "cpu": 0,
+          "discovered_remapping_units": 0,
+          "instruction": "893d92439000",
+          "name": "vtd_init_num_iopts",
+          "physical": "0x10f0e0",
+          "ring": 0,
+          "rip": "0xffffffff8010f0e0"
+        },
+        {
+          "cpu": 0,
+          "instruction": "4157",
+          "name": "vtd_init",
+          "physical": "0x10f220",
+          "ring": 0,
+          "rip": "0xffffffff8010f220"
+        },
+        {
+          "cpu": 0,
+          "instruction": "4883c420",
+          "name": "vtd_zero_units",
+          "physical": "0x10f4a8",
+          "ring": 0,
+          "rip": "0xffffffff8010f4a8"
+        },
+        {
+          "cpu": 0,
+          "instruction": "488b15d18f6000",
+          "name": "start_boot_aps",
+          "physical": "0x108d60",
+          "ring": 0,
+          "rip": "0xffffffff80108d60"
+        },
+        {
+          "cpu": 1,
+          "instruction": "55",
+          "name": "boot_node",
+          "physical": "0x814e90",
+          "ring": 0,
+          "rip": "0xffffffff80814e90"
+        },
+        {
+          "cpu": 1,
+          "instruction": "55",
+          "name": "init_cpu",
+          "physical": "0x10faa0",
+          "ring": 0,
+          "rip": "0xffffffff8010faa0"
+        },
+        {
+          "cpu": 1,
+          "cr4_vmxe": false,
+          "instruction": "4157",
+          "name": "vtx_init",
+          "physical": "0x10c2e0",
+          "ring": 0,
+          "rip": "0xffffffff8010c2e0"
+        },
+        {
+          "after_rip": "0xffffffff8010c7b1",
+          "cf_or_zf": false,
+          "cpu": 1,
+          "cr4_vmxe": true,
+          "instruction": "f30fc7742430",
+          "instruction_completed": true,
+          "name": "vmxon",
+          "physical": "0x10c7ab",
+          "ring": 0,
+          "rip": "0xffffffff8010c7ab"
+        },
+        {
+          "cpu": 0,
+          "instruction": "f390",
+          "marker": "0x4c4c4d4c50433939",
+          "name": "user_probe",
+          "physical": "0xa2200a",
+          "ring": 3,
+          "rip": "0x40000a"
+        }
+      ],
+      "terminal": "user-and-ap-observed"
+    },
+    "verification-control": {
+      "apic_events": [
+        "i[CPU1  ] CPU[1] is an application processor. Halting until SIPI.",
+        "i[APIC1 ] Deliver INIT IPI",
+        "i[APIC1 ] Deliver Start Up IPI",
+        "i[CPU1  ] CPU 1 started up at 9F00:00000000 by APIC",
+        "i[APIC1 ] Deliver INIT IPI",
+        "i[CPU1  ] cpu software reset",
+        "i[CPU1  ] CPU[1] is an application processor. Halting until SIPI.",
+        "i[APIC1 ] Deliver Start Up IPI",
+        "i[CPU1  ] CPU 1 started up at 0100:00000000 by APIC"
+      ],
+      "configuration_sha256": "308bc78be43053248b1038206c8e2cf43e79d473d5b8d078ae140299f1c836d7",
+      "elf_sha256": "b9bfdc2c46d1ea1d9aa705853a72d4c3eb763e780b9a46ee0b42e4a7fd3e2cb3",
+      "elf_size": 156680,
+      "observed": [
+        {
+          "cpu": 0,
+          "instruction": "89c7",
+          "name": "entry",
+          "physical": "0x10041e",
+          "ring": 0,
+          "rip": "0x10041e"
+        },
+        {
+          "cpu": 0,
+          "instruction": "55",
+          "name": "init_cpu",
+          "physical": "0x10eb90",
+          "ring": 0,
+          "rip": "0xffffffff8010eb90"
+        },
+        {
+          "cpu": 0,
+          "instruction": "488b15117d6000",
+          "name": "start_boot_aps",
+          "physical": "0x108dd0",
+          "ring": 0,
+          "rip": "0xffffffff80108dd0"
+        },
+        {
+          "cpu": 1,
+          "instruction": "55",
+          "name": "boot_node",
+          "physical": "0x80e400",
+          "ring": 0,
+          "rip": "0xffffffff8080e400"
+        },
+        {
+          "cpu": 1,
+          "instruction": "55",
+          "name": "init_cpu",
+          "physical": "0x10eb90",
+          "ring": 0,
+          "rip": "0xffffffff8010eb90"
+        },
+        {
+          "cpu": 0,
+          "instruction": "f390",
+          "marker": "0x4c4c4d4c50433939",
+          "name": "user_probe",
+          "physical": "0xa1400a",
+          "ring": 3,
+          "rip": "0x40000a"
+        }
+      ],
+      "terminal": "user-and-ap-observed"
+    }
+  },
+  "refusals": [
+    "missing-source-file",
+    "other-smp-elf",
+    "verification-config",
+    "linked-alone-as-loaded",
+    "no-guest-scope",
+    "no-dma-scope",
+    "no-physical-scope",
+    "no-proof-scope",
+    "wrong-loaded-instruction",
+    "wrong-stopped-cpu"
+  ]
+}

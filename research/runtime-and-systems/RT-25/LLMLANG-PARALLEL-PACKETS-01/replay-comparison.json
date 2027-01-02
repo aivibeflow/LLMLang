@@ -1,0 +1,65 @@
+{
+  "receipts_sha256": [
+    "eefa3e5da98efd9ba2a312cbc589589096c2d04391c8cf8df1aa72e172ff100e",
+    "5a3319fb9c5099bfc9d60610b34acc18d26573918e6f31fd6164fe53ef9c951e"
+  ],
+  "semantic_observations": 50,
+  "snapshots": [
+    {
+      "builtin": "a4dd3156410b985ea6b945bc0c4044aa0d766c432407c70eb6a283ce796de10d",
+      "packets": "006a1f48b43c07051eb849fd26f63ee0569a1ae2be74537beeb4f74a65b5c747"
+    },
+    {
+      "builtin": "8c8e181050096d984dcb8beffd8e0e46490104dea583bfe95add23c05fd688ed",
+      "packets": "006a1f48b43c07051eb849fd26f63ee0569a1ae2be74537beeb4f74a65b5c747"
+    }
+  ],
+  "changed_package_tables": {
+    "builtin": [
+      "package.json",
+      "verification_runs.json"
+    ],
+    "packets": []
+  },
+  "nonmatching_independent_release_orders": 4,
+  "builds": [
+    {
+      "level": 0,
+      "archive_first": {
+        "sha256": "64544646d3e3123d96bb9f74d8c7dfbe944826e10a2d880dc70655fa9569fbf0",
+        "bytes": 942660
+      },
+      "archive_second": {
+        "sha256": "60213d6d432a23a07a04815eac6eb5b76366317d651322dcd9dcd1804fc9c424",
+        "bytes": 942660
+      },
+      "driver_first": {
+        "sha256": "186fd2366318961e944af535d8323a71927d9017bbb9b8bb565160c68f7a8cad",
+        "bytes": 4079568
+      },
+      "driver_second": {
+        "sha256": "1e7d1e3d3723ff1ebc141aa5de0bb2ad0919e29d1f3000fc244644bd9711533a",
+        "bytes": 4079568
+      }
+    },
+    {
+      "level": 3,
+      "archive_first": {
+        "sha256": "f8a4a95da849c905bf8540627ef52a7ec2d3607d47dd9e0d323dcdbb8b1875ab",
+        "bytes": 659770
+      },
+      "archive_second": {
+        "sha256": "349b9898bd56153b09e99a772c03c9fc42aa26d737c1689e795508f9eaa7a634",
+        "bytes": 659770
+      },
+      "driver_first": {
+        "sha256": "b73e1f06f6527a078ead9fe9771f169a1cd5c736d2e99640134ac343cd55750a",
+        "bytes": 4022672
+      },
+      "driver_second": {
+        "sha256": "3e172b6be9c7f0c8741b176862582e92d9c9749652b2de974ec69bdfa039027b",
+        "bytes": 4022672
+      }
+    }
+  ]
+}

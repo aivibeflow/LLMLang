@@ -1,0 +1,2170 @@
+{
+  "public_inputs": {
+    "agent-test-tasks/assignment.py": "1cfc4dee342c8d1069a8a4fb7186d2d108852a13ef5514e956a7b1e4060fd4c1",
+    "agent-test-tasks/VARIANTS.md": "e728fad809bcd84d23c02cfe1bad43dcc78bf74dfbae897659469a9f980794f0",
+    "agent-test-tasks/examples/README.md": "5989b6523fb9e2f79542c910effc4eeadf3b5950b2d9af231656460aeeefd828",
+    "agent-test-tasks/examples/FORMAL-RULES.md": "89cd8aa9fd9c682a2422d7ac46fe21dcd59d6fd108b0129dcff33413f488c3e8"
+  },
+  "public_assignments": 69,
+  "rendered_packets": 73,
+  "public_design_cells": 690,
+  "starter_counts": {
+    "depends-on-public-assignment": 27,
+    "described-starter": 23,
+    "explicit-empty-start": 5,
+    "public-artifact-link": 14
+  },
+  "dependency_edges": 30,
+  "maximum_parent_chain_tasks": 12,
+  "frozen_role_projects": {
+    "pricing.py": [
+      {
+        "project": "pricing.py",
+        "role": "author",
+        "baseline_sha256": "05fb9def8495954217c7d305463ae5b8a0ea3a52fbd6acea3beece74184a5954",
+        "project_sha256": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7"
+      },
+      {
+        "project": "pricing.py",
+        "role": "auditor",
+        "baseline_sha256": "3b903f8bb1390b40178014eeca1b79b41b462dbb5c83cf2492d34ccc1514a7b5",
+        "project_sha256": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7"
+      }
+    ],
+    "ledger.py": [
+      {
+        "project": "ledger.py",
+        "role": "author",
+        "baseline_sha256": "6c03c6ca57551ecb2e4aac78a22cf3941da7f17f1597359d502241bcac49e376",
+        "project_sha256": "dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c"
+      },
+      {
+        "project": "ledger.py",
+        "role": "auditor",
+        "baseline_sha256": "fe3971491dab9edf0ff6cab36efe69e24c65d38c8849fc56b9c7f3d86d66da88",
+        "project_sha256": "dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c"
+      }
+    ],
+    "lowering.py": [
+      {
+        "project": "lowering.py",
+        "role": "author",
+        "baseline_sha256": "f6337502e678c7f719637999716d147fa48a4f62b433ea2953134fd91408288b",
+        "project_sha256": "6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c"
+      },
+      {
+        "project": "lowering.py",
+        "role": "auditor",
+        "baseline_sha256": "002b24e5e9aea18fb02a0b41a8a6e75d57fbf6075b950c1448cd307139e6b124",
+        "project_sha256": "6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c"
+      }
+    ],
+    "verification.py": [
+      {
+        "project": "verification.py",
+        "role": "author",
+        "baseline_sha256": "d4077f495f02e92ef5c32d8e72b3a89f3665c14ab20f74e4ee82738e3d73994f",
+        "project_sha256": "617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e"
+      },
+      {
+        "project": "verification.py",
+        "role": "auditor",
+        "baseline_sha256": "86ede63074bee7023adcf8d9c3a710eedd870bbd38049db63a52f170632c1b55",
+        "project_sha256": "617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e"
+      }
+    ],
+    "commit.py": [
+      {
+        "project": "commit.py",
+        "role": "author",
+        "baseline_sha256": "b8f3360448f4a3985e74e00c528c5b9706b2eb8030b8c6a0b83859b2cd2650eb",
+        "project_sha256": "d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d"
+      },
+      {
+        "project": "commit.py",
+        "role": "auditor",
+        "baseline_sha256": "4118f4db9e10ba73518bc11224bc1a1311feb0c97079ac00716280e4dc81c28d",
+        "project_sha256": "d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d"
+      }
+    ],
+    "recovery.py": [
+      {
+        "project": "recovery.py",
+        "role": "author",
+        "baseline_sha256": "a99ef2ba784139f101287a60670eb4ba3be663711c10ec2372559d7f64c40b78",
+        "project_sha256": "84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a"
+      },
+      {
+        "project": "recovery.py",
+        "role": "auditor",
+        "baseline_sha256": "045a23722edb7a96d9d2d0d4b3395286879c4bb376ce7b6aa5ef9f3dea6e25d3",
+        "project_sha256": "84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a"
+      }
+    ],
+    "calculator.json": [
+      {
+        "project": "calculator.json",
+        "role": "author",
+        "baseline_sha256": "36a059f9e50f77c71bad86eddab799b3d280bebdf9c7075e0b415a71fa2bd6e6",
+        "project_sha256": "ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8"
+      },
+      {
+        "project": "calculator.json",
+        "role": "auditor",
+        "baseline_sha256": "805fb494ad514cba661d54da36344c8b4dbe31b5f4788de28a5f4ea1994aa1af",
+        "project_sha256": "ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8"
+      }
+    ]
+  },
+  "sealed_or_scored_cases_in_this_experiment": 0,
+  "records": {
+    "T01": {
+      "source": "agent-test-tasks/examples/T01-line-total.md",
+      "source_sha256": "c8d25b120c0554887ad4df6ceca3b25b9abb489b5324271be28b27bcf8ca6724",
+      "starter_class": "explicit-empty-start",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "4efff3a66b6f51ac066f86047c35398d2d09d219e5cb8110fdc45707d36b3eeb"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Unit bounds",
+          "minimum lot size",
+          "signed returns",
+          "fixed pack size",
+          "maximum line amount"
+        ],
+        "fixture_conditions": [
+          "Empty function",
+          "replacement of a legacy calculation"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T02": {
+      "source": "agent-test-tasks/examples/T02-threshold-discount.md",
+      "source_sha256": "29c26df9fc592570eee598a2df265a9502947944749c28f2c523ade5538d1b0a",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T01"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "5100435dab0159b228361840025d6192b71f43b712acd1d69e48623f6c9391b6"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Threshold",
+          "inclusive boundary",
+          "reduction amount",
+          "minimum payable amount",
+          "quantity exception"
+        ],
+        "fixture_conditions": [
+          "New rule",
+          "revision of a neighboring threshold"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T03": {
+      "source": "agent-test-tasks/examples/T03-extract-the-pricing-rule.md",
+      "source_sha256": "a6448b940f9e1aad8e015f3302f8a256c09ea8e608b264ee4484dff5e7a9a634",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T01"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "95e3e5a6427fa70dcbb0744d31b964a1d15c8690dbad67f1dd5b179b1d6e48f0"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Gross domain",
+          "eligibility band",
+          "cap",
+          "two thresholds",
+          "quantity-dependent reduction"
+        ],
+        "fixture_conditions": [
+          "Extract a helper",
+          "replace a legacy helper"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T04": {
+      "source": "agent-test-tasks/examples/T04-capped-member-discount.md",
+      "source_sha256": "3c091690b9de08d301b1dc4a0c49ca55d7fc546f789abeee62151322e9dd025d",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T03"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "1d8ff75f3f7445305503c2fa93ad02d2ec06c9dc46b4e0cf6f33117dc3ec3bdd"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Divisor",
+          "rounding",
+          "ordinary threshold",
+          "member cap",
+          "tie priority with observable winner"
+        ],
+        "fixture_conditions": [
+          "Reachable boundary",
+          "helper-only boundary"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T05": {
+      "source": "agent-test-tasks/examples/T05-shared-pricing-package.md",
+      "source_sha256": "e0bbfbef563cd1c1991a6d77db6c14b9e38a05f9ea1875bd909a7e4c251fa9e8",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T03"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "623fe2bfc608a86bd77e4b42768f71c34bf6ceda0af8cf1b9adb07fc6f9398c9"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Export domain",
+          "result shape",
+          "tag",
+          "member rule",
+          "discount cap"
+        ],
+        "fixture_conditions": [
+          "Fresh dependency",
+          "previously duplicated policy"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T06": {
+      "source": "agent-test-tasks/examples/T06-replace-the-pricing-provider.md",
+      "source_sha256": "0ae44c06dd54c18698592c672cb36f92081ffc5322944f1460599dcc16e493e4",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T05"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "c185a2d3bf584d0f9ee83dfeeb241340af58eae361cc65b2904ac8c9c8fd5787"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Stronger precondition",
+          "weaker guarantee",
+          "identical guarantee",
+          "changed error",
+          "changed result domain"
+        ],
+        "fixture_conditions": [
+          "One indirect client",
+          "multiple direct clients"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T07": {
+      "source": "agent-test-tasks/examples/T07-stock-ledger.md",
+      "source_sha256": "2e2baed5a2826d1b9d18298ee5502d1b4da4ead7da01dd0f7ec91560f6b2311e",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "64ad9f879858a152313221364678734fe35d74ce2351de505f3866ddd9d41214"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Minimum reserve",
+          "lot size",
+          "backorder bound",
+          "release limit",
+          "sale constraint"
+        ],
+        "fixture_conditions": [
+          "Empty ledger",
+          "preexisting holds"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T08": {
+      "source": "agent-test-tasks/examples/T08-order-lifecycle.md",
+      "source_sha256": "40e2808a9f72eea58e0e3f1a73346cb78208d80756de7d4a5382f06425a56d23",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T05",
+        "T07"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "f66e3a361b813f04b7106434d1ada3402effbf690d2cc29f8c6422acc11f5911"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Cancellation window",
+          "terminal reply",
+          "duplicate priority",
+          "order ID reuse",
+          "shipping restriction"
+        ],
+        "fixture_conditions": [
+          "New orders",
+          "mixed terminal history"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T09": {
+      "source": "agent-test-tasks/examples/T09-idempotent-commands.md",
+      "source_sha256": "6f7e7f6da7266d4f48b165102305021f3cad71a4aa7323fa5aaebfc18eb22ef1",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T08"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "9e56219def944df508975b0ce984ec58079863edcec53cf3d0d99adb008f53ef"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Key scope",
+          "rejection caching",
+          "payload equivalence",
+          "retry counter",
+          "journal key rollover"
+        ],
+        "fixture_conditions": [
+          "Replayed success",
+          "replayed failure"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T10": {
+      "source": "agent-test-tasks/examples/T10-atomic-multi-item-holds.md",
+      "source_sha256": "ad21d2af2edec0198ae5beb4641d7ef00ec88350dd6b4b18ce8fd78b06cd2479",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T09"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "6b596e2e02a80c61a0bd657adde5df1841012c8de9dfc3cbfbc0dd69093b1cd7"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Basket bound",
+          "duplicate product handling",
+          "stock priority",
+          "basket rebate",
+          "quantity cap"
+        ],
+        "fixture_conditions": [
+          "Disjoint products",
+          "repeated products"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T11": {
+      "source": "agent-test-tasks/examples/T11-expiring-reservations.md",
+      "source_sha256": "d7b3cd3f4deaecd90a3d9a04aee3c93539f07344cf7183a7526e3a0a5865ba2f",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T10"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "4c2defd0b40010f8641e14b65c8e4be2245410c5647eee71e8274ec674e4aab1"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Duration",
+          "expiry ordering",
+          "equal-time precedence",
+          "grace window",
+          "maximum tick"
+        ],
+        "fixture_conditions": [
+          "New command first",
+          "replay first"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T12": {
+      "source": "agent-test-tasks/examples/T12-crash-recovery.md",
+      "source_sha256": "896e11a6c7d014f92cf900c04c315fcde1bc3f6bb680430ef907b290f585f29b",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T11"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "e3829e2e371d72c41d8a2b5c6662ce0b870e17f05fa02458847ab1b0c50ed9a8"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Acknowledgment rule",
+          "durable event numbering",
+          "checkpoint interval",
+          "journal recovery",
+          "replay boundary"
+        ],
+        "fixture_conditions": [
+          "Crash before commit",
+          "after commit"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T13": {
+      "source": "agent-test-tasks/examples/T13-concurrent-reservations.md",
+      "source_sha256": "8de4f247e32ebef77493a95cfb39c7827f047f5a320f4285df8573c68780041b",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T12"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "0da26a357060f8577ea7f7098210ab657a5b60dff7d3981395d1d191588646e8"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Batch width",
+          "precedence",
+          "shared key rule",
+          "capacity limit",
+          "cancellation priority"
+        ],
+        "fixture_conditions": [
+          "Competing orders",
+          "overlapping baskets"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T14": {
+      "source": "agent-test-tasks/examples/T14-rolling-policy-change.md",
+      "source_sha256": "0f419b3a0bd699487f5e854cbec2ec66ecb5715b4b68da8e39593a3f8ea5d6f9",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T12",
+        "T13"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "ecf7d196807c516dca97f819335737ee034714af98c472b3117963ff5a4e20b7"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Fee schedule",
+          "membership rule",
+          "eligibility cutoff",
+          "policy tag mapping",
+          "migration fallback"
+        ],
+        "fixture_conditions": [
+          "Clean upgrade",
+          "interrupted cutover"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T15": {
+      "source": "agent-test-tasks/examples/T15-promotion-combinations.md",
+      "source_sha256": "f22ef7e51eb5166ab919b700496f7b617616005b6d86edab89d9473ec8e77ce9",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T10"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "bafc3dfc819cdec69eefadaa482da33e054080a20f467d23c6cb88b1d4b4ce67"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Coupon eligibility",
+          "priority",
+          "stacking rule",
+          "amount cap",
+          "membership exclusion"
+        ],
+        "fixture_conditions": [
+          "Unique winner",
+          "tied offers"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T16": {
+      "source": "agent-test-tasks/examples/T16-partial-refunds.md",
+      "source_sha256": "6872e6f4880e3afdb672a7827c6444a00399209b0b4713e6fe0aaf14dcaee3ee",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T15"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "00a9a381e75c43e442dd00a256af5ef99205ef2042a20c6223c8032373c7390d"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Cumulative rounding",
+          "fee treatment",
+          "eligibility period",
+          "rejection order",
+          "refund limit"
+        ],
+        "fixture_conditions": [
+          "Single return",
+          "split returns"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T17": {
+      "source": "agent-test-tasks/examples/T17-discount-allocation.md",
+      "source_sha256": "e42ec2acd383b45435467129cd70e531855bed74341a0356e5dfbb4b803a0c2c",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T16"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "344290361b826bb6a12749852ffe61ba138401d78027414ee417d2b480c77732"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Remainder priority",
+          "minimum payment",
+          "item grouping",
+          "zero lines",
+          "refund order"
+        ],
+        "fixture_conditions": [
+          "Unique remainders",
+          "tied positions"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T18": {
+      "source": "agent-test-tasks/examples/T18-currency-conversion.md",
+      "source_sha256": "af724f28d49c9e2d509aafc17c0edfb2f84a33433a134074bc597f95981e87d1",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T17"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "db2548c4fbba41716d9c17f30b1f1292dbb9aea8bdae732dc4e4db2a2e2d38e8"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Rate precision",
+          "tie direction",
+          "currency scale",
+          "conversion point",
+          "residual ordering"
+        ],
+        "fixture_conditions": [
+          "Stable rate",
+          "rate changes before return"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T19": {
+      "source": "agent-test-tasks/examples/T19-expiring-points.md",
+      "source_sha256": "bc020de65f2b3a7df14f0d435e645c12f7cfa767b97bd5f8ecda3633d6ccdd0d",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T11"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "1b66d8f25f0cb1fd13d597ad78bef7623812d0cb94f1dad3840140be1bd78b10"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Lot priority",
+          "expiry boundary",
+          "held-lot policy",
+          "cancellation credit",
+          "debit limit"
+        ],
+        "fixture_conditions": [
+          "Valid",
+          "expired lots at release"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T20": {
+      "source": "agent-test-tasks/examples/T20-split-fulfillment.md",
+      "source_sha256": "0fb242d306d919feee6592de4d215703e6ed0361034d24bc4eb4a4cb79250076",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "1210a0747f8994970fe750c8b888132ccaabe276a07a9e11d8a17c4e8ffecc74"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Warehouse priority",
+          "split cap",
+          "release order",
+          "shipment minimum",
+          "location exclusion"
+        ],
+        "fixture_conditions": [
+          "One order",
+          "competing holds"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T21": {
+      "source": "agent-test-tasks/examples/T21-nested-transactions.md",
+      "source_sha256": "edb91193449bc9a02438b46eeb465ae7783c2c032e74049002f71fed2f9bb9e5",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "bc94c5fe3d9f7426fd117910713196500fabb188b81cf4a56259ee9132a0cbb9"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Depth limit",
+          "commit visibility",
+          "journal retention",
+          "rollback scope",
+          "failed-child policy"
+        ],
+        "fixture_conditions": [
+          "Nested chain",
+          "sibling frames"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T22": {
+      "source": "agent-test-tasks/examples/T22-asynchronous-cancellation.md",
+      "source_sha256": "a9f9e7301f61a998965b4d8dc2e4cad05a81415a797f20d15e72c4ce61ddb38f",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T21"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "3295438f1eb8141d350e208b1ad17d47c12d144f130466988dd62e6309909bed"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Cancellation point",
+          "deferred region",
+          "cleanup order",
+          "competing cancellation",
+          "completion signal"
+        ],
+        "fixture_conditions": [
+          "Before publication",
+          "after publication"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T23": {
+      "source": "agent-test-tasks/examples/T23-out-of-order-events.md",
+      "source_sha256": "dc6061b7b46e4bc817dda80e724c6ccc70ff6a9c3e5e2a9071e34447b80ea92c",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "9a21564eb954c4ea77745a0b0eb1af2122355c801ac84caeace11135fb4cb83a"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Gap bound",
+          "key scope",
+          "conflict rule",
+          "drain order",
+          "stream reset"
+        ],
+        "fixture_conditions": [
+          "Independent gaps",
+          "interleaved streams"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T24": {
+      "source": "agent-test-tasks/examples/T24-distributed-reservations.md",
+      "source_sha256": "f9a027c8dee5e6e6323c9778cd711303689a3421d3a0b703a646c0a436a115bf",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "2280284fb5ff455d8e79d3fcf4f40b2813fa84b4a003232abad0bde7760dfa96"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Demand distribution",
+          "vote retention",
+          "retry semantics",
+          "decision visibility",
+          "recovery rule"
+        ],
+        "fixture_conditions": [
+          "Duplicate delivery",
+          "restart and loss"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T25": {
+      "source": "agent-test-tasks/examples/T25-hierarchical-quotas.md",
+      "source_sha256": "ab99683a50793ee618cea7d50990ce3baad818cbd48b4d4756f1716e1ff0ea88",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "51a830e0e7f791965c2228beef9106e17d720452eeafcf02e9667a3524d8756e"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Slot bound",
+          "work bound",
+          "ancestor override",
+          "cancellation charge",
+          "settlement priority"
+        ],
+        "fixture_conditions": [
+          "Shared direct parent",
+          "shared root only"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T26": {
+      "source": "agent-test-tasks/examples/T26-transitive-contract-change.md",
+      "source_sha256": "046c8b741c073d43cefd5b9fa6377fba77646f9f1309a15b4a95b20edeb5dd29",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T06"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "36e47e814110d93b30527af53679be1f1dbf3101fb6832b8718f3e808408a2cf"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Input restriction",
+          "relaxed guarantee",
+          "new error",
+          "result conversion",
+          "adapter fallback"
+        ],
+        "fixture_conditions": [
+          "Single path",
+          "diamond dependency"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T27": {
+      "source": "agent-test-tasks/examples/T27-many-consumers.md",
+      "source_sha256": "a590c4c13532777b092b2823675efd41fa500bba4a6dc9d074f74257079d233f",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T26"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "2c14d9d7f7313da86bae7116c2bb90aac0130d4b24d4c1d0172620c8c3fe06d5"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Live group",
+          "historical group",
+          "guarantee revision",
+          "unrelated provider",
+          "role-specific exception"
+        ],
+        "fixture_conditions": [
+          "Direct calls",
+          "shared wrappers"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T28": {
+      "source": "agent-test-tasks/examples/T28-historical-migration.md",
+      "source_sha256": "d081527fb2d7f35e39b93046125cb36439dadb6d03ac21550f9924516823c1af",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T14"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "991629cebc26ec5a809dc3836d1cf4ed64c32745fd05653b971ce4850e93e024"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Schema layout",
+          "historical rounding",
+          "validation priority",
+          "unknown tag policy",
+          "restart rule"
+        ],
+        "fixture_conditions": [
+          "Valid history",
+          "corrupted history"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T29": {
+      "source": "agent-test-tasks/examples/T29-interacting-rules.md",
+      "source_sha256": "2a6fa0bf2955d3b874c7e4a849b3a46aa6f98fccb73bc3539348fe687121c3cf",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T14"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "2ef4a42cf20e3c6cf8cc6db12629f58b3513d8215ea5a2027d9c1b0df5a85f05"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Fee basis",
+          "discount tie",
+          "deadline length",
+          "receipt policy",
+          "replay precedence"
+        ],
+        "fixture_conditions": [
+          "Fresh orders",
+          "mixed policy history"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T30": {
+      "source": "agent-test-tasks/examples/T30-longitudinal-maintenance.md",
+      "source_sha256": "9f5d6747ef45a9420ce4c81071f5272eb1cf1087bf5d9e6c9c24aea8bf635e43",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T29"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": 1,
+          "public_brief_sha256": "e565d81c2ae3f72221f7289c8390be4bda1bb315855200d57de502aa66c9d37f"
+        },
+        {
+          "release": 2,
+          "public_brief_sha256": "578b45bef9466bb27f557faa4008a27f932d55aec50c509a65385a28ebf850f8"
+        },
+        {
+          "release": 3,
+          "public_brief_sha256": "8853182857a8e97aafe96d3f750d94cf1bb0de2284342cfbfe5b5424f7d823fc"
+        },
+        {
+          "release": 4,
+          "public_brief_sha256": "a377c395f2bef4b2f742ccc0d235505c62b4b6ccde1e3db83ed63fd1f8c2bedb"
+        },
+        {
+          "release": 5,
+          "public_brief_sha256": "601d64edf757e643c78768b918eada8f1fd41fa0652171a1883a69fe8b9df3a1"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Policy sequence",
+          "renewal availability",
+          "inspection fields",
+          "due ordering",
+          "legacy interface"
+        ],
+        "fixture_conditions": [
+          "Cumulative success",
+          "recoverable upgrade failure"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T31": {
+      "source": "agent-test-tasks/examples/T31-fifo-mutex.md",
+      "source_sha256": "c6a5730d5d074f882dfba4be53f4581cb9be503ae68d19e8113dd3b441823670",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "568dfe2460673da959761d4765e334afe776877bc4aeeb69a8145f0fbe631ee5"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Client count",
+          "round limit",
+          "queue capacity",
+          "rejected request priority",
+          "token generation rule"
+        ],
+        "fixture_conditions": [
+          "Repeat claimant behind a waiter",
+          "first-time claimant behind a repeat owner"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T32": {
+      "source": "agent-test-tasks/examples/T32-bounded-fifo-queue.md",
+      "source_sha256": "761170f3297a2ce3fd425e866f6c10f609c2627add13fd4e5281e182fe5f155c",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "4f4cdd5df14266b3009503076a3ea8d9ef047e7f99e7c794e2c84f0085b0c4f4"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Buffer capacity",
+          "per-producer item counts",
+          "full versus done priority",
+          "closure notification",
+          "batch take size"
+        ],
+        "fixture_conditions": [
+          "Producers race for the last slot",
+          "consumers race for the last item"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T33": {
+      "source": "agent-test-tasks/examples/T33-scheduler-cancellation.md",
+      "source_sha256": "92c49ea4b23000ab161e57131edbcd10f63d7da7a9169d56e8a141a7fd4382ba",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "2ddb80910d1393a6e9ab65003e67c5e63918a30ae681db08c3c10c6e6c726c61"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Admission bound",
+          "ready queue order",
+          "wait generation limit",
+          "cancellation acknowledgment",
+          "cleanup phases"
+        ],
+        "fixture_conditions": [
+          "Cancellation before first dispatch",
+          "during a wait"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T34": {
+      "source": "agent-test-tasks/examples/T34-readers-writer-lock.md",
+      "source_sha256": "3f1dbc23188fb6dd0f0569cb853f698f21d216a65d05c13e01753e95499fc78e",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "a9895a0b262425d23fb65bd1a0b5e312ce93423f9c5ea128ee81173062fa212c"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Reader count",
+          "writer count",
+          "reader batch limit",
+          "grant order within a batch",
+          "queued withdrawal rule"
+        ],
+        "fixture_conditions": [
+          "Writer behind active readers",
+          "readers behind a queued writer"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T35": {
+      "source": "agent-test-tasks/examples/T35-concurrent-bank-transfers.md",
+      "source_sha256": "b8479a021fb72ad1cf8d19b3fdccc844548d4d152b1298c0ca93e383acc0a84f",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "984ab54a05371064c66330f775cfb04158d79172a3e71161747525454bb894e3"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Initial credit distribution",
+          "transfer size bound",
+          "per-account minimum",
+          "payload equality",
+          "journal entry fields"
+        ],
+        "fixture_conditions": [
+          "Competing debits",
+          "opposing transfers"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T36": {
+      "source": "agent-test-tasks/examples/T36-lease-fencing.md",
+      "source_sha256": "de86b208c42c42446279fd0fe4fc24ca33cd27db1dfa853d758b86536a5a6565",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "242106af0fe00002261dff6937ad2d6463bca47cc76dfcb9d6ee82596825f36e"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Lease duration",
+          "tick horizon",
+          "grant limit",
+          "token increment",
+          "duplicate key scope"
+        ],
+        "fixture_conditions": [
+          "Delayed write after reacquisition by the same worker",
+          "after a different worker takes over"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T37": {
+      "source": "agent-test-tasks/examples/T37-two-phase-commit.md",
+      "source_sha256": "679b76f6ab962043e85c877f72bf1a210875372154822fc51a5e0bacec680496",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T24"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "a2cb8dcec51f684211367000f4d314a361014633aff5d858f5adf937d9c1c995"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Participant count",
+          "vote refusal threshold",
+          "cancellation cutoff",
+          "decision retry policy",
+          "completion acknowledgment"
+        ],
+        "fixture_conditions": [
+          "Participant restart after voting",
+          "coordinator restart after deciding"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T38": {
+      "source": "agent-test-tasks/examples/T38-replicated-log.md",
+      "source_sha256": "80a24c3a4d2cc5ef34c30d40d729a4b3875f2ef5f2c3ed08c722b57261263080",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "c43549dfe8aea67e40c2cf4bc589c5a8374e430877d965a94f464840e3dbbf44"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Log bound",
+          "follower count",
+          "quorum size",
+          "gap reply",
+          "application batch size"
+        ],
+        "fixture_conditions": [
+          "Delayed prefix acknowledgment",
+          "follower restart before acknowledgment"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T39": {
+      "source": "agent-test-tasks/examples/T39-consensus-reconfiguration.md",
+      "source_sha256": "c4994ceb78044b49fb9fd98a9e6362c50531508cb6420d579285a8c4e218390b",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T38"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "4d12f2f018f30d54907d96bd233e5af116253a272150bf91b5896493e0303a2a"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Membership overlap",
+          "old quorum size",
+          "new quorum size",
+          "transition barrier",
+          "new voter catch-up rule"
+        ],
+        "fixture_conditions": [
+          "Delayed old votes",
+          "competing ballots during state transfer"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T40": {
+      "source": "agent-test-tasks/examples/T40-distributed-order-service.md",
+      "source_sha256": "948b0807c1ad9ed5d76560ec83ae92b9a2a4e66adc5f897abc628a68fc4f9ff8",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T36",
+        "T39"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "0b31c248d87ba4a124c391d9206f92ce0fe3d05bec427a609d1a11922f3d79e7"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Order count",
+          "stock bounds",
+          "cancellation cutoff",
+          "shipping token lifetime",
+          "receipt identity"
+        ],
+        "fixture_conditions": [
+          "Delayed settlement acknowledgment",
+          "worker takeover during shipment"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T41": {
+      "source": "agent-test-tasks/examples/T41-checked-array-sum.md",
+      "source_sha256": "f78ee182feede3866429d452ce9909711486c7ab30e2e151dbabab53abe801ae",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "63279077ac9649ee494266a01448ee00ff41b5c976535676a24515d656e08470"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Accumulator range",
+          "initial accumulator",
+          "traversal direction",
+          "overflow index convention",
+          "selected subrange"
+        ],
+        "fixture_conditions": [
+          "Positive overflow followed by a negative term",
+          "negative overflow followed by a positive term"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T42": {
+      "source": "agent-test-tasks/examples/T42-range-copy.md",
+      "source_sha256": "99bef5debde63a90fe39f134021cd9a6d592edf44f9edbaa2a43e1e468855de3",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "bc1f691d0ef93d871c2fdf3b144c4d95f5460dce437aff217fd7144f651f1ed2"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Element width",
+          "admissible source offsets",
+          "destination alignment",
+          "stride",
+          "copy direction with an access trace"
+        ],
+        "fixture_conditions": [
+          "Disjoint windows of one allocation",
+          "separately allocated buffers"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T43": {
+      "source": "agent-test-tasks/examples/T43-binary-search.md",
+      "source_sha256": "3dc5a39ca3752f339da2e6775cb6c1b0f89d48e4a0658548bc837c64e13305d9",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "ee219c659dc7ba6edd13d84f940ac314e39a9179f1b625c98831598d88e4759c"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Sort direction",
+          "midpoint tie rule",
+          "duplicate selection",
+          "missing-key result",
+          "search window"
+        ],
+        "fixture_conditions": [
+          "Repeated interior keys",
+          "equal keys at a boundary"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T44": {
+      "source": "agent-test-tasks/examples/T44-in-place-sorting.md",
+      "source_sha256": "ab47e9b051c95ad0b6e3e0ab59ddb9b17926b2d110143b6a2d889198aceb341f",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "9b7c0d383ac005a3c1d160d27d260823f226051387ba5d0dc03ad57e91dcf676"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Sort direction",
+          "comparison key",
+          "stable ties with tagged items",
+          "permitted scratch space",
+          "write budget"
+        ],
+        "fixture_conditions": [
+          "Duplicate runs at the edges",
+          "interleaved equal keys in the interior"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T45": {
+      "source": "agent-test-tasks/examples/T45-linked-list-reversal.md",
+      "source_sha256": "a311d1538808038dbd15b71b96921099467ae4db3ca70bff317b07907308a77c",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "b75026e75c945e8685ca70be7cd70dd4ab3a7307e5a4f786ae20c810667d66e0"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Reversed subchain",
+          "sentinel representation",
+          "node ID width",
+          "permitted link writes",
+          "returned endpoint"
+        ],
+        "fixture_conditions": [
+          "Adjacent arena slots",
+          "interleaved unrelated nodes"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T46": {
+      "source": "agent-test-tasks/examples/T46-balanced-search-tree.md",
+      "source_sha256": "19f3bcb4b4765e507610be720684fc1734fb708f9af0b6a706cd1ceefa7ec570",
+      "starter_class": "explicit-empty-start",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "da58dce19e09264b670633f7224789ee14f2a9565f4a1d5ab1a8db6f189b7283"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Key domain",
+          "duplicate representation",
+          "balance criterion",
+          "traversal order",
+          "subtree count convention"
+        ],
+        "fixture_conditions": [
+          "Insertion requiring a single rotation",
+          "insertion requiring a double rotation"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T47": {
+      "source": "agent-test-tasks/examples/T47-rounded-allocation.md",
+      "source_sha256": "e7a5697a0dd92aabcd341a5287b4e237c7b6f266ef7432ccfb6b7b2df5ec220e",
+      "starter_class": "explicit-empty-start",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "429af2b6591088488e44fa41e1eb0e0a760f2dc428f7b6e35d63f3e82d694c38"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Rounding mode",
+          "unit scale",
+          "recipient weights",
+          "residual priority",
+          "per-recipient bound"
+        ],
+        "fixture_conditions": [
+          "Positive payment with tied remainders",
+          "negative credit with tied remainders"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T48": {
+      "source": "agent-test-tasks/examples/T48-equivalent-implementations.md",
+      "source_sha256": "5f35e92439fa4d920a4e4e76a859b967053ffab977f23299a684c79bdeb790b8",
+      "starter_class": "explicit-empty-start",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "da28a25510b58e659d38cab84a07c41063cdc042cc8a6d86d0067946204506e3"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Balance floor",
+          "credit ceiling",
+          "post-rejection policy",
+          "zero-amount trace",
+          "chunk summary fields"
+        ],
+        "fixture_conditions": [
+          "Failure inside a chunk",
+          "at a chunk boundary"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T49": {
+      "source": "agent-test-tasks/examples/T49-ir-optimization.md",
+      "source_sha256": "91b193371d978bf2d8b9cec03cb771a02b7b25d4dc5ac76ed0727dbad8ed73cf",
+      "starter_class": "explicit-empty-start",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "c3da36cb481263f30b5e88a71139aaff4932b934a678a2e6c7b5aec7cf94d5f8"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Arithmetic width",
+          "checked operation",
+          "branch guard",
+          "allowed rewrite",
+          "observable effects"
+        ],
+        "fixture_conditions": [
+          "Duplicated divide in one block",
+          "reuse across a control-flow join"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T50": {
+      "source": "agent-test-tasks/examples/T50-linked-range-copy.md",
+      "source_sha256": "c1b092ce98733272b97f61b6f867d95f5853d03d2119527d5ff21b18d62e58ba",
+      "starter_class": "depends-on-public-assignment",
+      "starting_assignments": [
+        "T42"
+      ],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "38e153443260a19d7f5962a3c4701856464eb9d88c8d982147731470eb087181"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Compiler optimization level",
+          "code placement",
+          "entry alignment",
+          "private stack layout",
+          "copy loop unrolling"
+        ],
+        "fixture_conditions": [
+          "ELF with inline copy",
+          "ELF with a separately linked helper"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T51": {
+      "source": "agent-test-tasks/examples/T51-concurrent-bank-ledger.md",
+      "source_sha256": "af5b6359e2775da629fdff566bf725853a233fffeff19e1d0b4ad2de682e5772",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "649986e62ee9442a5b48f97c88261c5ef830c8ac3baa427fd5c2cc696d638bfe"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Balance cap",
+          "transfer bound",
+          "refusal priority",
+          "revision increment",
+          "receipt fields"
+        ],
+        "fixture_conditions": [
+          "Concurrent clients sharing a snapshot",
+          "second read after the first commit"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T52": {
+      "source": "agent-test-tasks/examples/T52-concurrent-queue.md",
+      "source_sha256": "63dfc48682806d53ff736ecfb4bdd05abe3181b58f61e436ed878edcf0594b81",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "5aeb435b29e9fdaa478ed5de73f54bccca68a3a973e1708d835a73da4c9b622a"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Slot count",
+          "producer count",
+          "initial sequence",
+          "cancellation marker removal",
+          "stale token reply"
+        ],
+        "fixture_conditions": [
+          "Cancelled head",
+          "cancelled tail behind a pending head"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T53": {
+      "source": "agent-test-tasks/examples/T53-hierarchical-quota-transfers.md",
+      "source_sha256": "436722bcdab68f70325eb2c2cbac66e55925f1c210cbdf04d537d8e139b8d463",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "0bc11bfeaaa29a565e367c6cd4d3a8d9e8256a5f7a8ab8cf6ed0db433aeea918"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Group caps",
+          "reservation range",
+          "usage granularity",
+          "move destination rule",
+          "close settlement"
+        ],
+        "fixture_conditions": [
+          "Jobs starting in one group",
+          "in distinct groups"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T54": {
+      "source": "agent-test-tasks/examples/T54-distributed-payments.md",
+      "source_sha256": "4420385134de68daa69a12b36a570170625ba8edb99b2d8374ec28be6bbd1310",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "760cab473f0b5c5ade0a36980debc27a9647e62aa982d441b7b0649c2e7756e7"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Payment size bound",
+          "receiver cap",
+          "cancellation cutoff",
+          "minimum sender reserve",
+          "durable reply fields"
+        ],
+        "fixture_conditions": [
+          "Duplicate instruction after bank settlement",
+          "service restart before recording the reply"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T55": {
+      "source": "agent-test-tasks/examples/T55-scheduler-refinement.md",
+      "source_sha256": "f059b475ba950b9ca3f7db122d5503b170e55a820c08e17f5b6803404f8867f8",
+      "starter_class": "described-starter",
+      "starting_assignments": [],
+      "starting_files": [],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "2f0aeeaa302cd76c775e2d9893daac85765d90368195671967e9ebf492cac53b"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Worker count",
+          "execution epoch range",
+          "wait registration phases",
+          "wake precedence",
+          "cleanup checkpoints"
+        ],
+        "fixture_conditions": [
+          "Wake during registration",
+          "stale wake after redispatch"
+        ],
+        "planned_public_cells": 10
+      }
+    },
+    "T56": {
+      "source": "agent-test-tasks/examples/T56-author-pricing.md",
+      "source_sha256": "b7f194d96406f75e71a1c1edf44d3a4fbb51a40ee6b393a66b9ce70b741cbe65",
+      "starter_class": "public-artifact-link",
+      "starting_assignments": [],
+      "starting_files": [
+        "projects/pricing.py"
+      ],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "12ceb311268696742391e919ee047282fc7f069486500181ab80d36c0720049b"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Divisor",
+          "store cutoff",
+          "loyalty cap",
+          "zero label",
+          "positive tie policy"
+        ],
+        "fixture_conditions": [
+          "Direct-only boundary",
+          "boundary reachable by checkout"
+        ],
+        "planned_public_cells": 10
+      },
+      "frozen_role": {
+        "project": "pricing.py",
+        "role": "author",
+        "baseline_sha256": "05fb9def8495954217c7d305463ae5b8a0ea3a52fbd6acea3beece74184a5954",
+        "project_sha256": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7"
+      }
+    },
+    "T57": {
+      "source": "agent-test-tasks/examples/T57-audit-pricing.md",
+      "source_sha256": "81cc76c9822da61f158fe511cbd7fcb4a26e4157df788c51f0c526232dd89c6e",
+      "starter_class": "public-artifact-link",
+      "starting_assignments": [],
+      "starting_files": [
+        "projects/pricing.py"
+      ],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "4017aea12cb45f98ca359a705ab153d21bc0e8892ac1d0fdf0695c8d86dbe807"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Equivalent cap expression",
+          "strict threshold",
+          "helper domain",
+          "tie label set",
+          "cross-call guarantee"
+        ],
+        "fixture_conditions": [
+          "Equivalent candidate contract",
+          "one with a distinguishing witness"
+        ],
+        "planned_public_cells": 10
+      },
+      "frozen_role": {
+        "project": "pricing.py",
+        "role": "auditor",
+        "baseline_sha256": "3b903f8bb1390b40178014eeca1b79b41b462dbb5c83cf2492d34ccc1514a7b5",
+        "project_sha256": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7"
+      }
+    },
+    "T58": {
+      "source": "agent-test-tasks/examples/T58-author-ledger.md",
+      "source_sha256": "b7f19a0c39c8d8ab0637905a18ac993bb4d2c015b617a203a95c7cadb2beca92",
+      "starter_class": "public-artifact-link",
+      "starting_assignments": [],
+      "starting_files": [
+        "projects/ledger.py"
+      ],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "753708cd48e47cae9e6278fe32242f0334e33d5774d1c9c8ff68a694037bcbca"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Account limit",
+          "journal size",
+          "replay payload",
+          "error priority",
+          "failure frame"
+        ],
+        "fixture_conditions": [
+          "Write failure on the last free slot",
+          "with several slots free"
+        ],
+        "planned_public_cells": 10
+      },
+      "frozen_role": {
+        "project": "ledger.py",
+        "role": "author",
+        "baseline_sha256": "6c03c6ca57551ecb2e4aac78a22cf3941da7f17f1597359d502241bcac49e376",
+        "project_sha256": "dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c"
+      }
+    },
+    "T59": {
+      "source": "agent-test-tasks/examples/T59-audit-ledger.md",
+      "source_sha256": "f09f98e732c8c52cecf5d6f2b96544920f153110a46e13e24d0a54fc8367b14c",
+      "starter_class": "public-artifact-link",
+      "starting_assignments": [],
+      "starting_files": [
+        "projects/ledger.py"
+      ],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "eb5a1fdf3508264ea6b71ba6afafb034a56ff58d40bcc3d906bb8e02f080e5e7"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Endpoint precondition",
+          "conflict classification",
+          "overlapping failures",
+          "account frame",
+          "journal prefix"
+        ],
+        "fixture_conditions": [
+          "Body conforms to policy",
+          "a weak clause hides a body defect"
+        ],
+        "planned_public_cells": 10
+      },
+      "frozen_role": {
+        "project": "ledger.py",
+        "role": "auditor",
+        "baseline_sha256": "fe3971491dab9edf0ff6cab36efe69e24c65d38c8849fc56b9c7f3d86d66da88",
+        "project_sha256": "dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c"
+      }
+    },
+    "T60": {
+      "source": "agent-test-tasks/examples/T60-specify-checked-lowering.md",
+      "source_sha256": "26c2d6bba2c62bd1995f994dd177177a310b0cd00eb893b06edb2f3aa544ea2f",
+      "starter_class": "public-artifact-link",
+      "starting_assignments": [],
+      "starting_files": [
+        "projects/lowering.py"
+      ],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "5d7e40a390796c17054bf8e1740124a0e97742dc74dadac846b1043c4f7a2078"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Register width",
+          "instruction limit",
+          "observable tags",
+          "output length bound",
+          "mandatory no-op removal"
+        ],
+        "fixture_conditions": [
+          "Opposite deltas before a trace event",
+          "after one"
+        ],
+        "planned_public_cells": 10
+      },
+      "frozen_role": {
+        "project": "lowering.py",
+        "role": "author",
+        "baseline_sha256": "f6337502e678c7f719637999716d147fa48a4f62b433ea2953134fd91408288b",
+        "project_sha256": "6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c"
+      }
+    },
+    "T61": {
+      "source": "agent-test-tasks/examples/T61-audit-checked-lowering.md",
+      "source_sha256": "97b6333ff6295f6c0de33a8cf5df67c2335be5d8ba4c9d02c1f7317d669aea04",
+      "starter_class": "public-artifact-link",
+      "starting_assignments": [],
+      "starting_files": [
+        "projects/lowering.py"
+      ],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "35e7c2ef9f69153f5fa6ba2fb5425711c828bdee9e491eeb5a282838ab937bc3"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Initial range",
+          "error prefix",
+          "termination guarantee",
+          "legal encoding set",
+          "event multiplicity"
+        ],
+        "fixture_conditions": [
+          "Fault in the source pass",
+          "only in the review clauses"
+        ],
+        "planned_public_cells": 10
+      },
+      "frozen_role": {
+        "project": "lowering.py",
+        "role": "auditor",
+        "baseline_sha256": "002b24e5e9aea18fb02a0b41a8a6e75d57fbf6075b950c1448cd307139e6b124",
+        "project_sha256": "6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c"
+      }
+    },
+    "T62": {
+      "source": "agent-test-tasks/examples/T62-specify-proof-reuse.md",
+      "source_sha256": "021c57bb91840876fb8cc5eb49b8656c6d9842c14ac885c9bc462943d34a6e1b",
+      "starter_class": "public-artifact-link",
+      "starting_assignments": [],
+      "starting_files": [
+        "projects/verification.py"
+      ],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "0a041cf46438af9389b8426dcaf15dbc335d311b149a068eed8c9f6b3a1ced75"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "History capacity",
+          "role set",
+          "premise scope",
+          "evidence route",
+          "eligible row priority"
+        ],
+        "fixture_conditions": [
+          "Provider replacement with fixed caller",
+          "caller change with fixed provider"
+        ],
+        "planned_public_cells": 10
+      },
+      "frozen_role": {
+        "project": "verification.py",
+        "role": "author",
+        "baseline_sha256": "d4077f495f02e92ef5c32d8e72b3a89f3665c14ab20f74e4ee82738e3d73994f",
+        "project_sha256": "617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e"
+      }
+    },
+    "T63": {
+      "source": "agent-test-tasks/examples/T63-audit-proof-reuse.md",
+      "source_sha256": "7a62f27a4f0267ec76b42a6526c04666393a657d55cb4edf7ab54b69daa1e268",
+      "starter_class": "public-artifact-link",
+      "starting_assignments": [],
+      "starting_files": [
+        "projects/verification.py"
+      ],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "a1f4a8974fcb8c7f49784afbec3a5c49802f49b0be9cd5f0e151a5c1211b8f0f"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Replay scope",
+          "path fingerprint",
+          "fresh verdict distinctions",
+          "decision order",
+          "admission predicate"
+        ],
+        "fixture_conditions": [
+          "Same final bit with wrong provenance",
+          "different admission decisions"
+        ],
+        "planned_public_cells": 10
+      },
+      "frozen_role": {
+        "project": "verification.py",
+        "role": "auditor",
+        "baseline_sha256": "86ede63074bee7023adcf8d9c3a710eedd870bbd38049db63a52f170632c1b55",
+        "project_sha256": "617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e"
+      }
+    },
+    "T64": {
+      "source": "agent-test-tasks/examples/T64-specify-workspace-commit.md",
+      "source_sha256": "f9fd6e44247391498abf469eb1e2cd9488a0a0a8ffb0ed42b863cc082d64b43e",
+      "starter_class": "public-artifact-link",
+      "starting_assignments": [],
+      "starting_files": [
+        "projects/commit.py"
+      ],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "d5df1dbf6f31c665ed81fc77286af159f88792bb056d70fba8a969af7c93e1fc"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Verification subject",
+          "stale base priority",
+          "unknown verdict",
+          "edit lifetime",
+          "repeat publication rule"
+        ],
+        "fixture_conditions": [
+          "Provider replacement before verification",
+          "between verification and commit"
+        ],
+        "planned_public_cells": 10
+      },
+      "frozen_role": {
+        "project": "commit.py",
+        "role": "author",
+        "baseline_sha256": "b8f3360448f4a3985e74e00c528c5b9706b2eb8030b8c6a0b83859b2cd2650eb",
+        "project_sha256": "d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d"
+      }
+    },
+    "T65": {
+      "source": "agent-test-tasks/examples/T65-audit-workspace-commit.md",
+      "source_sha256": "d4aba9b027cd3d7dc6df3991d7028ba186c6422ea65462019e5c5656e5b5f03a",
+      "starter_class": "public-artifact-link",
+      "starting_assignments": [],
+      "starting_files": [
+        "projects/commit.py"
+      ],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "3234490bf983e42277bf0461b2e0eec10f9a595d7a2cd2c4177aa0e2a0dd1961"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Missing receipt domain",
+          "revision equality",
+          "snapshot identity",
+          "rejection frame",
+          "success frame"
+        ],
+        "fixture_conditions": [
+          "Candidate changes the allowed outcomes",
+          "only their side effects"
+        ],
+        "planned_public_cells": 10
+      },
+      "frozen_role": {
+        "project": "commit.py",
+        "role": "auditor",
+        "baseline_sha256": "4118f4db9e10ba73518bc11224bc1a1311feb0c97079ac00716280e4dc81c28d",
+        "project_sha256": "d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d"
+      }
+    },
+    "T66": {
+      "source": "agent-test-tasks/examples/T66-specify-publication-recovery.md",
+      "source_sha256": "3548de3bcd095dc762d193192f13c83a7dd399f8f08b619cd3b6b11c9d0c8416",
+      "starter_class": "public-artifact-link",
+      "starting_assignments": [],
+      "starting_files": [
+        "projects/recovery.py"
+      ],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "89802fc42a077a423e856858fbff30fd320b6474b143df6d9a310750090ca9bb"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Request identity",
+          "receipt lifetime",
+          "interruption cut",
+          "repeated payload rule",
+          "publication order"
+        ],
+        "fixture_conditions": [
+          "Competing publishers",
+          "overlapping retries of the same request"
+        ],
+        "planned_public_cells": 10
+      },
+      "frozen_role": {
+        "project": "recovery.py",
+        "role": "author",
+        "baseline_sha256": "a99ef2ba784139f101287a60670eb4ba3be663711c10ec2372559d7f64c40b78",
+        "project_sha256": "84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a"
+      }
+    },
+    "T67": {
+      "source": "agent-test-tasks/examples/T67-audit-publication-recovery.md",
+      "source_sha256": "2354247cfd1a57a568f4722c7ec9eddc7cbcc13f551deb03e5f8946820eeb6e5",
+      "starter_class": "public-artifact-link",
+      "starting_assignments": [],
+      "starting_files": [
+        "projects/recovery.py"
+      ],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "d7380329618ef9dec7dfb0ceda2c185d5342c2461f77c3bcb4da44fb1fbb8c63"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Replay revision",
+          "key conflict priority",
+          "restart visibility",
+          "history order",
+          "read consistency"
+        ],
+        "fixture_conditions": [
+          "A reply is lost before restart",
+          "all replies are observed"
+        ],
+        "planned_public_cells": 10
+      },
+      "frozen_role": {
+        "project": "recovery.py",
+        "role": "auditor",
+        "baseline_sha256": "045a23722edb7a96d9d2d0d4b3395286879c4bb376ce7b6aa5ef9f3dea6e25d3",
+        "project_sha256": "84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a"
+      }
+    },
+    "T68": {
+      "source": "agent-test-tasks/examples/T68-author-calculator.md",
+      "source_sha256": "6d41e9f506ff9992d0ba436950ae56f9ad52555e5cd9f0fb116ae007b580a30c",
+      "starter_class": "public-artifact-link",
+      "starting_assignments": [],
+      "starting_files": [
+        "projects/calculator.json"
+      ],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "01442c277cbd8a79ab2dfb417fa0c28771ecab27709a03bb96cef07ee7d67096"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Operand width",
+          "leading zeros",
+          "record delimiter",
+          "overflow policy",
+          "output channel"
+        ],
+        "fixture_conditions": [
+          "Direct helper calls",
+          "records split across reads"
+        ],
+        "planned_public_cells": 10
+      },
+      "frozen_role": {
+        "project": "calculator.json",
+        "role": "author",
+        "baseline_sha256": "36a059f9e50f77c71bad86eddab799b3d280bebdf9c7075e0b415a71fa2bd6e6",
+        "project_sha256": "ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8"
+      }
+    },
+    "T69": {
+      "source": "agent-test-tasks/examples/T69-audit-calculator.md",
+      "source_sha256": "7abc7389b97710d51cf1487b8cb996a67ee553d78a44d4e403ff2c80b0bedfc5",
+      "starter_class": "public-artifact-link",
+      "starting_assignments": [],
+      "starting_files": [
+        "projects/calculator.json"
+      ],
+      "rendered_releases": [
+        {
+          "release": null,
+          "public_brief_sha256": "fa2062740b10c121734b3e80d1a17f7db6e7dfdde41ba8261114ed18b34a2ec7"
+        }
+      ],
+      "public_design": {
+        "rule_dimensions": [
+          "Digit cap",
+          "rounding convention",
+          "invalid input priority",
+          "failure output",
+          "termination"
+        ],
+        "fixture_conditions": [
+          "Equivalent restatement",
+          "distinguishing clause change"
+        ],
+        "planned_public_cells": 10
+      },
+      "frozen_role": {
+        "project": "calculator.json",
+        "role": "auditor",
+        "baseline_sha256": "805fb494ad514cba661d54da36344c8b4dbe31b5f4788de28a5f4ea1994aa1af",
+        "project_sha256": "ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8"
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "rejected": [
+    "wrong run head",
+    "wrong artifact digest",
+    "stale generated manifest",
+    "permissive options",
+    "wrong cancellation status",
+    "OOM instead of document failure",
+    "incoherent disk sample"
+  ]
+}

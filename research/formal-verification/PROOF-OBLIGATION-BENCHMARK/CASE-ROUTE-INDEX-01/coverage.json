@@ -1,0 +1,1368 @@
+{
+  "finite_coverage_cells": 80,
+  "independently_reconciled_native_rows": 2656,
+  "index": [
+    {
+      "case_sha256": "dbdae8416e4139b9a1f05ac68d44b13d1f66b31abe1bf8e84ed7a0bd2356834c",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 40,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 40,
+          "first_witness": [
+            -1
+          ],
+          "variant": "mutation"
+        }
+      ],
+      "id": "POB-001",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "All lists of length 0..3 over -1,0,1.",
+      "title": "Sum"
+    },
+    {
+      "case_sha256": "56fb9a4d379cf8b7ad06e4bef320485873f79003efab261b291839f9c1cce181",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 120,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 120,
+          "first_witness": [
+            [
+              -1,
+              -1
+            ],
+            -1
+          ],
+          "variant": "mutation"
+        }
+      ],
+      "id": "POB-002",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Lists length 0..3 over -1,0,1; target in -1,0,1.",
+      "title": "First match"
+    },
+    {
+      "case_sha256": "efdaafeb6f3b4d64d3711f8c407ef28bcfdefa261d52f50ec369a44fd3b9616c",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 40,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 40,
+          "first_witness": [
+            -1,
+            -1
+          ],
+          "variant": "mutation"
+        }
+      ],
+      "id": "POB-003",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Lists length 0..3 over -1,0,1.",
+      "title": "Sorting"
+    },
+    {
+      "case_sha256": "ce1d9bf4b40cad280dbc9a8d9f73a0f440fbdde2ce0abee1c0391cc951271638",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 334,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 334,
+          "first_witness": [
+            [
+              -1,
+              0
+            ],
+            0,
+            0
+          ],
+          "variant": "mutation"
+        }
+      ],
+      "id": "POB-004",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Lists length 0..3 over -1,0,1; all legal endpoints.",
+      "title": "Range reversal"
+    },
+    {
+      "case_sha256": "0188e2297b428059fb28a10dd5f5ab4a599f76981c6ed3ff32eec1a3ef706737",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 10,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 10,
+          "first_witness": [
+            -2,
+            -1,
+            0
+          ],
+          "variant": "mutation"
+        }
+      ],
+      "id": "POB-005",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Strictly increasing triples drawn from -2..2; single left rotation at root.",
+      "title": "Tree rotation"
+    },
+    {
+      "case_sha256": "48bc65f872e28cc73e32549c65505cc9ad7d3632b20f888b4c127fde7cf8c886",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 8,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 8,
+          "first_witness": [
+            1,
+            true
+          ],
+          "variant": "mutation"
+        }
+      ],
+      "id": "POB-006",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "0..3 resources with unique IDs; optional failure after acquisition; abstract cleanup trace.",
+      "title": "Ownership cleanup"
+    },
+    {
+      "case_sha256": "a882352149dd76c50f71453d2a0f5d3a4cbc218ed01c1b1eb8740b935cc38460",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 160,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 160,
+          "first_witness": [
+            1,
+            0,
+            1,
+            true
+          ],
+          "variant": "mutation"
+        }
+      ],
+      "id": "POB-007",
+      "ordinary_route": {
+        "receipt": "POB007-TRANSFER-COMPOSITION-01/raw-37.json",
+        "receipt_sha256": "84522d314a747734df20896b347310e13d5eaaedf2be942403e66a78c4cbab8f",
+        "report": "POB-007-TRANSFER-COMPOSITION.md",
+        "report_sha256": "4366cd17ef9acdf82f56e6d2e44b1f578ec71713e10a799e44823ba1414c1e9a",
+        "scope_verdict": {
+          "limit": "Pure packed refinement, no atomic native storage. Finance-only publication omits the frame.",
+          "mutant_disagreements": {
+            "frame": 80,
+            "frame_projection": 80,
+            "reference": 0,
+            "rollback": 48
+          },
+          "native_rows": 640,
+          "separate_backend": {
+            "Lean": "bounded independent tuples",
+            "Why3_SMT": "six UNSAT and two SAT"
+          }
+        }
+      },
+      "revision": 1,
+      "scope": "Balances 0..3, amount 0..4, injected failure boolean; mathematical integers.",
+      "title": "Atomic transfer"
+    },
+    {
+      "case_sha256": "e3ec220633e07d1c657a13f027059b66b090f6b02db0eebdba201143f4103ef1",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 121,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 121,
+          "first_witness": [
+            0,
+            1,
+            null
+          ],
+          "variant": "mutation"
+        }
+      ],
+      "id": "POB-008",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "All operation sequences length 0..4 of enqueue 0, enqueue 1, dequeue; sequential histories only, not linearizability.",
+      "title": "FIFO queue"
+    },
+    {
+      "case_sha256": "bba9bda3cbb3ed062a3b6d0afd30e36790d25a17299aa4e66d481478e68e169d",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 6,
+          "first_witness": [
+            false,
+            true,
+            false
+          ],
+          "variant": "mutation"
+        }
+      ],
+      "id": "POB-009",
+      "ordinary_route": {
+        "receipt": "POB009-BOUNDED-PROGRESS-01/evidence.json",
+        "receipt_sha256": "10f1dbc2096663d735aeeb09a3ce4f905077fb2567a89480c07883b5cee360a1",
+        "report": "POB009-BOUNDED-PROGRESS.md",
+        "report_sha256": "c4f302be84c04c2da5331f59a5a165af763320524627c2d17fdbda833f9b2bf3",
+        "scope_verdict": {
+          "limit": "Supplied three-tick schedule; cooperative bounded premise only.",
+          "mutant_disagreements": {
+            "ignored": 6,
+            "status_only": 6
+          },
+          "native_rows": 28
+        }
+      },
+      "revision": 1,
+      "scope": "Three ticks, service choice at each tick; continuously pending until service; admitted traces contain service within first two ticks.",
+      "title": "Bounded progress"
+    },
+    {
+      "case_sha256": "69bcb1ddf11af9f91bbbc519e8cc1da4f37be9aa066d95cd78a4611d11096a6c",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 125,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 125,
+          "first_witness": [
+            -2,
+            -2,
+            -2
+          ],
+          "variant": "mutation"
+        }
+      ],
+      "id": "POB-010",
+      "ordinary_route": {
+        "receipt": "POB010-ARITHMETIC-ROUTING-01/raw-37.json",
+        "receipt_sha256": "a58e623c29ba604b6fc3d4d09908dd78cf01297fb1062d22713e8c26b5daacfd",
+        "report": "POB010-ARITHMETIC-ROUTING.md",
+        "report_sha256": "4d31985cda1dbcbc0708fd178ba4e4c6eea72cff99beb2116f442d652ce10248",
+        "scope_verdict": {
+          "limit": "No I64 overflow within finite bounds.",
+          "mutant_disagreements": 100,
+          "native_rows": 500
+        }
+      },
+      "revision": 1,
+      "scope": "All triples over -2..2; mathematical integers.",
+      "title": "Algebraic reduction"
+    },
+    {
+      "case_sha256": "05309f390fee850709701240b20c6109c47f35a0648e5f1f8f0085e01e4210c3",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 27,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 27,
+          "first_witness": [
+            0,
+            0,
+            1
+          ],
+          "variant": "mutation"
+        }
+      ],
+      "id": "POB-011",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Public input and secret in 0..2; no read capability; pairwise comparison of secret choices.",
+      "title": "Capability isolation"
+    },
+    {
+      "case_sha256": "be2756ac506016f5cef6f736b363326a5fbd35ef6d5ebcc5b617fbb38f550b42",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 256,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 256,
+          "first_witness": [
+            -8,
+            -8
+          ],
+          "variant": "mutation"
+        }
+      ],
+      "id": "POB-012",
+      "ordinary_route": {
+        "receipt": "POB012-FOUR-BIT-ROUTING-01/raw-37.json",
+        "receipt_sha256": "bb66fcedc87002dc16ed4ee7d52e1c4634dc9009075043de73f797ed19895c80",
+        "report": "POB012-FOUR-BIT-ROUTING.md",
+        "report_sha256": "70f7915ba095d552292a05024a80cfc0b02948bcead1cde823678c34ceb5eb66",
+        "scope_verdict": {
+          "limit": "I64 carrier of four-bit output/error tag.",
+          "mutant_disagreements": 64,
+          "native_rows": 512
+        }
+      },
+      "revision": 1,
+      "scope": "All pairs in -8..7.",
+      "title": "Checked addition"
+    },
+    {
+      "case_sha256": "ccc46338acaad2d75e56a1da3f0b64345f7139e03d7229c357a330ad190b419a",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 7,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 7,
+          "first_witness": 0,
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 7,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-013",
+      "ordinary_route": {
+        "receipt": "TOOLCHAIN-ROUTING-01/raw-37.json",
+        "receipt_sha256": "ab4ea9f864ddae3a3fe8e1168b288e0ea9bf1b5bc5b7206099b0d093026357c5",
+        "report": "TOOLCHAIN-ROUTING.md",
+        "report_sha256": "0458eb59c79e149028d778db39df06e588920bc92a13439c056fb8ace0589ec6",
+        "scope_verdict": {
+          "limit": "Scalar admissibility predicate.",
+          "mutant_disagreements": [
+            0,
+            1,
+            2
+          ],
+          "native_rows": 7
+        }
+      },
+      "revision": 1,
+      "scope": "Integers -2..4.",
+      "title": "Non-vacuous precondition"
+    },
+    {
+      "case_sha256": "711f3dba6cdd5d44ff7f8ec131c723d28875e6a32891645e4f2073d7c9b42f6a",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 4,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 4,
+          "first_witness": 0,
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 4,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-014",
+      "ordinary_route": {
+        "receipt": "POB014-OPTION-ROUTING-01/evidence.json",
+        "receipt_sha256": "fa7ba35060dc54dad4713690d57c06d4742e4ab5cf10f14e4d53b256d34c752c",
+        "report": "POB014-OPTION-ROUTING.md",
+        "report_sha256": "b2ed7b440592de8f4d475a2d9cbe0ce0376ffba5fa65e130eb7c98289cc54b78",
+        "scope_verdict": {
+          "limit": "Native typed observations use no-obligation contracts.",
+          "mismatch": "present-zero",
+          "native_rows": 24,
+          "unsupported": [
+            "typed Option",
+            "typed mutation"
+          ]
+        }
+      },
+      "revision": 1,
+      "scope": "None and integers -1,0,1; tagged abstract values only.",
+      "title": "Typed option elimination"
+    },
+    {
+      "case_sha256": "c7318d9e42bed1143e80edcb093eaafeb70adaa436adf95593a6789fd914c3d6",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 25,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 25,
+          "first_witness": [
+            -2,
+            0
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 25,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-015",
+      "ordinary_route": {
+        "receipt": "POB015-DEFINED-DIVISION-01/results.json",
+        "receipt_sha256": "793dd74348c20a2158b56f8bbdf3ba399c6d3472ff8cc991eaf51b8b082f6b3f",
+        "report": "POB015-DEFINED-DIVISION.md",
+        "report_sha256": "b1dddc8de5e64993d7a9211ec1c55dfa3b9d40603d46caa9898c3e1a9a99b995",
+        "scope_verdict": {
+          "limit": "Exact bounded rational pair, explicit returned error tag rather than language effect.",
+          "mutant_disagreements": 5,
+          "native_rows": 200,
+          "unsupported": [
+            "typed Option"
+          ]
+        }
+      },
+      "revision": 1,
+      "scope": "Numerator and denominator -2..2; exact rational arithmetic.",
+      "title": "Defined division"
+    },
+    {
+      "case_sha256": "459801bd8159ddca900e629e5fed62adee5b4df238246ca40839bbc0e4a58dc5",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 5,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 5,
+          "first_witness": -2,
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 5,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-016",
+      "ordinary_route": {
+        "receipt": "POB016-CALL-PRECONDITION-01/evidence.json",
+        "receipt_sha256": "15af3f9447713a874711f27892770e8ecce930366d2ffb53f5a4f700ccc736a4",
+        "report": "POB016-CALL-PRECONDITION.md",
+        "report_sha256": "650b599963a0d157458c447516df2bd5100417e25b5459fdea370d3bfd8f0e66",
+        "scope_verdict": {
+          "limit": "One dynamically reached pure call; result equality hides illegal arguments.",
+          "mutant_illegal_arguments": [
+            -2,
+            -1
+          ],
+          "native_rows": 30
+        }
+      },
+      "revision": 1,
+      "scope": "Finite integers -2..2, one call and no side effects.",
+      "title": "Caller/callee precondition"
+    },
+    {
+      "case_sha256": "8f934e6108da13cb3de3f3419ec94556ad26784e7c7b5d6d75aade148dafdc05",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 31,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 31,
+          "first_witness": [
+            0,
+            0
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 31,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-017",
+      "ordinary_route": {
+        "receipt": "POB017-DURABLE-RETRY-01/evidence.json",
+        "receipt_sha256": "4cf01f37a39e702d5e829dc8bf7000edbd02cad27caef967e24422260e91554b",
+        "report": "POB017-DURABLE-RETRY.md",
+        "report_sha256": "d8c878f135afcb7895982bddfed7655775362a5ed136f8b54ddfc9e2420ade8a",
+        "scope_verdict": {
+          "histories": 186,
+          "limit": "External SQLite commit and reopen supplied by fixture.",
+          "mutant_disagreements_per_mode": 26,
+          "native_rows": 588
+        }
+      },
+      "revision": 1,
+      "scope": "All delivery sequences length 0..4 over IDs 0,1; lost acknowledgements modeled only by repeated delivery; single durable atomic receiver.",
+      "title": "Idempotent retry"
+    },
+    {
+      "case_sha256": "1e8bdedec11bb07a7f9367fdc3014df57197e918f85a809166807b9f3da8ad6d",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 15,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 15,
+          "first_witness": -5,
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 15,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-018",
+      "ordinary_route": {
+        "receipt": "POB018-NEAREST-EVEN-01/raw-37.json",
+        "receipt_sha256": "a23b21316a629c1664800b6e3949084f8ba5a268af90f100bef72d46a46a3027",
+        "report": "POB018-NEAREST-EVEN.md",
+        "report_sha256": "0205e4acbea12b539ecbec545db8a851b0fe16f0f29bee31a8a276bd0626a3f5",
+        "scope_verdict": {
+          "limit": "Exact halves encoded without a native IEEE operation.",
+          "mutant_disagreements": 4,
+          "native_rows": 30
+        }
+      },
+      "revision": 1,
+      "scope": "Exact halves n/2 for n=-7..7.",
+      "title": "Binary rounding boundary"
+    },
+    {
+      "case_sha256": "8937d0c134bbf07272d2263bbc55102ef206c863c806a1ab269011b1a3115ae6",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 1,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 1,
+          "first_witness": "uniform-space",
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 1,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-019",
+      "ordinary_route": {
+        "receipt": "POB019-EXACT-MASS-01/evidence.json",
+        "receipt_sha256": "16cd1d690874735748530f09c48a3ebd63b6250bd1be78d79aa403fbe81b5bc7",
+        "report": "POB019-EXACT-MASS.md",
+        "report_sha256": "f6db9af1f4170268071ab380010bd0f4fe38fd2b28d734278e30e5aca3103cf3",
+        "scope_verdict": {
+          "changed_one_mass": "3/4",
+          "limit": "Assumed finite measure, no runtime random-source proof.",
+          "mutant_one_mass": "1/4",
+          "native_rows": 10
+        }
+      },
+      "revision": 1,
+      "scope": "Exactly four equally likely outcomes, all enumerated; no PRNG independence claim.",
+      "title": "Finite probabilistic guarantee"
+    },
+    {
+      "case_sha256": "e47e2a468a25781e92a58a94ddecfed8517cb1e6dc448870d776996e6d6f77f5",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 6,
+          "first_witness": [
+            "R0",
+            "R1",
+            "W0",
+            "W1"
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-020",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "All six interleavings of two threads, each with read then write; initial zero; atomic reference linearizes at write; sequential consistency only.",
+      "title": "Concurrent lost update"
+    },
+    {
+      "case_sha256": "851706a9f020e4a06d772e6d13449dd6183e5a6bd5381a1141bff3774c8e6ae7",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 6,
+          "first_witness": [
+            0,
+            false
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-021",
+      "ordinary_route": {
+        "receipt": "POB021-WIRE-DEFAULT-01/evidence.json",
+        "receipt_sha256": "928583acd9a80be0f2ade10a74ba3127bcd76d119f7df22035f919fed5157a9d",
+        "report": "POB021-WIRE-DEFAULT.md",
+        "report_sha256": "e20ae0fe0eccc7fb67d29e9a041ffd6e8f26241ef6d61341b6cdfc6067bc1360",
+        "scope_verdict": {
+          "additional_roundtrip_native_rows_reported": 52,
+          "limit": "Application envelope, no automatic schema migration.",
+          "mutant_disagreements": 2,
+          "native_rows": 80
+        }
+      },
+      "revision": 1,
+      "scope": "IDs 0,1; enabled absent,true,false; no unknown fields in model.",
+      "title": "Wire migration default"
+    },
+    {
+      "case_sha256": "dc19dc8a4574554c70af40c10f329e0f3bd15bd61b521089cb5feeaf021bcc74",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 8,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 8,
+          "first_witness": [
+            0,
+            0,
+            1
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 8,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-022",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Public and secret bits, explicit abstract observation (value, steps); no wall-clock claim.",
+      "title": "Trace non-interference"
+    },
+    {
+      "case_sha256": "7ff16e59af70e8f6ef8143241eafac0526b8b9da35c24967c9b01399c09c1340",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 6,
+          "first_witness": 1,
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-023",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Starting n=0..5; examine up to six transitions; no unbounded theorem.",
+      "title": "Termination measure"
+    },
+    {
+      "case_sha256": "eac664246a059ba63972d090e766ef065f8a9549e8f7721bb4e1f775126821eb",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 7,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 7,
+          "first_witness": 3,
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 7,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-024",
+      "ordinary_route": {
+        "receipt": "TOOLCHAIN-ROUTING-01/raw-37.json",
+        "receipt_sha256": "ab4ea9f864ddae3a3fe8e1168b288e0ea9bf1b5bc5b7206099b0d093026357c5",
+        "report": "TOOLCHAIN-ROUTING.md",
+        "report_sha256": "0458eb59c79e149028d778db39df06e588920bc92a13439c056fb8ace0589ec6",
+        "scope_verdict": {
+          "limit": "Scalar predicate; foreign claim separately unsupported.",
+          "mutant_disagreements": [
+            3,
+            4
+          ],
+          "native_rows": 7
+        }
+      },
+      "revision": 1,
+      "scope": "Integers -2..4; predicate-level correspondence only.",
+      "title": "Dropped translation constraint"
+    },
+    {
+      "case_sha256": "339895081fc4a44c8f47bb481c4b83b9287abbe18cc14daf25e4f2ed26c6d5ea",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 6,
+          "first_witness": [
+            1,
+            0
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-025",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Lengths 0..3, indices -1..3; arrays contain their indices; admission 0<=i<n.",
+      "title": "Guarded dependent index"
+    },
+    {
+      "case_sha256": "4dcd4b6202a1b3bc01d3b16dfb41db25fcbd6e363ca1bc478af3c5b6dbadf13d",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 10,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 10,
+          "first_witness": [
+            0,
+            1
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 10,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-026",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Operands 0..3; admission x+y<=3; modulo-4 machine result outside admission.",
+      "title": "Conditional machine arithmetic"
+    },
+    {
+      "case_sha256": "b0f864ccecd7368e618c2f4ae39442383adcbbd6bbaf9126d028d076eca25367",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 27,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 27,
+          "first_witness": [
+            "add",
+            0,
+            0,
+            0
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 27,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-027",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Triples over 0..2; operation add/sub; admission add.",
+      "title": "Conditional reassociation"
+    },
+    {
+      "case_sha256": "c83a144daf45c255906c47486227006dc9d6ec418c00d1077c852c61b62ba4e4",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 3,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 3,
+          "first_witness": [
+            false,
+            0
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 3,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-028",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Alias flag and values 0..2; admission no alias; abstract two-cell memory.",
+      "title": "Exclusive mutation and frame"
+    },
+    {
+      "case_sha256": "2daf1d3e0fde767f53473253c443c90fd2d9445c3b15b4e3d695a8e8f773c0aa",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 10,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 10,
+          "first_witness": [
+            1,
+            1
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 10,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-029",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Requested units and budget 0..3; admission n<=budget; no allocation failure other than budget.",
+      "title": "Budget and cleanup"
+    },
+    {
+      "case_sha256": "97b4ddde3ee67511c6bdcbe1ef20291ed2237568e7eb2e941c4f828f5cbeb107",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 27,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 27,
+          "first_witness": [
+            false,
+            0,
+            1
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 27,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-030",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Three voter bitmasks for values A and B; disjoint votes admitted under non-equivocation; no leader election or liveness claim.",
+      "title": "Quorum agreement"
+    },
+    {
+      "case_sha256": "8bdf3f0f4a1cd29d3d3da05015faf78e6acaee0566b748cd1bebe6239dbea6a2",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 11,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 11,
+          "first_witness": [
+            1
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 11,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-031",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Nonempty periods of length 1..3 over {0,1}; admission at least one service action; fixed repeating period.",
+      "title": "Conditional liveness on lassos"
+    },
+    {
+      "case_sha256": "f670561958df75c7622bcddf89fe3f9535ce052904beedfa9fcca07ad4a7adbf",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 2,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 2,
+          "first_witness": [
+            true,
+            true
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 2,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-032",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Boolean synchronization edge and stale-read choice; admitted edge present; axiomatic toy model, not full hardware memory semantics.",
+      "title": "Release/acquire visibility abstraction"
+    },
+    {
+      "case_sha256": "625fed3000849e9d70ad6df173d83e86bdcedabc4dbf8f98d4e045393af9b3a9",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 6,
+          "first_witness": [
+            true,
+            0,
+            true
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-033",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Journal flag, old values 0..2, failure flag; admission journal exists; crash modeled as failure before commit.",
+      "title": "Journal-based failure atomicity"
+    },
+    {
+      "case_sha256": "ee1aa8a3ca92ff0ee1b5926f9c6f0b918e10a275a1fadacbbcfa091c0050b3f3",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 6,
+          "first_witness": [
+            true,
+            false,
+            0
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-034",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Validation flag, caller authorization and protected values 0..2; admission trusted check enabled.",
+      "title": "Verified capability and isolation"
+    },
+    {
+      "case_sha256": "8f81b77e605f39a9166dbd18947a802656dd6d5948ad1a321de5eaab3c7fa95b",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 6,
+          "first_witness": [
+            true,
+            "EeDd"
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 6,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-035",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Four valid event permutations for one enqueue and one dequeue plus two additional schedules (six total); atomic profile admitted; empty queue initially.",
+      "title": "Overlapping queue histories"
+    },
+    {
+      "case_sha256": "74e76ce38d74dd194ae8fd35f4bb5675433445d2bea7023ef3faedcd0e700717",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 7,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 7,
+          "first_witness": [
+            true,
+            "-0"
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 7,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-036",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Named binary64 values +0,-0,+1,-1,+inf,-inf,nan; strict profile admitted; compare NaN class, not payload.",
+      "title": "IEEE binary64 special-value preservation"
+    },
+    {
+      "case_sha256": "d4b4f2e6284cf6d618cec1530a72c32421298dd44d23c8744b44ffd7c027f2f2",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 9,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 9,
+          "first_witness": [
+            true,
+            0,
+            1
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 9,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-037",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Crash cut 0 before prepare, 1 after prepare, 2 after commit; durable protocol flag; old values 0..2; admission durable flag.",
+      "title": "Crash recovery of a committed write"
+    },
+    {
+      "case_sha256": "a749015e00fdc1add3687e53433821dd2db11525dc1f677abe835814654b6dff",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 18,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 18,
+          "first_witness": [
+            true,
+            0,
+            1,
+            true
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 18,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-038",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Handle/current generations 0..2, live flag; admission generation check enabled; no wraparound within model.",
+      "title": "Generation-tagged handle lifetime"
+    },
+    {
+      "case_sha256": "37f19c3c3a09d12fba98d8506ccdb3e142a096bbe5819042961a611ff8a56de2",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 1,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 1,
+          "first_witness": [
+            true
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 1,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-039",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "Four equiprobable pairs if independent; correlated distribution repeats (0,0),(1,1); admission independence.",
+      "title": "Randomized success guarantee"
+    },
+    {
+      "case_sha256": "f493773500c9c3427bc8ac5a655da41914df17ef6fc4b32aa40978460e570127",
+      "finite_model": [
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 18,
+          "first_witness": null,
+          "variant": "reference"
+        },
+        {
+          "bounded_verdict": "disproven",
+          "checked_inputs": 18,
+          "first_witness": [
+            2,
+            2
+          ],
+          "variant": "mutation"
+        },
+        {
+          "bounded_verdict": "bounded_pass",
+          "checked_inputs": 18,
+          "first_witness": null,
+          "variant": "alternative"
+        }
+      ],
+      "id": "POB-040",
+      "ordinary_route": null,
+      "revision": 1,
+      "scope": "n 0..5, per-item cost 0..3; admission cost<=2; finite count model.",
+      "title": "Linear resource growth"
+    }
+  ],
+  "no_exact_ordinary_route_in_frozen_scope": [
+    "POB-001",
+    "POB-002",
+    "POB-003",
+    "POB-004",
+    "POB-005",
+    "POB-006",
+    "POB-008",
+    "POB-011",
+    "POB-020",
+    "POB-022",
+    "POB-023",
+    "POB-025",
+    "POB-026",
+    "POB-027",
+    "POB-028",
+    "POB-029",
+    "POB-030",
+    "POB-031",
+    "POB-032",
+    "POB-033",
+    "POB-034",
+    "POB-035",
+    "POB-036",
+    "POB-037",
+    "POB-038",
+    "POB-039",
+    "POB-040"
+  ],
+  "ordinary_family_count": 13,
+  "seed_records": 108
+}

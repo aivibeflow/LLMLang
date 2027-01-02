@@ -1,0 +1,11 @@
+{
+  "id": "F80-COPYSIGN-CORRESPONDENCE-01/loaded",
+  "baseline": "63332860",
+  "anchor": "Keep the ordinary source and its accepted publication unchanged. Disassemble the exact copy_sign export in the linked observing binary before testing its native outputs.",
+  "check": "Retain selected machine bytes and operations by relative offset if disassembly identifies the actual export. Derive only a restricted word-level relation for recognized straight-line instructions. Compare the source mask and resulting canonical word with Lean; state the disassembler and ABI hypotheses.",
+  "falsifier": "No selected symbol or unsupported control/representation operation means no checked loaded-code claim beyond the previous native finite observation.",
+  "pins": {
+    "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+    "lean": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+  }
+}

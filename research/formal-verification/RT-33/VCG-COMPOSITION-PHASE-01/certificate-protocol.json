@@ -1,0 +1,15 @@
+{
+  "parentExperiment": "VCG-COMPOSITION-PHASE-01",
+  "criterion": "vcg-08-paired-benchmark/c4",
+  "question": "Can independently checked evidence be measured for the actual captured parent and embedded joint conflict formulas?",
+  "inputSelection": "First diagnostic request of each preregistered static lt case at seed 37. Keep the two origins as separate subjects even if their arithmetic wire deduplicates.",
+  "transport": "Retain declarations, bounds, both attributed assertions and check-sat. Drop reset, produce-models, produce-unsat-cores, timeout, and response sentinel. Prepend QF_LIA and supply a CLI per-query timeout.",
+  "commands": [
+    "cvc5 --lang=smt2 --seed=37 --tlimit-per=5000 INPUT",
+    "cvc5 --lang=smt2 --seed=37 --tlimit-per=5000 --proof-granularity=macro --produce-proofs --proof-format-mode=alethe --proof-alethe-res-pivots --dump-proofs INPUT",
+    "carcara check PROOF INPUT"
+  ],
+  "samplePlan": "One separate fresh solve, proof-export and checking command per origin; no certificate cache. Test the emitted proof against the corresponding static ge control query. Check success only when Carcara emits valid with exit zero and the proof does not report holey evidence.",
+  "falsifier": "Non-UNSAT result for a conflict, holey or unsupported evidence, or checking the conflict proof successfully against the consistent control. Archive diagnostics and leave that checking cell unresolved.",
+  "limit": "Optional diagnostic only. Do not treat evidence as ordinary Toolchain admission or reuse. Peak wait4 RSS per command; proof export includes solving."
+}

@@ -1,0 +1,215 @@
+{
+  "external": [
+    "HOL",
+    "HOL-Eisbach",
+    "HOL-Library",
+    "HOL-Statespace"
+  ],
+  "local": {
+    "AInvs": {
+      "imports": [],
+      "line": 61,
+      "parent": "ASpec",
+      "root": "proof/ROOT"
+    },
+    "ASpec": {
+      "imports": [
+        "HOL-Library",
+        "Lib",
+        "ExecSpec"
+      ],
+      "line": 30,
+      "parent": "Word_Lib",
+      "root": "spec/ROOT"
+    },
+    "AsmRefine": {
+      "imports": [
+        "Word_Lib",
+        "Lib",
+        "CLib"
+      ],
+      "line": 9,
+      "parent": "CParser",
+      "root": "tools/asmrefine/ROOT"
+    },
+    "AutoCorres": {
+      "imports": [
+        "HOL-Eisbach",
+        "Monads"
+      ],
+      "line": 11,
+      "parent": "CParser",
+      "root": "tools/autocorres/ROOT"
+    },
+    "BaseRefine": {
+      "imports": [
+        "Lib",
+        "CorresK"
+      ],
+      "line": 53,
+      "parent": "AInvs",
+      "root": "proof/ROOT"
+    },
+    "Basics": {
+      "imports": [],
+      "line": 9,
+      "parent": "Word_Lib",
+      "root": "lib/Basics/ROOT"
+    },
+    "CBaseRefine": {
+      "imports": [
+        "CLib",
+        "Refine",
+        "AutoCorres"
+      ],
+      "line": 92,
+      "parent": "CSpec",
+      "root": "proof/ROOT"
+    },
+    "CKernel": {
+      "imports": [
+        "ExecSpec",
+        "CLib",
+        "AsmRefine"
+      ],
+      "line": 94,
+      "parent": "CParser",
+      "root": "spec/ROOT"
+    },
+    "CLib": {
+      "imports": [
+        "HOL-Library",
+        "HOL-Statespace",
+        "HOL-Eisbach",
+        "Simpl-VCG",
+        "Lib"
+      ],
+      "line": 79,
+      "parent": "CParser",
+      "root": "lib/ROOT"
+    },
+    "CParser": {
+      "imports": [
+        "HOL-Library",
+        "ML_Utils",
+        "Basics"
+      ],
+      "line": 15,
+      "parent": "Simpl-VCG",
+      "root": "tools/c-parser/ROOT"
+    },
+    "CRefine": {
+      "imports": [],
+      "line": 83,
+      "parent": "CBaseRefine",
+      "root": "proof/ROOT"
+    },
+    "CSpec": {
+      "imports": [],
+      "line": 82,
+      "parent": "CKernel",
+      "root": "spec/ROOT"
+    },
+    "CorresK": {
+      "imports": [
+        "ASpec",
+        "ExecSpec"
+      ],
+      "line": 98,
+      "parent": "Lib",
+      "root": "lib/ROOT"
+    },
+    "Eisbach_Tools": {
+      "imports": [
+        "HOL-Eisbach",
+        "ML_Utils"
+      ],
+      "line": 9,
+      "parent": "HOL",
+      "root": "lib/Eisbach_Tools/ROOT"
+    },
+    "ExecSpec": {
+      "imports": [
+        "Lib",
+        "HOL-Eisbach"
+      ],
+      "line": 64,
+      "parent": "Word_Lib",
+      "root": "spec/ROOT"
+    },
+    "Lib": {
+      "imports": [
+        "HOL-Library",
+        "Basics",
+        "Eisbach_Tools",
+        "ML_Utils",
+        "Monads"
+      ],
+      "line": 9,
+      "parent": "Word_Lib",
+      "root": "lib/ROOT"
+    },
+    "ML_Utils": {
+      "imports": [],
+      "line": 9,
+      "parent": "HOL",
+      "root": "lib/ML_Utils/ROOT"
+    },
+    "Monads": {
+      "imports": [
+        "HOL-Library",
+        "HOL-Eisbach",
+        "Eisbach_Tools",
+        "ML_Utils"
+      ],
+      "line": 9,
+      "parent": "HOL",
+      "root": "lib/Monads/ROOT"
+    },
+    "Refine": {
+      "imports": [
+        "Lib",
+        "CorresK",
+        "AInvs"
+      ],
+      "line": 29,
+      "parent": "BaseRefine",
+      "root": "proof/ROOT"
+    },
+    "Simpl-VCG": {
+      "imports": [
+        "HOL-Statespace"
+      ],
+      "line": 9,
+      "parent": "Word_Lib",
+      "root": "tools/c-parser/ROOT"
+    },
+    "Word_Lib": {
+      "imports": [
+        "HOL-Library",
+        "HOL-Eisbach"
+      ],
+      "line": 9,
+      "parent": "HOL",
+      "root": "lib/Word_Lib/ROOT"
+    }
+  },
+  "root_sha256": {
+    "camkes/ROOT": "f14ad0a7dea5b0f2dd094a9de148447ca8ab88d496895644555915f90034944d",
+    "docs/ROOT": "1f4085615e2ff1bf6a57c6cd256fc7e4b49f072bfb19ec5e247584956a0288d0",
+    "lib/Basics/ROOT": "02e8688a089718dd5d31b6c71c0d947ce09a0b796d24ae735afcd3a27854d840",
+    "lib/EVTutorial/ROOT": "dfb76eadd4f190e5081ce15a829c8754fe4232e6214745c1bab30c43dd480b70",
+    "lib/Eisbach_Tools/ROOT": "bc5adf73522a4d0b17109bb5d9a9c091907534eb42e99422d75670696f1e8057",
+    "lib/ML_Utils/ROOT": "46b64fc8292e04be4870bed7ed7e68b33df1a3d9b96584aa20b64f376ed7f665",
+    "lib/Monads/ROOT": "25f06192ea464d94fa3c3fbbaca0f6e5ddf14adba4bc9def927855d9a77535c3",
+    "lib/ROOT": "d6cf047f0cbda3ccb2df57fde39e398c241d77c308d08ed40b9e354fd71e91e7",
+    "lib/Word_Lib/ROOT": "cf1c5c8fec1f5e4c028df9cd6b03109c41667e9932b0f8934d8c2874e1e208bb",
+    "lib/sep_algebra/ROOT": "177f97d56ecc490aeb8aa630cab064150ed2eeb09b18aeed6321f7e35af1c672",
+    "proof/ROOT": "01160bd4b7648166982256fe01605d6347a551b5e35568ed7f0bbf7194dc55d6",
+    "spec/ROOT": "b2d2b32a1aabf3d7a4b2b632d2181efdb9d447b912e15c65045c96a193e6eb65",
+    "sys-init/ROOT": "6bfddc262a57c8ae461ac0c7c2aad3ef526b426f205789c54dca47ab880a58ed",
+    "tools/asmrefine/ROOT": "adef73d122c37d3de0ca1d6dd55bc31be00b7bd9a2dc8ef8a913566dd293db14",
+    "tools/autocorres/ROOT": "2d7a909401025e1cf21a8df6042379d3383ad04106ed202b3fdd2ba2f731bfc1",
+    "tools/c-parser/ROOT": "2b2581d008719504c5db05022a282bbdedd27389d673c1398f04cbd39148f92b"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "edition": "2.5.8.1.1",
+  "provider": "action_provider",
+  "consumer": "action_consumer",
+  "symbol": "llmlang_c_contract_observation",
+  "providerBody": {"canonicalBody": "{ return 41; }"},
+  "providerGuarantee": "result == 41",
+  "consumerGuarantee": "40 <= result <= 42",
+  "consumerBody": {"canonicalBody": "{ return call(\"{implementation}\", \"{requiredContract}\"); }"},
+  "versions": {
+    "1": {"required": "40 <= result <= 41", "unused": "result >= -700"},
+    "2": {"required": "41 <= result <= 42", "unused": "result >= -700"},
+    "3": {"required": "41 <= result <= 42", "unused": "result >= -701"}
+  },
+  "build": {"target": "linux-x86_64", "artifact_kind": "c_shared", "runtime_profile": "auto", "optimize": true}
+}

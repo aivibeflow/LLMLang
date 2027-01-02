@@ -1,0 +1,633 @@
+{
+  "python": "3.12.14",
+  "tools_sha256": {
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "sources_sha256": {
+    "run.py": "5d9c160c106a37ee04483522a29f30679bc48c5fac3feb0bb79b828087cb66a8",
+    "capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "tools_version": {
+    "boogie": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft.",
+    "z3": "Z3 version 4.13.3 - 64 bit"
+  },
+  "results": {
+    "asymmetric_reference": {
+      "source": "{ if n < 0 { return 0 - n; } return n + 1; }",
+      "row_content_hash": "f07a311fe791710afb9955c42512bdfd058b007a8895eae46851a1a9a6938ff8",
+      "impl_hash": "cad8a313a928261df698386853e78ce16fa350db1f600081196d8ad6b8799233",
+      "render_sha256": "bb0b57b664c920aa577a995ca19706b1a48869b0de662e0213b60004ae1cb493",
+      "status": "VERIFIED",
+      "input_values": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "checks": {
+        "source": [
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "public": [
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ]
+      },
+      "native": {
+        "0": [
+          [
+            -4,
+            4
+          ],
+          [
+            -3,
+            3
+          ],
+          [
+            -2,
+            2
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "3": [
+          [
+            -4,
+            4
+          ],
+          [
+            -3,
+            3
+          ],
+          [
+            -2,
+            2
+          ],
+          [
+            -1,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            5
+          ]
+        ]
+      },
+      "confirmed_source": []
+    },
+    "asymmetric_mutant": {
+      "source": "{ if n <= 0 { return 0 - n; } return n + 1; }",
+      "row_content_hash": "eabf745a12a76b77b79cdbde87f66e54187011dbe737e0666ed927c6b0f86479",
+      "impl_hash": "c319eb17539079029211c023d337c72630271db03351fa90d82f763baa80d546",
+      "render_sha256": "044ec54b7eb12df3b71875371a8d72d3e3041b93e9c1f69760555d0f426e5abd",
+      "status": "REJECTED",
+      "input_values": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "checks": {
+        "source": [
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "public": [
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "counterexample",
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ]
+      },
+      "native": null,
+      "confirmed_source": [
+        {
+          "arguments": {
+            "n": 0
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": null,
+            "value": 0
+          },
+          "status": "confirmed-source"
+        }
+      ]
+    },
+    "quotient_reference": {
+      "source": "{ return n / 3; }",
+      "row_content_hash": "bae83d22d9bad3d2e6146d4e8faf859a430736334c82d7c3288ed9e851e2c160",
+      "impl_hash": "9a10b8368e63a82acbadb7f567c765ee59b2ce1f1b63e40a86b0e67a9cbb2405",
+      "render_sha256": "63318d0c242e1534a5fe6318c96e99442ee73b41622cc76a181c01c14d7fe2e8",
+      "status": "VERIFIED",
+      "input_values": [
+        -9,
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "checks": {
+        "source": [
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "public": [
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ]
+      },
+      "native": {
+        "0": [
+          [
+            -9,
+            -3
+          ],
+          [
+            -8,
+            -2
+          ],
+          [
+            -7,
+            -2
+          ],
+          [
+            -6,
+            -2
+          ],
+          [
+            -5,
+            -1
+          ],
+          [
+            -4,
+            -1
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            8,
+            2
+          ],
+          [
+            9,
+            3
+          ]
+        ],
+        "3": [
+          [
+            -9,
+            -3
+          ],
+          [
+            -8,
+            -2
+          ],
+          [
+            -7,
+            -2
+          ],
+          [
+            -6,
+            -2
+          ],
+          [
+            -5,
+            -1
+          ],
+          [
+            -4,
+            -1
+          ],
+          [
+            -3,
+            -1
+          ],
+          [
+            -2,
+            0
+          ],
+          [
+            -1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            1
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            2
+          ],
+          [
+            8,
+            2
+          ],
+          [
+            9,
+            3
+          ]
+        ]
+      },
+      "confirmed_source": []
+    },
+    "quotient_mutant": {
+      "source": "{ return (n + 1) / 3; }",
+      "row_content_hash": "070681b14965a1a47a874347a65e5b47981e25cf5c8e483ddddf241a0c2f1e0d",
+      "impl_hash": "d382cb92e58ad3b9b10635d42641f343116e85d7ecce71de8b85cace1d1d04d5",
+      "render_sha256": "66a10d55970a9699a76cd701454d292d61a73e9aea9bc370496ef789a88a1316",
+      "status": "REJECTED",
+      "input_values": [
+        -9,
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "checks": {
+        "source": [
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "public": [
+          "counterexample",
+          "verified",
+          "verified",
+          "counterexample",
+          "verified",
+          "verified",
+          "counterexample",
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "counterexample",
+          "verified",
+          "verified",
+          "counterexample",
+          "verified",
+          "verified",
+          "counterexample",
+          "verified"
+        ]
+      },
+      "native": null,
+      "confirmed_source": [
+        {
+          "arguments": {
+            "n": 2
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": null,
+            "value": 1
+          },
+          "status": "confirmed-source"
+        }
+      ]
+    },
+    "saturating_reference": {
+      "source": "{ if n == 9223372036854775807 { return n; } return n + 1; }",
+      "row_content_hash": "b19a0689fe8ae67731b0e60a95b10dbbe1b2b43619a5edf55e01d4261f94fe4a",
+      "impl_hash": "3d3dd04cdacb2ebb6e2b8fa565109b3233ca05b28b6fb554d30472431e7e0043",
+      "render_sha256": "24dd3a404cb7d547c01181bcdea636a529aa5a99bf88ce0a9b6ea5516421747c",
+      "status": "VERIFIED",
+      "input_values": [
+        9223372036854775803,
+        9223372036854775804,
+        9223372036854775805,
+        9223372036854775806,
+        9223372036854775807
+      ],
+      "checks": {
+        "source": [
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "public": [
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ]
+      },
+      "native": {
+        "0": [
+          [
+            9223372036854775803,
+            9223372036854775804
+          ],
+          [
+            9223372036854775804,
+            9223372036854775805
+          ],
+          [
+            9223372036854775805,
+            9223372036854775806
+          ],
+          [
+            9223372036854775806,
+            9223372036854775807
+          ],
+          [
+            9223372036854775807,
+            9223372036854775807
+          ]
+        ],
+        "3": [
+          [
+            9223372036854775803,
+            9223372036854775804
+          ],
+          [
+            9223372036854775804,
+            9223372036854775805
+          ],
+          [
+            9223372036854775805,
+            9223372036854775806
+          ],
+          [
+            9223372036854775806,
+            9223372036854775807
+          ],
+          [
+            9223372036854775807,
+            9223372036854775807
+          ]
+        ]
+      },
+      "confirmed_source": []
+    },
+    "saturating_mutant": {
+      "source": "{ return n + 1; }",
+      "row_content_hash": "71ce7c0d315bbe6c429b0ac52cf8d56860219969d73ea820fb50d0fabd6b2d34",
+      "impl_hash": "e3a02d049e78dc930f3573cd5d3ce099676ae8342aa196e2728ed0b0addda26c",
+      "render_sha256": "4d2efcdf849bf297273f4fe3c1355eac28eb6f4d9eb1c87dbc1abb1ee50542a6",
+      "status": "REJECTED",
+      "input_values": [
+        9223372036854775803,
+        9223372036854775804,
+        9223372036854775805,
+        9223372036854775806,
+        9223372036854775807
+      ],
+      "checks": {
+        "source": [
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "verified"
+        ],
+        "public": [
+          "verified",
+          "verified",
+          "verified",
+          "verified",
+          "counterexample"
+        ]
+      },
+      "native": null,
+      "confirmed_source": [
+        {
+          "arguments": {
+            "n": 9223372036854775807
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": "ArithmeticOverflow",
+            "value": null
+          },
+          "status": "confirmed-source"
+        }
+      ]
+    }
+  }
+}

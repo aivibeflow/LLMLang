@@ -1,0 +1,556 @@
+{
+  "cold_execspec_sessions_executed": 0,
+  "declared_session_closures": {
+    "ASpec": {
+      "external": [
+        "HOL",
+        "HOL-Eisbach",
+        "HOL-Library"
+      ],
+      "local": [
+        "ASpec",
+        "Basics",
+        "Eisbach_Tools",
+        "ExecSpec",
+        "Lib",
+        "ML_Utils",
+        "Monads",
+        "Word_Lib"
+      ]
+    },
+    "CRefine": {
+      "external": [
+        "HOL",
+        "HOL-Eisbach",
+        "HOL-Library",
+        "HOL-Statespace"
+      ],
+      "local": [
+        "AInvs",
+        "ASpec",
+        "AsmRefine",
+        "AutoCorres",
+        "BaseRefine",
+        "Basics",
+        "CBaseRefine",
+        "CKernel",
+        "CLib",
+        "CParser",
+        "CRefine",
+        "CSpec",
+        "CorresK",
+        "Eisbach_Tools",
+        "ExecSpec",
+        "Lib",
+        "ML_Utils",
+        "Monads",
+        "Refine",
+        "Simpl-VCG",
+        "Word_Lib"
+      ]
+    },
+    "ExecSpec": {
+      "external": [
+        "HOL",
+        "HOL-Eisbach",
+        "HOL-Library"
+      ],
+      "local": [
+        "Basics",
+        "Eisbach_Tools",
+        "ExecSpec",
+        "Lib",
+        "ML_Utils",
+        "Monads",
+        "Word_Lib"
+      ]
+    },
+    "Refine": {
+      "external": [
+        "HOL",
+        "HOL-Eisbach",
+        "HOL-Library"
+      ],
+      "local": [
+        "AInvs",
+        "ASpec",
+        "BaseRefine",
+        "Basics",
+        "CorresK",
+        "Eisbach_Tools",
+        "ExecSpec",
+        "Lib",
+        "ML_Utils",
+        "Monads",
+        "Refine",
+        "Word_Lib"
+      ]
+    }
+  },
+  "observed_execspec_regression_selection": [
+    "isabelle",
+    "Lib",
+    "kernel-config",
+    "haskell-translator",
+    "ASpec-files",
+    "ExecSpec"
+  ],
+  "official_warm_jobs": {
+    "123874148090": {
+      "groups": {
+        "ExecSpec_regression": {
+          "largest_sample": "Lib",
+          "largest_sampled_pss_gib": "2.92",
+          "rows": {
+            "ASpec-files": {
+              "cpu_seconds": 0,
+              "line": 231,
+              "real_seconds": 0,
+              "sampled_pss_gib": "0.04"
+            },
+            "ExecSpec": {
+              "cpu_seconds": 12,
+              "line": 238,
+              "real_seconds": 7,
+              "sampled_pss_gib": "2.48"
+            },
+            "Lib": {
+              "cpu_seconds": 12,
+              "line": 221,
+              "real_seconds": 7,
+              "sampled_pss_gib": "2.92"
+            },
+            "haskell-translator": {
+              "cpu_seconds": 3,
+              "line": 228,
+              "real_seconds": 10,
+              "sampled_pss_gib": "0.04"
+            },
+            "isabelle": {
+              "cpu_seconds": 11,
+              "line": 216,
+              "real_seconds": 14,
+              "sampled_pss_gib": "1.80"
+            },
+            "kernel-config": {
+              "cpu_seconds": 0,
+              "line": 227,
+              "real_seconds": 4,
+              "sampled_pss_gib": "0.04"
+            }
+          },
+          "sum_cpu_seconds": 38,
+          "sum_real_seconds": 42
+        },
+        "full_selected_regression": {
+          "largest_sample": "CBaseRefine",
+          "largest_sampled_pss_gib": "3.54",
+          "rows": {
+            "AInvs": {
+              "cpu_seconds": 12,
+              "line": 233,
+              "real_seconds": 7,
+              "sampled_pss_gib": "2.44"
+            },
+            "ASpec": {
+              "cpu_seconds": 13,
+              "line": 232,
+              "real_seconds": 8,
+              "sampled_pss_gib": "2.53"
+            },
+            "ASpec-files": {
+              "cpu_seconds": 0,
+              "line": 231,
+              "real_seconds": 0,
+              "sampled_pss_gib": "0.04"
+            },
+            "BaseRefine": {
+              "cpu_seconds": 12,
+              "line": 234,
+              "real_seconds": 8,
+              "sampled_pss_gib": "2.95"
+            },
+            "CBaseRefine": {
+              "cpu_seconds": 15,
+              "line": 247,
+              "real_seconds": 11,
+              "sampled_pss_gib": "3.54"
+            },
+            "CKernel": {
+              "cpu_seconds": 13,
+              "line": 245,
+              "real_seconds": 8,
+              "sampled_pss_gib": "2.63"
+            },
+            "CParser": {
+              "cpu_seconds": 20,
+              "line": 241,
+              "real_seconds": 18,
+              "sampled_pss_gib": "2.30"
+            },
+            "CRefine": {
+              "cpu_seconds": 16,
+              "line": 248,
+              "real_seconds": 11,
+              "sampled_pss_gib": "3.41"
+            },
+            "CSpec": {
+              "cpu_seconds": 13,
+              "line": 246,
+              "real_seconds": 8,
+              "sampled_pss_gib": "2.75"
+            },
+            "ExecSpec": {
+              "cpu_seconds": 12,
+              "line": 238,
+              "real_seconds": 7,
+              "sampled_pss_gib": "2.48"
+            },
+            "Lib": {
+              "cpu_seconds": 12,
+              "line": 221,
+              "real_seconds": 7,
+              "sampled_pss_gib": "2.92"
+            },
+            "Refine": {
+              "cpu_seconds": 14,
+              "line": 235,
+              "real_seconds": 9,
+              "sampled_pss_gib": "2.66"
+            },
+            "c-kernel": {
+              "cpu_seconds": 18,
+              "line": 244,
+              "real_seconds": 20,
+              "sampled_pss_gib": "3.53"
+            },
+            "haskell-translator": {
+              "cpu_seconds": 3,
+              "line": 228,
+              "real_seconds": 10,
+              "sampled_pss_gib": "0.04"
+            },
+            "isabelle": {
+              "cpu_seconds": 11,
+              "line": 216,
+              "real_seconds": 14,
+              "sampled_pss_gib": "1.80"
+            },
+            "kernel-config": {
+              "cpu_seconds": 0,
+              "line": 227,
+              "real_seconds": 4,
+              "sampled_pss_gib": "0.04"
+            }
+          },
+          "sum_cpu_seconds": 184,
+          "sum_real_seconds": 150
+        }
+      },
+      "restored_heaps": {
+        "ASpec": {
+          "line": 127,
+          "provider": "polyml-5.9.2_arm64_32-linux"
+        },
+        "CRefine": {
+          "line": 208,
+          "provider": "polyml-5.9.2_arm64_32-linux"
+        },
+        "CSpec": {
+          "line": 207,
+          "provider": "polyml-5.9.2_arm64_32-linux"
+        },
+        "ExecSpec": {
+          "line": 130,
+          "provider": "polyml-5.9.2_arm64_32-linux"
+        },
+        "Lib": {
+          "line": 122,
+          "provider": "polyml-5.9.2_arm64_32-linux"
+        },
+        "Refine": {
+          "line": 123,
+          "provider": "polyml-5.9.2_arm64_32-linux"
+        },
+        "Word_Lib": {
+          "line": 126,
+          "provider": "polyml-5.9.2_arm64_32-linux"
+        }
+      }
+    },
+    "123874148167": {
+      "groups": {
+        "ExecSpec_regression": {
+          "largest_sample": "ExecSpec",
+          "largest_sampled_pss_gib": "2.40",
+          "rows": {
+            "ASpec-files": {
+              "cpu_seconds": 0,
+              "line": 232,
+              "real_seconds": 0,
+              "sampled_pss_gib": "0.04"
+            },
+            "ExecSpec": {
+              "cpu_seconds": 13,
+              "line": 239,
+              "real_seconds": 7,
+              "sampled_pss_gib": "2.40"
+            },
+            "Lib": {
+              "cpu_seconds": 12,
+              "line": 222,
+              "real_seconds": 6,
+              "sampled_pss_gib": "2.36"
+            },
+            "haskell-translator": {
+              "cpu_seconds": 3,
+              "line": 229,
+              "real_seconds": 10,
+              "sampled_pss_gib": "0.04"
+            },
+            "isabelle": {
+              "cpu_seconds": 11,
+              "line": 217,
+              "real_seconds": 14,
+              "sampled_pss_gib": "2.14"
+            },
+            "kernel-config": {
+              "cpu_seconds": 0,
+              "line": 228,
+              "real_seconds": 3,
+              "sampled_pss_gib": "0.04"
+            }
+          },
+          "sum_cpu_seconds": 39,
+          "sum_real_seconds": 40
+        },
+        "full_selected_regression": {
+          "largest_sample": "c-kernel",
+          "largest_sampled_pss_gib": "4.24",
+          "rows": {
+            "AInvs": {
+              "cpu_seconds": 12,
+              "line": 234,
+              "real_seconds": 7,
+              "sampled_pss_gib": "2.80"
+            },
+            "ASpec": {
+              "cpu_seconds": 12,
+              "line": 233,
+              "real_seconds": 7,
+              "sampled_pss_gib": "2.74"
+            },
+            "ASpec-files": {
+              "cpu_seconds": 0,
+              "line": 232,
+              "real_seconds": 0,
+              "sampled_pss_gib": "0.04"
+            },
+            "BaseRefine": {
+              "cpu_seconds": 13,
+              "line": 235,
+              "real_seconds": 8,
+              "sampled_pss_gib": "2.81"
+            },
+            "CBaseRefine": {
+              "cpu_seconds": 16,
+              "line": 248,
+              "real_seconds": 11,
+              "sampled_pss_gib": "3.62"
+            },
+            "CKernel": {
+              "cpu_seconds": 13,
+              "line": 246,
+              "real_seconds": 8,
+              "sampled_pss_gib": "2.53"
+            },
+            "CParser": {
+              "cpu_seconds": 20,
+              "line": 242,
+              "real_seconds": 18,
+              "sampled_pss_gib": "2.53"
+            },
+            "CRefine": {
+              "cpu_seconds": 17,
+              "line": 249,
+              "real_seconds": 11,
+              "sampled_pss_gib": "3.23"
+            },
+            "CSpec": {
+              "cpu_seconds": 14,
+              "line": 247,
+              "real_seconds": 9,
+              "sampled_pss_gib": "2.75"
+            },
+            "ExecSpec": {
+              "cpu_seconds": 13,
+              "line": 239,
+              "real_seconds": 7,
+              "sampled_pss_gib": "2.40"
+            },
+            "Lib": {
+              "cpu_seconds": 12,
+              "line": 222,
+              "real_seconds": 6,
+              "sampled_pss_gib": "2.36"
+            },
+            "Refine": {
+              "cpu_seconds": 14,
+              "line": 236,
+              "real_seconds": 9,
+              "sampled_pss_gib": "3.71"
+            },
+            "c-kernel": {
+              "cpu_seconds": 18,
+              "line": 245,
+              "real_seconds": 16,
+              "sampled_pss_gib": "4.24"
+            },
+            "haskell-translator": {
+              "cpu_seconds": 3,
+              "line": 229,
+              "real_seconds": 10,
+              "sampled_pss_gib": "0.04"
+            },
+            "isabelle": {
+              "cpu_seconds": 11,
+              "line": 217,
+              "real_seconds": 14,
+              "sampled_pss_gib": "2.14"
+            },
+            "kernel-config": {
+              "cpu_seconds": 0,
+              "line": 228,
+              "real_seconds": 3,
+              "sampled_pss_gib": "0.04"
+            }
+          },
+          "sum_cpu_seconds": 188,
+          "sum_real_seconds": 144
+        }
+      },
+      "restored_heaps": {
+        "ASpec": {
+          "line": 128,
+          "provider": "polyml-5.9.2_arm64_32-linux"
+        },
+        "CRefine": {
+          "line": 209,
+          "provider": "polyml-5.9.2_arm64_32-linux"
+        },
+        "CSpec": {
+          "line": 208,
+          "provider": "polyml-5.9.2_arm64_32-linux"
+        },
+        "ExecSpec": {
+          "line": 131,
+          "provider": "polyml-5.9.2_arm64_32-linux"
+        },
+        "Lib": {
+          "line": 123,
+          "provider": "polyml-5.9.2_arm64_32-linux"
+        },
+        "Refine": {
+          "line": 124,
+          "provider": "polyml-5.9.2_arm64_32-linux"
+        },
+        "Word_Lib": {
+          "line": 127,
+          "provider": "polyml-5.9.2_arm64_32-linux"
+        }
+      }
+    }
+  },
+  "one_hosted_smoke_pull_disk_use_change_bytes": 3873284096,
+  "previously_unavailable_edge_now_prepared": {
+    "contexts": [
+      "AInvs",
+      "ASpec",
+      "BaseRefine",
+      "CBaseRefine",
+      "CKernel",
+      "CRefine",
+      "CSpec",
+      "CorresK",
+      "ExecSpec",
+      "Refine"
+    ],
+    "from": "spec/machine/X64/Platform.thy",
+    "line": 15,
+    "name": "Kernel_Config",
+    "paths": [],
+    "resolution": "unresolved"
+  },
+  "tracked_execspec_generated_import_targets": [
+    "spec/design/API_H.thy",
+    "spec/design/CNode_H.thy",
+    "spec/design/CSpaceDecls_H.thy",
+    "spec/design/CSpace_H.thy",
+    "spec/design/Config_H.thy",
+    "spec/design/Delete_H.thy",
+    "spec/design/Domain_H.thy",
+    "spec/design/EndpointDecls_H.thy",
+    "spec/design/Endpoint_H.thy",
+    "spec/design/Event_H.thy",
+    "spec/design/FaultHandlerDecls_H.thy",
+    "spec/design/FaultHandler_H.thy",
+    "spec/design/FaultMonad_H.thy",
+    "spec/design/Fault_H.thy",
+    "spec/design/Hypervisor_H.thy",
+    "spec/design/Intermediate_H.thy",
+    "spec/design/InterruptDecls_H.thy",
+    "spec/design/Interrupt_H.thy",
+    "spec/design/InvocationLabels_H.thy",
+    "spec/design/Invocations_H.thy",
+    "spec/design/KI_Decls_H.thy",
+    "spec/design/KernelInitMonad_H.thy",
+    "spec/design/KernelInit_H.thy",
+    "spec/design/KernelStateData_H.thy",
+    "spec/design/Kernel_H.thy",
+    "spec/design/NotificationDecls_H.thy",
+    "spec/design/Notification_H.thy",
+    "spec/design/ObjectInstances_H.thy",
+    "spec/design/Object_H.thy",
+    "spec/design/PSpaceFuns_H.thy",
+    "spec/design/PSpaceStorable_H.thy",
+    "spec/design/PSpaceStruct_H.thy",
+    "spec/design/RetypeDecls_H.thy",
+    "spec/design/Retype_H.thy",
+    "spec/design/Structs_B.thy",
+    "spec/design/Structures_H.thy",
+    "spec/design/Syscall_H.thy",
+    "spec/design/TCBDecls_H.thy",
+    "spec/design/TCB_H.thy",
+    "spec/design/ThreadDecls_H.thy",
+    "spec/design/Thread_H.thy",
+    "spec/design/Types_H.thy",
+    "spec/design/Untyped_H.thy",
+    "spec/design/VSpace_H.thy",
+    "spec/design/X64/ArchDomain_H.thy",
+    "spec/design/X64/ArchFaultHandler_H.thy",
+    "spec/design/X64/ArchFault_H.thy",
+    "spec/design/X64/ArchHypervisor_H.thy",
+    "spec/design/X64/ArchInterruptDecls_H.thy",
+    "spec/design/X64/ArchInterrupt_H.thy",
+    "spec/design/X64/ArchInvocationLabels_H.thy",
+    "spec/design/X64/ArchLabelFuns_H.thy",
+    "spec/design/X64/ArchObjInsts_H.thy",
+    "spec/design/X64/ArchPSpace_H.thy",
+    "spec/design/X64/ArchRetypeDecls_H.thy",
+    "spec/design/X64/ArchRetype_H.thy",
+    "spec/design/X64/ArchStateData_H.thy",
+    "spec/design/X64/ArchStructures_H.thy",
+    "spec/design/X64/ArchTCB_H.thy",
+    "spec/design/X64/ArchThreadDecls_H.thy",
+    "spec/design/X64/ArchThread_H.thy",
+    "spec/design/X64/ArchTypes_H.thy",
+    "spec/design/X64/ArchVSpaceDecls_H.thy",
+    "spec/design/X64/ArchVSpace_H.thy",
+    "spec/design/X64/Arch_Structs_B.thy",
+    "spec/design/X64/FPU_H.thy",
+    "spec/design/X64/Hardware_H.thy",
+    "spec/design/X64/RegisterSet_H.thy",
+    "spec/design/X64/State_H.thy",
+    "spec/machine/X64/MachineTypes.thy"
+  ]
+}

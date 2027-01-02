@@ -1,0 +1,12 @@
+{
+  "copro_winner": "Base the proposal on the current source and retain its revision identifier. Apply the requested arithmetic change only within the specified expression or branch.",
+  "development_replay_calls": 6,
+  "dspy": "3.5.1",
+  "predeclared_winner": "original",
+  "proposer_replay_calls": 1,
+  "scores": {
+    "Base the proposal on the current source and retain its revision identifier. Apply the requested arithmetic change only within the specified expression or branch.": 0.0,
+    "Propose the requested edit for each case.": 0.0
+  },
+  "scores_tied": true
+}

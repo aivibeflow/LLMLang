@@ -1,0 +1,872 @@
+{
+  "checkout_baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "protocol_source_sha256": {
+    "research/language-design/RT-02/CONTROLLED-REVIEW-01/study.py": "3e5a38b57e924741617377b17e1d261161223b916fbbf35d0b190afc3f7246e8",
+    "research/language-design/RT-02/CONTROLLED-REVIEW-01/protocol.json": "ed78c1fba9d85715011ff92cde91316fd3e42c812c10d9035e85b42fbf52f452",
+    "research/language-design/RT-02/CONTROLLED-REVIEW-01/dry-run.json": "1967a8295369ef1c7ace253a5d8985a858d81c60d45d1b915c65fd78c7a8068e"
+  },
+  "python": "3.12.14",
+  "arm_count": 4,
+  "fixed_cases_per_arm": 19,
+  "allocated_packets_checked": 304,
+  "participant_observations": 0,
+  "coordinator_information_excluded": [
+    "slot",
+    "role",
+    "case",
+    "answer",
+    "reason"
+  ],
+  "results": {
+    "prompt": {
+      "disposition_separation": {
+        "ELIGIBLE": {
+          "total": 4,
+          "unambiguous_by_view": 0,
+          "ambiguous_cases": [
+            "baseline",
+            "cosmetic-whitespace",
+            "provenance-only",
+            "reordered"
+          ]
+        },
+        "DIFFERENT": {
+          "total": 9,
+          "unambiguous_by_view": 0,
+          "ambiguous_cases": [
+            "added-notification",
+            "expanded-scope",
+            "flipped-prohibition",
+            "omitted-exception",
+            "shifted-clock",
+            "shifted-trigger",
+            "stronger-deadline",
+            "unfaithful-reconstruction",
+            "weaker-deadline"
+          ]
+        },
+        "UNKNOWN": {
+          "total": 6,
+          "unambiguous_by_view": 1,
+          "ambiguous_cases": [
+            "conflicting-unapproved-provenance",
+            "dangling-provenance",
+            "missing-provenance",
+            "unreadable-reconstruction",
+            "unsupported-action"
+          ]
+        }
+      },
+      "unique_visible_views": 2,
+      "collisions": [
+        [
+          "added-notification",
+          "baseline",
+          "conflicting-unapproved-provenance",
+          "cosmetic-whitespace",
+          "dangling-provenance",
+          "expanded-scope",
+          "flipped-prohibition",
+          "missing-provenance",
+          "omitted-exception",
+          "provenance-only",
+          "reordered",
+          "shifted-clock",
+          "shifted-trigger",
+          "stronger-deadline",
+          "unfaithful-reconstruction",
+          "unreadable-reconstruction",
+          "unsupported-action",
+          "weaker-deadline"
+        ]
+      ],
+      "cases": {
+        "added-notification": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "DIFFERENT",
+          "reason": "added-obligation",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "baseline": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "conflicting-unapproved-provenance": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "UNKNOWN",
+          "reason": "source-reference",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "cosmetic-whitespace": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "dangling-provenance": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "UNKNOWN",
+          "reason": "source-reference",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "expanded-scope": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "DIFFERENT",
+          "reason": "scope",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "flipped-prohibition": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "DIFFERENT",
+          "reason": "polarity",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "incomplete-trace": {
+          "signature": "da40b7f1f15e16f4d54554fbac2759b7438c45ab27eecd81de2880bac0032093",
+          "answer": "UNKNOWN",
+          "reason": "missing-observation",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "missing-provenance": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "UNKNOWN",
+          "reason": "source-reference",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "omitted-exception": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "DIFFERENT",
+          "reason": "missing-rule",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "provenance-only": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "reordered": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "shifted-clock": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "shifted-trigger": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "DIFFERENT",
+          "reason": "trigger",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "stronger-deadline": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "unfaithful-reconstruction": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "unreadable-reconstruction": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "UNKNOWN",
+          "reason": "unreadable",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "unsupported-action": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "UNKNOWN",
+          "reason": "unsupported-action",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "weaker-deadline": {
+          "signature": "502e675387e63ced0e1b8a0c512624646019e3c764741dd28d608c184d34795b",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        }
+      }
+    },
+    "formal": {
+      "disposition_separation": {
+        "ELIGIBLE": {
+          "total": 4,
+          "unambiguous_by_view": 1,
+          "ambiguous_cases": [
+            "baseline",
+            "cosmetic-whitespace",
+            "provenance-only"
+          ]
+        },
+        "DIFFERENT": {
+          "total": 9,
+          "unambiguous_by_view": 8,
+          "ambiguous_cases": [
+            "unfaithful-reconstruction"
+          ]
+        },
+        "UNKNOWN": {
+          "total": 6,
+          "unambiguous_by_view": 2,
+          "ambiguous_cases": [
+            "conflicting-unapproved-provenance",
+            "dangling-provenance",
+            "missing-provenance",
+            "unreadable-reconstruction"
+          ]
+        }
+      },
+      "unique_visible_views": 12,
+      "collisions": [
+        [
+          "baseline",
+          "conflicting-unapproved-provenance",
+          "cosmetic-whitespace",
+          "dangling-provenance",
+          "missing-provenance",
+          "provenance-only",
+          "unfaithful-reconstruction",
+          "unreadable-reconstruction"
+        ]
+      ],
+      "cases": {
+        "added-notification": {
+          "signature": "0892dd2eb0a1c5b5c1450c22d86666a08ccba19624699a5c1a17bc3915227353",
+          "answer": "DIFFERENT",
+          "reason": "added-obligation",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "baseline": {
+          "signature": "68776c87369126c7c0290b1df74a9f4a9c7a45172735169bd2daf3bb5856ccef",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "conflicting-unapproved-provenance": {
+          "signature": "68776c87369126c7c0290b1df74a9f4a9c7a45172735169bd2daf3bb5856ccef",
+          "answer": "UNKNOWN",
+          "reason": "source-reference",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "cosmetic-whitespace": {
+          "signature": "68776c87369126c7c0290b1df74a9f4a9c7a45172735169bd2daf3bb5856ccef",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "dangling-provenance": {
+          "signature": "68776c87369126c7c0290b1df74a9f4a9c7a45172735169bd2daf3bb5856ccef",
+          "answer": "UNKNOWN",
+          "reason": "source-reference",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "expanded-scope": {
+          "signature": "ff8b03cd15818de2616b75cfc0aab72e2fde40c085b04dd102d19200c90dc576",
+          "answer": "DIFFERENT",
+          "reason": "scope",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "flipped-prohibition": {
+          "signature": "6faf0cab8d87ee1af8cb1bb0452b6cea3d9e0fb35289da10d206cb93efd05bd8",
+          "answer": "DIFFERENT",
+          "reason": "polarity",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "incomplete-trace": {
+          "signature": "f6ebd430219eb788fe312545037d9f0ff0addea6366d9e3d6c2bd2a7490da93d",
+          "answer": "UNKNOWN",
+          "reason": "missing-observation",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "missing-provenance": {
+          "signature": "68776c87369126c7c0290b1df74a9f4a9c7a45172735169bd2daf3bb5856ccef",
+          "answer": "UNKNOWN",
+          "reason": "source-reference",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "omitted-exception": {
+          "signature": "7678e66c516cda6063606a40db1058ca09b749df8d6aa81c036207761f8b9235",
+          "answer": "DIFFERENT",
+          "reason": "missing-rule",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "provenance-only": {
+          "signature": "68776c87369126c7c0290b1df74a9f4a9c7a45172735169bd2daf3bb5856ccef",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "reordered": {
+          "signature": "919ccc1aa12f4e50920b76ddabd756e9d9a55e04fcc895d68ba22a8ecf1135d7",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "shifted-clock": {
+          "signature": "3d145bc18fb730e5bad84b6bd5fcf8d087eef1e19a03c3172f5c132fc7f51166",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "shifted-trigger": {
+          "signature": "78522c58d59a8886b5b519df2b864d476b72b0fe96c664bea18b1e1ada3752e1",
+          "answer": "DIFFERENT",
+          "reason": "trigger",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "stronger-deadline": {
+          "signature": "1fd9a64c76cbaf50a585b00e3fa3d9ba46ab801e369dd4f79eb650a1124d4c61",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "unfaithful-reconstruction": {
+          "signature": "68776c87369126c7c0290b1df74a9f4a9c7a45172735169bd2daf3bb5856ccef",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "unreadable-reconstruction": {
+          "signature": "68776c87369126c7c0290b1df74a9f4a9c7a45172735169bd2daf3bb5856ccef",
+          "answer": "UNKNOWN",
+          "reason": "unreadable",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "unsupported-action": {
+          "signature": "6b1aab213c77d11b9cc09883673addc39bbc058b282d5a5f56274ac831bc30b5",
+          "answer": "UNKNOWN",
+          "reason": "unsupported-action",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "weaker-deadline": {
+          "signature": "23e66a9f149c8c7a12e83ecba9614ed051a5a7630956cb9f27f2856f9b4b9835",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        }
+      }
+    },
+    "reconstruction": {
+      "disposition_separation": {
+        "ELIGIBLE": {
+          "total": 4,
+          "unambiguous_by_view": 1,
+          "ambiguous_cases": [
+            "baseline",
+            "cosmetic-whitespace",
+            "provenance-only"
+          ]
+        },
+        "DIFFERENT": {
+          "total": 9,
+          "unambiguous_by_view": 9,
+          "ambiguous_cases": []
+        },
+        "UNKNOWN": {
+          "total": 6,
+          "unambiguous_by_view": 3,
+          "ambiguous_cases": [
+            "conflicting-unapproved-provenance",
+            "dangling-provenance",
+            "missing-provenance"
+          ]
+        }
+      },
+      "unique_visible_views": 13,
+      "collisions": [
+        [
+          "baseline",
+          "conflicting-unapproved-provenance",
+          "cosmetic-whitespace",
+          "dangling-provenance",
+          "missing-provenance",
+          "provenance-only"
+        ],
+        [
+          "unfaithful-reconstruction",
+          "weaker-deadline"
+        ]
+      ],
+      "cases": {
+        "added-notification": {
+          "signature": "27c1a08406d21d56e9e985ba129640d75484142acfb4510543301af3ec0e8f5d",
+          "answer": "DIFFERENT",
+          "reason": "added-obligation",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "baseline": {
+          "signature": "92950667d3bd1b3c5562e2011403b03c8a58b288149c9ff8b1d1d918d834e8cc",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "conflicting-unapproved-provenance": {
+          "signature": "92950667d3bd1b3c5562e2011403b03c8a58b288149c9ff8b1d1d918d834e8cc",
+          "answer": "UNKNOWN",
+          "reason": "source-reference",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "cosmetic-whitespace": {
+          "signature": "92950667d3bd1b3c5562e2011403b03c8a58b288149c9ff8b1d1d918d834e8cc",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "dangling-provenance": {
+          "signature": "92950667d3bd1b3c5562e2011403b03c8a58b288149c9ff8b1d1d918d834e8cc",
+          "answer": "UNKNOWN",
+          "reason": "source-reference",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "expanded-scope": {
+          "signature": "a592f82042369ad350ec26892fdbb8850a611d39d880c05705651e0085a7f942",
+          "answer": "DIFFERENT",
+          "reason": "scope",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "flipped-prohibition": {
+          "signature": "67ad290fb177dc1af906c9fcf1005b5d7aeb576d652a43fb22b8c8d1770bcb60",
+          "answer": "DIFFERENT",
+          "reason": "polarity",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "incomplete-trace": {
+          "signature": "53301c2bb76fcb9d001df9918364fc488026465c9cede04b8fe1958f865c3a3f",
+          "answer": "UNKNOWN",
+          "reason": "missing-observation",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "missing-provenance": {
+          "signature": "92950667d3bd1b3c5562e2011403b03c8a58b288149c9ff8b1d1d918d834e8cc",
+          "answer": "UNKNOWN",
+          "reason": "source-reference",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "omitted-exception": {
+          "signature": "716d1a4c83d98d41a03b818e4288d94afcf7070c4e792d65b9b4f8f694a4dd8a",
+          "answer": "DIFFERENT",
+          "reason": "missing-rule",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "provenance-only": {
+          "signature": "92950667d3bd1b3c5562e2011403b03c8a58b288149c9ff8b1d1d918d834e8cc",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "reordered": {
+          "signature": "79a5211e6c2b4ee69f8aa7e4f5430f2d18eb5f25e0f1773adb63a5971f062fc5",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "shifted-clock": {
+          "signature": "1312e3af9e9c5f1f90a8ab588722b01fc25d5f6ef3a00007ae8cb20d4a6d3c80",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "shifted-trigger": {
+          "signature": "be2c603c6b588caeb391cd0555658917246185c1609c063fcb7f4098b6854b70",
+          "answer": "DIFFERENT",
+          "reason": "trigger",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "stronger-deadline": {
+          "signature": "ee4331cdf37bb60bd9a8b65136a0d3559682f29a52da2fcb47106591cf565a0e",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "unfaithful-reconstruction": {
+          "signature": "920f335291d70f82c99d6a9eb6de2cbf62186b243bf3aaaa626d89b60b2d51b2",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "unreadable-reconstruction": {
+          "signature": "391f02195834b453c5538f0ce6eeb2c961a9b60b408860f362bf53057c747e67",
+          "answer": "UNKNOWN",
+          "reason": "unreadable",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "unsupported-action": {
+          "signature": "00c2e8b192065d1aa6a19837109a1b77a79dd42e17766fe8571400a32a8e393d",
+          "answer": "UNKNOWN",
+          "reason": "unsupported-action",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "weaker-deadline": {
+          "signature": "920f335291d70f82c99d6a9eb6de2cbf62186b243bf3aaaa626d89b60b2d51b2",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        }
+      }
+    },
+    "expanded": {
+      "disposition_separation": {
+        "ELIGIBLE": {
+          "total": 4,
+          "unambiguous_by_view": 4,
+          "ambiguous_cases": []
+        },
+        "DIFFERENT": {
+          "total": 9,
+          "unambiguous_by_view": 9,
+          "ambiguous_cases": []
+        },
+        "UNKNOWN": {
+          "total": 6,
+          "unambiguous_by_view": 6,
+          "ambiguous_cases": []
+        }
+      },
+      "unique_visible_views": 18,
+      "collisions": [
+        [
+          "baseline",
+          "cosmetic-whitespace"
+        ]
+      ],
+      "cases": {
+        "added-notification": {
+          "signature": "7a45269bb98fc63ae0f0c6b1a65702cd5e2836f96c41e6fc3a2cf6126bdb0ed8",
+          "answer": "DIFFERENT",
+          "reason": "added-obligation",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": [
+            {
+              "scope": "retail",
+              "reservation": "succeeded",
+              "confirmation_s": 0,
+              "notification_s": null,
+              "permitted": false,
+              "expected_by_source": true
+            },
+            {
+              "scope": "retail",
+              "reservation": "succeeded",
+              "confirmation_s": 5,
+              "notification_s": null,
+              "permitted": false,
+              "expected_by_source": true
+            }
+          ]
+        },
+        "baseline": {
+          "signature": "8783cc36261b6e03a0f67d087d41175f27c405b1edcdbce1570189dbefffafaa",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": []
+        },
+        "conflicting-unapproved-provenance": {
+          "signature": "cf173e86138cf9c0258c9bcc9e2e62358df39d5b90881b808c92595dfd1e6ef7",
+          "answer": "UNKNOWN",
+          "reason": "source-reference",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": []
+        },
+        "cosmetic-whitespace": {
+          "signature": "8783cc36261b6e03a0f67d087d41175f27c405b1edcdbce1570189dbefffafaa",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": []
+        },
+        "dangling-provenance": {
+          "signature": "98a4fb793a7ef14bd6163e98f9352fcb85093110290cf5a77cc6c3fe62a99dbd",
+          "answer": "UNKNOWN",
+          "reason": "source-reference",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": []
+        },
+        "expanded-scope": {
+          "signature": "3d4200815757e7faa0c98e180063dcd27d0b3e600a3537d51855f792665207cd",
+          "answer": "DIFFERENT",
+          "reason": "scope",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": [
+            {
+              "scope": "wholesale",
+              "reservation": "succeeded",
+              "confirmation_s": null,
+              "notification_s": null,
+              "permitted": false,
+              "expected_by_source": true
+            }
+          ]
+        },
+        "flipped-prohibition": {
+          "signature": "0096a78b2e1ddf57c277b88d30575372e87d5e4554d0ae7e515764fdda83c5cc",
+          "answer": "DIFFERENT",
+          "reason": "polarity",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": [
+            {
+              "scope": "retail",
+              "reservation": "failed",
+              "confirmation_s": 0,
+              "notification_s": null,
+              "permitted": true,
+              "expected_by_source": false
+            },
+            {
+              "scope": "retail",
+              "reservation": "failed",
+              "confirmation_s": null,
+              "notification_s": null,
+              "permitted": false,
+              "expected_by_source": true
+            }
+          ]
+        },
+        "incomplete-trace": {
+          "signature": "54a299ab440613645dd60d255b6171c35dc7b56254340d84b6fabd183ac11c3c",
+          "answer": "UNKNOWN",
+          "reason": "missing-observation",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": []
+        },
+        "missing-provenance": {
+          "signature": "27cfe2cc29e261762a7995f8267b14e98603959b5288b7e9de013dcca78235b8",
+          "answer": "UNKNOWN",
+          "reason": "source-reference",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": []
+        },
+        "omitted-exception": {
+          "signature": "00054bf4bb6ecb6d9a2eb274c3d0ebe861a57370c085d8631eb56482b3650b68",
+          "answer": "DIFFERENT",
+          "reason": "missing-rule",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": [
+            {
+              "scope": "retail",
+              "reservation": "failed",
+              "confirmation_s": 0,
+              "notification_s": null,
+              "permitted": true,
+              "expected_by_source": false
+            }
+          ]
+        },
+        "provenance-only": {
+          "signature": "5b0b26074f4d1a33444d7c6a3063d37a67ebaf62286b58d583b556c43b3e29c4",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": []
+        },
+        "reordered": {
+          "signature": "298746fcf4e01dbb35f71da1d0927e02293ab5ce12ce09d8ad0c15cb2243b2a2",
+          "answer": "ELIGIBLE",
+          "reason": "none",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": []
+        },
+        "shifted-clock": {
+          "signature": "1496faca0f1c77a4839c05fb1560f0328c90b2c9073b817ae8dd1b4330efdfb1",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": [
+            {
+              "scope": "retail",
+              "reservation": "succeeded",
+              "confirmation_s": 0,
+              "notification_s": null,
+              "permitted": false,
+              "expected_by_source": true
+            },
+            {
+              "scope": "retail",
+              "reservation": "succeeded",
+              "confirmation_s": 6,
+              "notification_s": 5,
+              "permitted": true,
+              "expected_by_source": false
+            },
+            {
+              "scope": "retail",
+              "reservation": "succeeded",
+              "confirmation_s": 7,
+              "notification_s": null,
+              "permitted": true,
+              "expected_by_source": false
+            }
+          ]
+        },
+        "shifted-trigger": {
+          "signature": "590418319cdacafb62b96b2bfc436ca212a7546d114fad5384b83b1414df9a53",
+          "answer": "DIFFERENT",
+          "reason": "trigger",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": [
+            {
+              "scope": "retail",
+              "reservation": "failed",
+              "confirmation_s": null,
+              "notification_s": null,
+              "permitted": false,
+              "expected_by_source": true
+            },
+            {
+              "scope": "retail",
+              "reservation": "succeeded",
+              "confirmation_s": null,
+              "notification_s": null,
+              "permitted": true,
+              "expected_by_source": false
+            },
+            {
+              "scope": "retail",
+              "reservation": "succeeded",
+              "confirmation_s": 6,
+              "notification_s": 5,
+              "permitted": true,
+              "expected_by_source": false
+            },
+            {
+              "scope": "retail",
+              "reservation": "succeeded",
+              "confirmation_s": 7,
+              "notification_s": null,
+              "permitted": true,
+              "expected_by_source": false
+            }
+          ]
+        },
+        "stronger-deadline": {
+          "signature": "7df410488feb25123a8f9ead5e742d16320b76604a0dfde06dd14580710d9b3d",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": [
+            {
+              "scope": "retail",
+              "reservation": "succeeded",
+              "confirmation_s": 5,
+              "notification_s": null,
+              "permitted": false,
+              "expected_by_source": true
+            }
+          ]
+        },
+        "unfaithful-reconstruction": {
+          "signature": "d277186cafa52e7cffac77d32ee3b11742adfd68e7198ab36d67032a522fe58c",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": []
+        },
+        "unreadable-reconstruction": {
+          "signature": "cd59b799becf1a4829c8606a945ae70cacd1828899e60711a11b721fb4bc1327",
+          "answer": "UNKNOWN",
+          "reason": "unreadable",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": []
+        },
+        "unsupported-action": {
+          "signature": "7d857d14ab9026bd05fcc947e58fe43ab95f1ffa2cba86e5d2bf7b5326ee006d",
+          "answer": "UNKNOWN",
+          "reason": "unsupported-action",
+          "fixed_panel_available": false,
+          "fixed_panel_differences": []
+        },
+        "weaker-deadline": {
+          "signature": "ec54a046837347f2747412c715ecb44a24a67c183f8b7b5df47c89e0010e07f0",
+          "answer": "DIFFERENT",
+          "reason": "timing-window",
+          "fixed_panel_available": true,
+          "fixed_panel_differences": [
+            {
+              "scope": "retail",
+              "reservation": "succeeded",
+              "confirmation_s": 6,
+              "notification_s": 5,
+              "permitted": true,
+              "expected_by_source": false
+            },
+            {
+              "scope": "retail",
+              "reservation": "succeeded",
+              "confirmation_s": 7,
+              "notification_s": null,
+              "permitted": true,
+              "expected_by_source": false
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "historical_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "current_source": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "source_comparison": [
+    {
+      "path": "draft/src/server/native.rs",
+      "historical_blob": "f697b28fae700270abad97aa16195ec58df9c82e",
+      "current_blob": "f697b28fae700270abad97aa16195ec58df9c82e"
+    },
+    {
+      "path": "draft/src/server/native/provider_cleanup.rs",
+      "historical_blob": "a892f9188f70b89a4ebb1dbb2e1e4aa4d6e90ed1",
+      "current_blob": "a892f9188f70b89a4ebb1dbb2e1e4aa4d6e90ed1"
+    },
+    {
+      "path": "draft/src/server/sequence_proof.rs",
+      "historical_blob": "f4b0b2c1f31ddbfc18bedd8b0746c7210361d361",
+      "current_blob": "f4b0b2c1f31ddbfc18bedd8b0746c7210361d361"
+    },
+    {
+      "path": "draft/build/server/Cargo.lock",
+      "historical_blob": "afa57b127593dbc905698fa6986099fac0578f43",
+      "current_blob": "afa57b127593dbc905698fa6986099fac0578f43"
+    },
+    {
+      "path": "draft/build/server/tests/mcp_e2e.py",
+      "historical_blob": "343ed76975d4a9851973dba00b0bc786d6c36e03",
+      "current_blob": "343ed76975d4a9851973dba00b0bc786d6c36e03"
+    },
+    {
+      "path": "draft/build/server/tests/package_certificates_target.py",
+      "historical_blob": "4f2260573c654500c3295eee1367fb2cab67ab89",
+      "current_blob": "4f2260573c654500c3295eee1367fb2cab67ab89"
+    },
+    {
+      "path": "draft/build/server/stdlib_io_packages.py",
+      "historical_blob": "3de01dcd11429d9c9621bbc71992f40af9b516da",
+      "current_blob": "3de01dcd11429d9c9621bbc71992f40af9b516da"
+    }
+  ],
+  "archived_seed": 37,
+  "archived_blobs": {
+    "POB006-EMITTED-MIR-01/seed-37/replay.json": "fe1eee404e8b60e191a4e3c6946942e2a5f8634a",
+    "POB-025-TYPED-INDEX-WITNESSES-01/bodies.json": "0b6dc7f2bd5df3c4e336708d2cbcad77193f4e10",
+    "POB-025-TYPED-INDEX-WITNESSES-01/evidence-37.json.gz": "3f66915523c8b01bda0954201cd2fada026c0df9"
+  },
+  "required_archived_server_digest": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "available_candidate_server_digests": [
+    "aeac8ba953ae90f4ffe5ebe6cd6a098965705f41cffcc916bc027a3fd1e55c9f",
+    "157b5e675f100619428c2c52a89e38782d953ec6fdb49e7aa16551ef48ab4bd1"
+  ],
+  "build_tools": {
+    "rustc_on_path": false,
+    "cargo_on_path": false
+  },
+  "fresh_current_run": false
+}

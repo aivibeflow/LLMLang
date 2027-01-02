@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "timeout",
+    "180",
+    "python3",
+    "-B",
+    "research/runtime-and-systems/RT-26/HOSTED-ATTRIBUTION-01/audit.py",
+    "31c54d8cc96ca4ebf829cd887995b9e169d557a3",
+    "/workspace/c3registered/raw.json"
+  ],
+  "elapsed_ns": 57223168,
+  "exit": 0,
+  "stdout": "see audit.json",
+  "stderr": "",
+  "cwd": "/workspace/c3",
+  "cargo_home": "/workspace/c3private"
+}

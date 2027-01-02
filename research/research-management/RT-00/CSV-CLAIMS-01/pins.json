@@ -1,0 +1,117 @@
+{
+  "source": "6aaa24a3bfd67723ca570aeeeb5bd7abec3413b9",
+  "tree": "426c4486c9ee80b6ae3a73b73bf8c6ab5eb51958",
+  "previous": "fbacbf870357cfd8451e69e05202149b12a1667e",
+  "tables": {
+    "research/language-design/RT-01/T07-STOCK-LEDGER-01/generated/reference.csv.gz": "3fb4444fc41546204b86ab800c504c075af3bfab",
+    "research/language-design/RT-01/T07-STOCK-LEDGER-01/generated/sale_restock.csv.gz": "f04314e4e015fe4b5fb9e7bf0e76c969a137e02f",
+    "research/language-design/RT-01/T07-STOCK-LEDGER-01/generated/shortage_debits.csv.gz": "475713ef209b7dfc9759d0d05ebdb1e293ef5ace",
+    "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/generated/claim_failed_id.csv.gz": "1f706e20330d0ebb803e9567824559783377c666",
+    "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/generated/double_ship.csv.gz": "1d39eea0abb4d03fa37907ac95e31b60a4d97251",
+    "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/generated/inputs.csv.gz": "ece7fdb0646b56e8b51f0780f202a7f827e67367",
+    "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/generated/reference.csv.gz": "cc92e86b9a145b2a2ad8f406ffc6f5ad7235ca9d",
+    "research/language-design/RT-01/T10-BASKET-COMPOSITION-01/generated/check_each_line.csv.gz": "76b999eed285be6d2fede383e400fb76c5a5fa32",
+    "research/language-design/RT-01/T10-BASKET-COMPOSITION-01/generated/input.csv.gz": "a9d01971c53f2a4a5350a0fdd908957be34ef823",
+    "research/language-design/RT-01/T10-BASKET-COMPOSITION-01/generated/partial_debit.csv.gz": "4b7559beaea5d64b439a81b7015c6abf00d9a97f",
+    "research/language-design/RT-01/T10-BASKET-COMPOSITION-01/generated/per_line_rebates.csv.gz": "f9788ee6837ba8b1fbb6e1ad42731f513a89f84c",
+    "research/language-design/RT-01/T10-BASKET-COMPOSITION-01/generated/reference.csv.gz": "b0f3928194e59eaa04992906f12b38e7e2bc5e5e",
+    "research/language-design/RT-01/T20-SPLIT-FULFILLMENT-01/generated/borrow_other_order.csv.gz": "beae9a26d63f5666f90e0ba6f4ef2d8d4c7211c2",
+    "research/language-design/RT-01/T20-SPLIT-FULFILLMENT-01/generated/input.csv.gz": "a9106fb1d5462410245c4f588063710c51cc1d4b",
+    "research/language-design/RT-01/T20-SPLIT-FULFILLMENT-01/generated/reference.csv.gz": "9720c0d76dbbd62c728088515a4224a1694027ef",
+    "research/language-design/RT-01/T20-SPLIT-FULFILLMENT-01/generated/return_already_shipped.csv.gz": "28d98744c4697e16f32952687821e1e1d81d0df0"
+  },
+  "studies": {
+    "T07": {
+      "folder": "research/language-design/RT-01/T07-STOCK-LEDGER-01",
+      "number": 88,
+      "report": "research/language-design/RT-01/RT-01-T07-NATIVE-STOCK-LEDGER.md",
+      "shapes": [
+        [
+          6,
+          5,
+          1
+        ]
+      ],
+      "inputs": {
+        "research/language-design/RT-01/RT-01-T07-NATIVE-STOCK-LEDGER.md": "7e3bdfe803b36e5efe7d6b8be33124bb47c39c5a",
+        "research/language-design/RT-01/T07-STOCK-LEDGER-01/run.py": "fc3c94e9349b4db29494d259bfab3a04678cefb1",
+        "research/language-design/RT-01/T07-STOCK-LEDGER-01/drive.rs": "2851b749f8ebf98201c0d7a3d0784601e81d4aef",
+        "research/language-design/RT-01/T07-STOCK-LEDGER-01/evidence.json": "5ba76de8477bf5f06140ae0e638acf0f0f24e3e9"
+      }
+    },
+    "T08": {
+      "folder": "research/language-design/RT-01/T08-ORDER-COMPOSITION-01",
+      "number": 90,
+      "report": "research/language-design/RT-01/RT-01-T08-ORDER-COMPOSITION.md",
+      "shapes": [
+        [
+          23,
+          18,
+          2
+        ]
+      ],
+      "inputs": {
+        "research/language-design/RT-01/RT-01-T08-ORDER-COMPOSITION.md": "3b57d24203a768332290abbbc54312af71490248",
+        "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/run.py": "18f4cd144430f565d718fee1a1c04a9437bc90c4",
+        "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/drive.rs": "5884ebbd0e494498a2af7a439f8e30d8ab8a1661",
+        "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/evidence.json": "934869762f6802966440582bb7758a86ea3718d8"
+      }
+    },
+    "T10": {
+      "folder": "research/language-design/RT-01/T10-BASKET-COMPOSITION-01",
+      "number": 94,
+      "report": "research/language-design/RT-01/RT-01-T10-BASKET-COMPOSITION.md",
+      "shapes": [
+        [
+          5,
+          22,
+          2
+        ],
+        [
+          7,
+          22,
+          2
+        ],
+        [
+          9,
+          22,
+          2
+        ],
+        [
+          11,
+          22,
+          2
+        ]
+      ],
+      "inputs": {
+        "research/language-design/RT-01/RT-01-T10-BASKET-COMPOSITION.md": "2ac66409ee446266006a9aad89156619844275c6",
+        "research/language-design/RT-01/T10-BASKET-COMPOSITION-01/run.py": "93d09667c0391003f3a11d1d8d53b7435babb6f4",
+        "research/language-design/RT-01/T10-BASKET-COMPOSITION-01/drive.rs": "4494d114d378f141d27fe5f9c260ba88d9a0e3d4",
+        "research/language-design/RT-01/T10-BASKET-COMPOSITION-01/evidence.json": "faa4542d4f889cdab71d3763bc39d71b40449220"
+      }
+    },
+    "T20": {
+      "folder": "research/language-design/RT-01/T20-SPLIT-FULFILLMENT-01",
+      "number": 110,
+      "report": "research/language-design/RT-01/RT-01-T20-SPLIT-FULFILLMENT.md",
+      "shapes": [
+        [
+          42,
+          39,
+          4
+        ],
+        [
+          120,
+          117,
+          4
+        ]
+      ],
+      "inputs": {
+        "research/language-design/RT-01/RT-01-T20-SPLIT-FULFILLMENT.md": "63bb3c398f7762619ca0e00890b8f589ab20dccf",
+        "research/language-design/RT-01/T20-SPLIT-FULFILLMENT-01/run.py": "16ea48fe436a482b70005aa2af1816020b87ba36",
+        "research/language-design/RT-01/T20-SPLIT-FULFILLMENT-01/drive.rs": "f4e4a234a1af5868afdfd428eb24eeb137a054d1",
+        "research/language-design/RT-01/T20-SPLIT-FULFILLMENT-01/evidence.json": "7fecb76c54399901c5207e8562b7288f6b136df9"
+      }
+    }
+  }
+}

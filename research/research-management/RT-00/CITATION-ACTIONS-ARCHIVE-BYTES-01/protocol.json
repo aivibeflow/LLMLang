@@ -1,0 +1,20 @@
+{
+  "experiment": "RT-00-CITATION-ACTIONS-ARCHIVE-BYTES-01",
+  "study": "corpus-reconciliation",
+  "criterion": "c5",
+  "revision": "bca03c57a5e3ea9eee960cc7916637c314990f41",
+  "cohort": "All 31 exact currently cited GitHub Actions artifact IDs with a visible API record and SHA-256 archive digest at the immediately preceding metadata-only checkpoint.",
+  "question": "Does each cited artifact's standard download route still supply exact archive bytes matching the retained metadata for that artifact and run?",
+  "checks": [
+    {
+      "test": "Select every exact artifact from the immutable metadata evidence. For each, invoke the ordinary read-only API download endpoint and retain the disposition. On success compare the downloaded byte count and SHA-256 to the exact earlier record.",
+      "falsifier": "A missing item, a nonzero download treated as success, a digest or byte-count mismatch, a missing record identity or a response that fails ZIP structural validation."
+    },
+    {
+      "test": "For each byte-matching archive, inspect the ZIP directory without extracting or executing content. Report only counts and byte sizes. Require the independently computed Git object provenance and downloaded summary to remain attached to the same artifact ID.",
+      "falsifier": "A swapped metadata record, missing archive or altered digest is accepted. A server response is treated as valid solely by filename or HTTP status."
+    }
+  ],
+  "tools": "Git, GitHub CLI 2.46.0, Python 3.12.14 zipfile and hashlib. Exact downloads use ordinary endpoint redirects. Replays use seeds 37 and 91 over retained sanitized observations.",
+  "limits": "ZIP contents are never extracted, executed, published or used to infer claim correctness. The recorded receipt retains only identity, sizes, structure outcome, archive digest and route disposition. Other redirect destinations and currently unresolved source, translation and semantic evidence gaps remain open."
+}

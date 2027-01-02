@@ -1,0 +1,406 @@
+{
+  "seed": 37,
+  "setup_ns": 736708776,
+  "host": "6.18.64",
+  "affinity": [
+    0
+  ],
+  "samples": [
+    {
+      "case": "held-rebind-04",
+      "arm": "independent/free",
+      "route_ns": 15213716775,
+      "oracle_ns": 243601,
+      "total_ns": 15213960376,
+      "attempts": [
+        {
+          "model_forward_ns": 4264260964,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 12177217,
+          "prefill_and_setup_ns": 2287038448,
+          "generation_ns": 2009685960,
+          "total_ns": 4308901625
+        },
+        {
+          "model_forward_ns": 5180213541,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 14683537,
+          "prefill_and_setup_ns": 2402773468,
+          "generation_ns": 2826956691,
+          "total_ns": 5244413696
+        },
+        {
+          "model_forward_ns": 5592016595,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 15057272,
+          "prefill_and_setup_ns": 3030182278,
+          "generation_ns": 2598749019,
+          "total_ns": 5643988569
+        }
+      ]
+    },
+    {
+      "case": "held-rebind-04",
+      "arm": "independent/schema",
+      "route_ns": 15428725157,
+      "oracle_ns": 121948,
+      "total_ns": 15428847105,
+      "attempts": [
+        {
+          "model_forward_ns": 5153083591,
+          "mask_build_apply_ns": 52615696,
+          "encode_ns": 13576154,
+          "prefill_and_setup_ns": 2479034349,
+          "generation_ns": 2770537940,
+          "total_ns": 5263148443
+        },
+        {
+          "model_forward_ns": 4959253240,
+          "mask_build_apply_ns": 43666014,
+          "encode_ns": 15022924,
+          "prefill_and_setup_ns": 2455053906,
+          "generation_ns": 2582864400,
+          "total_ns": 5052941230
+        },
+        {
+          "model_forward_ns": 5000436936,
+          "mask_build_apply_ns": 45687976,
+          "encode_ns": 13040290,
+          "prefill_and_setup_ns": 2463736399,
+          "generation_ns": 2620041022,
+          "total_ns": 5096817711
+        }
+      ]
+    },
+    {
+      "case": "held-rebind-04",
+      "arm": "fork/free",
+      "route_ns": 15063340474,
+      "oracle_ns": 47863,
+      "total_ns": 15063388337,
+      "attempts": [
+        {
+          "model_forward_ns": 4715451338,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 13568513,
+          "prefill_and_setup_ns": 2451894793,
+          "generation_ns": 2295448480,
+          "total_ns": 4760911786
+        },
+        {
+          "model_forward_ns": 4822401607,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 15408621,
+          "prefill_and_setup_ns": 2380399004,
+          "generation_ns": 2472313636,
+          "total_ns": 4868121261
+        },
+        {
+          "model_forward_ns": 5371929765,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 22604086,
+          "prefill_and_setup_ns": 2820081855,
+          "generation_ns": 2585157214,
+          "total_ns": 5427843155
+        }
+      ]
+    },
+    {
+      "case": "held-rebind-04",
+      "arm": "fork/schema",
+      "route_ns": 16478807430,
+      "oracle_ns": 244510,
+      "total_ns": 16479051940,
+      "attempts": [
+        {
+          "model_forward_ns": 5371606280,
+          "mask_build_apply_ns": 50330615,
+          "encode_ns": 13956124,
+          "prefill_and_setup_ns": 2483863060,
+          "generation_ns": 2982834152,
+          "total_ns": 5480653336
+        },
+        {
+          "model_forward_ns": 5272837819,
+          "mask_build_apply_ns": 44982126,
+          "encode_ns": 22510413,
+          "prefill_and_setup_ns": 2538760948,
+          "generation_ns": 2818951303,
+          "total_ns": 5380222664
+        },
+        {
+          "model_forward_ns": 5497890004,
+          "mask_build_apply_ns": 51392192,
+          "encode_ns": 16072467,
+          "prefill_and_setup_ns": 2538409003,
+          "generation_ns": 3054255819,
+          "total_ns": 5608737289
+        }
+      ]
+    },
+    {
+      "case": "held-pin-06",
+      "arm": "independent/schema",
+      "route_ns": 16664653823,
+      "oracle_ns": 147226,
+      "total_ns": 16664801049,
+      "attempts": [
+        {
+          "model_forward_ns": 5337322248,
+          "mask_build_apply_ns": 42548071,
+          "encode_ns": 30343814,
+          "prefill_and_setup_ns": 2869537401,
+          "generation_ns": 2546713521,
+          "total_ns": 5446594736
+        },
+        {
+          "model_forward_ns": 5691341907,
+          "mask_build_apply_ns": 49355279,
+          "encode_ns": 17730438,
+          "prefill_and_setup_ns": 2798637743,
+          "generation_ns": 2991447434,
+          "total_ns": 5807815615
+        },
+        {
+          "model_forward_ns": 5286971688,
+          "mask_build_apply_ns": 43505613,
+          "encode_ns": 32857323,
+          "prefill_and_setup_ns": 2842462974,
+          "generation_ns": 2524397444,
+          "total_ns": 5399717741
+        }
+      ]
+    },
+    {
+      "case": "held-pin-06",
+      "arm": "fork/free",
+      "route_ns": 13531430363,
+      "oracle_ns": 80143,
+      "total_ns": 13531510506,
+      "attempts": [
+        {
+          "model_forward_ns": 4323286274,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 17349512,
+          "prefill_and_setup_ns": 2594962780,
+          "generation_ns": 1751582324,
+          "total_ns": 4363894616
+        },
+        {
+          "model_forward_ns": 4332565662,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 16524990,
+          "prefill_and_setup_ns": 2638480001,
+          "generation_ns": 1716477152,
+          "total_ns": 4371482143
+        },
+        {
+          "model_forward_ns": 4748115713,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 17016652,
+          "prefill_and_setup_ns": 2964820417,
+          "generation_ns": 1808528740,
+          "total_ns": 4790365809
+        }
+      ]
+    },
+    {
+      "case": "held-pin-06",
+      "arm": "fork/schema",
+      "route_ns": 16577302604,
+      "oracle_ns": 157801,
+      "total_ns": 16577460405,
+      "attempts": [
+        {
+          "model_forward_ns": 4949406226,
+          "mask_build_apply_ns": 41077873,
+          "encode_ns": 17553073,
+          "prefill_and_setup_ns": 2568264460,
+          "generation_ns": 2454331051,
+          "total_ns": 5040148584
+        },
+        {
+          "model_forward_ns": 5395488254,
+          "mask_build_apply_ns": 48858571,
+          "encode_ns": 19390522,
+          "prefill_and_setup_ns": 2606718068,
+          "generation_ns": 2879920871,
+          "total_ns": 5506029461
+        },
+        {
+          "model_forward_ns": 5901661288,
+          "mask_build_apply_ns": 49527490,
+          "encode_ns": 28001152,
+          "prefill_and_setup_ns": 2917720536,
+          "generation_ns": 3076237651,
+          "total_ns": 6021959339
+        }
+      ]
+    },
+    {
+      "case": "held-pin-06",
+      "arm": "independent/free",
+      "route_ns": 14173526552,
+      "oracle_ns": 490794,
+      "total_ns": 14174017346,
+      "attempts": [
+        {
+          "model_forward_ns": 4778153407,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 31345256,
+          "prefill_and_setup_ns": 2882153169,
+          "generation_ns": 1928741280,
+          "total_ns": 4842239705
+        },
+        {
+          "model_forward_ns": 4530215707,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 22998652,
+          "prefill_and_setup_ns": 2745563134,
+          "generation_ns": 1811170869,
+          "total_ns": 4579732655
+        },
+        {
+          "model_forward_ns": 4694799795,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 17831164,
+          "prefill_and_setup_ns": 2825812711,
+          "generation_ns": 1895431044,
+          "total_ns": 4739074919
+        }
+      ]
+    },
+    {
+      "case": "held-order-07",
+      "arm": "fork/free",
+      "route_ns": 13939026987,
+      "oracle_ns": 402993,
+      "total_ns": 13939429980,
+      "attempts": [
+        {
+          "model_forward_ns": 4515290697,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 38114857,
+          "prefill_and_setup_ns": 3413124609,
+          "generation_ns": 1118688212,
+          "total_ns": 4569927678
+        },
+        {
+          "model_forward_ns": 3704480343,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 38003935,
+          "prefill_and_setup_ns": 3363346878,
+          "generation_ns": 346999556,
+          "total_ns": 3748350369
+        },
+        {
+          "model_forward_ns": 5540916615,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 40714622,
+          "prefill_and_setup_ns": 3451590528,
+          "generation_ns": 2117604891,
+          "total_ns": 5609910041
+        }
+      ]
+    },
+    {
+      "case": "held-order-07",
+      "arm": "fork/schema",
+      "route_ns": 17217873897,
+      "oracle_ns": 246984,
+      "total_ns": 17218120881,
+      "attempts": [
+        {
+          "model_forward_ns": 5773059334,
+          "mask_build_apply_ns": 35728069,
+          "encode_ns": 37752583,
+          "prefill_and_setup_ns": 3559495674,
+          "generation_ns": 2279263305,
+          "total_ns": 5876511562
+        },
+        {
+          "model_forward_ns": 6203603561,
+          "mask_build_apply_ns": 41961154,
+          "encode_ns": 43022968,
+          "prefill_and_setup_ns": 3816362784,
+          "generation_ns": 2468005766,
+          "total_ns": 6327391518
+        },
+        {
+          "model_forward_ns": 4917619803,
+          "mask_build_apply_ns": 31911014,
+          "encode_ns": 23582651,
+          "prefill_and_setup_ns": 2941377821,
+          "generation_ns": 2036146500,
+          "total_ns": 5001106972
+        }
+      ]
+    },
+    {
+      "case": "held-order-07",
+      "arm": "independent/free",
+      "route_ns": 24395694260,
+      "oracle_ns": 309180,
+      "total_ns": 24396003440,
+      "attempts": [
+        {
+          "model_forward_ns": 4661121333,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 21430659,
+          "prefill_and_setup_ns": 2924754428,
+          "generation_ns": 1761257646,
+          "total_ns": 4707442733
+        },
+        {
+          "model_forward_ns": 8776385832,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 77850580,
+          "prefill_and_setup_ns": 7123244670,
+          "generation_ns": 1700415995,
+          "total_ns": 8901511245
+        },
+        {
+          "model_forward_ns": 10461113681,
+          "mask_build_apply_ns": 0,
+          "encode_ns": 165858779,
+          "prefill_and_setup_ns": 6483542402,
+          "generation_ns": 4053548275,
+          "total_ns": 10702949456
+        }
+      ]
+    },
+    {
+      "case": "held-order-07",
+      "arm": "independent/schema",
+      "route_ns": 39595936230,
+      "oracle_ns": 103853,
+      "total_ns": 39596040083,
+      "attempts": [
+        {
+          "model_forward_ns": 9907326597,
+          "mask_build_apply_ns": 64237160,
+          "encode_ns": 46838103,
+          "prefill_and_setup_ns": 5830973804,
+          "generation_ns": 4186398222,
+          "total_ns": 10064210129
+        },
+        {
+          "model_forward_ns": 12857249708,
+          "mask_build_apply_ns": 128018041,
+          "encode_ns": 44127399,
+          "prefill_and_setup_ns": 6357112621,
+          "generation_ns": 6718061919,
+          "total_ns": 13119301939
+        },
+        {
+          "model_forward_ns": 16043387645,
+          "mask_build_apply_ns": 131549610,
+          "encode_ns": 102387232,
+          "prefill_and_setup_ns": 10423401139,
+          "generation_ns": 5865390168,
+          "total_ns": 16391178539
+        }
+      ]
+    }
+  ]
+}

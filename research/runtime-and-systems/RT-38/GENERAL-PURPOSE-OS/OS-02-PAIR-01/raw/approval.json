@@ -1,0 +1,11 @@
+{
+  "scope": "OS-02-PAIR-01, existing wave transitional exception, one bounded attempt, no retry",
+  "owner_continuation_utc_as_reported_by_coordinator": "2026-12-26T21:12:49Z",
+  "coordinator_authorization_first_verified_by_worker_utc": "2026-12-26T21:14:18Z",
+  "authority": "Coordinator delegated exact published pin and manifest after review. No canonical journal activation claimed.",
+  "ref": "refs/heads/research/os02-paired-vka-45634306",
+  "revision": "2bb5538c602ecc602fac3379c267ef919b2d3518",
+  "tree": "ade7a2733648bd6e0dc026f16e8c67f809fa18a8",
+  "parent": "c3b3ad94ce9b079079036fe7c668f70fabdb9873",
+  "manifest_sha256": "ca5b8e18802724941eb6af76789129c9e7136526b1f507b548110bf1d948ab1d"
+}

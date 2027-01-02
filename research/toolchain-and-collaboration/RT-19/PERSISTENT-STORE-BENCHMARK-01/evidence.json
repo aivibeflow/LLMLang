@@ -1,0 +1,174 @@
+{
+  "matched_pairs": 5,
+  "measured_401_count": 20,
+  "measured_backend_first": [
+    "json",
+    "json",
+    "json",
+    "sqlite",
+    "sqlite"
+  ],
+  "measured_cells": 10,
+  "measured_process_exits": 20,
+  "measured_uninterrupted_commits": 10,
+  "observed_spans": {
+    "auth_after": {
+      "json": {
+        "max": 1059819,
+        "median": 827386,
+        "min": 521909
+      },
+      "paired_deltas_ns": [
+        -269394,
+        224777,
+        -56246,
+        -290207,
+        42821
+      ],
+      "pairs_faster_json": 2,
+      "pairs_faster_sqlite": 3,
+      "sqlite": {
+        "max": 771140,
+        "median": 746686,
+        "min": 723185
+      },
+      "sqlite_minus_json": {
+        "max": 224777,
+        "min": -290207,
+        "paired_median": -56246
+      }
+    },
+    "auth_before": {
+      "json": {
+        "max": 999165,
+        "median": 556997,
+        "min": 461721
+      },
+      "paired_deltas_ns": [
+        199879,
+        24998,
+        -452690,
+        -44967,
+        227982
+      ],
+      "pairs_faster_json": 3,
+      "pairs_faster_sqlite": 2,
+      "sqlite": {
+        "max": 784979,
+        "median": 669541,
+        "min": 486719
+      },
+      "sqlite_minus_json": {
+        "max": 227982,
+        "min": -452690,
+        "paired_median": 24998
+      }
+    },
+    "initial_start": {
+      "json": {
+        "max": 21051189,
+        "median": 20860914,
+        "min": 20685463
+      },
+      "paired_deltas_ns": [
+        20274592,
+        -68959,
+        66248,
+        20390294,
+        82894
+      ],
+      "pairs_faster_json": 4,
+      "pairs_faster_sqlite": 1,
+      "sqlite": {
+        "max": 41425685,
+        "median": 20982230,
+        "min": 20751711
+      },
+      "sqlite_minus_json": {
+        "max": 20390294,
+        "min": -68959,
+        "paired_median": 82894
+      }
+    },
+    "recover_published_start": {
+      "json": {
+        "max": 104088033,
+        "median": 64407795,
+        "min": 61310355
+      },
+      "paired_deltas_ns": [
+        -62908806,
+        -20527601,
+        4110056,
+        -19339852,
+        -20067748
+      ],
+      "pairs_faster_json": 1,
+      "pairs_faster_sqlite": 4,
+      "sqlite": {
+        "max": 65420411,
+        "median": 43880194,
+        "min": 41179227
+      },
+      "sqlite_minus_json": {
+        "max": 4110056,
+        "min": -62908806,
+        "paired_median": -20067748
+      }
+    },
+    "recover_unpublished_start": {
+      "json": {
+        "max": 83001240,
+        "median": 61424098,
+        "min": 43045360
+      },
+      "paired_deltas_ns": [
+        -20935970,
+        -1910521,
+        -8562783,
+        -20350392,
+        -4556491
+      ],
+      "pairs_faster_json": 0,
+      "pairs_faster_sqlite": 5,
+      "sqlite": {
+        "max": 74438457,
+        "median": 41134839,
+        "min": 41068671
+      },
+      "sqlite_minus_json": {
+        "max": -1910521,
+        "min": -20935970,
+        "paired_median": -8562783
+      }
+    },
+    "uninterrupted_commit": {
+      "json": {
+        "max": 1104209953,
+        "median": 694401893,
+        "min": 664741977
+      },
+      "paired_deltas_ns": [
+        107695322,
+        31701738,
+        127589746,
+        -375464667,
+        -7592335
+      ],
+      "pairs_faster_json": 3,
+      "pairs_faster_sqlite": 2,
+      "sqlite": {
+        "max": 802097215,
+        "median": 762133772,
+        "min": 657149642
+      },
+      "sqlite_minus_json": {
+        "max": 127589746,
+        "min": -375464667,
+        "paired_median": 31701738
+      }
+    }
+  },
+  "unit": "ns",
+  "warmup_cells": 2
+}

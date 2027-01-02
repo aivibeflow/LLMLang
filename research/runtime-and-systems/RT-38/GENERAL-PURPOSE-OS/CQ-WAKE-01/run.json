@@ -1,0 +1,47 @@
+{
+  "revision": "26abe094646dd6d497e796943bb6be478c356d35",
+  "python": "3.13.5",
+  "kernel": "6.18.64",
+  "architecture": "x86_64",
+  "nofile": [
+    16384,
+    16384
+  ],
+  "runs": [
+    {
+      "command": [
+        "timeout",
+        "20s",
+        "/usr/bin/python3",
+        "-B",
+        "host.py",
+        "26abe094646dd6d497e796943bb6be478c356d35"
+      ],
+      "exit": 0,
+      "stdout": "raw.jsonl",
+      "stderr": "host.stderr",
+      "sha256": {
+        "raw.jsonl": "fb4e2c61583d618a8d5406eda85dbad81c34fcf0aad558278e1cb1985090cfab",
+        "host.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "command": [
+        "timeout",
+        "20s",
+        "/usr/bin/python3",
+        "-B",
+        "check.py",
+        "26abe094646dd6d497e796943bb6be478c356d35",
+        "raw.jsonl"
+      ],
+      "exit": 0,
+      "stdout": "checks.jsonl",
+      "stderr": "check.stderr",
+      "sha256": {
+        "checks.jsonl": "1c08a93b7a792bafbffe104ad996e059409c4d9d292aefb5c43b9ba8c6a3bf12",
+        "check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "experiment": "C3-OBLIGATION-AUDIT-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "case_baseline": "f26265f06552d5b84cd64d3db69ffda442ce066d",
+  "question": "Across the exact 40 POB seeds, what obligations and expected backend roles have been compared with ordinary observed results, what unsupported dispositions are exact negative findings, and what declared proof roles still lack a matching comparison?",
+  "manifest": "Use all forty stable seed IDs, exact case revision and byte hash, and every case obligation with its dependency IDs. Do not use taxonomy counts as study completion evidence.",
+  "historical": "Independently replay the prior archived 40-case ordinary census using an unmodified validated runner. Preserve its original published cutoff and candidate classification. Join newer exact report materials on their published or separately pinned producer identities.",
+  "classification": {
+    "bounded_full": "A maintained route compared generated obligations against all declared finite seed premises and its bounded claim. Native or modeled checks remain separate evidence.",
+    "conditional": "The maintained route matched the declared profile under explicitly named proof premises or separately checked finite obligations; actual or wider behavior retains its own scope.",
+    "measured_unsupported": "A named exact source and claim reached ordinary authoring, verification or admission. Preserve the precise refusal. This closes the local support question but supplies no proof of the unsupported property.",
+    "projection_only": "A maintained check exists for a strict projection, and no matching exact role comparison supports the remaining semantic obligation. Preserve the next exact required check.",
+    "missing": "No exact report and evidence receipt are available at the pinned evidence boundary for that case or obligation."
+  },
+  "method": "Pin one report and one explainable machine receipt at minimum per case. Record supported generated role/backend, a decisive independent comparison, any unsupported route outcome at its real stage, and the precise bound for each expected obligation. Store supplemental evidence separately from published pin until integrated.",
+  "expected_leftover_case": "POB-034 is delegated independently. Treat its outcome as unavailable unless an actual reviewed and pinned report and receipt are available. The audit will neither investigate nor reproduce security abuse.",
+  "stop_rule": "Do not close c3 based on case counts, an unsupported status alone, or a separate fixture used as if it were ordinary exact proof. Distinguish the criterion's route comparison from unsupported implementation candidates and stronger claims beyond the seed definition.",
+  "falsifiers": "Missing or duplicated seed obligations, a stale input hash or changed dependency, absent receipt, scope-mismatched claim, proof without a matching generation/admission role, or incomplete evidence represented as satisfying the exact declared case.",
+  "evidence_baseline": "3db116db5686e213c15240465a4b10269ee97a28",
+  "evidence_boundary": "The published evidence commit contains all intended additions through POB033 and POB029. POB034 is reviewed separately if a named later commit becomes available.",
+  "candidate_034": {
+    "producer_protocol_revision": "838b12fc3f7458b7f5249b07f94dfea163cb0e66",
+    "members": {
+      "POB-034-PUBLIC-TAG.md": {
+        "object": "10ea6c03433f64dd8d1c6784334cd1ec53a2e93a",
+        "sha256": "c245767d3f6880229cc40d4a5b31867f91d3e3e5cfe208500f4e14b6f62b0d23"
+      },
+      "POB-034-PUBLIC-TAG/replay-37.json.gz": {
+        "object": "2632f71fa9f7b08a4c52cf67ba30bbbb5f73a3fb",
+        "sha256": "7ae13ec707f66a10d451777ef37dc43b1d84c770f3a8be4f9bda4d263567ce75"
+      },
+      "POB-034-PUBLIC-TAG/audit.json": {
+        "object": "74878736dd83ab9b8a9f776fb6ce18c29c12e82b",
+        "sha256": "a5163d64b441ccb6014d3a810e2efcbeaabb7da6990f1a1e5eee806f53d4c19b"
+      }
+    }
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "python": "3.12.14",
+  "versions": {
+    "initial": {
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "launcher_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+    },
+    "alternate": {
+      "version": "Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)",
+      "launcher_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550"
+    }
+  },
+  "base": {
+    "source": {
+      "addend": 1,
+      "spelling": "return"
+    },
+    "contract": {
+      "increment": 1,
+      "events": [
+        "acquire",
+        "write",
+        "release"
+      ],
+      "lease": "released"
+    },
+    "binding": {
+      "name": "provider-v1",
+      "addend": 1
+    },
+    "assumption": 9,
+    "renderer": 1,
+    "verifier": "initial",
+    "effects": [
+      "acquire",
+      "write",
+      "release"
+    ],
+    "ownership": "released",
+    "target": "linux-x86_64",
+    "profile": "checked-i64",
+    "registry": 1,
+    "environment": "abi-v1",
+    "provenance": "original review"
+  },
+  "mutations": {
+    "source": {
+      "addend": 2,
+      "spelling": "return"
+    },
+    "contract": {
+      "increment": 2,
+      "events": [
+        "acquire",
+        "write",
+        "release"
+      ],
+      "lease": "released"
+    },
+    "binding": {
+      "name": "provider-v2",
+      "addend": 2
+    },
+    "assumption": 10,
+    "renderer": 2,
+    "verifier": "alternate",
+    "effects": [
+      "acquire",
+      "release",
+      "write"
+    ],
+    "ownership": "retained",
+    "target": "linux-aarch64",
+    "profile": "checked-wide-int",
+    "registry": 2,
+    "environment": "abi-v2",
+    "provenance": "source reviewed twice"
+  },
+  "source_spelling_control": {
+    "addend": 1,
+    "spelling": "tail value"
+  },
+  "runner_sha256": "94eaa63cf687443cefedb150521f41b64c2cf0833ca131d746b1f7f18d4efab9",
+  "false_hits_on_refuted_claim": [
+    "assumption",
+    "binding",
+    "effects",
+    "ownership"
+  ],
+  "receipts": {
+    "baseline": {
+      "fresh": true,
+      "input_check": true,
+      "rendered_sha256": "6cfc72a883d2b9058c51a22759ea323e9901e3da290a161189e9d84ce8fed624",
+      "axioms_or_disposition": "'observed' does not depend on any axioms",
+      "changed_field": "baseline",
+      "exact_hit": true,
+      "source_contract_hit": true,
+      "closure_digest": "2489c268730647ead403dbf4f0f98693936d442e1b42ddcf2c7c6371191ed06d"
+    },
+    "source": {
+      "fresh": false,
+      "input_check": false,
+      "rendered_sha256": "7a360ce7084653726178800b7958a897619755d5496045aef7f09ba0987df1e8",
+      "axioms_or_disposition": "kernel refused the changed proposition proof",
+      "changed_field": "source",
+      "exact_hit": false,
+      "source_contract_hit": false,
+      "closure_digest": "2e33033f4f8607fd4a2bf7d0d65eadbe91183901339a5accd41324c8134ca6cd"
+    },
+    "contract": {
+      "fresh": false,
+      "input_check": false,
+      "rendered_sha256": "38f16d9015df87b422a5f8632e30b576a0770626e57fdeb3c25c81364710f2df",
+      "axioms_or_disposition": "kernel refused the changed proposition proof",
+      "changed_field": "contract",
+      "exact_hit": false,
+      "source_contract_hit": false,
+      "closure_digest": "a4a85dc50f19ade8554109c9d363037f10f4c5d76efedaf7dd5306c2aa380b7e"
+    },
+    "binding": {
+      "fresh": false,
+      "input_check": false,
+      "rendered_sha256": "7a360ce7084653726178800b7958a897619755d5496045aef7f09ba0987df1e8",
+      "axioms_or_disposition": "kernel refused the changed proposition proof",
+      "changed_field": "binding",
+      "exact_hit": false,
+      "source_contract_hit": true,
+      "closure_digest": "aefcec8f4f5df15f5a02e43ce9b18c525e11bbd8a903338347ee093545496fde"
+    },
+    "assumption": {
+      "fresh": false,
+      "input_check": false,
+      "rendered_sha256": "09c337aabef0af82400f64d7a934591be7fbb738ac595ffd26178cbe7d63b9b1",
+      "axioms_or_disposition": "kernel refused the changed proposition proof",
+      "changed_field": "assumption",
+      "exact_hit": false,
+      "source_contract_hit": true,
+      "closure_digest": "f7c6f7e71f71ccbb4c250e04a13c636575678c93926af94dc5a61df62a56eee1"
+    },
+    "renderer": {
+      "fresh": true,
+      "input_check": true,
+      "rendered_sha256": "1318f2f11ac5d2454e3a337cd8923bebbf5791c63100d45a88abdd9839154111",
+      "axioms_or_disposition": "'observed' does not depend on any axioms",
+      "changed_field": "renderer",
+      "exact_hit": false,
+      "source_contract_hit": true,
+      "closure_digest": "a3aabee1207fb5d1adaa8537753ff151d41ba4562ca2df38ac9d9fcdbd370719"
+    },
+    "verifier": {
+      "fresh": true,
+      "input_check": true,
+      "rendered_sha256": "6cfc72a883d2b9058c51a22759ea323e9901e3da290a161189e9d84ce8fed624",
+      "axioms_or_disposition": "'observed' does not depend on any axioms",
+      "changed_field": "verifier",
+      "exact_hit": false,
+      "source_contract_hit": true,
+      "closure_digest": "b9da4fda0022602f0ac672cfc19bacab9a2d9b8382700ba04d17befeade228b7"
+    },
+    "effects": {
+      "fresh": false,
+      "input_check": false,
+      "rendered_sha256": "c5bc8db5c416bcc6a9eba867f45d9a28fe1e78e35cea2b58c2c58aa18b1aba3b",
+      "axioms_or_disposition": "kernel refused the changed proposition proof",
+      "changed_field": "effects",
+      "exact_hit": false,
+      "source_contract_hit": true,
+      "closure_digest": "9889bb63f057d319da516cabe725e6a1f875f14bb30f80a2bd11192987f4c6a1"
+    },
+    "ownership": {
+      "fresh": false,
+      "input_check": false,
+      "rendered_sha256": "62f6918c2f4e71541a657f71c466937ff74076804973c3a989875d84aa063421",
+      "axioms_or_disposition": "kernel refused the changed proposition proof",
+      "changed_field": "ownership",
+      "exact_hit": false,
+      "source_contract_hit": true,
+      "closure_digest": "fe51a4f003f8727baeb93665551fe8c2bbfa962eccf508658a911e29a91af32d"
+    },
+    "target": {
+      "fresh": true,
+      "input_check": true,
+      "rendered_sha256": "6cfc72a883d2b9058c51a22759ea323e9901e3da290a161189e9d84ce8fed624",
+      "axioms_or_disposition": "'observed' does not depend on any axioms",
+      "changed_field": "target",
+      "exact_hit": false,
+      "source_contract_hit": true,
+      "closure_digest": "3b8ecb332e3d47e825bab2eda250912aeb74b0e3593a6634b287c543c8fcde3f"
+    },
+    "profile": {
+      "fresh": true,
+      "input_check": true,
+      "rendered_sha256": "da0769f0708512c9c20576388523899f4e0816222317b3c18eaca208782322ac",
+      "axioms_or_disposition": "'observed' depends on axioms: [propext, Quot.sound]",
+      "changed_field": "profile",
+      "exact_hit": false,
+      "source_contract_hit": true,
+      "closure_digest": "f523851c26280c8dd029671ddde02296007f9eca85bb28a3d9271a1315c6ad22"
+    },
+    "registry": {
+      "fresh": true,
+      "input_check": true,
+      "rendered_sha256": "6cfc72a883d2b9058c51a22759ea323e9901e3da290a161189e9d84ce8fed624",
+      "axioms_or_disposition": "'observed' does not depend on any axioms",
+      "changed_field": "registry",
+      "exact_hit": false,
+      "source_contract_hit": true,
+      "closure_digest": "364aad67a0464d6be91554b67344d3af6aff4525bb8070c4e9ba7d96d1b702c2"
+    },
+    "environment": {
+      "fresh": true,
+      "input_check": true,
+      "rendered_sha256": "6cfc72a883d2b9058c51a22759ea323e9901e3da290a161189e9d84ce8fed624",
+      "axioms_or_disposition": "'observed' does not depend on any axioms",
+      "changed_field": "environment",
+      "exact_hit": false,
+      "source_contract_hit": true,
+      "closure_digest": "f6f022fadf87aae4b4690f3ba6884935f54f0d1658d982c1114784c9adbb4984"
+    },
+    "provenance": {
+      "fresh": true,
+      "input_check": true,
+      "rendered_sha256": "6cfc72a883d2b9058c51a22759ea323e9901e3da290a161189e9d84ce8fed624",
+      "axioms_or_disposition": "'observed' does not depend on any axioms",
+      "changed_field": "provenance",
+      "exact_hit": true,
+      "source_contract_hit": true,
+      "closure_digest": "2489c268730647ead403dbf4f0f98693936d442e1b42ddcf2c7c6371191ed06d"
+    },
+    "source_spelling_only": {
+      "fresh": true,
+      "input_check": true,
+      "rendered_sha256": "6cfc72a883d2b9058c51a22759ea323e9901e3da290a161189e9d84ce8fed624",
+      "axioms_or_disposition": "'observed' does not depend on any axioms",
+      "changed_field": "source",
+      "exact_hit": false,
+      "source_contract_hit": false,
+      "closure_digest": "5eb9beb3e4ad7864b9ded85aee26c30329333977ef46d362d2d9960f1d5f0c87"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "archive_sha256": "sha256:45c1e5e1f1eedf499f1e43cbf4eff3f27efac9a26c4f40ab035ff607e2feff9d",
+  "checkout": "3cac16d35526678ced6c640d65433a72615360a5",
+  "controls": [
+    "changed Lean input: refused identity mismatch",
+    "changed checker: refused identity mismatch"
+  ],
+  "exact_members": {
+    "Captured-37.lean": "31f0b738d17b38e7c547d264c7aeb0e4aa5d82ce2ffbd6999f8afeb51f5e2968",
+    "Captured-91.lean": "31f0b738d17b38e7c547d264c7aeb0e4aa5d82ce2ffbd6999f8afeb51f5e2968",
+    "lean-37.json": "94af7f5b7fb82eb946178021b1b5c7c08016c1cf526aaaf90337e5d85ad13246",
+    "lean-91.json": "94af7f5b7fb82eb946178021b1b5c7c08016c1cf526aaaf90337e5d85ad13246",
+    "replay-37.json": "f61d54427ba018889ddbeda469f2822fa993de50109f20612a4f0f7a2a942faa",
+    "replay-91.json": "f61d54427ba018889ddbeda469f2822fa993de50109f20612a4f0f7a2a942faa"
+  },
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "python": "Python 3.12.14",
+  "run": 50586057803
+}

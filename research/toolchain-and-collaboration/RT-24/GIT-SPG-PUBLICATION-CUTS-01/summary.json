@@ -1,0 +1,69 @@
+{
+  "cells": 4,
+  "cold_imported_git_generations": 8,
+  "coordinated_cuts": 0,
+  "pairs": {
+    "json": {
+      "after_export": {
+        "changed_export_files": [],
+        "export_files": 47,
+        "predecessor_git": "9aa7bf7391c5d3f4cafc69dced60711edaf029bd",
+        "predecessor_snapshot": "1c5238b6ef9c72c2adbc5d3abb7b78d9e7952ea7d84b69220b1ba027a691449f",
+        "retry": "Conflict",
+        "target_at_cut": "4b16f15f788a40b09ea5a889c85827c20bc30233a25ad59541f2218c5df292c5",
+        "target_git": "a391f32b5f43be971ddd02bb7b8c822d33a7af7e",
+        "target_snapshot": "4b16f15f788a40b09ea5a889c85827c20bc30233a25ad59541f2218c5df292c5",
+        "target_visible_after_restart": true
+      },
+      "after_pending": {
+        "changed_export_files": [
+          "package.json",
+          "verification_runs.dump",
+          "verification_runs.index.json",
+          "verification_runs.json"
+        ],
+        "export_files": 47,
+        "predecessor_git": "9aa7bf7391c5d3f4cafc69dced60711edaf029bd",
+        "predecessor_snapshot": "1c5238b6ef9c72c2adbc5d3abb7b78d9e7952ea7d84b69220b1ba027a691449f",
+        "retry": "published",
+        "target_at_cut": "be3c8f28eba85bea37f97f0e15ef7f5b91131bd140812ab662fab75ef2edd9dd",
+        "target_git": "79d74805f42070e1bc7d8a811da284e5e69c9735",
+        "target_snapshot": "dea42ea55610f4878b8aef6a5410fb0a9b62a4b37c6a8b0b389fc9682688d9c4",
+        "target_visible_after_restart": false
+      }
+    },
+    "sqlite": {
+      "after_export": {
+        "changed_export_files": [],
+        "export_files": 47,
+        "predecessor_git": "3401ed2845c4f9a374bca5e8a030a2b0de3eefe7",
+        "predecessor_snapshot": "f0b1f27f3af5880f9835c10a471626055c55182e24b31f1d83bb3e8c33289591",
+        "retry": "Conflict",
+        "target_at_cut": "171d897cfea82477e1b7dcb3442c4bf117e399349fe41aa49da7d4d5778c47a6",
+        "target_git": "d9adc30c0e03a0754a3d21dba66f96677ebaa076",
+        "target_snapshot": "171d897cfea82477e1b7dcb3442c4bf117e399349fe41aa49da7d4d5778c47a6",
+        "target_visible_after_restart": true
+      },
+      "after_pending": {
+        "changed_export_files": [
+          "package.json",
+          "verification_runs.dump",
+          "verification_runs.index.json",
+          "verification_runs.json"
+        ],
+        "export_files": 47,
+        "predecessor_git": "3401ed2845c4f9a374bca5e8a030a2b0de3eefe7",
+        "predecessor_snapshot": "f0b1f27f3af5880f9835c10a471626055c55182e24b31f1d83bb3e8c33289591",
+        "retry": "published",
+        "target_at_cut": "cdd12f396662fbe6c707383fc231455ce97f95b75eda4d543fcb3d70008b2f07",
+        "target_git": "2f3cfe8c152a007efcb61be2ef0aed63b38fbd50",
+        "target_snapshot": "262f5ddbdfc0394136c59ea0c8e89714572a8e0cbe66fbec1cfd47ecb87dd53c",
+        "target_visible_after_restart": false
+      }
+    }
+  },
+  "refused_evidence_controls": 4,
+  "stale_git_ref_refusals": 4,
+  "unknown_tool_probes": 4,
+  "unsupported_argument_probes": 4
+}

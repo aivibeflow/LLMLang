@@ -1,0 +1,223 @@
+--- a/probe.rs
++++ b/probe.rs
+@@ -3,13 +3,14 @@
+ use __llmlang_local_tasks::{
+     task_cancel_movable_child_i64, task_completion_block_for, task_completion_is_ready,
+     task_movable_child_completion, task_run_movable_scope_i64, task_submit_movable_child_i64,
+-    task_submit_movable_i64, task_take_movable_result_i64, MovableScope, TaskCompletion,
++    task_submit_movable_i64, task_switch_worker, task_take_movable_result_i64, MovableScope, TaskCompletion,
+ };
+ use std::future::Future;
+ use std::pin::Pin;
+ use std::sync::atomic::{AtomicBool, Ordering};
+ use std::sync::{mpsc, Arc, Barrier, Mutex, OnceLock};
+ use std::task::{Context, Poll, Waker};
++use std::thread::{self, ThreadId};
+ use std::time::Duration;
+
+ const DEADLINE: Duration = Duration::from_secs(5);
+@@ -18,6 +19,7 @@
+
+ enum Lifecycle {
+     Body { requested: bool, waker: Option<Waker> },
++    HandingOff { selected: i64 },
+     Cleanup { selected: i64 },
+     Finishing,
+ }
+@@ -49,10 +51,11 @@
+ }
+
+ enum Event {
+-    Body(Waker),
+-    Cleanup(i64, Waker),
+-    CleanupRepoll(Waker),
+-    Drop(bool),
++    Body(Waker, ThreadId),
++    Selected(i64, ThreadId),
++    Cleanup(i64, Waker, ThreadId),
++    CleanupRepoll(Waker, ThreadId),
++    Drop(bool, ThreadId),
+ }
+
+ struct Target {
+@@ -62,29 +65,43 @@
+     completion: Arc<OnceLock<TaskCompletion>>,
+     sent: mpsc::Sender<Event>,
+     release: mpsc::Receiver<()>,
++    release_handoff: mpsc::Receiver<()>,
++    handoff: Pin<Box<dyn Future<Output = bool> + Send>>,
+ }
+
+ impl Future for Target {
+     type Output = i64;
+
+-    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<i64> {
+-        let mut lifecycle = self.gate.0.lock().unwrap();
++    fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<i64> {
++        let gate = Arc::clone(&self.gate);
++        let mut lifecycle = gate.0.lock().unwrap();
++        let worker = thread::current().id();
+         match &mut *lifecycle {
+             Lifecycle::Body { requested, waker } => {
+                 if *requested || self.body_ready.load(Ordering::Acquire) {
+                     let selected = if *requested { CANCELLED } else { COMPLETED };
+-                    *lifecycle = Lifecycle::Cleanup { selected };
+-                    self.sent.send(Event::Cleanup(selected, cx.waker().clone())).unwrap();
++                    *lifecycle = Lifecycle::HandingOff { selected };
++                    drop(lifecycle);
++                    self.sent.send(Event::Selected(selected, worker)).unwrap();
++                    self.release_handoff.recv_timeout(DEADLINE).expect("handoff released");
++                    assert!(self.handoff.as_mut().poll(cx).is_pending());
+                 } else {
+                     assert!(waker.is_none(), "unexpected body repoll");
+                     *waker = Some(cx.waker().clone());
+-                    self.sent.send(Event::Body(cx.waker().clone())).unwrap();
++                    self.sent.send(Event::Body(cx.waker().clone(), worker)).unwrap();
+                 }
+                 Poll::Pending
+             }
++            Lifecycle::HandingOff { selected } => {
++                let selected = *selected;
++                assert_eq!(self.handoff.as_mut().poll(cx), Poll::Ready(true));
++                *lifecycle = Lifecycle::Cleanup { selected };
++                self.sent.send(Event::Cleanup(selected, cx.waker().clone(), worker)).unwrap();
++                Poll::Pending
++            }
+             Lifecycle::Cleanup { selected } => {
+                 if !self.cleanup_ready.load(Ordering::Acquire) {
+-                    self.sent.send(Event::CleanupRepoll(cx.waker().clone())).unwrap();
++                    self.sent.send(Event::CleanupRepoll(cx.waker().clone(), worker)).unwrap();
+                     return Poll::Pending;
+                 }
+                 let ready = *selected;
+@@ -103,7 +120,7 @@
+         }
+         let finished = matches!(*self.gate.0.lock().unwrap(), Lifecycle::Finishing);
+         assert!(!task_completion_is_ready(self.completion.get().unwrap()));
+-        self.sent.send(Event::Drop(finished)).unwrap();
++        self.sent.send(Event::Drop(finished, thread::current().id())).unwrap();
+         let _ = self.release.recv_timeout(DEADLINE);
+     }
+ }
+@@ -133,13 +150,17 @@
+     run_group(count, || waker.wake_by_ref());
+ }
+
+-fn checkpoint(scope: &MovableScope<'_>) {
++/// Observe a later poll on the specified worker after the target yielded its interval.
++fn checkpoint(scope: &MovableScope<'_>, destination: bool) -> ThreadId {
+     let (sent, observed) = mpsc::sync_channel(0);
+     assert!(task_submit_movable_i64(scope, async move {
+-        sent.send(()).unwrap();
++        if destination {
++            assert!(task_switch_worker().await);
++        }
++        sent.send(thread::current().id()).unwrap();
+         11
+     }));
+-    observed.recv_timeout(DEADLINE).expect("source marker");
++    observed.recv_timeout(DEADLINE).expect("worker marker")
+ }
+
+ fn wait_for_terminal(completion: &TaskCompletion) {
+@@ -164,17 +185,19 @@
+         let completion = Arc::new(OnceLock::new());
+         let (sent, observed) = mpsc::channel();
+         let (released, release) = mpsc::sync_channel(0);
++        let (handoff_released, release_handoff) = mpsc::sync_channel(0);
+         let future = Target {
+             gate: gate.clone(), body_ready: body_ready.clone(), cleanup_ready: cleanup_ready.clone(),
+-            completion: completion.clone(), sent, release,
++            completion: completion.clone(), sent, release, release_handoff,
++            handoff: Box::pin(task_switch_worker()),
+         };
+         let mut child = task_submit_movable_child_i64(scope, future).unwrap();
+         let handle = task_movable_child_completion(&child);
+         completion.set(handle.clone()).ok().unwrap();
+-        let Event::Body(body_waker) = observed.recv_timeout(DEADLINE).expect("body registered") else {
++        let Event::Body(body_waker, source_worker) = observed.recv_timeout(DEADLINE).expect("body registered") else {
+             panic!("body registration expected");
+         };
+-        checkpoint(scope);
++        assert_eq!(checkpoint(scope, false), source_worker);
+         assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
+         let body_accepts = if cancel_body {
+             accepted(&gate, requesters)
+@@ -183,31 +206,41 @@
+             wake(&body_waker, current);
+             0
+         };
+-        let Event::Cleanup(selected, mut cleanup_waker) = observed.recv_timeout(DEADLINE).expect("cleanup registered") else {
++        let Event::Selected(frozen, worker) = observed.recv_timeout(DEADLINE).expect("outcome selected") else {
++            panic!("handoff selection expected");
++        };
++        assert_eq!(worker, source_worker);
++        assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
++        let handoff_accepts = accepted(&gate, requesters);
++        handoff_released.send(()).unwrap();
++        let Event::Cleanup(selected, mut cleanup_waker, destination_worker) = observed.recv_timeout(DEADLINE).expect("cleanup registered") else {
+             panic!("cleanup registration expected");
+         };
++        assert_eq!(selected, frozen);
++        assert_ne!(source_worker, destination_worker);
+         assert!(!body_waker.will_wake(&cleanup_waker));
+-        checkpoint(scope);
++        assert_eq!(checkpoint(scope, true), destination_worker);
+         assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
+         let cleanup_accepts = accepted(&gate, requesters);
+         if control == Control::WrongRegistration {
+             wake(&cleanup_waker, 1);
+-            checkpoint(scope);
+-            let Event::CleanupRepoll(replacement) = observed.try_recv().expect("cleanup re-poll") else {
++            assert_eq!(checkpoint(scope, true), destination_worker);
++            let Event::CleanupRepoll(replacement, worker) = observed.try_recv().expect("cleanup re-poll") else {
+                 panic!("cleanup re-poll expected");
+             };
++            assert_eq!(worker, destination_worker);
+             assert!(!cleanup_waker.will_wake(&replacement));
+             assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
+             cleanup_ready.store(true, Ordering::Release);
+             wake(&cleanup_waker, 1);
+-            checkpoint(scope);
++            assert_eq!(checkpoint(scope, true), destination_worker);
+             assert!(matches!(observed.try_recv(), Err(mpsc::TryRecvError::Empty)));
+             assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
+             cleanup_waker = replacement;
+-            println!("control early_signal refreshed_registration_required");
++            println!("control early_signal destination_registration_replaced");
+         } else {
+             wake(&body_waker, old);
+-            checkpoint(scope);
++            assert_eq!(checkpoint(scope, true), destination_worker);
+             assert!(matches!(observed.try_recv(), Err(mpsc::TryRecvError::Empty)));
+         }
+         assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
+@@ -217,9 +250,10 @@
+             cleanup_ready.store(true, Ordering::Release);
+             wake(&cleanup_waker, current);
+         }
+-        let Event::Drop(finished) = observed.recv_timeout(DEADLINE).expect("destructor reached") else {
++        let Event::Drop(finished, drop_worker) = observed.recv_timeout(DEADLINE).expect("destructor reached") else {
+             panic!("destructor entry expected");
+         };
++        assert_eq!(drop_worker, destination_worker);
+         assert_eq!(task_take_movable_result_i64(&mut child), Ok(None));
+         let destructor_accepts = accepted(&gate, requesters);
+         released.send(()).unwrap();
+@@ -229,12 +263,12 @@
+         let late_accepts = accepted(&gate, requesters);
+         if control == Control::RawCancel {
+             assert_eq!((selected, finished, result), (COMPLETED, false, None));
+-            println!("control raw_cancel lost_selected_result");
++            println!("control raw_cancel lost_selected_result_on_destination");
+         } else if control == Control::WrongRegistration {
+             assert_eq!((selected, finished, result), (COMPLETED, true, Some(COMPLETED)));
+-            println!("control refreshed_registration completed_selected_result");
+-        } else {
+-            println!("{} {requesters} {old} {current} {body_accepts} {selected} {cleanup_accepts} {} {destructor_accepts} {} {late_accepts}",
++            println!("control refreshed_registration completed_on_destination");
++        } else {
++            println!("{} {requesters} {old} {current} {body_accepts} {selected} {handoff_accepts} {cleanup_accepts} {} {destructor_accepts} {} {late_accepts} moved",
+                 u8::from(cancel_body), u8::from(finished), result.unwrap());
+         }
+         13

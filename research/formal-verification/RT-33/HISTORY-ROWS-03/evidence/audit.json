@@ -1,0 +1,61 @@
+{
+  "control": {
+    "calls": 22,
+    "commit_status": "PARTIALLY_VERIFIED",
+    "max_rpc_ns": 5561596408,
+    "outcomes": {
+      "domain": "BooleanReplayLimit",
+      "exact": "unsat"
+    },
+    "path": "/tmp/tmpmgvv0bld/packages/stdlib/0.9.42-history02",
+    "pins": {
+      "first": {
+        "format": "llmlang-bool-enumeration/v1",
+        "implementation_hash": "64af36a1ebdac06dde640e795d66d4c77a9a6dfbefd0e891a76a1eaa5c331745",
+        "obligation_hash": "9c1210396fed8c1fc4b081e7f12c6771748196b5a037a5cedad0d493c0610135",
+        "query_digest": "d5728530ab9acfe4d8481a62fff4c89a1a83a8901e6a7a019f05dcacf70f1fa8",
+        "run_id": "dfe26ec24b323410a50de41441e9965b8f3890e09571da6133735b51eb3b766a"
+      },
+      "zip": {
+        "format": "llmlang-bool-enumeration/v1",
+        "implementation_hash": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+        "obligation_hash": "f8c1c252856425c027e6803d899aa890f24df64e4ed9c4fa44fe58d908ae0448",
+        "query_digest": "441e176e646cd06adde03880dfe0f04e93781653ba02eea1f0010d8cada2a048",
+        "run_id": "b108a09145fae3d50ff959fd430dbda019a16a5be9d967018ec88b6747424df8"
+      }
+    },
+    "rpc_ns": 17351487738,
+    "snapshot": "d71835992cdd8b0e9068b8b32bcaa083e2d2746da7027b2c5f73a4daa35949cd",
+    "workspace": "workspace-ea5463162b562c2e9546dd78c066926d-1"
+  },
+  "exhaustion": {
+    "calls": 24,
+    "commit_status": "PARTIALLY_VERIFIED",
+    "max_rpc_ns": 5253554376,
+    "outcomes": {
+      "aggregate": "BooleanHistoryLimit",
+      "domain": "BooleanReplayLimit",
+      "exact": "unsat"
+    },
+    "path": "/tmp/tmpqi1djq82/packages/stdlib/0.9.42-history02",
+    "pins": {
+      "first": {
+        "format": "llmlang-bool-enumeration/v1",
+        "implementation_hash": "64af36a1ebdac06dde640e795d66d4c77a9a6dfbefd0e891a76a1eaa5c331745",
+        "obligation_hash": "9c1210396fed8c1fc4b081e7f12c6771748196b5a037a5cedad0d493c0610135",
+        "query_digest": "d5728530ab9acfe4d8481a62fff4c89a1a83a8901e6a7a019f05dcacf70f1fa8",
+        "run_id": "f5c444e6221dbd5f9a7341b432fd3e4a608d21fc9a0cfcc3697e9300647ef49f"
+      },
+      "zip": {
+        "format": "llmlang-bool-enumeration/v1",
+        "implementation_hash": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+        "obligation_hash": "f8c1c252856425c027e6803d899aa890f24df64e4ed9c4fa44fe58d908ae0448",
+        "query_digest": "441e176e646cd06adde03880dfe0f04e93781653ba02eea1f0010d8cada2a048",
+        "run_id": "62eb633b0dbf63b1d145939398e41d396c82db4b0cc6d1f201b23705a54e65d3"
+      }
+    },
+    "rpc_ns": 18369101223,
+    "snapshot": "ce194babbedd8d2861c7e8447ff4e573c17a86bc665802410907177d02e93e1b",
+    "workspace": "workspace-860dd2307ac7e4b1e638232ec6823c34-1"
+  }
+}

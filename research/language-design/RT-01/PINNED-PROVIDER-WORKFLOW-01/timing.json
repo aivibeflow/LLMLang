@@ -1,0 +1,1064 @@
+{
+  "affinity": [
+    4
+  ],
+  "host": "6.18.64",
+  "rows": [
+    {
+      "feedback": "generic",
+      "first_model": {
+        "caller": 735064945,
+        "helper": 1286446916
+      },
+      "first_tools": [
+        {
+          "ns": 4815932,
+          "tool": "create_package"
+        },
+        {
+          "ns": 13953613,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 18506650,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 2644931,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 2862782,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 1544799497,
+          "tool": "verify_workspace"
+        }
+      ],
+      "id": "t03",
+      "repair_model": {
+        "caller": 488292197,
+        "helper": 876018229
+      },
+      "repair_tools": [
+        {
+          "ns": 3787306,
+          "tool": "create_package"
+        },
+        {
+          "ns": 8182241,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 13599771,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 2750427,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 2403461,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 848006332,
+          "tool": "verify_workspace"
+        }
+      ],
+      "route": "semantic"
+    },
+    {
+      "feedback": "witness",
+      "first_model": {
+        "caller": 728826775,
+        "helper": 1195067371
+      },
+      "first_tools": [
+        {
+          "ns": 5989904,
+          "tool": "create_package"
+        },
+        {
+          "ns": 8953073,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 19428082,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 4463591,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 6062931,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 946781413,
+          "tool": "verify_workspace"
+        }
+      ],
+      "id": "t03",
+      "repair_model": {
+        "caller": 841400836,
+        "helper": 1246083208
+      },
+      "repair_tools": [
+        {
+          "ns": 11474744,
+          "tool": "create_package"
+        },
+        {
+          "ns": 14899860,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 20323119,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 7237204,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 3524106,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 1055325626,
+          "tool": "verify_workspace"
+        }
+      ],
+      "route": "semantic"
+    },
+    {
+      "feedback": "generic",
+      "first_model": {
+        "caller": 685049791,
+        "helper": 1283148204
+      },
+      "first_tools": [
+        {
+          "ns": 7641578,
+          "tool": "create_package"
+        },
+        {
+          "ns": 12683229,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 15562918,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 2634288,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 2664079,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 820135685,
+          "tool": "verify_workspace"
+        }
+      ],
+      "id": "t03",
+      "repair_model": {
+        "caller": 500906760,
+        "helper": 874041446
+      },
+      "repair_tools": [
+        {
+          "ns": 5442839,
+          "tool": "create_package"
+        },
+        {
+          "ns": 11366341,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 14657719,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 2502485,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 2802492,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 819271172,
+          "tool": "verify_workspace"
+        }
+      ],
+      "route": "text"
+    },
+    {
+      "feedback": "witness",
+      "first_model": {
+        "caller": 730422237,
+        "helper": 1252852236
+      },
+      "first_tools": [
+        {
+          "ns": 7219050,
+          "tool": "create_package"
+        },
+        {
+          "ns": 14144260,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 18680246,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 3006713,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 2457182,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 880444444,
+          "tool": "verify_workspace"
+        }
+      ],
+      "id": "t03",
+      "repair_model": {
+        "caller": 769116979,
+        "helper": 1159128334
+      },
+      "repair_tools": [
+        {
+          "ns": 6205314,
+          "tool": "create_package"
+        },
+        {
+          "ns": 10878060,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 17036390,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 3027082,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 3420949,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 901237285,
+          "tool": "verify_workspace"
+        }
+      ],
+      "route": "text"
+    },
+    {
+      "feedback": "witness",
+      "first_model": {
+        "caller": 1110968862,
+        "helper": 2357089137
+      },
+      "first_tools": [
+        {
+          "ns": 10739990,
+          "tool": "create_package"
+        },
+        {
+          "ns": 21438550,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 29612375,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 3798088,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 3546867,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 988850276,
+          "tool": "verify_workspace"
+        }
+      ],
+      "id": "t04",
+      "repair_model": {
+        "caller": 1137600527,
+        "helper": 2326199301
+      },
+      "repair_tools": [
+        {
+          "ns": 14885741,
+          "tool": "create_package"
+        },
+        {
+          "ns": 19706930,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 30028963,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 3368125,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 3494897,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 1019871351,
+          "tool": "verify_workspace"
+        }
+      ],
+      "route": "semantic"
+    },
+    {
+      "feedback": "generic",
+      "first_model": {
+        "caller": 1040623654,
+        "helper": 2450714338
+      },
+      "first_tools": [
+        {
+          "ns": 12088336,
+          "tool": "create_package"
+        },
+        {
+          "ns": 23866179,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 26654605,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 3901068,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 4134929,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 908315199,
+          "tool": "verify_workspace"
+        }
+      ],
+      "id": "t04",
+      "repair_model": {
+        "caller": 778435481,
+        "helper": 1869464065
+      },
+      "repair_tools": [
+        {
+          "ns": 15516603,
+          "tool": "create_package"
+        },
+        {
+          "ns": 28290519,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 32632478,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 3880315,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 4191769,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 1129574324,
+          "tool": "verify_workspace"
+        }
+      ],
+      "route": "text"
+    },
+    {
+      "feedback": "witness",
+      "first_model": {
+        "caller": 1907727921,
+        "helper": 3368372152
+      },
+      "first_tools": [
+        {
+          "ns": 27777323,
+          "tool": "create_package"
+        },
+        {
+          "ns": 68311707,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 72890687,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 8707839,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 8590681,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 1364752878,
+          "tool": "verify_workspace"
+        }
+      ],
+      "id": "t04",
+      "repair_model": {
+        "caller": 1276859382,
+        "helper": 2332336492
+      },
+      "repair_tools": [
+        {
+          "ns": 15262469,
+          "tool": "create_package"
+        },
+        {
+          "ns": 27324207,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 30350976,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 3980743,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 4166417,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 1053451239,
+          "tool": "verify_workspace"
+        }
+      ],
+      "route": "text"
+    },
+    {
+      "feedback": "generic",
+      "first_model": {
+        "caller": 1049853635,
+        "helper": 2774584234
+      },
+      "first_tools": [
+        {
+          "ns": 16778209,
+          "tool": "create_package"
+        },
+        {
+          "ns": 27609743,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 35731187,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 3868136,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 4782890,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 1086477481,
+          "tool": "verify_workspace"
+        }
+      ],
+      "id": "t04",
+      "repair_model": {
+        "caller": 811881576,
+        "helper": 2005589155
+      },
+      "repair_tools": [
+        {
+          "ns": 20470548,
+          "tool": "create_package"
+        },
+        {
+          "ns": 29494746,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 30468662,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 3556550,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 3257096,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 1064180629,
+          "tool": "verify_workspace"
+        }
+      ],
+      "route": "semantic"
+    },
+    {
+      "feedback": "generic",
+      "first_model": {
+        "caller": 779584982,
+        "helper": 1148242387
+      },
+      "first_tools": [
+        {
+          "ns": 18778797,
+          "tool": "create_package"
+        },
+        {
+          "ns": 31069298,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 30483578,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 3006841,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 4416498,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 1130283471,
+          "tool": "verify_workspace"
+        },
+        {
+          "ns": 307318393,
+          "tool": "commit_workspace"
+        },
+        {
+          "ns": 611236589,
+          "tool": "build_package"
+        },
+        {
+          "ns": 101725057,
+          "tool": "independent_native_evaluator"
+        },
+        {
+          "ns": 18666326,
+          "tool": "open_workspace"
+        },
+        {
+          "ns": 38319392,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 920644325,
+          "tool": "commit_workspace"
+        },
+        {
+          "ns": 235298656,
+          "tool": "build_package"
+        },
+        {
+          "ns": 72256999,
+          "tool": "independent_native_evaluator"
+        }
+      ],
+      "id": "t03_hold",
+      "repair_model": null,
+      "repair_tools": null,
+      "route": "semantic"
+    },
+    {
+      "feedback": "witness",
+      "first_model": {
+        "caller": 790773543,
+        "helper": 1236463319
+      },
+      "first_tools": [
+        {
+          "ns": 21879665,
+          "tool": "create_package"
+        },
+        {
+          "ns": 25791226,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 33593775,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 8750096,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 8170180,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 321646504,
+          "tool": "verify_workspace"
+        },
+        {
+          "ns": 285690343,
+          "tool": "commit_workspace"
+        },
+        {
+          "ns": 319222664,
+          "tool": "build_package"
+        },
+        {
+          "ns": 112538496,
+          "tool": "independent_native_evaluator"
+        },
+        {
+          "ns": 34953581,
+          "tool": "open_workspace"
+        },
+        {
+          "ns": 37932572,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 336396222,
+          "tool": "commit_workspace"
+        },
+        {
+          "ns": 295525654,
+          "tool": "build_package"
+        },
+        {
+          "ns": 97321514,
+          "tool": "independent_native_evaluator"
+        }
+      ],
+      "id": "t03_hold",
+      "repair_model": null,
+      "repair_tools": null,
+      "route": "semantic"
+    },
+    {
+      "feedback": "generic",
+      "first_model": {
+        "caller": 684931389,
+        "helper": 1215955379
+      },
+      "first_tools": [
+        {
+          "ns": 25578510,
+          "tool": "create_package"
+        },
+        {
+          "ns": 25537343,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 75548955,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 8033742,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 5154831,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 455796300,
+          "tool": "verify_workspace"
+        },
+        {
+          "ns": 265457324,
+          "tool": "commit_workspace"
+        },
+        {
+          "ns": 279519721,
+          "tool": "build_package"
+        },
+        {
+          "ns": 82726616,
+          "tool": "independent_native_evaluator"
+        },
+        {
+          "ns": 18304997,
+          "tool": "open_workspace"
+        },
+        {
+          "ns": 29916986,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 294329694,
+          "tool": "commit_workspace"
+        },
+        {
+          "ns": 288033315,
+          "tool": "build_package"
+        },
+        {
+          "ns": 79255649,
+          "tool": "independent_native_evaluator"
+        }
+      ],
+      "id": "t03_hold",
+      "repair_model": null,
+      "repair_tools": null,
+      "route": "text"
+    },
+    {
+      "feedback": "witness",
+      "first_model": {
+        "caller": 686222995,
+        "helper": 1125992888
+      },
+      "first_tools": [
+        {
+          "ns": 17286915,
+          "tool": "create_package"
+        },
+        {
+          "ns": 23734705,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 30833573,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 6014321,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 3248550,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 263856086,
+          "tool": "verify_workspace"
+        },
+        {
+          "ns": 261970493,
+          "tool": "commit_workspace"
+        },
+        {
+          "ns": 220911678,
+          "tool": "build_package"
+        },
+        {
+          "ns": 81938588,
+          "tool": "independent_native_evaluator"
+        },
+        {
+          "ns": 17579336,
+          "tool": "open_workspace"
+        },
+        {
+          "ns": 30328209,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 303802100,
+          "tool": "commit_workspace"
+        },
+        {
+          "ns": 242637498,
+          "tool": "build_package"
+        },
+        {
+          "ns": 76722270,
+          "tool": "independent_native_evaluator"
+        }
+      ],
+      "id": "t03_hold",
+      "repair_model": null,
+      "repair_tools": null,
+      "route": "text"
+    },
+    {
+      "feedback": "witness",
+      "first_model": {
+        "caller": 1041172363,
+        "helper": 2329156303
+      },
+      "first_tools": [
+        {
+          "ns": 19223977,
+          "tool": "create_package"
+        },
+        {
+          "ns": 31057774,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 38017492,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 6690959,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 10485059,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 984729811,
+          "tool": "verify_workspace"
+        }
+      ],
+      "id": "t04_hold",
+      "repair_model": {
+        "caller": 1131926793,
+        "helper": 2260089962
+      },
+      "repair_tools": [
+        {
+          "ns": 19305013,
+          "tool": "create_package"
+        },
+        {
+          "ns": 28730586,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 40575081,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 5466460,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 6374113,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 972045875,
+          "tool": "verify_workspace"
+        }
+      ],
+      "route": "semantic"
+    },
+    {
+      "feedback": "generic",
+      "first_model": {
+        "caller": 1115787578,
+        "helper": 2356829739
+      },
+      "first_tools": [
+        {
+          "ns": 26025244,
+          "tool": "create_package"
+        },
+        {
+          "ns": 34558610,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 39136033,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 3935799,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 4276250,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 916036058,
+          "tool": "verify_workspace"
+        }
+      ],
+      "id": "t04_hold",
+      "repair_model": {
+        "caller": 720357941,
+        "helper": 1739031196
+      },
+      "repair_tools": [
+        {
+          "ns": 20328058,
+          "tool": "create_package"
+        },
+        {
+          "ns": 35645154,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 46067728,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 4673735,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 6623184,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 982586288,
+          "tool": "verify_workspace"
+        }
+      ],
+      "route": "text"
+    },
+    {
+      "feedback": "witness",
+      "first_model": {
+        "caller": 1047420696,
+        "helper": 2309701032
+      },
+      "first_tools": [
+        {
+          "ns": 23541121,
+          "tool": "create_package"
+        },
+        {
+          "ns": 42943758,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 47140513,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 4904339,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 7801566,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 1035847841,
+          "tool": "verify_workspace"
+        }
+      ],
+      "id": "t04_hold",
+      "repair_model": {
+        "caller": 1232285285,
+        "helper": 2285559654
+      },
+      "repair_tools": [
+        {
+          "ns": 34883233,
+          "tool": "create_package"
+        },
+        {
+          "ns": 47090761,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 44516792,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 3797522,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 2971463,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 985104524,
+          "tool": "verify_workspace"
+        }
+      ],
+      "route": "text"
+    },
+    {
+      "feedback": "generic",
+      "first_model": {
+        "caller": 1122627929,
+        "helper": 2414328927
+      },
+      "first_tools": [
+        {
+          "ns": 60157230,
+          "tool": "create_package"
+        },
+        {
+          "ns": 58820437,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 45672672,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 4224687,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 8424315,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 1275947123,
+          "tool": "verify_workspace"
+        }
+      ],
+      "id": "t04_hold",
+      "repair_model": {
+        "caller": 848870634,
+        "helper": 2214747369
+      },
+      "repair_tools": [
+        {
+          "ns": 47614255,
+          "tool": "create_package"
+        },
+        {
+          "ns": 76696834,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 41395338,
+          "tool": "apply_change_set"
+        },
+        {
+          "ns": 4180669,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 4027476,
+          "tool": "read_resource"
+        },
+        {
+          "ns": 1049230820,
+          "tool": "verify_workspace"
+        }
+      ],
+      "route": "semantic"
+    }
+  ]
+}

@@ -1,0 +1,1417 @@
+{
+  "graph": {
+    "by_operation": {
+      "Acknowledge": 800,
+      "Append": 70,
+      "Apply": 514,
+      "Emit": 592,
+      "Replicate": 592,
+      "Send": 800
+    },
+    "edge_rows": 3368,
+    "edges": 3368,
+    "states": 1213
+  },
+  "guards": {
+    "ack": {
+      "contract_ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "incoming",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "recorded",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "incoming",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "recorded",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": ">",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "incoming",
+            "type": "I64"
+          },
+          {
+            "name": "recorded",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  },
+                  {
+                    "name": "incoming",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "incoming",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "recorded",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "recorded",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "identities": {
+        "contract": "d3ac2f77382f1dc481902c9f4a8d8ef4f2900ab88714eb93b0537413c336bbff",
+        "function": "77b98914df445bb4135cc7fc8ef6327bf767aab2202daa79cdd7d2d208af5b95",
+        "interface": "d4654b11d924c7e71e4016dda367da84fdfb781951c7b7310f817a6fe202e799"
+      }
+    },
+    "append": {
+      "contract_ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "index",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1"
+                          }
+                        ],
+                        "op": "!=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "length",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "!=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "index",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "2"
+                          }
+                        ],
+                        "op": "!=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "length",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1"
+                          }
+                        ],
+                        "op": "!=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "and",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "name": "index",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "1"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "length",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "0"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "and",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "name": "index",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "2"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "length",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "1"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "and",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "index",
+            "type": "I64"
+          },
+          {
+            "name": "length",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  },
+                  {
+                    "name": "index",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "index",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "length",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "length",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "identities": {
+        "contract": "199be6ce98387730c82017790214543d9c56d1b77809551011081203fa5a1c5c",
+        "function": "5fc539ec52c95ba359bc9d384509df7d6b6efb472f3d0f6fbe14695ec0db0440",
+        "interface": "e090235df21fd46389b2a2a19d955bb3dd97bb2dc68326d008b29fa77f2f71d4"
+      }
+    },
+    "apply": {
+      "contract_ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "bound",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "count",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "bound",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "count",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": ">",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "bound",
+            "type": "I64"
+          },
+          {
+            "name": "count",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "bound",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "bound",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "count",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "count",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "identities": {
+        "contract": "3720a33d116bc1a30adfa492433562890f849873a5b36d9faf4efaf4f4a8fd7b",
+        "function": "9a24afdf72be5c845cb72bd43059214f3da3962dd6a23a92c9e4e54c41bcdc52",
+        "interface": "2e4efb9928a1d7606934369eac39034b0f8e85474a7b2cf5e04e3553290558b9"
+      }
+    }
+  },
+  "java": "openjdk version \"21.0.13\" 2026-10-20",
+  "model_sha256": "585fc639bd8314ecc32651b50aac587011aebee3c456b9f53e0946e89cab9366",
+  "python": "3.12.14",
+  "runtime": [
+    {
+      "acknowledgements": [],
+      "applied": 0,
+      "balance": 0,
+      "commit": 0,
+      "journal": [],
+      "operation": "leader records X",
+      "reply": [
+        "Pending",
+        1
+      ],
+      "status": [
+        [
+          "Pending",
+          1
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [],
+      "applied": 0,
+      "balance": 0,
+      "commit": 0,
+      "journal": [],
+      "operation": "leader records Y",
+      "reply": [
+        "Pending",
+        2
+      ],
+      "status": [
+        [
+          "Pending",
+          1
+        ],
+        [
+          "Pending",
+          2
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [],
+      "applied": 0,
+      "balance": 0,
+      "commit": 0,
+      "journal": [],
+      "operation": "B sees 2 first",
+      "reply": [
+        "Gap",
+        1
+      ],
+      "status": [
+        [
+          "Pending",
+          1
+        ],
+        [
+          "Pending",
+          2
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [],
+      "applied": 0,
+      "balance": 0,
+      "commit": 0,
+      "journal": [],
+      "operation": "B persists 1",
+      "reply": [
+        "Durable",
+        1
+      ],
+      "status": [
+        [
+          "Pending",
+          1
+        ],
+        [
+          "Pending",
+          2
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [],
+      "applied": 0,
+      "balance": 0,
+      "commit": 0,
+      "journal": [],
+      "operation": "B persists 2",
+      "reply": [
+        "Durable",
+        2
+      ],
+      "status": [
+        [
+          "Pending",
+          1
+        ],
+        [
+          "Pending",
+          2
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [],
+      "applied": 0,
+      "balance": 0,
+      "commit": 0,
+      "journal": [],
+      "operation": "application before ack",
+      "reply": "Pending",
+      "status": [
+        [
+          "Pending",
+          1
+        ],
+        [
+          "Pending",
+          2
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [],
+      "applied": 0,
+      "balance": 0,
+      "commit": 0,
+      "journal": [],
+      "operation": "B repeats old entry and acknowledges through 2",
+      "reply": [
+        "Durable",
+        2
+      ],
+      "status": [
+        [
+          "Pending",
+          1
+        ],
+        [
+          "Pending",
+          2
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [],
+      "applied": 0,
+      "balance": 0,
+      "commit": 0,
+      "journal": [],
+      "operation": "malformed prefix",
+      "reply": "Ignored",
+      "status": [
+        [
+          "Pending",
+          1
+        ],
+        [
+          "Pending",
+          2
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [],
+      "applied": 0,
+      "balance": 0,
+      "commit": 0,
+      "journal": [],
+      "operation": "unknown sender",
+      "reply": "Ignored",
+      "status": [
+        [
+          "Pending",
+          1
+        ],
+        [
+          "Pending",
+          2
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [],
+      "applied": 0,
+      "balance": 0,
+      "commit": 0,
+      "journal": [],
+      "operation": "mismatched follower entry",
+      "reply": [
+        "Conflict"
+      ],
+      "status": [
+        [
+          "Pending",
+          1
+        ],
+        [
+          "Pending",
+          2
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [
+        [
+          "B",
+          2
+        ]
+      ],
+      "applied": 0,
+      "balance": 0,
+      "commit": 2,
+      "journal": [],
+      "operation": "B acknowledgement through 2",
+      "reply": "Recorded",
+      "status": [
+        [
+          "Pending",
+          1
+        ],
+        [
+          "Pending",
+          2
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [
+        [
+          "B",
+          2
+        ]
+      ],
+      "applied": 0,
+      "balance": 0,
+      "commit": 2,
+      "journal": [],
+      "operation": "delayed B acknowledgement through 1",
+      "reply": "Recorded",
+      "status": [
+        [
+          "Pending",
+          1
+        ],
+        [
+          "Pending",
+          2
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [
+        [
+          "B",
+          2
+        ]
+      ],
+      "applied": 0,
+      "balance": 0,
+      "commit": 2,
+      "journal": [],
+      "operation": "C persists 1",
+      "reply": [
+        "Durable",
+        1
+      ],
+      "status": [
+        [
+          "Pending",
+          1
+        ],
+        [
+          "Pending",
+          2
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [
+        [
+          "B",
+          2
+        ],
+        [
+          "C",
+          1
+        ]
+      ],
+      "applied": 0,
+      "balance": 0,
+      "commit": 2,
+      "journal": [],
+      "operation": "C delayed shorter acknowledgement",
+      "reply": "Recorded",
+      "status": [
+        [
+          "Pending",
+          1
+        ],
+        [
+          "Pending",
+          2
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [
+        [
+          "B",
+          2
+        ],
+        [
+          "C",
+          1
+        ]
+      ],
+      "applied": 1,
+      "balance": 2,
+      "commit": 2,
+      "journal": [
+        [
+          1,
+          "X",
+          2
+        ]
+      ],
+      "operation": "apply 1",
+      "reply": [
+        "Credited",
+        1,
+        2
+      ],
+      "status": [
+        [
+          "Credited",
+          1,
+          2
+        ],
+        [
+          "Pending",
+          2
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [
+        [
+          "B",
+          2
+        ],
+        [
+          "C",
+          1
+        ]
+      ],
+      "applied": 2,
+      "balance": 3,
+      "commit": 2,
+      "journal": [
+        [
+          1,
+          "X",
+          2
+        ],
+        [
+          2,
+          "Y",
+          3
+        ]
+      ],
+      "operation": "apply 2",
+      "reply": [
+        "Credited",
+        2,
+        3
+      ],
+      "status": [
+        [
+          "Credited",
+          1,
+          2
+        ],
+        [
+          "Credited",
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [
+        [
+          "B",
+          2
+        ],
+        [
+          "C",
+          1
+        ]
+      ],
+      "applied": 2,
+      "balance": 3,
+      "commit": 2,
+      "journal": [
+        [
+          1,
+          "X",
+          2
+        ],
+        [
+          2,
+          "Y",
+          3
+        ]
+      ],
+      "operation": "retry X after applying Y",
+      "reply": [
+        "Credited",
+        1,
+        2
+      ],
+      "status": [
+        [
+          "Credited",
+          1,
+          2
+        ],
+        [
+          "Credited",
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [
+        [
+          "B",
+          2
+        ],
+        [
+          "C",
+          1
+        ]
+      ],
+      "applied": 2,
+      "balance": 3,
+      "commit": 2,
+      "journal": [
+        [
+          1,
+          "X",
+          2
+        ],
+        [
+          2,
+          "Y",
+          3
+        ]
+      ],
+      "operation": "conflicting X amount",
+      "reply": "Conflict",
+      "status": [
+        [
+          "Credited",
+          1,
+          2
+        ],
+        [
+          "Credited",
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "acknowledgements": [
+        [
+          "B",
+          2
+        ],
+        [
+          "C",
+          1
+        ]
+      ],
+      "applied": 2,
+      "balance": 3,
+      "commit": 2,
+      "journal": [
+        [
+          1,
+          "X",
+          2
+        ],
+        [
+          2,
+          "Y",
+          3
+        ]
+      ],
+      "operation": "repeat application",
+      "reply": "Pending",
+      "status": [
+        [
+          "Credited",
+          1,
+          2
+        ],
+        [
+          "Credited",
+          2,
+          3
+        ]
+      ]
+    }
+  ],
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T38-replicated-log.md": "80a24c3a4d2cc5ef34c30d40d729a4b3875f2ef5f2c3ed08c722b57261263080",
+    "research/language-design/RT-01/T31-FIFO-MUTEX-01/run.py": "19cdee0645158f5f2a128987e9acbefec2b421dd58d99008a42cb88d72b663e0",
+    "research/language-design/RT-01/T38-REPLICATED-LOG-01/Log.template.tla": "89731b5de28051e863d2b4bb599e881314cd00721d9cf04aed9e24bb3c97bb50",
+    "research/language-design/RT-01/T38-REPLICATED-LOG-01/run.py": "bf37f9d20fbf6bb5e8faedf91d1bda6b662bee4739206465fb5791c5e4eabc1a"
+  },
+  "sqlite": "3.53.1",
+  "tlc": {
+    "early_apply": {
+      "distinct": 7,
+      "exit": 12,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Invariant Safety is violated.",
+        "Error: The behavior up to this point is:",
+        "State 1: <Initial predicate>",
+        "/\\ ack_sent = <<{}, {}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 0",
+        "/\\ sent = <<{}, {}>>",
+        "/\\ replica = <<0, 0>>",
+        "/\\ acknowledged = <<0, 0>>",
+        "/\\ leader = <<>>",
+        "",
+        "State 2: <LeaderAppend line 24, col 5 to line 26, col 73 of module Log>",
+        "/\\ ack_sent = <<{}, {}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 0",
+        "/\\ sent = <<{}, {}>>",
+        "/\\ replica = <<0, 0>>",
+        "/\\ acknowledged = <<0, 0>>",
+        "/\\ leader = <<1>>",
+        "",
+        "State 3: <Apply line 57, col 5 to line 59, col 72 of module Log>",
+        "/\\ ack_sent = <<{}, {}>>",
+        "/\\ applied = <<1>>",
+        "/\\ committed = 0",
+        "/\\ sent = <<{}, {}>>",
+        "/\\ replica = <<0, 0>>",
+        "/\\ acknowledged = <<0, 0>>",
+        "/\\ leader = <<1>>",
+        ""
+      ]
+    },
+    "no_ack_fairness": {
+      "distinct": 1213,
+      "exit": 13,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Temporal properties were violated.",
+        "",
+        "Error: The following behavior constitutes a counter-example:",
+        "",
+        "State 1: <Initial predicate>",
+        "/\\ ack_sent = <<{}, {}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 0",
+        "/\\ sent = <<{}, {}>>",
+        "/\\ replica = <<0, 0>>",
+        "/\\ acknowledged = <<0, 0>>",
+        "/\\ leader = <<>>",
+        "",
+        "State 2: <LeaderAppend line 24, col 5 to line 26, col 73 of module Log>",
+        "/\\ ack_sent = <<{}, {}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 0",
+        "/\\ sent = <<{}, {}>>",
+        "/\\ replica = <<0, 0>>",
+        "/\\ acknowledged = <<0, 0>>",
+        "/\\ leader = <<2>>",
+        "",
+        "State 3: <Send line 29, col 5 to line 33, col 75 of module Log>",
+        "/\\ ack_sent = <<{}, {}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 0",
+        "/\\ sent = <<{1}, {}>>",
+        "/\\ replica = <<0, 0>>",
+        "/\\ acknowledged = <<0, 0>>",
+        "/\\ leader = <<2>>",
+        "",
+        "State 4: <Send line 29, col 5 to line 33, col 75 of module Log>",
+        "/\\ ack_sent = <<{}, {}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 0",
+        "/\\ sent = <<{1}, {1}>>",
+        "/\\ replica = <<0, 0>>",
+        "/\\ acknowledged = <<0, 0>>",
+        "/\\ leader = <<2>>",
+        "",
+        "State 5: <Replicate line 36, col 5 to line 39, col 72 of module Log>",
+        "/\\ ack_sent = <<{}, {}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 0",
+        "/\\ sent = <<{1}, {1}>>",
+        "/\\ replica = <<1, 0>>",
+        "/\\ acknowledged = <<0, 0>>",
+        "/\\ leader = <<2>>",
+        "",
+        "State 6: <LeaderAppend line 24, col 5 to line 26, col 73 of module Log>",
+        "/\\ ack_sent = <<{}, {}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 0",
+        "/\\ sent = <<{1}, {1}>>",
+        "/\\ replica = <<1, 0>>",
+        "/\\ acknowledged = <<0, 0>>",
+        "/\\ leader = <<2, 1>>",
+        "",
+        "State 7: <Send line 29, col 5 to line 33, col 75 of module Log>",
+        "/\\ ack_sent = <<{}, {}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 0",
+        "/\\ sent = <<{1, 2}, {1}>>",
+        "/\\ replica = <<1, 0>>",
+        "/\\ acknowledged = <<0, 0>>",
+        "/\\ leader = <<2, 1>>",
+        "",
+        "State 8: <Replicate line 36, col 5 to line 39, col 72 of module Log>",
+        "/\\ ack_sent = <<{}, {}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 0",
+        "/\\ sent = <<{1, 2}, {1}>>",
+        "/\\ replica = <<1, 1>>",
+        "/\\ acknowledged = <<0, 0>>",
+        "/\\ leader = <<2, 1>>",
+        "",
+        "State 9: <Send line 29, col 5 to line 33, col 75 of module Log>",
+        "/\\ ack_sent = <<{}, {}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 0",
+        "/\\ sent = <<{1, 2}, {1, 2}>>",
+        "/\\ replica = <<1, 1>>",
+        "/\\ acknowledged = <<0, 0>>",
+        "/\\ leader = <<2, 1>>",
+        "",
+        "State 10: <Emit line 42, col 5 to line 45, col 71 of module Log>",
+        "/\\ ack_sent = <<{1}, {}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 0",
+        "/\\ sent = <<{1, 2}, {1, 2}>>",
+        "/\\ replica = <<1, 1>>",
+        "/\\ acknowledged = <<0, 0>>",
+        "/\\ leader = <<2, 1>>",
+        "",
+        "State 11: <Replicate line 36, col 5 to line 39, col 72 of module Log>",
+        "/\\ ack_sent = <<{1}, {}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 0",
+        "/\\ sent = <<{1, 2}, {1, 2}>>",
+        "/\\ replica = <<2, 1>>",
+        "/\\ acknowledged = <<0, 0>>",
+        "/\\ leader = <<2, 1>>",
+        "",
+        "State 12: <Acknowledge line 50, col 5 to line 54, col 57 of module Log>",
+        "/\\ ack_sent = <<{1}, {}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 1",
+        "/\\ sent = <<{1, 2}, {1, 2}>>",
+        "/\\ replica = <<2, 1>>",
+        "/\\ acknowledged = <<1, 0>>",
+        "/\\ leader = <<2, 1>>",
+        "",
+        "State 13: <Emit line 42, col 5 to line 45, col 71 of module Log>",
+        "/\\ ack_sent = <<{1}, {1}>>",
+        "/\\ applied = <<>>",
+        "/\\ committed = 1",
+        "/\\ sent = <<{1, 2}, {1, 2}>>",
+        "/\\ replica = <<2, 1>>",
+        "/\\ acknowledged = <<1, 0>>",
+        "/\\ leader = <<2, 1>>",
+        "",
+        "State 14: <Apply line 57, col 5 to line 59, col 72 of module Log>",
+        "/\\ ack_sent = <<{1}, {1}>>",
+        "/\\ applied = <<2>>",
+        "/\\ committed = 1",
+        "/\\ sent = <<{1, 2}, {1, 2}>>",
+        "/\\ replica = <<2, 1>>",
+        "/\\ acknowledged = <<1, 0>>",
+        "/\\ leader = <<2, 1>>",
+        "",
+        "State 15: <Replicate line 36, col 5 to line 39, col 72 of module Log>",
+        "/\\ ack_sent = <<{1}, {1}>>",
+        "/\\ applied = <<2>>",
+        "/\\ committed = 1",
+        "/\\ sent = <<{1, 2}, {1, 2}>>",
+        "/\\ replica = <<2, 2>>",
+        "/\\ acknowledged = <<1, 0>>",
+        "/\\ leader = <<2, 1>>",
+        "",
+        "State 16: <Emit line 42, col 5 to line 45, col 71 of module Log>",
+        "/\\ ack_sent = <<{1, 2}, {1}>>",
+        "/\\ applied = <<2>>",
+        "/\\ committed = 1",
+        "/\\ sent = <<{1, 2}, {1, 2}>>",
+        "/\\ replica = <<2, 2>>",
+        "/\\ acknowledged = <<1, 0>>",
+        "/\\ leader = <<2, 1>>",
+        "",
+        "State 17: <Acknowledge line 50, col 5 to line 54, col 57 of module Log>",
+        "/\\ ack_sent = <<{1, 2}, {1}>>",
+        "/\\ applied = <<2>>",
+        "/\\ committed = 1",
+        "/\\ sent = <<{1, 2}, {1, 2}>>",
+        "/\\ replica = <<2, 2>>",
+        "/\\ acknowledged = <<1, 1>>",
+        "/\\ leader = <<2, 1>>",
+        "",
+        "State 18: <Emit line 42, col 5 to line 45, col 71 of module Log>",
+        "/\\ ack_sent = <<{1, 2}, {1, 2}>>",
+        "/\\ applied = <<2>>",
+        "/\\ committed = 1",
+        "/\\ sent = <<{1, 2}, {1, 2}>>",
+        "/\\ replica = <<2, 2>>",
+        "/\\ acknowledged = <<1, 1>>",
+        "/\\ leader = <<2, 1>>",
+        "",
+        "State 19: Stuttering"
+      ]
+    },
+    "progress": {
+      "distinct": 1213,
+      "exit": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    },
+    "safety": {
+      "distinct": 1213,
+      "exit": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    }
+  },
+  "tlc_sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+}

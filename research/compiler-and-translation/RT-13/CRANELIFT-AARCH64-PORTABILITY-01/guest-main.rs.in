@@ -1,0 +1,31 @@
+unsafe extern "C" {
+    fn bench(entry: Entry, path: *const std::ffi::c_char) -> std::ffi::c_int;
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut args = std::env::args().skip(1);
+    let policy = match args.next().as_deref() {
+        Some("reference") => Policy::Preserving,
+        Some("reverse") => Policy::ReverseEffects,
+        _ => return Err("missing policy".into()),
+    };
+    let input = std::ffi::CString::new(args.next().ok_or("missing oracle path")?)?;
+    if args.next().is_some() {
+        return Err("unexpected arguments".into());
+    }
+    let start = std::time::Instant::now();
+    let (module, entry, _, code) = make_entry("speed", policy)?;
+    let elapsed = start.elapsed().as_nanos();
+    let verdict = unsafe { bench(entry, input.as_ptr()) };
+    println!("materialization {elapsed}");
+    print!("code");
+    for byte in code {
+        print!(" {byte:02x}");
+    }
+    println!();
+    drop(module);
+    if verdict != 0 {
+        std::process::exit(verdict);
+    }
+    Ok(())
+}

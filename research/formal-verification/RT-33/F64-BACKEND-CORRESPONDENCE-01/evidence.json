@@ -1,0 +1,950 @@
+{
+  "binary_sha256": {
+    "llmlang-server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "cases": {
+    "all_bits_preserved": {
+      "capture": {
+        "path": "all_bits_preserved.smt2",
+        "sha256": "4136384a57d85eb95c147f3348c0c5e2e75594f7f85b5bea93765984200af5f3"
+      },
+      "checks": {
+        "body_conformance": {
+          "contract_hash": "12df3e94107b1bedf185e7ae768d0e81f648ed5c30d09fbe1c3f8c8e7d85cafb",
+          "implementation_hash": "17f81c64e9a1569e381b92dbe2daeb793201b116b3d669d562e21dce91f1656b",
+          "kind": "body_conformance",
+          "provided_contract_hash": "12df3e94107b1bedf185e7ae768d0e81f648ed5c30d09fbe1c3f8c8e7d85cafb",
+          "status": "VERIFIED"
+        },
+        "public_refinement": {
+          "contract_hash": "12df3e94107b1bedf185e7ae768d0e81f648ed5c30d09fbe1c3f8c8e7d85cafb",
+          "implementation_hash": "17f81c64e9a1569e381b92dbe2daeb793201b116b3d669d562e21dce91f1656b",
+          "interface_hash": "f3d4176f9b3184c0478d691f3af1bf7587212711a015f9323f1055b709c28c79",
+          "kind": "public_refinement",
+          "provided_contract_hash": "12df3e94107b1bedf185e7ae768d0e81f648ed5c30d09fbe1c3f8c8e7d85cafb",
+          "status": "VERIFIED"
+        }
+      },
+      "publication": {
+        "binding": {
+          "arch": "x86_64",
+          "implHash": "17f81c64e9a1569e381b92dbe2daeb793201b116b3d669d562e21dce91f1656b",
+          "interfaceHash": "f3d4176f9b3184c0478d691f3af1bf7587212711a015f9323f1055b709c28c79",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "c_abi_result": {
+          "code": "ValidationFailed",
+          "message": "type \"F64\" has no supported C export representation"
+        }
+      },
+      "queries": {
+        "body_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff"
+            ],
+            [
+              "0x7ff0000000000000"
+            ],
+            [
+              "0xfff0000000000000"
+            ],
+            [
+              "0x7ff8000000000001"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "body_postcondition": {
+          "concrete_checks": 10,
+          "satisfiable_words": [],
+          "unbound": "unsat"
+        },
+        "provider_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff"
+            ],
+            [
+              "0x7ff0000000000000"
+            ],
+            [
+              "0xfff0000000000000"
+            ],
+            [
+              "0x7ff8000000000001"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "provider_guarantee_projection": "unsat",
+        "provider_precondition": {
+          "concrete_checks": 10,
+          "satisfiable_words": [],
+          "unbound": "unsat"
+        }
+      }
+    },
+    "collapsed_zero_sign": {
+      "capture": {
+        "path": "collapsed_zero_sign.smt2",
+        "sha256": "fc0cc8bd38abcd8e6b0d45c8170ca5ec93344ab666ad3841177be050453195c1"
+      },
+      "checks": {
+        "body_conformance": {
+          "contract_hash": "e493631da654ba5c15dfd2b5bea04abba3f6fd7b055539ebd29256c11232ba18",
+          "counterexample": {
+            "result": {
+              "bits": "0x0000000000000000",
+              "type": "F64"
+            },
+            "value": {
+              "bits": "0x8000000000000000",
+              "type": "F64"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "e99a35357a0ea60018030eaf35f68761aa87593203c521989004be221de13ed5",
+          "kind": "body_conformance",
+          "predicate": "exact(result, value)",
+          "provided_contract_hash": "e493631da654ba5c15dfd2b5bea04abba3f6fd7b055539ebd29256c11232ba18",
+          "rule_hash": "b09fcadc2ee2d78d8b0d50e90956d712fa76310ebb0232c2dba3f2d7b88b4218",
+          "status": "REJECTED"
+        },
+        "public_refinement": {
+          "contract_hash": "e493631da654ba5c15dfd2b5bea04abba3f6fd7b055539ebd29256c11232ba18",
+          "implementation_hash": "e99a35357a0ea60018030eaf35f68761aa87593203c521989004be221de13ed5",
+          "interface_hash": "89cbcf59523b51e94643dd106c6cefcaa885d35bdaf357706c624e9e7ff43a8d",
+          "kind": "public_refinement",
+          "provided_contract_hash": "e493631da654ba5c15dfd2b5bea04abba3f6fd7b055539ebd29256c11232ba18",
+          "status": "VERIFIED"
+        }
+      },
+      "publication": {
+        "code": "VerificationFailed"
+      },
+      "queries": {
+        "body_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "body_postcondition": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x8000000000000000"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "provider_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "provider_guarantee_projection": "unsat",
+        "provider_precondition": {
+          "concrete_checks": 10,
+          "satisfiable_words": [],
+          "unbound": "unsat"
+        }
+      }
+    },
+    "exact_implies_finite": {
+      "capture": {
+        "path": "exact_implies_finite.smt2",
+        "sha256": "7c77e96a2c46b961d7d42f2772d878071ef418d003c6a34ebd845c164ec76761"
+      },
+      "checks": {
+        "body_conformance": {
+          "contract_hash": "b62c377e1007a294f93debffc09ddd6a1506300c25d342b8894ab5a3e5ae5974",
+          "implementation_hash": "d6ce749318ce94d040614f7e0d9dcf45a820cf0a8523d926e9bb08362fffdf4e",
+          "kind": "body_conformance",
+          "provided_contract_hash": "b62c377e1007a294f93debffc09ddd6a1506300c25d342b8894ab5a3e5ae5974",
+          "status": "VERIFIED"
+        },
+        "public_refinement": {
+          "contract_hash": "dacae09d1ba0964649f36f72699ce6b24b7ba87e0796dd74f8b47e74408870d5",
+          "implementation_hash": "d6ce749318ce94d040614f7e0d9dcf45a820cf0a8523d926e9bb08362fffdf4e",
+          "interface_hash": "3a175b3f7c075f25b243dc5d36daabc3c3d4fc051fc17f7bc062513a65134d0b",
+          "kind": "public_refinement",
+          "provided_contract_hash": "b62c377e1007a294f93debffc09ddd6a1506300c25d342b8894ab5a3e5ae5974",
+          "status": "VERIFIED"
+        }
+      },
+      "publication": {
+        "binding": {
+          "arch": "x86_64",
+          "implHash": "d6ce749318ce94d040614f7e0d9dcf45a820cf0a8523d926e9bb08362fffdf4e",
+          "interfaceHash": "3a175b3f7c075f25b243dc5d36daabc3c3d4fc051fc17f7bc062513a65134d0b",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "c_abi_result": {
+          "code": "ValidationFailed",
+          "message": "type \"F64\" has no supported C export representation"
+        }
+      },
+      "queries": {
+        "body_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "body_postcondition": {
+          "concrete_checks": 10,
+          "satisfiable_words": [],
+          "unbound": "unsat"
+        },
+        "provider_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "provider_guarantee_projection": "unsat",
+        "provider_precondition": {
+          "concrete_checks": 10,
+          "satisfiable_words": [],
+          "unbound": "unsat"
+        },
+        "public_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff"
+            ]
+          ],
+          "unbound": "sat"
+        }
+      }
+    },
+    "finite_exact": {
+      "capture": {
+        "path": "finite_exact.smt2",
+        "sha256": "38164605ae4278f6b630e7adeeb5045a0cf5fc5dddce25815e605db6a1c27dba"
+      },
+      "checks": {
+        "body_conformance": {
+          "contract_hash": "b62c377e1007a294f93debffc09ddd6a1506300c25d342b8894ab5a3e5ae5974",
+          "implementation_hash": "d6ce749318ce94d040614f7e0d9dcf45a820cf0a8523d926e9bb08362fffdf4e",
+          "kind": "body_conformance",
+          "provided_contract_hash": "b62c377e1007a294f93debffc09ddd6a1506300c25d342b8894ab5a3e5ae5974",
+          "status": "VERIFIED"
+        },
+        "public_refinement": {
+          "contract_hash": "b62c377e1007a294f93debffc09ddd6a1506300c25d342b8894ab5a3e5ae5974",
+          "implementation_hash": "d6ce749318ce94d040614f7e0d9dcf45a820cf0a8523d926e9bb08362fffdf4e",
+          "interface_hash": "0a31667a8b809d32861251cdbcb49a66fd99e524dfbc618a22755d9f7858ea07",
+          "kind": "public_refinement",
+          "provided_contract_hash": "b62c377e1007a294f93debffc09ddd6a1506300c25d342b8894ab5a3e5ae5974",
+          "status": "VERIFIED"
+        }
+      },
+      "publication": {
+        "binding": {
+          "arch": "x86_64",
+          "implHash": "d6ce749318ce94d040614f7e0d9dcf45a820cf0a8523d926e9bb08362fffdf4e",
+          "interfaceHash": "0a31667a8b809d32861251cdbcb49a66fd99e524dfbc618a22755d9f7858ea07",
+          "os": "",
+          "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "c_abi_result": {
+          "code": "ValidationFailed",
+          "message": "type \"F64\" has no supported C export representation"
+        }
+      },
+      "queries": {
+        "body_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "body_postcondition": {
+          "concrete_checks": 10,
+          "satisfiable_words": [],
+          "unbound": "unsat"
+        },
+        "provider_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "provider_guarantee_projection": "unsat",
+        "provider_precondition": {
+          "concrete_checks": 10,
+          "satisfiable_words": [],
+          "unbound": "unsat"
+        }
+      }
+    },
+    "finite_not_exact": {
+      "capture": {
+        "path": "finite_not_exact.smt2",
+        "sha256": "21b3bb64c6888467470636ce0ec835043c2c816f252cfad677f1d22a069daa7f"
+      },
+      "checks": {
+        "body_conformance": {
+          "contract_hash": "dacae09d1ba0964649f36f72699ce6b24b7ba87e0796dd74f8b47e74408870d5",
+          "implementation_hash": "1b3a36ef7ab4abc9bd774de2346bd8686b7d07ef8786c59d4579085a65efad2a",
+          "kind": "body_conformance",
+          "provided_contract_hash": "dacae09d1ba0964649f36f72699ce6b24b7ba87e0796dd74f8b47e74408870d5",
+          "status": "VERIFIED"
+        },
+        "public_refinement": {
+          "contract_hash": "b62c377e1007a294f93debffc09ddd6a1506300c25d342b8894ab5a3e5ae5974",
+          "counterexample": {
+            "result": {
+              "bits": "0x7fefffdfffffffff",
+              "type": "F64"
+            },
+            "value": {
+              "bits": "0x8000000000000000",
+              "type": "F64"
+            }
+          },
+          "failed": "provider-guarantee",
+          "implementation_hash": "1b3a36ef7ab4abc9bd774de2346bd8686b7d07ef8786c59d4579085a65efad2a",
+          "interface_hash": "ecd015a776a68716234fa44692c0807adb05980cb546694f6afbb0723665eee7",
+          "kind": "public_refinement",
+          "predicate": "exact(result, value)",
+          "provided_contract_hash": "dacae09d1ba0964649f36f72699ce6b24b7ba87e0796dd74f8b47e74408870d5",
+          "rule_hash": "b09fcadc2ee2d78d8b0d50e90956d712fa76310ebb0232c2dba3f2d7b88b4218",
+          "status": "REJECTED"
+        }
+      },
+      "publication": {
+        "code": "VerificationFailed"
+      },
+      "queries": {
+        "body_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "body_postcondition": {
+          "concrete_checks": 10,
+          "satisfiable_words": [],
+          "unbound": "unsat"
+        },
+        "provider_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "provider_guarantee": {
+          "concrete_checks": 100,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000",
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000000",
+              "0x0000000000000001"
+            ],
+            [
+              "0x0000000000000000",
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x0000000000000000",
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x0000000000000000",
+              "0x7fefffffffffffff"
+            ],
+            [
+              "0x0000000000000000",
+              "0x8000000000000001"
+            ],
+            [
+              "0x8000000000000000",
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000",
+              "0x0000000000000001"
+            ],
+            [
+              "0x8000000000000000",
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x8000000000000000",
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x8000000000000000",
+              "0x7fefffffffffffff"
+            ],
+            [
+              "0x8000000000000000",
+              "0x8000000000000001"
+            ],
+            [
+              "0x0000000000000001",
+              "0x0000000000000000"
+            ],
+            [
+              "0x0000000000000001",
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001",
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x0000000000000001",
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x0000000000000001",
+              "0x7fefffffffffffff"
+            ],
+            [
+              "0x0000000000000001",
+              "0x8000000000000001"
+            ],
+            [
+              "0x000fffffffffffff",
+              "0x0000000000000000"
+            ],
+            [
+              "0x000fffffffffffff",
+              "0x8000000000000000"
+            ],
+            [
+              "0x000fffffffffffff",
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff",
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x000fffffffffffff",
+              "0x7fefffffffffffff"
+            ],
+            [
+              "0x000fffffffffffff",
+              "0x8000000000000001"
+            ],
+            [
+              "0x3ff0000000000000",
+              "0x0000000000000000"
+            ],
+            [
+              "0x3ff0000000000000",
+              "0x8000000000000000"
+            ],
+            [
+              "0x3ff0000000000000",
+              "0x0000000000000001"
+            ],
+            [
+              "0x3ff0000000000000",
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000",
+              "0x7fefffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000",
+              "0x8000000000000001"
+            ],
+            [
+              "0x7fefffffffffffff",
+              "0x0000000000000000"
+            ],
+            [
+              "0x7fefffffffffffff",
+              "0x8000000000000000"
+            ],
+            [
+              "0x7fefffffffffffff",
+              "0x0000000000000001"
+            ],
+            [
+              "0x7fefffffffffffff",
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x7fefffffffffffff",
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff",
+              "0x8000000000000001"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "provider_guarantee_projection": "sat",
+        "provider_precondition": {
+          "concrete_checks": 10,
+          "satisfiable_words": [],
+          "unbound": "unsat"
+        },
+        "public_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff"
+            ]
+          ],
+          "unbound": "sat"
+        }
+      }
+    },
+    "narrowed_domain": {
+      "capture": {
+        "path": "narrowed_domain.smt2",
+        "sha256": "fbd03ea63df3a50094635d21387dc2e71114e180c69364e4bb241de119da4cce"
+      },
+      "checks": {
+        "body_conformance": {
+          "contract_hash": "0c336f6b56850091afd9168f0b69f79d62d86187c267c983bd95fb05455f7032",
+          "implementation_hash": "f65dda75b63778786ff584fa3d5e4a3d17f046790fb006c157979510228b1939",
+          "kind": "body_conformance",
+          "provided_contract_hash": "0c336f6b56850091afd9168f0b69f79d62d86187c267c983bd95fb05455f7032",
+          "status": "VERIFIED"
+        },
+        "public_refinement": {
+          "contract_hash": "b62c377e1007a294f93debffc09ddd6a1506300c25d342b8894ab5a3e5ae5974",
+          "counterexample": {
+            "value": {
+              "bits": "0x3ff0000000000000",
+              "type": "F64"
+            }
+          },
+          "failed": "provider-precondition",
+          "implementation_hash": "f65dda75b63778786ff584fa3d5e4a3d17f046790fb006c157979510228b1939",
+          "interface_hash": "2bf4e0d74f90d28a3c27cf7c1443536b8e098cc5a07062b3dd793afa308e7e7f",
+          "kind": "public_refinement",
+          "provided_contract_hash": "0c336f6b56850091afd9168f0b69f79d62d86187c267c983bd95fb05455f7032",
+          "status": "REJECTED"
+        }
+      },
+      "publication": {
+        "code": "VerificationFailed"
+      },
+      "queries": {
+        "body_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "body_postcondition": {
+          "concrete_checks": 10,
+          "satisfiable_words": [],
+          "unbound": "unsat"
+        },
+        "provider_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "provider_precondition": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "public_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff"
+            ]
+          ],
+          "unbound": "sat"
+        }
+      }
+    },
+    "nonfinite_exact": {
+      "capture": {
+        "path": "nonfinite_exact.smt2",
+        "sha256": "0cc60cd902a4cf893a7e93b55c9e8951dfacdf5b41bb17e2d1f214fa02fc5fee"
+      },
+      "checks": {
+        "body_conformance": {
+          "contract_hash": "80eeee70376bac8b0bdce7f3e0bdee907273431e8ff69891efa4266c1342a465",
+          "counterexample": {
+            "result": {
+              "bits": "0xfff0000000000000",
+              "type": "F64"
+            },
+            "value": {
+              "bits": "0xfff0000000000000",
+              "type": "F64"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "1d2dfac27657b484ce9f564d99c2b70d9163df39933b59fba56d46ba51f8387f",
+          "kind": "body_conformance",
+          "predicate": "exact(result, value)",
+          "provided_contract_hash": "80eeee70376bac8b0bdce7f3e0bdee907273431e8ff69891efa4266c1342a465",
+          "rule_hash": "b09fcadc2ee2d78d8b0d50e90956d712fa76310ebb0232c2dba3f2d7b88b4218",
+          "status": "REJECTED"
+        },
+        "public_refinement": {
+          "contract_hash": "80eeee70376bac8b0bdce7f3e0bdee907273431e8ff69891efa4266c1342a465",
+          "implementation_hash": "1d2dfac27657b484ce9f564d99c2b70d9163df39933b59fba56d46ba51f8387f",
+          "interface_hash": "30c421aef46465b2c3d108d9380fd22c0606b207e8f9568497d48510edc1bc34",
+          "kind": "public_refinement",
+          "provided_contract_hash": "80eeee70376bac8b0bdce7f3e0bdee907273431e8ff69891efa4266c1342a465",
+          "status": "VERIFIED"
+        }
+      },
+      "publication": {
+        "code": "VerificationFailed"
+      },
+      "queries": {
+        "body_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff"
+            ],
+            [
+              "0x7ff0000000000000"
+            ],
+            [
+              "0xfff0000000000000"
+            ],
+            [
+              "0x7ff8000000000001"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "body_postcondition": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x7ff0000000000000"
+            ],
+            [
+              "0xfff0000000000000"
+            ],
+            [
+              "0x7ff8000000000001"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "provider_domain": {
+          "concrete_checks": 10,
+          "satisfiable_words": [
+            [
+              "0x0000000000000000"
+            ],
+            [
+              "0x8000000000000000"
+            ],
+            [
+              "0x0000000000000001"
+            ],
+            [
+              "0x000fffffffffffff"
+            ],
+            [
+              "0x3ff0000000000000"
+            ],
+            [
+              "0x7fefffffffffffff"
+            ],
+            [
+              "0x7ff0000000000000"
+            ],
+            [
+              "0xfff0000000000000"
+            ],
+            [
+              "0x7ff8000000000001"
+            ]
+          ],
+          "unbound": "sat"
+        },
+        "provider_guarantee_projection": "unsat",
+        "provider_precondition": {
+          "concrete_checks": 10,
+          "satisfiable_words": [],
+          "unbound": "unsat"
+        }
+      }
+    }
+  },
+  "probe_inputs": [
+    "0x0000000000000000",
+    "0x8000000000000000",
+    "0x0000000000000001",
+    "0x000fffffffffffff",
+    "0x3ff0000000000000",
+    "0x7fefffffffffffff",
+    "0x7ff0000000000000",
+    "0xfff0000000000000",
+    "0x7ff8000000000001",
+    "0x8000000000000001"
+  ],
+  "source_sha256": {
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/src/server/floating_native.rs": "18056e98132c7f7dcd422bb86c216d0a0f1a783349aaa0e3f94c792badc13796",
+    "draft/src/server/floating_terms.rs": "6b789591ee9f3b4d7a50686458ac1690776d47f6833776ad0dac438c768cbed0",
+    "draft/src/server/z3_solver.rs": "8a6a9249b7e414ccd6873255044fbd551456ce5a373c787826febed5e9c69ddf",
+    "research/formal-verification/RT-33/F64-BACKEND-CORRESPONDENCE-01/run.py": "1ec443a3f1fd6705d3b6adaa0f4b853eb4c616da7dc303fed2ece7c983651f95"
+  },
+  "tools": {
+    "architecture": "x86_64",
+    "python": "3.12.14",
+    "z3_version": "Z3 version 4.13.3 - 64 bit"
+  }
+}

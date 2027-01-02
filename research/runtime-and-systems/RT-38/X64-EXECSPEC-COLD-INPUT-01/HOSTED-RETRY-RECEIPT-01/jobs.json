@@ -1,0 +1,69 @@
+{
+  "jobs": [
+    {
+      "completed_at": "2026-12-20T07:24:05Z",
+      "conclusion": "success",
+      "head_sha": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+      "id": 156117873386,
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "name": "cold-execspec",
+      "run_attempt": 1,
+      "run_id": 50595292340,
+      "runner_group_name": "GitHub Actions",
+      "started_at": "2026-12-20T07:14:31Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-20T07:14:33Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "started_at": "2026-12-20T07:14:32Z"
+        },
+        {
+          "completed_at": "2026-12-20T07:14:34Z",
+          "conclusion": "success",
+          "name": "Check out the exact PR head",
+          "started_at": "2026-12-20T07:14:33Z"
+        },
+        {
+          "completed_at": "2026-12-20T07:14:34Z",
+          "conclusion": "success",
+          "name": "Check the explicit ExecSpec request",
+          "started_at": "2026-12-20T07:14:34Z"
+        },
+        {
+          "completed_at": "2026-12-20T07:14:51Z",
+          "conclusion": "success",
+          "name": "Prepare and verify exact upstream X64 inputs",
+          "started_at": "2026-12-20T07:14:34Z"
+        },
+        {
+          "completed_at": "2026-12-20T07:24:01Z",
+          "conclusion": "success",
+          "name": "Build the cold upstream ExecSpec session offline",
+          "started_at": "2026-12-20T07:14:51Z"
+        },
+        {
+          "completed_at": "2026-12-20T07:24:03Z",
+          "conclusion": "success",
+          "name": "Upload generation, options, build and resource receipts",
+          "started_at": "2026-12-20T07:24:01Z"
+        },
+        {
+          "completed_at": "2026-12-20T07:24:03Z",
+          "conclusion": "success",
+          "name": "Post Check out the exact PR head",
+          "started_at": "2026-12-20T07:24:03Z"
+        },
+        {
+          "completed_at": "2026-12-20T07:24:03Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "started_at": "2026-12-20T07:24:03Z"
+        }
+      ]
+    }
+  ]
+}

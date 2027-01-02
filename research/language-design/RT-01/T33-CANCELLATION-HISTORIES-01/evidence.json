@@ -1,0 +1,4715 @@
+{
+  "base_probe_sha256": "9ed82b903a1d2737c0f040f8a700e9523db0325ba1d77ca51dc4d1f10b18e924",
+  "compiler": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "compiler_sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+  "derived_probe_sha256": "a022bd9c20714ae84199c3c7c3bc4b49fadfcc8a2bc53388eefa3b69b4415585",
+  "judgments": {
+    "0": [
+      {
+        "counts": {
+          "cancel_first_histories": 4,
+          "cancel_selection_overlap": 17,
+          "cancelled": 40,
+          "completed": 4,
+          "forged_controls_rejected": 16,
+          "histories": 44,
+          "race_histories": 36,
+          "select_first_histories": 4
+        },
+        "histories": [
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel0:end:1",
+              "ready:start",
+              "select:start",
+              "ready:end:0",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "ready:start",
+              "select:end:-1",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel0:end:1",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 4,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "cancel0:end:1",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 5,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "cancel0:end:1",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 6,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "cancel0:end:1",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 7,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "cancel0:end:1",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 8,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "cancel0:end:1",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 9,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "cancel0:end:1",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 10,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:1",
+              "ready:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 11,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "cancel0:end:0",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "cancel1:end:1",
+              "ready:end:0",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 4,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "cancel1:end:1",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 5,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 6,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 7,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 8,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 9,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "cancel1:end:1",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 10,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 11,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel0:end:0",
+              "cancel1:end:0",
+              "ready:start",
+              "cancel3:end:1",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel2:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel1:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel3:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel2:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "cancel1:end:0",
+              "ready:end:0",
+              "cancel3:end:1",
+              "cancel0:end:0",
+              "cancel2:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel0:end:0",
+              "cancel1:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel3:end:1",
+              "cancel2:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "cancel3:end:0",
+              "ready:end:0",
+              "cancel2:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "cancel1:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "cancel3",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 4,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel0:end:0",
+              "ready:start",
+              "cancel3:end:1",
+              "ready:end:0",
+              "cancel2:end:0",
+              "cancel1:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 5,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "cancel2:end:0",
+              "ready:end:0",
+              "cancel3:end:1",
+              "cancel1:end:0",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 6,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel0:end:0",
+              "cancel1:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel3:end:1",
+              "select:start",
+              "select:end:-1",
+              "cancel2:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 7,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel3:end:0",
+              "ready:start",
+              "cancel0:end:0",
+              "ready:end:0",
+              "cancel1:end:1",
+              "cancel2:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "cancel2",
+              "cancel3",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 8,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel3:end:1",
+              "ready:start",
+              "cancel0:end:0",
+              "ready:end:0",
+              "cancel2:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel1:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 9,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel3:end:1",
+              "cancel1:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel2:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 10,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 2,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "cancel0:end:0",
+              "ready:end:0",
+              "cancel3:end:1",
+              "select:start",
+              "select:end:-1",
+              "cancel2:end:0",
+              "cancel1:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 11,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:7",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 0,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:7",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 1,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "select:start",
+              "ready:end:0",
+              "select:end:7",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 2,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "select:start",
+              "select:end:7",
+              "ready:end:0",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 3,
+            "requesters": 1
+          }
+        ],
+        "stdout_sha256": "9716dfc35fa11175169252c5b18fed5facee59ea9b76babf77c8e20e949f8334"
+      },
+      {
+        "counts": {
+          "cancel_first_histories": 4,
+          "cancel_selection_overlap": 15,
+          "cancelled": 40,
+          "completed": 4,
+          "forged_controls_rejected": 16,
+          "histories": 44,
+          "race_histories": 36,
+          "select_first_histories": 4
+        },
+        "histories": [
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel0:end:1",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "cancel0:end:1",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:1",
+              "ready:start",
+              "ready:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 4,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 5,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 6,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 7,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 8,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel0:end:1",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 9,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 10,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 11,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 4,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 5,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 6,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 7,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 8,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 9,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 10,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 11,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel3:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "cancel2:end:0",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "cancel2",
+              "cancel3",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "cancel3:end:1",
+              "ready:end:0",
+              "cancel1:end:0",
+              "cancel2:end:0",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 2,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel3:end:1",
+              "cancel1:end:0",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:0",
+              "cancel2:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel1:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:0",
+              "cancel3:end:1",
+              "cancel2:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 3,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel3:end:1",
+              "select:start",
+              "select:end:-1",
+              "cancel1:end:0",
+              "cancel0:end:0",
+              "cancel2:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 4,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "cancel3:end:1",
+              "ready:end:0",
+              "cancel0:end:0",
+              "cancel2:end:0",
+              "cancel1:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 5,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel1:end:0",
+              "cancel3:end:1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:0",
+              "cancel2:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 6,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 2,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel3:end:1",
+              "select:start",
+              "select:end:-1",
+              "cancel2:end:0",
+              "cancel1:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 7,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "cancel3:end:1",
+              "ready:end:0",
+              "cancel2:end:0",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel1:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 8,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel1:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel3:end:1",
+              "cancel2:end:0",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 9,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel1:start",
+              "cancel0:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel3:end:0",
+              "cancel2:end:1",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel1:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel2",
+              "cancel0",
+              "cancel1",
+              "cancel3",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 10,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel1:start",
+              "cancel0:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel2:end:1",
+              "cancel3:end:0",
+              "cancel0:end:0",
+              "cancel1:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel2",
+              "cancel0",
+              "cancel1",
+              "cancel3",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 11,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "ready:start",
+              "select:end:-1",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:7",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 0,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:7",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 1,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:7",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 2,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:7",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 3,
+            "requesters": 1
+          }
+        ],
+        "stdout_sha256": "aa12232b74806397570d784321815c378ee5d048801e68658db00f855046f069"
+      }
+    ],
+    "3": [
+      {
+        "counts": {
+          "cancel_first_histories": 4,
+          "cancel_selection_overlap": 19,
+          "cancelled": 40,
+          "completed": 4,
+          "forged_controls_rejected": 16,
+          "histories": 44,
+          "race_histories": 36,
+          "select_first_histories": 4
+        },
+        "histories": [
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel0:end:1",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 4,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 5,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 6,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 7,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 8,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 9,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel0:end:1",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 10,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 11,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 4,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 5,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 6,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 7,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 8,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 9,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 10,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 11,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:0",
+              "cancel3:end:1",
+              "select:start",
+              "select:end:-1",
+              "cancel2:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel3:end:0",
+              "cancel2:end:0",
+              "cancel0:end:1",
+              "cancel1:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "cancel3",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 3,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel2:end:0",
+              "cancel3:end:1",
+              "cancel1:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel1:start",
+              "cancel0:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel3:end:0",
+              "cancel2:end:0",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "cancel2",
+              "cancel3",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 4,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:0",
+              "cancel3:end:1",
+              "cancel2:end:0",
+              "cancel1:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 4,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 3,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel3:end:1",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel1:end:0",
+              "cancel0:end:0",
+              "cancel2:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 5,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel3:end:1",
+              "cancel2:end:0",
+              "cancel0:end:0",
+              "cancel1:end:0",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 6,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel1:end:0",
+              "cancel0:end:0",
+              "cancel3:end:1",
+              "ready:start",
+              "ready:end:0",
+              "cancel2:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 7,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "cancel3:end:1",
+              "cancel1:end:0",
+              "cancel0:end:0",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel2:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 8,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel0:end:0",
+              "cancel3:end:1",
+              "ready:start",
+              "cancel1:end:0",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel2:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 9,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 2,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:0",
+              "cancel3:end:1",
+              "select:start",
+              "select:end:-1",
+              "cancel1:end:0",
+              "cancel2:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 10,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "cancel3:end:1",
+              "cancel0:end:0",
+              "cancel1:end:0",
+              "ready:end:0",
+              "cancel2:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 11,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:7",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 0,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:7",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 1,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:7",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 2,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:7",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 3,
+            "requesters": 1
+          }
+        ],
+        "stdout_sha256": "2312129e71e1e1fa6d1627cf0ea76f9bb3d73464c1e2e15354c7cdfcd1dbb12f"
+      },
+      {
+        "counts": {
+          "cancel_first_histories": 4,
+          "cancel_selection_overlap": 16,
+          "cancelled": 40,
+          "completed": 4,
+          "forged_controls_rejected": 16,
+          "histories": 44,
+          "race_histories": 36,
+          "select_first_histories": 4
+        },
+        "histories": [
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel0:end:1",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 4,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 5,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 6,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 7,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 8,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 9,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 10,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 11,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "cancel1:end:1",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "ready:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 4,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 5,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel1:end:0",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "cancel1",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 6,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "ready:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 7,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel1:end:1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 8,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 9,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel1:end:1",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 10,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:0",
+              "cancel1:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel1",
+              "cancel0",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 11,
+            "requesters": 2
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel3:end:1",
+              "cancel2:end:0",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel1:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel3:end:0",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel1:end:0",
+              "cancel2:end:1",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel2",
+              "cancel0",
+              "cancel1",
+              "cancel3",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel3:start",
+              "cancel2:start",
+              "cancel2:end:0",
+              "cancel3:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel1:end:0",
+              "ready:start",
+              "ready:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel3:end:0",
+              "cancel0:end:0",
+              "cancel1:end:0",
+              "ready:start",
+              "cancel2:end:1",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel2",
+              "cancel0",
+              "cancel1",
+              "cancel3",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel3:start",
+              "cancel2:start",
+              "cancel3:end:1",
+              "cancel2:end:0",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "cancel1:end:0",
+              "ready:start",
+              "ready:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 4,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 2,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel1:end:0",
+              "cancel3:end:1",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel2:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 5,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel3:start",
+              "cancel2:start",
+              "cancel1:end:0",
+              "cancel3:end:0",
+              "cancel2:end:1",
+              "cancel0:end:0",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel2",
+              "cancel0",
+              "cancel1",
+              "cancel3",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 6,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "cancel3:end:1",
+              "cancel0:end:0",
+              "cancel2:end:0",
+              "ready:end:0",
+              "cancel1:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 7,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "cancel1:end:0",
+              "ready:end:0",
+              "cancel2:end:0",
+              "cancel3:end:1",
+              "select:start",
+              "select:end:-1",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 8,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "cancel2:end:1",
+              "cancel3:end:0",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:0",
+              "cancel1:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel2",
+              "cancel0",
+              "cancel1",
+              "cancel3",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 9,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "ready:end:0",
+              "cancel3:end:0",
+              "cancel1:end:0",
+              "cancel2:end:1",
+              "cancel0:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel2",
+              "cancel0",
+              "cancel1",
+              "cancel3",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 10,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 0,
+            "events": [
+              "cancel0:start",
+              "cancel1:start",
+              "cancel2:start",
+              "cancel3:start",
+              "ready:start",
+              "cancel3:end:1",
+              "cancel0:end:0",
+              "ready:end:0",
+              "cancel1:end:0",
+              "cancel2:end:0",
+              "select:start",
+              "select:end:-1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel3",
+              "cancel0",
+              "cancel1",
+              "cancel2",
+              "ready",
+              "select",
+              "late"
+            ],
+            "mode": "race",
+            "published": -1,
+            "repeat": 11,
+            "requesters": 4
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 0,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 1,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 2,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "select:start",
+              "select:end:-1",
+              "ready:start",
+              "ready:end:0",
+              "cancel0:end:1",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "cancel0",
+              "select",
+              "ready",
+              "late"
+            ],
+            "mode": "cancel_first",
+            "published": -1,
+            "repeat": 3,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "select:start",
+              "select:end:7",
+              "ready:end:0",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 0,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "select:start",
+              "select:end:7",
+              "ready:end:0",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 1,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "ready:end:0",
+              "select:start",
+              "select:end:7",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 2,
+            "requesters": 1
+          },
+          {
+            "cancel_selection_overlap": 1,
+            "events": [
+              "cancel0:start",
+              "ready:start",
+              "select:start",
+              "ready:end:0",
+              "select:end:7",
+              "cancel0:end:0",
+              "late:start",
+              "late:end:0"
+            ],
+            "linearization_witness": [
+              "ready",
+              "select",
+              "cancel0",
+              "late"
+            ],
+            "mode": "select_first",
+            "published": 7,
+            "repeat": 3,
+            "requesters": 1
+          }
+        ],
+        "stdout_sha256": "6d8654be20bdf503d1acf7827b09aa04bcf32af0c35922e15a680497e54d04f7"
+      }
+    ]
+  },
+  "machine": "x86_64",
+  "probe_revision": "588d62b995bda94fdef2f74e5b04bea874a1e6c8",
+  "python": "3.12.14",
+  "runtime_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "runtime_sha256": "f33238f461361d2e1b5b9ca931591e9d34852d647c36546cbe88349671bd0eac",
+  "sources_sha256": {
+    "probe.patch": "196eb275626663a3c3e64fd4642d3ea6b337c87f6d98b6491fe053457c9cdf7e",
+    "run.py": "6bc11a254a24108a365dc082540a632b5645be767ce1f72e1ebf8a306f70c798"
+  },
+  "streams": {
+    "0": [
+      "race 1 0 -1 cancel0:start,cancel0:end:1,ready:start,select:start,ready:end:0,select:end:-1,late:start,late:end:0\nrace 1 1 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 2 -1 cancel0:start,select:start,ready:start,select:end:-1,ready:end:0,cancel0:end:1,late:start,late:end:0\nrace 1 3 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 4 -1 cancel0:start,cancel0:end:1,ready:start,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 1 5 -1 cancel0:start,ready:start,cancel0:end:1,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 1 6 -1 cancel0:start,ready:start,cancel0:end:1,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 1 7 -1 cancel0:start,ready:start,cancel0:end:1,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 1 8 -1 cancel0:start,ready:start,cancel0:end:1,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 1 9 -1 cancel0:start,ready:start,cancel0:end:1,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 1 10 -1 cancel0:start,ready:start,cancel0:end:1,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 1 11 -1 cancel0:start,ready:start,select:start,select:end:-1,cancel0:end:1,ready:end:0,late:start,late:end:0\nrace 2 0 -1 cancel0:start,cancel1:start,cancel1:end:1,cancel0:end:0,select:start,select:end:-1,ready:start,ready:end:0,late:start,late:end:0\nrace 2 1 -1 cancel0:start,cancel1:start,ready:start,cancel0:end:0,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 2 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 3 -1 cancel0:start,cancel1:start,cancel1:end:1,cancel0:end:0,ready:start,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 4 -1 cancel0:start,cancel1:start,ready:start,cancel1:end:1,ready:end:0,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 5 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,cancel1:end:1,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 6 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 7 -1 cancel0:start,cancel1:start,ready:start,ready:end:0,cancel1:end:1,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 8 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 9 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 10 -1 cancel0:start,cancel1:start,cancel0:end:0,cancel1:end:1,ready:start,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 11 -1 cancel0:start,cancel1:start,cancel1:end:1,cancel0:end:0,select:start,select:end:-1,ready:start,ready:end:0,late:start,late:end:0\nrace 4 0 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel0:end:0,cancel1:end:0,ready:start,cancel3:end:1,ready:end:0,select:start,select:end:-1,cancel2:end:0,late:start,late:end:0\nrace 4 1 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel1:end:0,ready:start,ready:end:0,cancel3:end:1,cancel0:end:0,select:start,select:end:-1,cancel2:end:0,late:start,late:end:0\nrace 4 2 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,cancel1:end:0,ready:end:0,cancel3:end:1,cancel0:end:0,cancel2:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 3 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel0:end:0,cancel1:end:0,ready:start,ready:end:0,cancel3:end:1,cancel2:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 4 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,cancel3:end:0,ready:end:0,cancel2:end:0,cancel0:end:1,select:start,select:end:-1,cancel1:end:0,late:start,late:end:0\nrace 4 5 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel0:end:0,ready:start,cancel3:end:1,ready:end:0,cancel2:end:0,cancel1:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 6 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,cancel2:end:0,ready:end:0,cancel3:end:1,cancel1:end:0,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 7 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel0:end:0,cancel1:end:0,ready:start,ready:end:0,cancel3:end:1,select:start,select:end:-1,cancel2:end:0,late:start,late:end:0\nrace 4 8 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel3:end:0,ready:start,cancel0:end:0,ready:end:0,cancel1:end:1,cancel2:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 9 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel3:end:1,ready:start,cancel0:end:0,ready:end:0,cancel2:end:0,select:start,select:end:-1,cancel1:end:0,late:start,late:end:0\nrace 4 10 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel0:end:0,ready:start,ready:end:0,cancel3:end:1,cancel1:end:0,select:start,select:end:-1,cancel2:end:0,late:start,late:end:0\nrace 4 11 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,cancel0:end:0,ready:end:0,cancel3:end:1,select:start,select:end:-1,cancel2:end:0,cancel1:end:0,late:start,late:end:0\ncancel_first 1 0 -1 cancel0:start,select:start,select:end:-1,ready:start,ready:end:0,cancel0:end:1,late:start,late:end:0\ncancel_first 1 1 -1 cancel0:start,select:start,select:end:-1,ready:start,ready:end:0,cancel0:end:1,late:start,late:end:0\ncancel_first 1 2 -1 cancel0:start,select:start,select:end:-1,ready:start,ready:end:0,cancel0:end:1,late:start,late:end:0\ncancel_first 1 3 -1 cancel0:start,select:start,select:end:-1,ready:start,ready:end:0,cancel0:end:1,late:start,late:end:0\nselect_first 1 0 7 cancel0:start,ready:start,ready:end:0,select:start,select:end:7,cancel0:end:0,late:start,late:end:0\nselect_first 1 1 7 cancel0:start,ready:start,ready:end:0,select:start,select:end:7,cancel0:end:0,late:start,late:end:0\nselect_first 1 2 7 cancel0:start,ready:start,select:start,ready:end:0,select:end:7,cancel0:end:0,late:start,late:end:0\nselect_first 1 3 7 cancel0:start,ready:start,select:start,select:end:7,ready:end:0,cancel0:end:0,late:start,late:end:0\n",
+      "race 1 0 -1 cancel0:start,cancel0:end:1,ready:start,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 1 1 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 2 -1 cancel0:start,ready:start,ready:end:0,select:start,cancel0:end:1,select:end:-1,late:start,late:end:0\nrace 1 3 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 4 -1 cancel0:start,select:start,select:end:-1,cancel0:end:1,ready:start,ready:end:0,late:start,late:end:0\nrace 1 5 -1 cancel0:start,cancel0:end:1,select:start,select:end:-1,ready:start,ready:end:0,late:start,late:end:0\nrace 1 6 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 7 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 8 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 9 -1 cancel0:start,cancel0:end:1,ready:start,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 1 10 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 11 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 0 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 1 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 2 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 3 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 4 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 5 -1 cancel0:start,cancel1:start,ready:start,ready:end:0,cancel1:end:1,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 6 -1 cancel0:start,cancel1:start,ready:start,ready:end:0,cancel0:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 7 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 8 -1 cancel0:start,cancel1:start,ready:start,ready:end:0,cancel1:end:1,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 9 -1 cancel0:start,cancel1:start,ready:start,ready:end:0,cancel1:end:1,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 10 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 11 -1 cancel0:start,cancel1:start,ready:start,ready:end:0,cancel0:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 4 0 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel3:end:0,ready:start,ready:end:0,cancel1:end:1,cancel2:end:0,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 1 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,cancel3:end:1,ready:end:0,cancel1:end:0,cancel2:end:0,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 2 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel3:end:1,cancel1:end:0,ready:start,ready:end:0,select:start,select:end:-1,cancel0:end:0,cancel2:end:0,late:start,late:end:0\nrace 4 3 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel1:end:0,ready:start,ready:end:0,cancel0:end:0,cancel3:end:1,cancel2:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 4 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,ready:end:0,cancel3:end:1,select:start,select:end:-1,cancel1:end:0,cancel0:end:0,cancel2:end:0,late:start,late:end:0\nrace 4 5 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,cancel3:end:1,ready:end:0,cancel0:end:0,cancel2:end:0,cancel1:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 6 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel1:end:0,cancel3:end:1,ready:start,ready:end:0,cancel0:end:0,cancel2:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 7 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel0:end:0,ready:start,ready:end:0,cancel3:end:1,select:start,select:end:-1,cancel2:end:0,cancel1:end:0,late:start,late:end:0\nrace 4 8 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,cancel3:end:1,ready:end:0,cancel2:end:0,cancel0:end:0,select:start,select:end:-1,cancel1:end:0,late:start,late:end:0\nrace 4 9 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel1:end:0,ready:start,ready:end:0,cancel3:end:1,cancel2:end:0,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 10 -1 cancel1:start,cancel0:start,cancel2:start,cancel3:start,cancel3:end:0,cancel2:end:1,cancel0:end:0,ready:start,ready:end:0,select:start,select:end:-1,cancel1:end:0,late:start,late:end:0\nrace 4 11 -1 cancel1:start,cancel0:start,cancel2:start,cancel3:start,ready:start,ready:end:0,cancel2:end:1,cancel3:end:0,cancel0:end:0,cancel1:end:0,select:start,select:end:-1,late:start,late:end:0\ncancel_first 1 0 -1 cancel0:start,select:start,select:end:-1,ready:start,ready:end:0,cancel0:end:1,late:start,late:end:0\ncancel_first 1 1 -1 cancel0:start,select:start,select:end:-1,ready:start,ready:end:0,cancel0:end:1,late:start,late:end:0\ncancel_first 1 2 -1 cancel0:start,select:start,select:end:-1,ready:start,ready:end:0,cancel0:end:1,late:start,late:end:0\ncancel_first 1 3 -1 cancel0:start,select:start,ready:start,select:end:-1,ready:end:0,cancel0:end:1,late:start,late:end:0\nselect_first 1 0 7 cancel0:start,ready:start,ready:end:0,select:start,select:end:7,cancel0:end:0,late:start,late:end:0\nselect_first 1 1 7 cancel0:start,ready:start,ready:end:0,select:start,select:end:7,cancel0:end:0,late:start,late:end:0\nselect_first 1 2 7 cancel0:start,ready:start,ready:end:0,select:start,select:end:7,cancel0:end:0,late:start,late:end:0\nselect_first 1 3 7 cancel0:start,ready:start,ready:end:0,select:start,select:end:7,cancel0:end:0,late:start,late:end:0\n"
+    ],
+    "3": [
+      "race 1 0 -1 cancel0:start,ready:start,ready:end:0,select:start,select:end:-1,cancel0:end:1,late:start,late:end:0\nrace 1 1 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 2 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 3 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 4 -1 cancel0:start,cancel0:end:1,ready:start,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 1 5 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 6 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 7 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 8 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 9 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 10 -1 cancel0:start,cancel0:end:1,ready:start,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 1 11 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 0 -1 cancel0:start,cancel1:start,ready:start,cancel1:end:1,cancel0:end:0,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 1 -1 cancel0:start,cancel1:start,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,cancel0:end:0,late:start,late:end:0\nrace 2 2 -1 cancel0:start,cancel1:start,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,cancel0:end:0,late:start,late:end:0\nrace 2 3 -1 cancel0:start,cancel1:start,ready:start,ready:end:0,cancel0:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 4 -1 cancel0:start,cancel1:start,ready:start,ready:end:0,cancel1:end:1,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 5 -1 cancel0:start,cancel1:start,ready:start,cancel1:end:1,cancel0:end:0,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 6 -1 cancel0:start,cancel1:start,cancel1:end:1,cancel0:end:0,ready:start,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 7 -1 cancel0:start,cancel1:start,ready:start,ready:end:0,cancel1:end:1,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 8 -1 cancel0:start,cancel1:start,ready:start,ready:end:0,cancel1:end:1,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 9 -1 cancel0:start,cancel1:start,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,cancel0:end:0,late:start,late:end:0\nrace 2 10 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 11 -1 cancel0:start,cancel1:start,ready:start,cancel1:end:1,cancel0:end:0,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 0 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:0,cancel3:end:1,select:start,select:end:-1,cancel2:end:0,late:start,late:end:0\nrace 4 1 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,ready:end:0,cancel3:end:0,cancel2:end:0,cancel0:end:1,cancel1:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 2 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel0:end:0,ready:start,ready:end:0,select:start,select:end:-1,cancel2:end:0,cancel3:end:1,cancel1:end:0,late:start,late:end:0\nrace 4 3 -1 cancel1:start,cancel0:start,cancel2:start,cancel3:start,ready:start,ready:end:0,cancel3:end:0,cancel2:end:0,cancel1:end:1,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 4 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,ready:end:0,select:start,select:end:-1,cancel0:end:0,cancel3:end:1,cancel2:end:0,cancel1:end:0,late:start,late:end:0\nrace 4 5 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel3:end:1,ready:start,ready:end:0,select:start,select:end:-1,cancel1:end:0,cancel0:end:0,cancel2:end:0,late:start,late:end:0\nrace 4 6 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel3:end:1,cancel2:end:0,cancel0:end:0,cancel1:end:0,ready:start,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 7 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel1:end:0,cancel0:end:0,cancel3:end:1,ready:start,ready:end:0,cancel2:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 8 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,cancel3:end:1,cancel1:end:0,cancel0:end:0,ready:end:0,select:start,select:end:-1,cancel2:end:0,late:start,late:end:0\nrace 4 9 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel0:end:0,cancel3:end:1,ready:start,cancel1:end:0,ready:end:0,select:start,select:end:-1,cancel2:end:0,late:start,late:end:0\nrace 4 10 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,ready:end:0,cancel0:end:0,cancel3:end:1,select:start,select:end:-1,cancel1:end:0,cancel2:end:0,late:start,late:end:0\nrace 4 11 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,cancel3:end:1,cancel0:end:0,cancel1:end:0,ready:end:0,cancel2:end:0,select:start,select:end:-1,late:start,late:end:0\ncancel_first 1 0 -1 cancel0:start,select:start,select:end:-1,ready:start,ready:end:0,cancel0:end:1,late:start,late:end:0\ncancel_first 1 1 -1 cancel0:start,ready:start,ready:end:0,select:start,select:end:-1,cancel0:end:1,late:start,late:end:0\ncancel_first 1 2 -1 cancel0:start,select:start,select:end:-1,ready:start,ready:end:0,cancel0:end:1,late:start,late:end:0\ncancel_first 1 3 -1 cancel0:start,ready:start,ready:end:0,select:start,select:end:-1,cancel0:end:1,late:start,late:end:0\nselect_first 1 0 7 cancel0:start,ready:start,ready:end:0,select:start,select:end:7,cancel0:end:0,late:start,late:end:0\nselect_first 1 1 7 cancel0:start,ready:start,ready:end:0,select:start,select:end:7,cancel0:end:0,late:start,late:end:0\nselect_first 1 2 7 cancel0:start,ready:start,ready:end:0,select:start,select:end:7,cancel0:end:0,late:start,late:end:0\nselect_first 1 3 7 cancel0:start,ready:start,ready:end:0,select:start,select:end:7,cancel0:end:0,late:start,late:end:0\n",
+      "race 1 0 -1 cancel0:start,cancel0:end:1,ready:start,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 1 1 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 2 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 3 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 4 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 5 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 6 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 7 -1 cancel0:start,ready:start,ready:end:0,select:start,select:end:-1,cancel0:end:1,late:start,late:end:0\nrace 1 8 -1 cancel0:start,ready:start,ready:end:0,select:start,select:end:-1,cancel0:end:1,late:start,late:end:0\nrace 1 9 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 10 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 1 11 -1 cancel0:start,ready:start,ready:end:0,cancel0:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 0 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 1 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,cancel1:end:1,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 2 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 3 -1 cancel0:start,cancel1:start,ready:start,cancel1:end:1,cancel0:end:0,select:start,select:end:-1,ready:end:0,late:start,late:end:0\nrace 2 4 -1 cancel0:start,cancel1:start,ready:start,cancel1:end:1,cancel0:end:0,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 5 -1 cancel0:start,cancel1:start,ready:start,cancel1:end:1,cancel0:end:0,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 6 -1 cancel0:start,cancel1:start,cancel1:end:0,ready:start,ready:end:0,select:start,select:end:-1,cancel0:end:1,late:start,late:end:0\nrace 2 7 -1 cancel0:start,cancel1:start,ready:start,cancel1:end:1,cancel0:end:0,select:start,select:end:-1,ready:end:0,late:start,late:end:0\nrace 2 8 -1 cancel0:start,cancel1:start,cancel1:end:1,ready:start,ready:end:0,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 9 -1 cancel0:start,cancel1:start,cancel0:end:0,ready:start,ready:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 2 10 -1 cancel0:start,cancel1:start,cancel1:end:1,cancel0:end:0,ready:start,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 2 11 -1 cancel0:start,cancel1:start,ready:start,ready:end:0,cancel0:end:0,cancel1:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 4 0 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,ready:end:0,cancel3:end:1,cancel2:end:0,cancel0:end:0,select:start,select:end:-1,cancel1:end:0,late:start,late:end:0\nrace 4 1 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel3:end:0,cancel0:end:0,ready:start,ready:end:0,cancel1:end:0,cancel2:end:1,select:start,select:end:-1,late:start,late:end:0\nrace 4 2 -1 cancel0:start,cancel1:start,cancel3:start,cancel2:start,cancel2:end:0,cancel3:end:1,cancel0:end:0,select:start,select:end:-1,cancel1:end:0,ready:start,ready:end:0,late:start,late:end:0\nrace 4 3 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel3:end:0,cancel0:end:0,cancel1:end:0,ready:start,cancel2:end:1,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 4 -1 cancel0:start,cancel1:start,cancel3:start,cancel2:start,cancel3:end:1,cancel2:end:0,cancel0:end:0,select:start,select:end:-1,cancel1:end:0,ready:start,ready:end:0,late:start,late:end:0\nrace 4 5 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel1:end:0,cancel3:end:1,select:start,select:end:-1,cancel0:end:0,ready:start,ready:end:0,cancel2:end:0,late:start,late:end:0\nrace 4 6 -1 cancel0:start,cancel1:start,cancel3:start,cancel2:start,cancel1:end:0,cancel3:end:0,cancel2:end:1,cancel0:end:0,ready:start,ready:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 7 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,cancel3:end:1,cancel0:end:0,cancel2:end:0,ready:end:0,cancel1:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 8 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,cancel1:end:0,ready:end:0,cancel2:end:0,cancel3:end:1,select:start,select:end:-1,cancel0:end:0,late:start,late:end:0\nrace 4 9 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,cancel2:end:1,cancel3:end:0,ready:start,ready:end:0,cancel0:end:0,cancel1:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 10 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,ready:end:0,cancel3:end:0,cancel1:end:0,cancel2:end:1,cancel0:end:0,select:start,select:end:-1,late:start,late:end:0\nrace 4 11 -1 cancel0:start,cancel1:start,cancel2:start,cancel3:start,ready:start,cancel3:end:1,cancel0:end:0,ready:end:0,cancel1:end:0,cancel2:end:0,select:start,select:end:-1,late:start,late:end:0\ncancel_first 1 0 -1 cancel0:start,select:start,select:end:-1,ready:start,ready:end:0,cancel0:end:1,late:start,late:end:0\ncancel_first 1 1 -1 cancel0:start,select:start,select:end:-1,ready:start,ready:end:0,cancel0:end:1,late:start,late:end:0\ncancel_first 1 2 -1 cancel0:start,select:start,select:end:-1,ready:start,ready:end:0,cancel0:end:1,late:start,late:end:0\ncancel_first 1 3 -1 cancel0:start,select:start,select:end:-1,ready:start,ready:end:0,cancel0:end:1,late:start,late:end:0\nselect_first 1 0 7 cancel0:start,ready:start,select:start,select:end:7,ready:end:0,cancel0:end:0,late:start,late:end:0\nselect_first 1 1 7 cancel0:start,ready:start,select:start,select:end:7,ready:end:0,cancel0:end:0,late:start,late:end:0\nselect_first 1 2 7 cancel0:start,ready:start,ready:end:0,select:start,select:end:7,cancel0:end:0,late:start,late:end:0\nselect_first 1 3 7 cancel0:start,ready:start,select:start,ready:end:0,select:end:7,cancel0:end:0,late:start,late:end:0\n"
+    ]
+  }
+}

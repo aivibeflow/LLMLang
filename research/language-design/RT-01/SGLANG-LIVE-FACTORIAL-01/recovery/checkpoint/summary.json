@@ -1,0 +1,163 @@
+{
+  "37": {
+    "collected_by_arm": {
+      "fork/free": {
+        "completed": 2,
+        "native_decode_ns": 89712591336,
+        "positions": 144
+      },
+      "fork/schema": {
+        "completed": 2,
+        "native_decode_ns": 429759930620,
+        "positions": 88
+      },
+      "independent/free": {
+        "completed": 2,
+        "native_decode_ns": 89523710242,
+        "positions": 144
+      },
+      "independent/schema": {
+        "completed": 2,
+        "native_decode_ns": 86568287927,
+        "positions": 88
+      }
+    },
+    "complete_four_arm_slots": {
+      "held-iris/slot-0": {
+        "effect_counts": {
+          "fork/free minus independent/free": 0,
+          "fork/schema minus fork/free": 1,
+          "fork/schema minus independent/schema": 0,
+          "independent/schema minus independent/free": 1
+        },
+        "verdicts": {
+          "fork/free": "malformed",
+          "fork/schema": "accepted",
+          "independent/free": "malformed",
+          "independent/schema": "accepted"
+        }
+      },
+      "held-iris/slot-1": {
+        "effect_counts": {
+          "fork/free minus independent/free": 0,
+          "fork/schema minus fork/free": 1,
+          "fork/schema minus independent/schema": 0,
+          "independent/schema minus independent/free": 1
+        },
+        "verdicts": {
+          "fork/free": "malformed",
+          "fork/schema": "accepted",
+          "independent/free": "malformed",
+          "independent/schema": "accepted"
+        }
+      }
+    },
+    "completed": 8,
+    "limits": "Decode spans only, not frontend/edit publication or full cost-per-accepted result.",
+    "other_unmatched_slots": {
+      "held-birch/slot-0": [
+        "independent/free",
+        "fork/free",
+        "independent/schema",
+        "fork/schema"
+      ],
+      "held-birch/slot-1": [
+        "independent/free",
+        "fork/free",
+        "independent/schema",
+        "fork/schema"
+      ],
+      "held-elm/slot-0": [
+        "independent/free",
+        "fork/free",
+        "independent/schema",
+        "fork/schema"
+      ],
+      "held-elm/slot-1": [
+        "independent/free",
+        "fork/free",
+        "independent/schema",
+        "fork/schema"
+      ]
+    },
+    "planned": 24,
+    "seed": 37,
+    "unobserved_or_incomplete": 16,
+    "worker_status": null
+  },
+  "91": {
+    "collected_by_arm": {
+      "fork/free": {
+        "completed": 2,
+        "native_decode_ns": 87418906759,
+        "positions": 144
+      },
+      "fork/schema": {
+        "completed": 2,
+        "native_decode_ns": 92674354750,
+        "positions": 88
+      },
+      "independent/free": {
+        "completed": 1,
+        "native_decode_ns": 365027353017,
+        "positions": 72
+      },
+      "independent/schema": {
+        "completed": 2,
+        "native_decode_ns": 91007762132,
+        "positions": 88
+      }
+    },
+    "complete_four_arm_slots": {
+      "held-iris/slot-0": {
+        "effect_counts": {
+          "fork/free minus independent/free": 0,
+          "fork/schema minus fork/free": 1,
+          "fork/schema minus independent/schema": 0,
+          "independent/schema minus independent/free": 1
+        },
+        "verdicts": {
+          "fork/free": "malformed",
+          "fork/schema": "accepted",
+          "independent/free": "malformed",
+          "independent/schema": "accepted"
+        }
+      }
+    },
+    "completed": 7,
+    "limits": "Decode spans only, not frontend/edit publication or full cost-per-accepted result.",
+    "other_unmatched_slots": {
+      "held-birch/slot-0": [
+        "independent/free",
+        "fork/free",
+        "independent/schema",
+        "fork/schema"
+      ],
+      "held-birch/slot-1": [
+        "independent/free",
+        "fork/free",
+        "independent/schema",
+        "fork/schema"
+      ],
+      "held-elm/slot-0": [
+        "independent/free",
+        "fork/free",
+        "independent/schema",
+        "fork/schema"
+      ],
+      "held-elm/slot-1": [
+        "independent/free",
+        "fork/free",
+        "independent/schema",
+        "fork/schema"
+      ],
+      "held-iris/slot-1": [
+        "independent/free"
+      ]
+    },
+    "planned": 24,
+    "seed": 91,
+    "unobserved_or_incomplete": 17,
+    "worker_status": null
+  }
+}

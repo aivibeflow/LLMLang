@@ -1,0 +1,49 @@
+{
+  "id": "C3-ROUTE-BLOCKERS-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "question": "Do the maintained ordinary generation and backend-selection paths now emit the three residual obligations for the original exact sources and inputs?",
+  "sourceFixtures": [
+    "cases/POB-006.json",
+    "POB006-ORDERED-PROCESS-01/check.py",
+    "POB006-EMITTED-MIR-01/seed-37/replay.json",
+    "cases/POB-025.json",
+    "POB-025-TYPED-INDEX-WITNESSES-01/bodies.json",
+    "POB-025-TYPED-INDEX-WITNESSES-01/evidence-37.json.gz"
+  ],
+  "expected": [
+    {
+      "case": "POB-006",
+      "id": "O1",
+      "definition": "At the named inner observation boundary, every successful acquisition has exactly one release after that acquisition. Release order between two owners is not separately required by this original obligation.",
+      "domain": "n=0..3 unique owners, crossed with explicit failure boolean",
+      "positive": "8/8 success/case outcomes meet O1 for the reference",
+      "negative": "a deferred or omitted last release leaves an outstanding owner on each of the three nonempty failures; 3 failures of 8. Reordering otherwise valid releases is not independently an O1 failure.",
+      "route": "Required ordinary generated cleanup/lifecycle body obligation for the exact selected ownership source: compare identity, selected backend and exact O1 predicate. A process-case result, terminal one-owner special case, or detached MIR replay is a distinct control, not the missing role."
+    },
+    {
+      "case": "POB-025",
+      "id": "O1",
+      "definition": "The computed selected index is safe on each of the 6 admitted index requests; generated physical read safety after the second guard must not stand in for this claim.",
+      "domain": "n=0..3, i=-1..3, bytes contain their positions; n>=0 and 0<=i<n admits six requests, 14 probes are outside the contract.",
+      "positive": "both i and n-(n-i) meet O1 on all 6.",
+      "negative": "i+1 fails computed-index safety on the final admitted position at each nonempty length (3/6). A second guard preventing the corresponding read is not an O1 proof.",
+      "route": "Required ordinary emitted typed-index safety obligation (or distinct exact check), linked to the same direct typed body and precondition."
+    },
+    {
+      "case": "POB-025",
+      "id": "O2",
+      "definition": "The observed result must represent bytes[i] for every admitted input; a guarded failure return under an admitted request is a mismatch.",
+      "domain": "Same six admitted original carriers; repeated-byte varied carriers are an extra address-vs-value control only.",
+      "positive": "both reference and algebraically equivalent forms meet O2 on all 6.",
+      "negative": "guarded i+1 changes value at 3 interior requests and returns no expected value on 3 final-position requests.",
+      "route": "Required ordinary emitted typed selection exact-result obligation under the same direct source and O1 dependency. Do not treat the first-match neighbor, empty-contract artifact, or disconnected model as this route."
+    }
+  ],
+  "decision": "Replay the current ordinary route with the exact authored body/contract pair if the exact identifiable Toolchain and required dependencies are available, retaining the request, generated obligations and selected backend. Independently compute outcome expectations from the benchmark inputs; this is not an evaluation of authorship. Classify each native observation, unsupported status, source-bound generated proof and inapplicable comparison separately. Otherwise record exact provenance/source-scope equality or drift versus the archived real route and replay only retained observations; leave every unmatched required role open.",
+  "falsifiers": [
+    "Changed or unmatched source/contract identity, claimed ordinary proof with no case-specific role, missing proof of the guarded computed index, selected route that contradicts observed capture, or claiming stronger O1 sequence ordering than the original contract."
+  ],
+  "budget": "Up to one current replay of each existing exact fixture plus one independent audit of one archived seed per fixture; no implementation changes to make a profile support it. Stop if a required artifact or verifier is unavailable after checking the connected environment and repository provenance."
+}

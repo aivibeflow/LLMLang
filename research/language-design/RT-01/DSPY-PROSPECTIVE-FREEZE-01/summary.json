@@ -1,0 +1,87 @@
+{
+  "after_repair": {
+    "discordances": [],
+    "family_bootstrap_empirical_range_95": [
+      0.0,
+      0.0
+    ],
+    "per_family_delta": {
+      "branch-boundaries": 0.0,
+      "branch-local-effects": 0.0,
+      "precedence": 0.0,
+      "product-structure": 0.0
+    },
+    "per_lane": {
+      "baseline": 0,
+      "selected": 0
+    }
+  },
+  "altered_ledger_controls_rejected": 4,
+  "costs": {
+    "baseline": {
+      "calls": 16,
+      "cpu_ns": 41552240000,
+      "prompt_tokens": 1216,
+      "sampled_positions": 1024,
+      "unavailable_token_counts": 0,
+      "wall_ns": 41644454717
+    },
+    "baseline_per_accept": null,
+    "selected_evaluation_only": {
+      "calls": 16,
+      "cpu_ns": 41817658000,
+      "prompt_tokens": 1216,
+      "sampled_positions": 1024,
+      "unavailable_token_counts": 0,
+      "wall_ns": 41929334386
+    },
+    "selected_full_workflow": {
+      "calls": 22,
+      "cpu_ns": 55640803000,
+      "prompt_tokens": 1609,
+      "sampled_positions": 1408,
+      "unavailable_token_counts": 0,
+      "wall_ns": 55837114485
+    },
+    "selected_per_accept": null
+  },
+  "development": {
+    "calls": 6,
+    "cpu_ns": 13823145000,
+    "prompt_tokens": 393,
+    "sampled_positions": 384,
+    "unavailable_token_counts": 0,
+    "wall_ns": 13907780099
+  },
+  "first": {
+    "discordances": [],
+    "family_bootstrap_empirical_range_95": [
+      0.0,
+      0.0
+    ],
+    "per_family_delta": {
+      "branch-boundaries": 0.0,
+      "branch-local-effects": 0.0,
+      "precedence": 0.0,
+      "product-structure": 0.0
+    },
+    "per_lane": {
+      "baseline": 0,
+      "selected": 0
+    }
+  },
+  "identical_arm_reply_pairs": 16,
+  "scores": {
+    "alternative": [
+      0,
+      -192,
+      0
+    ],
+    "original": [
+      0,
+      -192,
+      1
+    ]
+  },
+  "winner": "original"
+}

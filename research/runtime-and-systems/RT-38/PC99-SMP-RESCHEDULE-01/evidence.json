@@ -1,0 +1,36 @@
+{
+  "capacity128": {
+    "descriptors": 99,
+    "fits_tcb": 33,
+    "ordinary_ram": 33
+  },
+  "kernel_sha256": "2cae6ab55a9951860c28317e9c76de60ded3d6095d4595aaa68875d4b4cfbbba",
+  "local_mask": 0,
+  "original": {
+    "descriptors": 50,
+    "fits_tcb": 0,
+    "ordinary_ram": 0
+  },
+  "remote": {
+    "ap_before_resume_rip": "0xffffffff80800fc1",
+    "child_cpu": 1,
+    "observed_order": [
+      "_start",
+      "before_resume",
+      "mask",
+      "dispatch",
+      "receiver",
+      "after_resume",
+      "child_marker"
+    ],
+    "receiver_cpu": 1,
+    "send_mask": 2,
+    "sender_cpu": 0,
+    "vector": 159
+  },
+  "remote_refusals": [
+    "dispatch-rsi",
+    "receiver-cpu",
+    "child_marker-r15"
+  ]
+}

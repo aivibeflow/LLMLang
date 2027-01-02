@@ -1,0 +1,21 @@
+{
+  "study": "os-async-ipc",
+  "experiment": "CQ-ARM-02",
+  "request": {"id": 101, "frame": 3, "offset": 0, "length": 16},
+  "generations": [7, 8],
+  "schedules": [
+    ["carry", "B7 A P7 S7 R D B8 A R W V A R W P8 S8 V D"],
+    ["late-direct", "B7 A P7 R D B8 A R W S7 V C7 A R W P8 S8 V D"],
+    ["late-pending", "B7 A P7 R D B8 A R S7 W V C8 A R W P8 S8 V D"],
+    ["coalesced", "B7 A P7 R D B8 A R S7 P8 C8 S8 W V D"],
+    ["rearm-gap", "B7 A P7 R D B8 A R W S7 V P8 S8 A R D"],
+    ["quiet", "B7 A P7 R D S7 B8 A R W C7 P8 S8 V D"]
+  ],
+  "controls": [
+    ["carry", "trust-bit", "false terminal"],
+    ["late-direct", "match-id-only", "wrong cancellation"],
+    ["late-pending", "release-at-cancel", "early reuse"],
+    ["coalesced", "clear-before-wait", "missed wake"],
+    ["rearm-gap", "omit-recheck", "missed wake"]
+  ]
+}

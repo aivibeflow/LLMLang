@@ -1,0 +1,69 @@
+{
+  "baseline": "f26265f06552d5b84cd64d3db69ffda442ce066d",
+  "normalized": {
+    "aot_O0": {
+      "distinct_elf_identities": 1,
+      "orc_materialization_ns": [],
+      "runtime_dependencies": 2,
+      "sample_elapsed_ns": [
+        492499751,
+        525748045
+      ]
+    },
+    "aot_O3": {
+      "distinct_elf_identities": 1,
+      "orc_materialization_ns": [],
+      "runtime_dependencies": 2,
+      "sample_elapsed_ns": [
+        467524090,
+        503270242
+      ]
+    },
+    "orc_O3": {
+      "distinct_elf_identities": 1,
+      "orc_materialization_ns": [
+        820646634,
+        813465719
+      ],
+      "runtime_dependencies": 16,
+      "sample_elapsed_ns": [
+        506626313,
+        510948388
+      ]
+    }
+  },
+  "normalized_timed_calls": 27576000,
+  "original": {
+    "aot_O0": {
+      "distinct_elf_identities": 1,
+      "orc_materialization_ns": [],
+      "runtime_dependencies": 2,
+      "sample_elapsed_ns": [
+        474642068,
+        503121231
+      ]
+    },
+    "aot_O3": {
+      "distinct_elf_identities": 1,
+      "orc_materialization_ns": [],
+      "runtime_dependencies": 2,
+      "sample_elapsed_ns": [
+        448569427,
+        490873819
+      ]
+    },
+    "orc_O3": {
+      "distinct_elf_identities": 2,
+      "orc_materialization_ns": [
+        769408929,
+        812492799
+      ],
+      "runtime_dependencies": 16,
+      "sample_elapsed_ns": [
+        472902371,
+        551616365
+      ]
+    }
+  },
+  "original_timed_calls": 27576000
+}

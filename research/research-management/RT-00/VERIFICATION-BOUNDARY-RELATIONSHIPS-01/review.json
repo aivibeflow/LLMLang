@@ -1,0 +1,168 @@
+{
+  "query_correspondence": {
+    "classification": "compatible archival scope or contextual co-citation",
+    "finding": "The early process-status fixture, binder design, strict typed fragment, compiled parser-state bridge and admitted source-to-wire theorem supply successive evidence layers. Scenario 31 now distinguishes its initial design from the implemented typed successor. Scenario 32's CI-running header remains a stale current-status description. Scenario 34's header still lists bounded JSON correspondence and CPC assumption binding as open even though SCW-31–33 record checked fragments.",
+    "decision_boundary": "Keep source reconstruction, exact checker assumptions and full verdict soundness distinct. SCW-34 and acceptance SCW-35–41 stay open. Archived synthesis and incidental co-citations do not enlarge the claim or require another experiment.",
+    "markers": {
+      "research/formal-verification/RT-07/RESEARCH-SCENARIO-29-VERIFIED-PROOF-CHECKER-AND-ENCODER-VALIDATION.md": "The 15 tests use fake executables.",
+      "research/formal-verification/RT-07/RESEARCH-SCENARIO-30-CPC-ASSUMPTION-BINDING.md": "no Lean wrapper or real proof integration has been built.",
+      "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md": "records the implemented prototype and its typed query IR successor.",
+      "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md": "pinned Lean CI is running for the current revision.",
+      "research/formal-verification/RT-07/RESEARCH-SCENARIO-33-CPC-PARSER-STATE-BINDING.md": "strict version-2 canonical JSON decoder compile and pass GitHub Actions CI",
+      "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md": "JSON correspondence and source-derived CPC binding remain open.",
+      "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SCW-05-DECLARATION-CONTEXT-BREAKDOWN.md": "Complete (2026-11-20; see completion evidence below).",
+      "research/language-design/RT-02/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md": "Business Intent to Formal",
+      "research/language-design/RT-03/RESEARCH-SCENARIO-36-RECURSION-TERMINATION-AND-FUEL.md": "Recursion, Termination, and Execution Budgets",
+      "research/semantic-representation/RT-06/RESEARCH-SCENARIO-25-FORMAL-SEMANTIC-DEPENDENCY-ANALYSIS.md": "# Scenario 25 — Formal Semantic Dependency Analysis",
+      "research/formal-verification/RT-07/RT-07-TYPED-JSON-CORRESPONDENCE.md": "closes the exact acceptance boundary in SCW-31",
+      "research/formal-verification/RT-07/RT-07-LOGOS-PROGRAM-ASSUMPTIONS-2026-11-24.md": "the two received assumptions evaluate in order",
+      "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md": "- Scenario 31's first text-based query representation is superseded by the typed canonical query IR v2 in Scenario 32; the Scenario 31 profile analysis remains relevant.",
+      "research/research-management/RESEARCH-CORPUS-PROTOTYPE-EVIDENCE-DEPENDENCY-GRAPH-01-2026-11-20.md": "The [SCW-05 declaration-context breakdown](../PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SCW-05-DECLARATION-CONTEXT-BREAKDOWN.md) still says `In progress` and leaves all seven tasks unchecked. This conflicts with Scenario 34 §7, which records SCW-05 as complete, and with the current source:",
+      "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md": "1. **Scenario 31:** its first text-based query representation is superseded by the typed canonical query IR v2 documented in Scenario 32. Scenario 31's strict QF_LIA profile and prior-art comparison remain relevant.",
+      "research/research-management/RT-00/RT-00-B-02B-3-SCENARIO-OVERLAP-AND-SUPERSESSION-AUDIT-2026-11-20.md": "| 30 | Logos source audit and binding design | Identifies that the checker proves unsatisfiability of parsed CPC assumptions, which must be bound to the intended query | Implementation; its original “no Lean wrapper” status is superseded by Scenario 33 |",
+      "research/research-management/RT-00/RT-00-B-02B-4-ORPHAN-AND-TRACEABILITY-AUDIT-2026-11-20.md": "6. The B-02b.3 audit distinguishes Scenario 15/17–34 progression, numbering exceptions, and historical/superseded status text.",
+      "research/research-management/RT-00/RT-00-B-02B-5-DEPENDENCY-GRAPH-EVIDENCE-CONSOLIDATION-2026-11-20.md": "- Scenario 30's top status says no Lean wrapper exists, superseded by Scenario 33;",
+      "research/research-management/RT-00/RT-00-B-06-UNIFIED-CONTRADICTIONS-AND-UNRESOLVED-REGISTER-2026-11-21.md": "Scenarios 20–24 study discovery, interventions, scheduling and interaction analysis. Scenario 25 describes a formal semantic dependency direction. The experimental studies provide observations and exploration mechanisms; they do not claim to be the final formal semantics. This is a progression, not a contradiction.",
+      "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md": "| Scenario 31; Scenario 32 | `d9ed864000747071b81390972d4824683184cc63`; `b2ddc72dfedb36c2519a0344b0c720b0e3c9feae` | Section-level supersession: the earlier text-oriented query representation is replaced by canonical typed query IR. Do not mark the whole Scenario 31 report superseded; its profile and prior-art observations remain relevant. Scenario 32's typed IR and limits remain relevant; its parser-state bridge sketch is superseded by the compiled prototype. |",
+      "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md": "The previously adjudicated [Scenario 31/32 relationship](RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md) supersedes a query mechanism while preserving the historical scope of each report. The translation omission in C-05 changes which candidate mechanism a reader sees. It supplies no conflicting accepted rule. These cases and C-04 explain why lexical similarity and matching blobs alone cannot settle claim-level supersession or contradictions.",
+      "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md": "| 302 | Scenario 31's text-first route is superseded by Scenario 32's canonical typed query representation. Scenario 31's own introduction also understates its later implementation evidence. The profile restrictions remain relevant. [Scenario 31](../../formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md) · [Scenario 32 §4](../../formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md#4-why-this-is-better-than-a-text-first-representation) |"
+    },
+    "pair_specific": [
+      {
+        "paths": [
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-29-VERIFIED-PROOF-CHECKER-AND-ENCODER-VALIDATION.md",
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-33-CPC-PARSER-STATE-BINDING.md"
+        ],
+        "disposition": "chronological extension from process boundary to compiled bridge"
+      },
+      {
+        "paths": [
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-30-CPC-ASSUMPTION-BINDING.md",
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md"
+        ],
+        "disposition": "compatible related design boundaries"
+      },
+      {
+        "paths": [
+          "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SCW-05-DECLARATION-CONTEXT-BREAKDOWN.md",
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md"
+        ],
+        "disposition": "completed narrow declaration model, wider acceptance open"
+      },
+      {
+        "paths": [
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md",
+          "research/research-management/RT-00/RT-00-B-02B-5-DEPENDENCY-GRAPH-EVIDENCE-CONSOLIDATION-2026-11-20.md"
+        ],
+        "disposition": "stale scheduled-CI wording, archived compiled bridge evidences successor"
+      },
+      {
+        "paths": [
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
+          "research/research-management/RESEARCH-CORPUS-PROTOTYPE-EVIDENCE-DEPENDENCY-GRAPH-01-2026-11-20.md"
+        ],
+        "disposition": "stale overview wording and historical SCW-05 repair are different scopes"
+      },
+      {
+        "paths": [
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
+          "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md"
+        ],
+        "disposition": "archived structural coverage versus current checked source correspondence"
+      }
+    ]
+  },
+  "decision_authority_history": {
+    "classification": "dated authority or separate navigation scope",
+    "finding": "ADR-014 was Proposed before 7bfb1d87 and is Accepted afterwards; reports describing the older current state are dated artifacts. ADR-017 accepts JSON for MCP-facing SPG objects without deciding Git serialization, hash normalization or MCP framing. The earlier Git/KV proposal explicitly routes current guidance to the focused merge report.",
+    "decision_boundary": "Historical text keeps its dated meaning. Live synthesis must cite the current accepted decision scope and may link to the older proposal for contrast.",
+    "markers": {
+      "draft/adr/014-git-semantic-merge.md": "**Status:** Accepted",
+      "draft/adr/017-mcp-agent-object-format.md": "Repository canonicalization and Content Hash remain separate design decisions.",
+      "research/research-management/RT-00/RT-00-B-03-CROSS-CUTTING-SEMANTIC-CONSISTENCY-AUDIT-2026-11-21.md": "ImpHash / ImplHash remains an active unresolved naming discrepancy",
+      "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md": "adopts Git as authoritative",
+      "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md": "This earlier research report is historical/background research.",
+      "research/README.md": "- [Cross-cutting alignment review](research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md) — historical first-pass count reconciliation, candidate/non-normative status, and terminology boundaries; its 24/94 counts are superseded by the current taxonomy and dependency map.",
+      "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md": "- The embedded ADR-0001 external-KV-authoritative proposal in `GIT-SEMANTIC-REPOSITORY.md` is historical and superseded by Proposed ADR-014 and `GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md`; the surrounding research remains background.",
+      "research/research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md": "RT-24 remains a proposal. The taxonomy and dependency map describe its candidate scope; the plan records the candidate technical contract as non-normative. ADR-014 remains Proposed. The historical embedded ADR-0001 proposal is superseded as a proposal by ADR-014 and the Git representation/semantic merge research, but this does not accept ADR-014 or settle the canonical semantic representation.",
+      "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md": "No entire scenario or research document is classified as superseded by these cases. Proposed ADR-014 remains proposed; this review does not promote it to an accepted architecture decision.",
+      "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md": "3. **GIT-SEMANTIC-REPOSITORY:** the embedded ADR-0001 proposal that made external KV the authoritative semantic store is historical and superseded by Proposed ADR-014 plus `GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md`. The surrounding research and alternatives remain useful background.",
+      "research/research-management/RT-00/RT-00-B-03-CURRENT-MAIN-DELTA-REVIEW-2026-11-23.md": "**Date:** 2026-11-23  \n**Repository:** `aivibeflow/LLMLang`  \n**Current main baseline:** `d63ff8c851c0f3520ebe2bc67c772667b717f757`  \n**Previous B-03 audit baseline:** `bd6daf5fb2ebfdc384eb00c46a81df3b84be11dc`  \n**Previous B-03 report:** [RT-00-B-03-CROSS-CUTTING-SEMANTIC-CONSISTENCY-AUDIT-2026-11-21.md](RT-00-B-03-CROSS-CUTTING-SEMANTIC-CONSISTENCY-AUDIT-2026-11-21.md)  \n**Disposition:** bounded current-main delta review. No new direct semantic contradiction was established. Several status statements require supersession, while the main cross-cutting design boundaries remain unresolved.",
+      "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md": "| Earlier Git repository report and focused merge report | Both recognized control paths changed from the original pinned control bytes. The historical report still refers readers to the focused report and current ADR for the chosen direction. The focused report correctly stated the accepted architecture near its opening but twice described ADR-014 as proposed in its study guidance. This is a real authority-status inconsistency in one report. The current guidance now cites the accepted direction and leaves the technical studies' candidate status intact. The ledger preserves the conflicting pinned source. [Historical report](../../toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md) · [Focused report](../../toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md) · [ADR-014](../../../draft/adr/014-git-semantic-merge.md) |"
+    },
+    "pair_specific": [
+      {
+        "paths": [
+          "draft/adr/014-git-semantic-merge.md",
+          "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md"
+        ],
+        "disposition": "dated Proposed status superseded by exact acceptance"
+      },
+      {
+        "paths": [
+          "draft/adr/014-git-semantic-merge.md",
+          "research/research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md"
+        ],
+        "disposition": "dated Proposed status superseded by exact acceptance"
+      },
+      {
+        "paths": [
+          "draft/adr/014-git-semantic-merge.md",
+          "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md"
+        ],
+        "disposition": "dated Proposed status superseded by exact acceptance"
+      },
+      {
+        "paths": [
+          "draft/adr/014-git-semantic-merge.md",
+          "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md"
+        ],
+        "disposition": "dated Proposed status superseded by exact acceptance"
+      },
+      {
+        "paths": [
+          "draft/adr/017-mcp-agent-object-format.md",
+          "research/research-management/RT-00/RT-00-B-03-CURRENT-MAIN-DELTA-REVIEW-2026-11-23.md"
+        ],
+        "disposition": "compatible MCP boundary, no canonical storage decision"
+      }
+    ]
+  },
+  "verification_evidence_layers": {
+    "classification": "compatible execution, checker and authorization scopes",
+    "finding": "Dafny, LLVM and owned-result companion documents compare different exact targets, claims or observations. The proof-composition cases retain separate assumptions, closure and policy. Runtime CPC, one independent arithmetic inference, exact Lean module replay, and scoped reuse of solver proof artifacts remain separate assurance classes.",
+    "decision_boundary": "No linked experiment establishes generic source-to-target correspondence, current authorization of an old proof, full checker admission or portability beyond its named fixture. Near-duplicate review prose preserves the experiment's archived disposition without rerunning it.",
+    "markers": {
+      "PLAN.md": "SMT-07–12: implement and independently justify",
+      "research/research-management/RESEARCH-TAXONOMY.md": "# LLMLang Research Taxonomy",
+      "research/DAFNY-TRANSFER-ANALYSIS.md": "Dafny modular proof closure",
+      "research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-133-GENERATED-RUST-OWNED-RESULTS.md": "Generated Rust",
+      "research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96-LLVM-UB-POISON-AND-SEMANTIC-PRESERVATION.md": "LLVM UB",
+      "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md": "native solver/checker trust boundary",
+      "research/formal-verification/RT-32/RT-32-LEAN-ARTIFACT-REPLAY-2026-11-25.md": "Lean term, tactic and module replay",
+      "research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md": "All 24 attempts returned the runtime",
+      "research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md": "a single supplied linear-inequality certificate",
+      "research/formal-verification/RT-33/RT-33-SMT-ARTIFACT-REPLAY-2026-11-25.md": "arbitrary Alethe/CPC support",
+      "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/EVIDENCE-COMPOSITION.md": "Extend future composition fixtures with explicit scoped premises, residual premises after discharge, authorization/closure separation, hidden axioms, inconsistent premises and stale provider bindings. Preserve historical results. See [RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management](../RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md). This cross-reference does not change adopted rules or previously reported evidence.",
+      "research/formal-verification/RT-33/RT-33-TYPED-PROOF-KEYS-2026-11-25.md": "The scope and independent checker results are fixture-defined for this identity study. No mathematical proof checker was replaced by a signature. Production property-closure extraction, authenticated policy distribution, store lifecycle and cross-version compatibility remain open. [Native Lean replay](../RT-32/RT-32-LEAN-ARTIFACT-REPLAY-2026-11-25.md) · [CPC and Alethe replay](RT-33-SMT-ARTIFACT-REPLAY-2026-11-25.md)",
+      "research/research-management/RT-00/RT-00-B-04-CORPUS-DUPLICATE-AND-SUPERSESSION-AUDIT-2026-11-21.md": "| Scenario 96 → 96A → 96B | Scenario 96 defines LLVM poison/UB hazards and a preservation corpus. 96A executes the integer subset at O0/O3. 96B tests byte-view bounds and origin identity, including verifier-accepted negative controls. | Distinct evidence layers and different semantic discriminators; 96A/96B do not supersede the broader Scenario 96 comparison. |",
+      "research/research-management/RT-00/RT-00-B-14-DAFNY-RELATIONSHIP-REVIEW-2026-11-25.md": "Four recent Dafny studies refer to frames, verified contracts, or external assumptions. Should any report be retired as a duplicate or replaced by a newer report? Which findings can LLMLang reuse together when assembling a verification receipt? This review uses the [Dafny transfer analysis](../../DAFNY-TRANSFER-ANALYSIS.md) as a synthesis document and evaluates the four reports it cites as primary evidence."
+    },
+    "pair_specific": [
+      {
+        "paths": [
+          "research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md",
+          "research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md"
+        ],
+        "disposition": "compatible runtime checker and independently justified Lean inference"
+      },
+      {
+        "paths": [
+          "research/DAFNY-TRANSFER-ANALYSIS.md",
+          "research/research-management/RT-00/RT-00-B-14-DAFNY-RELATIONSHIP-REVIEW-2026-11-25.md"
+        ],
+        "disposition": "compatible evidence synthesis and archive role"
+      }
+    ]
+  }
+}

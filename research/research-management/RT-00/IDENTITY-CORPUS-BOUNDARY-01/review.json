@@ -1,0 +1,114 @@
+[
+  {
+    "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-04-VERIFICATION-REUSE.md",
+    "line": 154,
+    "disposition": "conditional proof boundary",
+    "excerpt": "excluded from semantic hashes",
+    "reason": "Reuse is conditional on exclusion from the semantic subject and on the exact proof premises."
+  },
+  {
+    "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-30-CPC-ASSUMPTION-BINDING.md",
+    "line": 139,
+    "disposition": "conditional proof boundary",
+    "excerpt": "does not prove semantic identity",
+    "reason": "A rejected byte-equality alternative concerns term/query correspondence. It makes no statement about current ImplHash."
+  },
+  {
+    "path": "research/formal-verification/RT-32/RT-32-VERIFIED-SPG-TO-LEAN-PIPELINE.md",
+    "line": 74,
+    "disposition": "conditional proof boundary",
+    "excerpt": "canonical semantic contract identity",
+    "reason": "This concerns a canonical contract subject and requires checking equivalence. It says nothing about the source-body identity in the trial."
+  },
+  {
+    "path": "research/language-design/RT-01/LLMLang-CONCEPT.md",
+    "line": 158,
+    "disposition": "concept design",
+    "excerpt": "semantically irrelevant presentation differences",
+    "reason": "The concept describes a canonical semantic entity and distinguishes provenance. Its modality describes the proposed architecture."
+  },
+  {
+    "path": "research/language-design/RT-01/LLMLang-CONCEPT.ru.md",
+    "line": 157,
+    "disposition": "concept design",
+    "excerpt": "semantically irrelevant presentation differences",
+    "reason": "The companion carries the same paragraph. It has the same evidence class as the English concept."
+  },
+  {
+    "path": "research/language-design/RT-31/RESEARCH-SCENARIO-80-COMMENTS-DOCS-AND-LEXICAL-TRIVIA.md",
+    "line": 67,
+    "disposition": "proposed test",
+    "excerpt": "Make comment-only edits",
+    "reason": "The experiment programme requests separate observations at several layers."
+  },
+  {
+    "path": "research/language-design/RT-31/RESEARCH-SCENARIO-80-COMMENTS-DOCS-AND-LEXICAL-TRIVIA.md",
+    "line": 94,
+    "disposition": "context match",
+    "excerpt": "Official language references",
+    "reason": "Prior-art source and version discussion. It supplies no LLMLang ImplHash claim."
+  },
+  {
+    "path": "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md",
+    "line": 29,
+    "disposition": "shipped observation",
+    "excerpt": "still alter `ImplHash`",
+    "reason": "The generated proof procedure identifier and exact stored body change in the scoped callable-effects profile."
+  },
+  {
+    "path": "research/packages-and-ecosystem/RT-12/LIBRARIES-AND-TEMPLATES.md",
+    "line": 120,
+    "disposition": "concept design",
+    "excerpt": "comments that have no semantic effect",
+    "reason": "A package and template proposal explicitly scopes its recommendation to presentation metadata."
+  },
+  {
+    "path": "research/research-management/RESEARCH-OPTION-MATRIX-01.md",
+    "line": 34,
+    "disposition": "proposed test",
+    "excerpt": "whether comments affect semantic hashes",
+    "reason": "Open alternatives and expected cases, with no adopted lexical comment rules."
+  },
+  {
+    "path": "research/toolchain-and-collaboration/RT-14/RESEARCH-SCENARIO-02-CONCURRENT-CHANGES.md",
+    "line": 76,
+    "disposition": "conditional merge",
+    "excerpt": "excluded from semantic hash",
+    "reason": "The merge recommendation assumes a presentation-only edit under a particular identity rule."
+  },
+  {
+    "path": "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md",
+    "line": 53,
+    "disposition": "conditional merge",
+    "excerpt": "unless a particular field",
+    "reason": "A repository representation requirement conditions physical independence on the selected semantic fields."
+  },
+  {
+    "path": "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md",
+    "line": 288,
+    "disposition": "proposed test",
+    "excerpt": "Prove that formatting",
+    "reason": "The programme requests validation. It records no existing proof."
+  },
+  {
+    "path": "research/toolchain-and-collaboration/RT-21/RT-21-STRUCTURED-DEPENDENCY-BOOTSTRAP-2026-11-25.md",
+    "line": 39,
+    "disposition": "candidate observation",
+    "excerpt": "candidate's canonical semantic identity",
+    "reason": "The structured-interpreter prototype distinguishes raw source and candidate semantics under its own encoding."
+  },
+  {
+    "path": "research/toolchain-and-collaboration/RT-24/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md",
+    "line": 65,
+    "disposition": "conditional merge",
+    "excerpt": "unless explicitly defined as semantic",
+    "reason": "A candidate import/export law is distinct from actual toolchain conformance."
+  },
+  {
+    "path": "research/toolchain-and-collaboration/RT-24/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md",
+    "line": 275,
+    "disposition": "proposed test",
+    "excerpt": "3. Formatting, declaration order",
+    "reason": "A listed test for the representation programme. The nearby fixture evidence is scoped to its closed schema."
+  }
+]

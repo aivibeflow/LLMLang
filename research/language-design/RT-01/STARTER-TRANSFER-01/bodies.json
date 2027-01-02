@@ -1,0 +1,9 @@
+{
+  "base": {"canonicalBody": "{ return u * q; }"},
+  "bad-base": {"canonicalBody": "{ return u * q + 2; }"},
+  "inline": {"canonicalBody": "{ let g = u * q; if g >= 1000 { return g - 100; } return g; }"},
+  "strict": {"canonicalBody": "{ let g = u * q; if g > 1000 { return g - 100; } return g; }"},
+  "helper": {"canonicalBody": "{ if gross >= 1000 { return 100; } return 0; }"},
+  "extract": {"canonicalBody": "{ let g = u * q; return g - call(\"IMPL\", \"GOAL\", g); }"},
+  "wrong": {"canonicalBody": "{ let g = u * q; return g - call(\"IMPL\", \"GOAL\", u); }"}
+}

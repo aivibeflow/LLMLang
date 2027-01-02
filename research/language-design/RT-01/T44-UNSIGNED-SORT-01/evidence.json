@@ -1,0 +1,1434 @@
+{
+  "alphabet": [
+    -9223372036854775808,
+    -1,
+    0,
+    1,
+    9223372036854775807
+  ],
+  "axioms": [
+    [
+      "'LLMLang.DafnyP03.selectionCorrect' depends on axioms: [propext]",
+      "'LLMLang.DafnyP03.nextPassDecreases' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.scanPreserves' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.swapInterior' depends on axioms: [propext]",
+      "'LLMLang.DafnyP03.localRangeCorrect' depends on axioms: [propext]",
+      "'LLMLang.DafnyP03.copyInsteadOfSwapWitness' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    [
+      "'LLMLang.DafnyP03.Passes.scanCorrect' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.scanShift' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.writeAtLocal' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.exactPass' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.completeSelection' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.completedCount' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.allBudgets' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.completeOrder' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.signedCounters' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP03.Passes.duplicateWitness' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    [
+      "'UnsignedSort.scan_same' depends on axioms: [propext, Quot.sound]",
+      "'UnsignedSort.scan_frame' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'UnsignedSort.pass_frame' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'UnsignedSort.loop_frame' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'UnsignedSort.counters' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'UnsignedSort.full_sort' depends on axioms: [propext, Quot.sound]",
+      "'UnsignedSort.controls' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'UnsignedSort.sum_and_set_insufficient' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'UnsignedSort.restored_guard_fails_frame' depends on axioms: [propext]"
+    ]
+  ],
+  "binding": "d9e6056e24e2e773ac01a71f12d555d882e817960125284c671a4033f35672fc",
+  "builds": {
+    "O0": {
+      "counts": {
+        "duplicate": {
+          "cases": 10791,
+          "frame_controls": 0,
+          "multiplicity_controls": 2405,
+          "ordered_but_wrong_multiplicity": 2405,
+          "reads": 26410,
+          "writes": 6360
+        },
+        "ordinary": {
+          "cases": 10791,
+          "frame_controls": 0,
+          "multiplicity_controls": 0,
+          "ordered_but_wrong_multiplicity": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "restore": {
+          "cases": 10791,
+          "frame_controls": 4150,
+          "multiplicity_controls": 0,
+          "ordered_but_wrong_multiplicity": 0,
+          "reads": 30560,
+          "writes": 14660
+        },
+        "trace": {
+          "cases": 10791,
+          "frame_controls": 0,
+          "multiplicity_controls": 0,
+          "ordered_but_wrong_multiplicity": 0,
+          "reads": 26410,
+          "writes": 6360
+        }
+      },
+      "digest": {
+        "duplicate": "38fd78953efe1dc125e8a58d3ef4bc2773dca4be0ec97739d9951ba89530a99e",
+        "ordinary": "ef6d5acc604167d7dbe457fefc07cf1f060824a3fd5ab226846c0e8d45095441",
+        "restore": "5ca5c78830b8e2b21f60f4d4c65d5d46dec9352c6e0c01df42c485f492e5a207",
+        "trace": "6e1c2e289fe319717cd5736119efda9d02a1190022483e03eb0a27208aad6b0d"
+      },
+      "examples": {
+        "duplicate": [
+          [
+            [
+              1,
+              0
+            ],
+            0,
+            2,
+            [
+              0,
+              0
+            ],
+            [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              -1
+            ],
+            1,
+            3,
+            [
+              1,
+              -1,
+              -1
+            ],
+            [
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                1,
+                1,
+                -1
+              ],
+              [
+                1,
+                2,
+                -1
+              ]
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              -1,
+              1
+            ],
+            1,
+            4,
+            [
+              0,
+              -1,
+              -1,
+              1
+            ],
+            [
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                3,
+                1
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                1,
+                1,
+                -1
+              ],
+              [
+                1,
+                2,
+                -1
+              ],
+              [
+                0,
+                3,
+                1
+              ],
+              [
+                0,
+                2,
+                -1
+              ]
+            ]
+          ]
+        ],
+        "ordinary": [
+          [
+            [
+              1,
+              0
+            ],
+            0,
+            2,
+            [
+              0,
+              1
+            ],
+            []
+          ],
+          [
+            [
+              1,
+              0,
+              -1
+            ],
+            1,
+            3,
+            [
+              1,
+              -1,
+              0
+            ],
+            []
+          ],
+          [
+            [
+              0,
+              0,
+              -1,
+              1
+            ],
+            1,
+            4,
+            [
+              0,
+              -1,
+              0,
+              1
+            ],
+            []
+          ]
+        ],
+        "restore": [
+          [
+            [
+              1,
+              0
+            ],
+            0,
+            2,
+            [
+              0,
+              1
+            ],
+            [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              -1
+            ],
+            1,
+            3,
+            [
+              1,
+              -1,
+              0
+            ],
+            [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                1
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                1,
+                1,
+                -1
+              ],
+              [
+                1,
+                2,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              -1,
+              1
+            ],
+            1,
+            4,
+            [
+              0,
+              -1,
+              0,
+              1
+            ],
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                3,
+                1
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                1,
+                1,
+                -1
+              ],
+              [
+                1,
+                2,
+                0
+              ],
+              [
+                0,
+                3,
+                1
+              ],
+              [
+                0,
+                2,
+                0
+              ]
+            ]
+          ]
+        ],
+        "trace": [
+          [
+            [
+              1,
+              0
+            ],
+            0,
+            2,
+            [
+              0,
+              1
+            ],
+            [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              -1
+            ],
+            1,
+            3,
+            [
+              1,
+              -1,
+              0
+            ],
+            [
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                1,
+                1,
+                -1
+              ],
+              [
+                1,
+                2,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              -1,
+              1
+            ],
+            1,
+            4,
+            [
+              0,
+              -1,
+              0,
+              1
+            ],
+            [
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                3,
+                1
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                1,
+                1,
+                -1
+              ],
+              [
+                1,
+                2,
+                0
+              ],
+              [
+                0,
+                3,
+                1
+              ],
+              [
+                0,
+                2,
+                0
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "O3": {
+      "counts": {
+        "duplicate": {
+          "cases": 10791,
+          "frame_controls": 0,
+          "multiplicity_controls": 2405,
+          "ordered_but_wrong_multiplicity": 2405,
+          "reads": 26410,
+          "writes": 6360
+        },
+        "ordinary": {
+          "cases": 10791,
+          "frame_controls": 0,
+          "multiplicity_controls": 0,
+          "ordered_but_wrong_multiplicity": 0,
+          "reads": 0,
+          "writes": 0
+        },
+        "restore": {
+          "cases": 10791,
+          "frame_controls": 4150,
+          "multiplicity_controls": 0,
+          "ordered_but_wrong_multiplicity": 0,
+          "reads": 30560,
+          "writes": 14660
+        },
+        "trace": {
+          "cases": 10791,
+          "frame_controls": 0,
+          "multiplicity_controls": 0,
+          "ordered_but_wrong_multiplicity": 0,
+          "reads": 26410,
+          "writes": 6360
+        }
+      },
+      "digest": {
+        "duplicate": "38fd78953efe1dc125e8a58d3ef4bc2773dca4be0ec97739d9951ba89530a99e",
+        "ordinary": "ef6d5acc604167d7dbe457fefc07cf1f060824a3fd5ab226846c0e8d45095441",
+        "restore": "5ca5c78830b8e2b21f60f4d4c65d5d46dec9352c6e0c01df42c485f492e5a207",
+        "trace": "6e1c2e289fe319717cd5736119efda9d02a1190022483e03eb0a27208aad6b0d"
+      },
+      "examples": {
+        "duplicate": [
+          [
+            [
+              1,
+              0
+            ],
+            0,
+            2,
+            [
+              0,
+              0
+            ],
+            [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              -1
+            ],
+            1,
+            3,
+            [
+              1,
+              -1,
+              -1
+            ],
+            [
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                1,
+                1,
+                -1
+              ],
+              [
+                1,
+                2,
+                -1
+              ]
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              -1,
+              1
+            ],
+            1,
+            4,
+            [
+              0,
+              -1,
+              -1,
+              1
+            ],
+            [
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                3,
+                1
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                1,
+                1,
+                -1
+              ],
+              [
+                1,
+                2,
+                -1
+              ],
+              [
+                0,
+                3,
+                1
+              ],
+              [
+                0,
+                2,
+                -1
+              ]
+            ]
+          ]
+        ],
+        "ordinary": [
+          [
+            [
+              1,
+              0
+            ],
+            0,
+            2,
+            [
+              0,
+              1
+            ],
+            []
+          ],
+          [
+            [
+              1,
+              0,
+              -1
+            ],
+            1,
+            3,
+            [
+              1,
+              -1,
+              0
+            ],
+            []
+          ],
+          [
+            [
+              0,
+              0,
+              -1,
+              1
+            ],
+            1,
+            4,
+            [
+              0,
+              -1,
+              0,
+              1
+            ],
+            []
+          ]
+        ],
+        "restore": [
+          [
+            [
+              1,
+              0
+            ],
+            0,
+            2,
+            [
+              0,
+              1
+            ],
+            [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              -1
+            ],
+            1,
+            3,
+            [
+              1,
+              -1,
+              0
+            ],
+            [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                1
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                1,
+                1,
+                -1
+              ],
+              [
+                1,
+                2,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              -1,
+              1
+            ],
+            1,
+            4,
+            [
+              0,
+              -1,
+              0,
+              1
+            ],
+            [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                3,
+                1
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                1,
+                1,
+                -1
+              ],
+              [
+                1,
+                2,
+                0
+              ],
+              [
+                0,
+                3,
+                1
+              ],
+              [
+                0,
+                2,
+                0
+              ]
+            ]
+          ]
+        ],
+        "trace": [
+          [
+            [
+              1,
+              0
+            ],
+            0,
+            2,
+            [
+              0,
+              1
+            ],
+            [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              -1
+            ],
+            1,
+            3,
+            [
+              1,
+              -1,
+              0
+            ],
+            [
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                1,
+                1,
+                -1
+              ],
+              [
+                1,
+                2,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              -1,
+              1
+            ],
+            1,
+            4,
+            [
+              0,
+              -1,
+              0,
+              1
+            ],
+            [
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                3,
+                1
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                2,
+                -1
+              ],
+              [
+                1,
+                1,
+                -1
+              ],
+              [
+                1,
+                2,
+                0
+              ],
+              [
+                0,
+                3,
+                1
+              ],
+              [
+                0,
+                2,
+                0
+              ]
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "model": {
+    "premises": [
+      "valid exclusive view",
+      "nonwrapping addresses",
+      "declared scan and swap interpretation",
+      "native lowering",
+      "instrumented observation uses an independent output buffer"
+    ],
+    "sources": {
+      "Passes.lean": "49df1775ba6195802cdb53b66cf22557d5c1ea3c29d6f2f305bd47421eb5afa2",
+      "Range.lean": "7ea1555876ecc1a508b295208ba77e793fd0b7754e1b6adf2b458569c0a8eaae",
+      "Trace.lean": "9b7d2804af0f0a50a93d090a455dfa0f717cdf9d81c57988c183aee896701a31"
+    }
+  },
+  "python": "3.12.14",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T44-in-place-sorting.md": "ab47e9b051c95ad0b6e3e0ab59ddb9b17926b2d110143b6a2d889198aceb341f",
+    "research/formal-verification/RT-07/DAFNY-P03-NATIVE-SORT-01/Range.lean": "7ea1555876ecc1a508b295208ba77e793fd0b7754e1b6adf2b458569c0a8eaae",
+    "research/formal-verification/RT-07/DAFNY-P03-ORDERED-PASSES-01/Passes.lean": "49df1775ba6195802cdb53b66cf22557d5c1ea3c29d6f2f305bd47421eb5afa2",
+    "research/language-design/RT-01/T44-UNSIGNED-SORT-01/Trace.lean": "9b7d2804af0f0a50a93d090a455dfa0f717cdf9d81c57988c183aee896701a31",
+    "research/language-design/RT-01/T44-UNSIGNED-SORT-01/run.py": "88aa26e2d4171fb9523e7b0cf48baafafa75a663ff3b35fdb7ad55f481fd642b",
+    "research/language-design/RT-01/T44-UNSIGNED-SORT-01/sort.llmlang": "87c3e99b4b1c051cae041bc4d88414dfae6b9190689678f5c9980efd1eb2f9bc"
+  },
+  "subjects": {
+    "manifest": {
+      "dependencies": {},
+      "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "language_version": "2.5.8.1.1",
+      "profile": "llmlang.spg.tables.v15"
+    },
+    "status": "ASSUMPTIONS_RECORDED",
+    "subjects": {
+      "duplicate": {
+        "body_sha256": "09f334dcbd458eb14815b252d5c01025debe3bb35ab2d7636f19afd3ee4d0d1a",
+        "canonical_body": "{\n    let mut out = trace;\n    let mut head = lo;\n    while head < hi {\n        let mut best = head;\n        let mut scan = head + 1u64;\n        unsafe {\n            while scan < hi {\n                let challenger = *c_offset(values, scan as I64);\n                    *out = 0i64; *c_offset(out, 1i64) = scan as I64; *c_offset(out, 2i64) = challenger; out = c_offset(out, 3i64);\n                let incumbent = *c_offset(values, best as I64);\n                    *out = 0i64; *c_offset(out, 1i64) = best as I64; *c_offset(out, 2i64) = incumbent; out = c_offset(out, 3i64);\n                if challenger < incumbent {\n                    best = scan;\n                }\n                scan += 1u64;\n            }\n            if best != head {\n                let left = *c_offset(values, head as I64);\n                    *out = 0i64; *c_offset(out, 1i64) = head as I64; *c_offset(out, 2i64) = left; out = c_offset(out, 3i64);\n                let right = *c_offset(values, best as I64);\n                    *out = 0i64; *c_offset(out, 1i64) = best as I64; *c_offset(out, 2i64) = right; out = c_offset(out, 3i64);\n                *c_offset(values, head as I64) = right;\n                    *out = 1i64; *c_offset(out, 1i64) = head as I64; *c_offset(out, 2i64) = right; out = c_offset(out, 3i64);\n                *c_offset(values, best as I64) = right;\n                    *out = 1i64; *c_offset(out, 1i64) = best as I64; *c_offset(out, 2i64) = right; out = c_offset(out, 3i64);\n            }\n        }\n        head += 1u64;\n    }\n}",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "identity": "6091be63139369c650a0fd53000032009ea2d7ee24924c115ff56d4a0605f6e8",
+        "primitive": {
+          "calls": [
+            {
+              "callee_impl_hash": "6091be63139369c650a0fd53000032009ea2d7ee24924c115ff56d4a0605f6e8",
+              "caller_impl_hash": "ff60f06c3640406e1b16ce86e05ec3efdd778e18e37897698318e872086998f0",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "05b36b7f27940e37b69464a537d723c100236110f847f97a80073cdc25939984",
+              "verification_context_hash": "485a277d4cd08bf5f264e3bdb72c86e5b2e5d9922b34d0a6ca3c6896e327ecbe"
+            }
+          ],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "6091be63139369c650a0fd53000032009ea2d7ee24924c115ff56d4a0605f6e8",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:42b4b7292beea88462cc6890286cf55908388dd90dbbc7d16092ab0e84932f56",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "signature": {
+          "function_signature_content": "(values: CMutPtr<I64>, lo: U64, hi: U64, trace: CMutPtr<I64>) -> Unit",
+          "function_signature_hash": "4c165f684b2c22c725b136c7226fedb29aa2f0ed2634b36e4f21e67556c638f3"
+        },
+        "stored_content": "0faae1b8b4876f3e61ee6eafa528608c144aa318ae02e6171ca3e2e9c73cebc4"
+      },
+      "ordinary": {
+        "body_sha256": "38b13df9a6f247ff102337f2d370869ae40cd3bb793aece956a1cbddc86143e0",
+        "canonical_body": "{\n    let mut head = lo;\n    while head < hi {\n        let mut best = head;\n        let mut scan = head + 1u64;\n        unsafe {\n            while scan < hi {\n                let challenger = *c_offset(values, scan as I64);\n                let incumbent = *c_offset(values, best as I64);\n                if challenger < incumbent {\n                    best = scan;\n                }\n                scan += 1u64;\n            }\n            if best != head {\n                let left = *c_offset(values, head as I64);\n                let right = *c_offset(values, best as I64);\n                *c_offset(values, head as I64) = right;\n                *c_offset(values, best as I64) = left;\n            }\n        }\n        head += 1u64;\n    }\n}",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "identity": "68201ccf74c055436028d9c9db45aa332e2bb9213471f794bbf006e8eb193949",
+        "primitive": {
+          "calls": [
+            {
+              "callee_impl_hash": "68201ccf74c055436028d9c9db45aa332e2bb9213471f794bbf006e8eb193949",
+              "caller_impl_hash": "2dcff0deef4709e5106d3daa37675646a17cd82a5148ec0921e03d73111457fa",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "f5dc065ce499c75cbb82f378f3a7810ca2f045dae3b65dace46cf64a667b02a8",
+              "verification_context_hash": "76ac222ea38e1207323d4e27abb0b0026648da563d3bdffdd0d68f23738634e5"
+            }
+          ],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "68201ccf74c055436028d9c9db45aa332e2bb9213471f794bbf006e8eb193949",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:9c943b9490a6dbf697e3ee87946efc49d8faf64ab789d8a7681c5a7f904b4776",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "signature": {
+          "function_signature_content": "(values: CMutPtr<I64>, lo: U64, hi: U64) -> Unit",
+          "function_signature_hash": "15bb29e9f5e902a783e30475d34e2769f353015554d48a7466dcd25ebde282ac"
+        },
+        "stored_content": "492cd5829321a1505fc42b5e033aa8db80c77e56c2c27c0f908cb4333833a44f"
+      },
+      "restore": {
+        "body_sha256": "f8735ddf64defb842656d389ad44180973ad7684ba9ffc848f3faf299c0b030a",
+        "canonical_body": "{\n    let mut out = trace;\n    if lo > 0u64 && lo < hi {\n        let outside = lo - 1u64;\n        unsafe {\n            let saved = *c_offset(values, outside as I64);\n                    *out = 0i64; *c_offset(out, 1i64) = outside as I64; *c_offset(out, 2i64) = saved; out = c_offset(out, 3i64);\n            let other = if saved == 0i64 { 1i64 } else { 0i64 };\n            *c_offset(values, outside as I64) = other;\n                    *out = 1i64; *c_offset(out, 1i64) = outside as I64; *c_offset(out, 2i64) = other; out = c_offset(out, 3i64);\n            *c_offset(values, outside as I64) = saved;\n                    *out = 1i64; *c_offset(out, 1i64) = outside as I64; *c_offset(out, 2i64) = saved; out = c_offset(out, 3i64);\n        }\n    }\n    let mut head = lo;\n    while head < hi {\n        let mut best = head;\n        let mut scan = head + 1u64;\n        unsafe {\n            while scan < hi {\n                let challenger = *c_offset(values, scan as I64);\n                    *out = 0i64; *c_offset(out, 1i64) = scan as I64; *c_offset(out, 2i64) = challenger; out = c_offset(out, 3i64);\n                let incumbent = *c_offset(values, best as I64);\n                    *out = 0i64; *c_offset(out, 1i64) = best as I64; *c_offset(out, 2i64) = incumbent; out = c_offset(out, 3i64);\n                if challenger < incumbent {\n                    best = scan;\n                }\n                scan += 1u64;\n            }\n            if best != head {\n                let left = *c_offset(values, head as I64);\n                    *out = 0i64; *c_offset(out, 1i64) = head as I64; *c_offset(out, 2i64) = left; out = c_offset(out, 3i64);\n                let right = *c_offset(values, best as I64);\n                    *out = 0i64; *c_offset(out, 1i64) = best as I64; *c_offset(out, 2i64) = right; out = c_offset(out, 3i64);\n                *c_offset(values, head as I64) = right;\n                    *out = 1i64; *c_offset(out, 1i64) = head as I64; *c_offset(out, 2i64) = right; out = c_offset(out, 3i64);\n                *c_offset(values, best as I64) = left;\n                    *out = 1i64; *c_offset(out, 1i64) = best as I64; *c_offset(out, 2i64) = left; out = c_offset(out, 3i64);\n            }\n        }\n        head += 1u64;\n    }\n}",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "identity": "1cfec7b94bd896f7168979b0781063775de3274e8a91e529df66b5c0b7e5110a",
+        "primitive": {
+          "calls": [
+            {
+              "callee_impl_hash": "1cfec7b94bd896f7168979b0781063775de3274e8a91e529df66b5c0b7e5110a",
+              "caller_impl_hash": "9061a289c560baa87f822ffb8301890421fc5416e8d6b556b59158a39083aec8",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "c22c55dc6a2846855e2793e53d21c3dde166c5ae965069e1be3321e28bf9bf10",
+              "verification_context_hash": "33e972b86837a960b0f78f9ca9ac1725fdcf655852ca226ad1e2c2272fceace9"
+            }
+          ],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "1cfec7b94bd896f7168979b0781063775de3274e8a91e529df66b5c0b7e5110a",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:3af60abdd1737b34e93c8570f60c69d4707323a8e6f0156845a88eb13d6662b7",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "signature": {
+          "function_signature_content": "(values: CMutPtr<I64>, lo: U64, hi: U64, trace: CMutPtr<I64>) -> Unit",
+          "function_signature_hash": "4c165f684b2c22c725b136c7226fedb29aa2f0ed2634b36e4f21e67556c638f3"
+        },
+        "stored_content": "b67335ef407802349f1992e6d0163a9a54e435997efd26b4ec6fbeed64440079"
+      },
+      "trace": {
+        "body_sha256": "4522407e591d43810b781f69ca2dc9a1ab0eb76035f842c9335b20a1177bf4dc",
+        "canonical_body": "{\n    let mut out = trace;\n    let mut head = lo;\n    while head < hi {\n        let mut best = head;\n        let mut scan = head + 1u64;\n        unsafe {\n            while scan < hi {\n                let challenger = *c_offset(values, scan as I64);\n                    *out = 0i64; *c_offset(out, 1i64) = scan as I64; *c_offset(out, 2i64) = challenger; out = c_offset(out, 3i64);\n                let incumbent = *c_offset(values, best as I64);\n                    *out = 0i64; *c_offset(out, 1i64) = best as I64; *c_offset(out, 2i64) = incumbent; out = c_offset(out, 3i64);\n                if challenger < incumbent {\n                    best = scan;\n                }\n                scan += 1u64;\n            }\n            if best != head {\n                let left = *c_offset(values, head as I64);\n                    *out = 0i64; *c_offset(out, 1i64) = head as I64; *c_offset(out, 2i64) = left; out = c_offset(out, 3i64);\n                let right = *c_offset(values, best as I64);\n                    *out = 0i64; *c_offset(out, 1i64) = best as I64; *c_offset(out, 2i64) = right; out = c_offset(out, 3i64);\n                *c_offset(values, head as I64) = right;\n                    *out = 1i64; *c_offset(out, 1i64) = head as I64; *c_offset(out, 2i64) = right; out = c_offset(out, 3i64);\n                *c_offset(values, best as I64) = left;\n                    *out = 1i64; *c_offset(out, 1i64) = best as I64; *c_offset(out, 2i64) = left; out = c_offset(out, 3i64);\n            }\n        }\n        head += 1u64;\n    }\n}",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "identity": "e82491abaaa8e39dcdaf289a2081794790a564da55e38fae8674b8fa8243d971",
+        "primitive": {
+          "calls": [
+            {
+              "callee_impl_hash": "e82491abaaa8e39dcdaf289a2081794790a564da55e38fae8674b8fa8243d971",
+              "caller_impl_hash": "daae8fe2043ff745ceeb77f6cceb44ffee1638a2a7be626d2fff3cc136779ad5",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "c77e74d2f314e559e5ae257460aedd664f2556b77e89ad2e1115d6f317f01f54",
+              "verification_context_hash": "651b0ac67172efff3401304f0cd39256d5a41c08a28809631919d27e7a40ad98"
+            }
+          ],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "e82491abaaa8e39dcdaf289a2081794790a564da55e38fae8674b8fa8243d971",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:10e8935ebfe64c97250bce9acf54e4a1f0bb83883df76eb00464f4b26d48aba8",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "signature": {
+          "function_signature_content": "(values: CMutPtr<I64>, lo: U64, hi: U64, trace: CMutPtr<I64>) -> Unit",
+          "function_signature_hash": "4c165f684b2c22c725b136c7226fedb29aa2f0ed2634b36e4f21e67556c638f3"
+        },
+        "stored_content": "7e8b953dee827bf7ec49499abf08295730b2e6cf9ed230f51e474cfa0e849893"
+      }
+    }
+  },
+  "tools": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "SMT-SHARED-FUNCTION-LIA-01",
+  "study": "smt-20-31-theory-combination",
+  "criterion": "c4",
+  "baseline": "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+  "question": "Do actual external decisions and models keep the two integer points and the outputs of a shared total lookup consistent, even when the arithmetic and equality/function projections are separately satisfiable?",
+  "subject": "Inert two-slot measurement fixture with two integer points x and y in 0..2, integer replies p and q in 0..2 and one total function read: Int -> Int. Bridges bind p to read(x) and q to read(y). Reference search asserts x <= y, y <= x, and p + 1 <= q. Arithmetic forces point equality, which means the same read application cannot produce two different replies. This is satisfiability of exact conditions, not an attack, solver algorithm or deployed checker.",
+  "arms": {
+    "lia_only": "Drop the read declaration and both bridges; numeric bounds, point equality and increasing replies must be jointly SAT.",
+    "uf_only": "Project onto equality with an abstract carrier, both bridges and distinct replies. There is no point equality. It must be SAT and any model must satisfy congruence.",
+    "mixed_conflict": "Both projections share the integer variables and the same function. It must be UNSAT.",
+    "without_reverse_order": "Delete only y <= x from mixed_conflict. It must be SAT with distinct points.",
+    "without_right_bridge": "Delete only q = read(y) from mixed_conflict. It must be SAT; a returned model must fail re-validation if the right bridge is reinstated.",
+    "without_strict_increase": "Replace only p + 1 <= q by p <= q from mixed_conflict. It must be SAT with equal points and equal replies.",
+    "same_reply_distinct_points": "Require x < y, p = q and both bridges under unchanged bounds. It must be SAT: lookup is not assumed injective."
+  },
+  "independent_check": "Enumerate all 81 bounded tuples for arithmetic and all 3^3 lookup tables on the relevant three points with enumerated integer variables and replies. For the pure-equality projection model-check all equality patterns on the four named constants using a four-symbol carrier and an independently checked concrete witness. Independently parse actual complete SMT assertions and validate every returned solver projection, exact transport identity, requested terms and consistency; do not infer full models for out-of-domain function points.",
+  "evidence_boundary": "Use local pinned Z3 4.13.3, cvc5 1.4.2, Lean 4.36.0 and the frozen native capability manifest. Direct full query results and models are comparative evidence. Replay the exact full conjunction at resource limit 1 on both solvers, separately from normal limits; record actual unknown versus any answer or unsupported flag and reject unresolved evidence under a detached strict policy. Check a changed-sort control and refuse any purported status printed after a solver parse/type error. Model admission requires exact scope and valid typed concrete witness, while no proof or obligation is discharged in the deployed route. Check false, partial and renamed-read projections locally. No unsupported query is submitted to a production or external target.",
+  "falsifier": "A solver or independent interpretation disagrees within the declared profile, two differing outputs are accepted for one shared point, a non-injective control is incorrectly rejected, one-deletion witness survives reinstatement or weak identity handling, or the study admits unsupported/unknown as a checked theorem.",
+  "limits": "Detached fixed mathematical fixture only. No new native decision procedure, general UF-plus-arithmetic composition theorem, certificate format, or production policy change. Check ordinary maintained capability scope on pinned revision, separately from experimental direct solver support."
+}

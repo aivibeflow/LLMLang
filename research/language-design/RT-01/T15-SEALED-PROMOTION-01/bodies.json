@@ -1,0 +1,8 @@
+{
+  "choose": {
+    "canonicalBody": "{ let ordinary = if gross >= 1000 { 100i64 } else { 0i64 }; let fare = if gross >= 3000 { 250i64 } else { gross / 12i64 }; let base = if member && fare > ordinary { fare } else { ordinary }; let raw_bonus = @RAW_BONUS@; let base_offer = @BASE_OFFER@; let bonus_offer = @BONUS_OFFER@; let exclusive_offer = @EXCLUSIVE_OFFER@; let bonus_eligible = @BONUS_ELIGIBLE@; let exclusive_eligible = exclusive && gross >= 1200i64; if bonus_eligible && bonus_offer >= base_offer { if exclusive_eligible && exclusive_offer @BONUS_COMPARE@ bonus_offer { return constant::sealed_promotion::Decision::Exclusive(exclusive_offer); } return constant::sealed_promotion::Decision::Bonus(bonus_offer); } if exclusive_eligible && exclusive_offer >= base_offer { return constant::sealed_promotion::Decision::Exclusive(exclusive_offer); } constant::sealed_promotion::Decision::Base(base_offer) }"
+  },
+  "observe": {
+    "canonicalBody": "{ match call(\"@CHOOSE@\", \"@PLAIN@\", gross, member, bonus, exclusive) { constant::sealed_promotion::Decision::Exclusive(value) => value, constant::sealed_promotion::Decision::Bonus(value) => 512i64 + value, constant::sealed_promotion::Decision::Base(value) => 1024i64 + value } }"
+  }
+}

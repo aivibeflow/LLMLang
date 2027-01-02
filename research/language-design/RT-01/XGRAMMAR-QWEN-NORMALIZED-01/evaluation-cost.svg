@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 176" role="img" aria-labelledby="title desc">
+<title id="title">Sum of local model inference over eight calls per arm</title>
+<desc id="desc">The measured model forward and matcher intervals are contained in each whole route total.</desc>
+<rect width="760" height="176" fill="white"/>
+<g font-family="system-ui" font-size="15" fill="#172554">
+<text x="16" y="51">Unmasked</text>
+<rect x="144" y="35" width="410.00" height="22" fill="#cbd5e1"/>
+<rect x="144" y="35" width="405.41" height="22" fill="#1d4ed8"/>
+<rect x="549.41" y="35" width="0.00" height="22" fill="#bf5800"/>
+<text x="563.00" y="51">64.11 s</text>
+<text x="16" y="98">XGrammar</text>
+<rect x="144" y="82" width="363.35" height="22" fill="#cbd5e1"/>
+<rect x="144" y="82" width="355.04" height="22" fill="#1d4ed8"/>
+<rect x="499.04" y="82" width="4.00" height="22" fill="#bf5800"/>
+<text x="516.35" y="98">56.82 s</text>
+<text x="16" y="155">Blue: native model forward. Orange: matcher. Gray: remaining inference work.</text>
+</g>
+</svg>

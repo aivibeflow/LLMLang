@@ -1,0 +1,21 @@
+candidate	aspect	requirement	observed	gap	next
+C1	semantics	Strict immutable values and explicit errors	Frame replacement with ordered denial, cancellation or underflow outcomes	No general purity or error algebra	Check equivalent pure rewrites including a failing request
+C1	types	Explicit capability and effect types	Role and depth operands checked, Outcome passed to cleanup	No static grant or effect discipline	Remove write capability at a typed call
+C1	ownership	Explicit resource return without hidden mutation	Immutable completed and retained sets with two dispositions	No linear consumption of returned leases	Attempt duplicate consumption in a maintained caller
+C1	effects	Describe effects separately from delivery	Ordered write, cancel and settle descriptions	No external handler delivery	Compare descriptions with provider log including omitted write
+C1	security	Small trusted core mediating capabilities and untrusted proposals	Synthetic grant branch and exact pure packet	No trusted enforcement of descriptions or proposal isolation	Check authorization evidence for each delivered event
+C2	semantics	Explicit store with sequential state transitions	Mutable balance changes only on successful updates	No general store or concurrent memory model	Compare conflicting updates under specified synchronization
+C2	types	Ownership and borrowing for imperative state	Shared signatures and branch results	No borrow lifetime analysis	Check an overlapping mutable borrow at update
+C2	ownership	One live owner and exact discharge	Outstanding set removes each role at settlement	No alias exclusion or failed-release path	Observe live owner after failed release and subsequent discharge
+C2	effects	Ordered state and resource operations	Owner records writes and settlement in sequence	No foreign provider failure semantics	Inject a failed release in an ordinary typed continuation
+C2	security	Capability mediation or sandbox with signed human authorization	Grant check and exact owner packet	No enforced unsafe boundary, sandbox or approval	Require authority records bound to exact foreign provider
+C3	semantics	Isolated process with declared delivery traces	Supplied mailbox order determines cancellation and result	No scheduler enforcement, fairness or progress	Check actual cancellation cuts against allowed deliveries
+C3	types	Typed messages and protocol transitions	Role and Int checked inside shared procedures	No typed mailbox protocol or evolution	Check out-of-state message rejection
+C3	ownership	Isolated state and message transfer	Single logical owner settles per delivery	No cross-process transfer or isolation evidence	Check transfer against sender reuse and receiver settlement
+C3	effects	Ordered events for every allowed schedule	Trace and acknowledgments indexed by delivery	No external delivery or retry guarantee	Compare actual provider logs after redelivery
+C3	security	Signed sandbox authorization or isolated policy enforcement	Grant guard and roster-specific catalog selection	No authenticated senders, human approval or enforced isolation	Require policy receipt bound to sender and exact order set
+C4	semantics	Functional core with explicit handler dispatch	Synchronous owner dispatch under installed clauses	No nested handler or resumption semantics	Compare nested handlers with opposite interception order
+C4	types	Static effect rows and handler capabilities	Shared source types plus runtime clause check	No row inference or static handler completeness	Check missing required clause at typed boundary
+C4	ownership	Preserve settlement across handler failure	Success settles both roles, refusal can leave owners pending	No automatic discharge on refusal	Check recovery of each pending lease after refusal
+C4	effects	Authorize each reached operation before dispatch	Reached omission refuses with prefix, unused omission agrees	No general rollback or composed handler guarantee	Check missing settlement after external write against unused omission
+C4	security	Trusted capability mediation of handler operations	Grant branch, clause guard and separate handler packet	Clause presence supplies no external authority or proposal isolation	Require provider authority distinct from clause availability

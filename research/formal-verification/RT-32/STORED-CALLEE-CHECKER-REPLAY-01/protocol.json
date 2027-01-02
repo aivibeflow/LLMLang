@@ -1,0 +1,18 @@
+{
+  "id": "RT-32-STORED-CALLEE-CHECKER-REPLAY-01",
+  "study": "spg-lean-translation",
+  "criterion": "c3",
+  "baseline": "489f4f227125481d5ae194185a82c8ef04a6b109",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "Can an unchanged exact stored scalar caller close using old ordinary verification runs when the currently configured checker executable is unreachable, either on cold import or after same-revision verification with the checker present?",
+  "fixed_scope": "Reuse the exact zero-argument I64 caller and literal 42 callee of RT-32-STORED-CALLEE-ISSUER-01, their shared ensured result, and their stored call_compatibility obligation ID. Use an ordinary unmodified source package from real Z3 A under Boogie. Import it in an independent catalog; open the exact snapshot and change only the package version once, before all replay requests.",
+  "steps": [
+    "Record the public tool schemas and original exact SPG source, bindings, obligation, run and package identities. Verify that old genuine successful call rows remain in the candidate workspace. Use only existing handles and immutable recorded evidence.",
+    "With no configured checker executable at the private fixture path, attempt the first required commit. Require refusal while preserving candidate subject, old history and no new publication.",
+    "At that same configured path select real Z3 B, with the same reported upstream release and different executable bytes. Verify the same candidate twice. Require a new successful proof for the exact call scope, record distinct toolchain binding and local reuse where observed. Confirm original exact provider sources and required/public hashes remain identical.",
+    "Remove only the disposable selector to make the configured checker unreachable. Attempt the same required commit after the successful B checks. Require refusal while preserving both genuine old histories and no publication.",
+    "Restore that exact B selector and retry the same candidate. Require current successful verification and ordinary publication, absent portable Lean receipt admission. Compare exact emitted Boogie input and an independent scalar literal/caller projection across the rotation."
+  ],
+  "falsifiers": ["Closure observed when the configured checker is absent, mutation of the exact caller/callee/required-contract scope, silent acceptance of a stale run as current evidence, or stale/nonexistent obligation change passed off as issuer retirement."],
+  "limits": "Trusted ordinary scalar verification with real local solver configuration changes, no daemon, receipt or authority modification outside the fixture, no forged records and no signer or cryptographic processing. Boot, transport, external services, privileges, issuer authentication and actual Lean issuance/revocation are outside this route. Keep c3 open if the maintained issuer API is absent."
+}

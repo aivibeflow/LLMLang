@@ -1,0 +1,26 @@
+{
+  "reference": {
+    "signature": "(edge: I64, stale: I64) -> I64",
+    "canonicalBody": "{\n    if stale == 0 { return 1; }\n    if edge == 0 { return 0; }\n    return 1;\n}"
+  },
+  "alternative": {
+    "signature": "(edge: I64, stale: I64) -> I64",
+    "canonicalBody": "{\n    if edge == 1 { return 1; }\n    return 1 - stale;\n}"
+  },
+  "mutation": {
+    "signature": "(edge: I64, stale: I64) -> I64",
+    "canonicalBody": "{\n    return 1 - stale;\n}"
+  },
+  "ordered": {
+    "signature": "() -> I64",
+    "canonicalBody": "{\n    let flag = builtin::atomic_new_i64(0i64);\n    let payload = builtin::atomic_new_i64(0i64);\n    let acknowledged = builtin::atomic_new_i64(0i64);\n    match builtin::thread_run_scoped_i64(\n        || {\n            while builtin::atomic_load_i64(&flag, Acquire) == 0i64 {}\n            let seen_flag = 1i64;\n            let value = builtin::atomic_load_i64(&payload, Relaxed);\n            builtin::atomic_store_i64(&acknowledged, 1i64, Release);\n            seen_flag * 2i64 + value\n        },\n        || {\n            builtin::atomic_store_i64(&payload, 1i64, Relaxed);\n            builtin::atomic_store_i64(&flag, 1i64, Release);\n        },\n    ) {\n        Ok(value) => value,\n        Err(_) => -1i64,\n    }\n}"
+  },
+  "edge_absent": {
+    "signature": "() -> I64",
+    "canonicalBody": "{\n    let flag = builtin::atomic_new_i64(0i64);\n    let payload = builtin::atomic_new_i64(0i64);\n    let acknowledged = builtin::atomic_new_i64(0i64);\n    match builtin::thread_run_scoped_i64(\n        || {\n            let seen_flag = builtin::atomic_load_i64(&flag, Acquire);\n            let value = builtin::atomic_load_i64(&payload, Relaxed);\n            builtin::atomic_store_i64(&acknowledged, 1i64, Release);\n            seen_flag * 2i64 + value\n        },\n        || {\n            while builtin::atomic_load_i64(&acknowledged, Acquire) == 0i64 {}\n            builtin::atomic_store_i64(&payload, 1i64, Relaxed);\n            builtin::atomic_store_i64(&flag, 1i64, Release);\n        },\n    ) {\n        Ok(value) => value,\n        Err(_) => -1i64,\n    }\n}"
+  },
+  "initialization_after_release": {
+    "signature": "() -> I64",
+    "canonicalBody": "{\n    let flag = builtin::atomic_new_i64(0i64);\n    let payload = builtin::atomic_new_i64(0i64);\n    let acknowledged = builtin::atomic_new_i64(0i64);\n    match builtin::thread_run_scoped_i64(\n        || {\n            while builtin::atomic_load_i64(&flag, Acquire) == 0i64 {}\n            let seen_flag = 1i64;\n            let value = builtin::atomic_load_i64(&payload, Relaxed);\n            builtin::atomic_store_i64(&acknowledged, 1i64, Release);\n            seen_flag * 2i64 + value\n        },\n        || {\n            builtin::atomic_store_i64(&flag, 1i64, Release);\n            while builtin::atomic_load_i64(&acknowledged, Acquire) == 0i64 {}\n            builtin::atomic_store_i64(&payload, 1i64, Relaxed);\n        },\n    ) {\n        Ok(value) => value,\n        Err(_) => -1i64,\n    }\n}"
+  }
+}

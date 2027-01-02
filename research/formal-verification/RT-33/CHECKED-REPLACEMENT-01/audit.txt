@@ -1,0 +1,26 @@
+Validated File and SQLite, ordinary and checked conformance, plus default refusal
+Rejected seven ledger mutations
+Verified clean theorem joins and four separate archived imports
+file stock seconds (MCP, generation, Lean)
+preview 0.887
+commit 1.166
+cold seconds 0.492 0.758 0.612
+file strict seconds (MCP, generation, Lean)
+preview 2.673 0.588 1.237
+omission 1.452 0.608
+final-preview 2.485 0.55 0.93
+commit 2.206 0.505 0.779
+cold seconds 0.765 0.756 0.934 0.615
+sqlite stock seconds (MCP, generation, Lean)
+preview 1.195
+commit 0.881
+cold seconds 0.574 0.6 0.555
+sqlite strict seconds (MCP, generation, Lean)
+preview 2.299 0.51 0.915
+omission 1.468 0.635
+final-preview 2.368 0.646 0.786
+commit 3.209 0.632 1.459
+cold seconds 0.675 0.651 0.559 0.591
+Old d8f1c292d495a4bed37fc852ce8a790e25b8fce462fd02331e567eb814b3945e 61591658228102deb8d711781eaf599aa8d7b4d68d066edf7cc51cc1dfcf1a2b
+New 22216cdcae2f49452acc9bfcef723d2dad4ed7f4e04297dd1b630c887f8dfde3 1f1ab7d2af1b54ffacdf62e3e7f3c99cec89fe512aea3dae9846081d62c2fca8
+Certificate ac662ab5e009a32ed851d502c09a167aba6ca423872455a7edc0b89d75f88915

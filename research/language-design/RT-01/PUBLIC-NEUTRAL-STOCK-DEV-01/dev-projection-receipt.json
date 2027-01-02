@@ -1,0 +1,15 @@
+{
+  "excluded_heldout_file_count": 50,
+  "holdout_fixture_values_materialized": false,
+  "notes": "Exact read-only gated modules; prefix-only dev fixture projection; no model invocation.",
+  "pinned_source_files_count": 256,
+  "proof_and_audit_scripts_exact_sha256": {
+    "audit_gate.py": "8061a043274f7b30ec46dc05d0782d308dd693635ea9106c30d8a1634f541373",
+    "gate.py": "7aaf2577758fa4147279b204f175b626d84df5c030dba1c95cbc3986dda19f23",
+    "native_judge.py": "7be8eb20c61a9263641b03f86240fbf4eeb9b60106829d73bc9308da353ea1d8"
+  },
+  "release_ids": [
+    "balance-release-success-marker",
+    "balance-release-refusal-marker"
+  ]
+}

@@ -1,0 +1,440 @@
+{
+  "layouts": {
+    "compact": {
+      "authoring_refusals": {
+        "relabel-owner": {
+          "code": "InvalidArguments",
+          "message": "a managed result requires an identical owned region parameter"
+        },
+        "reserved-receiver-name": {
+          "code": "InvalidArguments",
+          "message": "self must be the first parameter with an exact owned or borrowed structure type"
+        },
+        "typed-shared-write": {
+          "code": "ValidationFailed",
+          "message": "a managed projection body must directly read one mapped scalar from its region parameter"
+        }
+      },
+      "mapping": {
+        "destination": "right",
+        "source": "left"
+      },
+      "native_refusals": {
+        "old_owner": {
+          "code": "BuildFailed",
+          "compiler_errors": [
+            [
+              "E0382",
+              "borrow of moved value: `owner`"
+            ]
+          ],
+          "witnesses": [
+            "error[E0382]: borrow of moved value: `owner`"
+          ]
+        },
+        "terminal_owner": {
+          "code": "BuildFailed",
+          "compiler_errors": [
+            [
+              "E0382",
+              "borrow of moved value: `transferred`"
+            ]
+          ],
+          "witnesses": [
+            "error[E0382]: borrow of moved value: `transferred`"
+          ]
+        },
+        "wrong_mapping": {
+          "code": "BuildFailed",
+          "compiler_errors": [
+            [
+              "E0308",
+              "mismatched types"
+            ],
+            [
+              "E0308",
+              "mismatched types"
+            ],
+            [
+              "E0308",
+              "mismatched types"
+            ],
+            [
+              "E0308",
+              "mismatched types"
+            ],
+            [
+              "E0308",
+              "mismatched types"
+            ],
+            [
+              "E0308",
+              "mismatched types"
+            ],
+            [
+              "E0308",
+              "mismatched types"
+            ]
+          ],
+          "witnesses": [
+            "= note: expected reference `&Region<_, 212774955904916344925775171429437862457, 79203575300581392929546512066385086496>`",
+            "= note: expected struct `Region<_, 212774955904916344925775171429437862457, 79203575300581392929546512066385086496>`",
+            "found reference `&Region<_, 298183433152649611442952216104790243823, 266305479612045392819937541755440510063>`",
+            "found struct `Region<_, 298183433152649611442952216104790243823, 266305479612045392819937541755440510063>`"
+          ]
+        }
+      },
+      "pins": {
+        "domain": "153f1f0b01735adbf0bb24f161ff68c290d30101512a7b61b351efd6f775064e",
+        "record": "12c6961f99fbb6c460ee41ade2df61ddd826d0a012414237ef9da53a5cd3d7a6"
+      },
+      "provider_arms": {
+        "1": {
+          "caller": "b189ba189a28c3f1d0ceb71269a31fb12bebc21e380288e2124999d4d49b26fb",
+          "consumer_snapshot": "687b2acf8f933e68ae7d894c742d59cf9614536c68d1f3859147c2af6d52d547",
+          "provider_snapshot": "c76d29876d65d12e6d47308a017b446021cc94266e43f490765628e2e1156015",
+          "provider_verify": {
+            "primitive_boundaries": [],
+            "state_mutation_checks": [],
+            "status": "NO_OBLIGATIONS"
+          },
+          "providers": {
+            "consume": "13764112cf8b984c0749a70796125ef32dc3fa0464b31cf7019e4bf5e84d150d",
+            "dest_balance": "267e60c0b55d49a6b9c437751eaa733cb88d0be31710b5642bb9dfdba5886a7f",
+            "handoff": "c651ed72806b5b4d29f617460c6f5b1c5883a0202d29a29b0077487127aaef26",
+            "propose": "691d5b035b18071dff400fb563cdde011b1e1ac51a436b52a7ef7f35718a3491",
+            "source_balance": "0301b71ac7881d048533d9707d9e7d4e792f5b53c5986b4116e8ce95c8233df0"
+          },
+          "runs": [
+            {
+              "artifact_sha256": "d5b9cff46fed729322f5ccb985c25b5415f0754ae987eba5ec67f48a2eb4c9a8",
+              "observed": [
+                9,
+                4,
+                9,
+                4,
+                6,
+                7,
+                6,
+                7,
+                6
+              ],
+              "optimize": false
+            },
+            {
+              "artifact_sha256": "6ea17e1cb5e6a9752e7854fea1d551ad59aeffe587a924f0617b9071d7ebc22d",
+              "observed": [
+                9,
+                4,
+                9,
+                4,
+                6,
+                7,
+                6,
+                7,
+                6
+              ],
+              "optimize": true
+            }
+          ],
+          "verify": {
+            "primitive_boundaries": [],
+            "state_mutation_checks": [],
+            "status": "NO_OBLIGATIONS"
+          }
+        },
+        "2": {
+          "caller": "b189ba189a28c3f1d0ceb71269a31fb12bebc21e380288e2124999d4d49b26fb",
+          "consumer_snapshot": "7f30b06291bdf152c64bb2b9a6160002d6c1b36b269d2b45517d3cbe91ae13f8",
+          "provider_snapshot": "3be72960fd9471a5aef2988d38363aded54e0373cb8fcc6b42f6da5a772f2542",
+          "provider_verify": {
+            "primitive_boundaries": [],
+            "state_mutation_checks": [],
+            "status": "NO_OBLIGATIONS"
+          },
+          "providers": {
+            "consume": "13764112cf8b984c0749a70796125ef32dc3fa0464b31cf7019e4bf5e84d150d",
+            "dest_balance": "267e60c0b55d49a6b9c437751eaa733cb88d0be31710b5642bb9dfdba5886a7f",
+            "handoff": "c651ed72806b5b4d29f617460c6f5b1c5883a0202d29a29b0077487127aaef26",
+            "propose": "5a53661a6d0647b22edab7058c484fe6cebe1b175cf1f1a441bd6cc1e3450d5b",
+            "source_balance": "0301b71ac7881d048533d9707d9e7d4e792f5b53c5986b4116e8ce95c8233df0"
+          },
+          "runs": [
+            {
+              "artifact_sha256": "5d9458ad80b37eee6badeff4853503ceab221d83cd66409296eb692999da8a89",
+              "observed": [
+                9,
+                4,
+                9,
+                4,
+                5,
+                8,
+                5,
+                8,
+                5
+              ],
+              "optimize": false
+            },
+            {
+              "artifact_sha256": "b59cdc2eb7fd5b086adf734bcf7e655cb569ac28ce1a017aa568ef33b1e7a0ca",
+              "observed": [
+                9,
+                4,
+                9,
+                4,
+                5,
+                8,
+                5,
+                8,
+                5
+              ],
+              "optimize": true
+            }
+          ],
+          "verify": {
+            "primitive_boundaries": [],
+            "state_mutation_checks": [],
+            "status": "NO_OBLIGATIONS"
+          }
+        }
+      },
+      "signature_pins": {
+        "consume": {
+          "hash": "d1cb543496d2918f5c9334478572c1d532b4aff758aff55abc9be0ccb613182a",
+          "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"153f1f0b01735adbf0bb24f161ff68c290d30101512a7b61b351efd6f775064e\",\"mode\":\"owned\",\"record\":{\"struct_impl_hash\":\"12c6961f99fbb6c460ee41ade2df61ddd826d0a012414237ef9da53a5cd3d7a6\"},\"role_mapping\":{\"destination\":\"right\",\"source\":\"left\"}}}) -> I64"
+        },
+        "dest_balance": {
+          "hash": "cfdff8fc8370e39e187e5a93e04bbe0196cace1362e1054e06aaf1ab2dc2a3c7",
+          "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"153f1f0b01735adbf0bb24f161ff68c290d30101512a7b61b351efd6f775064e\",\"mode\":\"shared\",\"record\":{\"struct_impl_hash\":\"12c6961f99fbb6c460ee41ade2df61ddd826d0a012414237ef9da53a5cd3d7a6\"},\"role_mapping\":{\"destination\":\"right\",\"source\":\"left\"}}}) -> I64"
+        },
+        "handoff": {
+          "hash": "9bf77cfab4b0f71c3dd3e10448a40aa98a09236cee803e736aa2331451594e37",
+          "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"153f1f0b01735adbf0bb24f161ff68c290d30101512a7b61b351efd6f775064e\",\"mode\":\"owned\",\"record\":{\"struct_impl_hash\":\"12c6961f99fbb6c460ee41ade2df61ddd826d0a012414237ef9da53a5cd3d7a6\"},\"role_mapping\":{\"destination\":\"right\",\"source\":\"left\"}}}) -> {\"managed_region\":{\"domain_contract_hash\":\"153f1f0b01735adbf0bb24f161ff68c290d30101512a7b61b351efd6f775064e\",\"mode\":\"owned\",\"record\":{\"struct_impl_hash\":\"12c6961f99fbb6c460ee41ade2df61ddd826d0a012414237ef9da53a5cd3d7a6\"},\"role_mapping\":{\"destination\":\"right\",\"source\":\"left\"}}}"
+        },
+        "source_balance": {
+          "hash": "cfdff8fc8370e39e187e5a93e04bbe0196cace1362e1054e06aaf1ab2dc2a3c7",
+          "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"153f1f0b01735adbf0bb24f161ff68c290d30101512a7b61b351efd6f775064e\",\"mode\":\"shared\",\"record\":{\"struct_impl_hash\":\"12c6961f99fbb6c460ee41ade2df61ddd826d0a012414237ef9da53a5cd3d7a6\"},\"role_mapping\":{\"destination\":\"right\",\"source\":\"left\"}}}) -> I64"
+        }
+      }
+    },
+    "padded": {
+      "authoring_refusals": {
+        "relabel-owner": {
+          "code": "InvalidArguments",
+          "message": "a managed result requires an identical owned region parameter"
+        },
+        "reserved-receiver-name": {
+          "code": "InvalidArguments",
+          "message": "self must be the first parameter with an exact owned or borrowed structure type"
+        },
+        "typed-shared-write": {
+          "code": "ValidationFailed",
+          "message": "a managed projection body must directly read one mapped scalar from its region parameter"
+        }
+      },
+      "mapping": {
+        "destination": "outgoing",
+        "source": "incoming"
+      },
+      "native_refusals": {
+        "old_owner": {
+          "code": "BuildFailed",
+          "compiler_errors": [
+            [
+              "E0382",
+              "borrow of moved value: `owner`"
+            ]
+          ],
+          "witnesses": [
+            "error[E0382]: borrow of moved value: `owner`"
+          ]
+        },
+        "terminal_owner": {
+          "code": "BuildFailed",
+          "compiler_errors": [
+            [
+              "E0382",
+              "borrow of moved value: `transferred`"
+            ]
+          ],
+          "witnesses": [
+            "error[E0382]: borrow of moved value: `transferred`"
+          ]
+        },
+        "wrong_mapping": {
+          "code": "BuildFailed",
+          "compiler_errors": [
+            [
+              "E0308",
+              "mismatched types"
+            ],
+            [
+              "E0308",
+              "mismatched types"
+            ],
+            [
+              "E0308",
+              "mismatched types"
+            ],
+            [
+              "E0308",
+              "mismatched types"
+            ],
+            [
+              "E0308",
+              "mismatched types"
+            ],
+            [
+              "E0308",
+              "mismatched types"
+            ],
+            [
+              "E0308",
+              "mismatched types"
+            ]
+          ],
+          "witnesses": [
+            "= note: expected reference `&Region<_, 331312562625321948184003097399251601383, 199753249557237681549265354245219191651>`",
+            "= note: expected struct `Region<_, 331312562625321948184003097399251601383, 199753249557237681549265354245219191651>`",
+            "found reference `&Region<_, 194344625509771436315505389443119768927, 108521892457126482568085409319072146277>`",
+            "found struct `Region<_, 194344625509771436315505389443119768927, 108521892457126482568085409319072146277>`"
+          ]
+        }
+      },
+      "pins": {
+        "domain": "f34cff9f2979fd1e7a8213cd02bd51629a6ffb6bae958d66391cd4b635b07149",
+        "record": "dd068c1b8ce273170c3ceac956daa7628f1c4ffbceba8aed82113f9305cccbf2"
+      },
+      "provider_arms": {
+        "1": {
+          "caller": "0af36dc66704a9837bda36fe5cfb25a1dd06006937ca5e47c3c149108af20753",
+          "consumer_snapshot": "8fe38750260c8e33b152bb6da39c9c13481cc16e45493803a98d3c97642a1f63",
+          "provider_snapshot": "a1db9fa19616a479f070d150b5c5cf81b34a04073f93992880daad11dc953ff5",
+          "provider_verify": {
+            "primitive_boundaries": [],
+            "state_mutation_checks": [],
+            "status": "NO_OBLIGATIONS"
+          },
+          "providers": {
+            "consume": "184d3ce5d9c178d179dd3d4eb65719358f1df32d00385422260be751172dd870",
+            "dest_balance": "ea885fb432ca904d18ee390e0b4e2f8ad56ccdbcd239f59c3f01dfd3ad8ea1e7",
+            "handoff": "bfcfa309608e0a3c7dee9c2e1599e652f4af0d3eca12602c5d2c871822f046ad",
+            "propose": "691d5b035b18071dff400fb563cdde011b1e1ac51a436b52a7ef7f35718a3491",
+            "source_balance": "0eee881d6395dd5125d2d7307d7264d7432e5b8939a16326273d2e39b69e889a"
+          },
+          "runs": [
+            {
+              "artifact_sha256": "06306ce893619ec0997bdead19022f6a9c5f8a3cd0e4d237bceab4341f8cb864",
+              "observed": [
+                9,
+                4,
+                9,
+                4,
+                6,
+                7,
+                6,
+                7,
+                6
+              ],
+              "optimize": false
+            },
+            {
+              "artifact_sha256": "ac9941786875404d7afdc7f825ca85ed62cbe83a1294a1b307cbca5a9c2478ab",
+              "observed": [
+                9,
+                4,
+                9,
+                4,
+                6,
+                7,
+                6,
+                7,
+                6
+              ],
+              "optimize": true
+            }
+          ],
+          "verify": {
+            "primitive_boundaries": [],
+            "state_mutation_checks": [],
+            "status": "NO_OBLIGATIONS"
+          }
+        },
+        "2": {
+          "caller": "0af36dc66704a9837bda36fe5cfb25a1dd06006937ca5e47c3c149108af20753",
+          "consumer_snapshot": "03cb7b519115369ac971f41d3dfe5101afdcde6a0bab4066af7c65eaff53a8d4",
+          "provider_snapshot": "9ff02c846a61d056129e9dfc6c2fa408648cea51b4c38018cf8461b7178e956d",
+          "provider_verify": {
+            "primitive_boundaries": [],
+            "state_mutation_checks": [],
+            "status": "NO_OBLIGATIONS"
+          },
+          "providers": {
+            "consume": "184d3ce5d9c178d179dd3d4eb65719358f1df32d00385422260be751172dd870",
+            "dest_balance": "ea885fb432ca904d18ee390e0b4e2f8ad56ccdbcd239f59c3f01dfd3ad8ea1e7",
+            "handoff": "bfcfa309608e0a3c7dee9c2e1599e652f4af0d3eca12602c5d2c871822f046ad",
+            "propose": "5a53661a6d0647b22edab7058c484fe6cebe1b175cf1f1a441bd6cc1e3450d5b",
+            "source_balance": "0eee881d6395dd5125d2d7307d7264d7432e5b8939a16326273d2e39b69e889a"
+          },
+          "runs": [
+            {
+              "artifact_sha256": "523bc22a66b606947d38c1451c43f6890c9f58b44365ddbe04cf3ab3b02d0828",
+              "observed": [
+                9,
+                4,
+                9,
+                4,
+                5,
+                8,
+                5,
+                8,
+                5
+              ],
+              "optimize": false
+            },
+            {
+              "artifact_sha256": "b6aa5670c0840c173f475f6597c1cee51906c2561827b1c7bc7feba1c8b692d0",
+              "observed": [
+                9,
+                4,
+                9,
+                4,
+                5,
+                8,
+                5,
+                8,
+                5
+              ],
+              "optimize": true
+            }
+          ],
+          "verify": {
+            "primitive_boundaries": [],
+            "state_mutation_checks": [],
+            "status": "NO_OBLIGATIONS"
+          }
+        }
+      },
+      "signature_pins": {
+        "consume": {
+          "hash": "06c2de8f8121a8e4acdc5afc40afcc2ed6b7102e8b601a2f82ec0d43e47ccffe",
+          "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"f34cff9f2979fd1e7a8213cd02bd51629a6ffb6bae958d66391cd4b635b07149\",\"mode\":\"owned\",\"record\":{\"struct_impl_hash\":\"dd068c1b8ce273170c3ceac956daa7628f1c4ffbceba8aed82113f9305cccbf2\"},\"role_mapping\":{\"destination\":\"outgoing\",\"source\":\"incoming\"}}}) -> I64"
+        },
+        "dest_balance": {
+          "hash": "0f0b75cd1f7c832c8ff82d52dc2c83709bc5851be6deba6cde0344128927c70a",
+          "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"f34cff9f2979fd1e7a8213cd02bd51629a6ffb6bae958d66391cd4b635b07149\",\"mode\":\"shared\",\"record\":{\"struct_impl_hash\":\"dd068c1b8ce273170c3ceac956daa7628f1c4ffbceba8aed82113f9305cccbf2\"},\"role_mapping\":{\"destination\":\"outgoing\",\"source\":\"incoming\"}}}) -> I64"
+        },
+        "handoff": {
+          "hash": "e70feb246430063818fe0daf115458bec273e18180e73f587afb91a947782e62",
+          "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"f34cff9f2979fd1e7a8213cd02bd51629a6ffb6bae958d66391cd4b635b07149\",\"mode\":\"owned\",\"record\":{\"struct_impl_hash\":\"dd068c1b8ce273170c3ceac956daa7628f1c4ffbceba8aed82113f9305cccbf2\"},\"role_mapping\":{\"destination\":\"outgoing\",\"source\":\"incoming\"}}}) -> {\"managed_region\":{\"domain_contract_hash\":\"f34cff9f2979fd1e7a8213cd02bd51629a6ffb6bae958d66391cd4b635b07149\",\"mode\":\"owned\",\"record\":{\"struct_impl_hash\":\"dd068c1b8ce273170c3ceac956daa7628f1c4ffbceba8aed82113f9305cccbf2\"},\"role_mapping\":{\"destination\":\"outgoing\",\"source\":\"incoming\"}}}"
+        },
+        "source_balance": {
+          "hash": "0f0b75cd1f7c832c8ff82d52dc2c83709bc5851be6deba6cde0344128927c70a",
+          "signature": "(receiver: {\"managed_region\":{\"domain_contract_hash\":\"f34cff9f2979fd1e7a8213cd02bd51629a6ffb6bae958d66391cd4b635b07149\",\"mode\":\"shared\",\"record\":{\"struct_impl_hash\":\"dd068c1b8ce273170c3ceac956daa7628f1c4ffbceba8aed82113f9305cccbf2\"},\"role_mapping\":{\"destination\":\"outgoing\",\"source\":\"incoming\"}}}) -> I64"
+        }
+      }
+    }
+  },
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

@@ -1,0 +1,40 @@
+{
+  "policy_acceptances": {
+    "full": 2,
+    "git": 8,
+    "graph": 14,
+    "status": 16,
+    "toolchain": 8
+  },
+  "source_reconstruction": {
+    "37": {
+      "bind": {
+        "entry": 38,
+        "public": 37
+      },
+      "complete": {
+        "entry": 38,
+        "public": 38
+      },
+      "set_entry_point": {
+        "entry": 37,
+        "public": 38
+      }
+    },
+    "91": {
+      "bind": {
+        "entry": 92,
+        "public": 91
+      },
+      "complete": {
+        "entry": 92,
+        "public": 92
+      },
+      "set_entry_point": {
+        "entry": 91,
+        "public": 92
+      }
+    }
+  },
+  "total": 16
+}

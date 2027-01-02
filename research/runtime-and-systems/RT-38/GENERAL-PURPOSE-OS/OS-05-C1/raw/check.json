@@ -1,0 +1,1 @@
+{"opens": 96, "paired_message_deltas": {"bin/cold": [1, 1, 1, 1, 1, 1], "bin/warm": [1, 1, 1, 1, 1, 1], "both/cold": [1, 1, 1, 1, 1, 1], "both/warm": [1, 1, 1, 1, 1, 1], "net/cold": [1, 1, 1, 1, 1, 1], "net/warm": [1, 1, 1, 1, 1, 1], "none/cold": [1, 1, 1, 1, 1, 1], "none/warm": [1, 1, 1, 1, 1, 1]}}

@@ -1,0 +1,203 @@
+{
+  "baseline": "e30753e6d1423cb9598368103632b0d37a4ac687",
+  "build": {
+    "assumed_symbols": [
+      "cf008_read",
+      "cf008_reset",
+      "cf008_sample",
+      "cf008_stage",
+      "cf008_write"
+    ],
+    "build_snapshot_id": "1a4094cf92375bed9bc342ca12f6e49ac4e76d6e79250e776f24c508e46c3963",
+    "build_verification_status": "unchecked",
+    "control_impl": "0a3071ba1fc1acd64f517e1d537346b697ccfc37cf5296c3dafe4ca54b782444",
+    "mutant_body_sha256": "6691d701b377d169e76a0f9cf96488d934422fbca82405d8923a345fa399a7a3",
+    "native_elf_bytes": 3945560,
+    "native_elf_sha256": "5f8c8438c9cf761b1aad920ff2964411c851488b09b4b52e4c97bc5ae82af1b2",
+    "provider_archive_sha256": "f9e0c9028afe32b7a0468c6a2bc335c55d00c777007b158d0b1762af3141b0e4",
+    "public_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "snapshot_id": "1a4094cf92375bed9bc342ca12f6e49ac4e76d6e79250e776f24c508e46c3963",
+    "source_impl": "699ab554360aac39ac741ef763c73dc61c52f1ab2bb6ace33f843431f7974332",
+    "verification_status": "ASSUMPTIONS_RECORDED"
+  },
+  "counts": {
+    "boundary": 1023,
+    "broken_pipe": 702,
+    "full_transfer": 63,
+    "no_progress": 702,
+    "positive_write": 1538,
+    "read": 454,
+    "unexpected_read_result": 1,
+    "unexpected_write_result": 1,
+    "write_eintr": 702
+  },
+  "inputs": {
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX-01/protocol.json": "0f6c053995c50579f592add8326d1d09b4759f54ac250f96324b688a198add02",
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX-01/provider.c": "22588fa7c074a17fababa0796ff50a495f4de558b934c8f342ce5fe116c39399",
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX-01/run.py": "d14241bb0409c9726a6615cac0b6c2a66c65a512a3a090b9879b4fec6ef265d9",
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX-01/transfer.body.txt": "4c5a10037823d23c055f0817b97a917e718c83e5f20ca7a8aff0f8d078d19aa6",
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION-01/Composition.lean": "89944deb57ecbfb295efd3982ed600abdbe117d6ee42efe5ef080a26fafed2e0",
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION-01/evidence.json": "b4730ea3707b29205928d5348a75a0762e6029334675c3c590e40b7a13ea1311",
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION-01/run.py": "ce494a38d39635e416491b78289a129b29be2b9b37033f4a30e1dab5689a0205",
+    "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-008-linux-pipe-transfer.md": "235b08d22b220a707fc54bd42671dab05d0342e84b238310d1a35ed5ca0869bf"
+  },
+  "native_control": {
+    "changed_byte_order": 1,
+    "changed_error": 1,
+    "early_success_cases": 1538,
+    "early_success_mismatches": 836
+  },
+  "native_tools": {
+    "ar": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb",
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed"
+  },
+  "python": "3.12.14",
+  "raw_sha256": "cbe7c837042ba019b46ab60fd0ccad9ba87154afece3161dd9ba086b0a2e3d4d",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "tools": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d"
+  },
+  "verification_tools": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+  },
+  "witnesses": {
+    "byte_order": {
+      "actual": {
+        "foreign_tape_error": 0,
+        "pending": "",
+        "reason": 0,
+        "sink": "0001",
+        "trace": [
+          [
+            2,
+            2,
+            "0001",
+            2
+          ]
+        ],
+        "written": 2
+      },
+      "case": "positive_write",
+      "consumed": 2,
+      "early_success": {
+        "foreign_tape_error": 0,
+        "pending": "",
+        "reason": 0,
+        "sink": "0001",
+        "trace": [
+          [
+            2,
+            2,
+            "0001",
+            2
+          ]
+        ],
+        "written": 2
+      },
+      "expected": {
+        "foreign_tape_error": 0,
+        "pending": "",
+        "reason": 0,
+        "sink": "0001",
+        "trace": [
+          [
+            2,
+            2,
+            "0001",
+            2
+          ]
+        ],
+        "written": 2
+      },
+      "payload": "0001",
+      "tape": [
+        [
+          2,
+          2
+        ]
+      ],
+      "target": 2,
+      "written_before": 0
+    },
+    "early_success": {
+      "actual": {
+        "foreign_tape_error": 0,
+        "pending": "00",
+        "reason": 2,
+        "sink": "00",
+        "trace": [
+          [
+            2,
+            2,
+            "0000",
+            1
+          ],
+          [
+            2,
+            1,
+            "00",
+            -32
+          ]
+        ],
+        "written": 1
+      },
+      "case": "positive_write",
+      "consumed": 2,
+      "early_success": {
+        "foreign_tape_error": 0,
+        "pending": "",
+        "reason": 0,
+        "sink": "00",
+        "trace": [
+          [
+            2,
+            2,
+            "0000",
+            1
+          ]
+        ],
+        "written": 2
+      },
+      "expected": {
+        "foreign_tape_error": 0,
+        "pending": "00",
+        "reason": 2,
+        "sink": "00",
+        "trace": [
+          [
+            2,
+            2,
+            "0000",
+            1
+          ],
+          [
+            2,
+            1,
+            "00",
+            -32
+          ]
+        ],
+        "written": 1
+      },
+      "payload": "0000",
+      "tape": [
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          -32
+        ]
+      ],
+      "target": 2,
+      "written_before": 0
+    }
+  }
+}

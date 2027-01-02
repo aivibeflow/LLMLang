@@ -1,0 +1,20 @@
+{
+  "id": "RT04-EXACT-OWNED-RECEIVER-01",
+  "study": "type-provider-composition",
+  "criterion": "c2",
+  "baseline": "489f4f227125481d5ae194185a82c8ef04a6b109",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can exact layout v16 preserve a fixed invariant on one logical record through two representation selections and two private by-value observation providers, and where does the matching move-only control stop?",
+  "model": "One logical copyable Pair of U16 fields left/right, both strictly positive. Port values 0x1234 and 0x4321. Types select host/host or network/network byte order via distinct exact Linux x86-64 layouts. Re-read the body or proof identities rather than inferring field order or semantic value from byte-order spelling.",
+  "ordinary": [
+    "An explicitly typed private by-value receiver projects left or right. The same public scalar entry prepares the exact literal and pins the private implementation and its plain function contract at the call. Close the observation's structure invariant proof.",
+    "Publish the left wrapper, then compare-and-rebind the public interface to a wrapper with the right private observer in a new version. For both layouts independently compare the exact receiver, struct/type/layout pins, observation proof, state and read footprint and run both published packages after fresh import at O0/O3.",
+    "With only right set to zero while the left projection and exact caller remain otherwise unchanged, check the invariant counterexample blocks commit. Observe the source disposition of reserved self and wrong layout controls when offered as ordinary functions.",
+    "Repeat the valid exact observation with copy_policy forbidden and the same logical form and invariant. Preserve the exact rejecting stage if the model only supports Copyable. The admitted by-value copyable observation does not prove unique owner consumption."
+  ],
+  "matrix":{"representations":["host","network"],"providers":["left","right"],"optimization":["O0","O3"],"seeds":[37,91]},
+  "expected":{"left":4660,"right":17185},
+  "falsifiers":["Wrong positive value, read path or exact declaration/type/layout/call binding.","The value of unobserved field right is ignored when checking a required whole-record invariant.","An unmodeled ownership route is counted as native success, or the supported copyable observation is treated as verified ownership transfer."],
+  "limits":"A Linux x86-64 selected exact-layout v16 finite literal observation, no generic state effects, typed managed handle, verified transition to a new nominal state, raw layout bytes, or change to accepted language gates."
+}

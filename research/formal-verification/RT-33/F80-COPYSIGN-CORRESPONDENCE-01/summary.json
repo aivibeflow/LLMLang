@@ -1,0 +1,79 @@
+{
+  "common_native_output_sha256": "79cc30c7154d87b3ee35ce67b9e4f03d6ab1438126a12b4d3dbec77d2ccf435b",
+  "grounded_body_checks": {
+    "reference": {
+      "unsat": 8
+    },
+    "wrong_sign": {
+      "sat": 4,
+      "unsat": 4
+    },
+    "wrong_significand": {
+      "sat": 8
+    }
+  },
+  "lean_axioms": [
+    "'selected_word_correspondence' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'canonical_sign_copy' depends on axioms: [propext, Quot.sound]"
+  ],
+  "linked_O3_code_sha256": "b9fd0641ade6a1577cb6bdd9720af8c3327e7b6367d329696d43ab49055e00e3",
+  "native_cases_per_build": 131472,
+  "ordinary_counterexamples": {
+    "wrong_sign": {
+      "magnitude": "0x80000000000000000000",
+      "result": "0x80000000000000000000",
+      "sign": "0x00000000000000000000"
+    },
+    "wrong_significand": {
+      "magnitude": "0x00000000000000000000",
+      "result": "0x00000000000000000001",
+      "sign": "0x00000000000000000000"
+    }
+  },
+  "ordinary_role_ids": [
+    {
+      "certificate": null,
+      "obligation": {
+        "caller_impl_hash": "d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a",
+        "kind": "public_refinement",
+        "obligation_hash": "70d3a8947fb6eeb64cd52d9a6a1e01e75560da73262fb9c91d2a6ae0e976c7eb",
+        "public_contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+        "verification_context_hash": "6efea13d9152c0432dca0ef2200788b03bf5a65e8bfadf9b234c2cb160d815fc"
+      },
+      "status": "VERIFIED"
+    },
+    {
+      "certificate": null,
+      "obligation": {
+        "caller_impl_hash": "d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a",
+        "kind": "body_conformance",
+        "obligation_hash": "f882a0b979106685bce39af4c7cef30d61148c99fbc77a59bfae348deb0dc19c",
+        "verification_context_hash": "150879dc57a6bbf42401f9feba9dc07acd395303adf16cf45a731b58005cfc57"
+      },
+      "status": "VERIFIED"
+    }
+  ],
+  "query_replay": {
+    "published-reference": [],
+    "refused-mutants": [
+      "sat",
+      "sat",
+      "sat",
+      "unsat",
+      "unsat",
+      "sat",
+      "sat",
+      "sat",
+      "unsat",
+      "unsat"
+    ],
+    "verified-reference": [
+      "sat",
+      "unsat",
+      "sat",
+      "unsat",
+      "unsat"
+    ]
+  },
+  "stored_impl": "d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a"
+}

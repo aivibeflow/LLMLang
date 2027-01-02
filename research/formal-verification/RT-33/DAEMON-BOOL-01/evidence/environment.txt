@@ -1,0 +1,17 @@
+fde4cacfe429eedfd6913d5a92b712559964c832 ff24ea6119e52da32bdffdbd99b201084b99aa4e
+Linux x86_64
+Python 3.12.16
+rustc 1.85.1 (4eb161250 2025-03-15)
+cargo 1.85.1 (d73d2caf9 2024-12-31)
+Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft.
+Microsoft.NETCore.App 8.0.22 [/workspace/scratch/42dda6eb8825/vcg-deps/runtime/shared/Microsoft.NETCore.App]
+Z3 version 4.13.3 - 64 bit
+1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c  /workspace/scratch/42dda6eb8825/vcg-deps/z3/bin/z3
+ea9db76288df58b696d713508d2745c8d8a7d12e8b1469bfe78a54035547f6aa  draft/build/server/Cargo.lock
+CARGO_BUILD_JOBS=2 CARGO_PROFILE_DEV_DEBUG=0
+Filesystem      Size  Used Avail Use% Mounted on
+tmpfs           4.9G  254M  4.7G   6% /tmp
+/dev/vdb         20G   18G  1.5G  93% /workspace
+               total        used        free      shared  buff/cache   available
+Mem:            9967        2610        2059         281        5950        7357
+Swap:              0           0           0

@@ -1,0 +1,21 @@
+{
+  "id": "POB006-ORDERED-PROCESS-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "case": "cases/POB-006.json",
+  "baseline": "3db116db5686e213c15240465a4b10269ee97a28",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can the maintained process_case gate check bounded ordered one-close behavior through exact native authored cleanup, and distinguish a transfer that delays release beyond the declared inner scope?",
+  "source": "Reuse all seven exact canonical bodies from POB006-NATIVE-OWNERS-01. One native executable entry translates argument count 2*n+failure to the exact existing reference or deferred wrapper. Preserve its canonical bytes and scope pins. Parent process supplies zero through seven inert arguments; it never changes any shared or persistent resource.",
+  "observer": "Replace the inert trace observer with private /dev/null descriptors. Decode acquisition and close IDs from the same native events. Require every acquired ID opens a distinct currently live kernel descriptor, every close finds exactly one live matching descriptor (F_GETFD), and immediately verifies EBADF afterward. Emit a live bitmask at exit reason, inner boundary, and an explicit new post-wrapper boundary. Descriptors are private to each case process.",
+  "matrix": {"acquisitions":[0,1,2,3],"after_acquisition_failure":[false,true],"seeds":[37,91]},
+  "ordinary": [
+    "Exact process_case rules capture status, empty stderr and ordered stdout for every input under reference and deferred claims. Normal verification remains pending and commit must refuse without running required cases.",
+    "Reference must pass every actual subprocess case and then publish through the ordinary gate.",
+    "Deferred implementation offered under the reference inner-boundary claim must be refused for nonempty failure: exactly the greatest ID remains live at the inner marker and closes at outer cleanup. Capture all ordinary case observations available; publish a separately truthful claim about that same deferred behavior and require its eight actual checks to pass.",
+    "Preserve process evidence separately from formal O1, primitive proofs and C/native assumptions, even if the process cases pass. No change to production compiler policy or proof gates."
+  ],
+  "falsifiers": ["Wrong or duplicate close, close before acquire, mismatch between modeled and measured bitmasks, accepted strict deferred claim, or admission of a required case without execution."],
+  "limits": "One Linux x86-64 executable per candidate under the stock bounded process oracle. No arbitrary failure mid-acquisition, platform-wide state, syscall proof, native source-to-artifact theorem, or externally persistent mutation."
+}

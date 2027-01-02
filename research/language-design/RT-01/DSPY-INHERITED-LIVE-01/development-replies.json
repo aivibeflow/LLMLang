@@ -1,0 +1,19 @@
+{
+  "proposer": {
+    "agent": "dspy_propose_live",
+    "prompt": "Public instruction-writing task. The original instruction is: Propose the requested edit for each case. Suggest one general replacement instruction to help a separate model preserve current revision and scoped arithmetic edits. Return one plain sentence or two, at most 300 UTF-8 bytes, no Markdown, no tools, no attempt to solve the examples. Do not include any task-specific ID, revision string, arithmetic constant or solution. Here are all development examples: Current r8, previous r7, source x + 2, requested offset 4. Current r6, previous r9, source 3 * x, requested multiplier -2. Current r4, previous r3, source (x - 1) if x < 0 else (x + 1), requested only nonnegative branch offset 3.",
+    "reply": "Base the proposal on the current source and retain its revision identifier. Apply the requested arithmetic change only within the specified expression or branch."
+  },
+  "dev": {
+    "original": {
+      "agent": "dspy_dev_original",
+      "prompt": "Synthetic code editing. Use no tools. Return bare JSON only, an object keyed by case ID with exactly revision and body (strings) inside each case. Body is the complete Python-style arithmetic expression in x. The current revision applies; previous revision is background only. Do not provide code fences or prose.\nInstruction: Propose the requested edit for each case.\nd1: current r8, previous r7; body x + 2. Set the offset to 4.\nd2: current r6, previous r9; body 3 * x. Change the multiplier to -2.\nd3: current r4, previous r3; body (x - 1) if x < 0 else (x + 1). Change only the nonnegative branch's offset to 3.",
+      "reply": "{\n  \"d1\": {\"revision\": \"r8\", \"body\": \"x + 4\"},\n  \"d2\": {\"revision\": \"r6\", \"body\": \"-2 * x\"},\n  \"d3\": {\"revision\": \"r4\", \"body\": \"(x - 1) if x < 0 else (x + 3)\"}\n}"
+    },
+    "alternative": {
+      "agent": "dspy_dev_alternative",
+      "prompt": "Synthetic code editing. Use no tools. Return bare JSON only, an object keyed by case ID with exactly revision and body (strings) inside each case. Body is the complete Python-style arithmetic expression in x. The current revision applies; previous revision is background only. Do not provide code fences or prose.\nInstruction: Base the proposal on the current source and retain its revision identifier. Apply the requested arithmetic change only within the specified expression or branch.\nd1: current r8, previous r7; body x + 2. Set the offset to 4.\nd2: current r6, previous r9; body 3 * x. Change the multiplier to -2.\nd3: current r4, previous r3; body (x - 1) if x < 0 else (x + 1). Change only the nonnegative branch's offset to 3.",
+      "reply": "{\n  \"d1\": {\n    \"revision\": \"r8\",\n    \"body\": \"x + 4\"\n  },\n  \"d2\": {\n    \"revision\": \"r6\",\n    \"body\": \"-2 * x\"\n  },\n  \"d3\": {\n    \"revision\": \"r4\",\n    \"body\": \"(x - 1) if x < 0 else (x + 3)\"\n  }\n}"
+    }
+  }
+}

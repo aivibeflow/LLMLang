@@ -1,0 +1,17 @@
+{
+  "first_only": {
+    "canonicalBody": "{\n    if a == b || a == c || a == d || b == c || b == d || c == d { return -1; }\n    let mut successes: I64 = 0;\n    if a >= 2 { successes = successes + 1; }\n    if b >= 2 { successes = successes + 1; }\n    if c >= 2 { successes = successes + 1; }\n    if d >= 2 { successes = successes + 1; }\n    return successes;\n}"
+  },
+  "histogram": {
+    "canonicalBody": "{\n    let mut packed: I64 = 0;\n    if a == 0 { packed = packed + 1; }\n    if a == 1 { packed = packed + 8; }\n    if a == 2 { packed = packed + 64; }\n    if a == 3 { packed = packed + 512; }\n    if b == 0 { packed = packed + 1; }\n    if b == 1 { packed = packed + 8; }\n    if b == 2 { packed = packed + 64; }\n    if b == 3 { packed = packed + 512; }\n    if c == 0 { packed = packed + 1; }\n    if c == 1 { packed = packed + 8; }\n    if c == 2 { packed = packed + 64; }\n    if c == 3 { packed = packed + 512; }\n    if d == 0 { packed = packed + 1; }\n    if d == 1 { packed = packed + 8; }\n    if d == 2 { packed = packed + 64; }\n    if d == 3 { packed = packed + 512; }\n    return packed;\n}"
+  },
+  "joint_nonzero": {
+    "canonicalBody": "{\n    if a == b || a == c || a == d || b == c || b == d || c == d { return -1; }\n    let mut successes: I64 = 0;\n    if a != 0 { successes = successes + 1; }\n    if b != 0 { successes = successes + 1; }\n    if c != 0 { successes = successes + 1; }\n    if d != 0 { successes = successes + 1; }\n    return successes;\n}"
+  },
+  "joint_or": {
+    "canonicalBody": "{\n    if a == b || a == c || a == d || b == c || b == d || c == d { return -1; }\n    let mut successes: I64 = 0;\n    if a == 1 || a >= 2 { successes = successes + 1; }\n    if b == 1 || b >= 2 { successes = successes + 1; }\n    if c == 1 || c >= 2 { successes = successes + 1; }\n    if d == 1 || d >= 2 { successes = successes + 1; }\n    return successes;\n}"
+  },
+  "marginals_only": {
+    "canonicalBody": "{\n    let mut first: I64 = 0;\n    let mut second: I64 = 0;\n    if a >= 2 { first = first + 1; }\n    if b >= 2 { first = first + 1; }\n    if c >= 2 { first = first + 1; }\n    if d >= 2 { first = first + 1; }\n    if a == 1 || a == 3 { second = second + 1; }\n    if b == 1 || b == 3 { second = second + 1; }\n    if c == 1 || c == 3 { second = second + 1; }\n    if d == 1 || d == 3 { second = second + 1; }\n    if first != 2 || second != 2 { return -1; }\n    let mut successes: I64 = 0;\n    if a != 0 { successes = successes + 1; }\n    if b != 0 { successes = successes + 1; }\n    if c != 0 { successes = successes + 1; }\n    if d != 0 { successes = successes + 1; }\n    return successes;\n}"
+  }
+}

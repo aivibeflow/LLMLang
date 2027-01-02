@@ -1,0 +1,471 @@
+{
+  "baseline": "ad8b3581",
+  "fixtures": {
+    "37": {
+      "commits": {
+        "fresh": "5e588b693443a7982ffd99f40a93444023d50d76",
+        "moved": "1da1e69c514b02cd744205c32777beb115bedc28",
+        "old": "9e5687f8e690332838ab057dc530ef1da6946fb2"
+      },
+      "old_tree": "e583b3b03850d7b464de6461f454d6c95c8cbfd0",
+      "strategies": {
+        "branch": {
+          "cut": {
+            "backend_exit": 0,
+            "event": "stock receive-pack returned before TCP close",
+            "role": "publisher",
+            "sent_response_bytes": 0
+          },
+          "exact_recovered_target": null,
+          "final_remote_refs": {
+            "refs/heads/main": "1da1e69c514b02cd744205c32777beb115bedc28"
+          },
+          "first_remote_refs": {
+            "refs/heads/main": "5e588b693443a7982ffd99f40a93444023d50d76"
+          },
+          "fresh_catalog_imports": {
+            "current": {
+              "consumer": {
+                "git_source": {
+                  "dependencies": {
+                    "dependency": "1.0.0"
+                  },
+                  "helper": "{ return 37; }",
+                  "main": "{ return call(\"7f27ae2f595c109726c7bd952d8aae8ae5117eb24abde64375831dde2b423890\", \"ce1d1b081b7d8ec30900aaacdf34669c75a7710e3d7e044a53b4aeb9bf061323\"); }",
+                  "snapshot": "4ba3205597f987653865f300b098ac248f39aabaad7f4a84e87f87918e54ee63"
+                },
+                "spg": {
+                  "graph_sha256": "5dfc79f52b57f801445a5386f8f104be0739c12be13da5edd3f067365fe6b9c4",
+                  "helper": "{ return 37; }",
+                  "helper_content_hash": "2e9aa4b0c9051116eeb0474a460ec86324cd9f848c0a0bc945c19851867c4d26",
+                  "ids": {
+                    "add": "7f27ae2f595c109726c7bd952d8aae8ae5117eb24abde64375831dde2b423890",
+                    "contract": "ce1d1b081b7d8ec30900aaacdf34669c75a7710e3d7e044a53b4aeb9bf061323",
+                    "main": "04b90cf29629a0115a7420568fbf17038805f99990db50764877a549c8027677"
+                  },
+                  "main": "{ return call(\"7f27ae2f595c109726c7bd952d8aae8ae5117eb24abde64375831dde2b423890\", \"ce1d1b081b7d8ec30900aaacdf34669c75a7710e3d7e044a53b4aeb9bf061323\"); }",
+                  "main_content_hash": "0ff222cf92d3873fde6b70988845c419d3883713b3b9b2fbe3c4320f30a4038d",
+                  "manifest": {
+                    "dependencies": {
+                      "dependency": "1.0.0"
+                    },
+                    "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+                    "language_version": "0.1.0.0.0"
+                  },
+                  "version": "1.0.0"
+                }
+              },
+              "dependency": {
+                "git_source": {
+                  "dependencies": {},
+                  "helper": "{ return 137; }",
+                  "main": "{ return call(\"64dafa9f82fe86cc6d381b4f07932a0b9267b337d70b5d98a3178c6b0724c9f9\", \"b58e8a0da9f47768c57a991cfa1f6fbc95b9489305f8b8f55abc55b1e20b483a\"); }",
+                  "snapshot": "22402cd600429eef80bd276ddb38ac34ac04d968e773a895504bdd535ac4af05"
+                },
+                "spg": {
+                  "graph_sha256": "0097cac2da8632fd246d149869cc4ed28ba51140a25db6dcf8d75034a6c0e769",
+                  "helper": "{ return 137; }",
+                  "helper_content_hash": "8c432387118401d23d0fbd2a67ac93fbb9c747717e10c0cc73e735f72dd0e428",
+                  "ids": {
+                    "add": "64dafa9f82fe86cc6d381b4f07932a0b9267b337d70b5d98a3178c6b0724c9f9",
+                    "contract": "b58e8a0da9f47768c57a991cfa1f6fbc95b9489305f8b8f55abc55b1e20b483a",
+                    "main": "106e969a05db9386439fb38b5bd65d18dda0208f43f6ac3d337e126b471d2d07"
+                  },
+                  "main": "{ return call(\"64dafa9f82fe86cc6d381b4f07932a0b9267b337d70b5d98a3178c6b0724c9f9\", \"b58e8a0da9f47768c57a991cfa1f6fbc95b9489305f8b8f55abc55b1e20b483a\"); }",
+                  "main_content_hash": "400da111a453156a00d6dc7e95ff2af1f92d9309a61115621a020a6c9b4feb5b",
+                  "manifest": {
+                    "dependencies": {},
+                    "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+                    "language_version": "0.1.0.0.0"
+                  },
+                  "version": "1.0.0"
+                }
+              }
+            }
+          },
+          "observer_write_denied": 403,
+          "reader_stock_push_refused": true,
+          "reply_exit": 1,
+          "retired_publisher": 401
+        },
+        "branch_and_receipt": {
+          "cut": {
+            "backend_exit": 0,
+            "event": "stock receive-pack returned before TCP close",
+            "role": "publisher",
+            "sent_response_bytes": 0
+          },
+          "exact_recovered_target": "5e588b693443a7982ffd99f40a93444023d50d76",
+          "final_remote_refs": {
+            "refs/heads/main": "1da1e69c514b02cd744205c32777beb115bedc28",
+            "refs/llmlang/receipts/fixture": "5e588b693443a7982ffd99f40a93444023d50d76"
+          },
+          "first_remote_refs": {
+            "refs/heads/main": "5e588b693443a7982ffd99f40a93444023d50d76",
+            "refs/llmlang/receipts/fixture": "5e588b693443a7982ffd99f40a93444023d50d76"
+          },
+          "fresh_catalog_imports": {
+            "current": {
+              "consumer": {
+                "git_source": {
+                  "dependencies": {
+                    "dependency": "1.0.0"
+                  },
+                  "helper": "{ return 37; }",
+                  "main": "{ return call(\"7f27ae2f595c109726c7bd952d8aae8ae5117eb24abde64375831dde2b423890\", \"ce1d1b081b7d8ec30900aaacdf34669c75a7710e3d7e044a53b4aeb9bf061323\"); }",
+                  "snapshot": "4ba3205597f987653865f300b098ac248f39aabaad7f4a84e87f87918e54ee63"
+                },
+                "spg": {
+                  "graph_sha256": "5dfc79f52b57f801445a5386f8f104be0739c12be13da5edd3f067365fe6b9c4",
+                  "helper": "{ return 37; }",
+                  "helper_content_hash": "2e9aa4b0c9051116eeb0474a460ec86324cd9f848c0a0bc945c19851867c4d26",
+                  "ids": {
+                    "add": "7f27ae2f595c109726c7bd952d8aae8ae5117eb24abde64375831dde2b423890",
+                    "contract": "ce1d1b081b7d8ec30900aaacdf34669c75a7710e3d7e044a53b4aeb9bf061323",
+                    "main": "04b90cf29629a0115a7420568fbf17038805f99990db50764877a549c8027677"
+                  },
+                  "main": "{ return call(\"7f27ae2f595c109726c7bd952d8aae8ae5117eb24abde64375831dde2b423890\", \"ce1d1b081b7d8ec30900aaacdf34669c75a7710e3d7e044a53b4aeb9bf061323\"); }",
+                  "main_content_hash": "0ff222cf92d3873fde6b70988845c419d3883713b3b9b2fbe3c4320f30a4038d",
+                  "manifest": {
+                    "dependencies": {
+                      "dependency": "1.0.0"
+                    },
+                    "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+                    "language_version": "0.1.0.0.0"
+                  },
+                  "version": "1.0.0"
+                }
+              },
+              "dependency": {
+                "git_source": {
+                  "dependencies": {},
+                  "helper": "{ return 137; }",
+                  "main": "{ return call(\"64dafa9f82fe86cc6d381b4f07932a0b9267b337d70b5d98a3178c6b0724c9f9\", \"b58e8a0da9f47768c57a991cfa1f6fbc95b9489305f8b8f55abc55b1e20b483a\"); }",
+                  "snapshot": "22402cd600429eef80bd276ddb38ac34ac04d968e773a895504bdd535ac4af05"
+                },
+                "spg": {
+                  "graph_sha256": "0097cac2da8632fd246d149869cc4ed28ba51140a25db6dcf8d75034a6c0e769",
+                  "helper": "{ return 137; }",
+                  "helper_content_hash": "8c432387118401d23d0fbd2a67ac93fbb9c747717e10c0cc73e735f72dd0e428",
+                  "ids": {
+                    "add": "64dafa9f82fe86cc6d381b4f07932a0b9267b337d70b5d98a3178c6b0724c9f9",
+                    "contract": "b58e8a0da9f47768c57a991cfa1f6fbc95b9489305f8b8f55abc55b1e20b483a",
+                    "main": "106e969a05db9386439fb38b5bd65d18dda0208f43f6ac3d337e126b471d2d07"
+                  },
+                  "main": "{ return call(\"64dafa9f82fe86cc6d381b4f07932a0b9267b337d70b5d98a3178c6b0724c9f9\", \"b58e8a0da9f47768c57a991cfa1f6fbc95b9489305f8b8f55abc55b1e20b483a\"); }",
+                  "main_content_hash": "400da111a453156a00d6dc7e95ff2af1f92d9309a61115621a020a6c9b4feb5b",
+                  "manifest": {
+                    "dependencies": {},
+                    "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+                    "language_version": "0.1.0.0.0"
+                  },
+                  "version": "1.0.0"
+                }
+              }
+            },
+            "selected": {
+              "consumer": {
+                "git_source": {
+                  "dependencies": {
+                    "dependency": "2.0.0"
+                  },
+                  "helper": "{ return 38; }",
+                  "main": "{ return call(\"ab9c568f847b1a1481f570717d7e95f4194b28c410b68a62311bfa221dfb9fd3\", \"22d65dd9727119138323768920fa6f584a12f17c12ca196a7f32f53b81d8a0f8\"); }",
+                  "snapshot": "732bb5e289ada9e536601ac4a61def484ca0e49cd98d980971158dcc0a9fe11e"
+                },
+                "spg": {
+                  "graph_sha256": "d6128a97777bdfc4b3cfba5869ddd93a7bb734758c9b3fae05d85c7111ea67e7",
+                  "helper": "{ return 38; }",
+                  "helper_content_hash": "190980db4e500e9b45f582b7d7da837bfdd7fc39718b98126ac6a03970558bc0",
+                  "ids": {
+                    "add": "ab9c568f847b1a1481f570717d7e95f4194b28c410b68a62311bfa221dfb9fd3",
+                    "contract": "22d65dd9727119138323768920fa6f584a12f17c12ca196a7f32f53b81d8a0f8",
+                    "main": "32f3d9e6221fd30937f1e60afe41b1f4a4d6e5c1e3ab9b5b611217ecd44fda44"
+                  },
+                  "main": "{ return call(\"ab9c568f847b1a1481f570717d7e95f4194b28c410b68a62311bfa221dfb9fd3\", \"22d65dd9727119138323768920fa6f584a12f17c12ca196a7f32f53b81d8a0f8\"); }",
+                  "main_content_hash": "38c63599c4e9f7e3a29121cab0923afd5af5b2cd63db0de38115a39ee8100659",
+                  "manifest": {
+                    "dependencies": {
+                      "dependency": "2.0.0"
+                    },
+                    "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+                    "language_version": "0.1.0.0.0"
+                  },
+                  "version": "2.0.0"
+                }
+              },
+              "dependency": {
+                "git_source": {
+                  "dependencies": {},
+                  "helper": "{ return 237; }",
+                  "main": "{ return call(\"6bde43ca8316697ddc2d34cf19b18978d703e96dc086f8a7d4dbe3c2090997b5\", \"28c166624902491d3389448d30d08c1fcb67fe3d853b8d449d37b8ecff659248\"); }",
+                  "snapshot": "a31dc98128763468b9ec02b6022ea7d47956c081d5f7d3189519ebe7420c1e97"
+                },
+                "spg": {
+                  "graph_sha256": "6f86dea966d73f904d63b29454625a019bcb92fc07d2b35ae00aacd7ad6355cf",
+                  "helper": "{ return 237; }",
+                  "helper_content_hash": "5c5062a013a8bf6c70a7eb737c2a903d5a7ba5ffc63ee8014c0cd2715629da0a",
+                  "ids": {
+                    "add": "6bde43ca8316697ddc2d34cf19b18978d703e96dc086f8a7d4dbe3c2090997b5",
+                    "contract": "28c166624902491d3389448d30d08c1fcb67fe3d853b8d449d37b8ecff659248",
+                    "main": "985b1c8677426540b20967e594b24743f058c376cf40a7a4435a415f97a54e1e"
+                  },
+                  "main": "{ return call(\"6bde43ca8316697ddc2d34cf19b18978d703e96dc086f8a7d4dbe3c2090997b5\", \"28c166624902491d3389448d30d08c1fcb67fe3d853b8d449d37b8ecff659248\"); }",
+                  "main_content_hash": "157e98c31d7f1532c4ea1416e1c640640b037f3c38845315c8c0e849abda87ef",
+                  "manifest": {
+                    "dependencies": {},
+                    "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+                    "language_version": "0.1.0.0.0"
+                  },
+                  "version": "2.0.0"
+                }
+              }
+            }
+          },
+          "observer_write_denied": 403,
+          "reader_stock_push_refused": true,
+          "reply_exit": 1,
+          "retired_publisher": 401
+        }
+      }
+    },
+    "91": {
+      "commits": {
+        "fresh": "fe521aafddfa4e5c023489d0509bb0ad8af4369d",
+        "moved": "026a0b2ebe5bc2194a7d3e1ec7af912737ff3b92",
+        "old": "7aa42c3d345b31ddbed833c565ea63734e35cdbe"
+      },
+      "old_tree": "ee346e994d594e936445190f9e0014041e29ff20",
+      "strategies": {
+        "branch": {
+          "cut": {
+            "backend_exit": 0,
+            "event": "stock receive-pack returned before TCP close",
+            "role": "publisher",
+            "sent_response_bytes": 0
+          },
+          "exact_recovered_target": null,
+          "final_remote_refs": {
+            "refs/heads/main": "026a0b2ebe5bc2194a7d3e1ec7af912737ff3b92"
+          },
+          "first_remote_refs": {
+            "refs/heads/main": "fe521aafddfa4e5c023489d0509bb0ad8af4369d"
+          },
+          "fresh_catalog_imports": {
+            "current": {
+              "consumer": {
+                "git_source": {
+                  "dependencies": {
+                    "dependency": "1.0.0"
+                  },
+                  "helper": "{ return 91; }",
+                  "main": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+                  "snapshot": "de9bc54d71db6127e948c520e9570dc84bac6b4d4a8459e1c70b18207cc473db"
+                },
+                "spg": {
+                  "graph_sha256": "10b82a58c5aeeb4bd40d004d2b13a4a58019bbb71b4856eaaa6f54a326f525ad",
+                  "helper": "{ return 91; }",
+                  "helper_content_hash": "d4d389dbadbaa5cf262f722ab9c5510f781a3de0c815b8344ff01eab660eab96",
+                  "ids": {
+                    "add": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+                    "contract": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4",
+                    "main": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266"
+                  },
+                  "main": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+                  "main_content_hash": "f5900d36eaeaa4f2a29a1ec4251e32eb824a223c6ff2bcb04288342552a0d53a",
+                  "manifest": {
+                    "dependencies": {
+                      "dependency": "1.0.0"
+                    },
+                    "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+                    "language_version": "0.1.0.0.0"
+                  },
+                  "version": "1.0.0"
+                }
+              },
+              "dependency": {
+                "git_source": {
+                  "dependencies": {},
+                  "helper": "{ return 191; }",
+                  "main": "{ return call(\"d981b5b6412b0d66b04cb8262d88be12f9808550061f2396bba19f46244ad7b9\", \"630119d37f9631790b583c186907a5e89994d64a178990224cd8abc42d557b49\"); }",
+                  "snapshot": "af9a04417eb9799d49fbef354995663f3e6933c77bee4bf9c29252fb490efd48"
+                },
+                "spg": {
+                  "graph_sha256": "7c79e481749e4a9ddfe07141e59c7626abf24e947161bceb0a0000da786ab37d",
+                  "helper": "{ return 191; }",
+                  "helper_content_hash": "3c3ebdca1e88eb6fd4faae8b0b8f0c329ad4d1cb45ba83c048c27dd53ef2ebe4",
+                  "ids": {
+                    "add": "d981b5b6412b0d66b04cb8262d88be12f9808550061f2396bba19f46244ad7b9",
+                    "contract": "630119d37f9631790b583c186907a5e89994d64a178990224cd8abc42d557b49",
+                    "main": "79ee051aaa0302f1210a69aff5e237ddacf790f4723262f2c09d430061778110"
+                  },
+                  "main": "{ return call(\"d981b5b6412b0d66b04cb8262d88be12f9808550061f2396bba19f46244ad7b9\", \"630119d37f9631790b583c186907a5e89994d64a178990224cd8abc42d557b49\"); }",
+                  "main_content_hash": "e621f1f82836350a3c8445ed5fac9477dfe7114fc81cbdd48c3f674ff966d275",
+                  "manifest": {
+                    "dependencies": {},
+                    "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+                    "language_version": "0.1.0.0.0"
+                  },
+                  "version": "1.0.0"
+                }
+              }
+            }
+          },
+          "observer_write_denied": 403,
+          "reader_stock_push_refused": true,
+          "reply_exit": 1,
+          "retired_publisher": 401
+        },
+        "branch_and_receipt": {
+          "cut": {
+            "backend_exit": 0,
+            "event": "stock receive-pack returned before TCP close",
+            "role": "publisher",
+            "sent_response_bytes": 0
+          },
+          "exact_recovered_target": "fe521aafddfa4e5c023489d0509bb0ad8af4369d",
+          "final_remote_refs": {
+            "refs/heads/main": "026a0b2ebe5bc2194a7d3e1ec7af912737ff3b92",
+            "refs/llmlang/receipts/fixture": "fe521aafddfa4e5c023489d0509bb0ad8af4369d"
+          },
+          "first_remote_refs": {
+            "refs/heads/main": "fe521aafddfa4e5c023489d0509bb0ad8af4369d",
+            "refs/llmlang/receipts/fixture": "fe521aafddfa4e5c023489d0509bb0ad8af4369d"
+          },
+          "fresh_catalog_imports": {
+            "current": {
+              "consumer": {
+                "git_source": {
+                  "dependencies": {
+                    "dependency": "1.0.0"
+                  },
+                  "helper": "{ return 91; }",
+                  "main": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+                  "snapshot": "de9bc54d71db6127e948c520e9570dc84bac6b4d4a8459e1c70b18207cc473db"
+                },
+                "spg": {
+                  "graph_sha256": "10b82a58c5aeeb4bd40d004d2b13a4a58019bbb71b4856eaaa6f54a326f525ad",
+                  "helper": "{ return 91; }",
+                  "helper_content_hash": "d4d389dbadbaa5cf262f722ab9c5510f781a3de0c815b8344ff01eab660eab96",
+                  "ids": {
+                    "add": "86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c",
+                    "contract": "ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4",
+                    "main": "05faafe3968d8f61be11a2a4582b939bfb2983ff1efa3287cdeb58043577c266"
+                  },
+                  "main": "{ return call(\"86fa8526bb93135a75bcdb780681ebd4fda23ee12d89f16e894798dcd621ea5c\", \"ca922f9d0592e4f572721b45fe7a66384758c0e918f360182ace57207f03edd4\"); }",
+                  "main_content_hash": "f5900d36eaeaa4f2a29a1ec4251e32eb824a223c6ff2bcb04288342552a0d53a",
+                  "manifest": {
+                    "dependencies": {
+                      "dependency": "1.0.0"
+                    },
+                    "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+                    "language_version": "0.1.0.0.0"
+                  },
+                  "version": "1.0.0"
+                }
+              },
+              "dependency": {
+                "git_source": {
+                  "dependencies": {},
+                  "helper": "{ return 191; }",
+                  "main": "{ return call(\"d981b5b6412b0d66b04cb8262d88be12f9808550061f2396bba19f46244ad7b9\", \"630119d37f9631790b583c186907a5e89994d64a178990224cd8abc42d557b49\"); }",
+                  "snapshot": "af9a04417eb9799d49fbef354995663f3e6933c77bee4bf9c29252fb490efd48"
+                },
+                "spg": {
+                  "graph_sha256": "7c79e481749e4a9ddfe07141e59c7626abf24e947161bceb0a0000da786ab37d",
+                  "helper": "{ return 191; }",
+                  "helper_content_hash": "3c3ebdca1e88eb6fd4faae8b0b8f0c329ad4d1cb45ba83c048c27dd53ef2ebe4",
+                  "ids": {
+                    "add": "d981b5b6412b0d66b04cb8262d88be12f9808550061f2396bba19f46244ad7b9",
+                    "contract": "630119d37f9631790b583c186907a5e89994d64a178990224cd8abc42d557b49",
+                    "main": "79ee051aaa0302f1210a69aff5e237ddacf790f4723262f2c09d430061778110"
+                  },
+                  "main": "{ return call(\"d981b5b6412b0d66b04cb8262d88be12f9808550061f2396bba19f46244ad7b9\", \"630119d37f9631790b583c186907a5e89994d64a178990224cd8abc42d557b49\"); }",
+                  "main_content_hash": "e621f1f82836350a3c8445ed5fac9477dfe7114fc81cbdd48c3f674ff966d275",
+                  "manifest": {
+                    "dependencies": {},
+                    "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+                    "language_version": "0.1.0.0.0"
+                  },
+                  "version": "1.0.0"
+                }
+              }
+            },
+            "selected": {
+              "consumer": {
+                "git_source": {
+                  "dependencies": {
+                    "dependency": "2.0.0"
+                  },
+                  "helper": "{ return 92; }",
+                  "main": "{ return call(\"637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19\", \"7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64\"); }",
+                  "snapshot": "19299ee0d449eb69767509069a10d601cdf3959d714c821af131bd7940b79b88"
+                },
+                "spg": {
+                  "graph_sha256": "df434fd3a8c050f6ad4ca40a164b8b37631f04b6831438a4012d4a2a3ddbd2aa",
+                  "helper": "{ return 92; }",
+                  "helper_content_hash": "285706a4de04d3e2a77fc0b0efa80d2146a0528dae52e30ba78e8c36eab902fa",
+                  "ids": {
+                    "add": "637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19",
+                    "contract": "7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64",
+                    "main": "5ac11ff7d5648b7b164637494448591900a596eeefee40f11a9435e00b3d600f"
+                  },
+                  "main": "{ return call(\"637e215e6d8cf3047ee66abe6d12f31d1c0f3ff0d772c71acb0180c55f963f19\", \"7dff5d854aeb5ca870922aa3befce0e31efffaf656c1f94d9c6738fdd1491e64\"); }",
+                  "main_content_hash": "e51f1098977337f64e458108dca40f516631294f7377cd21d0476b60174bd5d6",
+                  "manifest": {
+                    "dependencies": {
+                      "dependency": "2.0.0"
+                    },
+                    "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+                    "language_version": "0.1.0.0.0"
+                  },
+                  "version": "2.0.0"
+                }
+              },
+              "dependency": {
+                "git_source": {
+                  "dependencies": {},
+                  "helper": "{ return 291; }",
+                  "main": "{ return call(\"b832c606ab664ec837312c298959bb0697c189f2dbebe2cd6f9dd8171b7386b7\", \"3fa75a523b4b58ca1711eb9feae9ceaa836b24d2a4ce9d50c1e52db4601707aa\"); }",
+                  "snapshot": "555ccb812af9a986e37724b7710b02d434b41520b3b1a813c172b52ec6e546b3"
+                },
+                "spg": {
+                  "graph_sha256": "3440b2962ba0fae0c6f455fba83f807b709812118a8aea8ac317b8aedbf38e26",
+                  "helper": "{ return 291; }",
+                  "helper_content_hash": "8dbaee4a1700b4ecb42099e7dbc3b6e7d8d4c64cf4b0588630c3de3fdf1e0e1f",
+                  "ids": {
+                    "add": "b832c606ab664ec837312c298959bb0697c189f2dbebe2cd6f9dd8171b7386b7",
+                    "contract": "3fa75a523b4b58ca1711eb9feae9ceaa836b24d2a4ce9d50c1e52db4601707aa",
+                    "main": "f2b84ec152671433163aed35e01357c205e74aed42ceb9893ca9ea4ee99b72dc"
+                  },
+                  "main": "{ return call(\"b832c606ab664ec837312c298959bb0697c189f2dbebe2cd6f9dd8171b7386b7\", \"3fa75a523b4b58ca1711eb9feae9ceaa836b24d2a4ce9d50c1e52db4601707aa\"); }",
+                  "main_content_hash": "d9443a55c544c64b25356750fb0bd00d72299baef85f5a3b875529551fe4b9d0",
+                  "manifest": {
+                    "dependencies": {},
+                    "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+                    "language_version": "0.1.0.0.0"
+                  },
+                  "version": "2.0.0"
+                }
+              }
+            }
+          },
+          "observer_write_denied": 403,
+          "reader_stock_push_refused": true,
+          "reply_exit": 1,
+          "retired_publisher": 401
+        }
+      }
+    }
+  },
+  "git": "git version 2.56.1",
+  "pins_sha256": {
+    "draft/src/server/http.rs": "0aa8f099a0c2da07a98551e949f59512ff11b16f34b471a13673dca326588557",
+    "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/run.py": "5938dae1efd99b123faf169e38eed590539680a4ede82bb4c334eb42ca8bfac8",
+    "research/toolchain-and-collaboration/RT-19/TRACKED-IMPORT-RESTART-01/bodies.json": "f8bc9d0c750aede428425cfb8186140288426abf278f723f178098cc59d90d1d",
+    "research/toolchain-and-collaboration/RT-19/TRACKED-IMPORT-RESTART-01/protocol.json": "4c9e2a6eaf85d3ea02165780dab23da108a0a307bd5ad9c298e2963b01370d74",
+    "research/toolchain-and-collaboration/RT-19/TRACKED-IMPORT-RESTART-01/run.py": "23c3648a6485d707333124703f217347d1dc2f8948f6f66734c77e8201a26ecc",
+    "research/toolchain-and-collaboration/RT-19/TRACKED-JOINT-SYNC-01/replay-37.json.gz": "95fe544a16419d0a2535d5d832fbadeea27ff45618d46e8c982ad7e758c7d584"
+  },
+  "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

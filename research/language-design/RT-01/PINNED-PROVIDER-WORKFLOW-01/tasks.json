@@ -1,0 +1,10 @@
+{
+  "development": [
+    {"id":"t03", "family":"T03", "threshold":1000, "amount":100},
+    {"id":"t04", "family":"T04", "threshold":1000, "amount":100, "divisor":12, "cap":250}
+  ],
+  "heldout": [
+    {"id":"t03_hold", "family":"T03", "threshold":900, "amount":75},
+    {"id":"t04_hold", "family":"T04", "threshold":1000, "amount":100, "divisor":11, "cap":225}
+  ]
+}

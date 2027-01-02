@@ -1,0 +1,308 @@
+{
+  "outputs": {
+    "staged": {
+      "accepted": 0,
+      "get_logits_calls": 28,
+      "grammar_segments": 12,
+      "guidance_round_trips": 24,
+      "inconsistent": 0,
+      "native_forward_positions": 437,
+      "reused_state_at_stage_boundaries": 8,
+      "tasks": 4
+    },
+    "whole": {
+      "accepted": 0,
+      "get_logits_calls": 20,
+      "grammar_segments": 4,
+      "guidance_round_trips": 8,
+      "inconsistent": 0,
+      "native_forward_positions": 457,
+      "reused_state_at_stage_boundaries": 0,
+      "tasks": 4
+    }
+  },
+  "timing": {
+    "37": {
+      "cases": {
+        "fern": {
+          "paired_staged_to_whole": [
+            0.9552404103564355,
+            1.0070655203830883,
+            1.1111398942580608
+          ],
+          "staged": {
+            "native_forward_ms": [
+              1796.14109,
+              1801.199336,
+              1977.262276
+            ],
+            "whole_decode_ms": [
+              1896.768614,
+              1907.345521,
+              2128.671297
+            ]
+          },
+          "whole": {
+            "native_forward_ms": [
+              1856.196764,
+              1877.956049,
+              1941.861318
+            ],
+            "whole_decode_ms": [
+              1893.963682,
+              1915.75454,
+              1985.645282
+            ]
+          }
+        },
+        "kite": {
+          "paired_staged_to_whole": [
+            1.0255020423252579,
+            1.1550300368667998,
+            1.442521845229753
+          ],
+          "staged": {
+            "native_forward_ms": [
+              2238.116347,
+              2613.601244,
+              2979.072621
+            ],
+            "whole_decode_ms": [
+              2396.506069,
+              2836.531321,
+              3237.288566
+            ]
+          },
+          "whole": {
+            "native_forward_ms": [
+              2185.693557,
+              2270.381004,
+              2398.458737
+            ],
+            "whole_decode_ms": [
+              2244.186857,
+              2336.910089,
+              2455.807408
+            ]
+          }
+        },
+        "quill": {
+          "paired_staged_to_whole": [
+            0.9573800157436285,
+            1.0014421567888787,
+            1.2351528271649894
+          ],
+          "staged": {
+            "native_forward_ms": [
+              1837.762736,
+              1859.250458,
+              2436.920694
+            ],
+            "whole_decode_ms": [
+              1955.615704,
+              1970.054105,
+              2660.718263
+            ]
+          },
+          "whole": {
+            "native_forward_ms": [
+              1913.87965,
+              2019.411953,
+              2109.809759
+            ],
+            "whole_decode_ms": [
+              1952.799461,
+              2057.755617,
+              2154.161173
+            ]
+          }
+        },
+        "reed": {
+          "paired_staged_to_whole": [
+            0.9874255142629902,
+            0.9897894332630596,
+            1.0546929862020367
+          ],
+          "staged": {
+            "native_forward_ms": [
+              2189.607867,
+              2198.748449,
+              2250.331277
+            ],
+            "whole_decode_ms": [
+              2343.426819,
+              2397.986161,
+              2401.849673
+            ]
+          },
+          "whole": {
+            "native_forward_ms": [
+              2218.721283,
+              2311.829502,
+              2380.824608
+            ],
+            "whole_decode_ms": [
+              2273.634311,
+              2373.269462,
+              2426.626909
+            ]
+          }
+        }
+      },
+      "setup_ms": 864.071617,
+      "totals": {
+        "staged": {
+          "measured_seconds": 28.132762113,
+          "seconds_per_accepted_edit": null,
+          "unique_accepted_edits": 0
+        },
+        "whole": {
+          "measured_seconds": 26.070514791,
+          "seconds_per_accepted_edit": null,
+          "unique_accepted_edits": 0
+        }
+      }
+    },
+    "91": {
+      "cases": {
+        "fern": {
+          "paired_staged_to_whole": [
+            0.7760383323800593,
+            0.9784219620769502,
+            1.1074744390334823
+          ],
+          "staged": {
+            "native_forward_ms": [
+              2063.102415,
+              2310.884734,
+              2732.265833
+            ],
+            "whole_decode_ms": [
+              2225.030705,
+              2439.477806,
+              2920.3665
+            ]
+          },
+          "whole": {
+            "native_forward_ms": [
+              2406.124254,
+              2577.923481,
+              2819.428096
+            ],
+            "whole_decode_ms": [
+              2493.27785,
+              2636.960635,
+              2867.165979
+            ]
+          }
+        },
+        "kite": {
+          "paired_staged_to_whole": [
+            0.9800706187632522,
+            0.9869915074197828,
+            1.029506117483215
+          ],
+          "staged": {
+            "native_forward_ms": [
+              2091.935074,
+              2170.10294,
+              2171.767396
+            ],
+            "whole_decode_ms": [
+              2270.744039,
+              2350.936128,
+              2354.354928
+            ]
+          },
+          "whole": {
+            "native_forward_ms": [
+              2228.020095,
+              2253.959297,
+              2316.942132
+            ],
+            "whole_decode_ms": [
+              2286.878036,
+              2316.918797,
+              2381.921334
+            ]
+          }
+        },
+        "quill": {
+          "paired_staged_to_whole": [
+            0.9580707745054359,
+            0.9877411609993335,
+            0.9896666511948552
+          ],
+          "staged": {
+            "native_forward_ms": [
+              1876.649957,
+              1936.081033,
+              1938.767791
+            ],
+            "whole_decode_ms": [
+              1997.928829,
+              2056.693454,
+              2067.630486
+            ]
+          },
+          "whole": {
+            "native_forward_ms": [
+              1977.142997,
+              2035.79583,
+              2099.902347
+            ],
+            "whole_decode_ms": [
+              2018.789687,
+              2082.219042,
+              2158.118733
+            ]
+          }
+        },
+        "reed": {
+          "paired_staged_to_whole": [
+            0.8582736612054439,
+            0.9049920691346839,
+            0.9784596526355748
+          ],
+          "staged": {
+            "native_forward_ms": [
+              1967.478109,
+              1984.096881,
+              2012.510892
+            ],
+            "whole_decode_ms": [
+              2097.035978,
+              2115.019695,
+              2152.399467
+            ]
+          },
+          "whole": {
+            "native_forward_ms": [
+              2094.980142,
+              2332.216681,
+              2404.484235
+            ],
+            "whole_decode_ms": [
+              2143.201278,
+              2378.362795,
+              2464.271934
+            ]
+          }
+        }
+      },
+      "setup_ms": 987.620538,
+      "totals": {
+        "staged": {
+          "measured_seconds": 27.047618015,
+          "seconds_per_accepted_edit": null,
+          "unique_accepted_edits": 0
+        },
+        "whole": {
+          "measured_seconds": 28.2280861,
+          "seconds_per_accepted_edit": null,
+          "unique_accepted_edits": 0
+        }
+      }
+    }
+  }
+}

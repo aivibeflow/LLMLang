@@ -1,0 +1,690 @@
+{
+  "alphabet": [
+    -9223372036854775808,
+    -9223372036854775807,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    9223372036854775806,
+    9223372036854775807
+  ],
+  "axioms": [
+    "'CheckedArray.guard_exact' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CheckedArray.guard_subtractions' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CheckedArray.cursor_progress' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CheckedArray.view_frame' does not depend on any axioms",
+    "'CheckedArray.ordered_view' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CheckedArray.examples' does not depend on any axioms",
+    "'CheckedArray.final_only_misses_first_failure' does not depend on any axioms"
+  ],
+  "bindings": {
+    "reference": "a3cc178d5a51496baeffbca8087806e0a05d88421eecc8fb05559eeb5b3bad66",
+    "wrapping": "a6a7b1e87e26df30d31b1652eb2de368f4e86f3044a86d44add7415b59ad9d0f"
+  },
+  "interpretation": {
+    "model_sha256": "d42de6d1e8fd73a4b84fa49246d07014b08bd3ab9f7d249d20a291f8b5656a6f",
+    "premises": [
+      "stable valid readable view",
+      "nonwrapping address steps",
+      "short-circuit guard interpretation",
+      "source-to-native lowering"
+    ],
+    "profile": "linux-x86_64",
+    "scope": [
+      "first overflowing prefix",
+      "ordered reads through failure",
+      "read-only frame",
+      "U64 cursor"
+    ]
+  },
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "python": "3.12.14",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T41-checked-array-sum.md": "f78ee182feede3866429d452ce9909711486c7ab30e2e151dbabab53abe801ae",
+    "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/Prefix.lean": "d42de6d1e8fd73a4b84fa49246d07014b08bd3ab9f7d249d20a291f8b5656a6f",
+    "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/run.py": "876b2e6830cf28965088067c32c1f4551624f52b87764b679fd4e9f9a4e2b0ea",
+    "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/sum.llmlang": "0c645048c56aa8c6ca8f4420610e2890f0fb41fd2c66571855b106a7297a23fc"
+  },
+  "tools": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  },
+  "variants": {
+    "reference": {
+      "observations": {
+        "O0": {
+          "counts": {
+            "cases": 7381,
+            "disagreements": 0,
+            "expected_Overflow": 3882,
+            "expected_Sum": 3499,
+            "overflow_with_in_range_final_sum": 934
+          },
+          "examples": [
+            [
+              [],
+              [
+                "Sum",
+                0
+              ],
+              [],
+              [
+                "Sum",
+                0
+              ]
+            ],
+            [
+              [
+                -9223372036854775808,
+                -1,
+                1
+              ],
+              [
+                "Overflow",
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                "Overflow",
+                1
+              ]
+            ],
+            [
+              [
+                -9223372036854775808,
+                1,
+                -1
+              ],
+              [
+                "Sum",
+                -9223372036854775808
+              ],
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                "Sum",
+                -9223372036854775808
+              ]
+            ],
+            [
+              [
+                -9223372036854775808,
+                9223372036854775807,
+                1
+              ],
+              [
+                "Sum",
+                0
+              ],
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                "Sum",
+                0
+              ]
+            ],
+            [
+              [
+                9223372036854775807,
+                -1,
+                1
+              ],
+              [
+                "Sum",
+                9223372036854775807
+              ],
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                "Sum",
+                9223372036854775807
+              ]
+            ],
+            [
+              [
+                9223372036854775807,
+                1,
+                -1
+              ],
+              [
+                "Overflow",
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                "Overflow",
+                1
+              ]
+            ]
+          ],
+          "guard": {
+            "lower": "Overflow(1)",
+            "upper": "Overflow(1)"
+          },
+          "stream_sha256": "8b0d2e61ba7d5a920ad10fae63f240615e6b07d25b66b3750767fafbe1113ff3"
+        },
+        "O3": {
+          "counts": {
+            "cases": 7381,
+            "disagreements": 0,
+            "expected_Overflow": 3882,
+            "expected_Sum": 3499,
+            "overflow_with_in_range_final_sum": 934
+          },
+          "examples": [
+            [
+              [],
+              [
+                "Sum",
+                0
+              ],
+              [],
+              [
+                "Sum",
+                0
+              ]
+            ],
+            [
+              [
+                -9223372036854775808,
+                -1,
+                1
+              ],
+              [
+                "Overflow",
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                "Overflow",
+                1
+              ]
+            ],
+            [
+              [
+                -9223372036854775808,
+                1,
+                -1
+              ],
+              [
+                "Sum",
+                -9223372036854775808
+              ],
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                "Sum",
+                -9223372036854775808
+              ]
+            ],
+            [
+              [
+                -9223372036854775808,
+                9223372036854775807,
+                1
+              ],
+              [
+                "Sum",
+                0
+              ],
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                "Sum",
+                0
+              ]
+            ],
+            [
+              [
+                9223372036854775807,
+                -1,
+                1
+              ],
+              [
+                "Sum",
+                9223372036854775807
+              ],
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                "Sum",
+                9223372036854775807
+              ]
+            ],
+            [
+              [
+                9223372036854775807,
+                1,
+                -1
+              ],
+              [
+                "Overflow",
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                "Overflow",
+                1
+              ]
+            ]
+          ],
+          "guard": {
+            "lower": "Overflow(1)",
+            "upper": "Overflow(1)"
+          },
+          "stream_sha256": "8b0d2e61ba7d5a920ad10fae63f240615e6b07d25b66b3750767fafbe1113ff3"
+        }
+      },
+      "subject": {
+        "body_sha256": "8bdc7d6e318e0377db5a989e72781e758639da46a78641fdee8446ab5e6e68b9",
+        "canonical_body": "{ let mut remaining = n ; let mut input = values ; let mut index = 0u64 ; let mut sum = 0i64 ; while remaining > 0u64 { let value = unsafe { * input } ; if value > 0i64 && sum > 9223372036854775807i64 - value { return Constant_b32f33f77ed5e4b39a016136920c966b51ce4bff4d8e56fe62ba5ea47a3e30b0 :: Overflow (index) ; } if value < 0i64 && sum < - 9223372036854775808i64 - value { return Constant_b32f33f77ed5e4b39a016136920c966b51ce4bff4d8e56fe62ba5ea47a3e30b0 :: Overflow (index) ; } sum += value ; remaining -= 1u64 ; if remaining > 0u64 { index += 1u64 ; unsafe { input = c_offset (input , 1i64) ; } } } Constant_b32f33f77ed5e4b39a016136920c966b51ce4bff4d8e56fe62ba5ea47a3e30b0 :: Sum (sum) }",
+        "implementation": "83ab6c010f2458725e6e987579fb7e6ef07984b6fa07237d6d510e2fd970c68b",
+        "premise": {
+          "calls": [
+            {
+              "callee_impl_hash": "83ab6c010f2458725e6e987579fb7e6ef07984b6fa07237d6d510e2fd970c68b",
+              "caller_impl_hash": "9d2e5a02b855b4470c477044e874e8d07999b56a34318e82a4a6db1f192fd864",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "10882a76841330065edfa1f90f21983ec197b7671373e0b9ac8958c627701b52",
+              "verification_context_hash": "7dfba3293e8399abf8a74f5d184122acd76d4fbbade64fa5d355587a4fb6470f"
+            },
+            {
+              "callee_impl_hash": "83ab6c010f2458725e6e987579fb7e6ef07984b6fa07237d6d510e2fd970c68b",
+              "caller_impl_hash": "8b52418e2b1e9a1de59f4ab81b767505b497acfa905e6ccfe8ce147040f81d2f",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "97c4297dd7970e47c69418d8b29e092fb19303c42efc422bdb35ce3a4073b0fd",
+              "verification_context_hash": "7dfba3293e8399abf8a74f5d184122acd76d4fbbade64fa5d355587a4fb6470f"
+            },
+            {
+              "callee_impl_hash": "83ab6c010f2458725e6e987579fb7e6ef07984b6fa07237d6d510e2fd970c68b",
+              "caller_impl_hash": "885af65b50a1a0c63eed6a5a093510214498d40fe5df78796b8c4fb8efd04abe",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "c904ccbe397b28d108180f7e9c6a1156cb51bbd9423b0ea0cd3f4dd666274649",
+              "verification_context_hash": "7dfba3293e8399abf8a74f5d184122acd76d4fbbade64fa5d355587a4fb6470f"
+            }
+          ],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "83ab6c010f2458725e6e987579fb7e6ef07984b6fa07237d6d510e2fd970c68b",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:eb4336cb28d225a61e34d183041a32e94a570f6f0bfe6596092bdf883230072b",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "profile": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1",
+          "profile": "llmlang.spg.tables.v15"
+        },
+        "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": {
+          "function_signature_content": "(values: CConstPtr<I64>, n: U64) -> {\"constant_hash\":\"b32f33f77ed5e4b39a016136920c966b51ce4bff4d8e56fe62ba5ea47a3e30b0\"}",
+          "function_signature_hash": "d6a1c0ed37ea27adead452e7571cf2b7c596bc8dbbdc6cbd2d98e8247a0b37c5"
+        },
+        "signature_id": "d6a1c0ed37ea27adead452e7571cf2b7c596bc8dbbdc6cbd2d98e8247a0b37c5",
+        "stored_content": "35a4f54c2eba88c7b3c4b93764671bedd5f3249ac5b243f12245864ce9c3cee4",
+        "verification": "ASSUMPTIONS_RECORDED"
+      }
+    },
+    "wrapping": {
+      "observations": {
+        "O0": {
+          "counts": {
+            "cases": 7381,
+            "disagreements": 3882,
+            "expected_Overflow": 3882,
+            "expected_Sum": 3499,
+            "overflow_with_in_range_final_sum": 934
+          },
+          "examples": [
+            [
+              [],
+              [
+                "Sum",
+                0
+              ],
+              [],
+              [
+                "Sum",
+                0
+              ]
+            ],
+            [
+              [
+                -9223372036854775808,
+                -1,
+                1
+              ],
+              [
+                "Overflow",
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                "Sum",
+                -9223372036854775808
+              ]
+            ],
+            [
+              [
+                -9223372036854775808,
+                1,
+                -1
+              ],
+              [
+                "Sum",
+                -9223372036854775808
+              ],
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                "Sum",
+                -9223372036854775808
+              ]
+            ],
+            [
+              [
+                -9223372036854775808,
+                9223372036854775807,
+                1
+              ],
+              [
+                "Sum",
+                0
+              ],
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                "Sum",
+                0
+              ]
+            ],
+            [
+              [
+                9223372036854775807,
+                -1,
+                1
+              ],
+              [
+                "Sum",
+                9223372036854775807
+              ],
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                "Sum",
+                9223372036854775807
+              ]
+            ],
+            [
+              [
+                9223372036854775807,
+                1,
+                -1
+              ],
+              [
+                "Overflow",
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                "Sum",
+                9223372036854775807
+              ]
+            ]
+          ],
+          "guard": {
+            "lower": "SIGSEGV",
+            "upper": "SIGSEGV"
+          },
+          "stream_sha256": "4792278e6790ab2d7147400bdf8930fed7a928b124075fb16fa2fe695722055c"
+        },
+        "O3": {
+          "counts": {
+            "cases": 7381,
+            "disagreements": 3882,
+            "expected_Overflow": 3882,
+            "expected_Sum": 3499,
+            "overflow_with_in_range_final_sum": 934
+          },
+          "examples": [
+            [
+              [],
+              [
+                "Sum",
+                0
+              ],
+              [],
+              [
+                "Sum",
+                0
+              ]
+            ],
+            [
+              [
+                -9223372036854775808,
+                -1,
+                1
+              ],
+              [
+                "Overflow",
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                "Sum",
+                -9223372036854775808
+              ]
+            ],
+            [
+              [
+                -9223372036854775808,
+                1,
+                -1
+              ],
+              [
+                "Sum",
+                -9223372036854775808
+              ],
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                "Sum",
+                -9223372036854775808
+              ]
+            ],
+            [
+              [
+                -9223372036854775808,
+                9223372036854775807,
+                1
+              ],
+              [
+                "Sum",
+                0
+              ],
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                "Sum",
+                0
+              ]
+            ],
+            [
+              [
+                9223372036854775807,
+                -1,
+                1
+              ],
+              [
+                "Sum",
+                9223372036854775807
+              ],
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                "Sum",
+                9223372036854775807
+              ]
+            ],
+            [
+              [
+                9223372036854775807,
+                1,
+                -1
+              ],
+              [
+                "Overflow",
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                "Sum",
+                9223372036854775807
+              ]
+            ]
+          ],
+          "guard": {
+            "lower": "SIGSEGV",
+            "upper": "SIGSEGV"
+          },
+          "stream_sha256": "4792278e6790ab2d7147400bdf8930fed7a928b124075fb16fa2fe695722055c"
+        }
+      },
+      "subject": {
+        "body_sha256": "38adc563ce6a440636fdc0ded88004c79bf9e7aeddeaa2cc3fb5435c5c03b7c6",
+        "canonical_body": "{ let mut remaining = n ; let mut input = values ; let mut index = 0u64 ; let mut sum = 0i64 ; while remaining > 0u64 { let value = unsafe { * input } ; if value > 0i64 && sum > 9223372036854775807i64 - value { sum = - 9223372036854775808i64 + (sum - (9223372036854775807i64 - value) - 1i64) ; } else if value < 0i64 && sum < - 9223372036854775808i64 - value { sum = 9223372036854775807i64 + (sum - (- 9223372036854775808i64 - value)) + 1i64 ; } else { sum += value ; } remaining -= 1u64 ; if remaining > 0u64 { index += 1u64 ; unsafe { input = c_offset (input , 1i64) ; } } } Constant_4c2fe075e159705d22f43dac140650b92aeedf56ec8920319e28c8e81cc95f85 :: Sum (sum) }",
+        "implementation": "a6f821af961aac9264fb123f47aa3f56489518c918cebd80c8320440f430c38a",
+        "premise": {
+          "calls": [
+            {
+              "callee_impl_hash": "a6f821af961aac9264fb123f47aa3f56489518c918cebd80c8320440f430c38a",
+              "caller_impl_hash": "edd17bf5a8572d9ea27bda1f10c2d2504200766cdbecf27082141ea3390af7a9",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "2586c93aa482999b59de9d406e8c2096f5235d7a4c01c0915ee05c6f0e1a454e",
+              "verification_context_hash": "7490c09e1f0b80b2fabd21ad585ffa812c3b8d93bb5a6a919aa93ab263e95532"
+            },
+            {
+              "callee_impl_hash": "a6f821af961aac9264fb123f47aa3f56489518c918cebd80c8320440f430c38a",
+              "caller_impl_hash": "1ee1a50f182dfb02d34eccb847b107b8ccba985c2771777b0e34f8a2b30639c3",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "54c2f4263cff26b5ea2a413ded2be18e2831c8dab826da8785435fde3a922b27",
+              "verification_context_hash": "7490c09e1f0b80b2fabd21ad585ffa812c3b8d93bb5a6a919aa93ab263e95532"
+            },
+            {
+              "callee_impl_hash": "a6f821af961aac9264fb123f47aa3f56489518c918cebd80c8320440f430c38a",
+              "caller_impl_hash": "e65cac84c04d26587ce04d16d32d05861555e95710342bf82db6743f5ae64e6a",
+              "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "kind": "call_compatibility",
+              "obligation_hash": "74494d47c5811e502bb08a8a981d58b4e94d7d2b557c51c26e419bf20d80796f",
+              "verification_context_hash": "7490c09e1f0b80b2fabd21ad585ffa812c3b8d93bb5a6a919aa93ab263e95532"
+            }
+          ],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "a6f821af961aac9264fb123f47aa3f56489518c918cebd80c8320440f430c38a",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:81f4535d91494c4462c98984f50298644221ae3bb937adf216a6b9e55499d036",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "profile": {
+          "dependencies": {},
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1",
+          "profile": "llmlang.spg.tables.v15"
+        },
+        "provided_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": {
+          "function_signature_content": "(values: CConstPtr<I64>, n: U64) -> {\"constant_hash\":\"4c2fe075e159705d22f43dac140650b92aeedf56ec8920319e28c8e81cc95f85\"}",
+          "function_signature_hash": "f07d09940f233042324de23c7b8b22f96037baf487c1aae02b824ed6e3604db5"
+        },
+        "signature_id": "f07d09940f233042324de23c7b8b22f96037baf487c1aae02b824ed6e3604db5",
+        "stored_content": "ce82bd36e3946aff08a88d5887375a1cb54fd6d180f642fb4266d0080f442f8d",
+        "verification": "ASSUMPTIONS_RECORDED"
+      }
+    }
+  }
+}

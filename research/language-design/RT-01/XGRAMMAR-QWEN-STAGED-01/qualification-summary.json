@@ -1,0 +1,92 @@
+{
+  "both_accepted": [],
+  "controls_ns": 97804129,
+  "family_resample_empirical_range_95": [
+    1.0,
+    1.0
+  ],
+  "grammar_compile_ns": 11098056,
+  "paired_task_mean": 1,
+  "pairs": [
+    {
+      "case": "xdev1",
+      "family": "gain",
+      "paired_delta": 1,
+      "unconstrained": "shape",
+      "unconstrained_grammar": false,
+      "xgrammar": "accepted",
+      "xgrammar_grammar": true
+    },
+    {
+      "case": "xdev2",
+      "family": "bias",
+      "paired_delta": 1,
+      "unconstrained": "shape",
+      "unconstrained_grammar": false,
+      "xgrammar": "accepted",
+      "xgrammar_grammar": true
+    },
+    {
+      "case": "xdev3",
+      "family": "gain",
+      "paired_delta": 1,
+      "unconstrained": "shape",
+      "unconstrained_grammar": false,
+      "xgrammar": "accepted",
+      "xgrammar_grammar": true
+    },
+    {
+      "case": "xdev4",
+      "family": "bias",
+      "paired_delta": 1,
+      "unconstrained": "shape",
+      "unconstrained_grammar": false,
+      "xgrammar": "accepted",
+      "xgrammar_grammar": true
+    }
+  ],
+  "qualified": false,
+  "receipt_negatives_refused": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "routes": {
+    "unconstrained": {
+      "accepted": 0,
+      "cases": 4,
+      "common_secondary_decoder_agrees": 4,
+      "generated_positions_with_stop": 280,
+      "grammar_admitted": 0,
+      "input_positions": 797,
+      "mask_replacements": 0,
+      "matcher_ns": 0,
+      "model_forward_ns": 40479948864,
+      "per_accepted_wall_ns": null,
+      "process_cpu_ns": 159695193550,
+      "statuses": {
+        "shape": 4
+      },
+      "wall_ns": 40861193633
+    },
+    "xgrammar": {
+      "accepted": 4,
+      "cases": 4,
+      "common_secondary_decoder_agrees": 4,
+      "generated_positions_with_stop": 264,
+      "grammar_admitted": 4,
+      "input_positions": 797,
+      "mask_replacements": 4,
+      "matcher_ns": 338829131,
+      "model_forward_ns": 37860364974,
+      "per_accepted_wall_ns": 9651654557.0,
+      "process_cpu_ns": 149556619344,
+      "statuses": {
+        "accepted": 4
+      },
+      "wall_ns": 38606618228
+    }
+  },
+  "setup_ns": 5621107328
+}

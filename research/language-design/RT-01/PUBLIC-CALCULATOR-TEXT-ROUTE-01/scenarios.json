@@ -1,0 +1,15 @@
+[
+  {"id":"T-0003-01","stdin":"12 + 30\n","stdout":"42\n","stderr":"","status":"zero"},
+  {"id":"T-0003-02","stdin":"12 - 30\n","stdout":"-18\n","stderr":"","status":"zero"},
+  {"id":"T-0003-03","stdin":"7 * -6\n","stdout":"-42\n","stderr":"","status":"zero"},
+  {"id":"T-0003-04","stdin":"20 / 4\n","stdout":"5\n","stderr":"","status":"zero"},
+  {"id":"T-0003-05","stdin":"-7 / 2\n","stdout":"-3\n","stderr":"","status":"zero"},
+  {"id":"T-0003-06","stdin":"1 / 0\n","stdout":"","stderr":"division by zero\n","status":"nonzero"},
+  {"id":"T-0003-07","stdin":"9223372036854775807 + 1\n","stdout":"","stderr":"arithmetic overflow\n","status":"nonzero"},
+  {"id":"T-0003-08","stdin":"-9223372036854775808 / -1\n","stdout":"","stderr":"arithmetic overflow\n","status":"nonzero"},
+  {"id":"T-0003-09","stdin":"1 % 2\n","stdout":"","stderr":"invalid input\n","status":"nonzero"},
+  {"id":"T-0003-10","stdin":"1 + 2 3\n","stdout":"","stderr":"invalid input\n","status":"nonzero"},
+  {"id":"T-0003-11","stdin":"  1\t+\t2  \n","stdout":"3\n","stderr":"","status":"zero"},
+  {"id":"T-0003-12","stdin":"-9223372036854775808 + 0\n","stdout":"-9223372036854775808\n","stderr":"","status":"zero"},
+  {"id":"T-0003-13","stdin":"","stdout":"","stderr":"invalid input\n","status":"nonzero"}
+]

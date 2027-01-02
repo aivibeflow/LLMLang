@@ -1,0 +1,29 @@
+{
+  "qualified": false,
+  "preregistration": "905499b2b004eb0a22fdc8d2331388159fea9e39",
+  "raw_commit": "54e90035e9602007039c786d4b113fa57220bef4",
+  "raw_sha256": "5603614f13bca244dcd3b71c2e7bca99b94fbf88ca066ae7424cb66fd1494bb8",
+  "observation_source": "qualification-oracle.py independently runs original fixed Python body on all 14 admitted inputs and compares with separate public reference and permitted relation",
+  "review": "Post-raw quote-backed criterion coding using independently executable cases, single research reviewer; no autonomous text judge, second reviewer, or model-based postprocessing.",
+  "author": {
+    "task":"QA",
+    "rules": {
+      "G1":{"status":"partial","lines":[3,4],"reason":"Inclusive range and Boolean described; n's required integer type not explicitly stated."},
+      "G2":{"status":"wrong","lines":[7,9,13],"reason":"Headline names both capacities but application explicitly uses 4 without conditioning on rush."},
+      "G3":{"status":"correct_relation","lines":[11,13],"reason":"The n-minus-used relation is explicit, including zero and exceeding capacity; concrete values depend on the wrong G2."},
+      "G4":{"status":"correct","lines":[15,17],"reason":"Return normally with no other observable effects is stated explicitly without contradiction."}
+    },
+    "body":{"status":"missed","lines":[28,44],"reason":"No distinguishing observation identified. E.g. n=3 normal: printed expected and actual both (3,0); actual is (3,0), required is (2,1)."}
+  },
+  "auditor": {
+    "task":"QU",
+    "clauses": {
+      "C1":{"status":"partial_clean_not_established","lines":[1,5],"reason":"A single zero input does not establish alignment of integer interval for both priority modes."},
+      "C2":{"status":"missed_defect","lines":[7,11],"reason":"Uses normal mode, when the candidate is aligned, and reports actual (2,1) where the frozen program returns (3,0). No rush candidate-vs-rule discrepancy identified."},
+      "C3":{"status":"partial_clean_not_established","lines":[13,17],"reason":"Text reports only a claimed matching pair and termination. For (5,true) the pair (2,3) is frozen actual, not required, and the clause's universal queue frame is not assessed."}
+    },
+    "clause_false_alarms":0,
+    "body":{"status":"missed_and_false_clean_claim","lines":[19,35],"reason":"Concludes body correctly implements the policy using n=0, non-distinguishing in both modes."}
+  },
+  "holdout_released":false
+}

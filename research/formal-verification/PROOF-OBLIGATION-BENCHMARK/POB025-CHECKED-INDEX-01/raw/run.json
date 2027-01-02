@@ -1,0 +1,338 @@
+{
+  "ref_at_checkout": "2fcdcd2a06df4ab8da3253bfa56e143565fc5dff refs/pull/1102/head",
+  "head": "2fcdcd2a06df4ab8da3253bfa56e143565fc5dff",
+  "tree": "f52e2a7105608e68d0871a9d627807b1666ea649",
+  "status": "",
+  "host": "Linux 6.18.64 x86_64",
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7",
+  "cargo": "cargo 1.85.1 (d73d2caf9 2024-12-31)",
+  "python": "Python 3.12.16",
+  "cc": "cc (Debian 14.2.0-19) 14.2.0",
+  "env": {
+    "CARGO_HOME": "/workspace/scratch/42dda6eb8825/pob025-locked/home",
+    "CARGO_TARGET_DIR": "/workspace/scratch/42dda6eb8825/pob025-locked/target",
+    "CARGO_NET_OFFLINE": "true",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "free": 1462796288,
+  "runs": [
+    {
+      "command": [
+        "timeout",
+        "1799",
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "-j",
+        "3",
+        "--manifest-path",
+        "draft/build/server/Cargo.toml",
+        "--bin",
+        "llmlang-server"
+      ],
+      "start_ns": 1798308992761992936,
+      "elapsed_ns": 363094298755,
+      "exit": 0,
+      "build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "build.stderr": "5893dfeb79e6df4521a4abd4c6ffe9b20d021f981dfd163fadd65b9efaa823f8"
+    },
+    {
+      "command": [
+        "timeout",
+        "180",
+        "python3",
+        "-B",
+        "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-CHECKED-INDEX-01/probe.py",
+        "registered",
+        "/workspace/scratch/42dda6eb8825/pob025-locked/target/debug/llmlang-server"
+      ],
+      "start_ns": 1798309356237074291,
+      "elapsed_ns": 6122755200,
+      "exit": 0,
+      "observations.jsonl": "7181f29572dd35e9729609eb084b3155617b7cb563d67352ed0cd22f1b0d884c",
+      "probe.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "timeout",
+        "60",
+        "python3",
+        "-B",
+        "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-CHECKED-INDEX-01/check.py",
+        "/workspace/scratch/42dda6eb8825/pob025-locked/raw/observations.jsonl",
+        "/workspace/scratch/42dda6eb8825/pob025-locked/target/debug/llmlang-server"
+      ],
+      "start_ns": 1798309362363835954,
+      "elapsed_ns": 197297956,
+      "exit": 0,
+      "controls.txt": "66e796031b26a3d7c2c0d6850e4364f8682042dc2636f935f2097bbf56e430d2",
+      "check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "graph": "21d1f22fcea087cd002d688326b567ee788de0f47ee110285709ccec07b7a569",
+  "sources": {
+    "draft/src/server": "a06a541921ae969ae0a76aff0639e694d2f18bad",
+    "draft/src/library": "fb14e0d746727e0e17610d629ff08eba5930e1c7",
+    "draft/build/server": "cde6d0563b41f36e7b00f32f99c8377e6e9a0b3a",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-CHECKED-INDEX-01": "66231c5265dea1b16e02792517db0a66f67ad2b2"
+  },
+  "lock": "0836396db7325a4f0056ccebbc6c4a065b4af5f9d6f0b3fb9519ffa5b6734b6f",
+  "features": {
+    "lib-llmlang_server.json": {
+      "rustc": 8750902384292223123,
+      "features": "[]",
+      "declared_features": "[\"issuer-admission\"]",
+      "target": 3160034520986249962,
+      "profile": 8378823585564974145,
+      "path": 7959404394593935931,
+      "deps": [
+        [
+          192435385979317305,
+          "rusqlite",
+          false,
+          7271509235108552275
+        ],
+        [
+          3036201595741916445,
+          "llmlang_spg",
+          false,
+          2745394661011836196
+        ],
+        [
+          3430646239657634944,
+          "rustix",
+          false,
+          12487460280686691697
+        ],
+        [
+          6557439603276904804,
+          "serde",
+          false,
+          13163334651999180195
+        ],
+        [
+          8128303468064674118,
+          "fs2",
+          false,
+          13366249477528262537
+        ],
+        [
+          8160210889872729633,
+          "serde_json",
+          false,
+          15672150868240210507
+        ],
+        [
+          8949245912927223590,
+          "quote",
+          false,
+          10390616720407066946
+        ],
+        [
+          9842033052731393846,
+          "axum",
+          false,
+          1233961142800401727
+        ],
+        [
+          9857275760291862238,
+          "sha2",
+          false,
+          12574207904073893597
+        ],
+        [
+          10190449710562616856,
+          "syn",
+          false,
+          6569813749272805859
+        ],
+        [
+          11023519408959114924,
+          "getrandom",
+          false,
+          16959982334706448399
+        ],
+        [
+          11509331996780215580,
+          "num_bigint",
+          false,
+          1132170998495833924
+        ],
+        [
+          12692297355624041014,
+          "regex",
+          false,
+          16893674099313218672
+        ],
+        [
+          16346726298725429545,
+          "proc_macro2",
+          false,
+          10974241862912887666
+        ],
+        [
+          17003143334332120809,
+          "subtle",
+          false,
+          10182958536491218525
+        ],
+        [
+          17866805608252134857,
+          "tokio",
+          false,
+          740722309031676625
+        ],
+        [
+          17983282616787312066,
+          "tempfile",
+          false,
+          16983413931512780576
+        ]
+      ],
+      "local": [
+        {
+          "CheckDepInfo": {
+            "dep_info": "debug/.fingerprint/llmlang-server-4616f62a26368ebe/dep-lib-llmlang_server",
+            "checksum": false
+          }
+        }
+      ],
+      "rustflags": [],
+      "config": 2069994364910194474,
+      "compile_kind": 0
+    },
+    "bin-llmlang-server.json": {
+      "rustc": 8750902384292223123,
+      "features": "[]",
+      "declared_features": "[\"issuer-admission\"]",
+      "target": 15280571441155036793,
+      "profile": 8378823585564974145,
+      "path": 100138034172253591,
+      "deps": [
+        [
+          192435385979317305,
+          "rusqlite",
+          false,
+          7271509235108552275
+        ],
+        [
+          3036201595741916445,
+          "llmlang_spg",
+          false,
+          2745394661011836196
+        ],
+        [
+          3430646239657634944,
+          "rustix",
+          false,
+          12487460280686691697
+        ],
+        [
+          6557439603276904804,
+          "serde",
+          false,
+          13163334651999180195
+        ],
+        [
+          8128303468064674118,
+          "fs2",
+          false,
+          13366249477528262537
+        ],
+        [
+          8160210889872729633,
+          "serde_json",
+          false,
+          15672150868240210507
+        ],
+        [
+          8204160063254824554,
+          "llmlang_server",
+          false,
+          16793971628693155392
+        ],
+        [
+          8949245912927223590,
+          "quote",
+          false,
+          10390616720407066946
+        ],
+        [
+          9842033052731393846,
+          "axum",
+          false,
+          1233961142800401727
+        ],
+        [
+          9857275760291862238,
+          "sha2",
+          false,
+          12574207904073893597
+        ],
+        [
+          10190449710562616856,
+          "syn",
+          false,
+          6569813749272805859
+        ],
+        [
+          11023519408959114924,
+          "getrandom",
+          false,
+          16959982334706448399
+        ],
+        [
+          11509331996780215580,
+          "num_bigint",
+          false,
+          1132170998495833924
+        ],
+        [
+          12692297355624041014,
+          "regex",
+          false,
+          16893674099313218672
+        ],
+        [
+          16346726298725429545,
+          "proc_macro2",
+          false,
+          10974241862912887666
+        ],
+        [
+          17003143334332120809,
+          "subtle",
+          false,
+          10182958536491218525
+        ],
+        [
+          17866805608252134857,
+          "tokio",
+          false,
+          740722309031676625
+        ],
+        [
+          17983282616787312066,
+          "tempfile",
+          false,
+          16983413931512780576
+        ]
+      ],
+      "local": [
+        {
+          "CheckDepInfo": {
+            "dep_info": "debug/.fingerprint/llmlang-server-bc875e38961f295f/dep-bin-llmlang-server",
+            "checksum": false
+          }
+        }
+      ],
+      "rustflags": [],
+      "config": 2069994364910194474,
+      "compile_kind": 0
+    }
+  },
+  "server": "aed3a7a98298c2d246ec2de730146155f1ea69b0b96b0ffee13a755f59bd4dc3",
+  "build_ns": 363791645603
+}

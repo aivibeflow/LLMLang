@@ -1,0 +1,30 @@
+{
+  "id": "PINNED-PROFILE-TRIALS-01",
+  "criterion": "syntax-profile-trials/c2",
+  "baseline": "4139b8bb9990b3cca1e070e4db15549f38045236",
+  "inputs": {
+    "research/language-design/RT-31/INHERITED-PROFILES-01/check.py": "d33d49ca253e19d9b126a90b1f38742dca2970cc",
+    "research/language-design/RT-31/CROSS-PROFILE-SPG-01/run.py": "b9e6bae5ba881f05592cb2e636a3cca34b56dbe9",
+    "research/language-design/RT-31/CROSS-PROFILE-SPG-01/profiles.py": "b4f460a52ebf8a188b6acff5c13556e6b05bfc61",
+    "research/language-design/RT-01/GUIDANCE-PINNED-DEPENDENT-01/run.py": "a41e97f44193ed5b30057b38940fa17c63ded222",
+    "research/language-design/RT-01/GUIDANCE-PINNED-DEPENDENT-01/protocol.json": "917ffdf1bc3d061a6263d1b240ee684018a6feea",
+    "research/language-design/RT-01/XGRAMMAR-PINNED-INFERENCE-01/bridge.c": "54cccab147b8153ee33af9fb1873025d52c37738"
+  },
+  "assets": {
+    "run.c": "9c4f2d5c6ae01b71726d1cc37530d71e60bff0ec7cc012565f16a43c1ca658bd",
+    "tokenizer.bin": "50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361",
+    "stories15M.bin": "cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a",
+    "stories15M.pointer": "e2559411ec963a5ed8b8f05bf0eb7418dfb1a19a2e1dd0fbc571ea6c902a57a6"
+  },
+  "question": "Do three concrete syntax spellings alter accepted bounded model-authored edits, diagnostic recovery and cost when the model and permitted semantic candidate sets are fixed?",
+  "design": "Pinned TinyStories 15M and released Guidance Engine with official native tokenizer, same case request and binding alternate. Exact baseline source terms and offered four edited graph choices shared by all profiles, each spelled and constrained in its own syntax. An UNSUPPORTED option is uniform across all cases. Only syntax card/body/options differ. No evaluator target is sent as a distinguished option or source example. No unrestricted text generation.",
+  "workload": "Two public held-out cases per binding, arithmetic and ordered trace family, plus one genuinely unsupported async cancellation request. Exact parsed graph and independent value and trace checks over 14 cases per completion. Parser and equal-value wrong-order plausible controls.",
+  "budget": "Greedy fixed decoding on local CPU. One first call per task/profile and one same-state diagnostic follow-up for a refusal. Two timed replays with alternating profile order, do not count repeated greedy runs as distinct task outcomes. Raw token ID log and native forwards plus wall cost per route and per accepted edit.",
+  "uncertainty": "Use paired exact case outcomes and empirical family-block resampling over the three supported families; label a weak sample and exclude unsupported task from functionality success. Preserve case-level regressions, unsupported behavior and diagnostic recovery attribution.",
+  "falsifiers": [
+    "Equivalent offered graphs differ across profile grammars",
+    "An out-of-scope or same-value wrong-order edit is accepted",
+    "A remaining unsupported case is omitted or counted as accepted editing",
+    "A finite constrained choice or timing is generalized to unrestricted production or human authoring"
+  ]
+}

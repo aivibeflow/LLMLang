@@ -1,0 +1,25 @@
+{
+  "argv": [
+    "timeout",
+    "-k",
+    "5s",
+    "300s",
+    "sh",
+    "/workspace/scratch/rt11-qualification-58a180fd/with-tools.sh",
+    "python3",
+    "-B",
+    "research/formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-02/run.py",
+    "b7eba3c1a84a2c17540e7b28f31fe77d6149cf5b",
+    "clean",
+    "/workspace/scratch/rt33-domain-b7eba3c1/out/clean.json.gz"
+  ],
+  "cwd": "/workspace/scratch/rt33-domain-b7eba3c1/clean",
+  "elapsed_ns": 55173765164,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "archives": {
+    "clean.json.gz": "e5c9b224bb9aff0e78f866f78c4e037e96dc84284070ac9d62d2d5fd6e83c834",
+    "first.json.gz": "20195e6a2514532528473a27f37eebf9f2b713b0f6a2118a6c83fe7956227677"
+  }
+}

@@ -1,0 +1,937 @@
+{
+  "evidence": {
+    "exact": {
+      "request": {
+        "status": "unsat",
+        "subject": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+        "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n"
+      },
+      "reply": {
+        "command": [
+          "/workspace/carcara",
+          "check",
+          "proof.alethe",
+          "query.smt2"
+        ],
+        "timeout": false,
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": "",
+        "command_ns": 8771151,
+        "peak_kib": 44468
+      },
+      "admitted": true
+    },
+    "absent": {
+      "request": {
+        "status": "unsat",
+        "subject": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+        "proof": ""
+      },
+      "reply": null,
+      "admitted": false
+    },
+    "corrupt": {
+      "request": {
+        "status": "unsat",
+        "subject": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+        "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule wrong :premises (a0 a2) :args (@p_1 true))\n"
+      },
+      "reply": {
+        "command": [
+          "/workspace/carcara",
+          "check",
+          "proof.alethe",
+          "query.smt2"
+        ],
+        "timeout": false,
+        "exit": 1,
+        "stdout": "invalid\n",
+        "stderr": "error: unknown rule\n  --> in file proof.alethe\n  note: checking failed on step t0 with rule wrong\n\n",
+        "command_ns": 3598282,
+        "peak_kib": 44468
+      },
+      "admitted": false
+    },
+    "half": {
+      "request": {
+        "status": "unsat",
+        "subject": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+        "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not "
+      },
+      "reply": {
+        "command": [
+          "/workspace/carcara",
+          "check",
+          "proof.alethe",
+          "query.smt2"
+        ],
+        "timeout": false,
+        "exit": 1,
+        "stdout": "invalid\n",
+        "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:3:20\n\n",
+        "command_ns": 4287042,
+        "peak_kib": 44468
+      },
+      "admitted": false
+    },
+    "mismatch": {
+      "request": {
+        "status": "unsat",
+        "subject": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (> arg_0 0)))\n(check-sat)\n(exit)\n",
+        "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n"
+      },
+      "reply": {
+        "command": [
+          "/workspace/carcara",
+          "check",
+          "proof.alethe",
+          "query.smt2"
+        ],
+        "timeout": false,
+        "exit": 1,
+        "stdout": "invalid\n",
+        "stderr": "error: could not match term to any of the original problem premises: (not (>= arg_0 0))\n  --> in file proof.alethe\n  note: checking failed on step a2 with rule assume\n\n",
+        "command_ns": 2544872,
+        "peak_kib": 44468
+      },
+      "admitted": false
+    },
+    "assumption": {
+      "request": {
+        "status": "unsat",
+        "subject": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 1))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+        "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n"
+      },
+      "reply": {
+        "command": [
+          "/workspace/carcara",
+          "check",
+          "proof.alethe",
+          "query.smt2"
+        ],
+        "timeout": false,
+        "exit": 1,
+        "stdout": "invalid\n",
+        "stderr": "error: could not match term to any of the original problem premises: (>= arg_0 0)\n  --> in file proof.alethe\n  note: checking failed on step a0 with rule assume\n\n",
+        "command_ns": 2959352,
+        "peak_kib": 44468
+      },
+      "admitted": false
+    },
+    "stale": {
+      "request": {
+        "status": "unsat",
+        "subject": "2964003d0478ee2f6c7d0210950b750d09c55c58e79f1f0f00ccd685d380c579",
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+        "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n"
+      },
+      "reply": null,
+      "admitted": false
+    },
+    "unknown": {
+      "request": {
+        "status": "unknown",
+        "subject": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+        "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n"
+      },
+      "reply": null,
+      "admitted": false
+    },
+    "timeout": {
+      "request": {
+        "status": "timeout",
+        "subject": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+        "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n"
+      },
+      "reply": null,
+      "admitted": false
+    },
+    "crash": {
+      "request": {
+        "status": "crash",
+        "subject": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+        "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n"
+      },
+      "reply": null,
+      "admitted": false
+    }
+  },
+  "base": {
+    "source": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+    "provider": "tray",
+    "contract": "3f239a50a78682142eb4301a7e1b912d8484347ab8713b05698e4420b1b885a6",
+    "profile": "U8",
+    "VCG": "9e3bb2b35b58a4df4dd5627b1d60a0aa1af069af",
+    "checker": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+    "policy": "strict"
+  },
+  "incremental": {
+    "exact": {
+      "scope": {
+        "source": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "provider": "tray",
+        "contract": "3f239a50a78682142eb4301a7e1b912d8484347ab8713b05698e4420b1b885a6",
+        "profile": "U8",
+        "VCG": "9e3bb2b35b58a4df4dd5627b1d60a0aa1af069af",
+        "checker": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+        "policy": "strict"
+      },
+      "cached_proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+      "replay": {
+        "command": [
+          "/workspace/carcara",
+          "check",
+          "proof.alethe",
+          "query.smt2"
+        ],
+        "timeout": false,
+        "exit": 0,
+        "stdout": "valid\n",
+        "stderr": "",
+        "command_ns": 13195238,
+        "peak_kib": 44468
+      },
+      "hit": true,
+      "lookup_ns": 13438172,
+      "rebuilds": [
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 35581431,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 9086569,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        }
+      ]
+    },
+    "source": {
+      "scope": {
+        "source": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95-edited",
+        "provider": "tray",
+        "contract": "3f239a50a78682142eb4301a7e1b912d8484347ab8713b05698e4420b1b885a6",
+        "profile": "U8",
+        "VCG": "9e3bb2b35b58a4df4dd5627b1d60a0aa1af069af",
+        "checker": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+        "policy": "strict"
+      },
+      "cached_proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+      "replay": null,
+      "hit": false,
+      "lookup_ns": 34169,
+      "rebuilds": [
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 22347952,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 10963696,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        },
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 26349976,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 9124089,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        }
+      ]
+    },
+    "provider": {
+      "scope": {
+        "source": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "provider": "tray-edited",
+        "contract": "3f239a50a78682142eb4301a7e1b912d8484347ab8713b05698e4420b1b885a6",
+        "profile": "U8",
+        "VCG": "9e3bb2b35b58a4df4dd5627b1d60a0aa1af069af",
+        "checker": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+        "policy": "strict"
+      },
+      "cached_proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+      "replay": null,
+      "hit": false,
+      "lookup_ns": 1844,
+      "rebuilds": [
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 30045429,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 8222280,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        },
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 31941673,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 3643311,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        }
+      ]
+    },
+    "contract": {
+      "scope": {
+        "source": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "provider": "tray",
+        "contract": "3f239a50a78682142eb4301a7e1b912d8484347ab8713b05698e4420b1b885a6-edited",
+        "profile": "U8",
+        "VCG": "9e3bb2b35b58a4df4dd5627b1d60a0aa1af069af",
+        "checker": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+        "policy": "strict"
+      },
+      "cached_proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+      "replay": null,
+      "hit": false,
+      "lookup_ns": 33554,
+      "rebuilds": [
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 26792382,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 2786636,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        },
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 21442502,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 10512688,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        }
+      ]
+    },
+    "profile": {
+      "scope": {
+        "source": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "provider": "tray",
+        "contract": "3f239a50a78682142eb4301a7e1b912d8484347ab8713b05698e4420b1b885a6",
+        "profile": "U8-edited",
+        "VCG": "9e3bb2b35b58a4df4dd5627b1d60a0aa1af069af",
+        "checker": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+        "policy": "strict"
+      },
+      "cached_proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+      "replay": null,
+      "hit": false,
+      "lookup_ns": 93270,
+      "rebuilds": [
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 28572240,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 2771649,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        },
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 33856872,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 2672682,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        }
+      ]
+    },
+    "VCG": {
+      "scope": {
+        "source": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "provider": "tray",
+        "contract": "3f239a50a78682142eb4301a7e1b912d8484347ab8713b05698e4420b1b885a6",
+        "profile": "U8",
+        "VCG": "9e3bb2b35b58a4df4dd5627b1d60a0aa1af069af-edited",
+        "checker": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+        "policy": "strict"
+      },
+      "cached_proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+      "replay": null,
+      "hit": false,
+      "lookup_ns": 1480,
+      "rebuilds": [
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 30113963,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 4623342,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        },
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 16287276,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 2324062,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        }
+      ]
+    },
+    "checker": {
+      "scope": {
+        "source": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "provider": "tray",
+        "contract": "3f239a50a78682142eb4301a7e1b912d8484347ab8713b05698e4420b1b885a6",
+        "profile": "U8",
+        "VCG": "9e3bb2b35b58a4df4dd5627b1d60a0aa1af069af",
+        "checker": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773-edited",
+        "policy": "strict"
+      },
+      "cached_proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+      "replay": null,
+      "hit": false,
+      "lookup_ns": 1683,
+      "rebuilds": [
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 20460191,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 4798365,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        },
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 26907516,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 3654817,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        }
+      ]
+    },
+    "policy": {
+      "scope": {
+        "source": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "provider": "tray",
+        "contract": "3f239a50a78682142eb4301a7e1b912d8484347ab8713b05698e4420b1b885a6",
+        "profile": "U8",
+        "VCG": "9e3bb2b35b58a4df4dd5627b1d60a0aa1af069af",
+        "checker": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+        "policy": "strict-edited"
+      },
+      "cached_proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+      "replay": null,
+      "hit": false,
+      "lookup_ns": 1530,
+      "rebuilds": [
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 21407972,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 2478400,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        },
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 22586667,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 4387448,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        }
+      ]
+    },
+    "poison": {
+      "scope": {
+        "source": "2b1f1739ea84508a6dcd199efdf2cad3923e2dd8def5b4297cc4e6944fa2ba95",
+        "provider": "tray",
+        "contract": "3f239a50a78682142eb4301a7e1b912d8484347ab8713b05698e4420b1b885a6",
+        "profile": "U8",
+        "VCG": "9e3bb2b35b58a4df4dd5627b1d60a0aa1af069af",
+        "checker": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+        "policy": "strict"
+      },
+      "cached_proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (",
+      "replay": {
+        "command": [
+          "/workspace/carcara",
+          "check",
+          "proof.alethe",
+          "query.smt2"
+        ],
+        "timeout": false,
+        "exit": 1,
+        "stdout": "invalid\n",
+        "stderr": "error: unexpected token: 'EOF'\n  --> in file proof.alethe:4:57\n\n",
+        "command_ns": 2562814,
+        "peak_kib": 44468
+      },
+      "hit": false,
+      "lookup_ns": 3684090,
+      "rebuilds": [
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 11989269,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 8657996,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        },
+        {
+          "export": {
+            "command": [
+              "/workspace/.llmlang-tools/cvc5/cvc5-Linux-x86_64-static/bin/cvc5",
+              "--produce-proofs",
+              "--proof-format-mode=alethe",
+              "--proof-alethe-res-pivots",
+              "--dump-proofs",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "unsat\n(\n(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n)\n",
+            "stderr": "",
+            "command_ns": 21317257,
+            "peak_kib": 44468
+          },
+          "proof": "(assume a0 (! (>= arg_0 0) :named @p_1))\n(assume a1 (<= arg_0 255))\n(assume a2 (! (not @p_1) :named @p_2))\n(step t0 (cl) :rule resolution :premises (a0 a2) :args (@p_1 true))\n",
+          "check": {
+            "command": [
+              "/workspace/carcara",
+              "check",
+              "proof.alethe",
+              "query.smt2"
+            ],
+            "timeout": false,
+            "exit": 0,
+            "stdout": "valid\n",
+            "stderr": "",
+            "command_ns": 6466997,
+            "peak_kib": 44468
+          },
+          "admitted": true
+        }
+      ]
+    }
+  }
+}

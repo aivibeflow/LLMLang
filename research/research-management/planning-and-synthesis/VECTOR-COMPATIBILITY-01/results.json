@@ -1,0 +1,91 @@
+{
+  "backend": {
+    "exact_loaded": {
+      "bounded-match": 24,
+      "incompatible-context": 76,
+      "missing-evidence": 44
+    },
+    "finite": {
+      "bounded-match": 144
+    },
+    "origin": {
+      "bounded-match": 6,
+      "incompatible-context": 30,
+      "missing-evidence": 108
+    },
+    "warm": {
+      "bounded-match": 52,
+      "incompatible-context": 48,
+      "missing-evidence": 44
+    }
+  },
+  "caller_rebind": {
+    "conflicts-with-finite-required-contract": 36,
+    "unresolved-semantics-and-admission": 48
+  },
+  "indexed_coordinates": {
+    "C1": 28,
+    "C2": 50,
+    "C3": 28,
+    "C4": 50,
+    "standalone": 25
+  },
+  "move": {
+    "different": 3,
+    "same": 12
+  },
+  "parsed": {
+    "C4_refused_after_write": 28,
+    "C4_selected_subjects_omit_identical": 45,
+    "C4_selected_subjects_omit_refused": 243,
+    "already-selected": 192,
+    "equal_views_refused": 288,
+    "profile": 576,
+    "retired": 192
+  },
+  "read": {
+    "calls": 684,
+    "compatible": 2484,
+    "conflicting": 1368,
+    "unresolved": 4788
+  },
+  "rollback_differences": {
+    "c2_native_owned_state": 0,
+    "c2_omit_release_event": 392,
+    "c4_discard_failed_owner": 196,
+    "c4_omit_release_event": 392,
+    "c4_resuming_handler": 0
+  },
+  "typed": {
+    "dup2": {
+      "duplicate": {
+        "exact_linux_trace_matches": 15,
+        "oracle_matches": 15,
+        "typed_releases": 0
+      },
+      "move": {
+        "archived_wasi_normalized_differences": 3,
+        "archived_wasi_normalized_matches": 12,
+        "exact_linux_trace_matches": 15,
+        "oracle_matches": 15,
+        "typed_releases": 6
+      }
+    },
+    "dup3": {
+      "duplicate": {
+        "exact_linux_trace_differences": 3,
+        "exact_linux_trace_matches": 12,
+        "oracle_matches": 15,
+        "typed_releases": 0
+      },
+      "move": {
+        "archived_wasi_normalized_differences": 6,
+        "archived_wasi_normalized_matches": 9,
+        "exact_linux_trace_differences": 3,
+        "exact_linux_trace_matches": 12,
+        "oracle_matches": 15,
+        "typed_releases": 6
+      }
+    }
+  }
+}

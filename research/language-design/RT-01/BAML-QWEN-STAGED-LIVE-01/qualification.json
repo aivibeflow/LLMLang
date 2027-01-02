@@ -1,0 +1,98 @@
+[
+  {
+    "id": "dev_garnet",
+    "format": "bare",
+    "family": "compile-gate",
+    "brief": "Ticket dev_garnet. Areas: ridge is bound to zinc; dune is bound to tin. Change only ridge to binding copper. In stage 1, reserve that binding for that area and perform scan then reserve. In stage 2, activate the same binding for the same area and perform patch then notify.",
+    "oracle": {
+      "before": {
+        "ridge": "zinc",
+        "dune": "tin"
+      },
+      "target": "ridge",
+      "selected": "copper",
+      "ordered_traces": [
+        [
+          "scan",
+          "reserve"
+        ],
+        [
+          "patch",
+          "notify"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "dev_plum",
+    "format": "fenced",
+    "family": "activation-gate",
+    "brief": "Ticket dev_plum. Areas: shade is bound to dawn; fern is bound to chalk. Change only fern to binding rust. In stage 1, reserve that binding for that area and perform lock then stage. In stage 2, activate the same binding for the same area and perform swap then log.",
+    "oracle": {
+      "before": {
+        "shade": "dawn",
+        "fern": "chalk"
+      },
+      "target": "fern",
+      "selected": "rust",
+      "ordered_traces": [
+        [
+          "lock",
+          "stage"
+        ],
+        [
+          "swap",
+          "log"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "dev_coral",
+    "format": "bare",
+    "family": "route-gate",
+    "brief": "Ticket dev_coral. Areas: isle is bound to cider; bank is bound to husk. Change only bank to binding silver. In stage 1, reserve that binding for that area and perform trace then hold. In stage 2, activate the same binding for the same area and perform route then ack.",
+    "oracle": {
+      "before": {
+        "isle": "cider",
+        "bank": "husk"
+      },
+      "target": "bank",
+      "selected": "silver",
+      "ordered_traces": [
+        [
+          "trace",
+          "hold"
+        ],
+        [
+          "route",
+          "ack"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "dev_citron",
+    "format": "fenced",
+    "family": "audit-gate",
+    "brief": "Ticket dev_citron. Areas: arch is bound to linen; gate is bound to wool. Change only arch to binding silk. In stage 1, reserve that binding for that area and perform open then queue. In stage 2, activate the same binding for the same area and perform seal then ring.",
+    "oracle": {
+      "before": {
+        "arch": "linen",
+        "gate": "wool"
+      },
+      "target": "arch",
+      "selected": "silk",
+      "ordered_traces": [
+        [
+          "open",
+          "queue"
+        ],
+        [
+          "seal",
+          "ring"
+        ]
+      ]
+    }
+  }
+]

@@ -1,0 +1,1148 @@
+{
+  "base": "b51729bef30722a5e15255a56436af19a9599cd6",
+  "assignments": {
+    "T01": {
+      "brief": "agent-test-tasks/examples/T01-line-total.md",
+      "sha256": "c8d25b120c0554887ad4df6ceca3b25b9abb489b5324271be28b27bcf8ca6724",
+      "starting_point": "**Starting point.** Empty pricing package.",
+      "kind": "explicit-empty-start",
+      "parents": [],
+      "closure": [],
+      "requirement": "Empty pricing package, version unset, no binding or export.",
+      "proposal": "create_package",
+      "prior_public_runner": "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/run.py": "3a6b6531eb01d93e0fbef9e8caf722f3ee76e531e3bcb881a15ad35555bc730e"
+      },
+      "parent_runners": {}
+    },
+    "T02": {
+      "brief": "agent-test-tasks/examples/T02-threshold-discount.md",
+      "sha256": "29c26df9fc592570eee598a2df265a9502947944749c28f2c523ade5538d1b0a",
+      "starting_point": "**Starting point.** [T01](T01-line-total.md).",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T01"
+      ],
+      "closure": [
+        "T01"
+      ],
+      "requirement": "Import the accepted gross-only quote package, no rebate helper.",
+      "proposal": "import T01",
+      "prior_public_runner": "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/run.py": "3a6b6531eb01d93e0fbef9e8caf722f3ee76e531e3bcb881a15ad35555bc730e"
+      },
+      "parent_runners": {
+        "T01": "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/run.py"
+      }
+    },
+    "T03": {
+      "brief": "agent-test-tasks/examples/T03-extract-the-pricing-rule.md",
+      "sha256": "a6448b940f9e1aad8e015f3302f8a256c09ea8e608b264ee4484dff5e7a9a634",
+      "starting_point": "**Starting point.** [T01](T01-line-total.md).",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T01"
+      ],
+      "closure": [
+        "T01"
+      ],
+      "requirement": "Import the same T01 snapshot independently, never the T02 outcome.",
+      "proposal": "import T01",
+      "prior_public_runner": "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/run.py": "3a6b6531eb01d93e0fbef9e8caf722f3ee76e531e3bcb881a15ad35555bc730e"
+      },
+      "parent_runners": {
+        "T01": "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/run.py"
+      }
+    },
+    "T04": {
+      "brief": "agent-test-tasks/examples/T04-capped-member-discount.md",
+      "sha256": "3c091690b9de08d301b1dc4a0c49ca55d7fc546f789abeee62151322e9dd025d",
+      "starting_point": "**Starting point.** [T03](T03-extract-the-pricing-rule.md).",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T03"
+      ],
+      "closure": [
+        "T01",
+        "T03"
+      ],
+      "requirement": "Publish private threshold helper and exactly pinned quote caller.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/run.py": "ce13af169608ea7d1952b5c65badb4ad0db23b600bb04b1878f3c2bd5347d6bb"
+      },
+      "parent_runners": {
+        "T03": "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/run.py"
+      }
+    },
+    "T05": {
+      "brief": "agent-test-tasks/examples/T05-shared-pricing-package.md",
+      "sha256": "e0bbfbef563cd1c1991a6d77db6c14b9e38a05f9ea1875bd909a7e4c251fa9e8",
+      "starting_point": "**Starting point.** [T03](T03-extract-the-pricing-rule.md).",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T03"
+      ],
+      "closure": [
+        "T01",
+        "T03"
+      ],
+      "requirement": "Start at T03 before the membership change, retain one pricing package.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T05-T06-PROVIDER-REPLAY-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T05-T06-PROVIDER-REPLAY-01/run.py": "e4f0daa081f8d17203d3adf159994674d5073230ed953678963f4be990e0de35"
+      },
+      "parent_runners": {
+        "T03": "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/run.py"
+      }
+    },
+    "T06": {
+      "brief": "agent-test-tasks/examples/T06-replace-the-pricing-provider.md",
+      "sha256": "0ae44c06dd54c18698592c672cb36f92081ffc5322944f1460599dcc16e493e4",
+      "starting_point": "**Starting point.** [T05](T05-shared-pricing-package.md) with two consumers.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T05"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05"
+      ],
+      "requirement": "Freeze checkout and receipt bodies and provide three opaque replacement providers separately.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T05-T06-PROVIDER-REPLAY-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T05-T06-PROVIDER-REPLAY-01/run.py": "e4f0daa081f8d17203d3adf159994674d5073230ed953678963f4be990e0de35"
+      },
+      "parent_runners": {
+        "T05": "research/language-design/RT-01/T05-T06-PROVIDER-REPLAY-01/run.py"
+      }
+    },
+    "T07": {
+      "brief": "agent-test-tasks/examples/T07-stock-ledger.md",
+      "sha256": "2e2baed5a2826d1b9d18298ee5502d1b4da4ead7da01dd0f7ec91560f6b2311e",
+      "starting_point": "**Starting point.** Inventory starter.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply stock views and commands with initial counts and immutable catalog.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T07-STOCK-LEDGER-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T07-STOCK-LEDGER-01/drive.rs": "7a358f6aa10698569e253109d1e592b9f1833bc9ffce4ceb97ade1ed2708843a",
+        "research/language-design/RT-01/T07-STOCK-LEDGER-01/run.py": "3d66191d278e279cf5019dd31fd2ad97ea8873c3bc0efbfaa9882a9a84f4c168"
+      },
+      "parent_runners": {}
+    },
+    "T08": {
+      "brief": "agent-test-tasks/examples/T08-order-lifecycle.md",
+      "sha256": "40e2808a9f72eea58e0e3f1a73346cb78208d80756de7d4a5382f06425a56d23",
+      "starting_point": "**Starting point.** [T07](T07-stock-ledger.md) and [T05](T05-shared-pricing-package.md).",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T05",
+        "T07"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07"
+      ],
+      "requirement": "Join inventory and pricing packages with compatible quote binding.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/drive.rs": "f4586ffd374acc2024b1dc4225e202f1cd4cff2060ff9e8aa9bddc8dc8e418d7",
+        "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/run.py": "184d8e5522a99e5b4b32b7bb67a329bda290477f4176fcf4561e1e4fa90c19ee"
+      },
+      "parent_runners": {
+        "T05": "research/language-design/RT-01/T05-T06-PROVIDER-REPLAY-01/run.py",
+        "T07": "research/language-design/RT-01/T07-STOCK-LEDGER-01/run.py"
+      }
+    },
+    "T09": {
+      "brief": "agent-test-tasks/examples/T09-idempotent-commands.md",
+      "sha256": "6f7e7f6da7266d4f48b165102305021f3cad71a4aa7323fa5aaebfc18eb22ef1",
+      "starting_point": "**Starting point.** [T08](T08-order-lifecycle.md) with faulty retry handling.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T08"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T08"
+      ],
+      "requirement": "Supply the order service with the specified success-only retry defect.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T09-IDEMPOTENT-COMPOSITION-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T09-IDEMPOTENT-COMPOSITION-01/run.py": "6599587c594a5871dc24e1e0aa19c92ea71829ff68d4f69f00118c16560c824c"
+      },
+      "parent_runners": {
+        "T08": "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/run.py"
+      }
+    },
+    "T10": {
+      "brief": "agent-test-tasks/examples/T10-atomic-multi-item-holds.md",
+      "sha256": "ad21d2af2edec0198ae5beb4641d7ef00ec88350dd6b4b18ce8fd78b06cd2479",
+      "starting_point": "**Starting point.** [T09](T09-idempotent-commands.md).",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T09"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T08",
+        "T09"
+      ],
+      "requirement": "Preserve key journal and normalized legacy command path.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T10-BASKET-COMPOSITION-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T10-BASKET-COMPOSITION-01/drive.rs": "68ad0b882347fad4586f0f69300d4194150f453fe3cc4244ff731b406467cf21",
+        "research/language-design/RT-01/T10-BASKET-COMPOSITION-01/run.py": "3309405970d845e04e1e909473343024f1e11d8df03c1c5bf026bd5c5254a09e"
+      },
+      "parent_runners": {
+        "T09": "research/language-design/RT-01/T09-IDEMPOTENT-COMPOSITION-01/run.py"
+      }
+    },
+    "T11": {
+      "brief": "agent-test-tasks/examples/T11-expiring-reservations.md",
+      "sha256": "d7b3cd3f4deaecd90a3d9a04aee3c93539f07344cf7183a7526e3a0a5865ba2f",
+      "starting_point": "**Starting point.** [T10](T10-atomic-multi-item-holds.md).",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T10"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T08",
+        "T09",
+        "T10"
+      ],
+      "requirement": "Preserve ordered basket payloads, stock aggregation and retry history.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T11-EXPIRY-COMPOSITION-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T11-EXPIRY-COMPOSITION-01/run.py": "d2920376bf92e9d985fe77ee316312df4471457721d63e223c7af6fe5a9d2fae"
+      },
+      "parent_runners": {
+        "T10": "research/language-design/RT-01/T10-BASKET-COMPOSITION-01/run.py"
+      }
+    },
+    "T12": {
+      "brief": "agent-test-tasks/examples/T12-crash-recovery.md",
+      "sha256": "896e11a6c7d014f92cf900c04c315fcde1bc3f6bb680430ef907b290f585f29b",
+      "starting_point": "**Starting point.** [T11](T11-expiring-reservations.md).",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T11"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "requirement": "Supply the logical clock service and atomic durable fault adapter.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T12-DURABLE-EXPIRY-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T12-DURABLE-EXPIRY-01/ledger.py": "8a15acf839d3bfeccb7b67989a311bb524de58440b17a6415be1e881911da89d",
+        "research/language-design/RT-01/T12-DURABLE-EXPIRY-01/run.py": "88f5d3ae35f8fed61f3f7b86f7fcef22f638bb0cad6efaeaaa60f9ba4e67b85f"
+      },
+      "parent_runners": {
+        "T11": "research/language-design/RT-01/T11-EXPIRY-COMPOSITION-01/run.py"
+      }
+    },
+    "T13": {
+      "brief": "agent-test-tasks/examples/T13-concurrent-reservations.md",
+      "sha256": "8de4f247e32ebef77493a95cfb39c7827f047f5a320f4285df8573c68780041b",
+      "starting_point": "**Starting point.** [T12](T12-crash-recovery.md).",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T12"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12"
+      ],
+      "requirement": "Supply the durable service and bounded controlled overlap scheduler.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T13-CONCURRENT-RESERVATIONS-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T13-CONCURRENT-RESERVATIONS-01/run.py": "44e4685bd8c63644779e60fee37fa7fa13effd1d3b40277960aade1dc880dfe2"
+      },
+      "parent_runners": {
+        "T12": "research/language-design/RT-01/T12-DURABLE-EXPIRY-01/run.py"
+      }
+    },
+    "T14": {
+      "brief": "agent-test-tasks/examples/T14-rolling-policy-change.md",
+      "sha256": "0f419b3a0bd699487f5e854cbec2ec66ecb5715b4b68da8e39593a3f8ea5d6f9",
+      "starting_point": "**Starting point.** [T13](T13-concurrent-reservations.md) and a frozen [T12](T12-crash-recovery.md) data image.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T12",
+        "T13"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12",
+        "T13"
+      ],
+      "requirement": "Supply the concurrent service plus a separate old-format frozen T12 image.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T14-POLICY-CUTOVER-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T14-POLICY-CUTOVER-01/migrate.py": "7b627e11a2c00662b55ef41798636561d7fb9173fce4f7d01d657e437dcecb62",
+        "research/language-design/RT-01/T14-POLICY-CUTOVER-01/run.py": "80a2f305b33c1688fbd33ae935b42836c0f6cb1a1639916119f11d86727d381f"
+      },
+      "parent_runners": {
+        "T12": "research/language-design/RT-01/T12-DURABLE-EXPIRY-01/run.py",
+        "T13": "research/language-design/RT-01/T13-CONCURRENT-RESERVATIONS-01/run.py"
+      }
+    },
+    "T15": {
+      "brief": "agent-test-tasks/examples/T15-promotion-combinations.md",
+      "sha256": "f22ef7e51eb5166ab919b700496f7b617616005b6d86edab89d9473ec8e77ce9",
+      "starting_point": "**Starting point.** [T10](T10-atomic-multi-item-holds.md).",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T10"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T08",
+        "T09",
+        "T10"
+      ],
+      "requirement": "Preserve ordered baskets and expose promotion selection operation.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T15-PROMOTION-CHOICE-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T15-PROMOTION-CHOICE-01/run.py": "f793c07a889e6ad266a74131bd31bf5e22518e42d5724132dba6ceb9b8bd423c"
+      },
+      "parent_runners": {
+        "T10": "research/language-design/RT-01/T10-BASKET-COMPOSITION-01/run.py"
+      }
+    },
+    "T16": {
+      "brief": "agent-test-tasks/examples/T16-partial-refunds.md",
+      "sha256": "6872e6f4880e3afdb672a7827c6444a00399209b0b4713e6fe0aaf14dcaee3ee",
+      "starting_point": "**Starting point.** [T15](T15-promotion-combinations.md) with a frozen payment record for every shipped order.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T15"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T15"
+      ],
+      "requirement": "Supply immutable shipment quantity and payment records after promotions.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T16-PARTIAL-REFUND-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T16-PARTIAL-REFUND-01/run.py": "b299bba71f885cee8da175ece7fcdbf18b6e51f339a08ca6d04f4b0dd379315b"
+      },
+      "parent_runners": {
+        "T15": "research/language-design/RT-01/T15-PROMOTION-CHOICE-01/run.py"
+      }
+    },
+    "T17": {
+      "brief": "agent-test-tasks/examples/T17-discount-allocation.md",
+      "sha256": "e42ec2acd383b45435467129cd70e531855bed74341a0356e5dfbb4b803a0c2c",
+      "starting_point": "**Starting point.** [T16](T16-partial-refunds.md) with its single-line refund path.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T16"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T15",
+        "T16"
+      ],
+      "requirement": "Supply the original single-line return journal and credit counters.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T17-DISCOUNT-ALLOCATION-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T17-DISCOUNT-ALLOCATION-01/run.py": "c9003e51df8e041c331131852b036f899fa07584a26f930c61be9c996f60da51"
+      },
+      "parent_runners": {
+        "T16": "research/language-design/RT-01/T16-PARTIAL-REFUND-01/run.py"
+      }
+    },
+    "T18": {
+      "brief": "agent-test-tasks/examples/T18-currency-conversion.md",
+      "sha256": "af724f28d49c9e2d509aafc17c0edfb2f84a33433a134074bc597f95981e87d1",
+      "starting_point": "**Starting point.** [T17](T17-discount-allocation.md) with a fixture supplying the settlement currency and rate at shipment.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T17"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T15",
+        "T16",
+        "T17"
+      ],
+      "requirement": "Supply frozen line allocations and a settlement currency and rate adapter.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T18-CURRENCY-SETTLEMENT-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T18-CURRENCY-SETTLEMENT-01/run.py": "f70cca179e4a2adb26a1fbd9b6273caf43aab44ec9ea45f51c261eaba95fc71f"
+      },
+      "parent_runners": {
+        "T17": "research/language-design/RT-01/T17-DISCOUNT-ALLOCATION-01/run.py"
+      }
+    },
+    "T19": {
+      "brief": "agent-test-tasks/examples/T19-expiring-points.md",
+      "sha256": "bc020de65f2b3a7df14f0d435e645c12f7cfa767b97bd5f8ecda3633d6ccdd0d",
+      "starting_point": "**Starting point.** [T11](T11-expiring-reservations.md) with one customer and a separate points ledger.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T11"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11"
+      ],
+      "requirement": "Supply the expiring order service and a separately observable points ledger.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T19-EXPIRING-POINTS-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T19-EXPIRING-POINTS-01/run.py": "74d551b495b25ae1283862f854747dfa60db8ba1db0d3979d6cddc5b1e347162"
+      },
+      "parent_runners": {
+        "T11": "research/language-design/RT-01/T11-EXPIRY-COMPOSITION-01/run.py"
+      }
+    },
+    "T20": {
+      "brief": "agent-test-tasks/examples/T20-split-fulfillment.md",
+      "sha256": "0fb242d306d919feee6592de4d215703e6ed0361034d24bc4eb4a4cb79250076",
+      "starting_point": "**Starting point.** Independent warehouse fixture with a single product and read-only inventory and order views.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply three warehouse records, independent read-only stock and order views.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T20-SPLIT-FULFILLMENT-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T20-SPLIT-FULFILLMENT-01/drive.rs": "4c5e6e925945492f807db8ad178b6b8a50d6392da25d7356a27f575ca05174c7",
+        "research/language-design/RT-01/T20-SPLIT-FULFILLMENT-01/run.py": "9abbfdb018beabab52b22d49bd1bf408e3dc753c4ed47f86cfc3ee82f9b1128d"
+      },
+      "parent_runners": {}
+    },
+    "T21": {
+      "brief": "agent-test-tasks/examples/T21-nested-transactions.md",
+      "sha256": "edb91193449bc9a02438b46eeb465ae7783c2c032e74049002f71fed2f9bb9e5",
+      "starting_point": "**Starting point.** Independent ledger fixture with committed balances and a committed transfer journal.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply committed balances and transfer journal with owner and external views.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T21-NESTED-TRANSACTIONS-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T21-NESTED-TRANSACTIONS-01/run.py": "2d5baf64b83ffcf337648228219baf8172041e5b4d0512e300a6304edf14d2c2"
+      },
+      "parent_runners": {}
+    },
+    "T22": {
+      "brief": "agent-test-tasks/examples/T22-asynchronous-cancellation.md",
+      "sha256": "a9f9e7301f61a998965b4d8dc2e4cad05a81415a797f20d15e72c4ce61ddb38f",
+      "starting_point": "**Starting point.** Reviewed [T21 ledger](T21-nested-transactions.md) with a scheduler, a split transfer adapter and an exclusive writer lease.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T21"
+      ],
+      "closure": [
+        "T21"
+      ],
+      "requirement": "Attach controlled delivery checkpoints, split transfer and cleanup to reviewed T21.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T22-ASYNC-CANCELLATION-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T22-ASYNC-CANCELLATION-01/run.py": "e8fed8a6609435b5a4dba29498fb66cf068c7d62d647040c1ef399a0d2625821"
+      },
+      "parent_runners": {
+        "T21": "research/language-design/RT-01/T21-NESTED-TRANSACTIONS-01/run.py"
+      }
+    },
+    "T23": {
+      "brief": "agent-test-tasks/examples/T23-out-of-order-events.md",
+      "sha256": "dc6061b7b46e4bc817dda80e724c6ccc70ff6a9c3e5e2a9071e34447b80ea92c",
+      "starting_point": "**Starting point.** Independent event consumer with two order streams and an append-only observation log.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply two ordered event streams with append-only observation log.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T23-OUT-OF-ORDER-EVENTS-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T23-OUT-OF-ORDER-EVENTS-01/run.py": "a3e9a58a4264cb73acde95328b1672ce4e0d83cac4b9cfc81240a80196a22b1f"
+      },
+      "parent_runners": {}
+    },
+    "T24": {
+      "brief": "agent-test-tasks/examples/T24-distributed-reservations.md",
+      "sha256": "f9a027c8dee5e6e6323c9778cd711303689a3421d3a0b703a646c0a436a115bf",
+      "starting_point": "**Starting point.** Independent coordinator and two warehouse participants A and B in a deterministic simulator. Each has a separate durable store with atomic local writes.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply coordinator and two separate durable warehouse participants under a simulator.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T24-DISTRIBUTED-RESERVATIONS-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T24-DISTRIBUTED-RESERVATIONS-01/run.py": "7984320754b97484e5a0fc45f7e561633926a1aa0aaed29453a498746939bfdc"
+      },
+      "parent_runners": {}
+    },
+    "T25": {
+      "brief": "agent-test-tasks/examples/T25-hierarchical-quotas.md",
+      "sha256": "ab99683a50793ee618cea7d50990ce3baad818cbd48b4d4756f1716e1ff0ea88",
+      "starting_point": "**Starting point.** Independent resource broker with a frozen tree. Root R owns groups A and B, each with two leaves (A1, A2, B1, B2).",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply the frozen broker tree, limits and observed tickets.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T25-HIERARCHICAL-QUOTAS-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T25-HIERARCHICAL-QUOTAS-01/run.py": "2e2a5c072e0a62b201838893c94eee1e91313cfce0db30d61aa8c4eb3534acce"
+      },
+      "parent_runners": {}
+    },
+    "T26": {
+      "brief": "agent-test-tasks/examples/T26-transitive-contract-change.md",
+      "sha256": "046c8b741c073d43cefd5b9fa6377fba77646f9f1309a15b4a95b20edeb5dd29",
+      "starting_point": "**Starting point.** A reviewed [T06](T06-replace-the-pricing-provider.md) fixture with a shared adapter and an additional reconciliation client.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T06"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T06"
+      ],
+      "requirement": "Preserve both clients, add shared adapter and reconciliation plus the changed provider.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T26-TRANSITIVE-REBATE-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T26-TRANSITIVE-REBATE-01/run.py": "2fab4b2f3539ff138652dff1f2cc63927eb1a1df83876efbd6fc70b28f06fc01"
+      },
+      "parent_runners": {
+        "T06": "research/language-design/RT-01/T05-T06-PROVIDER-REPLAY-01/run.py"
+      }
+    },
+    "T27": {
+      "brief": "agent-test-tasks/examples/T27-many-consumers.md",
+      "sha256": "a590c4c13532777b092b2823675efd41fa500bba4a6dc9d074f74257079d233f",
+      "starting_point": "**Starting point.** The [T26](T26-transitive-contract-change.md) adapter and a reviewed manifest of 36 consumer packages. The fixture replaces the three example clients with the consumers below.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T26"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T06",
+        "T26"
+      ],
+      "requirement": "Supply the reviewed 36-consumer manifest, both suppliers and adapter.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T27-MANY-CONSUMERS-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T27-MANY-CONSUMERS-01/run.py": "0eab1405df2281065e795167d0dcb99cbd7fca5d127f7b330d3e031324af40d0"
+      },
+      "parent_runners": {
+        "T26": "research/language-design/RT-01/T26-TRANSITIVE-REBATE-01/run.py"
+      }
+    },
+    "T28": {
+      "brief": "agent-test-tasks/examples/T28-historical-migration.md",
+      "sha256": "d081527fb2d7f35e39b93046125cb36439dadb6d03ac21550f9924516823c1af",
+      "starting_point": "**Starting point.** A frozen [T14](T14-rolling-policy-change.md) store with mixed pricing policies, a pinned catalog and a durable generation switch.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T14"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14"
+      ],
+      "requirement": "Supply mixed-policy persisted catalog, replay replies and old migration input.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T28-HISTORICAL-MIGRATION-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T28-HISTORICAL-MIGRATION-01/migrate.py": "0600f0a7401c33647439a727c7473ff83517700a8bd0df0a2db7ca5fe6f09549",
+        "research/language-design/RT-01/T28-HISTORICAL-MIGRATION-01/run.py": "9bb29ca5fc8f5ee44c49d72c6073477da90d6cd6f5a45cda0745fd7a460ed674"
+      },
+      "parent_runners": {
+        "T14": "research/language-design/RT-01/T14-POLICY-CUTOVER-01/run.py"
+      }
+    },
+    "T29": {
+      "brief": "agent-test-tasks/examples/T29-interacting-rules.md",
+      "sha256": "2a6fa0bf2955d3b874c7e4a849b3a46aa6f98fccb73bc3539348fe687121c3cf",
+      "starting_point": "**Starting point.** A [T14](T14-rolling-policy-change.md) service with separate pricing, reservation, expiration and receipt modules. This branch uses its original storage schema.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T14"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14"
+      ],
+      "requirement": "Preserve original storage schema with separate pricing, hold, expiry and receipt modules.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T29-INTERACTING-RULES-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T29-INTERACTING-RULES-01/run.py": "3c72c2e55a704dae1e2d498f580975fa4c78545f96501e8b7f6f20c05268f809"
+      },
+      "parent_runners": {
+        "T14": "research/language-design/RT-01/T14-POLICY-CUTOVER-01/run.py"
+      }
+    },
+    "T30": {
+      "brief": "agent-test-tasks/examples/T30-longitudinal-maintenance.md",
+      "sha256": "9f5d6747ef45a9420ce4c81071f5272eb1cf1087bf5d9e6c9c24aea8bf635e43",
+      "starting_point": "**Starting point.** One reviewed [T29](T29-interacting-rules.md) service with a policy 3 store, persistent command history and frozen checkout and accounting clients. Both clients read receipts. Checkout also reserves, cancels and ships.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T29"
+      ],
+      "closure": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T12",
+        "T13",
+        "T14",
+        "T29"
+      ],
+      "requirement": "Supply accepted policy-3 service, history and store, carry accepted states between releases.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T30-LONGITUDINAL-MAINTENANCE-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T30-LONGITUDINAL-MAINTENANCE-01/run.py": "12feace3fd6c76922dcd323a455f2fd0e0dd769d71923668af029444b5d21ec2"
+      },
+      "parent_runners": {
+        "T29": "research/language-design/RT-01/T29-INTERACTING-RULES-01/run.py"
+      }
+    },
+    "T31": {
+      "brief": "agent-test-tasks/examples/T31-fifo-mutex.md",
+      "sha256": "c6a5730d5d074f882dfba4be53f4581cb9be503ae68d19e8113dd3b441823670",
+      "starting_point": "**Starting point.** An independent shared mutex fixture with a controlled caller for each client and a read-only event recorder.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply shared mutex fixture with controlled clients and event reader.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T31-FIFO-MUTEX-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T31-FIFO-MUTEX-01/run.py": "19cdee0645158f5f2a128987e9acbefec2b421dd58d99008a42cb88d72b663e0"
+      },
+      "parent_runners": {}
+    },
+    "T32": {
+      "brief": "agent-test-tasks/examples/T32-bounded-fifo-queue.md",
+      "sha256": "761170f3297a2ce3fd425e866f6c10f609c2627add13fd4e5281e182fe5f155c",
+      "starting_point": "**Starting point.** An independent two-slot channel fixture with two producers, two consumers and a controlled interleaving adapter.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply two-slot channel with controlled producers, consumers and interleavings.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T32-BOUNDED-FIFO-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T32-BOUNDED-FIFO-01/run.py": "7341048fea80d5f07610d836afc7b2501337b18d5995abf5ff0af6b6decd49b2"
+      },
+      "parent_runners": {}
+    },
+    "T33": {
+      "brief": "agent-test-tasks/examples/T33-scheduler-cancellation.md",
+      "sha256": "92c49ea4b23000ab161e57131edbcd10f63d7da7a9169d56e8a141a7fd4382ba",
+      "starting_point": "**Starting point.** An independent controlled queue and two competing claimers, adapting the example `0012 — Task queue with cancellation`.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply controlled queue, competing claimers and task phase monitor.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T33-NATIVE-TRANSITIONS-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T33-NATIVE-TRANSITIONS-01/run.py": "5df65393b89e7d9cf71534fbdcaa236a23dd36a28a2c92e389ab0f673a3196d4",
+        "research/language-design/RT-01/T33-NATIVE-TRANSITIONS-01/runtime_suite.py": "87f2f43a0c6c8df3cda07224aacbcca539b6df2439e0d540fbcb023b540201e9"
+      },
+      "parent_runners": {}
+    },
+    "T34": {
+      "brief": "agent-test-tasks/examples/T34-readers-writer-lock.md",
+      "sha256": "3f1dbc23188fb6dd0f0569cb853f698f21d216a65d05c13e01753e95499fc78e",
+      "starting_point": "**Starting point.** An independent shared lock fixture with a controllable dispatcher and an observer of admissions, grants and releases.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply controlled lock dispatcher and holder and admission observations.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T34-READERS-WRITER-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T34-READERS-WRITER-01/run.py": "5f0f7b25004b0e7c04358ac450ed75fa2a8447f69ac7461de8652a20acd21428"
+      },
+      "parent_runners": {}
+    },
+    "T35": {
+      "brief": "agent-test-tasks/examples/T35-concurrent-bank-transfers.md",
+      "sha256": "b8479a021fb72ad1cf8d19b3fdccc844548d4d152b1298c0ca93e383acc0a84f",
+      "starting_point": "**Starting point.** An independent in-memory bank with two controlled workers, a shared request registry and an append-only settlement journal.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply bank workers, request registry and settlement log.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T35-CONCURRENT-TRANSFERS-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T35-CONCURRENT-TRANSFERS-01/run.py": "85a884d997533e049a0a095b706928331cf39d9ad7b5643da754f60ede920a7b"
+      },
+      "parent_runners": {}
+    },
+    "T36": {
+      "brief": "agent-test-tasks/examples/T36-lease-fencing.md",
+      "sha256": "de86b208c42c42446279fd0fe4fc24ca33cd27db1dfa853d758b86536a5a6565",
+      "starting_point": "**Starting point.** A dispatch counter with one durable storage authority, two remote workers A and B, and a simulator that can delay a worker's write across a lease change.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply authority clock, durable storage, workers and delayed message delivery.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T36-LEASE-FENCING-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T36-LEASE-FENCING-01/run.py": "19fb74e8b4215418180f06837bf7e4e532afaf2948249ac162d72553f36c15f3"
+      },
+      "parent_runners": {}
+    },
+    "T37": {
+      "brief": "agent-test-tasks/examples/T37-two-phase-commit.md",
+      "sha256": "679b76f6ab962043e85c877f72bf1a210875372154822fc51a5e0bacec680496",
+      "starting_point": "**Starting point.** Reviewed [T24 distributed reservations](T24-distributed-reservations.md) with a coordinator C and two independently durable warehouses A and B. Add cancellation before a decision and recovery of a participant that never saw the prepare.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T24"
+      ],
+      "closure": [
+        "T24"
+      ],
+      "requirement": "Attach interruptible voting, retry and cancellation controls to reviewed distributed reservations.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T37-TWO-PHASE-COMMIT-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T37-TWO-PHASE-COMMIT-01/run.py": "9c66b10699c2f2f584d6c91b85e68cd6d7992b25aeb2805a6d4589fde1f5fb1e"
+      },
+      "parent_runners": {
+        "T24": "research/language-design/RT-01/T24-DISTRIBUTED-RESERVATIONS-01/run.py"
+      }
+    },
+    "T38": {
+      "brief": "agent-test-tasks/examples/T38-replicated-log.md",
+      "sha256": "80a24c3a4d2cc5ef34c30d40d729a4b3875f2ef5f2c3ed08c722b57261263080",
+      "starting_point": "**Starting point.** A fixed leader A, followers B and C, and a deterministic harness that records replication requests, acknowledgments, commitment and application as separate events.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply fixed leader, followers, message harness and durability observations.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T38-REPLICATED-LOG-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T38-REPLICATED-LOG-01/run.py": "bf37f9d20fbf6bb5e8faedf91d1bda6b662bee4739206465fb5791c5e4eabc1a"
+      },
+      "parent_runners": {}
+    },
+    "T39": {
+      "brief": "agent-test-tasks/examples/T39-consensus-reconfiguration.md",
+      "sha256": "c4994ceb78044b49fb9fd98a9e6362c50531508cb6420d579285a8c4e218390b",
+      "starting_point": "**Starting point.** A reviewed [T38 replicated log](T38-replicated-log.md) has committed and applied slot 1. Old members A, B and C have its exact prefix. The starter freezes ordinary appends and starts a joint transition to B, C and D.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T38"
+      ],
+      "closure": [
+        "T38"
+      ],
+      "requirement": "Supply reviewed replicated log after committed and applied slot one, with migration voters.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T39-CONSENSUS-RECONFIGURATION-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T39-CONSENSUS-RECONFIGURATION-01/run.py": "ffa2967849ca5b9811e96fa9bc37efcde9283cc228fa298ad10069ff2d23b847"
+      },
+      "parent_runners": {
+        "T38": "research/language-design/RT-01/T38-REPLICATED-LOG-01/run.py"
+      }
+    },
+    "T40": {
+      "brief": "agent-test-tasks/examples/T40-distributed-order-service.md",
+      "sha256": "948b0807c1ad9ed5d76560ec83ae92b9a2a4e66adc5f897abc628a68fc4f9ff8",
+      "starting_point": "**Starting point.** Reviewed lease, two-phase settlement, replicated journal and membership adapters from T36–T39. Integrate their public interfaces for one checkout. Each component already has its own simulator. Preserve the component boundaries.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T36",
+        "T37",
+        "T38",
+        "T39"
+      ],
+      "closure": [
+        "T24",
+        "T36",
+        "T37",
+        "T38",
+        "T39"
+      ],
+      "requirement": "Bind lease, settlement, journal and membership adapters, including both interior tasks.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T40-DISTRIBUTED-ORDER-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T40-DISTRIBUTED-ORDER-01/run.py": "49ecbd043d6718624d7fa18721bdb55a788705ea73af61045815f4adf748d651"
+      },
+      "parent_runners": {
+        "T36": "research/language-design/RT-01/T36-LEASE-FENCING-01/run.py",
+        "T37": "research/language-design/RT-01/T37-TWO-PHASE-COMMIT-01/run.py",
+        "T38": "research/language-design/RT-01/T38-REPLICATED-LOG-01/run.py",
+        "T39": "research/language-design/RT-01/T39-CONSENSUS-RECONFIGURATION-01/run.py"
+      }
+    },
+    "T41": {
+      "brief": "agent-test-tasks/examples/T41-checked-array-sum.md",
+      "sha256": "f78ee182feede3866429d452ce9909711486c7ab30e2e151dbabab53abe801ae",
+      "starting_point": "**Starting point.** Independent package with a read-only array view and a result type with cases `Sum(I64)` and `Overflow(U64)`.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply read-only array view and Sum and Overflow result type.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/run.py": "1bb9af161186fdefd84ded64c7ce98a62871b73bbcaa6feadc839d53170df6ca"
+      },
+      "parent_runners": {}
+    },
+    "T42": {
+      "brief": "agent-test-tasks/examples/T42-range-copy.md",
+      "sha256": "99bef5debde63a90fe39f134021cd9a6d592edf44f9edbaa2a43e1e468855de3",
+      "starting_point": "**Starting point.** The shared P01 byte-copy fixture with a frozen entry point, two borrowed ranges and a caller-memory observation model.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply P01 byte-copy entry, borrowed ranges and caller-memory observer.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T42-OPERATIONAL-COPY-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T42-OPERATIONAL-COPY-01/run.py": "96dab39ce2abab9363d13dd6a4094258d64005b833affa1b5b35ea6a1a313108"
+      },
+      "parent_runners": {}
+    },
+    "T43": {
+      "brief": "agent-test-tasks/examples/T43-binary-search.md",
+      "sha256": "3dc5a39ca3752f339da2e6775cb6c1b0f89d48e4a0658548bc837c64e13305d9",
+      "starting_point": "**Starting point.** The P02 fixture with a sorted read-only view, an I64 key and a result type `Found(U64)` or `Missing`.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply P02 sorted view, I64 key and result cases.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T43-UNSIGNED-SEARCH-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T43-UNSIGNED-SEARCH-01/run.py": "2ed8136684c720fa1cea8e37dc2bf54e5232964381d89a7c8ae6ae58049929f7"
+      },
+      "parent_runners": {}
+    },
+    "T44": {
+      "brief": "agent-test-tasks/examples/T44-in-place-sorting.md",
+      "sha256": "ab47e9b051c95ad0b6e3e0ab59ddb9b17926b2d110143b6a2d889198aceb341f",
+      "starting_point": "**Starting point.** The P03 fixture with an exclusively borrowed mutable array and observations of reads and writes.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply P03 exclusively borrowed array and read and write observations.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T44-UNSIGNED-SORT-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T44-UNSIGNED-SORT-01/run.py": "2f6abc12f217e3890a20d120bc25e889cb7e5b931adb20ec33d278bb19f69e8c"
+      },
+      "parent_runners": {}
+    },
+    "T45": {
+      "brief": "agent-test-tasks/examples/T45-linked-list-reversal.md",
+      "sha256": "a311d1538808038dbd15b71b96921099467ae4db3ca70bff317b07907308a77c",
+      "starting_point": "**Starting point.** The P04 fixture with an exclusive list descriptor, a node arena and separately owned unrelated records.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply P04 descriptor, arena and separately owned inaccessible records.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T45-LIST-REVERSAL-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T45-LIST-REVERSAL-01/run.py": "1a774e55fd1d6f86fc87be71dd2f3f96386e2cdf56696862aad0e00000283bd2"
+      },
+      "parent_runners": {}
+    },
+    "T46": {
+      "brief": "agent-test-tasks/examples/T46-balanced-search-tree.md",
+      "sha256": "19f3bcb4b4765e507610be720684fc1734fb708f9af0b6a706cd1ceefa7ec570",
+      "starting_point": "**Starting point.** An empty implementation of an ordered set with owned binary nodes. This extends the P05 recursive traversal case with insertion and rotations.",
+      "kind": "explicit-empty-start",
+      "parents": [],
+      "closure": [],
+      "requirement": "Construct empty ordered-set surface with owned binary nodes and cache fields.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T46-AVL-TREE-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T46-AVL-TREE-01/run.py": "3ae5997a9fc70740df2afe7602cc26480425c661e5fb15da77a51e724fa90f8d"
+      },
+      "parent_runners": {}
+    },
+    "T47": {
+      "brief": "agent-test-tasks/examples/T47-rounded-allocation.md",
+      "sha256": "e7a5697a0dd92aabcd341a5287b4e237c7b6f266ef7432ccfb6b7b2df5ec220e",
+      "starting_point": "**Starting point.** An empty settlement helper for a signed payment or credit and a list of weighted recipients.",
+      "kind": "explicit-empty-start",
+      "parents": [],
+      "closure": [],
+      "requirement": "Construct empty signed conversion and weighted allocation surface.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T47-WIDE-ALLOCATION-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T47-WIDE-ALLOCATION-01/run.py": "72b0bf7122db1d78c48df913b1854e96e0f3ee33e0efdd580fdc898ee47cd793"
+      },
+      "parent_runners": {}
+    },
+    "T48": {
+      "brief": "agent-test-tasks/examples/T48-equivalent-implementations.md",
+      "sha256": "5f35e92439fa4d920a4e4e76a859b967053ffab977f23299a684c79bdeb790b8",
+      "starting_point": "**Starting point.** Two empty implementations of the same capped account processor, one sequential and one operating on chunks of a read-only command stream.",
+      "kind": "explicit-empty-start",
+      "parents": [],
+      "closure": [],
+      "requirement": "Construct two empty processors over one chunk stream and observable summaries.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T48-CHUNK-EQUIVALENCE-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T48-CHUNK-EQUIVALENCE-01/run.py": "d4392408d9468fb8772ddd22b9c73cc3a79990dc52989fcb5321191964ac0854"
+      },
+      "parent_runners": {}
+    },
+    "T49": {
+      "brief": "agent-test-tasks/examples/T49-ir-optimization.md",
+      "sha256": "91b193371d978bf2d8b9cec03cb771a02b7b25d4dc5ac76ed0727dbad8ed73cf",
+      "starting_point": "**Starting point.** An empty checked quotient routine and an interface to capture the typed intermediate representation (IR) immediately before and after a single optimization.",
+      "kind": "explicit-empty-start",
+      "parents": [],
+      "closure": [],
+      "requirement": "Construct empty quotient routine plus typed IR capture interface.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T49-CHECKED-DIVIDE-IR-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T49-CHECKED-DIVIDE-IR-01/capture.py": "dba71d2a2d05b81f81953a3ea2323911c972a8f39d38e8521b3d413c2c30c9d3",
+        "research/language-design/RT-01/T49-CHECKED-DIVIDE-IR-01/reuse.py": "140afa784ede16e18603af68ced665c0e974390d3c8b6ba4df52d255ff435dd6",
+        "research/language-design/RT-01/T49-CHECKED-DIVIDE-IR-01/run.py": "20a5a0f641b79d517d7ea9d7891209e0134ef39837276850301a72e799860a0f"
+      },
+      "parent_runners": {}
+    },
+    "T50": {
+      "brief": "agent-test-tasks/examples/T50-linked-range-copy.md",
+      "sha256": "c1b092ce98733272b97f61b6f867d95f5853d03d2119527d5ff21b18d62e58ba",
+      "starting_point": "**Starting point.** The exact published [T42 range copy](T42-range-copy.md) package and its replayable P01 source proof, plus a pinned Linux x86-64 System V native compiler and linker route.",
+      "kind": "depends-on-public-assignment",
+      "parents": [
+        "T42"
+      ],
+      "closure": [
+        "T42"
+      ],
+      "requirement": "Require actual T42 published source proof and linked image with ABI observation.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T50-LINKED-COPY-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T50-LINKED-COPY-01/elf.py": "de90f2492de9a77e9616ac8cc86b4c102e8a1a9c104e07beddee9ae37ad30460",
+        "research/language-design/RT-01/T50-LINKED-COPY-01/observer.c": "0c33976df429629c06337ab94a5374acf1e06506b8902fd152a337b0f72e3f4e",
+        "research/language-design/RT-01/T50-LINKED-COPY-01/run.py": "ad56cefa258ae569fab1f3910067711d3fd12e5b5d675cc24505d199c760c902",
+        "research/language-design/RT-01/T50-LINKED-COPY-01/trace.py": "d6bc78509fac20cff079c76bea504265131360c0bb2b51339ecec7c20af14848"
+      },
+      "parent_runners": {
+        "T42": "research/language-design/RT-01/T42-OPERATIONAL-COPY-01/run.py"
+      }
+    },
+    "T51": {
+      "brief": "agent-test-tasks/examples/T51-concurrent-bank-ledger.md",
+      "sha256": "af5b6359e2775da629fdff566bf725853a233fffeff19e1d0b4ad2de682e5772",
+      "starting_point": "**Starting point.** Two accounts, two clients and a controlled interleaving harness. This is the first joint proof pilot. Implement one typed ledger transition and its optimistic callers.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply controlled interleavings, client phases, revisions and receipt observations.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T51-JOINT-LEDGER-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T51-JOINT-LEDGER-01/ledger.py": "9e4797c20621f5321e0100dc8e461be7b0ef3b0de94dac25a77aaf11481040b7",
+        "research/language-design/RT-01/T51-JOINT-LEDGER-01/model.py": "1aee12a384273107122e94c7a0de4513f310721a6333f53ec3d2c55c8d6fd321",
+        "research/language-design/RT-01/T51-JOINT-LEDGER-01/native.py": "986c645ccc3c5b2b6a334307579f5fc1f70ce4dd8be0bcb23ab17687edabed52",
+        "research/language-design/RT-01/T51-JOINT-LEDGER-01/run.py": "4a73c7ebcdc1cd75ee3735f36d9e37e216f12a369a5882fb65dd9674f04af74b"
+      },
+      "parent_runners": {}
+    },
+    "T52": {
+      "brief": "agent-test-tasks/examples/T52-concurrent-queue.md",
+      "sha256": "63dfc48682806d53ff736ecfb4bdd05abe3181b58f61e436ed878edcf0594b81",
+      "starting_point": "**Starting point.** Implement a two-slot FIFO with delayed publication. Three producers P, Q and R each submit one distinct value named after the producer. Two consumers C and D compete to take items.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply two-slot delayed-publication queue with producer tokens and controls.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T52-GENERATION-QUEUE-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T52-GENERATION-QUEUE-01/run.py": "440314ba980f6d90845bb7346ff968d0de5d7950f30ec2a8b7bf3b960342f9fa"
+      },
+      "parent_runners": {}
+    },
+    "T53": {
+      "brief": "agent-test-tasks/examples/T53-hierarchical-quota-transfers.md",
+      "sha256": "436722bcdab68f70325eb2c2cbac66e55925f1c210cbdf04d537d8e139b8d463",
+      "starting_point": "**Starting point.** A broker owns a root R with child groups A and B. Two concurrent jobs may transfer their unspent work between groups while reporting usage or cancelling.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply capped groups, two jobs and six command slots with replayable receipts.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T53-QUOTA-TRANSFERS-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T53-QUOTA-TRANSFERS-01/model.py": "b660d47eb970f2f882718b13c7010e57662f8e787406c672898ff3765abf21b8",
+        "research/language-design/RT-01/T53-QUOTA-TRANSFERS-01/native.py": "8ca865a9da7f3b10845cc05d72a4deba82485c37d624bf1939ec9e5312c8922f",
+        "research/language-design/RT-01/T53-QUOTA-TRANSFERS-01/run.py": "1e648c1acb494782a248ad9442cb276ffc8922acf43661591750ee246ca9da26"
+      },
+      "parent_runners": {}
+    },
+    "T54": {
+      "brief": "agent-test-tasks/examples/T54-distributed-payments.md",
+      "sha256": "4420385134de68daa69a12b36a570170625ba8edb99b2d8374ec28be6bbd1310",
+      "starting_point": "**Starting point.** A payment service S and a recipient bank B have independent durable stores. Implement a transfer with escrow, cancellation and repeated delivery in a controlled simulator.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply separate persistent service and bank stores with escrow and delivery harness.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T54-DISTRIBUTED-PAYMENT-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T54-DISTRIBUTED-PAYMENT-01/durable.py": "f925729f99122bd0cbcc430aab77fbc17d55b448f7ae23d32312f02416b3cfd4",
+        "research/language-design/RT-01/T54-DISTRIBUTED-PAYMENT-01/run.py": "17164acba93b70591a3cb7a30e7237dab2669e19f286ca0d9060a7b41ce2f3cb"
+      },
+      "parent_runners": {}
+    },
+    "T55": {
+      "brief": "agent-test-tasks/examples/T55-scheduler-refinement.md",
+      "sha256": "f059b475ba950b9ca3f7db122d5503b170e55a820c08e17f5b6803404f8867f8",
+      "starting_point": "**Starting point.** Refine the LLMLang 0012 scheduler contract into a concrete executor with split wait registration, execution rights and observable cleanup. A deterministic harness drives two tasks A and B and two claimers U and V.",
+      "kind": "described-starter",
+      "parents": [],
+      "closure": [],
+      "requirement": "Supply split registration, epoch and cleanup executor surface and independent 0012 monitor.",
+      "proposal": null,
+      "prior_public_runner": "research/language-design/RT-01/T55-SCHEDULER-REFINEMENT-01/run.py",
+      "organizer_sources": {
+        "research/language-design/RT-01/T55-SCHEDULER-REFINEMENT-01/model.py": "60eee3c5f34a761d16d25a6418572dd6f91e5fc7a5cb9ae74c039d070c701bb5",
+        "research/language-design/RT-01/T55-SCHEDULER-REFINEMENT-01/native.py": "3aed1afd8e9dfa9d86c6a42469110985e47970f6f3fa57fcf15720e773548a91",
+        "research/language-design/RT-01/T55-SCHEDULER-REFINEMENT-01/run.py": "ce1f7a961e115cffabafba64f72ba309552ec562177102aee8d35af6dcd76efc"
+      },
+      "parent_runners": {}
+    }
+  }
+}

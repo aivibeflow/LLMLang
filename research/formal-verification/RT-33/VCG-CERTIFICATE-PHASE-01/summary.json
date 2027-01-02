@@ -1,0 +1,258 @@
+{
+  "cases": {
+    "decision_point": {
+      "artifact_bytes": {
+        "proof": 148,
+        "receipt": 504,
+        "solver_output": 158,
+        "wire": 115
+      },
+      "cold": {
+        "certificate_check": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 3872,
+            "median": 3872.0,
+            "min": 3872
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 6780775,
+            "median": 2791472.0,
+            "min": 2149310
+          }
+        },
+        "encoding": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 12544,
+            "median": 12544.0,
+            "min": 12544
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 77408585,
+            "median": 54120814.0,
+            "min": 52849355
+          }
+        },
+        "obligation_generation": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 12544,
+            "median": 12544.0,
+            "min": 12544
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 70285525,
+            "median": 54302738.0,
+            "min": 49969030
+          }
+        },
+        "proof_unwrap": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 12544,
+            "median": 12544.0,
+            "min": 12544
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 130028891,
+            "median": 62703299.5,
+            "min": 52486440
+          }
+        },
+        "solve_and_export": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 19384,
+            "median": 19384.0,
+            "min": 19384
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 10126993,
+            "median": 6583498.5,
+            "min": 6196760
+          }
+        },
+        "total": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 19384,
+            "median": 19384.0,
+            "min": 19384
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 406708994,
+            "median": 250772763.0,
+            "min": 233114674
+          }
+        }
+      },
+      "warm": {
+        "lookup": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 12544,
+            "median": 12544.0,
+            "min": 12544
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 116384106,
+            "median": 54138122.0,
+            "min": 52097316
+          }
+        },
+        "total": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 12544,
+            "median": 12544.0,
+            "min": 12544
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 206179790,
+            "median": 109858459.0,
+            "min": 106192422
+          }
+        }
+      }
+    },
+    "identity_point": {
+      "artifact_bytes": {
+        "proof": 148,
+        "receipt": 504,
+        "solver_output": 158,
+        "wire": 115
+      },
+      "cold": {
+        "certificate_check": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 3872,
+            "median": 3872.0,
+            "min": 3872
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 3502894,
+            "median": 2351662.5,
+            "min": 2006981
+          }
+        },
+        "encoding": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 12544,
+            "median": 12544.0,
+            "min": 12544
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 57501219,
+            "median": 54400785.5,
+            "min": 48750488
+          }
+        },
+        "obligation_generation": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 12544,
+            "median": 12544.0,
+            "min": 12544
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 66442948,
+            "median": 52530056.0,
+            "min": 50650298
+          }
+        },
+        "proof_unwrap": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 12544,
+            "median": 12544.0,
+            "min": 12416
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 55162657,
+            "median": 53199763.5,
+            "min": 48020173
+          }
+        },
+        "solve_and_export": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 19384,
+            "median": 19384.0,
+            "min": 19384
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 7513268,
+            "median": 6416520.0,
+            "min": 6221137
+          }
+        },
+        "total": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 19384,
+            "median": 19384.0,
+            "min": 19384
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 406317432,
+            "median": 234655466.5,
+            "min": 230567198
+          }
+        }
+      },
+      "warm": {
+        "lookup": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 12544,
+            "median": 12544.0,
+            "min": 12544
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 59989728,
+            "median": 53811183.0,
+            "min": 51606062
+          }
+        },
+        "total": {
+          "peak_rss_kib": {
+            "count": 6,
+            "max": 12544,
+            "median": 12544.0,
+            "min": 12544
+          },
+          "wall_ns": {
+            "count": 6,
+            "max": 115018645,
+            "median": 110791837.0,
+            "min": 104550942
+          }
+        }
+      }
+    }
+  },
+  "counts": {
+    "paired_runs": 12,
+    "pipelines": 24,
+    "warm_hits": 12
+  },
+  "scratch_regular_file_bytes": 68644
+}

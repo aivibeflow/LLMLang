@@ -1,0 +1,3510 @@
+{
+  "isolation_control_plan_sha256": "58d5ff739c36816919526d99a32138f11ff6c40cc8fa6a251cf85ea1070a4813",
+  "pin": "f25984aa44fd6294f31c4b1700fb23e963d99f24",
+  "preregister_sha256": "5ccfe7cabc1b9a329c21a1d5bcae9a4263775159bd4ab8e5813e6ea369c6bfef",
+  "python": "3.12.14",
+  "representations": {
+    "composition/flat": {
+      "base": {
+        "outcome": {
+          "code": "VerificationFailed",
+          "message": "required obligations are unsupported",
+          "verification": {
+            "cache_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [
+              {
+                "contract": {
+                  "contract_hash": "0774b8ce90d63f9bc76e1036e3f04ff3426989414a5751b1c71af60899c18975",
+                  "contract_kind": "structure",
+                  "review_records": [],
+                  "rules": [
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "0774b8ce90d63f9bc76e1036e3f04ff3426989414a5751b1c71af60899c18975",
+                      "kind": "invariant",
+                      "predicate": {
+                        "left": {
+                          "op": "field",
+                          "path": [
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        },
+                        "op": "binary",
+                        "operator": "eq",
+                        "right": {
+                          "op": "int",
+                          "value": 1
+                        }
+                      },
+                      "rule_hash": "d9df4348a72a0691a2b2cf862a1eb2d36e8852368f875bd39bc30923cdf23d0e"
+                    }
+                  ],
+                  "state_signature": {
+                    "compatibility": "static",
+                    "roles": [
+                      {
+                        "name": "self",
+                        "shape": {
+                          "fields": [
+                            {
+                              "path": [
+                                "phase"
+                              ],
+                              "type": "I64"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "user_request_texts": []
+                },
+                "evidence": {
+                  "check_boundary": "operation_exit",
+                  "contract_hash": "0774b8ce90d63f9bc76e1036e3f04ff3426989414a5751b1c71af60899c18975",
+                  "implementation_hash": "da098e08d3af8e243e78a076ae613d388cc112bcd411548d2f448b7513c96bb6",
+                  "kind": "state_contract",
+                  "reason": "the verifier has no model for the required structure state checks",
+                  "rule_hash": "d9df4348a72a0691a2b2cf862a1eb2d36e8852368f875bd39bc30923cdf23d0e",
+                  "rule_kind": "invariant",
+                  "struct_impl_hash": "ac90efc05ce8c7c6b386b17e61e91efc06a370d8fe9f6620468c2d79ef670ab0",
+                  "structure_name": "owned_state_flat.Settled"
+                },
+                "function": {
+                  "arch": "",
+                  "canonical_body": "{ Record_ac90efc05ce8c7c6b386b17e61e91efc06a370d8fe9f6620468c2d79ef670ab0 { phase : 1i64 , amount : owner . amount } }",
+                  "function_signature": {
+                    "function_signature_content": "(owner: {\"struct_impl_hash\":\"e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a\"}) -> {\"struct_impl_hash\":\"ac90efc05ce8c7c6b386b17e61e91efc06a370d8fe9f6620468c2d79ef670ab0\"}",
+                    "function_signature_hash": "892b2d9954fbb812d796ddd7b252f7f7b5c183c5b12f4252ffca219f3affc260",
+                    "typed_signature": {
+                      "parameters": [
+                        {
+                          "name": "owner",
+                          "type": {
+                            "struct_impl_hash": "e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a"
+                          }
+                        }
+                      ],
+                      "result": {
+                        "struct_impl_hash": "ac90efc05ce8c7c6b386b17e61e91efc06a370d8fe9f6620468c2d79ef670ab0"
+                      }
+                    }
+                  },
+                  "function_signature_hash": "892b2d9954fbb812d796ddd7b252f7f7b5c183c5b12f4252ffca219f3affc260",
+                  "impl_hash": "da098e08d3af8e243e78a076ae613d388cc112bcd411548d2f448b7513c96bb6",
+                  "os": "",
+                  "provided_contract": {
+                    "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "contract_kind": "function",
+                    "review_records": [],
+                    "rules": [],
+                    "user_request_texts": []
+                  },
+                  "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+                },
+                "kind": "unsupported-state-contract",
+                "structure": {
+                  "canonical_declaration": {
+                    "contract_hash": "0774b8ce90d63f9bc76e1036e3f04ff3426989414a5751b1c71af60899c18975",
+                    "copy_policy": "forbidden",
+                    "fields": [
+                      {
+                        "name": "phase",
+                        "type": "I64"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "I64"
+                      }
+                    ],
+                    "name": "owned_state_flat.Settled",
+                    "parents": []
+                  },
+                  "contract_hash": "0774b8ce90d63f9bc76e1036e3f04ff3426989414a5751b1c71af60899c18975",
+                  "struct_impl_hash": "ac90efc05ce8c7c6b386b17e61e91efc06a370d8fe9f6620468c2d79ef670ab0",
+                  "type_hash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+                }
+              },
+              {
+                "contract": {
+                  "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                  "contract_kind": "structure",
+                  "review_records": [],
+                  "rules": [
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                      "kind": "invariant",
+                      "predicate": {
+                        "left": {
+                          "left": {
+                            "op": "int",
+                            "value": 0
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 1
+                          }
+                        }
+                      },
+                      "rule_hash": "902b79722fc2aafe922e11e0199a603ae928e8ca7a6adf05e1ef39a7314d2619"
+                    },
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                      "kind": "transition",
+                      "predicate": {
+                        "left": {
+                          "op": "field",
+                          "path": [
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "before"
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "after"
+                        }
+                      },
+                      "rule_hash": "ce9d50c28a666d5288e0178bc351147ed70bfedece4afde3cf1af58628a7c721"
+                    }
+                  ],
+                  "state_signature": {
+                    "compatibility": "static",
+                    "roles": [
+                      {
+                        "name": "self",
+                        "shape": {
+                          "fields": [
+                            {
+                              "path": [
+                                "phase"
+                              ],
+                              "type": "I64"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "user_request_texts": []
+                },
+                "evidence": {
+                  "check_boundary": "operation_exit",
+                  "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                  "implementation_hash": "da098e08d3af8e243e78a076ae613d388cc112bcd411548d2f448b7513c96bb6",
+                  "kind": "state_contract",
+                  "reason": "the verifier has no model for the required structure state checks",
+                  "rule_hash": "902b79722fc2aafe922e11e0199a603ae928e8ca7a6adf05e1ef39a7314d2619",
+                  "rule_kind": "invariant",
+                  "struct_impl_hash": "e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a",
+                  "structure_name": "owned_state_flat.Open"
+                },
+                "function": {
+                  "arch": "",
+                  "canonical_body": "{ Record_ac90efc05ce8c7c6b386b17e61e91efc06a370d8fe9f6620468c2d79ef670ab0 { phase : 1i64 , amount : owner . amount } }",
+                  "function_signature": {
+                    "function_signature_content": "(owner: {\"struct_impl_hash\":\"e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a\"}) -> {\"struct_impl_hash\":\"ac90efc05ce8c7c6b386b17e61e91efc06a370d8fe9f6620468c2d79ef670ab0\"}",
+                    "function_signature_hash": "892b2d9954fbb812d796ddd7b252f7f7b5c183c5b12f4252ffca219f3affc260",
+                    "typed_signature": {
+                      "parameters": [
+                        {
+                          "name": "owner",
+                          "type": {
+                            "struct_impl_hash": "e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a"
+                          }
+                        }
+                      ],
+                      "result": {
+                        "struct_impl_hash": "ac90efc05ce8c7c6b386b17e61e91efc06a370d8fe9f6620468c2d79ef670ab0"
+                      }
+                    }
+                  },
+                  "function_signature_hash": "892b2d9954fbb812d796ddd7b252f7f7b5c183c5b12f4252ffca219f3affc260",
+                  "impl_hash": "da098e08d3af8e243e78a076ae613d388cc112bcd411548d2f448b7513c96bb6",
+                  "os": "",
+                  "provided_contract": {
+                    "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "contract_kind": "function",
+                    "review_records": [],
+                    "rules": [],
+                    "user_request_texts": []
+                  },
+                  "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+                },
+                "kind": "unsupported-state-contract",
+                "structure": {
+                  "canonical_declaration": {
+                    "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                    "copy_policy": "forbidden",
+                    "fields": [
+                      {
+                        "name": "phase",
+                        "type": "I64"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "I64"
+                      }
+                    ],
+                    "name": "owned_state_flat.Open",
+                    "parents": []
+                  },
+                  "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                  "struct_impl_hash": "e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a",
+                  "type_hash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+                }
+              },
+              {
+                "contract": {
+                  "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                  "contract_kind": "structure",
+                  "review_records": [],
+                  "rules": [
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                      "kind": "invariant",
+                      "predicate": {
+                        "left": {
+                          "left": {
+                            "op": "int",
+                            "value": 0
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 1
+                          }
+                        }
+                      },
+                      "rule_hash": "902b79722fc2aafe922e11e0199a603ae928e8ca7a6adf05e1ef39a7314d2619"
+                    },
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                      "kind": "transition",
+                      "predicate": {
+                        "left": {
+                          "op": "field",
+                          "path": [
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "before"
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "after"
+                        }
+                      },
+                      "rule_hash": "ce9d50c28a666d5288e0178bc351147ed70bfedece4afde3cf1af58628a7c721"
+                    }
+                  ],
+                  "state_signature": {
+                    "compatibility": "static",
+                    "roles": [
+                      {
+                        "name": "self",
+                        "shape": {
+                          "fields": [
+                            {
+                              "path": [
+                                "phase"
+                              ],
+                              "type": "I64"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "user_request_texts": []
+                },
+                "evidence": {
+                  "check_boundary": "operation_exit",
+                  "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                  "implementation_hash": "da098e08d3af8e243e78a076ae613d388cc112bcd411548d2f448b7513c96bb6",
+                  "kind": "state_contract",
+                  "reason": "the verifier has no model for the required structure state checks",
+                  "rule_hash": "ce9d50c28a666d5288e0178bc351147ed70bfedece4afde3cf1af58628a7c721",
+                  "rule_kind": "transition",
+                  "struct_impl_hash": "e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a",
+                  "structure_name": "owned_state_flat.Open"
+                },
+                "function": {
+                  "arch": "",
+                  "canonical_body": "{ Record_ac90efc05ce8c7c6b386b17e61e91efc06a370d8fe9f6620468c2d79ef670ab0 { phase : 1i64 , amount : owner . amount } }",
+                  "function_signature": {
+                    "function_signature_content": "(owner: {\"struct_impl_hash\":\"e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a\"}) -> {\"struct_impl_hash\":\"ac90efc05ce8c7c6b386b17e61e91efc06a370d8fe9f6620468c2d79ef670ab0\"}",
+                    "function_signature_hash": "892b2d9954fbb812d796ddd7b252f7f7b5c183c5b12f4252ffca219f3affc260",
+                    "typed_signature": {
+                      "parameters": [
+                        {
+                          "name": "owner",
+                          "type": {
+                            "struct_impl_hash": "e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a"
+                          }
+                        }
+                      ],
+                      "result": {
+                        "struct_impl_hash": "ac90efc05ce8c7c6b386b17e61e91efc06a370d8fe9f6620468c2d79ef670ab0"
+                      }
+                    }
+                  },
+                  "function_signature_hash": "892b2d9954fbb812d796ddd7b252f7f7b5c183c5b12f4252ffca219f3affc260",
+                  "impl_hash": "da098e08d3af8e243e78a076ae613d388cc112bcd411548d2f448b7513c96bb6",
+                  "os": "",
+                  "provided_contract": {
+                    "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "contract_kind": "function",
+                    "review_records": [],
+                    "rules": [],
+                    "user_request_texts": []
+                  },
+                  "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+                },
+                "kind": "unsupported-state-contract",
+                "structure": {
+                  "canonical_declaration": {
+                    "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                    "copy_policy": "forbidden",
+                    "fields": [
+                      {
+                        "name": "phase",
+                        "type": "I64"
+                      },
+                      {
+                        "name": "amount",
+                        "type": "I64"
+                      }
+                    ],
+                    "name": "owned_state_flat.Open",
+                    "parents": []
+                  },
+                  "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                  "struct_impl_hash": "e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a",
+                  "type_hash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+                }
+              }
+            ],
+            "report": {
+              "message": "required obligations are unsupported",
+              "ok": false,
+              "report": {
+                "checks": [],
+                "managed_region_checks": [],
+                "no_behavioral_obligations": [],
+                "primitive_boundaries": [],
+                "record_result_checks": [],
+                "reused_state_checks": 5,
+                "state_compatibility_checks": [
+                  {
+                    "contract_hash": "0774b8ce90d63f9bc76e1036e3f04ff3426989414a5751b1c71af60899c18975",
+                    "kind": "state_compatibility",
+                    "mode": "static",
+                    "rule_hashes": [
+                      "d9df4348a72a0691a2b2cf862a1eb2d36e8852368f875bd39bc30923cdf23d0e"
+                    ],
+                    "status": "VERIFIED",
+                    "witness": [
+                      {
+                        "path": [
+                          "phase"
+                        ],
+                        "role": "self",
+                        "value": "1"
+                      }
+                    ]
+                  },
+                  {
+                    "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                    "kind": "state_compatibility",
+                    "mode": "static",
+                    "rule_hashes": [
+                      "902b79722fc2aafe922e11e0199a603ae928e8ca7a6adf05e1ef39a7314d2619"
+                    ],
+                    "status": "VERIFIED",
+                    "witness": [
+                      {
+                        "path": [
+                          "phase"
+                        ],
+                        "role": "self",
+                        "value": "0"
+                      }
+                    ]
+                  }
+                ],
+                "state_composition_checks": [],
+                "state_construction_checks": [
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                    "implementation_hash": "33fcaf6b4e0441ec838639d106f529f53a9ce2d9a997387b62a1568922d84dda",
+                    "kind": "structure_construction",
+                    "rule_hash": "902b79722fc2aafe922e11e0199a603ae928e8ca7a6adf05e1ef39a7314d2619",
+                    "state": {
+                      "amount": 7,
+                      "phase": 0
+                    },
+                    "status": "VERIFIED",
+                    "struct_impl_hash": "e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a"
+                  }
+                ],
+                "state_mutation_checks": [
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                    "implementation_hash": "8cb99fed3ebf10d665b0a8c1f35f20835ccad6ef7c55d7a3315331ec8b2c36d2",
+                    "kind": "structure_mutation",
+                    "reads": [],
+                    "rule_hash": "902b79722fc2aafe922e11e0199a603ae928e8ca7a6adf05e1ef39a7314d2619",
+                    "rule_kind": "invariant",
+                    "status": "VERIFIED",
+                    "struct_impl_hash": "e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a",
+                    "write": [
+                      "phase"
+                    ],
+                    "writes": [
+                      [
+                        "phase"
+                      ]
+                    ]
+                  },
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                    "implementation_hash": "8cb99fed3ebf10d665b0a8c1f35f20835ccad6ef7c55d7a3315331ec8b2c36d2",
+                    "kind": "structure_mutation",
+                    "reads": [],
+                    "rule_hash": "ce9d50c28a666d5288e0178bc351147ed70bfedece4afde3cf1af58628a7c721",
+                    "rule_kind": "transition",
+                    "status": "VERIFIED",
+                    "struct_impl_hash": "e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a",
+                    "write": [
+                      "phase"
+                    ],
+                    "writes": [
+                      [
+                        "phase"
+                      ]
+                    ]
+                  }
+                ],
+                "state_solver": {
+                  "name": "Z3",
+                  "version": "4.13.3"
+                },
+                "status": "UNSUPPORTED",
+                "unsupported": [
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "0774b8ce90d63f9bc76e1036e3f04ff3426989414a5751b1c71af60899c18975",
+                    "implementation_hash": "da098e08d3af8e243e78a076ae613d388cc112bcd411548d2f448b7513c96bb6",
+                    "kind": "state_contract",
+                    "reason": "the verifier has no model for the required structure state checks",
+                    "rule_hash": "d9df4348a72a0691a2b2cf862a1eb2d36e8852368f875bd39bc30923cdf23d0e",
+                    "rule_kind": "invariant",
+                    "struct_impl_hash": "ac90efc05ce8c7c6b386b17e61e91efc06a370d8fe9f6620468c2d79ef670ab0",
+                    "structure_name": "owned_state_flat.Settled"
+                  },
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                    "implementation_hash": "da098e08d3af8e243e78a076ae613d388cc112bcd411548d2f448b7513c96bb6",
+                    "kind": "state_contract",
+                    "reason": "the verifier has no model for the required structure state checks",
+                    "rule_hash": "902b79722fc2aafe922e11e0199a603ae928e8ca7a6adf05e1ef39a7314d2619",
+                    "rule_kind": "invariant",
+                    "struct_impl_hash": "e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a",
+                    "structure_name": "owned_state_flat.Open"
+                  },
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+                    "implementation_hash": "da098e08d3af8e243e78a076ae613d388cc112bcd411548d2f448b7513c96bb6",
+                    "kind": "state_contract",
+                    "reason": "the verifier has no model for the required structure state checks",
+                    "rule_hash": "ce9d50c28a666d5288e0178bc351147ed70bfedece4afde3cf1af58628a7c721",
+                    "rule_kind": "transition",
+                    "struct_impl_hash": "e251e41cc80e6dc89d40ec9ec72be2d9e0f69e02adbc858906351f9042d5dd2a",
+                    "structure_name": "owned_state_flat.Open"
+                  }
+                ]
+              }
+            },
+            "revision": 1,
+            "run_id_count": 6
+          }
+        },
+        "stage": "commit_workspace",
+        "verification": "UNSUPPORTED"
+      },
+      "category": "composition",
+      "layout": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "id": "rules_open",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "left": {
+                    "op": "int",
+                    "value": 0
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "field",
+                    "path": [
+                      "phase"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  }
+                },
+                "op": "binary",
+                "operator": "and",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "phase"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "transition",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "phase"
+                  ],
+                  "role": "self",
+                  "state": "before"
+                },
+                "op": "binary",
+                "operator": "le",
+                "right": {
+                  "op": "field",
+                  "path": [
+                    "phase"
+                  ],
+                  "role": "self",
+                  "state": "after"
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "phase"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "rules_settled",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "phase"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "op": "int",
+                  "value": 1
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "phase"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "rules_open"
+          },
+          "copy_policy": "forbidden",
+          "fields": [
+            {
+              "name": "phase",
+              "type": "I64"
+            },
+            {
+              "name": "amount",
+              "type": "I64"
+            }
+          ],
+          "id": "open",
+          "name": "owned_state_flat.Open",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "owned_state_flat.Open",
+          "op": "bind_structure",
+          "structure": {
+            "local": "open"
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "rules_settled"
+          },
+          "copy_policy": "forbidden",
+          "fields": [
+            {
+              "name": "phase",
+              "type": "I64"
+            },
+            {
+              "name": "amount",
+              "type": "I64"
+            }
+          ],
+          "id": "settled",
+          "name": "owned_state_flat.Settled",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "owned_state_flat.Settled",
+          "op": "bind_structure",
+          "structure": {
+            "local": "settled"
+          }
+        },
+        {
+          "canonical_body": "{ record::owned_state_flat::Open { phase: 0i64, amount: 7i64 } }",
+          "id": "make",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "() -> Structure<owned_state_flat.Open>"
+        },
+        {
+          "id": "make_api",
+          "name": "make",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "make"
+          },
+          "interface": {
+            "local": "make_api"
+          },
+          "op": "bind"
+        },
+        {
+          "canonical_body": "{ self.phase = 1i64; }",
+          "id": "advance",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(self: {\"borrow\":\"exclusive\",\"type\":\"Structure<owned_state_flat.Open>\"}) -> Unit"
+        },
+        {
+          "id": "advance_api",
+          "name": "advance",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "advance"
+          },
+          "interface": {
+            "local": "advance_api"
+          },
+          "op": "bind"
+        },
+        {
+          "canonical_body": "{ record::owned_state_flat::Settled { phase: 1i64, amount: owner.amount } }",
+          "id": "settle",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(owner: Structure<owned_state_flat.Open>) -> Structure<owned_state_flat.Settled>"
+        },
+        {
+          "id": "settle_api",
+          "name": "settle",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "settle"
+          },
+          "interface": {
+            "local": "settle_api"
+          },
+          "op": "bind"
+        }
+      ],
+      "phase_projection": [
+        "phase"
+      ]
+    },
+    "composition/nested": {
+      "base": {
+        "outcome": {
+          "code": "VerificationFailed",
+          "message": "required obligations are unsupported",
+          "verification": {
+            "cache_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 6,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 2,
+                "misses": 2
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [
+              {
+                "contract": {
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "contract_kind": "structure",
+                  "review_records": [],
+                  "rules": [
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                      "kind": "invariant",
+                      "predicate": {
+                        "left": {
+                          "left": {
+                            "op": "int",
+                            "value": 0
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 1
+                          }
+                        }
+                      },
+                      "rule_hash": "ae0dc69d55bf1e093467d7300c34e5a947bb08156a76f5a83f9aa31c345b4026"
+                    },
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                      "kind": "transition",
+                      "predicate": {
+                        "left": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "before"
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "after"
+                        }
+                      },
+                      "rule_hash": "f40f327b1b8c59e189ed7f38aaaa6aaa9322031aeb17de77b4488481f01350b6"
+                    }
+                  ],
+                  "state_signature": {
+                    "compatibility": "static",
+                    "roles": [
+                      {
+                        "name": "self",
+                        "shape": {
+                          "fields": [
+                            {
+                              "path": [
+                                "cell",
+                                "phase"
+                              ],
+                              "type": "I64"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "user_request_texts": []
+                },
+                "evidence": {
+                  "check_boundary": "operation_exit",
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "implementation_hash": "4d0411de35abe509ee76c6370af7f17e10c7b28f3fc96ad55b962e9009b9cc79",
+                  "kind": "state_contract",
+                  "reason": "the verifier has no model for the required structure state checks",
+                  "rule_hash": "ae0dc69d55bf1e093467d7300c34e5a947bb08156a76f5a83f9aa31c345b4026",
+                  "rule_kind": "invariant",
+                  "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                  "structure_name": "owned_state_nested.Open"
+                },
+                "function": {
+                  "arch": "",
+                  "canonical_body": "{ self.cell.phase = 1i64; }",
+                  "function_signature": {
+                    "function_signature_content": "(self: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf\"}}) -> Unit",
+                    "function_signature_hash": "e9e3383d6bb73731b4e51e222a37b7afc844f6471143abf4e3707a5e0984c251",
+                    "typed_signature": {
+                      "parameters": [
+                        {
+                          "name": "self",
+                          "type": {
+                            "borrow": "exclusive",
+                            "type": {
+                              "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf"
+                            }
+                          }
+                        }
+                      ],
+                      "result": "Unit"
+                    }
+                  },
+                  "function_signature_hash": "e9e3383d6bb73731b4e51e222a37b7afc844f6471143abf4e3707a5e0984c251",
+                  "impl_hash": "4d0411de35abe509ee76c6370af7f17e10c7b28f3fc96ad55b962e9009b9cc79",
+                  "os": "",
+                  "provided_contract": {
+                    "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "contract_kind": "function",
+                    "review_records": [],
+                    "rules": [],
+                    "user_request_texts": []
+                  },
+                  "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+                },
+                "kind": "unsupported-state-contract",
+                "structure": {
+                  "canonical_declaration": {
+                    "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                    "copy_policy": "forbidden",
+                    "fields": [
+                      {
+                        "name": "cell",
+                        "type": {
+                          "struct_impl_hash": "5f272d7c575986365d76374548611a9ea15b62a2f5de587054d35a407a8afb13"
+                        }
+                      }
+                    ],
+                    "name": "owned_state_nested.Open",
+                    "parents": []
+                  },
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                  "type_hash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+                }
+              },
+              {
+                "contract": {
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "contract_kind": "structure",
+                  "review_records": [],
+                  "rules": [
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                      "kind": "invariant",
+                      "predicate": {
+                        "left": {
+                          "left": {
+                            "op": "int",
+                            "value": 0
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 1
+                          }
+                        }
+                      },
+                      "rule_hash": "ae0dc69d55bf1e093467d7300c34e5a947bb08156a76f5a83f9aa31c345b4026"
+                    },
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                      "kind": "transition",
+                      "predicate": {
+                        "left": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "before"
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "after"
+                        }
+                      },
+                      "rule_hash": "f40f327b1b8c59e189ed7f38aaaa6aaa9322031aeb17de77b4488481f01350b6"
+                    }
+                  ],
+                  "state_signature": {
+                    "compatibility": "static",
+                    "roles": [
+                      {
+                        "name": "self",
+                        "shape": {
+                          "fields": [
+                            {
+                              "path": [
+                                "cell",
+                                "phase"
+                              ],
+                              "type": "I64"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "user_request_texts": []
+                },
+                "evidence": {
+                  "check_boundary": "operation_exit",
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "implementation_hash": "4d0411de35abe509ee76c6370af7f17e10c7b28f3fc96ad55b962e9009b9cc79",
+                  "kind": "state_contract",
+                  "reason": "the verifier has no model for the required structure state checks",
+                  "rule_hash": "f40f327b1b8c59e189ed7f38aaaa6aaa9322031aeb17de77b4488481f01350b6",
+                  "rule_kind": "transition",
+                  "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                  "structure_name": "owned_state_nested.Open"
+                },
+                "function": {
+                  "arch": "",
+                  "canonical_body": "{ self.cell.phase = 1i64; }",
+                  "function_signature": {
+                    "function_signature_content": "(self: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf\"}}) -> Unit",
+                    "function_signature_hash": "e9e3383d6bb73731b4e51e222a37b7afc844f6471143abf4e3707a5e0984c251",
+                    "typed_signature": {
+                      "parameters": [
+                        {
+                          "name": "self",
+                          "type": {
+                            "borrow": "exclusive",
+                            "type": {
+                              "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf"
+                            }
+                          }
+                        }
+                      ],
+                      "result": "Unit"
+                    }
+                  },
+                  "function_signature_hash": "e9e3383d6bb73731b4e51e222a37b7afc844f6471143abf4e3707a5e0984c251",
+                  "impl_hash": "4d0411de35abe509ee76c6370af7f17e10c7b28f3fc96ad55b962e9009b9cc79",
+                  "os": "",
+                  "provided_contract": {
+                    "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "contract_kind": "function",
+                    "review_records": [],
+                    "rules": [],
+                    "user_request_texts": []
+                  },
+                  "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+                },
+                "kind": "unsupported-state-contract",
+                "structure": {
+                  "canonical_declaration": {
+                    "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                    "copy_policy": "forbidden",
+                    "fields": [
+                      {
+                        "name": "cell",
+                        "type": {
+                          "struct_impl_hash": "5f272d7c575986365d76374548611a9ea15b62a2f5de587054d35a407a8afb13"
+                        }
+                      }
+                    ],
+                    "name": "owned_state_nested.Open",
+                    "parents": []
+                  },
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                  "type_hash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+                }
+              },
+              {
+                "contract": {
+                  "contract_hash": "7112271774cf0dcb687c1a087f7a2dbb5a2e49dbdd340a37126f1e162ee28c1f",
+                  "contract_kind": "structure",
+                  "review_records": [],
+                  "rules": [
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "7112271774cf0dcb687c1a087f7a2dbb5a2e49dbdd340a37126f1e162ee28c1f",
+                      "kind": "invariant",
+                      "predicate": {
+                        "left": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        },
+                        "op": "binary",
+                        "operator": "eq",
+                        "right": {
+                          "op": "int",
+                          "value": 1
+                        }
+                      },
+                      "rule_hash": "25db62a903ebce777a061c3c174e3afc4da69df9bcbff6ea07ab00617a447a92"
+                    }
+                  ],
+                  "state_signature": {
+                    "compatibility": "static",
+                    "roles": [
+                      {
+                        "name": "self",
+                        "shape": {
+                          "fields": [
+                            {
+                              "path": [
+                                "cell",
+                                "phase"
+                              ],
+                              "type": "I64"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "user_request_texts": []
+                },
+                "evidence": {
+                  "check_boundary": "operation_exit",
+                  "contract_hash": "7112271774cf0dcb687c1a087f7a2dbb5a2e49dbdd340a37126f1e162ee28c1f",
+                  "implementation_hash": "d8f8e38b263119ea6bd7d7f8ac3a09e37dc613924edd52516315ad8270a61b5e",
+                  "kind": "state_contract",
+                  "reason": "the verifier has no model for the required structure state checks",
+                  "rule_hash": "25db62a903ebce777a061c3c174e3afc4da69df9bcbff6ea07ab00617a447a92",
+                  "rule_kind": "invariant",
+                  "struct_impl_hash": "a531a0b3a4ac6399326db45e695e9607a80f52d531b09323bc30e2cbeee728f3",
+                  "structure_name": "owned_state_nested.Settled"
+                },
+                "function": {
+                  "arch": "",
+                  "canonical_body": "{ Record_a531a0b3a4ac6399326db45e695e9607a80f52d531b09323bc30e2cbeee728f3 { cell : Record_5f272d7c575986365d76374548611a9ea15b62a2f5de587054d35a407a8afb13 { phase : 1i64 , amount : owner . cell . amount } } }",
+                  "function_signature": {
+                    "function_signature_content": "(owner: {\"struct_impl_hash\":\"e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf\"}) -> {\"struct_impl_hash\":\"a531a0b3a4ac6399326db45e695e9607a80f52d531b09323bc30e2cbeee728f3\"}",
+                    "function_signature_hash": "20b7512e0f0f3743b0355cffc904b75be56cdea594de3d35f5cef131bbf0e2ad",
+                    "typed_signature": {
+                      "parameters": [
+                        {
+                          "name": "owner",
+                          "type": {
+                            "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf"
+                          }
+                        }
+                      ],
+                      "result": {
+                        "struct_impl_hash": "a531a0b3a4ac6399326db45e695e9607a80f52d531b09323bc30e2cbeee728f3"
+                      }
+                    }
+                  },
+                  "function_signature_hash": "20b7512e0f0f3743b0355cffc904b75be56cdea594de3d35f5cef131bbf0e2ad",
+                  "impl_hash": "d8f8e38b263119ea6bd7d7f8ac3a09e37dc613924edd52516315ad8270a61b5e",
+                  "os": "",
+                  "provided_contract": {
+                    "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "contract_kind": "function",
+                    "review_records": [],
+                    "rules": [],
+                    "user_request_texts": []
+                  },
+                  "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+                },
+                "kind": "unsupported-state-contract",
+                "structure": {
+                  "canonical_declaration": {
+                    "contract_hash": "7112271774cf0dcb687c1a087f7a2dbb5a2e49dbdd340a37126f1e162ee28c1f",
+                    "copy_policy": "forbidden",
+                    "fields": [
+                      {
+                        "name": "cell",
+                        "type": {
+                          "struct_impl_hash": "5f272d7c575986365d76374548611a9ea15b62a2f5de587054d35a407a8afb13"
+                        }
+                      }
+                    ],
+                    "name": "owned_state_nested.Settled",
+                    "parents": []
+                  },
+                  "contract_hash": "7112271774cf0dcb687c1a087f7a2dbb5a2e49dbdd340a37126f1e162ee28c1f",
+                  "struct_impl_hash": "a531a0b3a4ac6399326db45e695e9607a80f52d531b09323bc30e2cbeee728f3",
+                  "type_hash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+                }
+              },
+              {
+                "contract": {
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "contract_kind": "structure",
+                  "review_records": [],
+                  "rules": [
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                      "kind": "invariant",
+                      "predicate": {
+                        "left": {
+                          "left": {
+                            "op": "int",
+                            "value": 0
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 1
+                          }
+                        }
+                      },
+                      "rule_hash": "ae0dc69d55bf1e093467d7300c34e5a947bb08156a76f5a83f9aa31c345b4026"
+                    },
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                      "kind": "transition",
+                      "predicate": {
+                        "left": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "before"
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "after"
+                        }
+                      },
+                      "rule_hash": "f40f327b1b8c59e189ed7f38aaaa6aaa9322031aeb17de77b4488481f01350b6"
+                    }
+                  ],
+                  "state_signature": {
+                    "compatibility": "static",
+                    "roles": [
+                      {
+                        "name": "self",
+                        "shape": {
+                          "fields": [
+                            {
+                              "path": [
+                                "cell",
+                                "phase"
+                              ],
+                              "type": "I64"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "user_request_texts": []
+                },
+                "evidence": {
+                  "check_boundary": "operation_exit",
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "implementation_hash": "d8f8e38b263119ea6bd7d7f8ac3a09e37dc613924edd52516315ad8270a61b5e",
+                  "kind": "state_contract",
+                  "reason": "the verifier has no model for the required structure state checks",
+                  "rule_hash": "ae0dc69d55bf1e093467d7300c34e5a947bb08156a76f5a83f9aa31c345b4026",
+                  "rule_kind": "invariant",
+                  "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                  "structure_name": "owned_state_nested.Open"
+                },
+                "function": {
+                  "arch": "",
+                  "canonical_body": "{ Record_a531a0b3a4ac6399326db45e695e9607a80f52d531b09323bc30e2cbeee728f3 { cell : Record_5f272d7c575986365d76374548611a9ea15b62a2f5de587054d35a407a8afb13 { phase : 1i64 , amount : owner . cell . amount } } }",
+                  "function_signature": {
+                    "function_signature_content": "(owner: {\"struct_impl_hash\":\"e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf\"}) -> {\"struct_impl_hash\":\"a531a0b3a4ac6399326db45e695e9607a80f52d531b09323bc30e2cbeee728f3\"}",
+                    "function_signature_hash": "20b7512e0f0f3743b0355cffc904b75be56cdea594de3d35f5cef131bbf0e2ad",
+                    "typed_signature": {
+                      "parameters": [
+                        {
+                          "name": "owner",
+                          "type": {
+                            "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf"
+                          }
+                        }
+                      ],
+                      "result": {
+                        "struct_impl_hash": "a531a0b3a4ac6399326db45e695e9607a80f52d531b09323bc30e2cbeee728f3"
+                      }
+                    }
+                  },
+                  "function_signature_hash": "20b7512e0f0f3743b0355cffc904b75be56cdea594de3d35f5cef131bbf0e2ad",
+                  "impl_hash": "d8f8e38b263119ea6bd7d7f8ac3a09e37dc613924edd52516315ad8270a61b5e",
+                  "os": "",
+                  "provided_contract": {
+                    "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "contract_kind": "function",
+                    "review_records": [],
+                    "rules": [],
+                    "user_request_texts": []
+                  },
+                  "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+                },
+                "kind": "unsupported-state-contract",
+                "structure": {
+                  "canonical_declaration": {
+                    "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                    "copy_policy": "forbidden",
+                    "fields": [
+                      {
+                        "name": "cell",
+                        "type": {
+                          "struct_impl_hash": "5f272d7c575986365d76374548611a9ea15b62a2f5de587054d35a407a8afb13"
+                        }
+                      }
+                    ],
+                    "name": "owned_state_nested.Open",
+                    "parents": []
+                  },
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                  "type_hash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+                }
+              },
+              {
+                "contract": {
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "contract_kind": "structure",
+                  "review_records": [],
+                  "rules": [
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                      "kind": "invariant",
+                      "predicate": {
+                        "left": {
+                          "left": {
+                            "op": "int",
+                            "value": 0
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 1
+                          }
+                        }
+                      },
+                      "rule_hash": "ae0dc69d55bf1e093467d7300c34e5a947bb08156a76f5a83f9aa31c345b4026"
+                    },
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                      "kind": "transition",
+                      "predicate": {
+                        "left": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "before"
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "after"
+                        }
+                      },
+                      "rule_hash": "f40f327b1b8c59e189ed7f38aaaa6aaa9322031aeb17de77b4488481f01350b6"
+                    }
+                  ],
+                  "state_signature": {
+                    "compatibility": "static",
+                    "roles": [
+                      {
+                        "name": "self",
+                        "shape": {
+                          "fields": [
+                            {
+                              "path": [
+                                "cell",
+                                "phase"
+                              ],
+                              "type": "I64"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "user_request_texts": []
+                },
+                "evidence": {
+                  "check_boundary": "operation_exit",
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "implementation_hash": "d8f8e38b263119ea6bd7d7f8ac3a09e37dc613924edd52516315ad8270a61b5e",
+                  "kind": "state_contract",
+                  "reason": "the verifier has no model for the required structure state checks",
+                  "rule_hash": "f40f327b1b8c59e189ed7f38aaaa6aaa9322031aeb17de77b4488481f01350b6",
+                  "rule_kind": "transition",
+                  "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                  "structure_name": "owned_state_nested.Open"
+                },
+                "function": {
+                  "arch": "",
+                  "canonical_body": "{ Record_a531a0b3a4ac6399326db45e695e9607a80f52d531b09323bc30e2cbeee728f3 { cell : Record_5f272d7c575986365d76374548611a9ea15b62a2f5de587054d35a407a8afb13 { phase : 1i64 , amount : owner . cell . amount } } }",
+                  "function_signature": {
+                    "function_signature_content": "(owner: {\"struct_impl_hash\":\"e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf\"}) -> {\"struct_impl_hash\":\"a531a0b3a4ac6399326db45e695e9607a80f52d531b09323bc30e2cbeee728f3\"}",
+                    "function_signature_hash": "20b7512e0f0f3743b0355cffc904b75be56cdea594de3d35f5cef131bbf0e2ad",
+                    "typed_signature": {
+                      "parameters": [
+                        {
+                          "name": "owner",
+                          "type": {
+                            "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf"
+                          }
+                        }
+                      ],
+                      "result": {
+                        "struct_impl_hash": "a531a0b3a4ac6399326db45e695e9607a80f52d531b09323bc30e2cbeee728f3"
+                      }
+                    }
+                  },
+                  "function_signature_hash": "20b7512e0f0f3743b0355cffc904b75be56cdea594de3d35f5cef131bbf0e2ad",
+                  "impl_hash": "d8f8e38b263119ea6bd7d7f8ac3a09e37dc613924edd52516315ad8270a61b5e",
+                  "os": "",
+                  "provided_contract": {
+                    "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "contract_kind": "function",
+                    "review_records": [],
+                    "rules": [],
+                    "user_request_texts": []
+                  },
+                  "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+                },
+                "kind": "unsupported-state-contract",
+                "structure": {
+                  "canonical_declaration": {
+                    "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                    "copy_policy": "forbidden",
+                    "fields": [
+                      {
+                        "name": "cell",
+                        "type": {
+                          "struct_impl_hash": "5f272d7c575986365d76374548611a9ea15b62a2f5de587054d35a407a8afb13"
+                        }
+                      }
+                    ],
+                    "name": "owned_state_nested.Open",
+                    "parents": []
+                  },
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                  "type_hash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+                }
+              },
+              {
+                "contract": {
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "contract_kind": "structure",
+                  "review_records": [],
+                  "rules": [
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                      "kind": "invariant",
+                      "predicate": {
+                        "left": {
+                          "left": {
+                            "op": "int",
+                            "value": 0
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 1
+                          }
+                        }
+                      },
+                      "rule_hash": "ae0dc69d55bf1e093467d7300c34e5a947bb08156a76f5a83f9aa31c345b4026"
+                    },
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                      "kind": "transition",
+                      "predicate": {
+                        "left": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "before"
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "after"
+                        }
+                      },
+                      "rule_hash": "f40f327b1b8c59e189ed7f38aaaa6aaa9322031aeb17de77b4488481f01350b6"
+                    }
+                  ],
+                  "state_signature": {
+                    "compatibility": "static",
+                    "roles": [
+                      {
+                        "name": "self",
+                        "shape": {
+                          "fields": [
+                            {
+                              "path": [
+                                "cell",
+                                "phase"
+                              ],
+                              "type": "I64"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "user_request_texts": []
+                },
+                "evidence": {
+                  "check_boundary": "operation_exit",
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "implementation_hash": "e33a10678d6a8b30eaa47ed8b1b3c0195c9fa216dd7ac694887181f238cb50b0",
+                  "kind": "state_contract",
+                  "reason": "the verifier has no model for the required structure state checks",
+                  "rule_hash": "ae0dc69d55bf1e093467d7300c34e5a947bb08156a76f5a83f9aa31c345b4026",
+                  "rule_kind": "invariant",
+                  "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                  "structure_name": "owned_state_nested.Open"
+                },
+                "function": {
+                  "arch": "",
+                  "canonical_body": "{ Record_e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf { cell : Record_5f272d7c575986365d76374548611a9ea15b62a2f5de587054d35a407a8afb13 { phase : 0i64 , amount : 7i64 } } }",
+                  "function_signature": {
+                    "function_signature_content": "() -> {\"struct_impl_hash\":\"e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf\"}",
+                    "function_signature_hash": "6a5ad86bacead442a516575d2166315328fef530822004c4027c9354be94a2fe",
+                    "typed_signature": {
+                      "parameters": [],
+                      "result": {
+                        "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf"
+                      }
+                    }
+                  },
+                  "function_signature_hash": "6a5ad86bacead442a516575d2166315328fef530822004c4027c9354be94a2fe",
+                  "impl_hash": "e33a10678d6a8b30eaa47ed8b1b3c0195c9fa216dd7ac694887181f238cb50b0",
+                  "os": "",
+                  "provided_contract": {
+                    "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "contract_kind": "function",
+                    "review_records": [],
+                    "rules": [],
+                    "user_request_texts": []
+                  },
+                  "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+                },
+                "kind": "unsupported-state-contract",
+                "structure": {
+                  "canonical_declaration": {
+                    "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                    "copy_policy": "forbidden",
+                    "fields": [
+                      {
+                        "name": "cell",
+                        "type": {
+                          "struct_impl_hash": "5f272d7c575986365d76374548611a9ea15b62a2f5de587054d35a407a8afb13"
+                        }
+                      }
+                    ],
+                    "name": "owned_state_nested.Open",
+                    "parents": []
+                  },
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                  "type_hash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+                }
+              },
+              {
+                "contract": {
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "contract_kind": "structure",
+                  "review_records": [],
+                  "rules": [
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                      "kind": "invariant",
+                      "predicate": {
+                        "left": {
+                          "left": {
+                            "op": "int",
+                            "value": 0
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "phase"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 1
+                          }
+                        }
+                      },
+                      "rule_hash": "ae0dc69d55bf1e093467d7300c34e5a947bb08156a76f5a83f9aa31c345b4026"
+                    },
+                    {
+                      "check_boundary": "operation_exit",
+                      "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                      "kind": "transition",
+                      "predicate": {
+                        "left": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "before"
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "phase"
+                          ],
+                          "role": "self",
+                          "state": "after"
+                        }
+                      },
+                      "rule_hash": "f40f327b1b8c59e189ed7f38aaaa6aaa9322031aeb17de77b4488481f01350b6"
+                    }
+                  ],
+                  "state_signature": {
+                    "compatibility": "static",
+                    "roles": [
+                      {
+                        "name": "self",
+                        "shape": {
+                          "fields": [
+                            {
+                              "path": [
+                                "cell",
+                                "phase"
+                              ],
+                              "type": "I64"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "user_request_texts": []
+                },
+                "evidence": {
+                  "check_boundary": "operation_exit",
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "implementation_hash": "e33a10678d6a8b30eaa47ed8b1b3c0195c9fa216dd7ac694887181f238cb50b0",
+                  "kind": "state_contract",
+                  "reason": "the verifier has no model for the required structure state checks",
+                  "rule_hash": "f40f327b1b8c59e189ed7f38aaaa6aaa9322031aeb17de77b4488481f01350b6",
+                  "rule_kind": "transition",
+                  "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                  "structure_name": "owned_state_nested.Open"
+                },
+                "function": {
+                  "arch": "",
+                  "canonical_body": "{ Record_e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf { cell : Record_5f272d7c575986365d76374548611a9ea15b62a2f5de587054d35a407a8afb13 { phase : 0i64 , amount : 7i64 } } }",
+                  "function_signature": {
+                    "function_signature_content": "() -> {\"struct_impl_hash\":\"e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf\"}",
+                    "function_signature_hash": "6a5ad86bacead442a516575d2166315328fef530822004c4027c9354be94a2fe",
+                    "typed_signature": {
+                      "parameters": [],
+                      "result": {
+                        "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf"
+                      }
+                    }
+                  },
+                  "function_signature_hash": "6a5ad86bacead442a516575d2166315328fef530822004c4027c9354be94a2fe",
+                  "impl_hash": "e33a10678d6a8b30eaa47ed8b1b3c0195c9fa216dd7ac694887181f238cb50b0",
+                  "os": "",
+                  "provided_contract": {
+                    "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "contract_kind": "function",
+                    "review_records": [],
+                    "rules": [],
+                    "user_request_texts": []
+                  },
+                  "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+                },
+                "kind": "unsupported-state-contract",
+                "structure": {
+                  "canonical_declaration": {
+                    "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                    "copy_policy": "forbidden",
+                    "fields": [
+                      {
+                        "name": "cell",
+                        "type": {
+                          "struct_impl_hash": "5f272d7c575986365d76374548611a9ea15b62a2f5de587054d35a407a8afb13"
+                        }
+                      }
+                    ],
+                    "name": "owned_state_nested.Open",
+                    "parents": []
+                  },
+                  "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                  "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                  "type_hash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+                }
+              }
+            ],
+            "report": {
+              "message": "required obligations are unsupported",
+              "ok": false,
+              "report": {
+                "checks": [],
+                "managed_region_checks": [],
+                "no_behavioral_obligations": [],
+                "primitive_boundaries": [],
+                "record_result_checks": [],
+                "reused_state_checks": 2,
+                "state_compatibility_checks": [
+                  {
+                    "contract_hash": "7112271774cf0dcb687c1a087f7a2dbb5a2e49dbdd340a37126f1e162ee28c1f",
+                    "kind": "state_compatibility",
+                    "mode": "static",
+                    "rule_hashes": [
+                      "25db62a903ebce777a061c3c174e3afc4da69df9bcbff6ea07ab00617a447a92"
+                    ],
+                    "status": "VERIFIED",
+                    "witness": [
+                      {
+                        "path": [
+                          "cell",
+                          "phase"
+                        ],
+                        "role": "self",
+                        "value": "1"
+                      }
+                    ]
+                  },
+                  {
+                    "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                    "kind": "state_compatibility",
+                    "mode": "static",
+                    "rule_hashes": [
+                      "ae0dc69d55bf1e093467d7300c34e5a947bb08156a76f5a83f9aa31c345b4026"
+                    ],
+                    "status": "VERIFIED",
+                    "witness": [
+                      {
+                        "path": [
+                          "cell",
+                          "phase"
+                        ],
+                        "role": "self",
+                        "value": "0"
+                      }
+                    ]
+                  }
+                ],
+                "state_composition_checks": [],
+                "state_construction_checks": [],
+                "state_mutation_checks": [],
+                "state_solver": {
+                  "name": "Z3",
+                  "version": "4.13.3"
+                },
+                "status": "UNSUPPORTED",
+                "unsupported": [
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                    "implementation_hash": "4d0411de35abe509ee76c6370af7f17e10c7b28f3fc96ad55b962e9009b9cc79",
+                    "kind": "state_contract",
+                    "reason": "the verifier has no model for the required structure state checks",
+                    "rule_hash": "ae0dc69d55bf1e093467d7300c34e5a947bb08156a76f5a83f9aa31c345b4026",
+                    "rule_kind": "invariant",
+                    "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                    "structure_name": "owned_state_nested.Open"
+                  },
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                    "implementation_hash": "4d0411de35abe509ee76c6370af7f17e10c7b28f3fc96ad55b962e9009b9cc79",
+                    "kind": "state_contract",
+                    "reason": "the verifier has no model for the required structure state checks",
+                    "rule_hash": "f40f327b1b8c59e189ed7f38aaaa6aaa9322031aeb17de77b4488481f01350b6",
+                    "rule_kind": "transition",
+                    "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                    "structure_name": "owned_state_nested.Open"
+                  },
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "7112271774cf0dcb687c1a087f7a2dbb5a2e49dbdd340a37126f1e162ee28c1f",
+                    "implementation_hash": "d8f8e38b263119ea6bd7d7f8ac3a09e37dc613924edd52516315ad8270a61b5e",
+                    "kind": "state_contract",
+                    "reason": "the verifier has no model for the required structure state checks",
+                    "rule_hash": "25db62a903ebce777a061c3c174e3afc4da69df9bcbff6ea07ab00617a447a92",
+                    "rule_kind": "invariant",
+                    "struct_impl_hash": "a531a0b3a4ac6399326db45e695e9607a80f52d531b09323bc30e2cbeee728f3",
+                    "structure_name": "owned_state_nested.Settled"
+                  },
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                    "implementation_hash": "d8f8e38b263119ea6bd7d7f8ac3a09e37dc613924edd52516315ad8270a61b5e",
+                    "kind": "state_contract",
+                    "reason": "the verifier has no model for the required structure state checks",
+                    "rule_hash": "ae0dc69d55bf1e093467d7300c34e5a947bb08156a76f5a83f9aa31c345b4026",
+                    "rule_kind": "invariant",
+                    "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                    "structure_name": "owned_state_nested.Open"
+                  },
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                    "implementation_hash": "d8f8e38b263119ea6bd7d7f8ac3a09e37dc613924edd52516315ad8270a61b5e",
+                    "kind": "state_contract",
+                    "reason": "the verifier has no model for the required structure state checks",
+                    "rule_hash": "f40f327b1b8c59e189ed7f38aaaa6aaa9322031aeb17de77b4488481f01350b6",
+                    "rule_kind": "transition",
+                    "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                    "structure_name": "owned_state_nested.Open"
+                  },
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                    "implementation_hash": "e33a10678d6a8b30eaa47ed8b1b3c0195c9fa216dd7ac694887181f238cb50b0",
+                    "kind": "state_contract",
+                    "reason": "the verifier has no model for the required structure state checks",
+                    "rule_hash": "ae0dc69d55bf1e093467d7300c34e5a947bb08156a76f5a83f9aa31c345b4026",
+                    "rule_kind": "invariant",
+                    "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                    "structure_name": "owned_state_nested.Open"
+                  },
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "b428a46894029c5e5fa974d39a003ffeb3fcbf902910ac14a7777c5b73197c0f",
+                    "implementation_hash": "e33a10678d6a8b30eaa47ed8b1b3c0195c9fa216dd7ac694887181f238cb50b0",
+                    "kind": "state_contract",
+                    "reason": "the verifier has no model for the required structure state checks",
+                    "rule_hash": "f40f327b1b8c59e189ed7f38aaaa6aaa9322031aeb17de77b4488481f01350b6",
+                    "rule_kind": "transition",
+                    "struct_impl_hash": "e3bcddeeeb25c26c5bc3a9d5e0af99829f2e89f3b93aeece3987a026d1687ecf",
+                    "structure_name": "owned_state_nested.Open"
+                  }
+                ]
+              }
+            },
+            "revision": 1,
+            "run_id_count": 7
+          }
+        },
+        "stage": "commit_workspace",
+        "verification": "UNSUPPORTED"
+      },
+      "category": "composition",
+      "layout": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "id": "rules_open",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "left": {
+                    "op": "int",
+                    "value": 0
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "field",
+                    "path": [
+                      "cell",
+                      "phase"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  }
+                },
+                "op": "binary",
+                "operator": "and",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "cell",
+                      "phase"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "transition",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "cell",
+                    "phase"
+                  ],
+                  "role": "self",
+                  "state": "before"
+                },
+                "op": "binary",
+                "operator": "le",
+                "right": {
+                  "op": "field",
+                  "path": [
+                    "cell",
+                    "phase"
+                  ],
+                  "role": "self",
+                  "state": "after"
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "cell",
+                        "phase"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "rules_settled",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "cell",
+                    "phase"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "eq",
+                "right": {
+                  "op": "int",
+                  "value": 1
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "cell",
+                        "phase"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "phase",
+              "type": "I64"
+            },
+            {
+              "name": "amount",
+              "type": "I64"
+            }
+          ],
+          "id": "cell",
+          "name": "owned_state_nested.Cell",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "owned_state_nested.Cell",
+          "op": "bind_structure",
+          "structure": {
+            "local": "cell"
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "rules_open"
+          },
+          "copy_policy": "forbidden",
+          "fields": [
+            {
+              "name": "cell",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "cell"
+                }
+              }
+            }
+          ],
+          "id": "open",
+          "name": "owned_state_nested.Open",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "owned_state_nested.Open",
+          "op": "bind_structure",
+          "structure": {
+            "local": "open"
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "rules_settled"
+          },
+          "copy_policy": "forbidden",
+          "fields": [
+            {
+              "name": "cell",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "cell"
+                }
+              }
+            }
+          ],
+          "id": "settled",
+          "name": "owned_state_nested.Settled",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "owned_state_nested.Settled",
+          "op": "bind_structure",
+          "structure": {
+            "local": "settled"
+          }
+        },
+        {
+          "canonical_body": "{ record::owned_state_nested::Open { cell: record::owned_state_nested::Cell { phase: 0i64, amount: 7i64 } } }",
+          "id": "make",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "() -> Structure<owned_state_nested.Open>"
+        },
+        {
+          "id": "make_api",
+          "name": "make",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "make"
+          },
+          "interface": {
+            "local": "make_api"
+          },
+          "op": "bind"
+        },
+        {
+          "canonical_body": "{ self.cell.phase = 1i64; }",
+          "id": "advance",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(self: {\"borrow\":\"exclusive\",\"type\":\"Structure<owned_state_nested.Open>\"}) -> Unit"
+        },
+        {
+          "id": "advance_api",
+          "name": "advance",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "advance"
+          },
+          "interface": {
+            "local": "advance_api"
+          },
+          "op": "bind"
+        },
+        {
+          "canonical_body": "{ record::owned_state_nested::Settled { cell: record::owned_state_nested::Cell { phase: 1i64, amount: owner.cell.amount } } }",
+          "id": "settle",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(owner: Structure<owned_state_nested.Open>) -> Structure<owned_state_nested.Settled>"
+        },
+        {
+          "id": "settle_api",
+          "name": "settle",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "settle"
+          },
+          "interface": {
+            "local": "settle_api"
+          },
+          "op": "bind"
+        }
+      ],
+      "phase_projection": [
+        "cell",
+        "phase"
+      ]
+    },
+    "receiver_only/flat": {
+      "alternate": {
+        "implementation": "a91ebc36508934c74874f3b47246d459469404d683b4e7714af8c323505296d6",
+        "interface": "2d5a1b3177a4c7202536f73e4a6db9de12ed93983c15feef5772a8b4edd685d7",
+        "mutations": [
+          {
+            "check_boundary": "operation_exit",
+            "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+            "implementation_hash": "a91ebc36508934c74874f3b47246d459469404d683b4e7714af8c323505296d6",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "phase"
+              ]
+            ],
+            "rule_hash": "902b79722fc2aafe922e11e0199a603ae928e8ca7a6adf05e1ef39a7314d2619",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "struct_impl_hash": "96ff62354d375c3b646dfbc464ed6615b20cb83828bd474ad84a445edd194b63",
+            "write": null,
+            "writes": [
+              [
+                "phase"
+              ],
+              [
+                "phase"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "operation_exit",
+            "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+            "implementation_hash": "a91ebc36508934c74874f3b47246d459469404d683b4e7714af8c323505296d6",
+            "kind": "structure_mutation",
+            "reads": [
+              [
+                "phase"
+              ]
+            ],
+            "rule_hash": "ce9d50c28a666d5288e0178bc351147ed70bfedece4afde3cf1af58628a7c721",
+            "rule_kind": "transition",
+            "status": "VERIFIED",
+            "struct_impl_hash": "96ff62354d375c3b646dfbc464ed6615b20cb83828bd474ad84a445edd194b63",
+            "write": null,
+            "writes": [
+              [
+                "phase"
+              ],
+              [
+                "phase"
+              ]
+            ]
+          }
+        ],
+        "native": {
+          "0": {
+            "abi_exports": {
+              "advance": "llmlang_source_a91ebc36508934c74874f3b47246d459469404d683b4e7714af8c323505296d6",
+              "make": "llmlang_source_db7f13056c8fca32888f2572e52ac499a57f67f0df3b4a9543f19ec54442ecdd"
+            },
+            "observed_phase_payload": [
+              [
+                0,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ]
+            ],
+            "positive_source_sha256": "d4324503792234e9a8c2a679c0b03e907e9133565c1b5a9bda51574d130aad2a",
+            "type_controls": {
+              "use-after-move": {
+                "code": "E0382",
+                "diagnostic": "borrow of moved value: `open`",
+                "source_sha256": "7317e172ffd158a714f29b0f730b92812454407344c876c3157220f99e0e1460"
+              }
+            }
+          },
+          "3": {
+            "abi_exports": {
+              "advance": "llmlang_source_a91ebc36508934c74874f3b47246d459469404d683b4e7714af8c323505296d6",
+              "make": "llmlang_source_db7f13056c8fca32888f2572e52ac499a57f67f0df3b4a9543f19ec54442ecdd"
+            },
+            "observed_phase_payload": [
+              [
+                0,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ]
+            ],
+            "positive_source_sha256": "d4324503792234e9a8c2a679c0b03e907e9133565c1b5a9bda51574d130aad2a",
+            "type_controls": {
+              "use-after-move": {
+                "code": "E0382",
+                "diagnostic": "borrow of moved value: `open`",
+                "source_sha256": "7317e172ffd158a714f29b0f730b92812454407344c876c3157220f99e0e1460"
+              }
+            }
+          }
+        },
+        "previous_implementation": "69cfc0ba4642de161795391ded2b9465cab832d4685b42e023fd3decedfda867",
+        "stage": "published"
+      },
+      "base": {
+        "constructor_checks": [
+          {
+            "check_boundary": "operation_exit",
+            "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+            "implementation_hash": "db7f13056c8fca32888f2572e52ac499a57f67f0df3b4a9543f19ec54442ecdd",
+            "kind": "structure_construction",
+            "rule_hash": "902b79722fc2aafe922e11e0199a603ae928e8ca7a6adf05e1ef39a7314d2619",
+            "state": {
+              "amount": 7,
+              "phase": 0
+            },
+            "status": "VERIFIED",
+            "struct_impl_hash": "96ff62354d375c3b646dfbc464ed6615b20cb83828bd474ad84a445edd194b63"
+          }
+        ],
+        "identities": {
+          "advance": "69cfc0ba4642de161795391ded2b9465cab832d4685b42e023fd3decedfda867",
+          "advance_api": "2d5a1b3177a4c7202536f73e4a6db9de12ed93983c15feef5772a8b4edd685d7",
+          "make": "db7f13056c8fca32888f2572e52ac499a57f67f0df3b4a9543f19ec54442ecdd",
+          "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+          "open": "96ff62354d375c3b646dfbc464ed6615b20cb83828bd474ad84a445edd194b63",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "rules_open": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5"
+        },
+        "mutations": [
+          {
+            "check_boundary": "operation_exit",
+            "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+            "implementation_hash": "69cfc0ba4642de161795391ded2b9465cab832d4685b42e023fd3decedfda867",
+            "kind": "structure_mutation",
+            "reads": [],
+            "rule_hash": "902b79722fc2aafe922e11e0199a603ae928e8ca7a6adf05e1ef39a7314d2619",
+            "rule_kind": "invariant",
+            "status": "VERIFIED",
+            "struct_impl_hash": "96ff62354d375c3b646dfbc464ed6615b20cb83828bd474ad84a445edd194b63",
+            "write": [
+              "phase"
+            ],
+            "writes": [
+              [
+                "phase"
+              ]
+            ]
+          },
+          {
+            "check_boundary": "operation_exit",
+            "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+            "implementation_hash": "69cfc0ba4642de161795391ded2b9465cab832d4685b42e023fd3decedfda867",
+            "kind": "structure_mutation",
+            "reads": [],
+            "rule_hash": "ce9d50c28a666d5288e0178bc351147ed70bfedece4afde3cf1af58628a7c721",
+            "rule_kind": "transition",
+            "status": "VERIFIED",
+            "struct_impl_hash": "96ff62354d375c3b646dfbc464ed6615b20cb83828bd474ad84a445edd194b63",
+            "write": [
+              "phase"
+            ],
+            "writes": [
+              [
+                "phase"
+              ]
+            ]
+          }
+        ],
+        "native": {
+          "0": {
+            "abi_exports": {
+              "advance": "llmlang_source_69cfc0ba4642de161795391ded2b9465cab832d4685b42e023fd3decedfda867",
+              "make": "llmlang_source_db7f13056c8fca32888f2572e52ac499a57f67f0df3b4a9543f19ec54442ecdd"
+            },
+            "observed_phase_payload": [
+              [
+                0,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ]
+            ],
+            "positive_source_sha256": "8bc84ef57a48d5f928bc28c00d292e69648b85d8e8e10b090c4ec747d3c02bc6",
+            "type_controls": {
+              "use-after-move": {
+                "code": "E0382",
+                "diagnostic": "borrow of moved value: `open`",
+                "source_sha256": "92155ab927380c19c8b2bf5d934ddecf1c1b83e12c46781592310d3287e92263"
+              }
+            }
+          },
+          "3": {
+            "abi_exports": {
+              "advance": "llmlang_source_69cfc0ba4642de161795391ded2b9465cab832d4685b42e023fd3decedfda867",
+              "make": "llmlang_source_db7f13056c8fca32888f2572e52ac499a57f67f0df3b4a9543f19ec54442ecdd"
+            },
+            "observed_phase_payload": [
+              [
+                0,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ]
+            ],
+            "positive_source_sha256": "8bc84ef57a48d5f928bc28c00d292e69648b85d8e8e10b090c4ec747d3c02bc6",
+            "type_controls": {
+              "use-after-move": {
+                "code": "E0382",
+                "diagnostic": "borrow of moved value: `open`",
+                "source_sha256": "92155ab927380c19c8b2bf5d934ddecf1c1b83e12c46781592310d3287e92263"
+              }
+            }
+          }
+        },
+        "stage": "published",
+        "verification": "VERIFIED"
+      },
+      "category": "receiver_only",
+      "layout": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "id": "rules_open",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "left": {
+                    "op": "int",
+                    "value": 0
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "field",
+                    "path": [
+                      "phase"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  }
+                },
+                "op": "binary",
+                "operator": "and",
+                "right": {
+                  "left": {
+                    "op": "field",
+                    "path": [
+                      "phase"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  },
+                  "op": "binary",
+                  "operator": "le",
+                  "right": {
+                    "op": "int",
+                    "value": 1
+                  }
+                }
+              }
+            },
+            {
+              "check_boundary": "operation_exit",
+              "kind": "transition",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "phase"
+                  ],
+                  "role": "self",
+                  "state": "before"
+                },
+                "op": "binary",
+                "operator": "le",
+                "right": {
+                  "op": "field",
+                  "path": [
+                    "phase"
+                  ],
+                  "role": "self",
+                  "state": "after"
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "phase"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "rules_open"
+          },
+          "copy_policy": "forbidden",
+          "fields": [
+            {
+              "name": "phase",
+              "type": "I64"
+            },
+            {
+              "name": "amount",
+              "type": "I64"
+            }
+          ],
+          "id": "open",
+          "name": "owned_receiver_flat.Open",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "owned_receiver_flat.Open",
+          "op": "bind_structure",
+          "structure": {
+            "local": "open"
+          }
+        },
+        {
+          "canonical_body": "{ record::owned_receiver_flat::Open { phase: 0i64, amount: 7i64 } }",
+          "id": "make",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "() -> Structure<owned_receiver_flat.Open>"
+        },
+        {
+          "id": "make_api",
+          "name": "make",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "make"
+          },
+          "interface": {
+            "local": "make_api"
+          },
+          "op": "bind"
+        },
+        {
+          "canonical_body": "{ self.phase = 1i64; }",
+          "id": "advance",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(self: {\"borrow\":\"exclusive\",\"type\":\"Structure<owned_receiver_flat.Open>\"}) -> Unit"
+        },
+        {
+          "id": "advance_api",
+          "name": "advance",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "advance"
+          },
+          "interface": {
+            "local": "advance_api"
+          },
+          "op": "bind"
+        }
+      ],
+      "phase_projection": [
+        "phase"
+      ],
+      "rewind": {
+        "code": "VerificationFailed",
+        "implementation": "bc1d1336898d5083ca34d6b19265e15ec897f51b747d1aa6c8cdd400d0d16726",
+        "interface": "2d5a1b3177a4c7202536f73e4a6db9de12ed93983c15feef5772a8b4edd685d7",
+        "mutation": {
+          "after": {
+            "amount": 0,
+            "phase": 0
+          },
+          "arguments": {},
+          "before": {
+            "amount": 0,
+            "phase": 1
+          },
+          "check_boundary": "operation_exit",
+          "contract_hash": "344f7e6402e3c863c66558ae4985c124885f830ab89b89f2c8ffd9dbe71b9fb5",
+          "implementation_hash": "bc1d1336898d5083ca34d6b19265e15ec897f51b747d1aa6c8cdd400d0d16726",
+          "kind": "structure_mutation",
+          "reads": [],
+          "rule_hash": "ce9d50c28a666d5288e0178bc351147ed70bfedece4afde3cf1af58628a7c721",
+          "rule_kind": "transition",
+          "status": "REJECTED",
+          "struct_impl_hash": "96ff62354d375c3b646dfbc464ed6615b20cb83828bd474ad84a445edd194b63",
+          "write": [
+            "phase"
+          ],
+          "writes": [
+            [
+              "phase"
+            ]
+          ]
+        },
+        "stage": "rejected"
+      }
+    },
+    "typed_only/flat": {
+      "base": {
+        "constructor_checks": [],
+        "identities": {
+          "advance": "62bc3e6ae5e1a62f54ac82e139e239a89dbe162ad72620cf5cfce6be9f2ed2ea",
+          "advance_api": "2d5a1b3177a4c7202536f73e4a6db9de12ed93983c15feef5772a8b4edd685d7",
+          "make": "8c8db968aa367e68250f670fa7dc37e627109b7b92fe426c9f8e4d522ae15f8f",
+          "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+          "open": "3a782c3c37332fe9a51d961f1af7d6db542c33ccc71bdb0d60a910175df1c97f",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "settle": "cf6c199e319199bf8a123673f1897d2bfd9b003717fd5bfdaa0afc02706b496a",
+          "settle_api": "10dac79fb4f4aa129c76a01ed90171a729d28fe756d4a3dd8f50c0e5ff6de22a",
+          "settled": "6a830e0b06c6e0bfa7bcec01651ebf6b3714f494eebde823d89bfde26b6fd3d4"
+        },
+        "mutations": [],
+        "native": {
+          "0": {
+            "abi_exports": {
+              "advance": "llmlang_source_62bc3e6ae5e1a62f54ac82e139e239a89dbe162ad72620cf5cfce6be9f2ed2ea",
+              "make": "llmlang_source_8c8db968aa367e68250f670fa7dc37e627109b7b92fe426c9f8e4d522ae15f8f",
+              "settle": "llmlang_source_cf6c199e319199bf8a123673f1897d2bfd9b003717fd5bfdaa0afc02706b496a"
+            },
+            "observed_phase_payload": [
+              [
+                0,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ]
+            ],
+            "positive_source_sha256": "c2925eb6925751ef1b06966a43b971c531549fd0e5c56dddf998ab0b5d0e4fac",
+            "type_controls": {
+              "settled-receiver": {
+                "code": "E0308",
+                "diagnostic": "mismatched types",
+                "source_sha256": "5b1991d73fa533763c58f569d64abfc83d00a60cbb7d4067b420c73257b5895c"
+              },
+              "use-after-move": {
+                "code": "E0382",
+                "diagnostic": "borrow of moved value: `open`",
+                "source_sha256": "129942c14db6613424191b38092770c58ee04522f701eee8614e14f04c37393b"
+              }
+            }
+          },
+          "3": {
+            "abi_exports": {
+              "advance": "llmlang_source_62bc3e6ae5e1a62f54ac82e139e239a89dbe162ad72620cf5cfce6be9f2ed2ea",
+              "make": "llmlang_source_8c8db968aa367e68250f670fa7dc37e627109b7b92fe426c9f8e4d522ae15f8f",
+              "settle": "llmlang_source_cf6c199e319199bf8a123673f1897d2bfd9b003717fd5bfdaa0afc02706b496a"
+            },
+            "observed_phase_payload": [
+              [
+                0,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ]
+            ],
+            "positive_source_sha256": "c2925eb6925751ef1b06966a43b971c531549fd0e5c56dddf998ab0b5d0e4fac",
+            "type_controls": {
+              "settled-receiver": {
+                "code": "E0308",
+                "diagnostic": "mismatched types",
+                "source_sha256": "5b1991d73fa533763c58f569d64abfc83d00a60cbb7d4067b420c73257b5895c"
+              },
+              "use-after-move": {
+                "code": "E0382",
+                "diagnostic": "borrow of moved value: `open`",
+                "source_sha256": "129942c14db6613424191b38092770c58ee04522f701eee8614e14f04c37393b"
+              }
+            }
+          }
+        },
+        "stage": "published",
+        "verification": "NO_OBLIGATIONS"
+      },
+      "category": "typed_only",
+      "layout": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "copy_policy": "forbidden",
+          "fields": [
+            {
+              "name": "phase",
+              "type": "I64"
+            },
+            {
+              "name": "amount",
+              "type": "I64"
+            }
+          ],
+          "id": "open",
+          "name": "typed_handoff_flat.Open",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "typed_handoff_flat.Open",
+          "op": "bind_structure",
+          "structure": {
+            "local": "open"
+          }
+        },
+        {
+          "copy_policy": "forbidden",
+          "fields": [
+            {
+              "name": "phase",
+              "type": "I64"
+            },
+            {
+              "name": "amount",
+              "type": "I64"
+            }
+          ],
+          "id": "settled",
+          "name": "typed_handoff_flat.Settled",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "typed_handoff_flat.Settled",
+          "op": "bind_structure",
+          "structure": {
+            "local": "settled"
+          }
+        },
+        {
+          "canonical_body": "{ record::typed_handoff_flat::Open { phase: 0i64, amount: 7i64 } }",
+          "id": "make",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "() -> Structure<typed_handoff_flat.Open>"
+        },
+        {
+          "id": "make_api",
+          "name": "make",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "make"
+          },
+          "interface": {
+            "local": "make_api"
+          },
+          "op": "bind"
+        },
+        {
+          "canonical_body": "{ self.phase = 1i64; }",
+          "id": "advance",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(self: {\"borrow\":\"exclusive\",\"type\":\"Structure<typed_handoff_flat.Open>\"}) -> Unit"
+        },
+        {
+          "id": "advance_api",
+          "name": "advance",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "advance"
+          },
+          "interface": {
+            "local": "advance_api"
+          },
+          "op": "bind"
+        },
+        {
+          "canonical_body": "{ record::typed_handoff_flat::Settled { phase: 1i64, amount: owner.amount } }",
+          "id": "settle",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(owner: Structure<typed_handoff_flat.Open>) -> Structure<typed_handoff_flat.Settled>"
+        },
+        {
+          "id": "settle_api",
+          "name": "settle",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "settle"
+          },
+          "interface": {
+            "local": "settle_api"
+          },
+          "op": "bind"
+        }
+      ],
+      "phase_projection": [
+        "phase"
+      ]
+    },
+    "typed_only/nested": {
+      "base": {
+        "constructor_checks": [],
+        "identities": {
+          "advance": "09baeeefc674b27f10d0fa92838cdb429d08668a6913b40bfcbfc8c1052561fe",
+          "advance_api": "2d5a1b3177a4c7202536f73e4a6db9de12ed93983c15feef5772a8b4edd685d7",
+          "cell": "c9faa850e2e7f5876aad894ef5f887fe44b9dde4f98d2210d0d0993e127bab1e",
+          "make": "b30986c8374b97dea4308c1dd87725a926e10973193e42aedbdb41bf9c29bbec",
+          "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+          "open": "60f70d92c4dde0f9129a4e922dc52cc03e9acf47d5a13db53f78681d8ef76dfd",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "settle": "d2ab827ae41b79246827068e2e9f14db6bd58aa1aca3bc7c7e5fb3522ae2206f",
+          "settle_api": "10dac79fb4f4aa129c76a01ed90171a729d28fe756d4a3dd8f50c0e5ff6de22a",
+          "settled": "445e983e8c9dbe7132de25a1359ead24c1398c0afd8a5826aa964f4aabaebe7c"
+        },
+        "mutations": [],
+        "native": {
+          "0": {
+            "abi_exports": {
+              "advance": "llmlang_source_09baeeefc674b27f10d0fa92838cdb429d08668a6913b40bfcbfc8c1052561fe",
+              "make": "llmlang_source_b30986c8374b97dea4308c1dd87725a926e10973193e42aedbdb41bf9c29bbec",
+              "settle": "llmlang_source_d2ab827ae41b79246827068e2e9f14db6bd58aa1aca3bc7c7e5fb3522ae2206f"
+            },
+            "observed_phase_payload": [
+              [
+                0,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ]
+            ],
+            "positive_source_sha256": "00ca187f414a57add685dece4e0b014d8b340d95c1b22781e0900b203df2ad65",
+            "type_controls": {
+              "settled-receiver": {
+                "code": "E0308",
+                "diagnostic": "mismatched types",
+                "source_sha256": "dd01d27c7b0bddddb2c50cf9dcb4fdf90e3d482e09ed0bf04911f2b12a0fc7aa"
+              },
+              "use-after-move": {
+                "code": "E0382",
+                "diagnostic": "borrow of moved value: `open`",
+                "source_sha256": "fa13fa3c79963bd43f43bc5f3cfbe7c8178a093e115b89a6e1ec1284846a6188"
+              }
+            }
+          },
+          "3": {
+            "abi_exports": {
+              "advance": "llmlang_source_09baeeefc674b27f10d0fa92838cdb429d08668a6913b40bfcbfc8c1052561fe",
+              "make": "llmlang_source_b30986c8374b97dea4308c1dd87725a926e10973193e42aedbdb41bf9c29bbec",
+              "settle": "llmlang_source_d2ab827ae41b79246827068e2e9f14db6bd58aa1aca3bc7c7e5fb3522ae2206f"
+            },
+            "observed_phase_payload": [
+              [
+                0,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ],
+              [
+                1,
+                7
+              ]
+            ],
+            "positive_source_sha256": "00ca187f414a57add685dece4e0b014d8b340d95c1b22781e0900b203df2ad65",
+            "type_controls": {
+              "settled-receiver": {
+                "code": "E0308",
+                "diagnostic": "mismatched types",
+                "source_sha256": "dd01d27c7b0bddddb2c50cf9dcb4fdf90e3d482e09ed0bf04911f2b12a0fc7aa"
+              },
+              "use-after-move": {
+                "code": "E0382",
+                "diagnostic": "borrow of moved value: `open`",
+                "source_sha256": "fa13fa3c79963bd43f43bc5f3cfbe7c8178a093e115b89a6e1ec1284846a6188"
+              }
+            }
+          }
+        },
+        "stage": "published",
+        "verification": "NO_OBLIGATIONS"
+      },
+      "category": "typed_only",
+      "layout": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "plain",
+          "op": "put_contract",
+          "rules": []
+        },
+        {
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "phase",
+              "type": "I64"
+            },
+            {
+              "name": "amount",
+              "type": "I64"
+            }
+          ],
+          "id": "cell",
+          "name": "typed_handoff_nested.Cell",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "typed_handoff_nested.Cell",
+          "op": "bind_structure",
+          "structure": {
+            "local": "cell"
+          }
+        },
+        {
+          "copy_policy": "forbidden",
+          "fields": [
+            {
+              "name": "cell",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "cell"
+                }
+              }
+            }
+          ],
+          "id": "open",
+          "name": "typed_handoff_nested.Open",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "typed_handoff_nested.Open",
+          "op": "bind_structure",
+          "structure": {
+            "local": "open"
+          }
+        },
+        {
+          "copy_policy": "forbidden",
+          "fields": [
+            {
+              "name": "cell",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "cell"
+                }
+              }
+            }
+          ],
+          "id": "settled",
+          "name": "typed_handoff_nested.Settled",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "expected_structure": null,
+          "name": "typed_handoff_nested.Settled",
+          "op": "bind_structure",
+          "structure": {
+            "local": "settled"
+          }
+        },
+        {
+          "canonical_body": "{ record::typed_handoff_nested::Open { cell: record::typed_handoff_nested::Cell { phase: 0i64, amount: 7i64 } } }",
+          "id": "make",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "() -> Structure<typed_handoff_nested.Open>"
+        },
+        {
+          "id": "make_api",
+          "name": "make",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "make"
+          },
+          "interface": {
+            "local": "make_api"
+          },
+          "op": "bind"
+        },
+        {
+          "canonical_body": "{ self.cell.phase = 1i64; }",
+          "id": "advance",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(self: {\"borrow\":\"exclusive\",\"type\":\"Structure<typed_handoff_nested.Open>\"}) -> Unit"
+        },
+        {
+          "id": "advance_api",
+          "name": "advance",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "advance"
+          },
+          "interface": {
+            "local": "advance_api"
+          },
+          "op": "bind"
+        },
+        {
+          "canonical_body": "{ record::typed_handoff_nested::Settled { cell: record::typed_handoff_nested::Cell { phase: 1i64, amount: owner.cell.amount } } }",
+          "id": "settle",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "plain"
+          },
+          "signature": "(owner: Structure<typed_handoff_nested.Open>) -> Structure<typed_handoff_nested.Settled>"
+        },
+        {
+          "id": "settle_api",
+          "name": "settle",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "plain"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "settle"
+          },
+          "interface": {
+            "local": "settle_api"
+          },
+          "op": "bind"
+        }
+      ],
+      "phase_projection": [
+        "cell",
+        "phase"
+      ]
+    }
+  },
+  "runner_sha256": "cfa5d98416d2148ef499846136d3cf498d2e8099ed62cd04d99bdbe458caaca4",
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "rustc_sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_sha256": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/build/server/tests/associated_operations_target.py": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/build/server/tests/state_mutation_target.py": "65b1a1020d3b122f54f01280f989e75a04272e0e251d979c5a5624ec5099a188",
+    "research/semantic-representation/RT-05/PUBLIC-PROVIDER-LIFETIMES-01/evidence.json": "d2ec38074c12e9e0588fa5fda728060cfc8b0bf8b5780927548afc9ede98013b"
+  }
+}

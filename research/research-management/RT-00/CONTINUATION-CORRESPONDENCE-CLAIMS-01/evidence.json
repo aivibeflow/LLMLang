@@ -1,0 +1,60 @@
+{
+  "baseline": "2ec54cb6db1f4836550abecddcc36b71593a13de",
+  "checks": {
+    "engine_cache": {
+      "cases": 23814,
+      "shortened": 414
+    },
+    "ledger": {
+      "histories": 4608,
+      "receipts": 9216
+    },
+    "proof_bindings": {
+      "P05_reported_axiom_results": 6,
+      "P05_subjects": 2,
+      "T42_reported_axiom_results": 7,
+      "T42_subjects": 2
+    },
+    "scalar": {
+      "archived_procedures": 15,
+      "dispositions": {
+        "counterexample": 9,
+        "verified": 6
+      },
+      "native_rows": 986
+    },
+    "scheduler": {
+      "histories_per_optimization": 72,
+      "old_nonzero": 54
+    }
+  },
+  "git": "git version 2.56.1",
+  "input_sha256": {
+    "research/formal-verification/RT-07/DAFNY-P05-ARENA-PROOF-01/Arena.lean": "aa249b2c2333d60fa6ffafdaaae5d7abc9e2bd1c1498dee83d942190a7cb4c39",
+    "research/formal-verification/RT-07/DAFNY-P05-ARENA-PROOF-01/Subjects.lean": "56b962f05bc485ce1b53455542f15614c6950994a9f9333e20371506aeefae90",
+    "research/formal-verification/RT-07/DAFNY-P05-ARENA-PROOF-01/evidence.json": "66cb82513324a2a9438c3831eb967d0a98d7c9c75c0db056e0eb7c5aaabc5705",
+    "research/formal-verification/RT-07/DAFNY-P05-NATIVE-TREE-01/evidence.json": "9ab8804014f857b3b55727aee99b87f9c24ad34f3853ad8f6b70c2ff728e9581",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/captured/asymmetric_mutant.bpl": "044ec54b7eb12df3b71875371a8d72d3e3041b93e9c1f69760555d0f426e5abd",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/captured/asymmetric_reference.bpl": "bb0b57b664c920aa577a995ca19706b1a48869b0de662e0213b60004ae1cb493",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/captured/quotient_mutant.bpl": "66a10d55970a9699a76cd701454d292d61a73e9aea9bc370496ef789a88a1316",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/captured/quotient_reference.bpl": "63318d0c242e1534a5fe6318c96e99442ee73b41622cc76a181c01c14d7fe2e8",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/captured/saturating_mutant.bpl": "4d2efcdf849bf297273f4fe3c1355eac28eb6f4d9eb1c87dbc1abb1ee50542a6",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/captured/saturating_reference.bpl": "24dd3a404cb7d547c01181bcdea636a529aa5a99bf88ce0a9b6ea5516421747c",
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/evidence.json": "073df504543f332bff25d469d428070a98f12fe38770759a92a4a72e093a53e5",
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/generated/asymmetric_mutant.bpl": "5e2ed6c5428c2067a8b739c51434e83854da767efd838d505eae337376dc9517",
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/generated/asymmetric_reference.bpl": "6ceec971570995ebf97e48888fbe2026bb3ed1fbf9f757d9fa2c8909753ee76f",
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/generated/quotient_mutant.bpl": "fec96a86f70ae9bd0c1cf9e490cf3cce5abc5fc0bf44ef3411812791cacb7510",
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/generated/quotient_reference.bpl": "28d4eaf5f0e4e2a1eeb7c4c32b81ae7ccdbefbee99d1329b5fd9334ad0a9d05d",
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/generated/saturating_mutant.bpl": "51353bb884e7546e6cc2b6c70b2cedb015481f9974db43b79c7449a00a1b1fe5",
+    "research/formal-verification/RT-33/SCALAR-WIDE-CORRESPONDENCE-01/generated/saturating_reference.bpl": "52afe5d26c16290350fde4d8c205d7a70d3640d250b1ea96d478cabcd292d1c2",
+    "research/language-design/RT-01/ENGINE-CACHE-STRUCTURES-01/evidence.json": "35f135732ad706847967016bd215c209079a7a8162b7cfc1ec4456ee9fc020df",
+    "research/language-design/RT-01/ENGINE-CACHE-STRUCTURES-01/observations.json.gz": "f97355cac460f73800e66c37abc8ff3536bf7617d52fab6835636004ed921289",
+    "research/language-design/RT-01/T33-THREADED-WAKE-01/evidence.json": "fa0db222f7f01ad4be35b6572ea20162895560de6c57aa95f64e74b6e19bb63e",
+    "research/language-design/RT-01/T42-OPERATIONAL-COPY-01/Subject.lean": "4f1dc1ead84f29ce12692c714cb40f2616a542912be4510c2ad0a80bf75fee58",
+    "research/language-design/RT-01/T42-OPERATIONAL-COPY-01/evidence.json": "7b4a5af94e050681b8b787367e2fd18d2359b8d420350e16449364de46722363",
+    "research/language-design/RT-01/T42-TYPED-COPY-REPLAY-01/evidence.json": "3e471ae47d2e3fb8bbf8e14b8dc2ca9cf1a14d79ba2428ea2fb04730eb88b09a",
+    "research/language-design/RT-01/T51-OVERLAPPING-WRITERS-01/evidence.json": "03ffc8bb8ace108ebed9686388163f239edc0fd61f7ac744f231d2920ee0bdfb",
+    "research/language-design/RT-01/T51-OVERLAPPING-WRITERS-01/observations.json.gz": "3602036d41cce2967023aaf83d57f966d787611944f28cc1eea86b3c0e78e180"
+  },
+  "python": "3.12.14"
+}

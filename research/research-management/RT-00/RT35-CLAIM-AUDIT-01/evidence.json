@@ -1,0 +1,1009 @@
+{
+  "archive_index": {
+    "protocol": {
+      "complete_key": {
+        "exact": 10,
+        "refused": 18
+      },
+      "current_root": {
+        "exact": 10,
+        "ineligible": 3,
+        "refused": 3,
+        "stale_or_incomplete": 12
+      },
+      "fresh_rows": {
+        "exact": 13,
+        "stale_or_incomplete": 15
+      },
+      "pinned_only": {
+        "exact": 10,
+        "ineligible": 2,
+        "refused": 12,
+        "stale_or_incomplete": 4
+      }
+    },
+    "split": {
+      "complete_key": {
+        "exact": 2,
+        "stale_or_incomplete": 5
+      },
+      "current_root": {
+        "exact": 2,
+        "stale_or_incomplete": 5
+      },
+      "fresh_rows": {
+        "exact": 2,
+        "stale_or_incomplete": 5
+      },
+      "pinned_only": {
+        "exact": 2,
+        "stale_or_incomplete": 5
+      }
+    }
+  },
+  "archive_local_scale": {
+    "64": {
+      "structured/1": [
+        16,
+        8
+      ],
+      "structured/3": [
+        16,
+        8
+      ],
+      "structured/8": [
+        16,
+        8
+      ],
+      "text/1": [
+        2,
+        2
+      ],
+      "text/3": [
+        10,
+        6
+      ],
+      "text/8": [
+        14,
+        4
+      ],
+      "union/1": [
+        2,
+        2
+      ],
+      "union/3": [
+        18,
+        4
+      ],
+      "union/8": [
+        18,
+        2
+      ]
+    },
+    "512": {
+      "structured/1": [
+        16,
+        8
+      ],
+      "structured/3": [
+        16,
+        8
+      ],
+      "structured/8": [
+        16,
+        8
+      ],
+      "text/1": [
+        2,
+        2
+      ],
+      "text/3": [
+        10,
+        6
+      ],
+      "text/8": [
+        14,
+        6
+      ],
+      "union/1": [
+        2,
+        2
+      ],
+      "union/3": [
+        18,
+        4
+      ],
+      "union/8": [
+        18,
+        4
+      ]
+    },
+    "4096": {
+      "structured/1": [
+        16,
+        8
+      ],
+      "structured/3": [
+        16,
+        8
+      ],
+      "structured/8": [
+        16,
+        8
+      ],
+      "text/1": [
+        2,
+        2
+      ],
+      "text/3": [
+        10,
+        6
+      ],
+      "text/8": [
+        14,
+        6
+      ],
+      "union/1": [
+        2,
+        2
+      ],
+      "union/3": [
+        18,
+        4
+      ],
+      "union/8": [
+        18,
+        4
+      ]
+    }
+  },
+  "archive_provider": {
+    "archived_adapter_outcomes": {
+      "active-exhaustive/False": 2,
+      "active-exhaustive/True": 1,
+      "candidate-only/False": 1,
+      "candidate-only/True": 2,
+      "retained-snapshot/True": 3
+    },
+    "finite_top_values": {
+      "after_contract_edit": [
+        43,
+        42
+      ],
+      "baseline_selection": [
+        42
+      ],
+      "provisional_exact": [
+        41
+      ],
+      "rebound": [
+        44
+      ]
+    }
+  },
+  "claim_categories": {
+    "archive_recalculation": 7,
+    "archived_scope": 12,
+    "fresh_finite": 9,
+    "fresh_sqlite": 2,
+    "open_capability": 3,
+    "prior_independent_review": 2,
+    "proposal_and_existing_scope": 6
+  },
+  "compatibility": {
+    "compatible": 1,
+    "excluded": 2059,
+    "unknown": 127
+  },
+  "controls": {
+    "duplicate_attempt": true,
+    "foreign_projection": true,
+    "stale_bind": true,
+    "unsupported_evidence_promotion": true,
+    "wrong_coordinate": true
+  },
+  "cutoff_steps": {
+    "hybrid": [
+      [
+        1,
+        5,
+        5,
+        4,
+        1
+      ],
+      [
+        2,
+        23,
+        23,
+        15,
+        8
+      ],
+      [
+        3,
+        28,
+        30,
+        17,
+        11
+      ],
+      [
+        4,
+        31,
+        34,
+        18,
+        13
+      ],
+      [
+        5,
+        35,
+        38,
+        20,
+        15
+      ],
+      [
+        6,
+        36,
+        42,
+        17,
+        19
+      ],
+      [
+        7,
+        36,
+        42,
+        16,
+        20
+      ],
+      [
+        8,
+        36,
+        43,
+        14,
+        22
+      ],
+      [
+        9,
+        36,
+        43,
+        12,
+        24
+      ],
+      [
+        11,
+        36,
+        43,
+        11,
+        25
+      ],
+      [
+        12,
+        36,
+        44,
+        9,
+        27
+      ],
+      [
+        14,
+        36,
+        44,
+        8,
+        28
+      ],
+      [
+        17,
+        36,
+        45,
+        7,
+        29
+      ],
+      [
+        20,
+        36,
+        45,
+        6,
+        30
+      ],
+      [
+        21,
+        36,
+        46,
+        4,
+        32
+      ],
+      [
+        25,
+        36,
+        46,
+        3,
+        33
+      ],
+      [
+        26,
+        36,
+        47,
+        2,
+        34
+      ],
+      [
+        27,
+        36,
+        48,
+        0,
+        36
+      ]
+    ],
+    "lexical": [
+      [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        36,
+        36,
+        24,
+        12
+      ],
+      [
+        3,
+        36,
+        42,
+        18,
+        18
+      ],
+      [
+        6,
+        36,
+        42,
+        12,
+        24
+      ],
+      [
+        9,
+        36,
+        42,
+        11,
+        25
+      ],
+      [
+        15,
+        36,
+        43,
+        9,
+        27
+      ],
+      [
+        16,
+        36,
+        44,
+        8,
+        28
+      ],
+      [
+        25,
+        36,
+        44,
+        7,
+        29
+      ],
+      [
+        29,
+        36,
+        45,
+        6,
+        30
+      ],
+      [
+        31,
+        36,
+        46,
+        4,
+        32
+      ],
+      [
+        33,
+        36,
+        47,
+        3,
+        33
+      ],
+      [
+        39,
+        36,
+        48,
+        1,
+        35
+      ],
+      [
+        47,
+        36,
+        48,
+        0,
+        36
+      ]
+    ],
+    "multi_aspect": [
+      [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        36,
+        36,
+        24,
+        12
+      ],
+      [
+        3,
+        36,
+        42,
+        18,
+        18
+      ],
+      [
+        6,
+        36,
+        42,
+        12,
+        24
+      ],
+      [
+        7,
+        36,
+        43,
+        5,
+        31
+      ],
+      [
+        8,
+        36,
+        48,
+        0,
+        36
+      ]
+    ],
+    "single_vector": [
+      [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        24,
+        24,
+        16,
+        8
+      ],
+      [
+        3,
+        36,
+        41,
+        19,
+        17
+      ],
+      [
+        4,
+        36,
+        43,
+        17,
+        19
+      ],
+      [
+        6,
+        36,
+        43,
+        14,
+        22
+      ],
+      [
+        7,
+        36,
+        43,
+        11,
+        25
+      ],
+      [
+        8,
+        36,
+        43,
+        10,
+        26
+      ],
+      [
+        9,
+        36,
+        43,
+        9,
+        27
+      ],
+      [
+        21,
+        36,
+        43,
+        8,
+        28
+      ],
+      [
+        23,
+        36,
+        44,
+        7,
+        29
+      ],
+      [
+        29,
+        36,
+        44,
+        5,
+        31
+      ],
+      [
+        33,
+        36,
+        45,
+        4,
+        32
+      ],
+      [
+        34,
+        36,
+        45,
+        3,
+        33
+      ],
+      [
+        35,
+        36,
+        46,
+        2,
+        34
+      ],
+      [
+        37,
+        36,
+        47,
+        1,
+        35
+      ],
+      [
+        39,
+        36,
+        48,
+        0,
+        36
+      ]
+    ],
+    "structured": [
+      [
+        1,
+        6,
+        6,
+        4,
+        2
+      ],
+      [
+        2,
+        6,
+        8,
+        2,
+        4
+      ],
+      [
+        7,
+        8,
+        10,
+        0,
+        8
+      ],
+      [
+        8,
+        12,
+        14,
+        4,
+        8
+      ],
+      [
+        9,
+        12,
+        16,
+        2,
+        10
+      ],
+      [
+        13,
+        14,
+        18,
+        2,
+        12
+      ],
+      [
+        14,
+        14,
+        18,
+        0,
+        14
+      ],
+      [
+        15,
+        18,
+        22,
+        4,
+        14
+      ],
+      [
+        16,
+        18,
+        24,
+        2,
+        16
+      ],
+      [
+        19,
+        20,
+        26,
+        2,
+        18
+      ],
+      [
+        21,
+        20,
+        26,
+        0,
+        20
+      ],
+      [
+        22,
+        24,
+        30,
+        4,
+        20
+      ],
+      [
+        23,
+        24,
+        32,
+        2,
+        22
+      ],
+      [
+        25,
+        26,
+        34,
+        2,
+        24
+      ],
+      [
+        28,
+        26,
+        34,
+        0,
+        26
+      ],
+      [
+        29,
+        30,
+        38,
+        4,
+        26
+      ],
+      [
+        30,
+        30,
+        40,
+        2,
+        28
+      ],
+      [
+        31,
+        32,
+        42,
+        2,
+        30
+      ],
+      [
+        35,
+        32,
+        42,
+        0,
+        32
+      ],
+      [
+        36,
+        36,
+        46,
+        4,
+        32
+      ],
+      [
+        37,
+        36,
+        48,
+        2,
+        34
+      ],
+      [
+        42,
+        36,
+        48,
+        0,
+        36
+      ]
+    ]
+  },
+  "decision_counts": {
+    "ambiguous": 2,
+    "bound": 4,
+    "no-match": 2,
+    "pending": 172
+  },
+  "description_and_native": {
+    "archive_native_calls": 36,
+    "archive_native_offset_histories": {
+      "authorized_retained_root": 11,
+      "current_after_index_removed": 17,
+      "original_after_index_removed": 11,
+      "original_with_index": 11
+    },
+    "description_accepted": 22,
+    "description_cases": 108
+  },
+  "fts_attempts": [
+    [
+      "baseline",
+      "shared",
+      false,
+      [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    ],
+    [
+      "baseline",
+      "shared",
+      true,
+      [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    ],
+    [
+      "baseline",
+      "dedicated",
+      false,
+      [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    ],
+    [
+      "baseline",
+      "dedicated",
+      true,
+      [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    ],
+    [
+      "parse-oriented-archive",
+      "shared",
+      false,
+      [
+        [
+          "B-format",
+          -1.466337068793427
+        ],
+        [
+          "A-parse",
+          -0.000001
+        ]
+      ]
+    ],
+    [
+      "parse-oriented-archive",
+      "shared",
+      true,
+      [
+        [
+          "B-format",
+          -1.466337068793427
+        ],
+        [
+          "A-parse",
+          -0.000001
+        ]
+      ]
+    ],
+    [
+      "parse-oriented-archive",
+      "dedicated",
+      false,
+      [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    ],
+    [
+      "parse-oriented-archive",
+      "dedicated",
+      true,
+      [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    ],
+    [
+      "format-oriented-archive",
+      "shared",
+      false,
+      [
+        [
+          "A-parse",
+          -1.466337068793427
+        ],
+        [
+          "B-format",
+          -0.000001
+        ]
+      ]
+    ],
+    [
+      "format-oriented-archive",
+      "shared",
+      true,
+      [
+        [
+          "A-parse",
+          -1.466337068793427
+        ],
+        [
+          "B-format",
+          -0.000001
+        ]
+      ]
+    ],
+    [
+      "format-oriented-archive",
+      "dedicated",
+      false,
+      [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    ],
+    [
+      "format-oriented-archive",
+      "dedicated",
+      true,
+      [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    ],
+    [
+      "balanced-archive",
+      "shared",
+      false,
+      [
+        [
+          "A-parse",
+          -0.7884573603642703
+        ],
+        [
+          "B-format",
+          -0.7884573603642703
+        ]
+      ]
+    ],
+    [
+      "balanced-archive",
+      "shared",
+      true,
+      [
+        [
+          "A-parse",
+          -0.7884573603642703
+        ],
+        [
+          "B-format",
+          -0.7884573603642703
+        ]
+      ]
+    ],
+    [
+      "balanced-archive",
+      "dedicated",
+      false,
+      [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    ],
+    [
+      "balanced-archive",
+      "dedicated",
+      true,
+      [
+        [
+          "A-parse",
+          -0.5108256237659907
+        ],
+        [
+          "B-format",
+          -0.5108256237659907
+        ]
+      ]
+    ]
+  ],
+  "response_counts": {
+    "admitted": 8,
+    "refused": 376
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "sqlite": "3.55.0"
+  }
+}

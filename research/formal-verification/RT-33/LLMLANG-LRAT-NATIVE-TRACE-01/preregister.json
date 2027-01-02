@@ -1,0 +1,27 @@
+{
+  "study_id": "LLMLANG-LRAT-NATIVE-TRACE-01",
+  "research_item": "RT-33 / SMT-07 and SMT-08",
+  "plan_section": "plan-smt.md#b-independently-certified-checker",
+  "baseline": "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af",
+  "normative_status": "research only",
+  "question": "Can the existing typed LLMLang authoring route execute an entire small ordered RUP trace from a caller-supplied initial clause table through live reference checks and the closing empty clause?",
+  "scope": {
+    "variable_bound": 3,
+    "initial_clause_bound": 3,
+    "optional_nonempty_additions": 1,
+    "optional_single_identifier_deletion_after_the_first_addition_slot": 1,
+    "last_action": "mandatory empty clause addition",
+    "maximum_hints_per_addition": 3,
+    "representation": "typed scalar ABI; ternary clause codes and zero-padded ordered hint IDs",
+    "out_of_scope": ["DIMACS or LRAT text parsing", "arbitrary action streams", "RAT", "solver search", "production admission"]
+  },
+  "criteria": {
+    "N1": "Use the normal Toolchain authoring, verification, publication and package build route; a required form refused by that route falsifies support for that form.",
+    "N2": "The native whole typed trace must enforce consecutive addition IDs, referenced live IDs, ordered hints before closure, named deletion and final empty clause; a positive case refused or a malformed case accepted falsifies equivalence.",
+    "N3": "Compare both actual native artifacts against an independently written literal interpreter and compare every accepted enumerated initial formula with its complete Boolean truth table; any disagreement or satisfiable admission falsifies the intended correspondence.",
+    "N4": "Use the existing independent Lean propagation and trace theorems or a separately proved model for selected fixed-scope typed traces, and preserve the difference between the theorem and the executable observation."
+  },
+  "cases": "Original opposing-unit positive; hand-authored cases with one derived clause, deletion, wrong order, wrong or deleted references, missing/conflicting ending and satisfiable input; exhaustive two-initial-clause terminal-only subset over all 729 encoded clause pairs and all two-clause hint orders, with ordered single-hint alternatives and scope controls.",
+  "fallback": "Record exact authoring refusals and run the largest implementable complete typed certificate slice with the same independent checks; preserve remaining obligations.",
+  "reproduction": "Pinned archived Toolchain and Lean; compare O0 and O3 native shared artifacts against the fixed typed fixture. No performance measurements."
+}

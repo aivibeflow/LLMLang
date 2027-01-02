@@ -1,0 +1,8 @@
+qualification MCP calls, errors, ns, rustc calls, ns, observed native runs, ns 9 1 727438214 0 0 0 0
+overwritten MCP calls, errors, ns, rustc calls, ns, observed native runs, ns 131 12 18603168141 24 2341027137 8 18886397
+double MCP calls, errors, ns, rustc calls, ns, observed native runs, ns 36 4 2609788399 0 0 0 0
+gates MCP calls, errors, ns, rustc calls, ns, observed native runs, ns 2 2 7036307 0 0 0 0
+primary MCP calls, errors, ns, rustc calls, ns, observed native runs, ns 145 14 20068420136 30 3360812635 10 22689913
+paired MCP calls, errors, ns, rustc calls, ns, observed native runs, ns 41 3 7700019034 12 1683025174 4 9013699
+boundary MCP calls, errors, ns, rustc calls, ns, observed native runs, ns 40 4 3101404661 0 0 0 0
+repeated MCP calls, errors, ns, rustc calls, ns, observed native runs, ns 40 4 2952853486 0 0 0 0

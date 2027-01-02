@@ -1,0 +1,341 @@
+{
+  "archived_fresh_roles": [
+    {
+      "obligation": {
+        "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+        "kind": "body_conformance",
+        "obligation_hash": "4cbedaaafb6fb0004a638a9a409e4ad2b6cf25f03b61548538764f28ff4af37c",
+        "verification_context_hash": "f7a97b2e2a058b48ea9507f80bf4f44d30f719b6e44f91e551f377d9167d1f90"
+      },
+      "status": "VERIFIED"
+    },
+    {
+      "obligation": {
+        "caller_impl_hash": "7a768684ad59c7a19e99326d31b3003a4b0e68fee88b18311af25a2100568b77",
+        "kind": "public_refinement",
+        "obligation_hash": "cfdb9b585ba1fabae64d9189194f6a4517e6b3ae22974db6e9c2232d00191b6e",
+        "public_contract_hash": "bcc4adddbba1571d1f912e900b00b482e49c34a55771a53d1c292ec4482961ed",
+        "verification_context_hash": "a9c98ed9b8486022e16723d279bda52d510ac1985157131a3f633cc3215751b9"
+      },
+      "status": "VERIFIED"
+    }
+  ],
+  "baseline": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+  "id": "F32-VERIFIER-CATALOG-RESTART-01",
+  "observations": {
+    "json": {
+      "managed_restart": {
+        "manager_rotated_credential": true,
+        "rows": {
+          "first_A": {
+            "cache_files_after": 2,
+            "cache_files_before": 0,
+            "direct_checks": 5,
+            "reused_roles": {
+              "body_conformance": false,
+              "public_refinement": false
+            },
+            "revision": 1,
+            "same_archived_role_identities": true
+          },
+          "restart_A": {
+            "cache_files_after": 2,
+            "cache_files_before": 2,
+            "direct_checks": 0,
+            "reused_roles": {
+              "body_conformance": true,
+              "public_refinement": true
+            },
+            "revision": 1,
+            "same_archived_role_identities": true
+          },
+          "same_process_A": {
+            "cache_files_after": 2,
+            "cache_files_before": 2,
+            "direct_checks": 0,
+            "reused_roles": {
+              "body_conformance": true,
+              "public_refinement": true
+            },
+            "revision": 1,
+            "same_archived_role_identities": true
+          },
+          "same_process_after_restart": {
+            "cache_files_after": 2,
+            "cache_files_before": 2,
+            "direct_checks": 0,
+            "reused_roles": {
+              "body_conformance": true,
+              "public_refinement": true
+            },
+            "revision": 1,
+            "same_archived_role_identities": true
+          }
+        },
+        "separate_launches": 2
+      },
+      "matched_environment": {
+        "ordinary_publication": "published",
+        "rows": {
+          "first_A": {
+            "cache_files_after": 2,
+            "cache_files_before": 0,
+            "direct_checks": 5,
+            "reused_roles": {
+              "body_conformance": false,
+              "public_refinement": false
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "A"
+          },
+          "isolated_A": {
+            "cache_files_after": 2,
+            "cache_files_before": 0,
+            "direct_checks": 5,
+            "reused_roles": {
+              "body_conformance": false,
+              "public_refinement": false
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "A"
+          },
+          "isolated_B": {
+            "cache_files_after": 2,
+            "cache_files_before": 0,
+            "direct_checks": 5,
+            "reused_roles": {
+              "body_conformance": false,
+              "public_refinement": false
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "B"
+          },
+          "restart_A": {
+            "cache_files_after": 2,
+            "cache_files_before": 2,
+            "direct_checks": 0,
+            "reused_roles": {
+              "body_conformance": true,
+              "public_refinement": true
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "A"
+          },
+          "restart_B": {
+            "cache_files_after": 4,
+            "cache_files_before": 2,
+            "direct_checks": 5,
+            "reused_roles": {
+              "body_conformance": false,
+              "public_refinement": false
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "B"
+          },
+          "restart_B_repeat": {
+            "cache_files_after": 4,
+            "cache_files_before": 4,
+            "direct_checks": 0,
+            "reused_roles": {
+              "body_conformance": true,
+              "public_refinement": true
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "B"
+          },
+          "restart_return_A": {
+            "cache_files_after": 4,
+            "cache_files_before": 4,
+            "direct_checks": 0,
+            "reused_roles": {
+              "body_conformance": true,
+              "public_refinement": true
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "A"
+          },
+          "same_process_A": {
+            "cache_files_after": 2,
+            "cache_files_before": 2,
+            "direct_checks": 0,
+            "reused_roles": {
+              "body_conformance": true,
+              "public_refinement": true
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "A"
+          }
+        },
+        "separate_launches": 7
+      }
+    },
+    "sqlite": {
+      "managed_restart": {
+        "manager_rotated_credential": true,
+        "rows": {
+          "first_A": {
+            "cache_files_after": 2,
+            "cache_files_before": 0,
+            "direct_checks": 5,
+            "reused_roles": {
+              "body_conformance": false,
+              "public_refinement": false
+            },
+            "revision": 1,
+            "same_archived_role_identities": true
+          },
+          "restart_A": {
+            "cache_files_after": 2,
+            "cache_files_before": 2,
+            "direct_checks": 0,
+            "reused_roles": {
+              "body_conformance": true,
+              "public_refinement": true
+            },
+            "revision": 1,
+            "same_archived_role_identities": true
+          },
+          "same_process_A": {
+            "cache_files_after": 2,
+            "cache_files_before": 2,
+            "direct_checks": 0,
+            "reused_roles": {
+              "body_conformance": true,
+              "public_refinement": true
+            },
+            "revision": 1,
+            "same_archived_role_identities": true
+          },
+          "same_process_after_restart": {
+            "cache_files_after": 2,
+            "cache_files_before": 2,
+            "direct_checks": 0,
+            "reused_roles": {
+              "body_conformance": true,
+              "public_refinement": true
+            },
+            "revision": 1,
+            "same_archived_role_identities": true
+          }
+        },
+        "separate_launches": 2
+      },
+      "matched_environment": {
+        "ordinary_publication": "published",
+        "rows": {
+          "first_A": {
+            "cache_files_after": 2,
+            "cache_files_before": 0,
+            "direct_checks": 5,
+            "reused_roles": {
+              "body_conformance": false,
+              "public_refinement": false
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "A"
+          },
+          "isolated_A": {
+            "cache_files_after": 2,
+            "cache_files_before": 0,
+            "direct_checks": 5,
+            "reused_roles": {
+              "body_conformance": false,
+              "public_refinement": false
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "A"
+          },
+          "isolated_B": {
+            "cache_files_after": 2,
+            "cache_files_before": 0,
+            "direct_checks": 5,
+            "reused_roles": {
+              "body_conformance": false,
+              "public_refinement": false
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "B"
+          },
+          "restart_A": {
+            "cache_files_after": 2,
+            "cache_files_before": 2,
+            "direct_checks": 0,
+            "reused_roles": {
+              "body_conformance": true,
+              "public_refinement": true
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "A"
+          },
+          "restart_B": {
+            "cache_files_after": 4,
+            "cache_files_before": 2,
+            "direct_checks": 5,
+            "reused_roles": {
+              "body_conformance": false,
+              "public_refinement": false
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "B"
+          },
+          "restart_B_repeat": {
+            "cache_files_after": 4,
+            "cache_files_before": 4,
+            "direct_checks": 0,
+            "reused_roles": {
+              "body_conformance": true,
+              "public_refinement": true
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "B"
+          },
+          "restart_return_A": {
+            "cache_files_after": 4,
+            "cache_files_before": 4,
+            "direct_checks": 0,
+            "reused_roles": {
+              "body_conformance": true,
+              "public_refinement": true
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "A"
+          },
+          "same_process_A": {
+            "cache_files_after": 2,
+            "cache_files_before": 2,
+            "direct_checks": 0,
+            "reused_roles": {
+              "body_conformance": true,
+              "public_refinement": true
+            },
+            "revision": 1,
+            "same_archived_role_identities": true,
+            "solver": "A"
+          }
+        },
+        "separate_launches": 7
+      }
+    }
+  },
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "verifiers": {
+    "A": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+    "B": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

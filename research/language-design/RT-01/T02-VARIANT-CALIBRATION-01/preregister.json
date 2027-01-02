@@ -1,0 +1,32 @@
+{
+  "criterion": "sealed-assignment-calibration/c2",
+  "classification": "public development",
+  "scope": {
+    "u": [0, 2000],
+    "q": [1, 20],
+    "return": [0, 40000],
+    "target": "linux-x86_64",
+    "optimize": false
+  },
+  "fixture_profiles": {
+    "new_rule": {"predecessor_threshold": null, "nominal_threshold": 1000},
+    "neighbor_revision": {"predecessor_threshold": 1020, "nominal_threshold": 1020}
+  },
+  "nominal": {"inclusive": true, "reduction": 100, "minimum": 0, "max_discount_quantity": 20},
+  "edits": {
+    "threshold": {"threshold_increase": 27},
+    "inclusivity": {"inclusive": false},
+    "reduction_amount": {"reduction": 137},
+    "minimum_payable": {"minimum": 961},
+    "quantity_exception": {"max_discount_quantity": 12}
+  },
+  "oracle": "Build a table of eligible gross intervals for each quantity and map each price to its gross. Compare the full native rectangle at every cell. The negative control drops only the selected policy change, so the predicted disagreement is the exact policy delta for that fixture.",
+  "falsification": [
+    "The positive compiled body has any divergence from its complete oracle.",
+    "The localized rule-omission control has zero differences or a disagreement set differing from the independent oracle delta.",
+    "A source, proof, native build, or exact workspace rebind control fails.",
+    "A reported private calibration score or participant result comes from this public fixture."
+  ],
+  "repository_revision": "3970ac7ac8e7a0e2df70bf5278aca3b5629460a8",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1"
+}

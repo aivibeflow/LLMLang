@@ -1,0 +1,54 @@
+{
+  "id": "CONTRACT-FEEDBACK-LIVE-02",
+  "study": "contract-feedback-trials/c2-c3",
+  "baseline": "7f6d0362835251c33394d31409536511716800a8",
+  "server_source": "7f6d0362835251c33394d31409536511716800a8",
+  "question": "Does contract exposure, verifier disclosure or role separation change expiry predicate errors?",
+  "arms": {
+    "A": "business only, organizer blinded reference proof",
+    "B": "frozen reviewed contract, keep ordinary diagnostic organizer side",
+    "C": "same B contract, supply actual ordinary source-confirmed witness to bounded retry",
+    "D": "same producer authors contract and body, freeze contract before body",
+    "E": "fresh body producer receives the independently produced frozen contract; same generation and retry budgets as D",
+    "F0": "Extend same published baseline with delay 2. Retain both original exports. No disclosure.",
+    "F1": "same F0 baseline, scope and instructions, disclose ordinary source-confirmed witness after first draft"
+  },
+  "checks": "See protocol.md for criteria, preflight, controls and decision rules.",
+  "budgets": "One local pinned greedy field generation per declared phase; same D/E field roster, at most one source-witness repair with same contract, 256 model positions. A/B and F0 withheld by design. Maintain frozen start and one repair bound. Only public task projection and ordinary Toolchain. One actual acquisition for each condition, no confidence population estimate.",
+  "falsifiers": [
+    "Disclosed tool output precedes first candidate freeze; same-contract repairs change any clause; or D/E reference body differs from authored-proof body; invalidate corresponding contrasts.",
+    "No detection without a source-confirmed business mismatch.",
+    "Baseline mismatch or changed unaffected export invalidates F."
+  ],
+  "limits": "Public scalar projections only. No private holds, migration, full workflows or independent human review.",
+  "pins": {
+    "research/language-design/RT-01/GUIDANCE-PINNED-DEPENDENT-01/run.py": "a41e97f44193ed5b30057b38940fa17c63ded222",
+    "research/language-design/RT-01/GUIDANCE-PINNED-DEPENDENT-01/protocol.json": "917ffdf1bc3d061a6263d1b240ee684018a6feea",
+    "research/language-design/RT-01/XGRAMMAR-PINNED-INFERENCE-01/bridge.c": "54cccab147b8153ee33af9fb1873025d52c37738",
+    "agent-test-tasks/CONTRACT-STUDY.md": "484ab9ec75843888a46c2ff3a1f3b910fda93008",
+    "draft/build/server/tests/mcp_e2e.py": "343ed76975d4a9851973dba00b0bc786d6c36e03",
+    "draft/build/server/tests/mcp_test_daemon.py": "4b68c2161753df86654d1ebef69f3af75edb7511",
+    "draft/build/server/mcp_client.py": "20ad926eba8c954516a2fbbe627df5b22d938dd0",
+    "draft/build/server/run_timing.py": "23b5be202c13eec0c8976eced39481bab8caeab3",
+    "agent-test-tasks/examples/T11-expiring-reservations.md": "c8d3ded09f82425f48c422d7efa4a556cfa3dafa",
+    "agent-test-tasks/examples/T19-expiring-points.md": "554b490aebe987e1af2139f5bb5a5569349ea4c4"
+  },
+  "assets": {
+    "run.c": "9c4f2d5c6ae01b71726d1cc37530d71e60bff0ec7cc012565f16a43c1ca658bd",
+    "stories15M.bin": "cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a",
+    "tokenizer.bin": "50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361",
+    "stories15M.pointer": "e2559411ec963a5ed8b8f05bf0eb7418dfb1a19a2e1dd0fbc571ea6c902a57a6"
+  },
+  "tools": {
+    "server": "9fa5d7748d6a9a6f8173785cb123f93cb45e1e42f4554d24fef6018fecdabd9c",
+    "boogie": "f12bb65978acce5285020d3bfa1d187a3818a84cdfc76b104d658cbb866ceea9",
+    "z3": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+    "rustc": "b1c8cb14e30889e7e2999e6b69e62d9e9b9ffc0f4df8180564d306d9680e6c55"
+  },
+  "packages": {
+    "guidance": "0.3.1",
+    "llguidance": "1.5.0",
+    "numpy": "2.5.5"
+  },
+  "seed": 37
+}

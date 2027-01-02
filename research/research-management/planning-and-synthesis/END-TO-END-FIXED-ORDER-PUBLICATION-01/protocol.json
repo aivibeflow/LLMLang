@@ -1,0 +1,55 @@
+{
+  "registry_study": "synthesis-candidate-comparison",
+  "criterion": "c2",
+  "experiment": "END-TO-END-FIXED-ORDER-PUBLICATION-01",
+  "baseline": "ad8b3581c1f4bf499921d878af320ab6bb0d26ca",
+  "question": "On one fixed delivery and identical complete typed observations, does the ordering of observed end-to-end publication costs distinguish the restricted pure, owner, one-delivery actor and checked-handler routes? Can one-delivery evidence be admitted only where that narrow scope is expected?",
+  "assumptions": [
+    "Canonicity of workload, independent trace reference, logical settlement, and exact historical digest are scoped to the parsed research subset.",
+    "The actor receives a supplied order and a local expected roster of one. No actual scheduler, production actor policy, verified native code, user authorization or physical ownership is assumed.",
+    "A comparison is within the same local Git and SQLite gate against identical observation scope. The original six-order actor requirement is a separate control."
+  ],
+  "pins": [
+    "research/language-design/RT-03/COMMON-RESOURCE-PROFILES-01/check.py",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/run.py",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/parser.py",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/workload.py",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/evidence.json",
+    "research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-COST-01/measure.py",
+    "research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-COST-01/protocol.json",
+    "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-AUDIT-01/run.py",
+    "research/research-management/planning-and-synthesis/PARSED-PUBLICATION-01/evidence.json",
+    "research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION-01/check.py",
+    "research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION-01/protocol.json"
+  ],
+  "workload": {
+    "semantic_cases": 768,
+    "catalog_cases": 48,
+    "catalog_selector": "Reuse the two-order audit: group by initial balance, cancellation target, grants and both cleanup depths. In sorted stratum i select sorted job pair at i mod 16.",
+    "fixed_order": "axb",
+    "routes": {"C1": "pure", "C2": "linear_owner", "C3": "actor", "C4": "handler"},
+    "actor_control_orders": ["abx", "axb", "bax", "bxa", "xab", "xba"]
+  },
+  "measurement": {
+    "hash_seeds": [37, 91],
+    "block_orders": [["C1", "C2", "C4", "C3"], ["C2", "C3", "C1", "C4"], ["C3", "C4", "C2", "C1"], ["C4", "C1", "C3", "C2"]],
+    "cycles_per_seed": 2,
+    "scan_order": "Repeat Williams order for seed 37 and reverse the list of blocks for seed 91. 48 ordered cases per route per block.",
+    "boundary": "Wall time in monotonic nanoseconds from first route evaluation through final Git archive and SQLite selection commit. Fresh initialized bare SHA-1 repository and WAL catalog per sweep under a verified tmpfs; init, warmups, independent validation and controls excluded.",
+    "storage": "Retain physical lengths of all loose Git objects and canonical packet bytes. Separately record SQLite main and WAL bytes. No disk writeback, power-loss durability, CPU-child accounting, observed billing, scheduler or deployment metric.",
+    "setup": "Single untimed fresh sweep per route and seed. Clear ambient Git user configuration using the unchanged publication helper. Keep default subprocess implementations and SQLite synchronous FULL.",
+    "eligibility_falsifier": "A common parsed observation, subject, provider, scope, independently encoded packet, exact Git object, or post-reopen tail disagrees, or a non-published timed selection appears.",
+    "scope_controls": "Every 48 selected case, compare fresh singleton C3 and full C3 authority scopes separately. Cross exact genuine packets both ways, cross C2 evidence to singleton C3, reopen and verify only the correct selections changed history."
+  },
+  "analysis": {
+    "reference": "C2",
+    "metric_weights_for_wall_time": [0, 0.25, 0.5, 0.75, 1],
+    "second_metric": "sum of physical lengths of all loose Git objects per sweep",
+    "score": "negative weighted sum of natural log median paired cost ratios in each seed",
+    "practical_tie_ratio": 1.05,
+    "unmeasured_dimension_assumed_pairwise_utility_cap_ratio": 1.25,
+    "unmeasured_dimension_weights": [0, 0.25, 0.5],
+    "strict_separation": "Both seeds must leave the same sole route in the practical leading tier for an observed ranking under a stated weight. Only across all registered weights and missing-axis settings could the restricted experiment report a stable overall lead.",
+    "excluded": ["whole-language rank", "approved weights", "production CPU/storage estimate", "native proof or loaded artifact claims", "external authority", "concurrent or crash durability"]
+  }
+}

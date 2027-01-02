@@ -1,0 +1,44 @@
+{
+  "id": "F32-VERIFIER-CATALOG-RESTART-01",
+  "study": "backend-claim-correspondence",
+  "criterion": "c4",
+  "baseline": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "inputs": {
+    "research/formal-verification/RT-33/F32-VERIFIER-ARTIFACT-REUSE-01/check.py": "6fb3d25c86daa212d059ea456a287e260c713b9b3a57c6d3ed7517a46f022b7b",
+    "research/formal-verification/RT-33/F32-VERIFIER-ARTIFACT-REUSE-01/evidence.json": "c75c102ae19918cbc22f9d87ab3d8a633e39ceafe1fd623af410771e523f0751",
+    "draft/build/server/tests/solver_recovery_target.py": "55ff7ca9287acc3ef912f97fcb83fd4286955a334b7a3608715e548821a5cdf0",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a"
+  },
+  "question": "Does the exact persisted ordinary F32 proof reuse only matching verifier evidence after a real Toolchain process restart, on both ordinary durable catalog backends?",
+  "profiles": [
+    "json",
+    "sqlite"
+  ],
+  "verifiers": "Two existing distinct Debian Z3 4.13.3 executables A/B; pin prior SHA-256, same configured symlink path. Keep solver verdict trust and independent certificates separate.",
+  "sequence": [
+    "initial A and same-process A repeat",
+    "stop exact daemon, restart with A",
+    "stop and restart with B",
+    "stop and restart with B again",
+    "stop and return to A",
+    "isolated fresh A and B in separate state directories"
+  ],
+  "controls": "Ordinary verifier and publication only. Keep exact signed-zero/bitwise identity subject fixed. Attest process separation, all role identities, reported version, actual executable digest, reuse and fresh-call counts. Record the proof cache read-only without altering its contents. Compare source scope and obligations against both fresh executions and prior replay. Separate storage from solver evidence identity.",
+  "falsifiers": [
+    "Workspace source/revision or role identity changes during restart.",
+    "Different bytes with the same version reuse the prior evidence on their first run.",
+    "Ordinary cached and fresh evidence give inconsistent final scope or disposition.",
+    "Daemon identity is not separated where the protocol claims a restart."
+  ],
+  "expectation": "Matching durable evidence may survive a cold daemon with a matched environment. A managed restart can lose reuse even with the same verifier if the normal launcher rotates its process environment. Incorrect reuse under changed solver is a separate contradiction. No renderer-version, solver proof-checker or general invalidation claim.",
+  "restart_modes": {
+    "matched_environment": "Start the ordinary authenticated loopback daemon with one ephemeral test credential per study invocation, held fixed across its disposable process launches. Pass the same complete environment and configured solver path. Never archive credential bytes, endpoint addresses, raw environment, or opaque receipt keys.",
+    "managed_restart": "Start through the ordinary daemon manager which creates a new ephemeral credential for each process. Keep the solver A and same durable catalog fixed on initial/stop/restart, check that the manager actually rotates its credential in memory, then observe cold versus warm verification. Record only whether it changed. This separates a real manager restart from the controlled matched environment."
+  },
+  "source_discriminator": "The exact floating cache source fingerprints the whole process environment. The maintained client generates a new credential on each managed restart. The matched and managed lanes separate this environment dependency from a binary identity change."
+}

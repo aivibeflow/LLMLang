@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    owned_paths::event(20i32);\n    if mode == 4i32 {\n        owned_paths::event(60i32);\n        owned_paths::event(6i32);\n    }\n    if mode == 6i32 {\n        owned_paths::event(61i32);\n        let overflowing = owned_paths::event(5i32) + 1i32;\n        owned_paths::event(overflowing);\n    }\n    owner\n}"
+}

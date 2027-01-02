@@ -1,0 +1,574 @@
+{
+  "baseline": "ee8451e2919dfa917ed6f3fb5e605456544cc9e3",
+  "coverage": {
+    "aarch64_emulated_correctness_eligible": [
+      "Cranelift",
+      "GCC Debug",
+      "LLVM Debug",
+      "LLVM ORC",
+      "LLVM Release",
+      "Rust Release"
+    ],
+    "aarch64_physical_eligible": null,
+    "fresh_process_samples": 60,
+    "launch_paired_blocks": 10,
+    "native_correctness_eligible": [
+      "Cranelift",
+      "GCC Debug",
+      "LLVM Debug",
+      "LLVM ORC",
+      "LLVM Release",
+      "Rust Release"
+    ],
+    "warm_paired_blocks": 14,
+    "warm_samples": 56
+  },
+  "launch": {
+    "by_replay": {
+      "launch_first": {
+        "Cranelift": {
+          "losses": 5,
+          "max_ratio": 3.393990452456578,
+          "median_ns": 9175596,
+          "median_ratio": 1.8526620570179024,
+          "min_ratio": 1.4439892080858303,
+          "samples": 5,
+          "ties": 0,
+          "wins": 0
+        },
+        "GCC Debug": {
+          "losses": 4,
+          "max_ratio": 2.3505503583906733,
+          "median_ns": 5246931,
+          "median_ratio": 1.0594178274077237,
+          "min_ratio": 0.7230599516635581,
+          "samples": 5,
+          "ties": 0,
+          "wins": 1
+        },
+        "LLVM Debug": {
+          "losses": 2,
+          "max_ratio": 1.4557794836583489,
+          "median_ns": 5355245,
+          "median_ratio": 0.8894567901562649,
+          "min_ratio": 0.8026909341390835,
+          "samples": 5,
+          "ties": 0,
+          "wins": 3
+        },
+        "LLVM ORC": {
+          "losses": 5,
+          "max_ratio": 18.649781324886177,
+          "median_ns": 29697040,
+          "median_ratio": 7.093589499714666,
+          "min_ratio": 4.696069659344976,
+          "samples": 5,
+          "ties": 0,
+          "wins": 0
+        },
+        "LLVM Release": {
+          "losses": 0,
+          "max_ratio": 1.0,
+          "median_ns": 5347781,
+          "median_ratio": 1.0,
+          "min_ratio": 1.0,
+          "samples": 5,
+          "ties": 5,
+          "wins": 0
+        },
+        "Rust Release": {
+          "losses": 4,
+          "max_ratio": 1.2403241641587155,
+          "median_ns": 5730860,
+          "median_ratio": 1.1571288531100996,
+          "min_ratio": 0.6635184834379513,
+          "samples": 5,
+          "ties": 0,
+          "wins": 1
+        }
+      },
+      "launch_replay": {
+        "Cranelift": {
+          "losses": 5,
+          "max_ratio": 2.932618985216941,
+          "median_ns": 8966374,
+          "median_ratio": 2.1203154624299594,
+          "min_ratio": 1.4594226826191872,
+          "samples": 5,
+          "ties": 0,
+          "wins": 0
+        },
+        "GCC Debug": {
+          "losses": 2,
+          "max_ratio": 1.2562987126445389,
+          "median_ns": 4831755,
+          "median_ratio": 0.9895827037204902,
+          "min_ratio": 0.7834674751406647,
+          "samples": 5,
+          "ties": 0,
+          "wins": 3
+        },
+        "LLVM Debug": {
+          "losses": 4,
+          "max_ratio": 3.3904783225481694,
+          "median_ns": 6019486,
+          "median_ratio": 1.1094678697811646,
+          "min_ratio": 0.9967575446103881,
+          "samples": 5,
+          "ties": 0,
+          "wins": 1
+        },
+        "LLVM ORC": {
+          "losses": 5,
+          "max_ratio": 15.880276618138629,
+          "median_ns": 30721006,
+          "median_ratio": 6.130446035786876,
+          "min_ratio": 4.48215854387141,
+          "samples": 5,
+          "ties": 0,
+          "wins": 0
+        },
+        "LLVM Release": {
+          "losses": 0,
+          "max_ratio": 1.0,
+          "median_ns": 4964781,
+          "median_ratio": 1.0,
+          "min_ratio": 1.0,
+          "samples": 5,
+          "ties": 5,
+          "wins": 0
+        },
+        "Rust Release": {
+          "losses": 3,
+          "max_ratio": 1.307187370645633,
+          "median_ns": 5016281,
+          "median_ratio": 1.0212029493345225,
+          "min_ratio": 0.7318694818330436,
+          "samples": 5,
+          "ties": 0,
+          "wins": 2
+        }
+      }
+    },
+    "pooled": {
+      "Cranelift": {
+        "losses": 10,
+        "max_ratio": 3.393990452456578,
+        "median_ns": 9083670.0,
+        "median_ratio": 1.986488759723931,
+        "min_ratio": 1.4439892080858303,
+        "samples": 10,
+        "ties": 0,
+        "wins": 0
+      },
+      "GCC Debug": {
+        "losses": 6,
+        "max_ratio": 2.3505503583906733,
+        "median_ns": 5161426.0,
+        "median_ratio": 1.0458377529364333,
+        "min_ratio": 0.7230599516635581,
+        "samples": 10,
+        "ties": 0,
+        "wins": 4
+      },
+      "LLVM Debug": {
+        "losses": 6,
+        "max_ratio": 3.3904783225481694,
+        "median_ns": 5763875.5,
+        "median_ratio": 1.0759872109700628,
+        "min_ratio": 0.8026909341390835,
+        "samples": 10,
+        "ties": 0,
+        "wins": 4
+      },
+      "LLVM ORC": {
+        "losses": 10,
+        "max_ratio": 18.649781324886177,
+        "median_ns": 30578664.0,
+        "median_ratio": 6.612017767750771,
+        "min_ratio": 4.48215854387141,
+        "samples": 10,
+        "ties": 0,
+        "wins": 0
+      },
+      "LLVM Release": {
+        "losses": 0,
+        "max_ratio": 1.0,
+        "median_ns": 5156281.0,
+        "median_ratio": 1.0,
+        "min_ratio": 1.0,
+        "samples": 10,
+        "ties": 10,
+        "wins": 0
+      },
+      "Rust Release": {
+        "losses": 7,
+        "max_ratio": 1.307187370645633,
+        "median_ns": 5048761.5,
+        "median_ratio": 1.1290295100780394,
+        "min_ratio": 0.6635184834379513,
+        "samples": 10,
+        "ties": 0,
+        "wins": 3
+      }
+    }
+  },
+  "leave_one_block_tiers_measured_subset": {
+    "0": {
+      "Cranelift": 17,
+      "Cranelift / LLVM Release": 7
+    },
+    "0.25": {
+      "LLVM Release": 24
+    },
+    "0.5": {
+      "LLVM Release": 24
+    },
+    "0.75": {
+      "LLVM Release": 24
+    },
+    "1": {
+      "LLVM Release": 24
+    }
+  },
+  "policy": {
+    "0": {
+      "all_profiles": {
+        "0": {
+          "guaranteed": [],
+          "possible": [
+            "Cranelift",
+            "GCC Debug",
+            "Rust Release"
+          ]
+        },
+        "0.25": {
+          "guaranteed": [],
+          "possible": [
+            "Cranelift",
+            "GCC Debug",
+            "LLVM Debug",
+            "LLVM ORC",
+            "LLVM Release",
+            "Rust Release"
+          ]
+        },
+        "0.5": {
+          "guaranteed": [],
+          "possible": [
+            "Cranelift",
+            "GCC Debug",
+            "LLVM Debug",
+            "LLVM ORC",
+            "LLVM Release",
+            "Rust Release"
+          ]
+        }
+      },
+      "measured_subset": {
+        "guaranteed": [
+          "Cranelift"
+        ],
+        "possible": [
+          "Cranelift"
+        ]
+      }
+    },
+    "0.25": {
+      "all_profiles": {
+        "0": {
+          "guaranteed": [],
+          "possible": [
+            "GCC Debug",
+            "LLVM Release",
+            "Rust Release"
+          ]
+        },
+        "0.25": {
+          "guaranteed": [],
+          "possible": [
+            "Cranelift",
+            "GCC Debug",
+            "LLVM Debug",
+            "LLVM Release",
+            "Rust Release"
+          ]
+        },
+        "0.5": {
+          "guaranteed": [],
+          "possible": [
+            "Cranelift",
+            "GCC Debug",
+            "LLVM Debug",
+            "LLVM ORC",
+            "LLVM Release",
+            "Rust Release"
+          ]
+        }
+      },
+      "measured_subset": {
+        "guaranteed": [
+          "LLVM Release"
+        ],
+        "possible": [
+          "LLVM Release"
+        ]
+      }
+    },
+    "0.5": {
+      "all_profiles": {
+        "0": {
+          "guaranteed": [],
+          "possible": [
+            "GCC Debug",
+            "LLVM Release",
+            "Rust Release"
+          ]
+        },
+        "0.25": {
+          "guaranteed": [],
+          "possible": [
+            "Cranelift",
+            "GCC Debug",
+            "LLVM Debug",
+            "LLVM Release",
+            "Rust Release"
+          ]
+        },
+        "0.5": {
+          "guaranteed": [],
+          "possible": [
+            "Cranelift",
+            "GCC Debug",
+            "LLVM Debug",
+            "LLVM ORC",
+            "LLVM Release",
+            "Rust Release"
+          ]
+        }
+      },
+      "measured_subset": {
+        "guaranteed": [
+          "LLVM Release"
+        ],
+        "possible": [
+          "LLVM Release"
+        ]
+      }
+    },
+    "0.75": {
+      "all_profiles": {
+        "0": {
+          "guaranteed": [],
+          "possible": [
+            "GCC Debug",
+            "LLVM Release",
+            "Rust Release"
+          ]
+        },
+        "0.25": {
+          "guaranteed": [],
+          "possible": [
+            "GCC Debug",
+            "LLVM Debug",
+            "LLVM Release",
+            "Rust Release"
+          ]
+        },
+        "0.5": {
+          "guaranteed": [],
+          "possible": [
+            "Cranelift",
+            "GCC Debug",
+            "LLVM Debug",
+            "LLVM Release",
+            "Rust Release"
+          ]
+        }
+      },
+      "measured_subset": {
+        "guaranteed": [
+          "LLVM Release"
+        ],
+        "possible": [
+          "LLVM Release"
+        ]
+      }
+    },
+    "1": {
+      "all_profiles": {
+        "0": {
+          "guaranteed": [
+            "LLVM Release"
+          ],
+          "possible": [
+            "LLVM Release"
+          ]
+        },
+        "0.25": {
+          "guaranteed": [],
+          "possible": [
+            "GCC Debug",
+            "LLVM Debug",
+            "LLVM Release",
+            "Rust Release"
+          ]
+        },
+        "0.5": {
+          "guaranteed": [],
+          "possible": [
+            "Cranelift",
+            "GCC Debug",
+            "LLVM Debug",
+            "LLVM Release",
+            "Rust Release"
+          ]
+        }
+      },
+      "measured_subset": {
+        "guaranteed": [
+          "LLVM Release"
+        ],
+        "possible": [
+          "LLVM Release"
+        ]
+      }
+    }
+  },
+  "python": "3.12.14",
+  "scope": {
+    "aggregate_units": "ns per entire sample",
+    "launch_field": "process_ns",
+    "warm_field": "warm_ns"
+  },
+  "warm": {
+    "by_replay": {
+      "warm_37": {
+        "Cranelift": {
+          "losses": 1,
+          "max_ratio": 1.1439983799385611,
+          "median_ns": 26973690,
+          "median_ratio": 0.9804683145342327,
+          "min_ratio": 0.9018209608949415,
+          "samples": 7,
+          "ties": 0,
+          "wins": 6
+        },
+        "LLVM Debug": {
+          "losses": 7,
+          "max_ratio": 1.1100713734859429,
+          "median_ns": 29860157,
+          "median_ratio": 1.049748299650955,
+          "min_ratio": 1.0008149217716031,
+          "samples": 7,
+          "ties": 0,
+          "wins": 0
+        },
+        "LLVM ORC": {
+          "losses": 7,
+          "max_ratio": 1.1299664044527418,
+          "median_ns": 30545169,
+          "median_ratio": 1.1021105851173572,
+          "min_ratio": 1.0771478496655533,
+          "samples": 7,
+          "ties": 0,
+          "wins": 0
+        },
+        "LLVM Release": {
+          "losses": 0,
+          "max_ratio": 1.0,
+          "median_ns": 27756972,
+          "median_ratio": 1.0,
+          "min_ratio": 1.0,
+          "samples": 7,
+          "ties": 7,
+          "wins": 0
+        }
+      },
+      "warm_91": {
+        "Cranelift": {
+          "losses": 3,
+          "max_ratio": 1.0418550737074845,
+          "median_ns": 27356486,
+          "median_ratio": 0.9754476465433939,
+          "min_ratio": 0.9413300314399199,
+          "samples": 7,
+          "ties": 0,
+          "wins": 4
+        },
+        "LLVM Debug": {
+          "losses": 7,
+          "max_ratio": 1.2766956403954919,
+          "median_ns": 29747130,
+          "median_ratio": 1.0900597328030377,
+          "min_ratio": 1.0239848302062466,
+          "samples": 7,
+          "ties": 0,
+          "wins": 0
+        },
+        "LLVM ORC": {
+          "losses": 7,
+          "max_ratio": 1.1378411286850865,
+          "median_ns": 29931715,
+          "median_ratio": 1.1072532644279092,
+          "min_ratio": 1.0160638962089354,
+          "samples": 7,
+          "ties": 0,
+          "wins": 0
+        },
+        "LLVM Release": {
+          "losses": 0,
+          "max_ratio": 1.0,
+          "median_ns": 27815517,
+          "median_ratio": 1.0,
+          "min_ratio": 1.0,
+          "samples": 7,
+          "ties": 7,
+          "wins": 0
+        }
+      }
+    },
+    "pooled": {
+      "Cranelift": {
+        "losses": 4,
+        "max_ratio": 1.1439983799385611,
+        "median_ns": 27168256.5,
+        "median_ratio": 0.9779579805388132,
+        "min_ratio": 0.9018209608949415,
+        "samples": 14,
+        "ties": 0,
+        "wins": 10
+      },
+      "LLVM Debug": {
+        "losses": 14,
+        "max_ratio": 1.2766956403954919,
+        "median_ns": 29803643.5,
+        "median_ratio": 1.0756498728494441,
+        "min_ratio": 1.0008149217716031,
+        "samples": 14,
+        "ties": 0,
+        "wins": 0
+      },
+      "LLVM ORC": {
+        "losses": 14,
+        "max_ratio": 1.1378411286850865,
+        "median_ns": 30406951.0,
+        "median_ratio": 1.1027399828051507,
+        "min_ratio": 1.0160638962089354,
+        "samples": 14,
+        "ties": 0,
+        "wins": 0
+      },
+      "LLVM Release": {
+        "losses": 0,
+        "max_ratio": 1.0,
+        "median_ns": 27786244.5,
+        "median_ratio": 1.0,
+        "min_ratio": 1.0,
+        "samples": 14,
+        "ties": 14,
+        "wins": 0
+      }
+    }
+  }
+}

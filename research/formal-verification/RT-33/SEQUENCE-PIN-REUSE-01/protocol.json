@@ -1,0 +1,12 @@
+{
+  "experiment": "SEQUENCE-PIN-REUSE-01",
+  "registry_study": "backend-claim-correspondence",
+  "criteria": ["c3", "c4"],
+  "baseline": "d398b421bec056fb77623fd530581dceac4bc60f",
+  "source_fixture": "draft/build/server/tests/byte_prefix_target.py and its ordinary append declaration and two maintained equivalent bodies",
+  "question": "Compare ordinary sequence scope when a maintained byte-prefix caller keeps its exact body and declared interface but changes the selected provider implementation. Check the same binding warm and fresh.",
+  "matrix": "publish and check both equivalent providers A and B; reject the existing wrong-byte source under the unchanged exact append claim; keep consumer body fixed while changing its versioned dependency pin from A to B; check exact repeats and unused declaration edit; build no native artifacts; independent cold B import with written packages.",
+  "expectations": "Each accepted call is tied to its chosen provider and consumed initialized-byte rule. The A to B replacement changes exact proof scope. An unchanged call can reuse exact proof. No verified result from the wrong-byte body is published. Fresh and rebinding B agree in admitted results and applicable query/role identities.",
+  "falsifiers": "Wrong provider or required predicate, a changed exact call with a stale obligation identity, incorrect reuse attributed to cold B, accepted wrong-byte publication, changed ordinary publication result across matched fresh and warm requests, or disagreement with a bounded independent list-update oracle.",
+  "bound": "Finite oracle enumerates capacities 1 through 4, prefix positions 0 through capacity, byte values 0, 7, 17 and independently selected starting bytes. The ordinary symbolic route and its exact transport are observed separately."
+}

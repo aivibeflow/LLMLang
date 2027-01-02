@@ -1,0 +1,37 @@
+{
+  "id": "SMT-STATE-CERTIFICATE-REVISION-01",
+  "study": "smt-32-37-integration",
+  "criterion": "c4",
+  "baseline": "526c21d5f04f326be34cda3009377d90fd5528e0",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "inputs": {
+    "draft/build/server/tests/verification_certificate_target.py": "8fb89817301340a5b496677b23b4ee5bb173615075365c05c4ec8338cd88bf0f",
+    "draft/build/server/tests/state_mutation_target.py": "65b1a1020d3b122f54f01280f989e75a04272e0e251d979c5a5624ec5099a188",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/build/server/tests/package_certificates_target.py": "f289bf780b590c079b457ce6d885d0c41085b35cd33f46be1831adcf6c275ffc",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/src/server/http.rs": "0aa8f099a0c2da07a98551e949f59512ff11b16f34b471a13673dca326588557",
+    "draft/src/server/lib.rs": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead",
+    "draft/src/server/state_solver.rs": "c998118dd449ebef9565496c9b99d2f0d1afc16347acf969008221805d931694",
+    "draft/src/server/proof_certificates.rs": "37d5c61b72e9fcd75e0ed803f75264fe056024ddedda13c906dc2f411a42b8f5",
+    "draft/src/server/verification_runs.rs": "065b06cc18e310913d244154f58775fbab4b966c655bafde344d9e72ea24d897"
+  },
+  "question": "Can an ordinarily generated checked state certificate be reused for its exact revision and exact restored source while a serialized revision change and a fresh independent daemon preserve their own evidence scopes?",
+  "fixture": "One I64 argument, one typed Account with operation-exit invariant balance >= 0, same interface/provided contract throughout. A constructs literal zero, B constructs its exact signed argument. A new revision rebinds a genuine typed implementation using standard optimistic requests. No externally forged cache, histories or certificate bytes.",
+  "sequence": [
+    "Run ordinary A to generate and check an exact real certificate. Recheck A on warm ordinary history while holding only one genuine successful checker response at the transport boundary.",
+    "Queue an actual independent MCP connection to rebind the same workspace to B. Complete the same A proof first in a separate fresh daemon/catalog, then deliver the held original response. Check the serial ordering boundary from both client observations and exact installed service source.",
+    "Refuse stale A preview and commit after B rebind. Compare typed B rejected witness, exact query and evidence class to separately authored fresh isolated B. Require the ordinary commit refusal without evidence promotion.",
+    "Rebind the original exact A at a newer workspace revision, verify with applicable checked evidence or fresh valid checking and commit ordinarily. Observe reuse class without assuming ordinary authority revocation."
+  ],
+  "independent_check": "Reconstruct exact QF_LIA signed-domain counterexample queries and keys from literal-zero versus signed-argument data flow. Compare real checker-observed queries and actual solver assertions to fresh reference semantics. Recompute ledger outcomes, cache counters and local history/checker classes. Record scoped costs in query and checker counts without timeout-driven speed figures.",
+  "falsifiers": [
+    "A queued edit completes while the original service holds its verified request, or an old optimistic revision can publish after the edit.",
+    "B admits a proof for A, the model fails to satisfy exact source/invariant conditions, or fresh B differs from edited B in current role scope.",
+    "Restored A and fresh A disagree after exact checked evidence is selected, or the pause substitutes a checker verdict or alters inputs.",
+    "The isolated peer happens after release or a stale request reaches checker/solver work."
+  ],
+  "limits": "Serial service within one daemon and controlled overlap between two isolated normal Toolchains only. Existing policy admits trusted-solver results; no certificate-required published profile, cancellation, production CI, broad concurrent solving or deployed evidence revocation claim."
+}

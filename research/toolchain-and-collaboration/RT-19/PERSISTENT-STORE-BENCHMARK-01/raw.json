@@ -1,0 +1,643 @@
+{
+  "baseline": "1f80e0fbeb075862c82a6f887099b363ade56b95",
+  "cases": [
+    {
+      "backend": "sqlite",
+      "before_after_authorization_http_status": [
+        401,
+        401
+      ],
+      "competing_workspace": "Conflict",
+      "early_defers_export": true,
+      "expected_oracle_matched": true,
+      "external_destination": "Conflict",
+      "late_recovered_exact_bytes": true,
+      "late_recovers_already_exported": true,
+      "normal_and_recovered_call_edges": [
+        [
+          "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+          "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+          "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+        ],
+        [
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        ]
+      ],
+      "ordinary_files": 47,
+      "ordinary_files_equal_to_recovered": 43,
+      "pair": 0,
+      "position": 0,
+      "process_exit_status": [
+        -9,
+        -9
+      ],
+      "stale_edit": "StaleRevision",
+      "time_bound_files": [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      "timing_ns": {
+        "auth_after": 777336,
+        "auth_before": 655213,
+        "initial_start": 40917616,
+        "instrumented_pending_start": 21282634,
+        "instrumented_published_start": 21450746,
+        "recover_published_start": 43893117,
+        "recover_unpublished_start": 41099964,
+        "uninterrupted_commit": 634885913
+      },
+      "warmup": true
+    },
+    {
+      "backend": "json",
+      "before_after_authorization_http_status": [
+        401,
+        401
+      ],
+      "competing_workspace": "Conflict",
+      "early_defers_export": true,
+      "expected_oracle_matched": true,
+      "external_destination": "Conflict",
+      "late_recovered_exact_bytes": true,
+      "late_recovers_already_exported": true,
+      "normal_and_recovered_call_edges": [
+        [
+          "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+          "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+          "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+        ],
+        [
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        ]
+      ],
+      "ordinary_files": 47,
+      "ordinary_files_equal_to_recovered": 43,
+      "pair": 0,
+      "position": 1,
+      "process_exit_status": [
+        -9,
+        -9
+      ],
+      "stale_edit": "StaleRevision",
+      "time_bound_files": [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      "timing_ns": {
+        "auth_after": 598691,
+        "auth_before": 661744,
+        "initial_start": 20741091,
+        "instrumented_pending_start": 41326825,
+        "instrumented_published_start": 41553647,
+        "recover_published_start": 61783328,
+        "recover_unpublished_start": 44264388,
+        "uninterrupted_commit": 634624765
+      },
+      "warmup": true
+    },
+    {
+      "backend": "json",
+      "before_after_authorization_http_status": [
+        401,
+        401
+      ],
+      "competing_workspace": "Conflict",
+      "early_defers_export": true,
+      "expected_oracle_matched": true,
+      "external_destination": "Conflict",
+      "late_recovered_exact_bytes": true,
+      "late_recovers_already_exported": true,
+      "normal_and_recovered_call_edges": [
+        [
+          "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+          "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+          "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+        ],
+        [
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        ]
+      ],
+      "ordinary_files": 47,
+      "ordinary_files_equal_to_recovered": 43,
+      "pair": 1,
+      "position": 0,
+      "process_exit_status": [
+        -9,
+        -9
+      ],
+      "stale_edit": "StaleRevision",
+      "time_bound_files": [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      "timing_ns": {
+        "auth_after": 996122,
+        "auth_before": 526463,
+        "initial_start": 20860914,
+        "instrumented_pending_start": 41889463,
+        "instrumented_published_start": 41548578,
+        "recover_published_start": 104088033,
+        "recover_unpublished_start": 63789061,
+        "uninterrupted_commit": 694401893
+      },
+      "warmup": false
+    },
+    {
+      "backend": "sqlite",
+      "before_after_authorization_http_status": [
+        401,
+        401
+      ],
+      "competing_workspace": "Conflict",
+      "early_defers_export": true,
+      "expected_oracle_matched": true,
+      "external_destination": "Conflict",
+      "late_recovered_exact_bytes": true,
+      "late_recovers_already_exported": true,
+      "normal_and_recovered_call_edges": [
+        [
+          "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+          "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+          "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+        ],
+        [
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        ]
+      ],
+      "ordinary_files": 47,
+      "ordinary_files_equal_to_recovered": 43,
+      "pair": 1,
+      "position": 1,
+      "process_exit_status": [
+        -9,
+        -9
+      ],
+      "stale_edit": "StaleRevision",
+      "time_bound_files": [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      "timing_ns": {
+        "auth_after": 726728,
+        "auth_before": 726342,
+        "initial_start": 41135506,
+        "instrumented_pending_start": 21750357,
+        "instrumented_published_start": 41931903,
+        "recover_published_start": 41179227,
+        "recover_unpublished_start": 42853091,
+        "uninterrupted_commit": 802097215
+      },
+      "warmup": false
+    },
+    {
+      "backend": "json",
+      "before_after_authorization_http_status": [
+        401,
+        401
+      ],
+      "competing_workspace": "Conflict",
+      "early_defers_export": true,
+      "expected_oracle_matched": true,
+      "external_destination": "Conflict",
+      "late_recovered_exact_bytes": true,
+      "late_recovers_already_exported": true,
+      "normal_and_recovered_call_edges": [
+        [
+          "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+          "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+          "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+        ],
+        [
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        ]
+      ],
+      "ordinary_files": 47,
+      "ordinary_files_equal_to_recovered": 43,
+      "pair": 2,
+      "position": 0,
+      "process_exit_status": [
+        -9,
+        -9
+      ],
+      "stale_edit": "StaleRevision",
+      "time_bound_files": [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      "timing_ns": {
+        "auth_after": 521909,
+        "auth_before": 461721,
+        "initial_start": 21051189,
+        "instrumented_pending_start": 42360576,
+        "instrumented_published_start": 130542470,
+        "recover_published_start": 64407795,
+        "recover_unpublished_start": 43045360,
+        "uninterrupted_commit": 730432034
+      },
+      "warmup": false
+    },
+    {
+      "backend": "sqlite",
+      "before_after_authorization_http_status": [
+        401,
+        401
+      ],
+      "competing_workspace": "Conflict",
+      "early_defers_export": true,
+      "expected_oracle_matched": true,
+      "external_destination": "Conflict",
+      "late_recovered_exact_bytes": true,
+      "late_recovers_already_exported": true,
+      "normal_and_recovered_call_edges": [
+        [
+          "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+          "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+          "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+        ],
+        [
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        ]
+      ],
+      "ordinary_files": 47,
+      "ordinary_files_equal_to_recovered": 43,
+      "pair": 2,
+      "position": 1,
+      "process_exit_status": [
+        -9,
+        -9
+      ],
+      "stale_edit": "StaleRevision",
+      "time_bound_files": [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      "timing_ns": {
+        "auth_after": 746686,
+        "auth_before": 486719,
+        "initial_start": 20982230,
+        "instrumented_pending_start": 20994590,
+        "instrumented_published_start": 20946949,
+        "recover_published_start": 43880194,
+        "recover_unpublished_start": 41134839,
+        "uninterrupted_commit": 762133772
+      },
+      "warmup": false
+    },
+    {
+      "backend": "json",
+      "before_after_authorization_http_status": [
+        401,
+        401
+      ],
+      "competing_workspace": "Conflict",
+      "early_defers_export": true,
+      "expected_oracle_matched": true,
+      "external_destination": "Conflict",
+      "late_recovered_exact_bytes": true,
+      "late_recovers_already_exported": true,
+      "normal_and_recovered_call_edges": [
+        [
+          "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+          "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+          "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+        ],
+        [
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        ]
+      ],
+      "ordinary_files": 47,
+      "ordinary_files_equal_to_recovered": 43,
+      "pair": 3,
+      "position": 0,
+      "process_exit_status": [
+        -9,
+        -9
+      ],
+      "stale_edit": "StaleRevision",
+      "time_bound_files": [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      "timing_ns": {
+        "auth_after": 827386,
+        "auth_before": 999165,
+        "initial_start": 20685463,
+        "instrumented_pending_start": 41229192,
+        "instrumented_published_start": 61996931,
+        "recover_published_start": 61310355,
+        "recover_unpublished_start": 83001240,
+        "uninterrupted_commit": 668163514
+      },
+      "warmup": false
+    },
+    {
+      "backend": "sqlite",
+      "before_after_authorization_http_status": [
+        401,
+        401
+      ],
+      "competing_workspace": "Conflict",
+      "early_defers_export": true,
+      "expected_oracle_matched": true,
+      "external_destination": "Conflict",
+      "late_recovered_exact_bytes": true,
+      "late_recovers_already_exported": true,
+      "normal_and_recovered_call_edges": [
+        [
+          "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+          "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+          "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+        ],
+        [
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        ]
+      ],
+      "ordinary_files": 47,
+      "ordinary_files_equal_to_recovered": 43,
+      "pair": 3,
+      "position": 1,
+      "process_exit_status": [
+        -9,
+        -9
+      ],
+      "stale_edit": "StaleRevision",
+      "time_bound_files": [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      "timing_ns": {
+        "auth_after": 771140,
+        "auth_before": 546475,
+        "initial_start": 20751711,
+        "instrumented_pending_start": 20992358,
+        "instrumented_published_start": 77989503,
+        "recover_published_start": 65420411,
+        "recover_unpublished_start": 74438457,
+        "uninterrupted_commit": 795753260
+      },
+      "warmup": false
+    },
+    {
+      "backend": "sqlite",
+      "before_after_authorization_http_status": [
+        401,
+        401
+      ],
+      "competing_workspace": "Conflict",
+      "early_defers_export": true,
+      "expected_oracle_matched": true,
+      "external_destination": "Conflict",
+      "late_recovered_exact_bytes": true,
+      "late_recovers_already_exported": true,
+      "normal_and_recovered_call_edges": [
+        [
+          "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+          "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+          "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+        ],
+        [
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        ]
+      ],
+      "ordinary_files": 47,
+      "ordinary_files_equal_to_recovered": 43,
+      "pair": 4,
+      "position": 0,
+      "process_exit_status": [
+        -9,
+        -9
+      ],
+      "stale_edit": "StaleRevision",
+      "time_bound_files": [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      "timing_ns": {
+        "auth_after": 769612,
+        "auth_before": 669541,
+        "initial_start": 41425685,
+        "instrumented_pending_start": 41510380,
+        "instrumented_published_start": 20949736,
+        "recover_published_start": 42161098,
+        "recover_unpublished_start": 41073706,
+        "uninterrupted_commit": 728745286
+      },
+      "warmup": false
+    },
+    {
+      "backend": "json",
+      "before_after_authorization_http_status": [
+        401,
+        401
+      ],
+      "competing_workspace": "Conflict",
+      "early_defers_export": true,
+      "expected_oracle_matched": true,
+      "external_destination": "Conflict",
+      "late_recovered_exact_bytes": true,
+      "late_recovers_already_exported": true,
+      "normal_and_recovered_call_edges": [
+        [
+          "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+          "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+          "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+        ],
+        [
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        ]
+      ],
+      "ordinary_files": 47,
+      "ordinary_files_equal_to_recovered": 43,
+      "pair": 4,
+      "position": 1,
+      "process_exit_status": [
+        -9,
+        -9
+      ],
+      "stale_edit": "StaleRevision",
+      "time_bound_files": [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      "timing_ns": {
+        "auth_after": 1059819,
+        "auth_before": 714508,
+        "initial_start": 21035391,
+        "instrumented_pending_start": 62266992,
+        "instrumented_published_start": 44725741,
+        "recover_published_start": 61500950,
+        "recover_unpublished_start": 61424098,
+        "uninterrupted_commit": 1104209953
+      },
+      "warmup": false
+    },
+    {
+      "backend": "sqlite",
+      "before_after_authorization_http_status": [
+        401,
+        401
+      ],
+      "competing_workspace": "Conflict",
+      "early_defers_export": true,
+      "expected_oracle_matched": true,
+      "external_destination": "Conflict",
+      "late_recovered_exact_bytes": true,
+      "late_recovers_already_exported": true,
+      "normal_and_recovered_call_edges": [
+        [
+          "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+          "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+          "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+        ],
+        [
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        ]
+      ],
+      "ordinary_files": 47,
+      "ordinary_files_equal_to_recovered": 43,
+      "pair": 5,
+      "position": 0,
+      "process_exit_status": [
+        -9,
+        -9
+      ],
+      "stale_edit": "StaleRevision",
+      "time_bound_files": [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      "timing_ns": {
+        "auth_after": 723185,
+        "auth_before": 784979,
+        "initial_start": 20795073,
+        "instrumented_pending_start": 20933687,
+        "instrumented_published_start": 20977288,
+        "recover_published_start": 44716421,
+        "recover_unpublished_start": 41068671,
+        "uninterrupted_commit": 657149642
+      },
+      "warmup": false
+    },
+    {
+      "backend": "json",
+      "before_after_authorization_http_status": [
+        401,
+        401
+      ],
+      "competing_workspace": "Conflict",
+      "early_defers_export": true,
+      "expected_oracle_matched": true,
+      "external_destination": "Conflict",
+      "late_recovered_exact_bytes": true,
+      "late_recovers_already_exported": true,
+      "normal_and_recovered_call_edges": [
+        [
+          "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+          "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+          "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+        ],
+        [
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+          "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+          "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+        ]
+      ],
+      "ordinary_files": 47,
+      "ordinary_files_equal_to_recovered": 43,
+      "pair": 5,
+      "position": 1,
+      "process_exit_status": [
+        -9,
+        -9
+      ],
+      "stale_edit": "StaleRevision",
+      "time_bound_files": [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      "timing_ns": {
+        "auth_after": 680364,
+        "auth_before": 556997,
+        "initial_start": 20712179,
+        "instrumented_pending_start": 41211952,
+        "instrumented_published_start": 44793614,
+        "recover_published_start": 64784169,
+        "recover_unpublished_start": 45625162,
+        "uninterrupted_commit": 664741977
+      },
+      "warmup": false
+    }
+  ],
+  "expected_pairs": 5,
+  "failures": [],
+  "oracle_sha256": "7a0ddbce15fdb849140b31930b8a25f4a30ce29b06a4e442a50f09bc438351fc",
+  "order_seed": 1904,
+  "profile": {
+    "cpu_affinity": [
+      0
+    ],
+    "cpu_quota": "400000 100000",
+    "git": "git version 2.56.1",
+    "host": "Linux 6.18.64 x86_64",
+    "python": "3.12.14",
+    "scratch_fs": "overlayfs",
+    "server_sha256": "b2a8f359f7068d6e40f9dfc88b22ef29172a359f77ef2d81d8a2bcb435c32fb4",
+    "solver_executable_sha256": {
+      "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+      "Z3": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+    },
+    "source_git_ids": {
+      "draft/build/server/Cargo.lock": "afa57b127593dbc905698fa6986099fac0578f43",
+      "draft/src/library": "fb14e0d746727e0e17610d629ff08eba5930e1c7",
+      "draft/src/server": "13334cefbc0292e144faf2ac0044bab31259426c"
+    }
+  },
+  "source_fixture_build": "fdf47ad8a698af20c11f6d75985d2b29e3d74c6a",
+  "unit": "ns"
+}

@@ -1,0 +1,15 @@
+{
+  "profile": "mathematical-int-arrays-v1",
+  "scope": "two-payload-writes",
+  "integer_inputs": ["header", "firstOffset", "secondOffset"],
+  "array_input": "before",
+  "guards": {
+    "firstPayload": ["positive", "firstOffset"],
+    "secondPayload": ["positive", "secondOffset"]
+  },
+  "updates": [
+    {"id": "first", "input": "before", "output": "afterFirst", "address": ["+", "header", "firstOffset"], "value": 10},
+    {"id": "second", "input": "afterFirst", "output": "afterSecond", "address": ["+", "header", "secondOffset"], "value": 20}
+  ],
+  "preserves": {"input": "before", "output": "afterSecond", "address": "header"}
+}

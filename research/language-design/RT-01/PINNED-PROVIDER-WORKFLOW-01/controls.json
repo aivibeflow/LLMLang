@@ -1,0 +1,1964 @@
+[
+  {
+    "caller_fields": {
+      "bind": "gross",
+      "membership": "passed"
+    },
+    "control": "reference",
+    "helper_fields": {
+      "amount": "100",
+      "boundary": ">=",
+      "threshold": "1000"
+    },
+    "id": "t03",
+    "result": {
+      "binding": true,
+      "canonicalBody": {
+        "helper": [
+          [
+            "if",
+            [
+              "bin",
+              ">=",
+              [
+                "var",
+                "g"
+              ],
+              [
+                "i64",
+                1000
+              ]
+            ],
+            [
+              [
+                "return",
+                [
+                  "i64",
+                  100
+                ]
+              ]
+            ],
+            []
+          ],
+          [
+            "return",
+            [
+              "i64",
+              0
+            ]
+          ]
+        ],
+        "quote": [
+          [
+            "let",
+            "gross",
+            [
+              "bin",
+              "*",
+              [
+                "var",
+                "u"
+              ],
+              [
+                "var",
+                "q"
+              ]
+            ]
+          ],
+          [
+            "return",
+            [
+              "bin",
+              "-",
+              [
+                "var",
+                "gross"
+              ],
+              {
+                "arguments": [
+                  [
+                    "var",
+                    "gross"
+                  ]
+                ],
+                "callee_impl_hash": "dbe1c687099b626b29af5313800484e3a0a5a0f5770b6b18074e38546bad8b5a",
+                "required_contract_hash": "741df3ed734578d4b935034a72550d3d868ba17701696f8707a50ba531ec2dac"
+              }
+            ]
+          ]
+        ]
+      },
+      "canonicalWorkspaceBodies": {
+        "quote": "{ let gross = (u * q); return (gross - call(\"dbe1c687099b626b29af5313800484e3a0a5a0f5770b6b18074e38546bad8b5a\", \"741df3ed734578d4b935034a72550d3d868ba17701696f8707a50ba531ec2dac\", gross)); }",
+        "rebate": "{ if (g >= 1000) { return 100; } return 0; }"
+      },
+      "frozen": {
+        "helper": "dbe1c687099b626b29af5313800484e3a0a5a0f5770b6b18074e38546bad8b5a",
+        "helper_contract": "741df3ed734578d4b935034a72550d3d868ba17701696f8707a50ba531ec2dac",
+        "quote": "ef73dacc5f853dc2019895329f49a65ec23e54a5d581b692b2b79399c7df6e3a",
+        "quote_contract": "b23beaac2419907f2b6752cf6662f6e5c260c6fad2fd0268bd9c45aecff645d9",
+        "revision": 2
+      },
+      "helper_native": {
+        "artifact_sha256": "d0c5a0a8b7b05811cc13fb9d7e4430616b6d95ac0932356559e1dfb2613c3299",
+        "examined": 40001,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "proof": {
+        "calls": [
+          {
+            "callee_impl_hash": "dbe1c687099b626b29af5313800484e3a0a5a0f5770b6b18074e38546bad8b5a",
+            "caller_impl_hash": "ef73dacc5f853dc2019895329f49a65ec23e54a5d581b692b2b79399c7df6e3a",
+            "required_contract_hash": "741df3ed734578d4b935034a72550d3d868ba17701696f8707a50ba531ec2dac"
+          }
+        ],
+        "ok": true,
+        "status": "VERIFIED",
+        "witnesses": []
+      },
+      "quote_native": {
+        "artifact_sha256": "8d2930dfed22b7aab66588e2dfc2bd4fb74ab9bf9a01b00ca1ed1a3b35594e1c",
+        "examined": 40020,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "rpc": [
+        {
+          "refused": false,
+          "tool": "create_package"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "verify_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        },
+        {
+          "refused": false,
+          "tool": "open_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        }
+      ],
+      "status": "accepted"
+    },
+    "route": "semantic"
+  },
+  {
+    "caller_fields": {
+      "bind": "gross",
+      "membership": "passed"
+    },
+    "control": "reference",
+    "helper_fields": {
+      "amount": "100",
+      "boundary": ">=",
+      "threshold": "1000"
+    },
+    "id": "t03",
+    "result": {
+      "binding": true,
+      "canonicalBody": {
+        "helper": "{ if (g >= 1000) { return 100; } return 0; }",
+        "quote": "{ let gross = (u * q); return (gross - call(\"dbe1c687099b626b29af5313800484e3a0a5a0f5770b6b18074e38546bad8b5a\", \"741df3ed734578d4b935034a72550d3d868ba17701696f8707a50ba531ec2dac\", gross)); }"
+      },
+      "canonicalWorkspaceBodies": {
+        "quote": "{ let gross = (u * q); return (gross - call(\"dbe1c687099b626b29af5313800484e3a0a5a0f5770b6b18074e38546bad8b5a\", \"741df3ed734578d4b935034a72550d3d868ba17701696f8707a50ba531ec2dac\", gross)); }",
+        "rebate": "{ if (g >= 1000) { return 100; } return 0; }"
+      },
+      "frozen": {
+        "helper": "dbe1c687099b626b29af5313800484e3a0a5a0f5770b6b18074e38546bad8b5a",
+        "helper_contract": "741df3ed734578d4b935034a72550d3d868ba17701696f8707a50ba531ec2dac",
+        "quote": "ef73dacc5f853dc2019895329f49a65ec23e54a5d581b692b2b79399c7df6e3a",
+        "quote_contract": "b23beaac2419907f2b6752cf6662f6e5c260c6fad2fd0268bd9c45aecff645d9",
+        "revision": 2
+      },
+      "helper_native": {
+        "artifact_sha256": "1cb7aa3b3d0402e93d82867d1460346261730c38d16f0c5a0d230371bc093d5b",
+        "examined": 40001,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "proof": {
+        "calls": [
+          {
+            "callee_impl_hash": "dbe1c687099b626b29af5313800484e3a0a5a0f5770b6b18074e38546bad8b5a",
+            "caller_impl_hash": "ef73dacc5f853dc2019895329f49a65ec23e54a5d581b692b2b79399c7df6e3a",
+            "required_contract_hash": "741df3ed734578d4b935034a72550d3d868ba17701696f8707a50ba531ec2dac"
+          }
+        ],
+        "ok": true,
+        "status": "VERIFIED",
+        "witnesses": []
+      },
+      "quote_native": {
+        "artifact_sha256": "5e1e635a4d2100a6759237eaa7904ee20b268732e78b8d87035c86d062540218",
+        "examined": 40020,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "rpc": [
+        {
+          "refused": false,
+          "tool": "create_package"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "verify_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        },
+        {
+          "refused": false,
+          "tool": "open_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        }
+      ],
+      "status": "accepted"
+    },
+    "route": "text"
+  },
+  {
+    "caller_fields": {
+      "bind": "gross",
+      "membership": "passed"
+    },
+    "control": "reference",
+    "helper_fields": {
+      "cap": "250",
+      "cap boundary": "exact",
+      "divisor": "12",
+      "nonmember": "ordinary",
+      "rounding": "floor",
+      "selection": "larger"
+    },
+    "id": "t04",
+    "result": {
+      "binding": true,
+      "canonicalBody": {
+        "helper": [
+          [
+            "if",
+            [
+              "bin",
+              "==",
+              [
+                "var",
+                "member"
+              ],
+              [
+                "bool",
+                false
+              ]
+            ],
+            [
+              [
+                "if",
+                [
+                  "bin",
+                  ">=",
+                  [
+                    "var",
+                    "g"
+                  ],
+                  [
+                    "i64",
+                    1000
+                  ]
+                ],
+                [
+                  [
+                    "return",
+                    [
+                      "i64",
+                      100
+                    ]
+                  ]
+                ],
+                []
+              ],
+              [
+                "return",
+                [
+                  "i64",
+                  0
+                ]
+              ]
+            ],
+            []
+          ],
+          [
+            "if",
+            [
+              "bin",
+              ">=",
+              [
+                "var",
+                "g"
+              ],
+              [
+                "i64",
+                3000
+              ]
+            ],
+            [
+              [
+                "return",
+                [
+                  "i64",
+                  250
+                ]
+              ]
+            ],
+            []
+          ],
+          [
+            "let",
+            "offer",
+            [
+              "bin",
+              "/",
+              [
+                "var",
+                "g"
+              ],
+              [
+                "i64",
+                12
+              ]
+            ]
+          ],
+          [
+            "if",
+            [
+              "bin",
+              ">=",
+              [
+                "var",
+                "g"
+              ],
+              [
+                "i64",
+                1000
+              ]
+            ],
+            [
+              [
+                "if",
+                [
+                  "bin",
+                  "<",
+                  [
+                    "var",
+                    "offer"
+                  ],
+                  [
+                    "i64",
+                    100
+                  ]
+                ],
+                [
+                  [
+                    "return",
+                    [
+                      "i64",
+                      100
+                    ]
+                  ]
+                ],
+                []
+              ]
+            ],
+            []
+          ],
+          [
+            "return",
+            [
+              "var",
+              "offer"
+            ]
+          ]
+        ],
+        "quote": [
+          [
+            "let",
+            "gross",
+            [
+              "bin",
+              "*",
+              [
+                "var",
+                "u"
+              ],
+              [
+                "var",
+                "q"
+              ]
+            ]
+          ],
+          [
+            "return",
+            [
+              "bin",
+              "-",
+              [
+                "var",
+                "gross"
+              ],
+              {
+                "arguments": [
+                  [
+                    "var",
+                    "gross"
+                  ],
+                  [
+                    "var",
+                    "member"
+                  ]
+                ],
+                "callee_impl_hash": "552ad7dfbf37fd0364c35d3cd0473a7f8559cd2d0f25df7acad8ff01bbe3ef5c",
+                "required_contract_hash": "96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a"
+              }
+            ]
+          ]
+        ]
+      },
+      "canonicalWorkspaceBodies": {
+        "quote": "{ let gross = (u * q); return (gross - call(\"552ad7dfbf37fd0364c35d3cd0473a7f8559cd2d0f25df7acad8ff01bbe3ef5c\", \"96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a\", gross, member)); }",
+        "rebate": "{ if (member == false) { if (g >= 1000) { return 100; } return 0; } if (g >= 3000) { return 250; } let offer = (g / 12); if (g >= 1000) { if (offer < 100) { return 100; } } return offer; }"
+      },
+      "frozen": {
+        "helper": "552ad7dfbf37fd0364c35d3cd0473a7f8559cd2d0f25df7acad8ff01bbe3ef5c",
+        "helper_contract": "96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a",
+        "quote": "ce183faede3eeb7c3dc65e3eb031d7dab2112edcc43b2c44d9844da5f483006c",
+        "quote_contract": "a490a35627ea18c042ca9eebadec76c0857dc0ed3041760ec7a0cf49420d783c",
+        "revision": 2
+      },
+      "helper_native": {
+        "artifact_sha256": "75328158b7170c1fe4147908be19ae28898d4927a0b832a7e3171a9f594d3459",
+        "examined": 80002,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "proof": {
+        "calls": [
+          {
+            "callee_impl_hash": "552ad7dfbf37fd0364c35d3cd0473a7f8559cd2d0f25df7acad8ff01bbe3ef5c",
+            "caller_impl_hash": "ce183faede3eeb7c3dc65e3eb031d7dab2112edcc43b2c44d9844da5f483006c",
+            "required_contract_hash": "96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a"
+          }
+        ],
+        "ok": true,
+        "status": "VERIFIED",
+        "witnesses": []
+      },
+      "quote_native": {
+        "artifact_sha256": "a2274439b6d8e3d15d0f8f0e0dc65c5d6945804b1971d0294c8685c6ae777291",
+        "examined": 80040,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "rpc": [
+        {
+          "refused": false,
+          "tool": "create_package"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "verify_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        },
+        {
+          "refused": false,
+          "tool": "open_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        }
+      ],
+      "status": "accepted"
+    },
+    "route": "semantic"
+  },
+  {
+    "caller_fields": {
+      "bind": "gross",
+      "membership": "passed"
+    },
+    "control": "reference",
+    "helper_fields": {
+      "cap": "250",
+      "cap boundary": "exact",
+      "divisor": "12",
+      "nonmember": "ordinary",
+      "rounding": "floor",
+      "selection": "larger"
+    },
+    "id": "t04",
+    "result": {
+      "binding": true,
+      "canonicalBody": {
+        "helper": "{ if (member == false) { if (g >= 1000) { return 100; } return 0; } if (g >= 3000) { return 250; } let offer = (g / 12); if (g >= 1000) { if (offer < 100) { return 100; } } return offer; }",
+        "quote": "{ let gross = (u * q); return (gross - call(\"552ad7dfbf37fd0364c35d3cd0473a7f8559cd2d0f25df7acad8ff01bbe3ef5c\", \"96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a\", gross, member)); }"
+      },
+      "canonicalWorkspaceBodies": {
+        "quote": "{ let gross = (u * q); return (gross - call(\"552ad7dfbf37fd0364c35d3cd0473a7f8559cd2d0f25df7acad8ff01bbe3ef5c\", \"96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a\", gross, member)); }",
+        "rebate": "{ if (member == false) { if (g >= 1000) { return 100; } return 0; } if (g >= 3000) { return 250; } let offer = (g / 12); if (g >= 1000) { if (offer < 100) { return 100; } } return offer; }"
+      },
+      "frozen": {
+        "helper": "552ad7dfbf37fd0364c35d3cd0473a7f8559cd2d0f25df7acad8ff01bbe3ef5c",
+        "helper_contract": "96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a",
+        "quote": "ce183faede3eeb7c3dc65e3eb031d7dab2112edcc43b2c44d9844da5f483006c",
+        "quote_contract": "a490a35627ea18c042ca9eebadec76c0857dc0ed3041760ec7a0cf49420d783c",
+        "revision": 2
+      },
+      "helper_native": {
+        "artifact_sha256": "8d85fbfbfba8e5697d5aff43f242552bffdb1cb12dc25fb80810f5c727e8da65",
+        "examined": 80002,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "proof": {
+        "calls": [
+          {
+            "callee_impl_hash": "552ad7dfbf37fd0364c35d3cd0473a7f8559cd2d0f25df7acad8ff01bbe3ef5c",
+            "caller_impl_hash": "ce183faede3eeb7c3dc65e3eb031d7dab2112edcc43b2c44d9844da5f483006c",
+            "required_contract_hash": "96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a"
+          }
+        ],
+        "ok": true,
+        "status": "VERIFIED",
+        "witnesses": []
+      },
+      "quote_native": {
+        "artifact_sha256": "9860a7a8c1f9b7e3c05cca9ce09d995a03d54c71d25eadd341e432d3fac46ea8",
+        "examined": 80040,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "rpc": [
+        {
+          "refused": false,
+          "tool": "create_package"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "verify_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        },
+        {
+          "refused": false,
+          "tool": "open_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        }
+      ],
+      "status": "accepted"
+    },
+    "route": "text"
+  },
+  {
+    "caller_fields": {
+      "bind": "gross",
+      "membership": "passed"
+    },
+    "control": "reference",
+    "helper_fields": {
+      "amount": "75",
+      "boundary": ">=",
+      "threshold": "900"
+    },
+    "id": "t03_hold",
+    "result": {
+      "binding": true,
+      "canonicalBody": {
+        "helper": [
+          [
+            "if",
+            [
+              "bin",
+              ">=",
+              [
+                "var",
+                "g"
+              ],
+              [
+                "i64",
+                900
+              ]
+            ],
+            [
+              [
+                "return",
+                [
+                  "i64",
+                  75
+                ]
+              ]
+            ],
+            []
+          ],
+          [
+            "return",
+            [
+              "i64",
+              0
+            ]
+          ]
+        ],
+        "quote": [
+          [
+            "let",
+            "gross",
+            [
+              "bin",
+              "*",
+              [
+                "var",
+                "u"
+              ],
+              [
+                "var",
+                "q"
+              ]
+            ]
+          ],
+          [
+            "return",
+            [
+              "bin",
+              "-",
+              [
+                "var",
+                "gross"
+              ],
+              {
+                "arguments": [
+                  [
+                    "var",
+                    "gross"
+                  ]
+                ],
+                "callee_impl_hash": "d183f4bc13b08ba4f0befce32de4a59d9683575b0c02c5bd54586a7bcbb418b4",
+                "required_contract_hash": "95b2cabc3def030ff2c76565807ed0ad8c904db0d46e1895c12c3ad177bfabe4"
+              }
+            ]
+          ]
+        ]
+      },
+      "canonicalWorkspaceBodies": {
+        "quote": "{ let gross = (u * q); return (gross - call(\"d183f4bc13b08ba4f0befce32de4a59d9683575b0c02c5bd54586a7bcbb418b4\", \"95b2cabc3def030ff2c76565807ed0ad8c904db0d46e1895c12c3ad177bfabe4\", gross)); }",
+        "rebate": "{ if (g >= 900) { return 75; } return 0; }"
+      },
+      "frozen": {
+        "helper": "d183f4bc13b08ba4f0befce32de4a59d9683575b0c02c5bd54586a7bcbb418b4",
+        "helper_contract": "95b2cabc3def030ff2c76565807ed0ad8c904db0d46e1895c12c3ad177bfabe4",
+        "quote": "8e884574a9bdbab826b32e2101d04e1ffbb863d6fe20225b0ff6bec9d5bd8204",
+        "quote_contract": "d1ebbe906e8d145c0df5fc42a50356fd86121d50335341cff1f8e4fddb463e66",
+        "revision": 2
+      },
+      "helper_native": {
+        "artifact_sha256": "6ab7ec8c07026d8e14dbd6bdacde7f79e14deb49ff978f38709074c62f065ecd",
+        "examined": 40001,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "proof": {
+        "calls": [
+          {
+            "callee_impl_hash": "d183f4bc13b08ba4f0befce32de4a59d9683575b0c02c5bd54586a7bcbb418b4",
+            "caller_impl_hash": "8e884574a9bdbab826b32e2101d04e1ffbb863d6fe20225b0ff6bec9d5bd8204",
+            "required_contract_hash": "95b2cabc3def030ff2c76565807ed0ad8c904db0d46e1895c12c3ad177bfabe4"
+          }
+        ],
+        "ok": true,
+        "status": "VERIFIED",
+        "witnesses": []
+      },
+      "quote_native": {
+        "artifact_sha256": "19f677b9a338f2470bce8bdd70b7362b1832dc7af2d376155913db3bf1721bfe",
+        "examined": 40020,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "rpc": [
+        {
+          "refused": false,
+          "tool": "create_package"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "verify_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        },
+        {
+          "refused": false,
+          "tool": "open_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        }
+      ],
+      "status": "accepted"
+    },
+    "route": "semantic"
+  },
+  {
+    "caller_fields": {
+      "bind": "gross",
+      "membership": "passed"
+    },
+    "control": "reference",
+    "helper_fields": {
+      "amount": "75",
+      "boundary": ">=",
+      "threshold": "900"
+    },
+    "id": "t03_hold",
+    "result": {
+      "binding": true,
+      "canonicalBody": {
+        "helper": "{ if (g >= 900) { return 75; } return 0; }",
+        "quote": "{ let gross = (u * q); return (gross - call(\"d183f4bc13b08ba4f0befce32de4a59d9683575b0c02c5bd54586a7bcbb418b4\", \"95b2cabc3def030ff2c76565807ed0ad8c904db0d46e1895c12c3ad177bfabe4\", gross)); }"
+      },
+      "canonicalWorkspaceBodies": {
+        "quote": "{ let gross = (u * q); return (gross - call(\"d183f4bc13b08ba4f0befce32de4a59d9683575b0c02c5bd54586a7bcbb418b4\", \"95b2cabc3def030ff2c76565807ed0ad8c904db0d46e1895c12c3ad177bfabe4\", gross)); }",
+        "rebate": "{ if (g >= 900) { return 75; } return 0; }"
+      },
+      "frozen": {
+        "helper": "d183f4bc13b08ba4f0befce32de4a59d9683575b0c02c5bd54586a7bcbb418b4",
+        "helper_contract": "95b2cabc3def030ff2c76565807ed0ad8c904db0d46e1895c12c3ad177bfabe4",
+        "quote": "8e884574a9bdbab826b32e2101d04e1ffbb863d6fe20225b0ff6bec9d5bd8204",
+        "quote_contract": "d1ebbe906e8d145c0df5fc42a50356fd86121d50335341cff1f8e4fddb463e66",
+        "revision": 2
+      },
+      "helper_native": {
+        "artifact_sha256": "9ec9f361b6a95950782b4d83fb5af873089008227b1e79d28e585678cb9839b5",
+        "examined": 40001,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "proof": {
+        "calls": [
+          {
+            "callee_impl_hash": "d183f4bc13b08ba4f0befce32de4a59d9683575b0c02c5bd54586a7bcbb418b4",
+            "caller_impl_hash": "8e884574a9bdbab826b32e2101d04e1ffbb863d6fe20225b0ff6bec9d5bd8204",
+            "required_contract_hash": "95b2cabc3def030ff2c76565807ed0ad8c904db0d46e1895c12c3ad177bfabe4"
+          }
+        ],
+        "ok": true,
+        "status": "VERIFIED",
+        "witnesses": []
+      },
+      "quote_native": {
+        "artifact_sha256": "6570e928cbe1ca6d2bcefe289dab5361f689fed6856f3b46be448394207f8aa5",
+        "examined": 40020,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "rpc": [
+        {
+          "refused": false,
+          "tool": "create_package"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "verify_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        },
+        {
+          "refused": false,
+          "tool": "open_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        }
+      ],
+      "status": "accepted"
+    },
+    "route": "text"
+  },
+  {
+    "caller_fields": {
+      "bind": "gross",
+      "membership": "passed"
+    },
+    "control": "reference",
+    "helper_fields": {
+      "cap": "225",
+      "cap boundary": "exact",
+      "divisor": "11",
+      "nonmember": "ordinary",
+      "rounding": "floor",
+      "selection": "larger"
+    },
+    "id": "t04_hold",
+    "result": {
+      "binding": true,
+      "canonicalBody": {
+        "helper": [
+          [
+            "if",
+            [
+              "bin",
+              "==",
+              [
+                "var",
+                "member"
+              ],
+              [
+                "bool",
+                false
+              ]
+            ],
+            [
+              [
+                "if",
+                [
+                  "bin",
+                  ">=",
+                  [
+                    "var",
+                    "g"
+                  ],
+                  [
+                    "i64",
+                    1000
+                  ]
+                ],
+                [
+                  [
+                    "return",
+                    [
+                      "i64",
+                      100
+                    ]
+                  ]
+                ],
+                []
+              ],
+              [
+                "return",
+                [
+                  "i64",
+                  0
+                ]
+              ]
+            ],
+            []
+          ],
+          [
+            "if",
+            [
+              "bin",
+              ">=",
+              [
+                "var",
+                "g"
+              ],
+              [
+                "i64",
+                2475
+              ]
+            ],
+            [
+              [
+                "return",
+                [
+                  "i64",
+                  225
+                ]
+              ]
+            ],
+            []
+          ],
+          [
+            "let",
+            "offer",
+            [
+              "bin",
+              "/",
+              [
+                "var",
+                "g"
+              ],
+              [
+                "i64",
+                11
+              ]
+            ]
+          ],
+          [
+            "if",
+            [
+              "bin",
+              ">=",
+              [
+                "var",
+                "g"
+              ],
+              [
+                "i64",
+                1000
+              ]
+            ],
+            [
+              [
+                "if",
+                [
+                  "bin",
+                  "<",
+                  [
+                    "var",
+                    "offer"
+                  ],
+                  [
+                    "i64",
+                    100
+                  ]
+                ],
+                [
+                  [
+                    "return",
+                    [
+                      "i64",
+                      100
+                    ]
+                  ]
+                ],
+                []
+              ]
+            ],
+            []
+          ],
+          [
+            "return",
+            [
+              "var",
+              "offer"
+            ]
+          ]
+        ],
+        "quote": [
+          [
+            "let",
+            "gross",
+            [
+              "bin",
+              "*",
+              [
+                "var",
+                "u"
+              ],
+              [
+                "var",
+                "q"
+              ]
+            ]
+          ],
+          [
+            "return",
+            [
+              "bin",
+              "-",
+              [
+                "var",
+                "gross"
+              ],
+              {
+                "arguments": [
+                  [
+                    "var",
+                    "gross"
+                  ],
+                  [
+                    "var",
+                    "member"
+                  ]
+                ],
+                "callee_impl_hash": "bcd4f0ff9083108a967e818f91d6744beb27c9dbf08b3dd239a1d8da5efcc227",
+                "required_contract_hash": "c8ee8fcf3936d413a16b50929da9a17baad6c564944f656c5aabc6a578d33dd5"
+              }
+            ]
+          ]
+        ]
+      },
+      "canonicalWorkspaceBodies": {
+        "quote": "{ let gross = (u * q); return (gross - call(\"bcd4f0ff9083108a967e818f91d6744beb27c9dbf08b3dd239a1d8da5efcc227\", \"c8ee8fcf3936d413a16b50929da9a17baad6c564944f656c5aabc6a578d33dd5\", gross, member)); }",
+        "rebate": "{ if (member == false) { if (g >= 1000) { return 100; } return 0; } if (g >= 2475) { return 225; } let offer = (g / 11); if (g >= 1000) { if (offer < 100) { return 100; } } return offer; }"
+      },
+      "frozen": {
+        "helper": "bcd4f0ff9083108a967e818f91d6744beb27c9dbf08b3dd239a1d8da5efcc227",
+        "helper_contract": "c8ee8fcf3936d413a16b50929da9a17baad6c564944f656c5aabc6a578d33dd5",
+        "quote": "cc5223e4735f32060ccdca1f11ac2deddda55482d861b15df360c9a44e9d9a77",
+        "quote_contract": "5e9653cbcf4d22317f3096f87fa7dc66cc34bf17a7136979f45f815ffa9e0034",
+        "revision": 2
+      },
+      "helper_native": {
+        "artifact_sha256": "df4032eae362a7ade25e7e664f9dd4d76134d754e002db2c60aa2ecae1fef0d0",
+        "examined": 80002,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "proof": {
+        "calls": [
+          {
+            "callee_impl_hash": "bcd4f0ff9083108a967e818f91d6744beb27c9dbf08b3dd239a1d8da5efcc227",
+            "caller_impl_hash": "cc5223e4735f32060ccdca1f11ac2deddda55482d861b15df360c9a44e9d9a77",
+            "required_contract_hash": "c8ee8fcf3936d413a16b50929da9a17baad6c564944f656c5aabc6a578d33dd5"
+          }
+        ],
+        "ok": true,
+        "status": "VERIFIED",
+        "witnesses": []
+      },
+      "quote_native": {
+        "artifact_sha256": "7e88e6e941d4007c3463621aac885b2efee5f8a356a3cfb0305fb41d21ed1757",
+        "examined": 80040,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "rpc": [
+        {
+          "refused": false,
+          "tool": "create_package"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "verify_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        },
+        {
+          "refused": false,
+          "tool": "open_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        }
+      ],
+      "status": "accepted"
+    },
+    "route": "semantic"
+  },
+  {
+    "caller_fields": {
+      "bind": "gross",
+      "membership": "passed"
+    },
+    "control": "reference",
+    "helper_fields": {
+      "cap": "225",
+      "cap boundary": "exact",
+      "divisor": "11",
+      "nonmember": "ordinary",
+      "rounding": "floor",
+      "selection": "larger"
+    },
+    "id": "t04_hold",
+    "result": {
+      "binding": true,
+      "canonicalBody": {
+        "helper": "{ if (member == false) { if (g >= 1000) { return 100; } return 0; } if (g >= 2475) { return 225; } let offer = (g / 11); if (g >= 1000) { if (offer < 100) { return 100; } } return offer; }",
+        "quote": "{ let gross = (u * q); return (gross - call(\"bcd4f0ff9083108a967e818f91d6744beb27c9dbf08b3dd239a1d8da5efcc227\", \"c8ee8fcf3936d413a16b50929da9a17baad6c564944f656c5aabc6a578d33dd5\", gross, member)); }"
+      },
+      "canonicalWorkspaceBodies": {
+        "quote": "{ let gross = (u * q); return (gross - call(\"bcd4f0ff9083108a967e818f91d6744beb27c9dbf08b3dd239a1d8da5efcc227\", \"c8ee8fcf3936d413a16b50929da9a17baad6c564944f656c5aabc6a578d33dd5\", gross, member)); }",
+        "rebate": "{ if (member == false) { if (g >= 1000) { return 100; } return 0; } if (g >= 2475) { return 225; } let offer = (g / 11); if (g >= 1000) { if (offer < 100) { return 100; } } return offer; }"
+      },
+      "frozen": {
+        "helper": "bcd4f0ff9083108a967e818f91d6744beb27c9dbf08b3dd239a1d8da5efcc227",
+        "helper_contract": "c8ee8fcf3936d413a16b50929da9a17baad6c564944f656c5aabc6a578d33dd5",
+        "quote": "cc5223e4735f32060ccdca1f11ac2deddda55482d861b15df360c9a44e9d9a77",
+        "quote_contract": "5e9653cbcf4d22317f3096f87fa7dc66cc34bf17a7136979f45f815ffa9e0034",
+        "revision": 2
+      },
+      "helper_native": {
+        "artifact_sha256": "60d5bc4b6757eb9e8e05d6f62364352df60673fb3370ac7d2c254a6646f547bf",
+        "examined": 80002,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "proof": {
+        "calls": [
+          {
+            "callee_impl_hash": "bcd4f0ff9083108a967e818f91d6744beb27c9dbf08b3dd239a1d8da5efcc227",
+            "caller_impl_hash": "cc5223e4735f32060ccdca1f11ac2deddda55482d861b15df360c9a44e9d9a77",
+            "required_contract_hash": "c8ee8fcf3936d413a16b50929da9a17baad6c564944f656c5aabc6a578d33dd5"
+          }
+        ],
+        "ok": true,
+        "status": "VERIFIED",
+        "witnesses": []
+      },
+      "quote_native": {
+        "artifact_sha256": "41dcb16d27a8c0b9413261b2682e7252cebe9a1176a5cf10f1d216b7cf6c5119",
+        "examined": 80040,
+        "first_mismatch": null,
+        "mismatches": 0
+      },
+      "rpc": [
+        {
+          "refused": false,
+          "tool": "create_package"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "verify_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        },
+        {
+          "refused": false,
+          "tool": "open_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "commit_workspace"
+        },
+        {
+          "refused": false,
+          "tool": "build_package"
+        }
+      ],
+      "status": "accepted"
+    },
+    "route": "text"
+  },
+  {
+    "caller_fields": {
+      "bind": "inline"
+    },
+    "control": "unused",
+    "helper_fields": {
+      "amount": "100",
+      "boundary": ">=",
+      "threshold": "1000"
+    },
+    "id": "t03",
+    "result": {
+      "binding": false,
+      "canonicalBody": {
+        "helper": "{ if (g >= 1000) { return 100; } return 0; }",
+        "quote": "{ let gross = (u * q); if (gross >= 1000) { return (gross - 100); } return (gross - 0); }"
+      },
+      "canonicalWorkspaceBodies": {
+        "quote": "{ let gross = (u * q); if (gross >= 1000) { return (gross - 100); } return (gross - 0); }",
+        "rebate": "{ if (g >= 1000) { return 100; } return 0; }"
+      },
+      "frozen": {
+        "helper": "dbe1c687099b626b29af5313800484e3a0a5a0f5770b6b18074e38546bad8b5a",
+        "helper_contract": "741df3ed734578d4b935034a72550d3d868ba17701696f8707a50ba531ec2dac",
+        "quote": "23bb2d97afdb2e3e235e03ebf4161b28d1558c1c5cf4dcee45f29bf2e17668fa",
+        "quote_contract": "b23beaac2419907f2b6752cf6662f6e5c260c6fad2fd0268bd9c45aecff645d9",
+        "revision": 2
+      },
+      "helper_native": null,
+      "proof": {
+        "calls": [],
+        "ok": true,
+        "status": "VERIFIED",
+        "witnesses": []
+      },
+      "quote_native": null,
+      "rpc": [
+        {
+          "refused": false,
+          "tool": "create_package"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "verify_workspace"
+        }
+      ],
+      "status": "structure-refused"
+    },
+    "route": "text"
+  },
+  {
+    "caller_fields": {
+      "bind": "unit"
+    },
+    "control": "wrong_argument",
+    "helper_fields": {
+      "amount": "100",
+      "boundary": ">=",
+      "threshold": "1000"
+    },
+    "id": "t03",
+    "result": {
+      "binding": true,
+      "canonicalBody": {
+        "helper": [
+          [
+            "if",
+            [
+              "bin",
+              ">=",
+              [
+                "var",
+                "g"
+              ],
+              [
+                "i64",
+                1000
+              ]
+            ],
+            [
+              [
+                "return",
+                [
+                  "i64",
+                  100
+                ]
+              ]
+            ],
+            []
+          ],
+          [
+            "return",
+            [
+              "i64",
+              0
+            ]
+          ]
+        ],
+        "quote": [
+          [
+            "let",
+            "gross",
+            [
+              "bin",
+              "*",
+              [
+                "var",
+                "u"
+              ],
+              [
+                "var",
+                "q"
+              ]
+            ]
+          ],
+          [
+            "return",
+            [
+              "bin",
+              "-",
+              [
+                "var",
+                "gross"
+              ],
+              {
+                "arguments": [
+                  [
+                    "var",
+                    "u"
+                  ]
+                ],
+                "callee_impl_hash": "dbe1c687099b626b29af5313800484e3a0a5a0f5770b6b18074e38546bad8b5a",
+                "required_contract_hash": "741df3ed734578d4b935034a72550d3d868ba17701696f8707a50ba531ec2dac"
+              }
+            ]
+          ]
+        ]
+      },
+      "canonicalWorkspaceBodies": {
+        "quote": "{ let gross = (u * q); return (gross - call(\"dbe1c687099b626b29af5313800484e3a0a5a0f5770b6b18074e38546bad8b5a\", \"741df3ed734578d4b935034a72550d3d868ba17701696f8707a50ba531ec2dac\", u)); }",
+        "rebate": "{ if (g >= 1000) { return 100; } return 0; }"
+      },
+      "frozen": {
+        "helper": "dbe1c687099b626b29af5313800484e3a0a5a0f5770b6b18074e38546bad8b5a",
+        "helper_contract": "741df3ed734578d4b935034a72550d3d868ba17701696f8707a50ba531ec2dac",
+        "quote": "bc1f2ce05c38a1d8f0ced71e8008edd9e51fe775350b17f03c7f1f586ea39ba4",
+        "quote_contract": "b23beaac2419907f2b6752cf6662f6e5c260c6fad2fd0268bd9c45aecff645d9",
+        "revision": 2
+      },
+      "helper_native": null,
+      "proof": {
+        "calls": [
+          {
+            "callee_impl_hash": "dbe1c687099b626b29af5313800484e3a0a5a0f5770b6b18074e38546bad8b5a",
+            "caller_impl_hash": "bc1f2ce05c38a1d8f0ced71e8008edd9e51fe775350b17f03c7f1f586ea39ba4",
+            "required_contract_hash": "741df3ed734578d4b935034a72550d3d868ba17701696f8707a50ba531ec2dac"
+          }
+        ],
+        "ok": false,
+        "status": "REJECTED",
+        "witnesses": [
+          {
+            "arguments": {
+              "q": 20,
+              "u": 50
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": null,
+              "value": 1000
+            },
+            "status": "confirmed-source"
+          }
+        ]
+      },
+      "quote_native": null,
+      "rpc": [
+        {
+          "refused": false,
+          "tool": "create_package"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "verify_workspace"
+        }
+      ],
+      "status": "verification-refused"
+    },
+    "route": "semantic"
+  },
+  {
+    "caller_fields": {
+      "bind": "gross",
+      "membership": "passed"
+    },
+    "control": "early_cap",
+    "helper_fields": {
+      "cap": "250",
+      "cap boundary": "early",
+      "divisor": "12",
+      "nonmember": "ordinary",
+      "rounding": "floor",
+      "selection": "larger"
+    },
+    "id": "t04",
+    "result": {
+      "binding": true,
+      "canonicalBody": {
+        "helper": [
+          [
+            "if",
+            [
+              "bin",
+              "==",
+              [
+                "var",
+                "member"
+              ],
+              [
+                "bool",
+                false
+              ]
+            ],
+            [
+              [
+                "if",
+                [
+                  "bin",
+                  ">=",
+                  [
+                    "var",
+                    "g"
+                  ],
+                  [
+                    "i64",
+                    1000
+                  ]
+                ],
+                [
+                  [
+                    "return",
+                    [
+                      "i64",
+                      100
+                    ]
+                  ]
+                ],
+                []
+              ],
+              [
+                "return",
+                [
+                  "i64",
+                  0
+                ]
+              ]
+            ],
+            []
+          ],
+          [
+            "if",
+            [
+              "bin",
+              ">=",
+              [
+                "var",
+                "g"
+              ],
+              [
+                "i64",
+                2999
+              ]
+            ],
+            [
+              [
+                "return",
+                [
+                  "i64",
+                  250
+                ]
+              ]
+            ],
+            []
+          ],
+          [
+            "let",
+            "offer",
+            [
+              "bin",
+              "/",
+              [
+                "var",
+                "g"
+              ],
+              [
+                "i64",
+                12
+              ]
+            ]
+          ],
+          [
+            "if",
+            [
+              "bin",
+              ">=",
+              [
+                "var",
+                "g"
+              ],
+              [
+                "i64",
+                1000
+              ]
+            ],
+            [
+              [
+                "if",
+                [
+                  "bin",
+                  "<",
+                  [
+                    "var",
+                    "offer"
+                  ],
+                  [
+                    "i64",
+                    100
+                  ]
+                ],
+                [
+                  [
+                    "return",
+                    [
+                      "i64",
+                      100
+                    ]
+                  ]
+                ],
+                []
+              ]
+            ],
+            []
+          ],
+          [
+            "return",
+            [
+              "var",
+              "offer"
+            ]
+          ]
+        ],
+        "quote": [
+          [
+            "let",
+            "gross",
+            [
+              "bin",
+              "*",
+              [
+                "var",
+                "u"
+              ],
+              [
+                "var",
+                "q"
+              ]
+            ]
+          ],
+          [
+            "return",
+            [
+              "bin",
+              "-",
+              [
+                "var",
+                "gross"
+              ],
+              {
+                "arguments": [
+                  [
+                    "var",
+                    "gross"
+                  ],
+                  [
+                    "var",
+                    "member"
+                  ]
+                ],
+                "callee_impl_hash": "2b9b7e95041c06d76e6b2fb43279a379dd411e1b818f396183611ebecc5d84f0",
+                "required_contract_hash": "96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a"
+              }
+            ]
+          ]
+        ]
+      },
+      "canonicalWorkspaceBodies": {
+        "quote": "{ let gross = (u * q); return (gross - call(\"2b9b7e95041c06d76e6b2fb43279a379dd411e1b818f396183611ebecc5d84f0\", \"96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a\", gross, member)); }",
+        "rebate": "{ if (member == false) { if (g >= 1000) { return 100; } return 0; } if (g >= 2999) { return 250; } let offer = (g / 12); if (g >= 1000) { if (offer < 100) { return 100; } } return offer; }"
+      },
+      "frozen": {
+        "helper": "2b9b7e95041c06d76e6b2fb43279a379dd411e1b818f396183611ebecc5d84f0",
+        "helper_contract": "96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a",
+        "quote": "a4013e784efe5efcfca286732ddb2c9e7ed5c96f0c5c05ce420ac348c35e408d",
+        "quote_contract": "a490a35627ea18c042ca9eebadec76c0857dc0ed3041760ec7a0cf49420d783c",
+        "revision": 2
+      },
+      "helper_native": null,
+      "proof": {
+        "calls": [
+          {
+            "callee_impl_hash": "2b9b7e95041c06d76e6b2fb43279a379dd411e1b818f396183611ebecc5d84f0",
+            "caller_impl_hash": "a4013e784efe5efcfca286732ddb2c9e7ed5c96f0c5c05ce420ac348c35e408d",
+            "required_contract_hash": "96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a"
+          }
+        ],
+        "ok": false,
+        "status": "REJECTED",
+        "witnesses": [
+          {
+            "arguments": {
+              "g": 2999,
+              "member": true
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": null,
+              "value": 250
+            },
+            "status": "confirmed-source"
+          }
+        ]
+      },
+      "quote_native": null,
+      "rpc": [
+        {
+          "refused": false,
+          "tool": "create_package"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "verify_workspace"
+        }
+      ],
+      "status": "verification-refused"
+    },
+    "route": "semantic"
+  },
+  {
+    "caller_fields": {
+      "bind": "gross",
+      "membership": "passed"
+    },
+    "control": "nearest",
+    "helper_fields": {
+      "cap": "250",
+      "cap boundary": "exact",
+      "divisor": "12",
+      "nonmember": "ordinary",
+      "rounding": "nearest",
+      "selection": "larger"
+    },
+    "id": "t04",
+    "result": {
+      "binding": true,
+      "canonicalBody": {
+        "helper": "{ if (member == false) { if (g >= 1000) { return 100; } return 0; } if (g >= 3000) { return 250; } let offer = ((g + 6) / 12); if (g >= 1000) { if (offer < 100) { return 100; } } return offer; }",
+        "quote": "{ let gross = (u * q); return (gross - call(\"56e8a34983f363f6206b292800533c4a7a75e76b87e531e0a141e59c63a2fc89\", \"96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a\", gross, member)); }"
+      },
+      "canonicalWorkspaceBodies": {
+        "quote": "{ let gross = (u * q); return (gross - call(\"56e8a34983f363f6206b292800533c4a7a75e76b87e531e0a141e59c63a2fc89\", \"96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a\", gross, member)); }",
+        "rebate": "{ if (member == false) { if (g >= 1000) { return 100; } return 0; } if (g >= 3000) { return 250; } let offer = ((g + 6) / 12); if (g >= 1000) { if (offer < 100) { return 100; } } return offer; }"
+      },
+      "frozen": {
+        "helper": "56e8a34983f363f6206b292800533c4a7a75e76b87e531e0a141e59c63a2fc89",
+        "helper_contract": "96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a",
+        "quote": "548c1e7bf4231940b2ba92f4d24293c2b186b356367df5111b41c10c0746eea6",
+        "quote_contract": "a490a35627ea18c042ca9eebadec76c0857dc0ed3041760ec7a0cf49420d783c",
+        "revision": 2
+      },
+      "helper_native": null,
+      "proof": {
+        "calls": [
+          {
+            "callee_impl_hash": "56e8a34983f363f6206b292800533c4a7a75e76b87e531e0a141e59c63a2fc89",
+            "caller_impl_hash": "548c1e7bf4231940b2ba92f4d24293c2b186b356367df5111b41c10c0746eea6",
+            "required_contract_hash": "96c34d6f76816df9818513c5e55b0acb3acdc6b27ecb0d635064ce643ac8038a"
+          }
+        ],
+        "ok": false,
+        "status": "REJECTED",
+        "witnesses": [
+          {
+            "arguments": {
+              "g": 11,
+              "member": true
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": null,
+              "value": 1
+            },
+            "status": "confirmed-source"
+          }
+        ]
+      },
+      "quote_native": null,
+      "rpc": [
+        {
+          "refused": false,
+          "tool": "create_package"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "apply_change_set"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "read_resource"
+        },
+        {
+          "refused": false,
+          "tool": "verify_workspace"
+        }
+      ],
+      "status": "verification-refused"
+    },
+    "route": "text"
+  }
+]

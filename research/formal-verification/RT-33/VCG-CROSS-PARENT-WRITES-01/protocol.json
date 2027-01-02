@@ -1,0 +1,19 @@
+{
+  "id": "VCG-CROSS-PARENT-WRITES-01",
+  "study": "vcg-04-modular-generation",
+  "criteria": ["c3", "c4"],
+  "repository_baseline": "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "Can the maintained native state generator preserve a global frame and ordered local and enclosing obligations across two independent parent writes, and detect a redirected first projection or a missing candidate write obligation?",
+  "inputs": "An Owner has disjoint left, right and spare Parent projections, each containing I64 amount, and a separate signed I64 stamp. Ordinary exact construction supplies amounts 0 and stamp 7. Two mutable loans are taken before either literal store. Owner rules require left.amount <= right.amount and stamp = 7 at each write and left.amount <= 1 at exit. Parent rules require nonnegative amount per touched write. Entry premises are the admitted invariants instantiated in the native generator.",
+  "pairs": {
+    "reference": "Store 2 into right and then 1 into left. Require ordinary checks and publication. Keep both owners' write rules, each touched parent's step rule and owner exit distinct.",
+    "reordered": "Reverse only the two store statements. Require ordinary failure at enclosing relation on step 1 even though final fields coincide for each shared entry state.",
+    "redirected": "Change the first loan's target only from right.amount to spare.amount. Require exact right-to-spare change in step-1 footprint and parent component, with enclosing relation false at step 2 on the all-zero amounts entry. The unchanged stamp rule stays verified.",
+    "negative_parent": "Change the second literal only from 1 to -1. Require a parent rule failure at step 2 with enclosing order and frame still verified."
+  },
+  "independent_oracle": "Interpret the exact member updates over the cartesian domain {-1,0,1,2} cubed for left/right/spare entered amounts and {6,7} for stamp. Check each role against its actual precondition and exact emitted negated query, distinguishing bounded agreement from a symbolic solver verdict. Also check explicit fixed and universally quantified frame/order statements in an independent Lean module.",
+  "isolated_structural_control": "Require exactly the independently derived role roster from installed ordinary source and rules, including rule hash, step, component, operation and before/after write path. Delete the reference's first touched-parent write row while all other ordinary rows remain verified, and separately replace its path with the other projection. Require local research assembly refusal. Never send a modified receipt or change admission policy.",
+  "falsifier": "Different projection or statement ordering than the ordinary source, wrong attached rule, mismatch in an admitted finite assignment, unexpected required publication or refusal, missing reference frame or write row, or local assembly accepting an omission or relabeled path.",
+  "limits": "Ordinary production route for this exact ordered write subset only. No general alias, frame, effects, loop or recursion proof, receipt authentication, or required gate changes. Native execution only if ordinary reference package publication and configured build route succeed."
+}

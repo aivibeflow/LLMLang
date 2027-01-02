@@ -1,0 +1,19 @@
+{
+  "criteria": ["corpus-claim-evidence/c3", "corpus-claim-evidence/c4"],
+  "delta_base": "24ba4ca6322aafd5c279ce49121eb0be12edcd33",
+  "baseline": "3794e115ab7bd27d3b887c9633e86ebd3e6139c8",
+  "selector": "All added research/compiler-and-translation/RT-13/RT-13-*.md report blobs, independently of structural warning status.",
+  "roster": ["MATCHED-BACKEND-MODES", "REAL-DESCRIPTOR-LIFECYCLE", "REAL-DESCRIPTOR-LINUX-USER", "REAL-DESCRIPTOR-RAW-LINUX", "REPOSITORY-LLVM-WORKLOADS"],
+  "independent_checks": [
+    "Recompute process launch distributions, paired artifact correspondence, exact input and oracle totals, and separate source-debug observations.",
+    "Derive descriptor status and visible effects from access state and request length. Recompute normalized comparisons from raw values under separately declared Linux and WASI numeric error maps.",
+    "Check actual saved syscall order and return observations against shared descriptor state. Inspect machine, ELF linkage and independently falsifying controls without promoting emulated targets to physical observations.",
+    "Recompute normalized shipped program observations and exact input Git blob pins. Reconcile process and generated-oracle denominators and refusal boundaries without pretending the saved arithmetic aggregate is per-vector output."
+  ],
+  "falsifiers": [
+    "Roster omission or missing exact source location.",
+    "Raw observations disagree with the independent arithmetic or state check.",
+    "A comparison changes evidence class or affected decision without justification.",
+    "A reported total, provenance link or categorical observation fails exact recomputation."
+  ]
+}

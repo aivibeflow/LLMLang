@@ -1,0 +1,15 @@
+{
+  "schema": "llmlang-ffi-hosted-closure-replay/1",
+  "kernel": "6.18.64",
+  "machine": "x86_64",
+  "python": "3.12.14",
+  "exact_archive_replays": {
+    "FFI-HOSTED-PROFILE-MATRIX-01": "9d3be6f96fa9499cefafd52ac1dc2a976d7b647097cc0405af3b0f965e330144",
+    "FFI-BIDIRECTIONAL-HOSTED-01": "bff849409c31f8ca4bd78f6832cdfb6818e8e50a2c304f43887a8dc3cd0113ef",
+    "FFI-WINDOWS-COFF-PROFILES-01": "b72b8f32615da86e3b626739f230af0d42d6a3bbedffc0b835ebe5854c44b2f0",
+    "FFI-MACHO-PROFILES-01": "e26a8bb0b7caddfde127c64ff52495ae19bd535c675dc76f45d9162c46f0c162",
+    "FFI-LINUX-TRIPLE-REPLAY-01": "99aa64cff46b9b0dc6277bb8d6779189b128f2cf8916dafbe50eb48457484013",
+    "FFI-FREESTANDING-ARCHIVE-01": "4b076a3d10dcc3bf5507732db83abd4d1eea7fddae7eaabf1b26ca68f59fe968"
+  },
+  "cross_link_repeat": "f8fa9d6f1f4eca1217714668b85d89a247fd5754471af76a7006404f61993e11"
+}

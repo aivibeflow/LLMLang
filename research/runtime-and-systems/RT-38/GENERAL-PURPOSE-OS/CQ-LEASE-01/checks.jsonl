@@ -1,0 +1,17 @@
+{"policy": "central", "totals": {"ordinary": 10000, "wraps": 79, "deaths": 2, "cancelled": 5000, "delivered": 15000}, "inventory": {"policy": "central", "baseline": [0, 1, 2], "final": [0, 1, 2]}}
+{"policy": "delegated", "totals": {"ordinary": 10000, "wraps": 79, "deaths": 2, "cancelled": 5000, "delivered": 15000}, "inventory": {"policy": "delegated", "baseline": [0, 1, 2], "final": [0, 1, 2]}}
+{"control": "omit", "rejected": "missing"}
+{"control": "duplicate", "rejected": "order"}
+{"control": "swap", "rejected": "order"}
+{"control": "stale", "rejected": "source"}
+{"control": "write", "rejected": "rights"}
+{"control": "alias", "rejected": "collision"}
+{"control": "refund", "rejected": "reservation"}
+{"control": "overbook", "rejected": "admission"}
+{"control": "wrap", "rejected": "ring"}
+{"control": "wrong-status", "rejected": "terminal"}
+{"control": "lost-signal", "rejected": "bell"}
+{"control": "survivor", "rejected": "exit"}
+{"control": "leak", "rejected": "lease"}
+{"control": "rollback", "rejected": "rollback"}
+{"source": {"revision": "66b63ac0a36098bc3d57d8c5d7df3351cd68898e", "hashes": {"cases.json": "bb5ed558dff6ce2a6f0ea64185d408bee61428907b5b590ed248489f80db9ceb", "protocol.md": "db3e39e91e0ae1489c2808a9ba9a40037aba234b934006e341291306d644d54f", "pin.py": "dd077a64b0fabc37d6b47940f413c1cd3eb1f79494f19d653c4fd538d197e7df", "host.py": "41bb00a7d9167091f8061165ce9da8c3c2bf5888d734d3cb54c3b87df39c407f", "check.py": "1465923beb25e3fd5a7fa3a7624274db456f8dce54eac97597a4695cb4ea4a7e"}, "python": "3.13.5", "executable": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9", "kernel": "6.18.64", "arch": "x86_64"}, "batches": 20002, "controls": 14}

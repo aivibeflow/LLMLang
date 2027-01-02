@@ -1,0 +1,27 @@
+{
+  "id": "BOUND-RECEIVER-EFFECT-MIGRATION-01",
+  "study": "verified-caller-migration",
+  "criterion": "c3",
+  "baseline": "fc6035976d5ed00f8f2381864bd3c953780fc447",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Does a real change in the selected bound receiver implementation propagate its blocking effect to an unchanged stackless caller, and can an explicitly offloaded replacement preserve the ordinary call identity and expected native behavior?",
+  "providers": [
+    {"version": "1", "read_result": 7, "effect": "local_read"},
+    {"version": "2", "read_result": 23, "effect": "ordinary_host_join"}
+  ],
+  "cases": [
+    {"name": "prior_direct_bound_receiver", "provider": "1", "consumer": "1", "expected_exit": 7},
+    {"name": "dependency_only_repin", "provider": "2", "consumer": "2", "expect_bounded_authoring_refusal": true},
+    {"name": "explicit_offload", "provider": "2", "consumer": "2", "expected_exit": 23}
+  ],
+  "observation": [
+    "Publish both genuine providers ordinarily with identical nominal record, method interface and required empty contract.",
+    "Reopen the exact accepted consumer and attempt dependency-version-only replanning with otherwise unchanged source. Observe named blocking path, absence of a workspace revision effect, and continued availability of the old exact snapshot.",
+    "Resolve each actual accepted consumer's method edge from independent exported producer bindings and ordinary SPG, require exact qualified contract pin, and preserve any unverified compatibility subject.",
+    "Observe native execution after a fresh catalog reimport on each accepted provider/consumer, checking the sibling survives while the selected bound receiver returns 7 or 23."
+  ],
+  "falsifiers": ["Changed provider hidden from the resolved call", "An unchanged stackless caller accepts the delegated host-blocking method", "An authoring refusal mutates the prior workspace", "Warm accepted native outputs fail the replay oracle", "Absence of generic proof or unknown dynamic closure presented as a guarantee"],
+  "exclude": ["general dynamic target completeness", "foreign callback contracts", "schedulability and latency", "CIP-integrated Git publication", "unsafe or deployed targets", "policy changes"],
+  "hash_seeds": [37, 91]
+}

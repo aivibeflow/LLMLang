@@ -1,0 +1,17 @@
+{
+  "id": "LOGOS-NATIVE-AXIOM-ORIGINS-01",
+  "study": "certificate-source-correspondence",
+  "criterion": "c4",
+  "subtask": "SCW-34 exact upstream verdict trust",
+  "baseline": "483a4ab718fda7327cca3f417e373c83caf65a1a",
+  "logos": "cf18742973861b3718d04c5f25775448098ff474",
+  "lean": "293d5d0c0c3f3dded4688b3ccd6a33939ac5102b",
+  "mathlib": "5ed2965256430c3649e86755f9576b54eca72435",
+  "question": "Can each transitive native computation dependency of the exact already compiled Logos verdict proof be attributed to its actual declaration, originating module and pinned source, and what does the resulting exact roster allow under separately stated trust policies?",
+  "roots": ["correct___logos_verdict", "correct___logos_check_proof"],
+  "earlier_evidence": "research/formal-verification/RT-07/LOGOS-VERDICT-PROOF-01",
+  "plan": "Check the already built API object's digest against the previous full-build evidence. Load it in pinned Lean and collect both exact root axiom closures. Read each installed declaration's module, kernel proposition shape and safety flag from the environment. For each native declaration compare module origin to the prior full name and bind source and compiled-module artifacts. Keep standard-only vs exact archived roster comparison separate from runtime verdict and release policy.",
+  "expected": "Identical exact axiom names in both roots and the known previous 3 standard+2118 native counts. No fake axioms, sorryAx or unattributed origin. Standard-only refuses both roots. An offline exact archived roster comparison accepts identity alone and refuses withheld native dependency, swapped attribution or changed object identity.",
+  "falsifiers": ["Wrong exact proof artifact or different theorem closure.", "A reported native axiom is missing, has unexpected declaration class, or lacks a source/module match.", "Exact archival match hides a missing allowed premise or changed compiled object.", "Temporary audit promotes a result to release proof without a selected trusted policy."],
+  "limits": "Not a full rebuild, proof repair, verdict change, proof of native computations, compiler verification or release gate. SCW-35 through SCW-41 and general certificate scope remain outside this experiment."
+}

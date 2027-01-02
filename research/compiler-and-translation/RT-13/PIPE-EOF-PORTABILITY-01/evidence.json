@@ -1,0 +1,687 @@
+{
+  "cases_per_profile": 2,
+  "distinct_executed_profiles": 4,
+  "normalized_traces_equal": true,
+  "profiles": {
+    "linux-aarch64-clang-qemu": {
+      "absent_required_import": null,
+      "artifact": {
+        "bytes": 7920,
+        "sha256": "91d81afb6e8136374b0354f9d4bbd7a697e3f7d4ae31e0322cf780d9e1eb2498"
+      },
+      "host_after": 9,
+      "offline_refusals": [
+        "invalid-read-modified-buffer",
+        "short-read-changed-count",
+        "repeated-eof-lost",
+        "host-resource-not-released",
+        "double-close-falsely-succeeded"
+      ],
+      "runtime": {
+        "interpreter": "/lib/ld-linux-aarch64.so.1",
+        "machine": 183,
+        "runtime": {
+          "lib/crt1.o": {
+            "bytes": 2248,
+            "sha256": "dcb22c83c2382211d3bf03be7dc430e45e2e902e1947e1f525c2905c3123cd40"
+          },
+          "lib/crti.o": {
+            "bytes": 1472,
+            "sha256": "4cd4fb7ae57f7925a641e857510ac8cbb5bc5d78b8586c28d8a1b788c82c63ad"
+          },
+          "lib/crtn.o": {
+            "bytes": 1024,
+            "sha256": "d215867c82f4b5b5cc82c3472b5c1500322e82798fb204e0a6bb1ead36b7d528"
+          },
+          "lib/ld-linux-aarch64.so.1": {
+            "bytes": 201416,
+            "sha256": "393ca646b316f6cb31dc82dc72becff344bf6491458f98c07036fea73f1db55e"
+          },
+          "lib/libc.so.6": {
+            "bytes": 1716696,
+            "sha256": "ce67859ef338d8558a7fd7cff9a1effe5677ff9f7eea90641a2c051c51fab7ac"
+          }
+        },
+        "scope": "qemu-linux-user-to-host-kernel",
+        "target": "aarch64-linux-gnu"
+      },
+      "traces": {
+        "empty": [
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "bad-fd",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "bad-fd",
+            "value": -1
+          }
+        ],
+        "five-byte": [
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": 4407873,
+            "operation": "read",
+            "status": "ok",
+            "value": 3
+          },
+          {
+            "buffer": 10844672,
+            "operation": "read",
+            "status": "ok",
+            "value": 2
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "bad-fd",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "bad-fd",
+            "value": -1
+          }
+        ]
+      }
+    },
+    "linux-rv64gc-clang-qemu": {
+      "absent_required_import": null,
+      "artifact": {
+        "bytes": 9152,
+        "sha256": "b0080c7b775ddf4fa8f80bb067946e9cc9c255e69aaa30f01f39d7be34b8b20b"
+      },
+      "host_after": 9,
+      "offline_refusals": [
+        "invalid-read-modified-buffer",
+        "short-read-changed-count",
+        "repeated-eof-lost",
+        "host-resource-not-released",
+        "double-close-falsely-succeeded"
+      ],
+      "runtime": {
+        "interpreter": "/lib/ld-linux-riscv64-lp64d.so.1",
+        "machine": 243,
+        "runtime": {
+          "lib/crt1.o": {
+            "bytes": 3504,
+            "sha256": "6527188eed3c2bc1bb67d4587900824bc3210255c01d1c70146bc9a6e98c6687"
+          },
+          "lib/crti.o": {
+            "bytes": 680,
+            "sha256": "1eae9f0c551637d7c62aeb82378bf189c178aad4d79fb7f36eb5c07e2c7b459e"
+          },
+          "lib/crtn.o": {
+            "bytes": 680,
+            "sha256": "1eae9f0c551637d7c62aeb82378bf189c178aad4d79fb7f36eb5c07e2c7b459e"
+          },
+          "lib/ld-linux-riscv64-lp64d.so.1": {
+            "bytes": 143944,
+            "sha256": "7e97103205227da46cf46b338dba685e4ecc9b6b652a48bb3dd927c3ec8d666f"
+          },
+          "lib/libc.so.6": {
+            "bytes": 1421552,
+            "sha256": "1e622659e9326dc1ac21ec914fa09343489c5c1341df7ec3b37b3acb0db9077f"
+          }
+        },
+        "scope": "qemu-linux-user-to-host-kernel",
+        "target": "riscv64-linux-gnu"
+      },
+      "traces": {
+        "empty": [
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "bad-fd",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "bad-fd",
+            "value": -1
+          }
+        ],
+        "five-byte": [
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": 4407873,
+            "operation": "read",
+            "status": "ok",
+            "value": 3
+          },
+          {
+            "buffer": 10844672,
+            "operation": "read",
+            "status": "ok",
+            "value": 2
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "bad-fd",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "bad-fd",
+            "value": -1
+          }
+        ]
+      }
+    },
+    "linux-x86_64-gcc": {
+      "absent_required_import": null,
+      "artifact": {
+        "bytes": 16592,
+        "sha256": "9205f0ddbd8ce5f3183b6a7f0ad07e2e2febd97b9f37ba2484cced1a2eb58888"
+      },
+      "host_after": 9,
+      "offline_refusals": [
+        "invalid-read-modified-buffer",
+        "short-read-changed-count",
+        "repeated-eof-lost",
+        "host-resource-not-released",
+        "double-close-falsely-succeeded"
+      ],
+      "runtime": {
+        "loader_libc": {
+          "bytes": 1995216,
+          "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+        },
+        "machine": 62,
+        "scope": "host-native-x86_64"
+      },
+      "traces": {
+        "empty": [
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "bad-fd",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "bad-fd",
+            "value": -1
+          }
+        ],
+        "five-byte": [
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": 4407873,
+            "operation": "read",
+            "status": "ok",
+            "value": 3
+          },
+          {
+            "buffer": 10844672,
+            "operation": "read",
+            "status": "ok",
+            "value": 2
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "bad-fd",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "bad-fd",
+            "value": -1
+          }
+        ]
+      }
+    },
+    "wasm32-clang-node-wasi": {
+      "absent_required_import": "LinkError",
+      "artifact": {
+        "bytes": 2086,
+        "sha256": "1e001d134d1e8a51d0c061030f9c1d6436149f1835947219f56292b70b79f920"
+      },
+      "host_after": "EBADF",
+      "offline_refusals": [
+        "invalid-read-modified-buffer",
+        "short-read-changed-count",
+        "repeated-eof-lost",
+        "host-resource-not-released",
+        "double-close-falsely-succeeded"
+      ],
+      "runtime": {
+        "module_format": "wasm32 version 1",
+        "scope": "node-hosted-wasi-preview1"
+      },
+      "traces": {
+        "empty": [
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "bad-fd",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "bad-fd",
+            "value": -1
+          }
+        ],
+        "five-byte": [
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": 4407873,
+            "operation": "read",
+            "status": "ok",
+            "value": 3
+          },
+          {
+            "buffer": 10844672,
+            "operation": "read",
+            "status": "ok",
+            "value": 2
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "ok",
+            "value": 0
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "ok",
+            "value": -1
+          },
+          {
+            "buffer": -1,
+            "operation": "probe",
+            "status": "bad-fd",
+            "value": -1
+          },
+          {
+            "buffer": 10855845,
+            "operation": "read",
+            "status": "bad-fd",
+            "value": 32767
+          },
+          {
+            "buffer": -1,
+            "operation": "close",
+            "status": "bad-fd",
+            "value": -1
+          }
+        ]
+      }
+    }
+  }
+}

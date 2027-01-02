@@ -1,0 +1,19 @@
+--- /tmp/vr1	2026-12-25 18:43:20.904783208 +0000
++++ run.py	2026-12-25 18:43:20.943035309 +0000
+@@ -168,6 +168,16 @@
+             target = edit(c, w, state_ops(key, ids['base']))
+         else:
+             body = '{ let mut i = 3i32; while i > 0i32 { i = i - %di32; } return i; }' % (key == 'down')
++            def replacement(text):
++                return [dict(function(text), provided_contract=ids['goal']), bind(ids['api'], ids['fn1'])]
++            out['loop'] = replacement(body)
++            out['refusals'] = []
++            for i in range(2):
++                req = m.apply_request(w['workspace_id'], w['revision'], f'loop{i}', out['loop'])
++                t = clock()
++                failure = c.call('apply_change_set', req, succeeds=False)
++                out['refusals'].append(dict(reply=failure, ns=clock()-t))
++            body = '{ return 3i32 - %di32 - %di32 - %di32; }' % ((int(key == 'down'),) * 3)
+             target = edit(c, w, [dict(function(body), provided_contract=ids['goal']), bind(ids['api'], ids['fn1'])])
+         out['start'] = before['applied']
+         out['target'] = test(c, measure, target)

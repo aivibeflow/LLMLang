@@ -1,0 +1,74 @@
+{
+  "confirmed_witness": {
+    "input": [
+      1,
+      -1,
+      0,
+      0
+    ],
+    "mathematical_sum": -1,
+    "observed": 0
+  },
+  "native": {
+    "O0": {
+      "typed_drop_last": {
+        "carrier_differences": 54,
+        "carrier_differences_by_length": {
+          "1": 18,
+          "2": 18,
+          "3": 18
+        },
+        "carrier_inputs": 108,
+        "logical_differences": 26,
+        "logical_inputs": 40
+      },
+      "typed_reference": {
+        "carrier_differences": 0,
+        "carrier_differences_by_length": {},
+        "carrier_inputs": 108,
+        "logical_differences": 0,
+        "logical_inputs": 40
+      }
+    },
+    "O3": {
+      "typed_drop_last": {
+        "carrier_differences": 54,
+        "carrier_differences_by_length": {
+          "1": 18,
+          "2": 18,
+          "3": 18
+        },
+        "carrier_inputs": 108,
+        "logical_differences": 26,
+        "logical_inputs": 40
+      },
+      "typed_reference": {
+        "carrier_differences": 0,
+        "carrier_differences_by_length": {},
+        "carrier_inputs": 108,
+        "logical_differences": 0,
+        "logical_inputs": 40
+      }
+    }
+  },
+  "scalar": {
+    "scalar_drop_last": {
+      "carrier_differences": 54,
+      "carrier_differences_by_length": {
+        "1": 18,
+        "2": 18,
+        "3": 18
+      },
+      "carrier_inputs": 108,
+      "logical_differences": 26,
+      "logical_inputs": 40
+    },
+    "scalar_reference": {
+      "carrier_differences": 0,
+      "carrier_differences_by_length": {},
+      "carrier_inputs": 108,
+      "logical_differences": 0,
+      "logical_inputs": 40
+    }
+  }
+}

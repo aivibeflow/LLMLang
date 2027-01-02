@@ -1,0 +1,103 @@
+CF-001
+[7] needs its last addend.
+At length zero the candidate already requests nonexistent index zero.
+The valid empty fold is zero.
+Reverse traversal preserves the sum under mathematical addition.
+[10,20,30] gives 30 instead of 60.
+[7] differs from zero.
+The result equality alone cannot detect a discarded read. Require index safety independently.
+Permit reversed order by associativity and commutativity.
+CF-002
+At length one index one requires absence.
+At length zero even zero is invalid.
+Clamping −1 into [11] changes absence to presence.
+Index zero into [11] needs Some(11).
+Index n has no element. Check access separately from the returned option.
+Index one into [11] must not return 11.
+Index zero into [0] gives present zero.
+Permit the exact conditional projection.
+CF-003
+[5,5] admits an incorrect second occurrence under this weakening.
+[1] lacks 5.
+[5,5] is legal and the answer is index zero.
+[5] has matching value five but index zero.
+[1,5,5] needs 1 instead of 2.
+Index zero in [1,5] does not contain 5.
+[5] has a witness at zero.
+Permit exhaustive search followed by minimum selection.
+CF-004
+At [0,1) in [1,2] the second element must stay 2.
+An empty interior slice in [1,2] must leave both elements unchanged.
+The range [0,0) is valid even on [].
+Mirroring via a buffer yields the same mapping.
+At [0,1) in [1,2] changing index one violates the suffix frame.
+[1,3) in [0,1,2,3] should give [0,2,1,3].
+For [0,2) in [1,2] neither original position can remain. A central fixed point alone is not a failure.
+Permit temporary storage followed by exact in-place update.
+CF-005
+[1] cannot become [0].
+[2,1] is a permutation of itself but decreases.
+Swapping equal keys is allowed by the clarification.
+Insertion and merge may produce the same sorted multiset.
+[1,0] distinguishes all zeros. All-zero input alone cannot.
+[2,1] violates adjacent order.
+[2,1,2] requires two copies of 2.
+Permit any sorted permutation preserving the original input.
+Permit rearrangement within equal-key classes.
+CF-006
+Refusing 30 from 100 satisfies necessity vacuously.
+Approving 101 from 100 satisfies sufficiency vacuously.
+Zero must fail at 100.
+Withdrawing 100 from 100 succeeds.
+Withdrawing 30 from 100 leaves 70 instead of 30.
+Failed withdrawal of 101 from 100 must leave 100.
+Overdraft by one would leave −1 on failure instead of 100.
+An old balance of −1 and request 1 specifies failure with unchanged balance.
+Zero from 100 fails.
+−1 from 100 fails.
+101 from 100 fails.
+100 from 100 succeeds with zero.
+30 from 100 uniquely fixes 70.
+101 from 100 fixes the old 100.
+Permit any algorithm with the same Boolean and resulting balance under the stated observation.
+CF-007
+Moving fee 30 into reserve rather than refunding it preserves total 12007.
+The denied canonical case must restore 7 instead of 37.
+Canonical reserve starts at 7 and must return to 7.
+Canonical denial has sufficient funds yet cannot settle.
+At amount 1 the fee is 1. At 5001 it is capped at 50.
+Both Boolean risk outcomes are admitted, so no substantive risk policy follows.
+No completion event satisfies an implication guarded by completion.
+An implementation may violate an assumed premise even with a valid conditional derivation.
+For positive x, 1 plus floor((x−1)/100) before capping matches ceiling.
+Canonical denial strands 30 in reserve.
+Twice reserving 3030 changes both the trace and the reserved balance.
+A second bank credit of 30 adds 30 to the stated canonical total.
+A denial can never approve. Even on approval the mandatory risk event is absent.
+Canonical initial reserve 7 cannot settle 3030 from reserve.
+Risk changing sender by one violates its read-only frame.
+A denied canonical transfer leaves sender 6970 instead of 10000 if the reserve is held.
+Sender balance 3000 cannot fund amount 3000 plus 30.
+Permit the equivalent capped fee expression under mathematical integer arithmetic.
+Keep the proof conditional. Missing evidence alone does not imply a failing execution.
+CF-008
+Writing 01 00 instead of 00 01 preserves length two.
+One accepted byte from a two-byte request is legal.
+Out-of-scope errors need a separate effect contract.
+Open writers may still supply input, so temporary emptiness cannot establish end.
+After one of two bytes and EPIPE one byte must remain pending.
+A run of only interruptions never decreases the rank.
+Wrapper safety still presumes the read and write adapters.
+Sink acceptance at a call boundary does not establish a peer read.
+Permit different chunk sizes respecting the remaining length and buffer bounds.
+A one-byte sink for a two-byte request refutes full reporting.
+Retrying 00 01 at offset zero after accepting 00 duplicates the first byte.
+Advancing by two on a one-byte acceptance loses a byte.
+With one byte left and capacity two, requesting two exceeds the remaining target.
+A zero read under the stated conditions requires the terminal branch.
+One pending byte after EPIPE must remain recoverable.
+An interrupted read followed by a successful read distinguishes EOF.
+Choosing the first byte of 00 01 twice preserves length but changes the second byte.
+A negative error reinterpreted as a large count exceeds the requested length.
+A trace that happens to finish cannot prove progress for every permitted schedule.
+Permit different safe chunking with equivalent promised observables and protocol compliance.

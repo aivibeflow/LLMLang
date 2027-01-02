@@ -1,0 +1,99 @@
+{
+  "declined_source_shapes": [
+    "extra_store",
+    "reversed_stores",
+    "wrong_base_pointer",
+    "wrong_cell",
+    "wrong_result",
+    "wrong_stride",
+    "wrong_written_value"
+  ],
+  "generated_sha256": "e9fb54f74d19f7690ac02d225a5996a07cd934336b0757a690cd2896c03496ac",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "proof": {
+    "Arena": [
+      "'LLMLang.DafnyP04.Arena.signedCells' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP04.Arena.physicalFrame' depends on axioms: [propext]",
+      "'LLMLang.DafnyP04.Arena.firstNotReciprocal' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP04.Arena.exactReciprocal' depends on axioms: [propext, Quot.sound]"
+    ],
+    "Links": [
+      "'LLMLang.DafnyP04.attachLocal' depends on axioms: [propext]",
+      "'LLMLang.DafnyP04.attachReciprocal' depends on axioms: [propext]",
+      "'LLMLang.DafnyP04.attachEndpoints' depends on axioms: [propext]",
+      "'LLMLang.DafnyP04.attachFrame' depends on axioms: [propext]",
+      "'LLMLang.DafnyP04.unilateralInvalid' depends on axioms: [propext]",
+      "'LLMLang.DafnyP04.arenaCells' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "Subjects": [
+      "'referenceSubject' depends on axioms: [propext, Quot.sound]",
+      "'unilateralSubject' depends on axioms: [propext, Quot.sound]"
+    ]
+  },
+  "python": "3.12.14",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "sources_sha256": {
+    "research/formal-verification/RT-07/DAFNY-P04-ARENA-PROOF-01/Arena.lean": "4a2b6c302980e392fc96f7af0e6f8b17f4cd64859a30c7d50cd6167e23e54f70",
+    "research/formal-verification/RT-07/DAFNY-P04-ARENA-PROOF-01/run.py": "a6dea19d2a6a3a29dbdee71cc85cda74aea8a9d44ccf2af06012a13e098d10f0",
+    "research/formal-verification/RT-07/DAFNY-P04-NATIVE-LINK-01/Links.lean": "dd93b06925b4bd213151345973d0d1a4f0be4500dea0fe6cf6d1fb88f0c19a3f",
+    "research/formal-verification/RT-07/DAFNY-P04-NATIVE-LINK-01/connect.llmlang": "38c21a2826767034771788fdfe451437332fdb62ed2bdbdb401abd0699c2d6c2",
+    "research/formal-verification/RT-07/DAFNY-P04-NATIVE-LINK-01/evidence.json": "9e5c3b825742722a5356952402de4a82612671c7ba2460f2db37e0ccc28df62c",
+    "research/formal-verification/RT-07/DAFNY-P04-NATIVE-LINK-01/run.py": "749900dc16772293b0eb1164cd1289b0735a9916c4f93931fe21b8315229d201"
+  },
+  "subjects": {
+    "reference": {
+      "adds_reverse_store": true,
+      "boundary": {
+        "calls": [],
+        "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation_hash": "21156a52248e00139c9204def9b4c90b30eddfea974516cc2d8367fa648123b0",
+        "kind": "primitive_conformance",
+        "primitive": "unsafe_source",
+        "primitive_contract": {
+          "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+        },
+        "primitive_contract_hash": "sha256:835eeff59ebf26242c838f85fb4a9f991f3f61fab5470af858429af95753df1a",
+        "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+        "status": "ASSUMED",
+        "target": {
+          "arch": "x86_64",
+          "os": "linux"
+        }
+      },
+      "canonical_body_sha256": "9866b46a4a73f0933c62640402673d595b61c0a8f1e486aaa990d05a95343785",
+      "implementation": "21156a52248e00139c9204def9b4c90b30eddfea974516cc2d8367fa648123b0",
+      "reported_source_sha256": "04bc8f5c8f06aed3f1476f1566efe503debdc351149072fc8a33385934618fd8",
+      "signature": "6bd9ac4e4c8b7ada71854802975f2e31ab5fb94e7e5a03c089ec8b0c63749d2a",
+      "status": "ASSUMPTIONS_RECORDED"
+    },
+    "unilateral": {
+      "adds_reverse_store": false,
+      "boundary": {
+        "calls": [],
+        "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation_hash": "03bc2206e0e6078c83c191625eaffaf484ea43a6c75ab413b8cf1d9f207e4b32",
+        "kind": "primitive_conformance",
+        "primitive": "unsafe_source",
+        "primitive_contract": {
+          "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+        },
+        "primitive_contract_hash": "sha256:04645723144755476a5c8af256032fc3302a8108676401d01518f380aa4d3949",
+        "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+        "status": "ASSUMED",
+        "target": {
+          "arch": "x86_64",
+          "os": "linux"
+        }
+      },
+      "canonical_body_sha256": "fe7cd68f85f6e75b4f208714bf90688addd7da8ce31d4d64ec7cd62a026047bf",
+      "implementation": "03bc2206e0e6078c83c191625eaffaf484ea43a6c75ab413b8cf1d9f207e4b32",
+      "reported_source_sha256": "3f92b1ad946e2ecc3e17e4f1392f688c758fd21b363a8f105d7a0e07fcbe539c",
+      "signature": "6bd9ac4e4c8b7ada71854802975f2e31ab5fb94e7e5a03c089ec8b0c63749d2a",
+      "status": "ASSUMPTIONS_RECORDED"
+    }
+  },
+  "tools_sha256": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

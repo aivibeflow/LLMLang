@@ -1,0 +1,20 @@
+{
+  "axioms": [
+    "'LRATGuardEvidence.actionGuards' depends on axioms: [propext]",
+    "'LRATGuardEvidence.proofGuards' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LRATGuardEvidence.formulaGuards' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LRATGuardEvidence.acceptedPair' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LRATGuardEvidence.satisfiableUnitRefused' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "baseline": "9048fc90632ccc58660bcb3f3eebf4dd26ed01c6",
+  "guard_lemmas_sha256": "ea719d2dce44cd8e2820ee5b9e47691bbaa1574c4e029acc69e8f805de9b96d5",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "pinned_lean_inputs_sha256": {
+    "research/formal-verification/RT-33/LLMLANG-LRAT-DIMACS-01/Dimacs.lean": "a0788ee2e4f6f2b020cd66594fd5134a17a1f9d82e43f21ae82ed6c865eec818",
+    "research/formal-verification/RT-33/LLMLANG-LRAT-ORDERED-01/Ordered.lean": "10b1b33e318a11c27b2bb7486f78cdf7ef6e8e49f8320782869bdc00317eb80c",
+    "research/formal-verification/RT-33/LLMLANG-LRAT-TRACE-01/Trace.lean": "1698e9e9432a9dfbce46860fbcf645f241fda267debe9b789ee116a9aee5d018",
+    "research/formal-verification/RT-33/LLMLANG-LRAT-TRACE-01/Wire.lean": "7a0e0aef04d9c651946e911648e3451e414452efe2b4712bad46cbda71301c1d",
+    "research/formal-verification/RT-33/LRAT-CHECKER-BASELINE-01/Strict.lean": "c7d47258b4918e04b2979c805efba81b993552ab09b1b98fd17b10498e041b12"
+  }
+}

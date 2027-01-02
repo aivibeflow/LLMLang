@@ -1,0 +1,24 @@
+{
+  "id": "GUIDANCE-QWEN-1P5-STAGED-01",
+  "study": "guidance-dependent-fields",
+  "criterion": "c2",
+  "source_plan": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "question": "Does a single larger instruction-tuned checkpoint qualify for the same whole/staged semantic comparison after the Qwen 0.5B checkpoint missed the joint development threshold?",
+  "inputs": "Public developer qualification cases only at registration. No future evaluation inputs are authored or requested before qualification. The controlled comparison uses an explicitly scalar graph edit with approved operation and current revision, including independent operation/value/dependent-key and preserved-state verification.",
+  "arms": {
+    "whole": "One Guidance select over the legal terminal strings in declared catalog order; each includes one legal operation-key/value mapping and either current or stale revision.",
+    "staged": "Use Guidance select for operation, append the required key and literal separators, then Guidance select for value and revision using the retained exact Guidance interpreter state. Same legal terminal set. Both roles use identical raw ChatML prefix and cold native KV per route. No repair attempts in this experiment."
+  },
+  "gates": [
+    "Pin model SHA, runtime library digests and complete environment before observations; verify tokenizer prefill equality and 32-token/context limit, grammar reachability of the independent correct edit in both arms, and refusal of at least stale revision, key mismatch and coherent wrong graph edit by the judge.",
+    "For development only, run four frozen cases once for each arm in alternating order. Both arms must produce an independently accepted actual proposal on at least two of the same four tasks. All observed pairs must be within the 45 s per-route cap; no unreconciled trace or stage exception. If not qualified both stop and report, without authoring heldout cases.",
+    "If qualified, publish the exact development receipt before writing a fresh eight-case evaluation cohort with four independent families. Publish complete fixtures before calls; run each route once per case, reverse order by case, report all outcomes, calls, native positions, input and output counts, costs and descriptive paired task effects. No hyperparameter tuning on evaluation."
+  ],
+  "observations": "Actual Guidance completion loop entries and native llama_decode work and timings, exact real decode token horizon SHA/prefix agreement, parent process CPU/elapsed. Report syntax integrity, dependent inconsistency, independent edits, and price undefined for offline local work. Comparative claims limited to this model, routing, grammar and hardware.",
+  "falsifiers": [
+    "Either route rejects the known correct path within budget or does not accept at least two same developer tasks.",
+    "Staged or whole terminal sets differ; prompt or tokenizer differ between arms; a missing/extra edit or stale revision reaches acceptance. Any positive qualification has to be measured in the actual backend, not a grammar-only replay."
+  ],
+  "parent_report": "da1a758db728b12a803c3d6c37db9aa22c306109",
+  "change_control": "Only the exact official Qwen checkpoint and embedded tokenizer change relative to GUIDANCE-QWEN-STAGED-01. The unchanged public development cohort is a calibration gate, not held-out performance evidence. The prompt, settings, terminal languages, native source-built runtime, matcher, qualifier, runner, judge and audit are retained byte-for-byte from the previous published run. No inference on the old model is rerun, no method or threshold is tuned, and there is no second larger checkpoint in this protocol. A positive result qualifies this exact larger model only, not model-size causality, since tokenizer and weights both follow the chosen artifact."
+}

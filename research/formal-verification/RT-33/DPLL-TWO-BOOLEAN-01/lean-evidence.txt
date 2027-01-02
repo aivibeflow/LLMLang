@@ -1,0 +1,5 @@
+'TinyDpll.restrictClause' depends on axioms: [propext, Quot.sound]
+'TinyDpll.restrictFormula' depends on axioms: [propext, Quot.sound]
+'TinyDpll.unitForces' depends on axioms: [propext, Quot.sound]
+'TinyDpll.splitExhausts' does not depend on any axioms
+'TinyDpll.remainingDecreases' depends on axioms: [propext, Quot.sound]

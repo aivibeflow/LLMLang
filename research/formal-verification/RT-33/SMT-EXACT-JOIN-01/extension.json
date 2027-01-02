@@ -1,0 +1,7 @@
+{
+  "parent": "b0b685c2f2b6d3955d443447d568a7185a048371",
+  "status": "Additive prospective tests after developing the original controls, same Lean limits and decision rule. Repeat originals unchanged.",
+  "question": "Can a client discharge the full-interface hypothesis independently, and does omitting shared data invalidate transfer?",
+  "test": "Prove equivalence of accepted polarity and joint truth for arbitrary external compatibility relations given both directions of key adequacy and availability. Use pointwise agreement for arbitrary finite shared slots. Prove no admission if either side is absent. Test two Boolean fields, first fixed true in both, second fixed true on left and false on right. Project first only then both. Expect spurious SAT then UNSAT. Reject any claim that first alone suffices.",
+  "additional": "Derive exact interval covers for arbitrary integer bounds and arbitrary reflected side predicates. Check overlap iff max lower <= min upper for plain intervals, including empty intervals. No width cutoff or assumption of finite integer sort."
+}

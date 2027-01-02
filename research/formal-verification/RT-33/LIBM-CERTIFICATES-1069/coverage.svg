@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 686" role="img">
+<title>Accepted libm obligations before and after query rewriting</title>
+<desc>One format per obligation covers 225 before and 284 after. With dependencies, mixed formats cover 278 of 388 in both runs.</desc>
+<rect width="960" height="686" fill="white"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#152e41" font-size="16">
+<text x="30" y="40" font-size="25" font-weight="bold">libm proof coverage</text>
+<text x="30" y="70">Accepted obligations out of 388</text>
+<rect x="650" y="43" width="24" height="13" fill="#64748b"/><text x="682" y="56">Before</text>
+<rect x="788" y="43" width="24" height="13" fill="#00756b"/><text x="820" y="56">After</text>
+<text x="30" y="119" font-weight="normal">Z3 native</text>
+<rect x="290" y="94" width="570" height="16" fill="#edf2f6"/><rect x="290" y="94" width="264.43" height="16" fill="#64748b"/><text x="914" y="108" text-anchor="end">180</text>
+<rect x="290" y="117" width="570" height="16" fill="#edf2f6"/><rect x="290" y="117" width="264.43" height="16" fill="#00756b"/><text x="914" y="131" text-anchor="end">180</text>
+<text x="30" y="189" font-weight="normal">Alethe</text>
+<rect x="290" y="164" width="570" height="16" fill="#edf2f6"/><rect x="290" y="164" width="0.00" height="16" fill="#64748b"/><text x="914" y="178" text-anchor="end">0</text>
+<rect x="290" y="187" width="570" height="16" fill="#edf2f6"/><rect x="290" y="187" width="0.00" height="16" fill="#00756b"/><text x="914" y="201" text-anchor="end">0</text>
+<text x="30" y="259" font-weight="normal">Alethe with retry</text>
+<rect x="290" y="234" width="570" height="16" fill="#edf2f6"/><rect x="290" y="234" width="113.12" height="16" fill="#64748b"/><text x="914" y="248" text-anchor="end">77</text>
+<rect x="290" y="257" width="570" height="16" fill="#edf2f6"/><rect x="290" y="257" width="329.07" height="16" fill="#00756b"/><text x="914" y="271" text-anchor="end">224</text>
+<text x="30" y="329" font-weight="normal">CPC</text>
+<rect x="290" y="304" width="570" height="16" fill="#edf2f6"/><rect x="290" y="304" width="188.04" height="16" fill="#64748b"/><text x="914" y="318" text-anchor="end">128</text>
+<rect x="290" y="327" width="570" height="16" fill="#edf2f6"/><rect x="290" y="327" width="415.75" height="16" fill="#00756b"/><text x="914" y="341" text-anchor="end">283</text>
+<path d="M30 367h900" stroke="#b5c6d1"/>
+<text x="30" y="411" font-weight="bold">One format per obligation</text>
+<rect x="290" y="386" width="570" height="16" fill="#edf2f6"/><rect x="290" y="386" width="330.54" height="16" fill="#64748b"/><text x="914" y="400" text-anchor="end">225</text>
+<rect x="290" y="409" width="570" height="16" fill="#edf2f6"/><rect x="290" y="409" width="417.22" height="16" fill="#00756b"/><text x="914" y="423" text-anchor="end">284</text>
+<text x="50" y="481" font-weight="normal">With dependencies</text>
+<rect x="290" y="456" width="570" height="16" fill="#edf2f6"/><rect x="290" y="456" width="327.60" height="16" fill="#64748b"/><text x="914" y="470" text-anchor="end">223</text>
+<rect x="290" y="479" width="570" height="16" fill="#edf2f6"/><rect x="290" y="479" width="408.40" height="16" fill="#00756b"/><text x="914" y="493" text-anchor="end">278</text>
+<path d="M30 519h900" stroke="#b5c6d1"/>
+<text x="30" y="563" font-weight="bold">Mixed formats</text>
+<rect x="290" y="538" width="570" height="16" fill="#edf2f6"/><rect x="290" y="538" width="414.28" height="16" fill="#64748b"/><text x="914" y="552" text-anchor="end">282</text>
+<rect x="290" y="561" width="570" height="16" fill="#edf2f6"/><rect x="290" y="561" width="417.22" height="16" fill="#00756b"/><text x="914" y="575" text-anchor="end">284</text>
+<text x="50" y="633" font-weight="normal">With dependencies</text>
+<rect x="290" y="608" width="570" height="16" fill="#edf2f6"/><rect x="290" y="608" width="408.40" height="16" fill="#64748b"/><text x="914" y="622" text-anchor="end">278</text>
+<rect x="290" y="631" width="570" height="16" fill="#edf2f6"/><rect x="290" y="631" width="408.40" height="16" fill="#00756b"/><text x="914" y="645" text-anchor="end">278</text>
+</g></svg>

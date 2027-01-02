@@ -1,0 +1,146 @@
+{
+  "generated_lean": "import Strict\nopen Std.Sat Std.Tactic.BVDecide StrictLRATBaseline\ndef formula_unit : CNF Nat := \u27e8#[clause [(0, true)], clause [(0, false)]]\u27e9\ndef formula_four : CNF Nat := \u27e8#[clause [(0, true), (1, true)], clause [(0, false), (1, true)], clause [(0, true), (1, false)], clause [(0, false), (1, false)]]\u27e9\ndef formula_implication : CNF Nat := \u27e8#[clause [(0, true)], clause [(0, false), (1, true)], clause [(1, false), (2, true)], clause [(2, false)]]\u27e9\ndef formula_sat : CNF Nat := \u27e8#[clause [(0, true), (1, true)], clause [(0, false), (1, true)], clause [(0, true), (1, false)]]\u27e9\ndef formula_swapped : CNF Nat := \u27e8#[clause [(0, true)], clause [(0, true)]]\u27e9\ndef actions_unit : Array LRAT.IntAction := #[.addEmpty 3 #[1, 2]]\ntheorem checked_unit : formula_unit.Unsat := by\n  intro assignment\n  cases h0 : assignment 0 <;>\n    simp [formula_unit, CNF.eval, CNF.Clause.eval, clause, h0]\n#print axioms checked_unit\ndef actions_four : Array LRAT.IntAction := #[.addRup 5 #[-2] #[3, 4], .addRup 6 #[1] #[5, 1], .addEmpty 7 #[6, 5, 2]]\ntheorem checked_four : formula_four.Unsat := by\n  intro assignment\n  cases h0 : assignment 0 <;> cases h1 : assignment 1 <;>\n    simp [formula_four, CNF.eval, CNF.Clause.eval, clause, h0, h1]\n#print axioms checked_four\ndef actions_implication : Array LRAT.IntAction := #[.addRup 5 #[2] #[1, 2], .del #[2], .addRup 6 #[3] #[5, 3], .del #[3], .addEmpty 7 #[6, 4]]\ntheorem checked_implication : formula_implication.Unsat := by\n  intro assignment\n  cases h0 : assignment 0 <;> cases h1 : assignment 1 <;> cases h2 : assignment 2 <;>\n    simp [formula_implication, CNF.eval, CNF.Clause.eval, clause, h0, h1, h2]\n#print axioms checked_implication\ndef main : IO Unit := do\n  let certificate_unit := (\"3 0 1 2 0\\n\" : String).toUTF8\n  match LRAT.parseLRATProof certificate_unit with\n  | .ok parsed => unless parsed == actions_unit do throw (IO.userError \"parser differs on unit\")\n  | .error _ => throw (IO.userError \"parser rejected unit\")\n  IO.println s!\"unit,{classifyText 1 formula_unit certificate_unit}\"\n  let certificate_four := (\"5 -2 0 3 4 0\\n6 1 0 5 1 0\\n7 0 6 5 2 0\\n\" : String).toUTF8\n  match LRAT.parseLRATProof certificate_four with\n  | .ok parsed => unless parsed == actions_four do throw (IO.userError \"parser differs on four\")\n  | .error _ => throw (IO.userError \"parser rejected four\")\n  IO.println s!\"four,{classifyText 2 formula_four certificate_four}\"\n  let certificate_implication := (\"5 2 0 1 2 0\\n5 d 2 0\\n6 3 0 5 3 0\\n6 d 3 0\\n7 0 6 4 0\\n\" : String).toUTF8\n  match LRAT.parseLRATProof certificate_implication with\n  | .ok parsed => unless parsed == actions_implication do throw (IO.userError \"parser differs on implication\")\n  | .error _ => throw (IO.userError \"parser rejected implication\")\n  IO.println s!\"implication,{classifyText 3 formula_implication certificate_implication}\"\n  let negative_swapped_formula := (\"3 0 1 2 0\\n\" : String).toUTF8\n  IO.println s!\"swapped_formula,{classifyText 1 formula_swapped negative_swapped_formula}\"\n  let negative_wrong_hints := (\"3 0 1 1 0\\n\" : String).toUTF8\n  IO.println s!\"wrong_hints,{classifyText 1 formula_unit negative_wrong_hints}\"\n  let negative_out_of_scope_hint := (\"3 0 1 99 0\\n\" : String).toUTF8\n  IO.println s!\"out_of_scope_hint,{classifyText 1 formula_unit negative_out_of_scope_hint}\"\n  let negative_nonsequential_addition := (\"5 0 1 2 0\\n\" : String).toUTF8\n  IO.println s!\"nonsequential_addition,{classifyText 1 formula_unit negative_nonsequential_addition}\"\n  let negative_missing_empty_ending := (\"5 -2 0 3 4 0\\n6 1 0 5 1 0\\n\" : String).toUTF8\n  IO.println s!\"missing_empty_ending,{classifyText 2 formula_four negative_missing_empty_ending}\"\n  let negative_extra_step_after_close := (\"3 0 1 2 0\\n4 0 1 2 0\\n\" : String).toUTF8\n  IO.println s!\"extra_step_after_close,{classifyText 1 formula_unit negative_extra_step_after_close}\"\n  let negative_deleted_hint := (\"3 d 1 0\\n3 0 1 2 0\\n\" : String).toUTF8\n  IO.println s!\"deleted_hint,{classifyText 1 formula_unit negative_deleted_hint}\"\n  let negative_malformed_terminator := (\"3 0 1 2\\n\" : String).toUTF8\n  IO.println s!\"malformed_terminator,{classifyText 1 formula_unit negative_malformed_terminator}\"\n  let negative_oversize_text := (String.join (List.replicate 2000 \"3 0 1 2 0\\n\") : String).toUTF8\n  IO.println s!\"oversize_text,{classifyText 1 formula_unit negative_oversize_text}\"\n",
+  "generated_lean_sha256": "e2be3d49deff295dba5f922c9f3457a81f10dcec97b6b19daf89e86bdf8d3636",
+  "kernel_axioms": [
+    "'StrictLRATBaseline.checkActions_sound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'checked_unit' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'checked_four' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'checked_implication' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "kernel_fixture_method": "case split over declared truth-table variables",
+  "negative_inputs": {
+    "deleted_hint": {
+      "formula": "unit",
+      "observed": "action-profile-refused",
+      "proof_bytes": 18,
+      "proof_sha256": "de02837f44b8586bba2c0fc577cb144260b45273efc901059276b4d20d69f461"
+    },
+    "extra_step_after_close": {
+      "formula": "unit",
+      "observed": "action-profile-refused",
+      "proof_bytes": 20,
+      "proof_sha256": "f0ef9db2bc33fbf4ca44d7787d8d10a4a176a3c7694c99f6948e67e14bdee567"
+    },
+    "malformed_terminator": {
+      "formula": "unit",
+      "observed": "malformed",
+      "proof_bytes": 8,
+      "proof_sha256": "a00b85a50344812b7241917ca0c7757ae2af7d34b279d57708fd088a1ca4d08b"
+    },
+    "missing_empty_ending": {
+      "formula": "four",
+      "observed": "action-profile-refused",
+      "proof_bytes": 25,
+      "proof_sha256": "6a97e4391731946af6e38c08bd6017fb20a13e37755789052c4ae2d136c50c4b"
+    },
+    "nonsequential_addition": {
+      "formula": "unit",
+      "observed": "action-profile-refused",
+      "proof_bytes": 10,
+      "proof_sha256": "59f9caff501fcfdb7ed2320656c7d658bba69b7063737232d54421b97c167cfd"
+    },
+    "out_of_scope_hint": {
+      "formula": "unit",
+      "observed": "action-profile-refused",
+      "proof_bytes": 11,
+      "proof_sha256": "e7c29e43bd64e881e15c13abaa4fc3cf31c2ffae4363ea85031ec9f7b3406241"
+    },
+    "oversize_text": {
+      "formula": "unit",
+      "observed": "text-profile-refused",
+      "proof_bytes": 20000,
+      "proof_sha256": "2167ed44be7b731a917c3460491a234f0d5375dd5443455e648138c6e63f59e1"
+    },
+    "swapped_formula": {
+      "formula": "swapped",
+      "observed": "checker-refused",
+      "proof_bytes": 10,
+      "proof_sha256": "2e9bf73f333fd3624376d1eb676ce8d6240ba39924936c22bc1a522bfb01b8cc"
+    },
+    "wrong_hints": {
+      "formula": "unit",
+      "observed": "checker-refused",
+      "proof_bytes": 10,
+      "proof_sha256": "c5d45ac8a6de5e9154b1a35d7f307f8326fb404a19dd6f82f6ec8e63eaa8fced"
+    }
+  },
+  "positive_inputs": {
+    "four": {
+      "certificate": "5 -2 0 3 4 0\n6 1 0 5 1 0\n7 0 6 5 2 0\n",
+      "certificate_sha256": "5e40968c18e42f8af6ee4b6bd5057ef5cadd386c51b0572e8f90f55da74e1c1d",
+      "cnf": "p cnf 2 4\n1 2 0\n-1 2 0\n1 -2 0\n-1 -2 0\n",
+      "cnf_sha256": "d9231948f3910d44b0069f2e1bda8b5908ed956d408461c20be7a9eea5c7f9ab",
+      "sat_assignments": [],
+      "solver_exit": 20,
+      "solver_status": "UNSATISFIABLE",
+      "truth_table_size": 4
+    },
+    "implication": {
+      "certificate": "5 2 0 1 2 0\n5 d 2 0\n6 3 0 5 3 0\n6 d 3 0\n7 0 6 4 0\n",
+      "certificate_sha256": "0df5471b4b3f5c4d1e48c4490faaab749fdd0ca21259739b96cfa012e6eca650",
+      "cnf": "p cnf 3 4\n1 0\n-1 2 0\n-2 3 0\n-3 0\n",
+      "cnf_sha256": "1e6df55d511453b67c8ed12e44f220962317bba019efef819ff242bd5dfdd377",
+      "sat_assignments": [],
+      "solver_exit": 20,
+      "solver_status": "UNSATISFIABLE",
+      "truth_table_size": 8
+    },
+    "sat": {
+      "cnf": "p cnf 2 3\n1 2 0\n-1 2 0\n1 -2 0\n",
+      "cnf_sha256": "69ffd4fd20db3d9620816bca652074d980144f0e72d8684fd89079ccbf3b317c",
+      "sat_assignments": [
+        [
+          true,
+          true
+        ]
+      ],
+      "solver_exit": 10,
+      "solver_status": "SATISFIABLE",
+      "truth_table_size": 4
+    },
+    "swapped": {
+      "cnf": "p cnf 1 2\n1 0\n1 0\n",
+      "cnf_sha256": "139098746dcb0c2fbf2ca679aa3685151ae36a54f2e527a67cb0cbac1606bed4",
+      "sat_assignments": [
+        [
+          true
+        ]
+      ],
+      "truth_table_size": 2
+    },
+    "unit": {
+      "certificate": "3 0 1 2 0\n",
+      "certificate_sha256": "2e9bf73f333fd3624376d1eb676ce8d6240ba39924936c22bc1a522bfb01b8cc",
+      "cnf": "p cnf 1 2\n1 0\n-1 0\n",
+      "cnf_sha256": "ac42a371b5a124286c410ed5dfa2e3be7ee7d5b1feac6f08e7e1715f0c3669a8",
+      "sat_assignments": [],
+      "solver_exit": 20,
+      "solver_status": "UNSATISFIABLE",
+      "truth_table_size": 2
+    }
+  },
+  "provenance": {
+    "cadical": {
+      "sha256": "2a0137451efde370d67b88aec26f1e902870f095b1204b07049a103bc6bbd647",
+      "version": "2.1.2"
+    },
+    "lean": {
+      "sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+    },
+    "library_source_sha256": {
+      "Checker.lean": "7aea1fe3901a9b2a2c93abf3f8867d6e9045183ff01a4c8a7c3378b3720ae702",
+      "Internal/Checker.lean": "cf12384e35da70c02cc91d0bcddebd62923dd0ad4db78b76b90bede5b346a0a1",
+      "Internal/Rup.lean": "04b13f3829cb841de2cc2786946ff7fed91785ed6d8187a219dfb95bfa2fbd63",
+      "Parser.lean": "330d493163c713b34e379820e385295f5299eb9c3110ec7f291ce356d6c5619f"
+    }
+  },
+  "python": "3.12.14",
+  "runtime_positive_checks": {
+    "four": "checked",
+    "implication": "checked",
+    "unit": "checked"
+  },
+  "source_revision": "60a6bf617c5361d25215c159eb8faba1c9ecc150",
+  "strict_policy_sha256": "c7d47258b4918e04b2979c805efba81b993552ab09b1b98fd17b10498e041b12"
+}

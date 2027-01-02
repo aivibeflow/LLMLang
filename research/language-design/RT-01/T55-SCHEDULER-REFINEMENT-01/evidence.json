@@ -1,0 +1,8609 @@
+{
+  "axioms": [
+    "'SchedulerRefinement.exact_epoch' depends on axioms: [propext]",
+    "'SchedulerRefinement.commit_refines_release' depends on axioms: [propext]",
+    "'SchedulerRefinement.cancelled_disposition' depends on axioms: [propext]",
+    "'SchedulerRefinement.hidden_signal_matters' depends on axioms: [propext]",
+    "'SchedulerRefinement.cleanup_still_pending' depends on axioms: [propext]"
+  ],
+  "bindings": {
+    "publish": {
+      "contract_ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "life",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "5"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "complete",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "name": "life",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "5"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "complete",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "1"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "and",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "life",
+            "type": "I64"
+          },
+          {
+            "name": "complete",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "life",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "life",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "6"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "complete",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "complete",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "identities": {
+        "contract": "3248d0e9464203b154bd52b3a735e7bbc00550728dc0d42207549f78117073a3",
+        "function": "01d69face480824dc8a8bf0acfeaaed570e7a946391719be18746dcd67a56694",
+        "interface": "e575b96eb39284a69d73f808d72c9e3fa66e577e25de1882187e0c192d2bd8c0"
+      },
+      "status": "VERIFIED"
+    },
+    "right": {
+      "contract_ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "owner",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "worker",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "generation",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "epoch",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "name": "owner",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "name": "worker",
+                        "op": "variable",
+                        "type": "Int"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "generation",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "name": "epoch",
+                        "op": "variable",
+                        "type": "Int"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "and",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "owner",
+            "type": "I64"
+          },
+          {
+            "name": "generation",
+            "type": "I64"
+          },
+          {
+            "name": "worker",
+            "type": "I64"
+          },
+          {
+            "name": "epoch",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "owner",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "owner",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "generation",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "generation",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "3"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  },
+                  {
+                    "name": "worker",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "worker",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  },
+                  {
+                    "name": "epoch",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "epoch",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "3"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "identities": {
+        "contract": "ce9673abbd3dd082f7398565bc06acafdc39e3e216ec3bcdcce4381ea3af9c15",
+        "function": "f7c051ddc68cc078e429b28d81e794dc8acfecb9f8f7163af36742616efae45d",
+        "interface": "8921ff9fbb7933a9088f5238f1f996f145225a2097a0ab64f5a1f03aecfb42cf"
+      },
+      "status": "VERIFIED"
+    },
+    "wake": {
+      "contract_ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "registered",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "given",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "registered",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "given",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "registered",
+            "type": "I64"
+          },
+          {
+            "name": "given",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "registered",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "registered",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  },
+                  {
+                    "name": "given",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "given",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "identities": {
+        "contract": "607fd194888af2aad8e75bb6dff1920aab4759ea97ed1adb84c9d718939baee3",
+        "function": "5caaaf8490d9e3415c447b7cb5fc3a41d6a9c77303300dc6bb48b33553302e04",
+        "interface": "934dbe5b3bc88db8d549276f2f9fc92645ce2c94c49612ee58c1ec5e3d3616d6"
+      },
+      "status": "VERIFIED"
+    }
+  },
+  "counterexample_endpoints": {
+    "duplicate": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "early": [
+      [
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "lost": [
+      [
+        2,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "starvation": [
+      [
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ]
+    ]
+  },
+  "graph": {
+    "raw_edges": 45912,
+    "state_changing_edges": 8152,
+    "states": 3208,
+    "unlabeled_stutters": 35920
+  },
+  "model_sha256": "364876e0c922d96be0e98980d027ebc1e17174ff810932eab67a299ae8b0a2e9",
+  "native": {
+    "O0": {
+      "histories": {
+        "claim_1": [
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Claimed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 2,
+            "worker": 1
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "Latched",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "commit",
+            "after": [
+              [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              1,
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Claimed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                1,
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                2,
+                1,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 2,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "commit",
+            "after": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                1,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 2,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "cancel",
+            "after": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Accepted",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Pending",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "finish",
+            "after": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Finished",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Pending",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "publish",
+            "after": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Published",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Cancelled",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "publish",
+            "after": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 0
+          }
+        ],
+        "claim_2": [
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Claimed",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "Latched",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "commit",
+            "after": [
+              [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              1,
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Claimed",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                2,
+                2,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 2,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "commit",
+            "after": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                2,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 2,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "cancel",
+            "after": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Accepted",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Pending",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "finish",
+            "after": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Finished",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Pending",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "publish",
+            "after": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Published",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Cancelled",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "publish",
+            "after": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 0
+          }
+        ],
+        "held_cancellation": [
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Claimed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "cancel",
+            "after": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Accepted",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "commit",
+            "after": [
+              [
+                4,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1,
+                2,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 1
+          }
+        ],
+        "normal_completion": [
+          {
+            "action": "claim",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              1
+            ],
+            "result": "Claimed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              1
+            ],
+            "result": "Disposed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              1
+            ],
+            "result": "Latched",
+            "task": 2,
+            "worker": 0
+          },
+          {
+            "action": "commit",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              1,
+              2
+            ],
+            "result": "Disposed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              1
+            ],
+            "result": "Claimed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "epoch": 2,
+            "ready": [
+              1
+            ],
+            "result": "Disposed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                2,
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "epoch": 2,
+            "ready": [
+              1
+            ],
+            "result": "Latched",
+            "task": 2,
+            "worker": 0
+          },
+          {
+            "action": "commit",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                2,
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                2
+              ]
+            ],
+            "epoch": 2,
+            "ready": [
+              1,
+              2
+            ],
+            "result": "Disposed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                2,
+                3,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              1
+            ],
+            "result": "Claimed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "return",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                4,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                0,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                2,
+                3,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2
+              ]
+            ],
+            "epoch": 3,
+            "ready": [
+              1
+            ],
+            "result": "Disposed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "finish",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                5,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                4,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                0,
+                2
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              1
+            ],
+            "result": "Finished",
+            "task": 2,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                5,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                5,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              1
+            ],
+            "result": "Pending",
+            "task": 2,
+            "worker": 0
+          },
+          {
+            "action": "publish",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                6,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                5,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              1
+            ],
+            "result": "Published",
+            "task": 2,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                6,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                6,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              1
+            ],
+            "result": "Completed",
+            "task": 2,
+            "worker": 0
+          }
+        ]
+      },
+      "matrix": {
+        "publish": 14,
+        "right": 72,
+        "wake": 6
+      },
+      "paired_commit": [
+        {
+          "action": "commit",
+          "after": [
+            [
+              3,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "before": [
+            [
+              2,
+              1,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "epoch": 1,
+          "ready": [
+            2
+          ],
+          "result": "Disposed",
+          "task": 1,
+          "worker": 1
+        },
+        {
+          "action": "commit",
+          "after": [
+            [
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "before": [
+            [
+              2,
+              1,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "epoch": 1,
+          "ready": [
+            1,
+            2
+          ],
+          "result": "Disposed",
+          "task": 1,
+          "worker": 1
+        }
+      ]
+    },
+    "O3": {
+      "histories": {
+        "claim_1": [
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Claimed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 2,
+            "worker": 1
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "Latched",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "commit",
+            "after": [
+              [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              1,
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Claimed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                1,
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                2,
+                1,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 2,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "commit",
+            "after": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                1,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 2,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "cancel",
+            "after": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Accepted",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Pending",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "finish",
+            "after": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Finished",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Pending",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "publish",
+            "after": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Published",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Cancelled",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "publish",
+            "after": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 0
+          }
+        ],
+        "claim_2": [
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Claimed",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "Latched",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "commit",
+            "after": [
+              [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              1,
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Claimed",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                2,
+                2,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 2,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "commit",
+            "after": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                2,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 2,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 2
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "cancel",
+            "after": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                3,
+                0,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Accepted",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Pending",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "finish",
+            "after": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                4,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                0,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Finished",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Pending",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "publish",
+            "after": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                5,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Published",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Cancelled",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "publish",
+            "after": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                6,
+                0,
+                2,
+                1,
+                0,
+                0,
+                1,
+                2,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "NoChange",
+            "task": 1,
+            "worker": 0
+          }
+        ],
+        "held_cancellation": [
+          {
+            "action": "claim",
+            "after": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Claimed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 1
+          },
+          {
+            "action": "cancel",
+            "after": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              2
+            ],
+            "result": "Accepted",
+            "task": 1,
+            "worker": 0
+          },
+          {
+            "action": "commit",
+            "after": [
+              [
+                4,
+                0,
+                1,
+                0,
+                0,
+                0,
+                1,
+                2,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                2,
+                1,
+                1,
+                0,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              2
+            ],
+            "result": "Disposed",
+            "task": 1,
+            "worker": 1
+          }
+        ],
+        "normal_completion": [
+          {
+            "action": "claim",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              1
+            ],
+            "result": "Claimed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              1
+            ],
+            "result": "Disposed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              1
+            ],
+            "result": "Latched",
+            "task": 2,
+            "worker": 0
+          },
+          {
+            "action": "commit",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "epoch": 1,
+            "ready": [
+              1,
+              2
+            ],
+            "result": "Disposed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              1
+            ],
+            "result": "Claimed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "register",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "epoch": 2,
+            "ready": [
+              1
+            ],
+            "result": "Disposed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "wake",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                2,
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                2,
+                1,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1
+              ]
+            ],
+            "epoch": 2,
+            "ready": [
+              1
+            ],
+            "result": "Latched",
+            "task": 2,
+            "worker": 0
+          },
+          {
+            "action": "commit",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                2,
+                2,
+                1,
+                2,
+                1,
+                0,
+                0,
+                0,
+                2
+              ]
+            ],
+            "epoch": 2,
+            "ready": [
+              1,
+              2
+            ],
+            "result": "Disposed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "claim",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                2,
+                3,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              1
+            ],
+            "result": "Claimed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "return",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                4,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                0,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                2,
+                3,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2
+              ]
+            ],
+            "epoch": 3,
+            "ready": [
+              1
+            ],
+            "result": "Disposed",
+            "task": 2,
+            "worker": 2
+          },
+          {
+            "action": "finish",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                5,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                4,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                0,
+                2
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              1
+            ],
+            "result": "Finished",
+            "task": 2,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                5,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                5,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              1
+            ],
+            "result": "Pending",
+            "task": 2,
+            "worker": 0
+          },
+          {
+            "action": "publish",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                6,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                5,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              1
+            ],
+            "result": "Published",
+            "task": 2,
+            "worker": 0
+          },
+          {
+            "action": "poll",
+            "after": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                6,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "before": [
+              [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                6,
+                0,
+                3,
+                2,
+                0,
+                0,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "epoch": 0,
+            "ready": [
+              1
+            ],
+            "result": "Completed",
+            "task": 2,
+            "worker": 0
+          }
+        ]
+      },
+      "matrix": {
+        "publish": 14,
+        "right": 72,
+        "wake": 6
+      },
+      "paired_commit": [
+        {
+          "action": "commit",
+          "after": [
+            [
+              3,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "before": [
+            [
+              2,
+              1,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "epoch": 1,
+          "ready": [
+            2
+          ],
+          "result": "Disposed",
+          "task": 1,
+          "worker": 1
+        },
+        {
+          "action": "commit",
+          "after": [
+            [
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "before": [
+            [
+              2,
+              1,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "epoch": 1,
+          "ready": [
+            1,
+            2
+          ],
+          "result": "Disposed",
+          "task": 1,
+          "worker": 1
+        }
+      ]
+    }
+  },
+  "python": "3.12.14",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T55-scheduler-refinement.md": "f059b475ba950b9ca3f7db122d5503b170e55a820c08e17f5b6803404f8867f8",
+    "examples/0012-scheduler-cancellation.md": "8fee9558647de53008c73d8a5d01c093785a4a68ceb693a0991ea5d05040fbf7",
+    "research/language-design/RT-01/T31-FIFO-MUTEX-01/run.py": "19cdee0645158f5f2a128987e9acbefec2b421dd58d99008a42cb88d72b663e0",
+    "research/language-design/RT-01/T55-SCHEDULER-REFINEMENT-01/Abstract.tla": "171ed575e4eef46b3deaffa879c23199c3aa155d8eae6cedcea82116bbbf38d5",
+    "research/language-design/RT-01/T55-SCHEDULER-REFINEMENT-01/Concrete.template.tla": "dae2efa46dc4ab12d3ae08dfdd77a963e2a218e204208dc270d5ee84e53ef0f4",
+    "research/language-design/RT-01/T55-SCHEDULER-REFINEMENT-01/Refinement.lean": "29672b3fa11a07ecf38c556b9b33094b1431ff2bced068c372871166fe6fea5d",
+    "research/language-design/RT-01/T55-SCHEDULER-REFINEMENT-01/model.py": "60eee3c5f34a761d16d25a6418572dd6f91e5fc7a5cb9ae74c039d070c701bb5",
+    "research/language-design/RT-01/T55-SCHEDULER-REFINEMENT-01/native.py": "3aed1afd8e9dfa9d86c6a42469110985e47970f6f3fa57fcf15720e773548a91",
+    "research/language-design/RT-01/T55-SCHEDULER-REFINEMENT-01/run.py": "ce1f7a961e115cffabafba64f72ba309552ec562177102aee8d35af6dcd76efc"
+  },
+  "tlc": {
+    "duplicate": {
+      "distinct": 10,
+      "exit": 12,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Invariant Safety is violated.",
+        "Error: The behavior up to this point is:",
+        "State 1: <Initial predicate>",
+        "/\\ ready = 1..2",
+        "/\\ jobs = << [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        "",
+        "State 2: <Claim line 31, col 5 to line 34, col 27 of module Concrete>",
+        "/\\ ready = {2}",
+        "/\\ jobs = << [ p |-> 1,",
+        "     w |-> 1,",
+        "     e |-> 1,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        "",
+        "State 3: <Claim line 31, col 5 to line 34, col 27 of module Concrete>",
+        "/\\ ready = {}",
+        "/\\ jobs = << [ p |-> 1,",
+        "     w |-> 1,",
+        "     e |-> 1,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 1,",
+        "     w |-> 1,",
+        "     e |-> 1,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        ""
+      ]
+    },
+    "early": {
+      "distinct": 17,
+      "exit": 12,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Invariant Safety is violated.",
+        "Error: The behavior up to this point is:",
+        "State 1: <Initial predicate>",
+        "/\\ ready = 1..2",
+        "/\\ jobs = << [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        "",
+        "State 2: <Cancel line 79, col 8 to line 83, col 38 of module Concrete>",
+        "/\\ ready = {2}",
+        "/\\ jobs = << [ p |-> 4,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 1,",
+        "     result |-> 2,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        "",
+        "State 3: <Publish line 91, col 5 to line 93, col 22 of module Concrete>",
+        "/\\ ready = {2}",
+        "/\\ jobs = << [ p |-> 6,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 1,",
+        "     result |-> 2,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        ""
+      ]
+    },
+    "lost": {
+      "distinct": 27,
+      "exit": 13,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Action property line 67, col 19 to line 67, col 31 of module Abstract is violated.",
+        "Error: The behavior up to this point is:",
+        "State 1: <Initial predicate>",
+        "/\\ ready = 1..2",
+        "/\\ jobs = << [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        "",
+        "State 2: <Claim line 31, col 5 to line 34, col 27 of module Concrete>",
+        "/\\ ready = {2}",
+        "/\\ jobs = << [ p |-> 1,",
+        "     w |-> 1,",
+        "     e |-> 1,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        "",
+        "State 3: <Register line 40, col 5 to line 45, col 22 of module Concrete>",
+        "/\\ ready = {2}",
+        "/\\ jobs = << [ p |-> 2,",
+        "     w |-> 1,",
+        "     e |-> 1,",
+        "     used |-> 0,",
+        "     reg |-> 1,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        "",
+        "State 4: <Wake line 48, col 5 to line 57, col 44 of module Concrete>",
+        "/\\ ready = {2}",
+        "/\\ jobs = << [ p |-> 2,",
+        "     w |-> 1,",
+        "     e |-> 1,",
+        "     used |-> 0,",
+        "     reg |-> 1,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 1 ],",
+        "   [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        ""
+      ]
+    },
+    "progress": {
+      "distinct": 3208,
+      "exit": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    },
+    "safety": {
+      "distinct": 3208,
+      "exit": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    },
+    "starvation": {
+      "distinct": 3208,
+      "exit": 13,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Temporal properties were violated.",
+        "",
+        "Error: The following behavior constitutes a counter-example:",
+        "",
+        "State 1: <Initial predicate>",
+        "/\\ ready = 1..2",
+        "/\\ jobs = << [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        "",
+        "State 2: <Claim line 31, col 5 to line 34, col 27 of module Concrete>",
+        "/\\ ready = {1}",
+        "/\\ jobs = << [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 1,",
+        "     w |-> 1,",
+        "     e |-> 1,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        "",
+        "State 3: <Cancel line 79, col 8 to line 83, col 38 of module Concrete>",
+        "/\\ ready = {}",
+        "/\\ jobs = << [ p |-> 4,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 1,",
+        "     result |-> 2,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 1,",
+        "     w |-> 1,",
+        "     e |-> 1,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        "",
+        "State 4: <Finish line 86, col 5 to line 88, col 22 of module Concrete>",
+        "/\\ ready = {}",
+        "/\\ jobs = << [ p |-> 5,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 1,",
+        "     result |-> 2,",
+        "     cleaned |-> 1,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 1,",
+        "     w |-> 1,",
+        "     e |-> 1,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        "",
+        "State 5: <Register line 40, col 5 to line 45, col 22 of module Concrete>",
+        "/\\ ready = {}",
+        "/\\ jobs = << [ p |-> 5,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 1,",
+        "     result |-> 2,",
+        "     cleaned |-> 1,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 2,",
+        "     w |-> 1,",
+        "     e |-> 1,",
+        "     used |-> 0,",
+        "     reg |-> 1,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        "",
+        "State 6: <Publish line 91, col 5 to line 93, col 22 of module Concrete>",
+        "/\\ ready = {}",
+        "/\\ jobs = << [ p |-> 6,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 1,",
+        "     result |-> 2,",
+        "     cleaned |-> 1,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 2,",
+        "     w |-> 1,",
+        "     e |-> 1,",
+        "     used |-> 0,",
+        "     reg |-> 1,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        "",
+        "State 7: <Commit line 61, col 8 to line 68, col 86 of module Concrete>",
+        "/\\ ready = {}",
+        "/\\ jobs = << [ p |-> 6,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 1,",
+        "     result |-> 2,",
+        "     cleaned |-> 1,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 3,",
+        "     w |-> 0,",
+        "     e |-> 1,",
+        "     used |-> 0,",
+        "     reg |-> 1,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 0 ] >>",
+        "",
+        "State 8: <Wake line 48, col 5 to line 57, col 44 of module Concrete>",
+        "/\\ ready = {2}",
+        "/\\ jobs = << [ p |-> 6,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 1,",
+        "     result |-> 2,",
+        "     cleaned |-> 1,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 1,",
+        "     used |-> 1,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 1 ] >>",
+        "",
+        "State 9: <Claim line 31, col 5 to line 34, col 27 of module Concrete>",
+        "/\\ ready = {}",
+        "/\\ jobs = << [ p |-> 6,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 1,",
+        "     result |-> 2,",
+        "     cleaned |-> 1,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 1,",
+        "     w |-> 2,",
+        "     e |-> 2,",
+        "     used |-> 1,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 1 ] >>",
+        "",
+        "State 10: <Register line 40, col 5 to line 45, col 22 of module Concrete>",
+        "/\\ ready = {}",
+        "/\\ jobs = << [ p |-> 6,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 1,",
+        "     result |-> 2,",
+        "     cleaned |-> 1,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 2,",
+        "     w |-> 2,",
+        "     e |-> 2,",
+        "     used |-> 1,",
+        "     reg |-> 2,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 1 ] >>",
+        "",
+        "State 11: <Commit line 61, col 8 to line 68, col 86 of module Concrete>",
+        "/\\ ready = {}",
+        "/\\ jobs = << [ p |-> 6,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 1,",
+        "     result |-> 2,",
+        "     cleaned |-> 1,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 3,",
+        "     w |-> 0,",
+        "     e |-> 2,",
+        "     used |-> 1,",
+        "     reg |-> 2,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 1 ] >>",
+        "",
+        "State 12: <Wake line 48, col 5 to line 57, col 44 of module Concrete>",
+        "/\\ ready = {2}",
+        "/\\ jobs = << [ p |-> 6,",
+        "     w |-> 0,",
+        "     e |-> 0,",
+        "     used |-> 0,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 1,",
+        "     result |-> 2,",
+        "     cleaned |-> 1,",
+        "     wakes |-> 0 ],",
+        "   [ p |-> 0,",
+        "     w |-> 0,",
+        "     e |-> 2,",
+        "     used |-> 2,",
+        "     reg |-> 0,",
+        "     pending |-> 0,",
+        "     cancel |-> 0,",
+        "     result |-> 0,",
+        "     cleaned |-> 0,",
+        "     wakes |-> 2 ] >>",
+        "",
+        "State 13: Stuttering"
+      ]
+    }
+  },
+  "tools": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "tlc": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+  }
+}

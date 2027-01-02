@@ -1,0 +1,16 @@
+{
+  "study": "os-async-ipc",
+  "experiment": "CQ-EVENTFD-01",
+  "start": 255,
+  "profiles": [
+    {"name": "batch", "capacity": 2, "offered": 3, "rounds": 2, "policy": "once"},
+    {"name": "each", "capacity": 2, "offered": 3, "rounds": 2, "policy": "each"},
+    {"name": "burst", "capacity": 128, "offered": 100, "rounds": 1, "policy": "once"}
+  ],
+  "faults": [
+    ["batch", "count-as-depth", "stranded"],
+    ["each", "stale-generation", "stale"],
+    ["batch", "omit-signal", "silent"],
+    ["each", "duplicate-record", "duplicate"]
+  ]
+}

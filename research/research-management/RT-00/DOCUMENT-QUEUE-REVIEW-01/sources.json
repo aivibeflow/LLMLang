@@ -1,0 +1,360 @@
+{
+  "plan_baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "queue_path": "research/quality-audit/2026-11-23-root-census-observations.json",
+  "queue_baseline": "627c70878863b519a358815f8a96ddbae1303136",
+  "method": "Hash Git object framing and bytes, independent of queue scanner.",
+  "items": [
+    {
+      "review_id": "D01",
+      "path": "research/RESEARCH-SCENARIO-130-DURABLE-INVOCATION-RESULTS.md",
+      "verified_blob": "9fdb7298597965299ab9add721e46650c798492c",
+      "kind": "scenario",
+      "warning_count_as_recorded": 7,
+      "reviewed_source_lines": [
+        [
+          13,
+          42
+        ],
+        [
+          45,
+          55
+        ]
+      ]
+    },
+    {
+      "review_id": "D02",
+      "path": "research/RESEARCH-SCENARIO-04-VERIFICATION-REUSE.md",
+      "verified_blob": "dfa5e9e24bc621936896a1a55f267cc9a8f82659",
+      "kind": "scenario",
+      "warning_count_as_recorded": 6,
+      "reviewed_source_lines": [
+        [
+          54,
+          110
+        ],
+        [
+          149,
+          184
+        ]
+      ]
+    },
+    {
+      "review_id": "D03",
+      "path": "research/RESEARCH-SCENARIO-128-FOREIGN-RESERVATION-OUTCOMES.md",
+      "verified_blob": "f22e5cc96df8ba893e93fe9ac1616713e5160c34",
+      "kind": "scenario",
+      "warning_count_as_recorded": 8,
+      "reviewed_source_lines": [
+        [
+          13,
+          45
+        ]
+      ]
+    },
+    {
+      "review_id": "D04",
+      "path": "research/RESEARCH-SCENARIO-45-NUMERIC-SEMANTICS-AND-OVERFLOW.md",
+      "verified_blob": "6f1326a86509fa154e09405dcbd91ed543f94e9c",
+      "kind": "scenario",
+      "warning_count_as_recorded": 5,
+      "reviewed_source_lines": [
+        [
+          56,
+          101
+        ]
+      ]
+    },
+    {
+      "review_id": "D05",
+      "path": "research/RESEARCH-SCENARIO-52-UNICODE-IDENTIFIERS-AND-SOURCE-SAFETY.md",
+      "verified_blob": "4123a1ca3ec3e60365c5d9f67178e679d35e188b",
+      "kind": "scenario",
+      "warning_count_as_recorded": 6,
+      "reviewed_source_lines": [
+        [
+          61,
+          104
+        ]
+      ]
+    },
+    {
+      "review_id": "D06",
+      "path": "research/RESEARCH-SCENARIO-56-CLOSURE-CAPTURE-AND-ESCAPE.md",
+      "verified_blob": "ff75d89f0ccb2202875270a42a12924753346ccb",
+      "kind": "scenario",
+      "warning_count_as_recorded": 5,
+      "reviewed_source_lines": [
+        [
+          48,
+          98
+        ]
+      ]
+    },
+    {
+      "review_id": "D07",
+      "path": "research/RESEARCH-SCENARIO-41-TYPED-ERRORS-AND-API-EVOLUTION.md",
+      "verified_blob": "c1dfa564c5e35a9d7da650c1d0fed2f0e4e71a0e",
+      "kind": "scenario",
+      "warning_count_as_recorded": 6,
+      "reviewed_source_lines": [
+        [
+          58,
+          106
+        ]
+      ]
+    },
+    {
+      "review_id": "D08",
+      "path": "research/RESEARCH-SCENARIO-40-ASYNC-CANCELLATION-AND-CLEANUP.md",
+      "verified_blob": "8e4a3180fbd0ff3ac63cf597ea734292807ec555",
+      "kind": "scenario",
+      "warning_count_as_recorded": 6,
+      "reviewed_source_lines": [
+        [
+          48,
+          82
+        ]
+      ]
+    },
+    {
+      "review_id": "D09",
+      "path": "research/RT-13-LLVM-WASM-BYTE-VIEW-LOWERING.md",
+      "verified_blob": "487a20167267b4c22784b483be8e419a753a55ce",
+      "kind": "rt",
+      "warning_count_as_recorded": 6,
+      "reviewed_source_lines": [
+        [
+          15,
+          42
+        ]
+      ]
+    },
+    {
+      "review_id": "D10",
+      "path": "research/RT-00-DEP-006-TYPE-IDENTITY-EVIDENCE-RECHECK-2026-11-23.md",
+      "verified_blob": "4da1df2c672cc944fece93847e1bf6ede986e15e",
+      "kind": "rt",
+      "warning_count_as_recorded": 11,
+      "reviewed_source_lines": [
+        [
+          53,
+          83
+        ]
+      ]
+    },
+    {
+      "review_id": "D11",
+      "path": "research/RT-04-RT-03-CROSS-PROFILE-TRACES.md",
+      "verified_blob": "2b48e4b9991a032de3530068b9d491e9c487f6d3",
+      "kind": "rt",
+      "warning_count_as_recorded": 5,
+      "reviewed_source_lines": [
+        [
+          37,
+          54
+        ],
+        [
+          114,
+          153
+        ]
+      ]
+    },
+    {
+      "review_id": "D12",
+      "path": "research/RT-00-A-SCENARIO-CROSSWALK-RECONCILIATION-2026-11-23.md",
+      "verified_blob": "b7707c7bf21fa23ba913814723fbdd8419019655",
+      "kind": "rt",
+      "warning_count_as_recorded": 10,
+      "reviewed_source_lines": [
+        [
+          9,
+          36
+        ]
+      ]
+    },
+    {
+      "review_id": "D13",
+      "path": "research/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md",
+      "verified_blob": "2be7ddb8c530127e3c20a2bd383236afdc70e8df",
+      "kind": "rt",
+      "warning_count_as_recorded": 5,
+      "reviewed_source_lines": [
+        [
+          9,
+          28
+        ],
+        [
+          134,
+          157
+        ]
+      ]
+    },
+    {
+      "review_id": "D14",
+      "path": "research/RT-00-A-CONTENT-ROLE-TRIAGE-2026-11-22.md",
+      "verified_blob": "7174f961c56599e00a3283322c6a0ef16a22e6b8",
+      "kind": "rt",
+      "warning_count_as_recorded": 8,
+      "reviewed_source_lines": [
+        [
+          43,
+          65
+        ]
+      ]
+    },
+    {
+      "review_id": "D15",
+      "path": "research/RT-09-ORDERED-SPG-LOWERING.md",
+      "verified_blob": "df899fb22439f42b989f059a6852ad26644d4cd4",
+      "kind": "rt",
+      "warning_count_as_recorded": 4,
+      "reviewed_source_lines": [
+        [
+          20,
+          44
+        ]
+      ]
+    },
+    {
+      "review_id": "D16",
+      "path": "research/RT-01-REFERENCE-WORKLOADS.md",
+      "verified_blob": "72bc95a195b9fc52132ab3323d680034c7324485",
+      "kind": "rt",
+      "warning_count_as_recorded": 9,
+      "reviewed_source_lines": [
+        [
+          35,
+          60
+        ]
+      ]
+    },
+    {
+      "review_id": "D17",
+      "path": "research/LLVM-BACKEND-ARCHITECTURE.md",
+      "verified_blob": "955e0e1b86d17965f328a07da59f1521bfd3649f",
+      "kind": "other-root",
+      "warning_count_as_recorded": 6,
+      "reviewed_source_lines": [
+        [
+          91,
+          112
+        ],
+        [
+          174,
+          203
+        ],
+        [
+          243,
+          258
+        ]
+      ]
+    },
+    {
+      "review_id": "D18",
+      "path": "research/RESEARCH-CORPUS-PROTOTYPE-EVIDENCE-RT04-01-2026-11-20.md",
+      "verified_blob": "7bd3d839e28133da8f70601e32cb5698403282f3",
+      "kind": "other-root",
+      "warning_count_as_recorded": 8,
+      "reviewed_source_lines": [
+        [
+          59,
+          108
+        ]
+      ]
+    },
+    {
+      "review_id": "D19",
+      "path": "research/TOKEN_EFFICIENCY.md",
+      "verified_blob": "2bb8bcbd90430a578d3ceab85846afbbd970c8e6",
+      "kind": "other-root",
+      "warning_count_as_recorded": 10,
+      "reviewed_source_lines": [
+        [
+          1,
+          11
+        ],
+        [
+          82,
+          111
+        ]
+      ]
+    },
+    {
+      "review_id": "D20",
+      "path": "research/RESEARCH-QUALITY-AND-DECISION-RULES-2026-11-20.md",
+      "verified_blob": "880cada71c7db00855fc6799ad14c89669c616f1",
+      "kind": "other-root",
+      "warning_count_as_recorded": 4,
+      "reviewed_source_lines": [
+        [
+          100,
+          157
+        ]
+      ]
+    },
+    {
+      "review_id": "D21",
+      "path": "research/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md",
+      "verified_blob": "0b641287474ca59f9ec24f3ac3770824c0c479de",
+      "kind": "other-root",
+      "warning_count_as_recorded": 4,
+      "reviewed_source_lines": [
+        [
+          14,
+          24
+        ],
+        [
+          40,
+          60
+        ],
+        [
+          101,
+          118
+        ]
+      ]
+    },
+    {
+      "review_id": "D22",
+      "path": "research/REPOSITORY-AUDIT-2026-11-17.md",
+      "verified_blob": "1bbb9342531c9d1391b1fec8b90774fd67aeb125",
+      "kind": "other-root",
+      "warning_count_as_recorded": 7,
+      "reviewed_source_lines": [
+        [
+          78,
+          115
+        ]
+      ]
+    },
+    {
+      "review_id": "D23",
+      "path": "research/COMPILATION-CACHE-SPEEDUP-ESTIMATE.md",
+      "verified_blob": "c3ea40d331c113a4cba5d077edba1846694f5799",
+      "kind": "other-root",
+      "warning_count_as_recorded": 7,
+      "reviewed_source_lines": [
+        [
+          13,
+          39
+        ],
+        [
+          85,
+          115
+        ]
+      ]
+    },
+    {
+      "review_id": "D24",
+      "path": "research/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md",
+      "verified_blob": "498ba7102f8b825e37a736bde7bdc6edb4a1df16",
+      "kind": "other-root",
+      "warning_count_as_recorded": 6,
+      "reviewed_source_lines": [
+        [
+          598,
+          639
+        ]
+      ]
+    }
+  ]
+}

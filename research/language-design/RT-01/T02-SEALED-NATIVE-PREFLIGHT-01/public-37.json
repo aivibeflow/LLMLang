@@ -1,0 +1,127 @@
+{
+  "arms": {
+    "stale_binding": {
+      "artifact_sha256": "9bd5dc0ba89fd84e6fb7f3edfdb5e816203d0ba513f5c3ef9eef2dac6364a0b7",
+      "evidence": {
+        "intended_impl": "7b8f4f5635c899fdf3e2ae43d08c2905b88a15b95dc88c56a0f6ee5c08d72f5a",
+        "selected_quote": "9d15a55d0cc5e007302ef1f2085932abd4a4203643735cd1c6b2e956440d25e3",
+        "snapshot": "aa87921b1e9a261b653603d44d2db7d79a5e8f5c12fe66337744c5f0116680ca",
+        "starter_and_candidate_verify": "VERIFIED",
+        "starter_impl": "9d15a55d0cc5e007302ef1f2085932abd4a4203643735cd1c6b2e956440d25e3",
+        "starter_snapshot": "7a2e9d213f90c4bdd2dffe93ef9563abdc250b506b49ca2748d1b09393c01166",
+        "subjects": {
+          "intended": {
+            "canonical_body": "{ let gross = u * q; if q > 20 { return gross; } if gross >= 1047 { let net = gross - 100; if net < 0 { return 0; } return net; } return gross; }",
+            "contract": "ab64e672290aa7d4ed03474a5516b413007de949523e854064530bed30147138",
+            "implementation": "7b8f4f5635c899fdf3e2ae43d08c2905b88a15b95dc88c56a0f6ee5c08d72f5a",
+            "rules": {
+              "ensures": [
+                "q <= 20 or result == u * q",
+                "q > 20 or u * q < 1047 or u * q - 100 < 0 or result == u * q - 100",
+                "q > 20 or u * q < 1047 or u * q - 100 >= 0 or result == 0",
+                "u * q >= 1047 or result == u * q"
+              ],
+              "requires": [
+                "255 <= u <= 263",
+                "4 <= q <= 4"
+              ]
+            }
+          },
+          "omission": {
+            "canonical_body": "{ let gross = u * q; if q > 20 { return gross; } if gross >= 1020 { let net = gross - 100; if net < 0 { return 0; } return net; } return gross; }",
+            "contract": "3dd7934564720ace70b95d6da74d35f045cefbc0872ca2ad763c01c96f9e9bcf",
+            "implementation": "9d15a55d0cc5e007302ef1f2085932abd4a4203643735cd1c6b2e956440d25e3",
+            "rules": {
+              "ensures": [
+                "q <= 20 or result == u * q",
+                "q > 20 or u * q < 1020 or u * q - 100 < 0 or result == u * q - 100",
+                "q > 20 or u * q < 1020 or u * q - 100 >= 0 or result == 0",
+                "u * q >= 1020 or result == u * q"
+              ],
+              "requires": [
+                "255 <= u <= 263",
+                "4 <= q <= 4"
+              ]
+            }
+          }
+        }
+      },
+      "observation": {
+        "coordinates_per_export": 9,
+        "first_witness": [
+          255,
+          4,
+          1020,
+          920
+        ],
+        "native_calls": 27,
+        "omission_differences": 7,
+        "selected_quote_differences": 7,
+        "witness_sha256": "156bd775c2c5e1408da052c8a5df35ef051bfe862c79549978009b81dfa53304"
+      }
+    },
+    "threshold/neighbor_revision": {
+      "artifact_sha256": "17bb578901585aed84ebae75d8423bd990ef1e4102b48670635a59c7f4b372a9",
+      "evidence": {
+        "intended_impl": "7b8f4f5635c899fdf3e2ae43d08c2905b88a15b95dc88c56a0f6ee5c08d72f5a",
+        "selected_quote": "7b8f4f5635c899fdf3e2ae43d08c2905b88a15b95dc88c56a0f6ee5c08d72f5a",
+        "snapshot": "49bfcb61f216983da63ea288e9db75b428c6d34cb942690c4f6c6176b9e9c797",
+        "starter_and_candidate_verify": "VERIFIED",
+        "starter_impl": "9d15a55d0cc5e007302ef1f2085932abd4a4203643735cd1c6b2e956440d25e3",
+        "starter_snapshot": "03bb07edd3f317083c67c76bf6f2a7dc8442fb4438829299fb1dc123dd7c02dd",
+        "subjects": {
+          "omission": {
+            "canonical_body": "{ let gross = u * q; if q > 20 { return gross; } if gross >= 1020 { let net = gross - 100; if net < 0 { return 0; } return net; } return gross; }",
+            "contract": "3dd7934564720ace70b95d6da74d35f045cefbc0872ca2ad763c01c96f9e9bcf",
+            "implementation": "9d15a55d0cc5e007302ef1f2085932abd4a4203643735cd1c6b2e956440d25e3",
+            "rules": {
+              "ensures": [
+                "q <= 20 or result == u * q",
+                "q > 20 or u * q < 1020 or u * q - 100 < 0 or result == u * q - 100",
+                "q > 20 or u * q < 1020 or u * q - 100 >= 0 or result == 0",
+                "u * q >= 1020 or result == u * q"
+              ],
+              "requires": [
+                "255 <= u <= 263",
+                "4 <= q <= 4"
+              ]
+            }
+          },
+          "quote": {
+            "canonical_body": "{ let gross = u * q; if q > 20 { return gross; } if gross >= 1047 { let net = gross - 100; if net < 0 { return 0; } return net; } return gross; }",
+            "contract": "ab64e672290aa7d4ed03474a5516b413007de949523e854064530bed30147138",
+            "implementation": "7b8f4f5635c899fdf3e2ae43d08c2905b88a15b95dc88c56a0f6ee5c08d72f5a",
+            "rules": {
+              "ensures": [
+                "q <= 20 or result == u * q",
+                "q > 20 or u * q < 1047 or u * q - 100 < 0 or result == u * q - 100",
+                "q > 20 or u * q < 1047 or u * q - 100 >= 0 or result == 0",
+                "u * q >= 1047 or result == u * q"
+              ],
+              "requires": [
+                "255 <= u <= 263",
+                "4 <= q <= 4"
+              ]
+            }
+          }
+        }
+      },
+      "observation": {
+        "coordinates_per_export": 9,
+        "first_witness": [
+          255,
+          4,
+          1020,
+          920
+        ],
+        "native_calls": 18,
+        "omission_differences": 7,
+        "selected_quote_differences": 0,
+        "witness_sha256": "156bd775c2c5e1408da052c8a5df35ef051bfe862c79549978009b81dfa53304"
+      }
+    }
+  },
+  "protocol_sha256": "9b8021f1d3ee368b2683bc587ca5ce6aa8b1e4ad106c3ddddae25327a1b4bfc1",
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

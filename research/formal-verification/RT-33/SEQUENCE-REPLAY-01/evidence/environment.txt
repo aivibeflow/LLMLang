@@ -1,0 +1,24 @@
+f81f7050a68262db0080f5e768888965b66d078e 805feb2bb2634bf760259b46f21d42ca600df922 ce00c198e5450db1cac54458fe73c1ca55f1073f HEAD, research/c3-replay-main-27e52bad
+Linux x86_64
+rustc 1.90.0 (1159e78c4 2025-09-14)
+cargo 1.90.0 (840b83a10 2025-07-30)
+Python 3.12.14
+Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft.
+Microsoft.NETCore.App 8.0.22 [/workspace/runtime/shared/Microsoft.NETCore.App]
+Z3 version 4.13.3 - 64 bit
+c838c5eb30681aee0803211127302de0938b3f78a72f44c29342b12b5f55355d  research/formal-verification/RT-33/SEQUENCE-REPLAY-01/collect.py
+3cb1ad2f9d9622a5fec25921c09dd9398c508f10ec325c494ce46bc4848f1b0c  research/formal-verification/RT-33/SEQUENCE-REPLAY-01/protocol.md
+d9e0b47162bee2e37cfec9d969ce460116429bc348b7ad83d0d392bcbbd71044  research/formal-verification/RT-33/SEQUENCE-REPLAY-01/../BOOL-WIRE-REFINEMENT-01/service.json
+1943038e0169001c9b85acb7e2faf989598140183ace9d6d5fea0a6325cc7d3b  draft/build/server/tests/boolean_replay_target.py
+e29311363d0a825a0acbb1af69bc1b076ae9a504563e1f918c3f5d182c5a81fb  draft/build/server/boolean_replay.py
+0f5df7a745ffc82fc438d1ead1ad70853ece28a196278ac3f105a686526c0c69  draft/build/server/boolean_evidence.py
+0836396db7325a4f0056ccebbc6c4a065b4af5f9d6f0b3fb9519ffa5b6734b6f  draft/build/server/Cargo.lock
+d41618e62353a9f45a6e15832cbfef760b8629308df7645d536081c50e9eb2b7  draft/packages/stdlib/verification_obligations.json
+862caea533054c455d08a02918ab014dc1fad17a9bff5515221dc2765fceff81  draft/packages/stdlib/verification_runs.json
+936b65741d5355ed4d99e9e5eb05ec4cd9d6dc74d2a1f9efbb977da532b34912  /workspace/boogie-run
+ebae9bfbac9628329d4a17bb361232b8f12d7da509795fdbec8afcfa0066ab9e  ../boogie/tools/net8.0/any/BoogieDriver.dll
+3e8074db82af68818d4c0a3b41bbeac4575ca7c723513b5ae0c053fe656e4915  ../runtime/dotnet
+1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c  /workspace/solver/bin/z3
+e6abf55ab1859e7c990be77fd593f51661ea99fb2fde626ae9f4108aaa34e7fa  /workspace/rustup/toolchains/1.90.0-x86_64-unknown-linux-gnu/bin/rustc
+51de284e8bb0d03dcee595a0fb1cb3a952fe9e7e4b953a8b1467b7f71725b561  /workspace/rustup/toolchains/1.90.0-x86_64-unknown-linux-gnu/bin/cargo
+fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3

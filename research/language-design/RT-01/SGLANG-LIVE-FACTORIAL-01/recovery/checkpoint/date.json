@@ -1,0 +1,8 @@
+{
+  "captured_utc": "2026-12-20T10:31:41.258877+00:00",
+  "scope": "point-in-time model journals only; both workers still running at copy; no final held-out receipt",
+  "counts": {
+    "37": 8,
+    "91": 7
+  }
+}

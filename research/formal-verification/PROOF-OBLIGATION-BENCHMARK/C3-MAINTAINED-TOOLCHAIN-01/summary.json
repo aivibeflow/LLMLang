@@ -1,0 +1,68 @@
+{
+  "cases": {
+    "cleanup_deferred": {
+      "ordinary_status": "PROCESS_CASES_PENDING",
+      "oracle_counts": {
+        "O1": {
+          "pass": 5,
+          "total": 8
+        }
+      }
+    },
+    "cleanup_reference": {
+      "ordinary_status": "PROCESS_CASES_PENDING",
+      "oracle_counts": {
+        "O1": {
+          "pass": 8,
+          "total": 8
+        }
+      }
+    },
+    "direct_alternative": {
+      "ordinary_status": "UNSUPPORTED",
+      "oracle_counts": {
+        "O1": {
+          "pass": 6,
+          "total": 6
+        },
+        "O2": {
+          "pass": 6,
+          "total": 6
+        }
+      }
+    },
+    "direct_reference": {
+      "ordinary_status": "UNSUPPORTED",
+      "oracle_counts": {
+        "O1": {
+          "pass": 6,
+          "total": 6
+        },
+        "O2": {
+          "pass": 6,
+          "total": 6
+        }
+      }
+    },
+    "direct_shifted": {
+      "ordinary_status": "UNSUPPORTED",
+      "oracle_counts": {
+        "O1": {
+          "pass": 3,
+          "total": 6
+        },
+        "O2": {
+          "pass": 0,
+          "total": 6
+        }
+      }
+    }
+  },
+  "rejected_evidence_mutations": [
+    "omitted-profile",
+    "duplicate-process-row",
+    "stale-revision",
+    "wrong-subject",
+    "changed-verdict"
+  ]
+}

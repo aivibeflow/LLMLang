@@ -1,0 +1,13 @@
+{
+  "experiment": "RT04-OWNED-HANDOFF-CONTRACT-MATRIX-01-EXACT-CALL",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "first_protocol": "caea497abdbb04aa79c143f4711c3cc1613bb7f3",
+  "question": "After the original experiment observed publication of a nominal receiver change under the same interface, is exact call admission governed by the exact callee receiver?",
+  "layouts": ["compact", "extended"],
+  "masks": ["none", "both"],
+  "pairs": [["Open", "Open"], ["Open", "Sealed"], ["Sealed", "Open"], ["Sealed", "Sealed"]],
+  "body": {"canonicalBody": "{ call(\"@CALLEE@\", \"@REQUIRED@\", &mut *self); }"},
+  "expected": "Publish the Sealed rebind from the same known Open version first. From that snapshot, pin either the retained Open implementation or the new Sealed implementation in a fresh explicit receiver wrapper. Matched pairs should author, verify and build. Crossed pairs should refuse before producing a native archive. Record the earliest refusal stage. On both-contract matched pairs the state report should carry the exact callee/required contract and receiver effect. No general effect inference or authored owner transfer is assumed.",
+  "budget": {"runs": 1, "paired_arms": 16, "mcp_timeout_seconds": 90, "optimization": 0},
+  "falsifier": "A crossed pair produces an archive, or the old exact matched path is silently retyped by the public edit."
+}

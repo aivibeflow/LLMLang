@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="318" viewBox="0 0 900 318" role="img" aria-labelledby="title desc">
+<title id="title">Optimization observation policy rejection counts</title>
+<desc id="desc">Each cell is the exact number rejected out of 4,596 inputs per variant and level. Numbers repeat for O0 and O3.</desc>
+<rect fill="#fff" width="900" height="318"/>
+<g font-family="sans-serif" fill="#192e42">
+<text x="20" y="27" font-size="20" font-weight="bold">Observation-policy rejection counts</text>
+<text x="20" y="50" font-size="13">Exact counts out of 4,596 inputs per variant and optimization level.</text>
+<text x="382" y="82" text-anchor="middle" font-size="12">Status and slot</text>
+<text x="532" y="82" text-anchor="middle" font-size="12">Status and effects</text>
+<text x="682" y="82" text-anchor="middle" font-size="12">All prior observations</text>
+<text x="832" y="82" text-anchor="middle" font-size="12">Plus slot at callbacks</text>
+<text x="20" y="115" font-size="13">preserving</text>
+<rect x="320" y="94" width="124" height="30" fill="#f0f3f5"/>
+<text x="382" y="114" text-anchor="middle" font-size="13">0</text>
+<rect x="470" y="94" width="124" height="30" fill="#f0f3f5"/>
+<text x="532" y="114" text-anchor="middle" font-size="13">0</text>
+<rect x="620" y="94" width="124" height="30" fill="#f0f3f5"/>
+<text x="682" y="114" text-anchor="middle" font-size="13">0</text>
+<rect x="770" y="94" width="124" height="30" fill="#f0f3f5"/>
+<text x="832" y="114" text-anchor="middle" font-size="13">0</text>
+<text x="20" y="153" font-size="13">reverse-effects</text>
+<rect x="320" y="132" width="124" height="30" fill="#f0f3f5"/>
+<text x="382" y="152" text-anchor="middle" font-size="13">0</text>
+<rect x="470" y="132" width="124" height="30" fill="#81b4ad"/>
+<text x="532" y="152" text-anchor="middle" font-size="13">3,661</text>
+<rect x="620" y="132" width="124" height="30" fill="#81b4ad"/>
+<text x="682" y="152" text-anchor="middle" font-size="13">3,661</text>
+<rect x="770" y="132" width="124" height="30" fill="#81b4ad"/>
+<text x="832" y="152" text-anchor="middle" font-size="13">3,661</text>
+<text x="20" y="191" font-size="13">store-on-overflow</text>
+<rect x="320" y="170" width="124" height="30" fill="#c6ddd9"/>
+<text x="382" y="190" text-anchor="middle" font-size="13">885</text>
+<rect x="470" y="170" width="124" height="30" fill="#f0f3f5"/>
+<text x="532" y="190" text-anchor="middle" font-size="13">0</text>
+<rect x="620" y="170" width="124" height="30" fill="#c6ddd9"/>
+<text x="682" y="190" text-anchor="middle" font-size="13">885</text>
+<rect x="770" y="170" width="124" height="30" fill="#c6ddd9"/>
+<text x="832" y="190" text-anchor="middle" font-size="13">885</text>
+<text x="20" y="229" font-size="13">drop-overflow-guard</text>
+<rect x="320" y="208" width="124" height="30" fill="#c6ddd9"/>
+<text x="382" y="228" text-anchor="middle" font-size="13">885</text>
+<rect x="470" y="208" width="124" height="30" fill="#c6ddd9"/>
+<text x="532" y="228" text-anchor="middle" font-size="13">885</text>
+<rect x="620" y="208" width="124" height="30" fill="#c6ddd9"/>
+<text x="682" y="228" text-anchor="middle" font-size="13">885</text>
+<rect x="770" y="208" width="124" height="30" fill="#c6ddd9"/>
+<text x="832" y="228" text-anchor="middle" font-size="13">885</text>
+<text x="20" y="267" font-size="13">store-before-final-callback</text>
+<rect x="320" y="246" width="124" height="30" fill="#f0f3f5"/>
+<text x="382" y="266" text-anchor="middle" font-size="13">0</text>
+<rect x="470" y="246" width="124" height="30" fill="#f0f3f5"/>
+<text x="532" y="266" text-anchor="middle" font-size="13">0</text>
+<rect x="620" y="246" width="124" height="30" fill="#f0f3f5"/>
+<text x="682" y="266" text-anchor="middle" font-size="13">0</text>
+<rect x="770" y="246" width="124" height="30" fill="#81b4ad"/>
+<text x="832" y="266" text-anchor="middle" font-size="13">3,711</text>
+</g></svg>

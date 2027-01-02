@@ -1,0 +1,31 @@
+{
+  "curl": "8.14.1",
+  "arguments": ["-sSI", "--max-time", "10", "-o", "/dev/null", "-w", "%{http_connect} %{http_code} %{exitcode} %{url_effective}\n"],
+  "scope": "One executor network profile. A CONNECT refusal occurs before the origin server response.",
+  "head_observations": [
+    {
+      "url": "https://www.verit-solver.org/download/2026.05/verit-2026.05.tar.gz",
+      "connect_status": 403,
+      "origin_status": null,
+      "curl_exit": 56
+    },
+    {
+      "url": "https://isabelle.sketis.net/components/verit-2026.05.tar.gz",
+      "connect_status": 403,
+      "origin_status": null,
+      "curl_exit": 56
+    },
+    {
+      "url": "https://verit.loria.fr/download/2021.06.2/verit-2021.06.2-rmx.tar.gz",
+      "connect_status": 403,
+      "origin_status": null,
+      "curl_exit": 56
+    },
+    {
+      "url": "https://www.lri.fr/~keller/Documents-recherche/Smtcoq/veriT9f48a98.tar.gz",
+      "connect_status": 403,
+      "origin_status": null,
+      "curl_exit": 56
+    }
+  ]
+}

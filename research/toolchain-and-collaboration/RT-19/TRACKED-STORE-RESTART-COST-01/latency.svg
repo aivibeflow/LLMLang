@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 592" role="img" aria-labelledby="t d">
+<title id="t">RT-19 tracked import and restart durations</title>
+<desc id="d">Matched JSON and SQLite durations in milliseconds, split by direct HTTP and independent MCP stdio.</desc>
+<rect width="960" height="592" fill="white"/>
+<g font-family="sans-serif" font-size="13" fill="#182a39">
+<text x="22" y="25">Four paired observations per frontend. JSON circles and SQLite squares. Duration in milliseconds.</text>
+<text x="19" y="53" font-weight="bold">http</text>
+<text x="19" y="80">Empty daemon ready</text>
+<path d="M19 133h430" stroke="#94a8b8"/>
+<text x="19" y="149">0</text><text x="449" y="149" text-anchor="end">91 ms</text>
+<path d="M214.89 92H226.92" stroke="#728798"/>
+<circle cx="214.89" cy="92" r="3.5" fill="#1b6b9c"><title>41.456 ms</title></circle>
+<rect x="223.42" y="88.50" width="7" height="7" fill="#b74826"><title>44.002 ms</title></rect>
+<path d="M117.07 101H217.05" stroke="#728798"/>
+<circle cx="117.07" cy="101" r="3.5" fill="#1b6b9c"><title>20.755 ms</title></circle>
+<rect x="213.55" y="97.50" width="7" height="7" fill="#b74826"><title>41.912 ms</title></rect>
+<path d="M119.55 110H448.22" stroke="#728798"/>
+<circle cx="119.55" cy="110" r="3.5" fill="#1b6b9c"><title>21.280 ms</title></circle>
+<rect x="444.72" y="106.50" width="7" height="7" fill="#b74826"><title>90.835 ms</title></rect>
+<path d="M382.72 119H214.67" stroke="#728798"/>
+<circle cx="382.72" cy="119" r="3.5" fill="#1b6b9c"><title>76.972 ms</title></circle>
+<rect x="211.17" y="115.50" width="7" height="7" fill="#b74826"><title>41.410 ms</title></rect>
+<text x="19" y="164">Retained catalog ready</text>
+<path d="M19 217h430" stroke="#94a8b8"/>
+<text x="19" y="233">0</text><text x="449" y="233" text-anchor="end">57 ms</text>
+<path d="M176.39 176H332.93" stroke="#728798"/>
+<circle cx="176.39" cy="176" r="3.5" fill="#1b6b9c"><title>20.863 ms</title></circle>
+<rect x="329.43" y="172.50" width="7" height="7" fill="#b74826"><title>41.614 ms</title></rect>
+<path d="M331.79 185H175.85" stroke="#728798"/>
+<circle cx="331.79" cy="185" r="3.5" fill="#1b6b9c"><title>41.463 ms</title></circle>
+<rect x="172.35" y="181.50" width="7" height="7" fill="#b74826"><title>20.792 ms</title></rect>
+<path d="M447.84 194H361.60" stroke="#728798"/>
+<circle cx="447.84" cy="194" r="3.5" fill="#1b6b9c"><title>56.846 ms</title></circle>
+<rect x="358.10" y="190.50" width="7" height="7" fill="#b74826"><title>45.414 ms</title></rect>
+<path d="M176.34 203H177.60" stroke="#728798"/>
+<circle cx="176.34" cy="203" r="3.5" fill="#1b6b9c"><title>20.857 ms</title></circle>
+<rect x="174.10" y="199.50" width="7" height="7" fill="#b74826"><title>21.024 ms</title></rect>
+<text x="19" y="248">First old imports</text>
+<path d="M19 301h430" stroke="#94a8b8"/>
+<text x="19" y="317">0</text><text x="449" y="317" text-anchor="end">93 ms</text>
+<path d="M309.80 260H196.82" stroke="#728798"/>
+<circle cx="309.80" cy="260" r="3.5" fill="#1b6b9c"><title>62.893 ms</title></circle>
+<rect x="193.32" y="256.50" width="7" height="7" fill="#b74826"><title>38.460 ms</title></rect>
+<path d="M142.78 269H245.62" stroke="#728798"/>
+<circle cx="142.78" cy="269" r="3.5" fill="#1b6b9c"><title>26.770 ms</title></circle>
+<rect x="242.12" y="265.50" width="7" height="7" fill="#b74826"><title>49.012 ms</title></rect>
+<path d="M208.23 278H446.79" stroke="#728798"/>
+<circle cx="208.23" cy="278" r="3.5" fill="#1b6b9c"><title>40.927 ms</title></circle>
+<rect x="443.29" y="274.50" width="7" height="7" fill="#b74826"><title>92.522 ms</title></rect>
+<path d="M253.10 287H231.00" stroke="#728798"/>
+<circle cx="253.10" cy="287" r="3.5" fill="#1b6b9c"><title>50.630 ms</title></circle>
+<rect x="227.50" y="283.50" width="7" height="7" fill="#b74826"><title>45.851 ms</title></rect>
+<text x="19" y="332">Repeated old imports</text>
+<path d="M19 385h430" stroke="#94a8b8"/>
+<text x="19" y="401">0</text><text x="449" y="401" text-anchor="end">36 ms</text>
+<path d="M404.48 344H215.55" stroke="#728798"/>
+<circle cx="404.48" cy="344" r="3.5" fill="#1b6b9c"><title>32.273 ms</title></circle>
+<rect x="212.05" y="340.50" width="7" height="7" fill="#b74826"><title>16.455 ms</title></rect>
+<path d="M277.59 353H323.27" stroke="#728798"/>
+<circle cx="277.59" cy="353" r="3.5" fill="#1b6b9c"><title>21.650 ms</title></circle>
+<rect x="319.77" y="349.50" width="7" height="7" fill="#b74826"><title>25.474 ms</title></rect>
+<path d="M300.39 362H442.20" stroke="#728798"/>
+<circle cx="300.39" cy="362" r="3.5" fill="#1b6b9c"><title>23.558 ms</title></circle>
+<rect x="438.70" y="358.50" width="7" height="7" fill="#b74826"><title>35.431 ms</title></rect>
+<path d="M402.26 371H437.13" stroke="#728798"/>
+<circle cx="402.26" cy="371" r="3.5" fill="#1b6b9c"><title>32.087 ms</title></circle>
+<rect x="433.63" y="367.50" width="7" height="7" fill="#b74826"><title>35.006 ms</title></rect>
+<text x="19" y="416">Refresh imports after restart</text>
+<path d="M19 469h430" stroke="#94a8b8"/>
+<text x="19" y="485">0</text><text x="449" y="485" text-anchor="end">89 ms</text>
+<path d="M188.68 428H287.92" stroke="#728798"/>
+<circle cx="188.68" cy="428" r="3.5" fill="#1b6b9c"><title>35.120 ms</title></circle>
+<rect x="284.42" y="424.50" width="7" height="7" fill="#b74826"><title>55.660 ms</title></rect>
+<path d="M164.79 437H179.64" stroke="#728798"/>
+<circle cx="164.79" cy="437" r="3.5" fill="#1b6b9c"><title>30.174 ms</title></circle>
+<rect x="176.14" y="433.50" width="7" height="7" fill="#b74826"><title>33.249 ms</title></rect>
+<path d="M179.79 446H273.22" stroke="#728798"/>
+<circle cx="179.79" cy="446" r="3.5" fill="#1b6b9c"><title>33.281 ms</title></circle>
+<rect x="269.72" y="442.50" width="7" height="7" fill="#b74826"><title>52.617 ms</title></rect>
+<path d="M448.62 455H188.33" stroke="#728798"/>
+<circle cx="448.62" cy="455" r="3.5" fill="#1b6b9c"><title>88.921 ms</title></circle>
+<rect x="184.83" y="451.50" width="7" height="7" fill="#b74826"><title>35.048 ms</title></rect>
+<text x="19" y="500">Fresh imports in empty process</text>
+<path d="M19 553h430" stroke="#94a8b8"/>
+<text x="19" y="569">0</text><text x="449" y="569" text-anchor="end">108 ms</text>
+<path d="M149.63 512H209.57" stroke="#728798"/>
+<circle cx="149.63" cy="512" r="3.5" fill="#1b6b9c"><title>32.809 ms</title></circle>
+<rect x="206.07" y="508.50" width="7" height="7" fill="#b74826"><title>47.864 ms</title></rect>
+<path d="M121.38 521H150.05" stroke="#728798"/>
+<circle cx="121.38" cy="521" r="3.5" fill="#1b6b9c"><title>25.713 ms</title></circle>
+<rect x="146.55" y="517.50" width="7" height="7" fill="#b74826"><title>32.914 ms</title></rect>
+<path d="M445.82 530H206.89" stroke="#728798"/>
+<circle cx="445.82" cy="530" r="3.5" fill="#1b6b9c"><title>107.200 ms</title></circle>
+<rect x="203.39" y="526.50" width="7" height="7" fill="#b74826"><title>47.191 ms</title></rect>
+<path d="M134.86 539H206.03" stroke="#728798"/>
+<circle cx="134.86" cy="539" r="3.5" fill="#1b6b9c"><title>29.101 ms</title></circle>
+<rect x="202.53" y="535.50" width="7" height="7" fill="#b74826"><title>46.975 ms</title></rect>
+<text x="499" y="53" font-weight="bold">mcp-stdio</text>
+<text x="499" y="80">Empty daemon ready</text>
+<path d="M499 133h430" stroke="#94a8b8"/>
+<text x="499" y="149">0</text><text x="929" y="149" text-anchor="end">43 ms</text>
+<path d="M914.67 92H707.61" stroke="#728798"/>
+<circle cx="914.67" cy="92" r="3.5" fill="#1b6b9c"><title>41.567 ms</title></circle>
+<rect x="704.11" y="88.50" width="7" height="7" fill="#b74826"><title>20.861 ms</title></rect>
+<path d="M923.98 101H708.18" stroke="#728798"/>
+<circle cx="923.98" cy="101" r="3.5" fill="#1b6b9c"><title>42.498 ms</title></circle>
+<rect x="704.68" y="97.50" width="7" height="7" fill="#b74826"><title>20.918 ms</title></rect>
+<path d="M709.53 110H707.68" stroke="#728798"/>
+<circle cx="709.53" cy="110" r="3.5" fill="#1b6b9c"><title>21.053 ms</title></circle>
+<rect x="704.18" y="106.50" width="7" height="7" fill="#b74826"><title>20.868 ms</title></rect>
+<path d="M709.75 119H918.18" stroke="#728798"/>
+<circle cx="709.75" cy="119" r="3.5" fill="#1b6b9c"><title>21.075 ms</title></circle>
+<rect x="914.68" y="115.50" width="7" height="7" fill="#b74826"><title>41.918 ms</title></rect>
+<text x="499" y="164">Retained catalog ready</text>
+<path d="M499 217h430" stroke="#94a8b8"/>
+<text x="499" y="233">0</text><text x="929" y="233" text-anchor="end">65 ms</text>
+<path d="M787.95 176H637.83" stroke="#728798"/>
+<circle cx="787.95" cy="176" r="3.5" fill="#1b6b9c"><title>43.678 ms</title></circle>
+<rect x="634.33" y="172.50" width="7" height="7" fill="#b74826"><title>20.986 ms</title></rect>
+<path d="M795.86 185H778.89" stroke="#728798"/>
+<circle cx="795.86" cy="185" r="3.5" fill="#1b6b9c"><title>44.874 ms</title></circle>
+<rect x="775.39" y="181.50" width="7" height="7" fill="#b74826"><title>42.309 ms</title></rect>
+<path d="M868.16 194H924.73" stroke="#728798"/>
+<circle cx="868.16" cy="194" r="3.5" fill="#1b6b9c"><title>55.803 ms</title></circle>
+<rect x="921.23" y="190.50" width="7" height="7" fill="#b74826"><title>64.354 ms</title></rect>
+<path d="M662.07 203H772.24" stroke="#728798"/>
+<circle cx="662.07" cy="203" r="3.5" fill="#1b6b9c"><title>24.650 ms</title></circle>
+<rect x="768.74" y="199.50" width="7" height="7" fill="#b74826"><title>41.304 ms</title></rect>
+<text x="499" y="248">First old imports</text>
+<path d="M499 301h430" stroke="#94a8b8"/>
+<text x="499" y="317">0</text><text x="929" y="317" text-anchor="end">74 ms</text>
+<path d="M762.11 260H731.24" stroke="#728798"/>
+<circle cx="762.11" cy="260" r="3.5" fill="#1b6b9c"><title>45.280 ms</title></circle>
+<rect x="727.74" y="256.50" width="7" height="7" fill="#b74826"><title>39.967 ms</title></rect>
+<path d="M829.66 269H710.62" stroke="#728798"/>
+<circle cx="829.66" cy="269" r="3.5" fill="#1b6b9c"><title>56.905 ms</title></circle>
+<rect x="707.12" y="265.50" width="7" height="7" fill="#b74826"><title>36.418 ms</title></rect>
+<path d="M928.56 278H899.26" stroke="#728798"/>
+<circle cx="928.56" cy="278" r="3.5" fill="#1b6b9c"><title>73.925 ms</title></circle>
+<rect x="895.76" y="274.50" width="7" height="7" fill="#b74826"><title>68.883 ms</title></rect>
+<path d="M804.99 287H808.63" stroke="#728798"/>
+<circle cx="804.99" cy="287" r="3.5" fill="#1b6b9c"><title>52.659 ms</title></circle>
+<rect x="805.13" y="283.50" width="7" height="7" fill="#b74826"><title>53.285 ms</title></rect>
+<text x="499" y="332">Repeated old imports</text>
+<path d="M499 385h430" stroke="#94a8b8"/>
+<text x="499" y="401">0</text><text x="929" y="401" text-anchor="end">45 ms</text>
+<path d="M877.61 344H856.56" stroke="#728798"/>
+<circle cx="877.61" cy="344" r="3.5" fill="#1b6b9c"><title>39.622 ms</title></circle>
+<rect x="853.06" y="340.50" width="7" height="7" fill="#b74826"><title>37.419 ms</title></rect>
+<path d="M896.29 353H921.89" stroke="#728798"/>
+<circle cx="896.29" cy="353" r="3.5" fill="#1b6b9c"><title>41.577 ms</title></circle>
+<rect x="918.39" y="349.50" width="7" height="7" fill="#b74826"><title>44.255 ms</title></rect>
+<path d="M863.24 362H762.05" stroke="#728798"/>
+<circle cx="863.24" cy="362" r="3.5" fill="#1b6b9c"><title>38.118 ms</title></circle>
+<rect x="758.55" y="358.50" width="7" height="7" fill="#b74826"><title>27.528 ms</title></rect>
+<path d="M814.04 371H868.34" stroke="#728798"/>
+<circle cx="814.04" cy="371" r="3.5" fill="#1b6b9c"><title>32.969 ms</title></circle>
+<rect x="864.84" y="367.50" width="7" height="7" fill="#b74826"><title>38.652 ms</title></rect>
+<text x="499" y="416">Refresh imports after restart</text>
+<path d="M499 469h430" stroke="#94a8b8"/>
+<text x="499" y="485">0</text><text x="929" y="485" text-anchor="end">68 ms</text>
+<path d="M733.20 428H842.37" stroke="#728798"/>
+<circle cx="733.20" cy="428" r="3.5" fill="#1b6b9c"><title>37.036 ms</title></circle>
+<rect x="838.87" y="424.50" width="7" height="7" fill="#b74826"><title>54.300 ms</title></rect>
+<path d="M772.33 437H926.39" stroke="#728798"/>
+<circle cx="772.33" cy="437" r="3.5" fill="#1b6b9c"><title>43.225 ms</title></circle>
+<rect x="922.89" y="433.50" width="7" height="7" fill="#b74826"><title>67.587 ms</title></rect>
+<path d="M821.48 446H891.97" stroke="#728798"/>
+<circle cx="821.48" cy="446" r="3.5" fill="#1b6b9c"><title>50.996 ms</title></circle>
+<rect x="888.47" y="442.50" width="7" height="7" fill="#b74826"><title>62.144 ms</title></rect>
+<path d="M818.57 455H809.33" stroke="#728798"/>
+<circle cx="818.57" cy="455" r="3.5" fill="#1b6b9c"><title>50.536 ms</title></circle>
+<rect x="805.83" y="451.50" width="7" height="7" fill="#b74826"><title>49.075 ms</title></rect>
+<text x="499" y="500">Fresh imports in empty process</text>
+<path d="M499 553h430" stroke="#94a8b8"/>
+<text x="499" y="569">0</text><text x="929" y="569" text-anchor="end">118 ms</text>
+<path d="M928.25 512H717.03" stroke="#728798"/>
+<circle cx="928.25" cy="512" r="3.5" fill="#1b6b9c"><title>117.795 ms</title></circle>
+<rect x="713.53" y="508.50" width="7" height="7" fill="#b74826"><title>59.833 ms</title></rect>
+<path d="M677.62 521H710.81" stroke="#728798"/>
+<circle cx="677.62" cy="521" r="3.5" fill="#1b6b9c"><title>49.016 ms</title></circle>
+<rect x="707.31" y="517.50" width="7" height="7" fill="#b74826"><title>58.124 ms</title></rect>
+<path d="M671.51 530H736.13" stroke="#728798"/>
+<circle cx="671.51" cy="530" r="3.5" fill="#1b6b9c"><title>47.341 ms</title></circle>
+<rect x="732.63" y="526.50" width="7" height="7" fill="#b74826"><title>65.073 ms</title></rect>
+<path d="M626.17 539H630.41" stroke="#728798"/>
+<circle cx="626.17" cy="539" r="3.5" fill="#1b6b9c"><title>34.897 ms</title></circle>
+<rect x="626.91" y="535.50" width="7" height="7" fill="#b74826"><title>36.062 ms</title></rect>
+</g></svg>

@@ -1,0 +1,22 @@
+{
+  "checkpoint": "2093c13d05c6b7728b8cc2cbdf0071aefbb1274f",
+  "criterion": "capability-issuers/c3",
+  "platform": "Linux, CPython child processes and local SQLite WAL",
+  "actors": ["authority-A", "authority-B", "holder", "receiver"],
+  "policy_choices": ["pinned-A", "both-scoped", "split-lanes"],
+  "schedules_per_issuer_policy": [
+    "ordinary-shared", "ordinary-owned", "foreign-grant-scope", "transfer-outside-parent",
+    "effect-outside-child", "withdraw-issuer-before-grant", "withdraw-issuer-before-transfer",
+    "withdraw-issuer-before-effect", "unrelated-issuer-before-effect", "reissue-issuer-before-effect",
+    "revoke-parent-before-effect", "revoke-child-before-effect", "withdraw-issuer-after-effect"
+  ],
+  "comparison": "78 fresh databases, 234 native grant/transfer/effect decisions, fresh durable marker check per database. Both issuer processes exist and each acts for its own synthetic authority. Each scheduled normal action and control is identical relative to the selected issuer.",
+  "falsifiers": [
+    "Observed decisions differ from the independent trust and schedule truth table.",
+    "Grant to a scope outside the issuer budget or transfer beyond the parent is permitted.",
+    "A revoked issuer, ancestor or child permits a later effect under the old grant.",
+    "A same-name issuer reissue recovers an old grant, or an unrelated issuer update denies a still-valid one.",
+    "An authority update after a committed effect removes the earlier marker, or a denied effect writes one."
+  ],
+  "limits": "Synthetic, local and honest actor identities assigned by the harness, with explicit phase barriers and one marker insert. No authentication, OS isolation, external effects, distribution or production policy choice."
+}

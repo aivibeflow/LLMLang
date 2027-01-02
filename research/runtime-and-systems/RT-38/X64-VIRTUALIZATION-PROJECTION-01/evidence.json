@@ -1,0 +1,1219 @@
+{
+  "checked_upstream_files": 1010,
+  "kernel_images_linked_or_executed": 0,
+  "llmlang_base": "e0e1dfb32d147ccb9d9ada361a08d8c8d3f6783c",
+  "profiles": {
+    "combined-without-64bit-guest": {
+      "configuration": {
+        "cache": {
+          "KernelIOMMU": {
+            "type": "BOOL",
+            "value": "ON"
+          },
+          "KernelMaxRMRREntries": {
+            "type": "STRING",
+            "value": "32"
+          },
+          "KernelMaxVPIDs": {
+            "type": "STRING",
+            "value": "1024"
+          },
+          "KernelVTX": {
+            "type": "BOOL",
+            "value": "ON"
+          },
+          "KernelVerificationBuild": {
+            "type": "BOOL",
+            "value": "OFF"
+          },
+          "KernelX86_64VTX64BitGuests": {
+            "type": "BOOL",
+            "value": "OFF"
+          }
+        },
+        "header_sha256": "6c3ba844fcafa2a65546d4662ed1773904ce5c2e8b6c2a50154bd3e6578e5b74",
+        "json_sha256": "a29da30125e3c5386416b1d9acf40229693d816e54f58ec8cc686016ed0ce8cc",
+        "preprocessor_macros": {
+          "IOMMU": "1",
+          "MAX_RMRR_ENTRIES": "32",
+          "MAX_VPIDS": "1024",
+          "VERIFICATION_BUILD": null,
+          "VTX": "1",
+          "X86_64_VTX_64BIT_GUESTS": null
+        },
+        "realized": {
+          "IOMMU": true,
+          "MAX_RMRR_ENTRIES": "32",
+          "MAX_VPIDS": "1024",
+          "VERIFICATION_BUILD": false,
+          "VTX": true,
+          "X86_64_VTX_64BIT_GUESTS": false
+        }
+      },
+      "invocation_label_order": {
+        "arch": [
+          "X86PageDirectoryMap",
+          "X86PageDirectoryUnmap",
+          "X86PageTableMap",
+          "X86PageTableUnmap",
+          "X86IOPageTableMap",
+          "X86IOPageTableUnmap",
+          "X86PageMap",
+          "X86PageUnmap",
+          "X86PageMapIO",
+          "X86PageGetAddress",
+          "X86PageMapEPT",
+          "X86ASIDControlMakePool",
+          "X86ASIDPoolAssign",
+          "X86IOPortControlIssue",
+          "X86IOPortIn8",
+          "X86IOPortIn16",
+          "X86IOPortIn32",
+          "X86IOPortOut8",
+          "X86IOPortOut16",
+          "X86IOPortOut32",
+          "X86IRQIssueIRQHandlerIOAPIC",
+          "X86IRQIssueIRQHandlerMSI",
+          "TCBSetEPTRoot",
+          "X86VCPUSetTCB",
+          "X86VCPUReadVMCS",
+          "X86VCPUWriteVMCS",
+          "X86VCPUEnableIOPort",
+          "X86VCPUDisableIOPort",
+          "X86VCPUWriteRegisters",
+          "X86EPTPDPTMap",
+          "X86EPTPDPTUnmap",
+          "X86EPTPDMap",
+          "X86EPTPDUnmap",
+          "X86EPTPTMap",
+          "X86EPTPTUnmap"
+        ],
+        "sel4_arch": [
+          "X86PDPTMap",
+          "X86PDPTUnmap"
+        ]
+      },
+      "invocation_ordinals": {
+        "TCBSetEPTRoot": 57,
+        "X86EPTPTMap": 68,
+        "X86IOPageTableMap": 39,
+        "X86IOPageTableUnmap": 40,
+        "X86PageMapEPT": 45,
+        "X86PageMapIO": 43,
+        "X86VCPUReadVMCS": 59,
+        "X86VCPUSetTCB": 58
+      },
+      "kernel_elf_built": false,
+      "normalized_c_bytes": 998197,
+      "normalized_c_sha256": "0dfa058f5c751153dfb584f9520c92cc87071a62fc69eee1891726c98a49fb48",
+      "provider_definitions": {
+        "src/arch/x86/kernel/ept.c": [
+          "decodeX86EPTInvocation",
+          "decodeX86EPTPTInvocation"
+        ],
+        "src/arch/x86/object/iospace.c": [
+          "decodeX86IOPTInvocation",
+          "decodeX86IOSpaceInvocation"
+        ],
+        "src/arch/x86/object/vcpu.c": [
+          "vcpu_init",
+          "invept",
+          "invalidateVPID"
+        ],
+        "src/plat/pc99/machine/intel-vtd.c": [
+          "vtd_init",
+          "invalidate_context_cache",
+          "invalidate_iotlb"
+        ]
+      },
+      "providers_in_source_roster": [
+        "src/arch/x86/kernel/ept.c",
+        "src/arch/x86/object/iospace.c",
+        "src/arch/x86/object/vcpu.c",
+        "src/plat/pc99/machine/intel-vtd.c"
+      ],
+      "requested": {
+        "KernelDebugBuild": false,
+        "KernelFastpath": false,
+        "KernelIOMMU": true,
+        "KernelVTX": true,
+        "KernelVerificationBuild": false,
+        "KernelX86_64VTX64BitGuests": false
+      }
+    },
+    "outside-verified-00": {
+      "configuration": {
+        "cache": {
+          "KernelIOMMU": {
+            "type": "BOOL",
+            "value": "OFF"
+          },
+          "KernelMaxRMRREntries": {
+            "type": "INTERNAL",
+            "value": "1"
+          },
+          "KernelMaxVPIDs": {
+            "type": "INTERNAL",
+            "value": "0"
+          },
+          "KernelVTX": {
+            "type": "BOOL",
+            "value": "OFF"
+          },
+          "KernelVerificationBuild": {
+            "type": "BOOL",
+            "value": "OFF"
+          },
+          "KernelX86_64VTX64BitGuests": {
+            "type": "INTERNAL",
+            "value": "OFF"
+          }
+        },
+        "header_sha256": "59639938a71871fe30330341795d6855a89c6555582e2f51c1dc85245fc66772",
+        "json_sha256": "f590d7cc0f45aaa7d3953c978c8aaa0f952f1ac4a7842d0cad074dc2515be3fa",
+        "preprocessor_macros": {
+          "IOMMU": null,
+          "MAX_RMRR_ENTRIES": "1",
+          "MAX_VPIDS": "0",
+          "VERIFICATION_BUILD": null,
+          "VTX": null,
+          "X86_64_VTX_64BIT_GUESTS": null
+        },
+        "realized": {
+          "IOMMU": false,
+          "MAX_RMRR_ENTRIES": "1",
+          "MAX_VPIDS": "0",
+          "VERIFICATION_BUILD": false,
+          "VTX": false,
+          "X86_64_VTX_64BIT_GUESTS": false
+        }
+      },
+      "invocation_label_order": {
+        "arch": [
+          "X86PageDirectoryMap",
+          "X86PageDirectoryUnmap",
+          "X86PageTableMap",
+          "X86PageTableUnmap",
+          "X86PageMap",
+          "X86PageUnmap",
+          "X86PageGetAddress",
+          "X86ASIDControlMakePool",
+          "X86ASIDPoolAssign",
+          "X86IOPortControlIssue",
+          "X86IOPortIn8",
+          "X86IOPortIn16",
+          "X86IOPortIn32",
+          "X86IOPortOut8",
+          "X86IOPortOut16",
+          "X86IOPortOut32",
+          "X86IRQIssueIRQHandlerIOAPIC",
+          "X86IRQIssueIRQHandlerMSI"
+        ],
+        "sel4_arch": [
+          "X86PDPTMap",
+          "X86PDPTUnmap"
+        ]
+      },
+      "invocation_ordinals": {},
+      "kernel_elf_built": false,
+      "normalized_c_bytes": 827496,
+      "normalized_c_sha256": "c88300be1c8fa1a1ac2fa2e3e8f4e1b189a6f0d8e71ce656b936258f74f65bab",
+      "provider_definitions": {
+        "src/arch/x86/kernel/ept.c": [],
+        "src/arch/x86/object/iospace.c": [],
+        "src/arch/x86/object/vcpu.c": [],
+        "src/plat/pc99/machine/intel-vtd.c": []
+      },
+      "providers_in_source_roster": [
+        "src/arch/x86/kernel/ept.c",
+        "src/arch/x86/object/iospace.c",
+        "src/arch/x86/object/vcpu.c",
+        "src/plat/pc99/machine/intel-vtd.c"
+      ],
+      "requested": {
+        "KernelDebugBuild": false,
+        "KernelFastpath": false,
+        "KernelIOMMU": false,
+        "KernelVTX": false,
+        "KernelVerificationBuild": false,
+        "KernelX86_64VTX64BitGuests": true
+      }
+    },
+    "outside-verified-01": {
+      "configuration": {
+        "cache": {
+          "KernelIOMMU": {
+            "type": "BOOL",
+            "value": "ON"
+          },
+          "KernelMaxRMRREntries": {
+            "type": "STRING",
+            "value": "32"
+          },
+          "KernelMaxVPIDs": {
+            "type": "INTERNAL",
+            "value": "0"
+          },
+          "KernelVTX": {
+            "type": "BOOL",
+            "value": "OFF"
+          },
+          "KernelVerificationBuild": {
+            "type": "BOOL",
+            "value": "OFF"
+          },
+          "KernelX86_64VTX64BitGuests": {
+            "type": "INTERNAL",
+            "value": "OFF"
+          }
+        },
+        "header_sha256": "530e14d20054c758b769652126614e78f5d759c9a5d568fd31d5477fb4697555",
+        "json_sha256": "548a0071c780a3ff31446ba4889221bc40826a2c0b7f5478aa1ebe4676782b67",
+        "preprocessor_macros": {
+          "IOMMU": "1",
+          "MAX_RMRR_ENTRIES": "32",
+          "MAX_VPIDS": "0",
+          "VERIFICATION_BUILD": null,
+          "VTX": null,
+          "X86_64_VTX_64BIT_GUESTS": null
+        },
+        "realized": {
+          "IOMMU": true,
+          "MAX_RMRR_ENTRIES": "32",
+          "MAX_VPIDS": "0",
+          "VERIFICATION_BUILD": false,
+          "VTX": false,
+          "X86_64_VTX_64BIT_GUESTS": false
+        }
+      },
+      "invocation_label_order": {
+        "arch": [
+          "X86PageDirectoryMap",
+          "X86PageDirectoryUnmap",
+          "X86PageTableMap",
+          "X86PageTableUnmap",
+          "X86IOPageTableMap",
+          "X86IOPageTableUnmap",
+          "X86PageMap",
+          "X86PageUnmap",
+          "X86PageMapIO",
+          "X86PageGetAddress",
+          "X86ASIDControlMakePool",
+          "X86ASIDPoolAssign",
+          "X86IOPortControlIssue",
+          "X86IOPortIn8",
+          "X86IOPortIn16",
+          "X86IOPortIn32",
+          "X86IOPortOut8",
+          "X86IOPortOut16",
+          "X86IOPortOut32",
+          "X86IRQIssueIRQHandlerIOAPIC",
+          "X86IRQIssueIRQHandlerMSI"
+        ],
+        "sel4_arch": [
+          "X86PDPTMap",
+          "X86PDPTUnmap"
+        ]
+      },
+      "invocation_ordinals": {
+        "X86IOPageTableMap": 39,
+        "X86IOPageTableUnmap": 40,
+        "X86PageMapIO": 43
+      },
+      "kernel_elf_built": false,
+      "normalized_c_bytes": 874322,
+      "normalized_c_sha256": "9f02607608da815ca99aeef5db5e62a881899cb5a108d383485ec0f8d94e8157",
+      "provider_definitions": {
+        "src/arch/x86/kernel/ept.c": [],
+        "src/arch/x86/object/iospace.c": [
+          "decodeX86IOPTInvocation",
+          "decodeX86IOSpaceInvocation"
+        ],
+        "src/arch/x86/object/vcpu.c": [],
+        "src/plat/pc99/machine/intel-vtd.c": [
+          "vtd_init",
+          "invalidate_context_cache",
+          "invalidate_iotlb"
+        ]
+      },
+      "providers_in_source_roster": [
+        "src/arch/x86/kernel/ept.c",
+        "src/arch/x86/object/iospace.c",
+        "src/arch/x86/object/vcpu.c",
+        "src/plat/pc99/machine/intel-vtd.c"
+      ],
+      "requested": {
+        "KernelDebugBuild": false,
+        "KernelFastpath": false,
+        "KernelIOMMU": true,
+        "KernelVTX": false,
+        "KernelVerificationBuild": false,
+        "KernelX86_64VTX64BitGuests": true
+      }
+    },
+    "outside-verified-10": {
+      "configuration": {
+        "cache": {
+          "KernelIOMMU": {
+            "type": "BOOL",
+            "value": "OFF"
+          },
+          "KernelMaxRMRREntries": {
+            "type": "INTERNAL",
+            "value": "1"
+          },
+          "KernelMaxVPIDs": {
+            "type": "STRING",
+            "value": "1024"
+          },
+          "KernelVTX": {
+            "type": "BOOL",
+            "value": "ON"
+          },
+          "KernelVerificationBuild": {
+            "type": "BOOL",
+            "value": "OFF"
+          },
+          "KernelX86_64VTX64BitGuests": {
+            "type": "BOOL",
+            "value": "ON"
+          }
+        },
+        "header_sha256": "d08a7ae1f968d658ce9422d1f651a00ec49cc1366d6fe387be00ad92d1aeccef",
+        "json_sha256": "ecdb052c9394d21e8ae379ad120689297c808ce5d0cea2a6457f2fd588acec65",
+        "preprocessor_macros": {
+          "IOMMU": null,
+          "MAX_RMRR_ENTRIES": "1",
+          "MAX_VPIDS": "1024",
+          "VERIFICATION_BUILD": null,
+          "VTX": "1",
+          "X86_64_VTX_64BIT_GUESTS": "1"
+        },
+        "realized": {
+          "IOMMU": false,
+          "MAX_RMRR_ENTRIES": "1",
+          "MAX_VPIDS": "1024",
+          "VERIFICATION_BUILD": false,
+          "VTX": true,
+          "X86_64_VTX_64BIT_GUESTS": true
+        }
+      },
+      "invocation_label_order": {
+        "arch": [
+          "X86PageDirectoryMap",
+          "X86PageDirectoryUnmap",
+          "X86PageTableMap",
+          "X86PageTableUnmap",
+          "X86PageMap",
+          "X86PageUnmap",
+          "X86PageGetAddress",
+          "X86PageMapEPT",
+          "X86ASIDControlMakePool",
+          "X86ASIDPoolAssign",
+          "X86IOPortControlIssue",
+          "X86IOPortIn8",
+          "X86IOPortIn16",
+          "X86IOPortIn32",
+          "X86IOPortOut8",
+          "X86IOPortOut16",
+          "X86IOPortOut32",
+          "X86IRQIssueIRQHandlerIOAPIC",
+          "X86IRQIssueIRQHandlerMSI",
+          "TCBSetEPTRoot",
+          "X86VCPUSetTCB",
+          "X86VCPUReadVMCS",
+          "X86VCPUWriteVMCS",
+          "X86VCPUEnableIOPort",
+          "X86VCPUDisableIOPort",
+          "X86VCPUWriteRegisters",
+          "X86EPTPDPTMap",
+          "X86EPTPDPTUnmap",
+          "X86EPTPDMap",
+          "X86EPTPDUnmap",
+          "X86EPTPTMap",
+          "X86EPTPTUnmap"
+        ],
+        "sel4_arch": [
+          "X86PDPTMap",
+          "X86PDPTUnmap",
+          "X86VCPUReadMSR",
+          "X86VCPUWriteMSR"
+        ]
+      },
+      "invocation_ordinals": {
+        "TCBSetEPTRoot": 56,
+        "X86EPTPTMap": 67,
+        "X86PageMapEPT": 44,
+        "X86VCPUReadMSR": 35,
+        "X86VCPUReadVMCS": 58,
+        "X86VCPUSetTCB": 57,
+        "X86VCPUWriteMSR": 36
+      },
+      "kernel_elf_built": false,
+      "normalized_c_bytes": 957772,
+      "normalized_c_sha256": "521f33a8869c2fbd034d6a98fa3715e823448f7037b9862301c137711638c8eb",
+      "provider_definitions": {
+        "src/arch/x86/kernel/ept.c": [
+          "decodeX86EPTInvocation",
+          "decodeX86EPTPTInvocation"
+        ],
+        "src/arch/x86/object/iospace.c": [],
+        "src/arch/x86/object/vcpu.c": [
+          "vcpu_init",
+          "invept",
+          "invalidateVPID"
+        ],
+        "src/plat/pc99/machine/intel-vtd.c": []
+      },
+      "providers_in_source_roster": [
+        "src/arch/x86/kernel/ept.c",
+        "src/arch/x86/object/iospace.c",
+        "src/arch/x86/object/vcpu.c",
+        "src/plat/pc99/machine/intel-vtd.c"
+      ],
+      "requested": {
+        "KernelDebugBuild": false,
+        "KernelFastpath": false,
+        "KernelIOMMU": false,
+        "KernelVTX": true,
+        "KernelVerificationBuild": false,
+        "KernelX86_64VTX64BitGuests": true
+      }
+    },
+    "outside-verified-11": {
+      "configuration": {
+        "cache": {
+          "KernelIOMMU": {
+            "type": "BOOL",
+            "value": "ON"
+          },
+          "KernelMaxRMRREntries": {
+            "type": "STRING",
+            "value": "32"
+          },
+          "KernelMaxVPIDs": {
+            "type": "STRING",
+            "value": "1024"
+          },
+          "KernelVTX": {
+            "type": "BOOL",
+            "value": "ON"
+          },
+          "KernelVerificationBuild": {
+            "type": "BOOL",
+            "value": "OFF"
+          },
+          "KernelX86_64VTX64BitGuests": {
+            "type": "BOOL",
+            "value": "ON"
+          }
+        },
+        "header_sha256": "9738879cc7534b7282594ff15eaf9f62eb385f00dc46a020742c3f2d2973c4ea",
+        "json_sha256": "d142078c03cce19869ad3b2cab264d2cbbfce2ed1f015b26c67b4e05b4a3bf12",
+        "preprocessor_macros": {
+          "IOMMU": "1",
+          "MAX_RMRR_ENTRIES": "32",
+          "MAX_VPIDS": "1024",
+          "VERIFICATION_BUILD": null,
+          "VTX": "1",
+          "X86_64_VTX_64BIT_GUESTS": "1"
+        },
+        "realized": {
+          "IOMMU": true,
+          "MAX_RMRR_ENTRIES": "32",
+          "MAX_VPIDS": "1024",
+          "VERIFICATION_BUILD": false,
+          "VTX": true,
+          "X86_64_VTX_64BIT_GUESTS": true
+        }
+      },
+      "invocation_label_order": {
+        "arch": [
+          "X86PageDirectoryMap",
+          "X86PageDirectoryUnmap",
+          "X86PageTableMap",
+          "X86PageTableUnmap",
+          "X86IOPageTableMap",
+          "X86IOPageTableUnmap",
+          "X86PageMap",
+          "X86PageUnmap",
+          "X86PageMapIO",
+          "X86PageGetAddress",
+          "X86PageMapEPT",
+          "X86ASIDControlMakePool",
+          "X86ASIDPoolAssign",
+          "X86IOPortControlIssue",
+          "X86IOPortIn8",
+          "X86IOPortIn16",
+          "X86IOPortIn32",
+          "X86IOPortOut8",
+          "X86IOPortOut16",
+          "X86IOPortOut32",
+          "X86IRQIssueIRQHandlerIOAPIC",
+          "X86IRQIssueIRQHandlerMSI",
+          "TCBSetEPTRoot",
+          "X86VCPUSetTCB",
+          "X86VCPUReadVMCS",
+          "X86VCPUWriteVMCS",
+          "X86VCPUEnableIOPort",
+          "X86VCPUDisableIOPort",
+          "X86VCPUWriteRegisters",
+          "X86EPTPDPTMap",
+          "X86EPTPDPTUnmap",
+          "X86EPTPDMap",
+          "X86EPTPDUnmap",
+          "X86EPTPTMap",
+          "X86EPTPTUnmap"
+        ],
+        "sel4_arch": [
+          "X86PDPTMap",
+          "X86PDPTUnmap",
+          "X86VCPUReadMSR",
+          "X86VCPUWriteMSR"
+        ]
+      },
+      "invocation_ordinals": {
+        "TCBSetEPTRoot": 59,
+        "X86EPTPTMap": 70,
+        "X86IOPageTableMap": 41,
+        "X86IOPageTableUnmap": 42,
+        "X86PageMapEPT": 47,
+        "X86PageMapIO": 45,
+        "X86VCPUReadMSR": 35,
+        "X86VCPUReadVMCS": 61,
+        "X86VCPUSetTCB": 60,
+        "X86VCPUWriteMSR": 36
+      },
+      "kernel_elf_built": false,
+      "normalized_c_bytes": 1004354,
+      "normalized_c_sha256": "40f641424b6be87fa91474c117801cf1e7723f243d28cf011ebed5fdf4f56385",
+      "provider_definitions": {
+        "src/arch/x86/kernel/ept.c": [
+          "decodeX86EPTInvocation",
+          "decodeX86EPTPTInvocation"
+        ],
+        "src/arch/x86/object/iospace.c": [
+          "decodeX86IOPTInvocation",
+          "decodeX86IOSpaceInvocation"
+        ],
+        "src/arch/x86/object/vcpu.c": [
+          "vcpu_init",
+          "invept",
+          "invalidateVPID"
+        ],
+        "src/plat/pc99/machine/intel-vtd.c": [
+          "vtd_init",
+          "invalidate_context_cache",
+          "invalidate_iotlb"
+        ]
+      },
+      "providers_in_source_roster": [
+        "src/arch/x86/kernel/ept.c",
+        "src/arch/x86/object/iospace.c",
+        "src/arch/x86/object/vcpu.c",
+        "src/plat/pc99/machine/intel-vtd.c"
+      ],
+      "requested": {
+        "KernelDebugBuild": false,
+        "KernelFastpath": false,
+        "KernelIOMMU": true,
+        "KernelVTX": true,
+        "KernelVerificationBuild": false,
+        "KernelX86_64VTX64BitGuests": true
+      }
+    },
+    "verified-00": {
+      "configuration": {
+        "cache": {
+          "KernelIOMMU": {
+            "type": "INTERNAL",
+            "value": "OFF"
+          },
+          "KernelMaxRMRREntries": {
+            "type": "INTERNAL",
+            "value": "1"
+          },
+          "KernelMaxVPIDs": {
+            "type": "INTERNAL",
+            "value": "0"
+          },
+          "KernelVTX": {
+            "type": "INTERNAL",
+            "value": "OFF"
+          },
+          "KernelVerificationBuild": {
+            "type": "BOOL",
+            "value": "ON"
+          },
+          "KernelX86_64VTX64BitGuests": {
+            "type": "INTERNAL",
+            "value": "OFF"
+          }
+        },
+        "header_sha256": "ebcffdd570dd9607c4455364842ef3157d61c75e10948d2fa4fa6bc970c4f7de",
+        "json_sha256": "0afbb766fa9a06e21bf32f78638b25c42d497a92cc78eb67b9944e6c65890d04",
+        "preprocessor_macros": {
+          "IOMMU": null,
+          "MAX_RMRR_ENTRIES": "1",
+          "MAX_VPIDS": "0",
+          "VERIFICATION_BUILD": "1",
+          "VTX": null,
+          "X86_64_VTX_64BIT_GUESTS": null
+        },
+        "realized": {
+          "IOMMU": false,
+          "MAX_RMRR_ENTRIES": "1",
+          "MAX_VPIDS": "0",
+          "VERIFICATION_BUILD": true,
+          "VTX": false,
+          "X86_64_VTX_64BIT_GUESTS": false
+        }
+      },
+      "invocation_label_order": {
+        "arch": [
+          "X86PageDirectoryMap",
+          "X86PageDirectoryUnmap",
+          "X86PageTableMap",
+          "X86PageTableUnmap",
+          "X86PageMap",
+          "X86PageUnmap",
+          "X86PageGetAddress",
+          "X86ASIDControlMakePool",
+          "X86ASIDPoolAssign",
+          "X86IOPortControlIssue",
+          "X86IOPortIn8",
+          "X86IOPortIn16",
+          "X86IOPortIn32",
+          "X86IOPortOut8",
+          "X86IOPortOut16",
+          "X86IOPortOut32",
+          "X86IRQIssueIRQHandlerIOAPIC",
+          "X86IRQIssueIRQHandlerMSI"
+        ],
+        "sel4_arch": [
+          "X86PDPTMap",
+          "X86PDPTUnmap"
+        ]
+      },
+      "invocation_ordinals": {},
+      "kernel_elf_built": false,
+      "normalized_c_bytes": 829650,
+      "normalized_c_sha256": "03a1292bac6d6f9ec9059762fbe455358f04a925e8eb3a62353d6ccee10413e4",
+      "provider_definitions": {
+        "src/arch/x86/kernel/ept.c": [],
+        "src/arch/x86/object/iospace.c": [],
+        "src/arch/x86/object/vcpu.c": [],
+        "src/plat/pc99/machine/intel-vtd.c": []
+      },
+      "providers_in_source_roster": [
+        "src/arch/x86/kernel/ept.c",
+        "src/arch/x86/object/iospace.c",
+        "src/arch/x86/object/vcpu.c",
+        "src/plat/pc99/machine/intel-vtd.c"
+      ],
+      "requested": {
+        "KernelDebugBuild": false,
+        "KernelFastpath": false,
+        "KernelIOMMU": false,
+        "KernelVTX": false,
+        "KernelVerificationBuild": true,
+        "KernelX86_64VTX64BitGuests": true
+      }
+    },
+    "verified-01": {
+      "configuration": {
+        "cache": {
+          "KernelIOMMU": {
+            "type": "INTERNAL",
+            "value": "OFF"
+          },
+          "KernelMaxRMRREntries": {
+            "type": "INTERNAL",
+            "value": "1"
+          },
+          "KernelMaxVPIDs": {
+            "type": "INTERNAL",
+            "value": "0"
+          },
+          "KernelVTX": {
+            "type": "INTERNAL",
+            "value": "OFF"
+          },
+          "KernelVerificationBuild": {
+            "type": "BOOL",
+            "value": "ON"
+          },
+          "KernelX86_64VTX64BitGuests": {
+            "type": "INTERNAL",
+            "value": "OFF"
+          }
+        },
+        "header_sha256": "ebcffdd570dd9607c4455364842ef3157d61c75e10948d2fa4fa6bc970c4f7de",
+        "json_sha256": "0afbb766fa9a06e21bf32f78638b25c42d497a92cc78eb67b9944e6c65890d04",
+        "preprocessor_macros": {
+          "IOMMU": null,
+          "MAX_RMRR_ENTRIES": "1",
+          "MAX_VPIDS": "0",
+          "VERIFICATION_BUILD": "1",
+          "VTX": null,
+          "X86_64_VTX_64BIT_GUESTS": null
+        },
+        "realized": {
+          "IOMMU": false,
+          "MAX_RMRR_ENTRIES": "1",
+          "MAX_VPIDS": "0",
+          "VERIFICATION_BUILD": true,
+          "VTX": false,
+          "X86_64_VTX_64BIT_GUESTS": false
+        }
+      },
+      "invocation_label_order": {
+        "arch": [
+          "X86PageDirectoryMap",
+          "X86PageDirectoryUnmap",
+          "X86PageTableMap",
+          "X86PageTableUnmap",
+          "X86PageMap",
+          "X86PageUnmap",
+          "X86PageGetAddress",
+          "X86ASIDControlMakePool",
+          "X86ASIDPoolAssign",
+          "X86IOPortControlIssue",
+          "X86IOPortIn8",
+          "X86IOPortIn16",
+          "X86IOPortIn32",
+          "X86IOPortOut8",
+          "X86IOPortOut16",
+          "X86IOPortOut32",
+          "X86IRQIssueIRQHandlerIOAPIC",
+          "X86IRQIssueIRQHandlerMSI"
+        ],
+        "sel4_arch": [
+          "X86PDPTMap",
+          "X86PDPTUnmap"
+        ]
+      },
+      "invocation_ordinals": {},
+      "kernel_elf_built": false,
+      "normalized_c_bytes": 829650,
+      "normalized_c_sha256": "03a1292bac6d6f9ec9059762fbe455358f04a925e8eb3a62353d6ccee10413e4",
+      "provider_definitions": {
+        "src/arch/x86/kernel/ept.c": [],
+        "src/arch/x86/object/iospace.c": [],
+        "src/arch/x86/object/vcpu.c": [],
+        "src/plat/pc99/machine/intel-vtd.c": []
+      },
+      "providers_in_source_roster": [
+        "src/arch/x86/kernel/ept.c",
+        "src/arch/x86/object/iospace.c",
+        "src/arch/x86/object/vcpu.c",
+        "src/plat/pc99/machine/intel-vtd.c"
+      ],
+      "requested": {
+        "KernelDebugBuild": false,
+        "KernelFastpath": false,
+        "KernelIOMMU": true,
+        "KernelVTX": false,
+        "KernelVerificationBuild": true,
+        "KernelX86_64VTX64BitGuests": true
+      }
+    },
+    "verified-10": {
+      "configuration": {
+        "cache": {
+          "KernelIOMMU": {
+            "type": "INTERNAL",
+            "value": "OFF"
+          },
+          "KernelMaxRMRREntries": {
+            "type": "INTERNAL",
+            "value": "1"
+          },
+          "KernelMaxVPIDs": {
+            "type": "INTERNAL",
+            "value": "0"
+          },
+          "KernelVTX": {
+            "type": "INTERNAL",
+            "value": "OFF"
+          },
+          "KernelVerificationBuild": {
+            "type": "BOOL",
+            "value": "ON"
+          },
+          "KernelX86_64VTX64BitGuests": {
+            "type": "INTERNAL",
+            "value": "OFF"
+          }
+        },
+        "header_sha256": "ebcffdd570dd9607c4455364842ef3157d61c75e10948d2fa4fa6bc970c4f7de",
+        "json_sha256": "0afbb766fa9a06e21bf32f78638b25c42d497a92cc78eb67b9944e6c65890d04",
+        "preprocessor_macros": {
+          "IOMMU": null,
+          "MAX_RMRR_ENTRIES": "1",
+          "MAX_VPIDS": "0",
+          "VERIFICATION_BUILD": "1",
+          "VTX": null,
+          "X86_64_VTX_64BIT_GUESTS": null
+        },
+        "realized": {
+          "IOMMU": false,
+          "MAX_RMRR_ENTRIES": "1",
+          "MAX_VPIDS": "0",
+          "VERIFICATION_BUILD": true,
+          "VTX": false,
+          "X86_64_VTX_64BIT_GUESTS": false
+        }
+      },
+      "invocation_label_order": {
+        "arch": [
+          "X86PageDirectoryMap",
+          "X86PageDirectoryUnmap",
+          "X86PageTableMap",
+          "X86PageTableUnmap",
+          "X86PageMap",
+          "X86PageUnmap",
+          "X86PageGetAddress",
+          "X86ASIDControlMakePool",
+          "X86ASIDPoolAssign",
+          "X86IOPortControlIssue",
+          "X86IOPortIn8",
+          "X86IOPortIn16",
+          "X86IOPortIn32",
+          "X86IOPortOut8",
+          "X86IOPortOut16",
+          "X86IOPortOut32",
+          "X86IRQIssueIRQHandlerIOAPIC",
+          "X86IRQIssueIRQHandlerMSI"
+        ],
+        "sel4_arch": [
+          "X86PDPTMap",
+          "X86PDPTUnmap"
+        ]
+      },
+      "invocation_ordinals": {},
+      "kernel_elf_built": false,
+      "normalized_c_bytes": 829650,
+      "normalized_c_sha256": "03a1292bac6d6f9ec9059762fbe455358f04a925e8eb3a62353d6ccee10413e4",
+      "provider_definitions": {
+        "src/arch/x86/kernel/ept.c": [],
+        "src/arch/x86/object/iospace.c": [],
+        "src/arch/x86/object/vcpu.c": [],
+        "src/plat/pc99/machine/intel-vtd.c": []
+      },
+      "providers_in_source_roster": [
+        "src/arch/x86/kernel/ept.c",
+        "src/arch/x86/object/iospace.c",
+        "src/arch/x86/object/vcpu.c",
+        "src/plat/pc99/machine/intel-vtd.c"
+      ],
+      "requested": {
+        "KernelDebugBuild": false,
+        "KernelFastpath": false,
+        "KernelIOMMU": false,
+        "KernelVTX": true,
+        "KernelVerificationBuild": true,
+        "KernelX86_64VTX64BitGuests": true
+      }
+    },
+    "verified-11": {
+      "configuration": {
+        "cache": {
+          "KernelIOMMU": {
+            "type": "INTERNAL",
+            "value": "OFF"
+          },
+          "KernelMaxRMRREntries": {
+            "type": "INTERNAL",
+            "value": "1"
+          },
+          "KernelMaxVPIDs": {
+            "type": "INTERNAL",
+            "value": "0"
+          },
+          "KernelVTX": {
+            "type": "INTERNAL",
+            "value": "OFF"
+          },
+          "KernelVerificationBuild": {
+            "type": "BOOL",
+            "value": "ON"
+          },
+          "KernelX86_64VTX64BitGuests": {
+            "type": "INTERNAL",
+            "value": "OFF"
+          }
+        },
+        "header_sha256": "ebcffdd570dd9607c4455364842ef3157d61c75e10948d2fa4fa6bc970c4f7de",
+        "json_sha256": "0afbb766fa9a06e21bf32f78638b25c42d497a92cc78eb67b9944e6c65890d04",
+        "preprocessor_macros": {
+          "IOMMU": null,
+          "MAX_RMRR_ENTRIES": "1",
+          "MAX_VPIDS": "0",
+          "VERIFICATION_BUILD": "1",
+          "VTX": null,
+          "X86_64_VTX_64BIT_GUESTS": null
+        },
+        "realized": {
+          "IOMMU": false,
+          "MAX_RMRR_ENTRIES": "1",
+          "MAX_VPIDS": "0",
+          "VERIFICATION_BUILD": true,
+          "VTX": false,
+          "X86_64_VTX_64BIT_GUESTS": false
+        }
+      },
+      "invocation_label_order": {
+        "arch": [
+          "X86PageDirectoryMap",
+          "X86PageDirectoryUnmap",
+          "X86PageTableMap",
+          "X86PageTableUnmap",
+          "X86PageMap",
+          "X86PageUnmap",
+          "X86PageGetAddress",
+          "X86ASIDControlMakePool",
+          "X86ASIDPoolAssign",
+          "X86IOPortControlIssue",
+          "X86IOPortIn8",
+          "X86IOPortIn16",
+          "X86IOPortIn32",
+          "X86IOPortOut8",
+          "X86IOPortOut16",
+          "X86IOPortOut32",
+          "X86IRQIssueIRQHandlerIOAPIC",
+          "X86IRQIssueIRQHandlerMSI"
+        ],
+        "sel4_arch": [
+          "X86PDPTMap",
+          "X86PDPTUnmap"
+        ]
+      },
+      "invocation_ordinals": {},
+      "kernel_elf_built": false,
+      "normalized_c_bytes": 829650,
+      "normalized_c_sha256": "03a1292bac6d6f9ec9059762fbe455358f04a925e8eb3a62353d6ccee10413e4",
+      "provider_definitions": {
+        "src/arch/x86/kernel/ept.c": [],
+        "src/arch/x86/object/iospace.c": [],
+        "src/arch/x86/object/vcpu.c": [],
+        "src/plat/pc99/machine/intel-vtd.c": []
+      },
+      "providers_in_source_roster": [
+        "src/arch/x86/kernel/ept.c",
+        "src/arch/x86/object/iospace.c",
+        "src/arch/x86/object/vcpu.c",
+        "src/plat/pc99/machine/intel-vtd.c"
+      ],
+      "requested": {
+        "KernelDebugBuild": false,
+        "KernelFastpath": false,
+        "KernelIOMMU": true,
+        "KernelVTX": true,
+        "KernelVerificationBuild": true,
+        "KernelX86_64VTX64BitGuests": true
+      }
+    },
+    "vtx-without-64bit-guest": {
+      "configuration": {
+        "cache": {
+          "KernelIOMMU": {
+            "type": "BOOL",
+            "value": "OFF"
+          },
+          "KernelMaxRMRREntries": {
+            "type": "INTERNAL",
+            "value": "1"
+          },
+          "KernelMaxVPIDs": {
+            "type": "STRING",
+            "value": "1024"
+          },
+          "KernelVTX": {
+            "type": "BOOL",
+            "value": "ON"
+          },
+          "KernelVerificationBuild": {
+            "type": "BOOL",
+            "value": "OFF"
+          },
+          "KernelX86_64VTX64BitGuests": {
+            "type": "BOOL",
+            "value": "OFF"
+          }
+        },
+        "header_sha256": "4bdb17c3434c744d22b04e7b0ee66937ce9d6d804c5d58a01ca6aff8eb2c0897",
+        "json_sha256": "bdbe75f90a46de6d1a328026cb29b0d75abc3da342c5607b444658fe3be16635",
+        "preprocessor_macros": {
+          "IOMMU": null,
+          "MAX_RMRR_ENTRIES": "1",
+          "MAX_VPIDS": "1024",
+          "VERIFICATION_BUILD": null,
+          "VTX": "1",
+          "X86_64_VTX_64BIT_GUESTS": null
+        },
+        "realized": {
+          "IOMMU": false,
+          "MAX_RMRR_ENTRIES": "1",
+          "MAX_VPIDS": "1024",
+          "VERIFICATION_BUILD": false,
+          "VTX": true,
+          "X86_64_VTX_64BIT_GUESTS": false
+        }
+      },
+      "invocation_label_order": {
+        "arch": [
+          "X86PageDirectoryMap",
+          "X86PageDirectoryUnmap",
+          "X86PageTableMap",
+          "X86PageTableUnmap",
+          "X86PageMap",
+          "X86PageUnmap",
+          "X86PageGetAddress",
+          "X86PageMapEPT",
+          "X86ASIDControlMakePool",
+          "X86ASIDPoolAssign",
+          "X86IOPortControlIssue",
+          "X86IOPortIn8",
+          "X86IOPortIn16",
+          "X86IOPortIn32",
+          "X86IOPortOut8",
+          "X86IOPortOut16",
+          "X86IOPortOut32",
+          "X86IRQIssueIRQHandlerIOAPIC",
+          "X86IRQIssueIRQHandlerMSI",
+          "TCBSetEPTRoot",
+          "X86VCPUSetTCB",
+          "X86VCPUReadVMCS",
+          "X86VCPUWriteVMCS",
+          "X86VCPUEnableIOPort",
+          "X86VCPUDisableIOPort",
+          "X86VCPUWriteRegisters",
+          "X86EPTPDPTMap",
+          "X86EPTPDPTUnmap",
+          "X86EPTPDMap",
+          "X86EPTPDUnmap",
+          "X86EPTPTMap",
+          "X86EPTPTUnmap"
+        ],
+        "sel4_arch": [
+          "X86PDPTMap",
+          "X86PDPTUnmap"
+        ]
+      },
+      "invocation_ordinals": {
+        "TCBSetEPTRoot": 54,
+        "X86EPTPTMap": 65,
+        "X86PageMapEPT": 42,
+        "X86VCPUReadVMCS": 56,
+        "X86VCPUSetTCB": 55
+      },
+      "kernel_elf_built": false,
+      "normalized_c_bytes": 951682,
+      "normalized_c_sha256": "3f0c971fccd27a6578f9c798698b6b2c162478188fc2177004f9b59a9a6d02ee",
+      "provider_definitions": {
+        "src/arch/x86/kernel/ept.c": [
+          "decodeX86EPTInvocation",
+          "decodeX86EPTPTInvocation"
+        ],
+        "src/arch/x86/object/iospace.c": [],
+        "src/arch/x86/object/vcpu.c": [
+          "vcpu_init",
+          "invept",
+          "invalidateVPID"
+        ],
+        "src/plat/pc99/machine/intel-vtd.c": []
+      },
+      "providers_in_source_roster": [
+        "src/arch/x86/kernel/ept.c",
+        "src/arch/x86/object/iospace.c",
+        "src/arch/x86/object/vcpu.c",
+        "src/plat/pc99/machine/intel-vtd.c"
+      ],
+      "requested": {
+        "KernelDebugBuild": false,
+        "KernelFastpath": false,
+        "KernelIOMMU": false,
+        "KernelVTX": true,
+        "KernelVerificationBuild": false,
+        "KernelX86_64VTX64BitGuests": false
+      }
+    }
+  },
+  "python": "3.12.14",
+  "replay_inputs": {
+    "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b"
+  },
+  "selected_source_identities": {
+    "configs/X64_verified.cmake": "13712184f61f37068a419c55a72f128e730ddcb3be3d682b5845abbee0e4bb0a",
+    "libsel4/sel4_arch_include/x86_64/interfaces/object-api-sel4-arch.xml": "ec0a6b6907655b528690c4a8847d049553c7f19687851d923454e316e873c3f4",
+    "src/arch/x86/config.cmake": "7871a49a5237052f888892a14adae0592e6469c4a690c63d52c42d8ad74b0f1b",
+    "src/arch/x86/kernel/ept.c": "ee30ded39681a86fd7d134a5008383cd2310da104cf0dc86b35a2b7031c74399",
+    "src/arch/x86/object/iospace.c": "1652cd441e4ef72fc3f66734c366733350db7ebfb0ea2944c19d03125080ad78",
+    "src/arch/x86/object/vcpu.c": "5724d60a50b19e5bd65ce0c89c713f4bff2d435fca39fc14fdc5396321542c50",
+    "src/plat/pc99/config.cmake": "9b4d77b1a582c63111accf875c3f65fa7ae505477cac698d850ffa693dce2048",
+    "src/plat/pc99/machine/intel-vtd.c": "e1912798340ce8bce30088da50566227f9a7c4df9c439c40b44bec267a7e217a",
+    "tools/helpers.cmake": "c6c6ba3bfd3410257810be048aa3af38a613939d36d23486197d18c6391a942a",
+    "tools/invocation_header_gen.py": "27e013664c83552deeccfa19704af768c2dc794c16089c95abb40cf4bf413ba0"
+  },
+  "tools": {
+    "cmake": {
+      "sha256": "9a2692f4d712265eb29c90c3366bfc40df400ea586b0477edabbcf3bae745dc1",
+      "version": "cmake version 3.31.6"
+    },
+    "gcc": {
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+      "version": "gcc (Debian 14.2.0-19) 14.2.0"
+    },
+    "ld": {
+      "sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+      "version": "GNU ld (GNU Binutils for Debian) 2.44"
+    },
+    "librhash.so.1.4.5": {
+      "sha256": "2030a286a6e0647cdb76485617d096370e77b2e3b92f7885a2b613e24d105995"
+    },
+    "libuv.so.1.0.0": {
+      "sha256": "45ab1c65e26ca96c0b44b752fd7ce8eadb35df2c6e05c641fc285c1ebec0878c"
+    },
+    "ninja": {
+      "sha256": "e8e646527e23aa7a66d0f04b86b89f1bb2f25edcc1c5e402a0989e5364c8779b",
+      "version": "1.12.1"
+    },
+    "python3": {
+      "sha256": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+      "version": "Python 3.13.5"
+    },
+    "readelf": {
+      "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de",
+      "version": "GNU readelf (GNU Binutils for Debian) 2.44"
+    },
+    "typing_extensions.py": {
+      "sha256": "a38f2a7004e54faa907112f33af6b34a33d71d4d2709bc392d28709748ebb5a8"
+    },
+    "xmllint": {
+      "sha256": "e17c5db6dd44245d989eca51eab75e631d8789f9918fad262ec3234359e054b3",
+      "version": "/tmp/llmlang-sel4-cmake.XMfRcLHf/tools/usr/bin/xmllint: using libxml version 20914"
+    }
+  },
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7",
+  "vtd_ordinal_shift_when_combining_with_64bit_guest": {
+    "X86IOPageTableMap": 2,
+    "X86IOPageTableUnmap": 2,
+    "X86PageMapIO": 2
+  },
+  "vtx_ordinal_shift_when_adding_vtd": {
+    "TCBSetEPTRoot": 3,
+    "X86EPTPTMap": 3,
+    "X86PageMapEPT": 3,
+    "X86VCPUReadVMCS": 3,
+    "X86VCPUSetTCB": 3
+  },
+  "vtx_ordinal_shift_when_enabling_64bit_guest": {
+    "TCBSetEPTRoot": 2,
+    "X86EPTPTMap": 2,
+    "X86PageMapEPT": 2,
+    "X86VCPUReadVMCS": 2,
+    "X86VCPUSetTCB": 2
+  }
+}

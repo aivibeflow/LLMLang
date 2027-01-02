@@ -1,0 +1,17 @@
+{
+  "id":"F16-ZERO-CLAIM-BOUNDARY-01",
+  "study":"backend-claim-correspondence",
+  "criteria":["c3","c4"],
+  "baseline":"ad8b3581c1f4bf499921d878af320ab6bb0d26ca",
+  "server_source":"a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question":"Does exact F16 to F64 widening distinguish signed-zero bit identity and keep the provider's narrower proven domain when public refinement is checked?",
+  "reference":"Use the ordinary maintained explicit widening body, F16 to F64, and the exact maintained finite/infinity/NaN result contract. Capture resolved body, selected role IDs, live solver wires, required publication and O0/O3 Rust-ABI artifacts and outputs for all 65,536 input words.",
+  "controls":{
+    "lost_sign":"Change only the result for negative zero (0x8000) to positive zero; all other body branches stay intact. Keep full provider/public claims. Ordinary conformance should reject with 0x8000 and zero result; refinement between identical contracts remains verified.",
+    "restricted":"Use exactly the lost-sign body and exclude 0x8000 in the provided and public input predicates. Publish if the observed ordinary roles prove it. Observe O0/O3 native output on all 65,535 allowed words only.",
+    "broadened_public":"Keep the same narrow provider and body as restricted and remove the negative-zero exclusion from the public interface only. Body proof remains valid, public refinement must refuse or remain unresolved with required publication blocked. No failed candidate is run or built."
+  },
+  "independent":"Build expected F64 words with integer exponent and significand math, including signed zeros and canonical signed NaNs. Record raw binary observation streams. Ground selected live body or refinement wires at fixed representative boundary encodings and replay Z3 exact semantic queries. Independent mathematical zero equality versus raw bit identity tests the negative-zero witness.",
+  "falsifier":"Any source, role, claim or query linkage mismatch; wrong value from either public artifact; a negative-zero conformance witness outside its exact input or result words; weakened public premise admitted; or treating trusted solver output as a checked theorem.",
+  "limits":"One source-defined native floating route on x86-64, existing Rust ABI and optimization profiles; no new policy, target algorithms or general compiler correspondence."
+}

@@ -1,0 +1,20 @@
+{
+  "base": "a24fdf26c692a16b28a4fa6db61fbf90ddb3a4e7",
+  "commands": [
+    "df -B1 /workspace /dev/shm",
+    "cat /sys/fs/cgroup/memory.max",
+    "uname -m",
+    "docker version --format '{{.Server.Os}}/{{.Server.Arch}} {{.Server.Version}}'",
+    "docker image ls --format '{{.Repository}}:{{.Tag}}'",
+    "docker info --format '{{.DockerRootDir}}'",
+    "command -v isabelle"
+  ],
+  "docker_server": "linux/amd64 29.9.2",
+  "docker_root": "/home/dockerd/.local/share/docker",
+  "docker_images": [],
+  "host": "x86_64",
+  "isabelle_on_path": false,
+  "memory_cgroup_limit_bytes": 17179869184,
+  "shm_available_bytes": 9466089472,
+  "workspace_available_bytes": 363200512
+}

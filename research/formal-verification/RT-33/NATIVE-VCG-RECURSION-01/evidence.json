@@ -1,0 +1,90 @@
+{
+  "arena_receipt_sha256": "66cb82513324a2a9438c3831eb967d0a98d7c9c75c0db056e0eb7c5aaabc5705",
+  "axioms": {
+    "Arena": [
+      "'LLMLang.DafnyP05.Arena.flat_count' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP05.Arena.node_cell_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP05.Arena.stored_child_rank' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP05.Arena.misplaced_call' does not depend on any axioms"
+    ],
+    "Recursion": [
+      "'RecursiveVC.rank_well_founded' does not depend on any axioms",
+      "'RecursiveVC.modular_result' does not depend on any axioms",
+      "'RecursiveVC.positive_parent_rank' depends on axioms: [propext, Quot.sound]",
+      "'RecursiveVC.represented_edges' depends on axioms: [propext, Quot.sound]",
+      "'RecursiveVC.represented_well_founded' depends on axioms: [propext, Quot.sound]",
+      "'RecursiveVC.wrong_operand_control' does not depend on any axioms",
+      "'RecursiveVC.self_rank_control' does not depend on any axioms"
+    ],
+    "Subjects": [
+      "'referenceSubject' depends on axioms: [propext, Quot.sound]",
+      "'faultySubject' depends on axioms: [propext, Quot.sound]"
+    ],
+    "Tree": [
+      "'LLMLang.DafnyP05.countEntries' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP05.childPositions' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP05.safeAdditions' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LLMLang.DafnyP05.asU64' depends on axioms: [propext, Quot.sound]",
+      "'LLMLang.DafnyP05.wrongChildWitness' does not depend on any axioms"
+    ]
+  },
+  "base_revision": "5497d31d2cc77ee8cabe1ea84aa876a2eddf3637",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "python": "3.12.14",
+  "source_server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "sources_sha256": {
+    "research/formal-verification/RT-07/DAFNY-P05-ARENA-PROOF-01/Arena.lean": "aa249b2c2333d60fa6ffafdaaae5d7abc9e2bd1c1498dee83d942190a7cb4c39",
+    "research/formal-verification/RT-07/DAFNY-P05-ARENA-PROOF-01/Subjects.lean": "56b962f05bc485ce1b53455542f15614c6950994a9f9333e20371506aeefae90",
+    "research/formal-verification/RT-07/DAFNY-P05-NATIVE-TREE-01/Tree.lean": "a5816328dc0e0a2b8e3788c94c23525d8a62850bf9e63829bb357271b0413e67",
+    "research/formal-verification/RT-33/NATIVE-VCG-RECURSION-01/Recursion.lean": "c3c2edc5f261792c6647d8b027fb6898ccee43d209216a8acfa99031ce40cb0f"
+  },
+  "subjects": {
+    "reference": {
+      "body_sha256": "0c793d635b57aebed0b3101c396780408f448b7fcb8aa53dc450e39046e66c43",
+      "conditional_status": "ASSUMPTIONS_RECORDED",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation": "c0cbae860aec78c7c1a764d9a8b5a1df2a725264fe2e9596b14a1c9c632444a2",
+      "occurrences": [
+        {
+          "body_byte_offset": 174,
+          "operand": "left",
+          "position": 1
+        },
+        {
+          "body_byte_offset": 210,
+          "operand": "right",
+          "position": 2
+        }
+      ],
+      "repeat_left": false,
+      "second_operand_parent_refused": true,
+      "self_callee": "c0cbae860aec78c7c1a764d9a8b5a1df2a725264fe2e9596b14a1c9c632444a2",
+      "signature_hash": "dad4a5544151ecad5994a7e205e7a9a5610f975a31c82f286332375da606e8c4",
+      "typed_subject_sha256": "2d0a8c61840469e6cf5719ecc300022f880f65496da9800edda58d2f973cc925"
+    },
+    "wrong_child": {
+      "body_sha256": "f009967957e6424ffa17e1eaba5674d8c03f76a7701ee4e8a6e4d67b4a083c22",
+      "conditional_status": "ASSUMPTIONS_RECORDED",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation": "776e2d5fbb10d2bdba7dfb508b1602ed67ef36b9ea9c9a33c8f5559906794307",
+      "occurrences": [
+        {
+          "body_byte_offset": 174,
+          "operand": "left",
+          "position": 1
+        },
+        {
+          "body_byte_offset": 212,
+          "operand": "left",
+          "position": 2
+        }
+      ],
+      "repeat_left": true,
+      "second_operand_parent_refused": true,
+      "self_callee": "776e2d5fbb10d2bdba7dfb508b1602ed67ef36b9ea9c9a33c8f5559906794307",
+      "signature_hash": "dad4a5544151ecad5994a7e205e7a9a5610f975a31c82f286332375da606e8c4",
+      "typed_subject_sha256": "6975de6a196db2dc2e20d0c2f7061672e9c44a956075dc57f29c5de6664518b2"
+    }
+  }
+}

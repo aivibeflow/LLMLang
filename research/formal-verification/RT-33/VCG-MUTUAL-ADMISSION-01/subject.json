@@ -1,0 +1,16 @@
+{
+ "package":"mutual_parity_gate",
+ "edition":"0.1.0.0.0",
+ "signature":"(n: I64) -> I64",
+ "pre":"0 <= n <= 3",
+ "range":"0 <= result <= 1",
+ "post":{"even":"(n == 0 or n == 2) == (result == 1)","odd":"(n == 1 or n == 3) == (result == 1)"},
+ "bodies":{
+  "even":[["if",["bin",">",["var","n"],["i64",0]],[["return",{"callee_impl_hash":{"local":"odd"},"required_contract_hash":{"local":"odd_contract"},"arguments":[["bin","-",["var","n"],["i64",1]]]}]],[["return",["i64",1]]]]],
+  "even_bad":[["if",["bin",">",["var","n"],["i64",0]],[["return",{"callee_impl_hash":{"local":"odd"},"required_contract_hash":{"local":"odd_contract"},"arguments":[["bin","-",["var","n"],["i64",1]]]}]],[["return",["i64",0]]]]],
+  "odd":[["if",["bin",">",["var","n"],["i64",0]],[["return",{"callee_impl_hash":{"local":"even"},"required_contract_hash":{"local":"even_contract"},"arguments":[["bin","-",["var","n"],["i64",1]]]}]],[["return",["i64",0]]]]],
+  "odd_stutter":[["if",["bin",">",["var","n"],["i64",0]],[["return",{"callee_impl_hash":{"local":"even"},"required_contract_hash":{"local":"even_contract"},"arguments":[["var","n"]]}]],[["return",["i64",0]]]]],
+  "odd_cut":[["if",["bin","==",["var","n"],["i64",1]],[["return",["i64",1]]],[["if",["bin","==",["var","n"],["i64",3]],[["return",["i64",1]]],[["return",["i64",0]]]]]]]
+ },
+ "roster":{"cut":["even","odd_cut"],"badcut":["even_bad","odd_cut"],"mutual":["even","odd"],"stutter":["even","odd_stutter"]}
+}

@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "timeout",
+    "-k",
+    "2s",
+    "45s",
+    "/usr/bin/python3",
+    "-B",
+    "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/host.py",
+    "e986e0fe942b59acb555893887de955902fc86b4",
+    "clean"
+  ],
+  "cwd": "/workspace/scratch/cq-cut-e986e0fe/clean",
+  "elapsed_ns": 260486124,
+  "exit": 0,
+  "files": {
+    "clean.jsonl": "2d529236ac5e7f15417ca7232ccb0e3355f2d99e78ffb3cfa6215cf7d55d8042",
+    "clean.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "first.jsonl": "fba4ac42267cb8fc68e5784d5a2e2dc42fa40c473c556447faedcea860edb2ee",
+    "first.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

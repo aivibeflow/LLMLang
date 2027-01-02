@@ -1,0 +1,2152 @@
+{
+  "native": {
+    "O0": {
+      "last": {
+        "carrier_cases": 324,
+        "carrier_differences": 30,
+        "first_difference": [
+          [
+            -1,
+            -1
+          ],
+          -1
+        ],
+        "logical_cases": 120,
+        "logical_differences": 24,
+        "logical_repeated_match_cases": 24
+      },
+      "reference": {
+        "carrier_cases": 324,
+        "carrier_differences": 0,
+        "first_difference": null,
+        "logical_cases": 120,
+        "logical_differences": 0,
+        "logical_repeated_match_cases": 24
+      },
+      "skip_first": {
+        "carrier_cases": 324,
+        "carrier_differences": 81,
+        "first_difference": [
+          [
+            -1
+          ],
+          -1
+        ],
+        "logical_cases": 120,
+        "logical_differences": 39,
+        "logical_repeated_match_cases": 24
+      }
+    },
+    "O3": {
+      "last": {
+        "carrier_cases": 324,
+        "carrier_differences": 30,
+        "first_difference": [
+          [
+            -1,
+            -1
+          ],
+          -1
+        ],
+        "logical_cases": 120,
+        "logical_differences": 24,
+        "logical_repeated_match_cases": 24
+      },
+      "reference": {
+        "carrier_cases": 324,
+        "carrier_differences": 0,
+        "first_difference": null,
+        "logical_cases": 120,
+        "logical_differences": 0,
+        "logical_repeated_match_cases": 24
+      },
+      "skip_first": {
+        "carrier_cases": 324,
+        "carrier_differences": 81,
+        "first_difference": [
+          [
+            -1
+          ],
+          -1
+        ],
+        "logical_cases": 120,
+        "logical_differences": 39,
+        "logical_repeated_match_cases": 24
+      }
+    }
+  },
+  "proof": {
+    "last": {
+      "gate": "VerificationFailed",
+      "status": "UNSUPPORTED",
+      "submitted_query_count": 0
+    },
+    "reference": {
+      "exact_solver_replay": [
+        "unsat"
+      ],
+      "gate": "published",
+      "grounded": [
+        {
+          "list": [],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "unsat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "unsat"
+        }
+      ],
+      "status": "VERIFIED",
+      "submitted_query_count": 1
+    },
+    "skip_first": {
+      "exact_solver_replay": [
+        "sat",
+        "sat"
+      ],
+      "gate": "VerificationFailed",
+      "grounded": [
+        {
+          "list": [],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            -1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            0,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            -1,
+            1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            -1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            0,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            0,
+            1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            -1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            0,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            -1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            -1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            -1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            0
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            0
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            0
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            1
+          ],
+          "needle": -1,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            1
+          ],
+          "needle": 0,
+          "violation_query": "sat"
+        },
+        {
+          "list": [
+            1,
+            1,
+            1
+          ],
+          "needle": 1,
+          "violation_query": "sat"
+        }
+      ],
+      "status": "UNKNOWN",
+      "submitted_query_count": 2
+    }
+  }
+}

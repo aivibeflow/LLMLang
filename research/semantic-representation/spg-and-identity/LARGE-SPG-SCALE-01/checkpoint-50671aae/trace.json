@@ -1,0 +1,286 @@
+{
+  "revision": "a772c4b88ce7673a6d00d1975d173a31835b3e12",
+  "binary": "8c19f76f273dfd8cf540311bc221b7836d748b59dda1ee728135d6f383e4a9fa",
+  "arms": [
+    {
+      "proof": false,
+      "version": "d9a4981bd70308b3f164337cece66754517efa390c040419bb457c23e905399f",
+      "heap": {
+        "authoring_apply": [
+          163530,
+          3117394
+        ],
+        "authoring_commit": [
+          3204370,
+          4180194
+        ],
+        "authoring_create": [
+          6209,
+          84886
+        ],
+        "build": [
+          2138080,
+          2644239
+        ],
+        "build2": [
+          2175748,
+          2681907
+        ],
+        "closure": [
+          3596097,
+          3604892
+        ],
+        "closure2": [
+          4944491,
+          4953286
+        ],
+        "graph": [
+          3131214,
+          3605091
+        ],
+        "graph2": [
+          4479606,
+          4953483
+        ],
+        "hash": [
+          3598143,
+          3603128
+        ],
+        "hash2": [
+          4944507,
+          4949492
+        ],
+        "migrated_load": [
+          1657523,
+          2606949
+        ],
+        "migration": [
+          1593104,
+          7514601
+        ],
+        "publish": [
+          3598181,
+          4074520
+        ],
+        "publish2": [
+          4945467,
+          5421806
+        ],
+        "rebuild": [
+          2634645,
+          3140804
+        ],
+        "rebuild2": [
+          2672315,
+          4489194
+        ],
+        "resolve": [
+          3607083,
+          4556509
+        ],
+        "resolve2": [
+          4954371,
+          5903797
+        ],
+        "server_open": [
+          5213,
+          5357
+        ],
+        "verification": [
+          2406621,
+          3666372
+        ],
+        "verification2": [
+          2536744,
+          3625943
+        ]
+      },
+      "offsets": [
+        "0x11b061",
+        "0xe2afc",
+        "0x1a844c4",
+        "0x1a7a71d",
+        "0x1a79ab6",
+        "0x1a84894",
+        "0x163d99c",
+        "0x1673941",
+        "0x183fd35",
+        "0x184049e",
+        "0x18402ec",
+        "0x1189db",
+        "0xfe03d",
+        "0xf1ae8",
+        "0x17b80a",
+        "0x17a722",
+        "0x13e424",
+        "0x141de5",
+        "0x1bbe88a",
+        "0x29f4f07a18ba",
+        "0x29f4f081f36f"
+      ],
+      "functions": [
+        "__rust_realloc",
+        "alloc::raw_vec::finish_grow",
+        "alloc::raw_vec::RawVec<T,A>::grow_one",
+        "proc_macro2::fallback::get_cursor",
+        "proc_macro2::fallback::TokenStream::from_str_checked",
+        "<proc_macro2::TokenStream as core::str::traits::FromStr>::from_str",
+        "llmlang_spg::named_function_text::ordinary_scalar::replay",
+        "llmlang_spg::named_function_text::NamedFunctionText::project",
+        "llmlang_spg::semantic_identity::SemanticFunction::validate",
+        "llmlang_spg::semantic_identity::FunctionIndex::insert",
+        "llmlang_spg::semantic_identity::FunctionIndex::rebuild",
+        "u135_checkpoint::large_spg_markers::StageMeasurements::timed",
+        "u135_checkpoint::large_spg_migration_scale",
+        "core::ops::function::FnOnce::call_once",
+        "test::__rust_begin_short_backtrace",
+        "test::run_test::{{closure}}",
+        "std::sys::backtrace::__rust_begin_short_backtrace",
+        "core::ops::function::FnOnce::call_once{{vtable.shim}}",
+        "std::sys::pal::unix::thread::Thread::new::thread_start",
+        "??",
+        "??"
+      ]
+    },
+    {
+      "proof": true,
+      "version": "90eaf473b6c3073f86186fc83034725125abbb818d96c333427525dda0d675ce",
+      "heap": {
+        "authoring_apply": [
+          164922,
+          4249153
+        ],
+        "authoring_commit": [
+          9152373,
+          15135907
+        ],
+        "authoring_create": [
+          6209,
+          84886
+        ],
+        "build": [
+          3195777,
+          3701392
+        ],
+        "build2": [
+          4544165,
+          5049780
+        ],
+        "closure": [
+          6292941,
+          6301736
+        ],
+        "closure2": [
+          6330615,
+          6339410
+        ],
+        "graph": [
+          5498543,
+          6301999
+        ],
+        "graph2": [
+          5536215,
+          6339671
+        ],
+        "hash": [
+          6294987,
+          6299972
+        ],
+        "hash2": [
+          6330631,
+          6335616
+        ],
+        "migrated_load": [
+          2496449,
+          3668394
+        ],
+        "migration": [
+          2432030,
+          21556190
+        ],
+        "publish": [
+          6295025,
+          6775112
+        ],
+        "publish2": [
+          6331591,
+          6811678
+        ],
+        "rebuild": [
+          3691798,
+          5508133
+        ],
+        "rebuild2": [
+          5040188,
+          5545803
+        ],
+        "resolve": [
+          6303927,
+          7475872
+        ],
+        "resolve2": [
+          6340495,
+          7512440
+        ],
+        "server_open": [
+          5213,
+          5357
+        ],
+        "verification": [
+          3252163,
+          9397683
+        ],
+        "verification2": [
+          8478818,
+          12464504
+        ]
+      },
+      "offsets": [
+        "0x11b061",
+        "0xe2afc",
+        "0x1a844c4",
+        "0x1a7a71d",
+        "0x1a79ab6",
+        "0x1a84894",
+        "0x163d99c",
+        "0x1673941",
+        "0x183fd35",
+        "0x184049e",
+        "0x18402ec",
+        "0x1189db",
+        "0xfe03d",
+        "0xf1ae8",
+        "0x17b80a",
+        "0x17a722",
+        "0x13e424",
+        "0x141de5",
+        "0x1bbe88a",
+        "0x294eebe8f8ba",
+        "0x294eebf0d36f"
+      ],
+      "functions": [
+        "__rust_realloc",
+        "alloc::raw_vec::finish_grow",
+        "alloc::raw_vec::RawVec<T,A>::grow_one",
+        "proc_macro2::fallback::get_cursor",
+        "proc_macro2::fallback::TokenStream::from_str_checked",
+        "<proc_macro2::TokenStream as core::str::traits::FromStr>::from_str",
+        "llmlang_spg::named_function_text::ordinary_scalar::replay",
+        "llmlang_spg::named_function_text::NamedFunctionText::project",
+        "llmlang_spg::semantic_identity::SemanticFunction::validate",
+        "llmlang_spg::semantic_identity::FunctionIndex::insert",
+        "llmlang_spg::semantic_identity::FunctionIndex::rebuild",
+        "u135_checkpoint::large_spg_markers::StageMeasurements::timed",
+        "u135_checkpoint::large_spg_migration_scale",
+        "core::ops::function::FnOnce::call_once",
+        "test::__rust_begin_short_backtrace",
+        "test::run_test::{{closure}}",
+        "std::sys::backtrace::__rust_begin_short_backtrace",
+        "core::ops::function::FnOnce::call_once{{vtable.shim}}",
+        "std::sys::pal::unix::thread::Thread::new::thread_start",
+        "??",
+        "??"
+      ]
+    }
+  ]
+}

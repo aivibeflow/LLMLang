@@ -1,0 +1,94 @@
+{
+  "revision": "023c590405e6527689e015389b48e3b2ae882f51",
+  "cwd": "/workspace/scratch/rt11-build-023c5904",
+  "status_before": "",
+  "argv": [
+    "timeout",
+    "900",
+    "cargo",
+    "build",
+    "--locked",
+    "--offline",
+    "--manifest-path",
+    "draft/build/server/Cargo.toml",
+    "--bin",
+    "llmlang-server",
+    "--target-dir",
+    "/workspace/scratch/rt11-qualification-58a180fd/target-023c5904"
+  ],
+  "tools": {
+    "rustc": {
+      "path": "/workspace/scratch/rt33-tools/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/rustc",
+      "sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed"
+    },
+    "cargo": {
+      "path": "/workspace/scratch/rt33-tools/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/cargo",
+      "sha256": "87e9ff02f95ea17d877e7c4eeb0f365f50fe3827f5afec132131ff3b8031a57e"
+    },
+    "rustup": {
+      "path": "/workspace/scratch/rt33-tools/cargo/bin/rustup",
+      "sha256": "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13"
+    },
+    "cc": {
+      "path": "/usr/bin/x86_64-linux-gnu-gcc-14",
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+    },
+    "ar": {
+      "path": "/usr/bin/x86_64-linux-gnu-ar",
+      "sha256": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb"
+    },
+    "ld": {
+      "path": "/usr/bin/x86_64-linux-gnu-ld.bfd",
+      "sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b"
+    },
+    "objcopy": {
+      "path": "/usr/bin/x86_64-linux-gnu-objcopy",
+      "sha256": "403f90bbd5d26c8ab9a2ad51f56255b812e8858a83aa8740ee71791071ddb580"
+    },
+    "sha256sum": {
+      "path": "/usr/bin/sha256sum",
+      "sha256": "89f8c1d1ba3c76138f3771e1a91e2796ade6180b1c1e4258c04698ff32787c97"
+    },
+    "sha512sum": {
+      "path": "/usr/bin/sha512sum",
+      "sha256": "de92f2178fb65d544858562784706a2e1513aee5b8d9d57361761820a5d14a1d"
+    },
+    "dotnet": {
+      "path": "/workspace/scratch/rt11-qualification-58a180fd/sdk/dotnet",
+      "sha256": "c74333747814ad5fdf5fe643393922001ff2e9019b53e8c075115ee26c9afef2"
+    },
+    "boogie": {
+      "path": "/workspace/scratch/rt11-qualification-58a180fd/boogie/boogie",
+      "sha256": "f12bb65978acce5285020d3bfa1d187a3818a84cdfc76b104d658cbb866ceea9"
+    },
+    "z3": {
+      "path": "/workspace/scratch/rt11-qualification-58a180fd/solver/bin/z3",
+      "sha256": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c"
+    }
+  },
+  "qualification_sha256": "98d02ce5d577877d9c331015585b8fa8e46380932737d856996eb81c2abd45bc",
+  "lock_sha256": "ea9db76288df58b696d713508d2745c8d8a7d12e8b1469bfe78a54035547f6aa",
+  "local_environment": {
+    "PATH": "/workspace/scratch/rt11-qualification-58a180fd/sdk:/workspace/scratch/rt11-qualification-58a180fd/boogie:/workspace/scratch/rt11-qualification-58a180fd/solver/bin:/workspace/scratch/rt33-tools/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin:/workspace/scratch/rt33-tools/cargo/bin:/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin:/usr/bin:/bin",
+    "CARGO_HOME": "/workspace/scratch/rt11-qualification-58a180fd/cargo",
+    "RUSTUP_HOME": "/workspace/scratch/rt33-tools/rustup",
+    "RUSTUP_TOOLCHAIN": "1.85.1-x86_64-unknown-linux-gnu",
+    "DOTNET_ROOT": "/workspace/scratch/rt11-qualification-58a180fd/sdk",
+    "DOTNET_CLI_HOME": "/workspace/scratch/rt11-qualification-58a180fd/dotnet-home",
+    "NUGET_PACKAGES": "/workspace/scratch/rt11-qualification-58a180fd/nuget",
+    "TMPDIR": "/workspace/scratch/rt11-qualification-58a180fd/tmp",
+    "CARGO_BUILD_JOBS": "3"
+  },
+  "exit": 0,
+  "elapsed_ns": 177655742688,
+  "status_after": "",
+  "stdout": "",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr": "   Compiling unicode-ident v1.0.27\n   Compiling quote v1.0.47\n   Compiling proc-macro2 v1.0.107\n   Compiling libc v0.2.191\n   Compiling version_check v0.9.5\n   Compiling cfg-if v1.0.5\n   Compiling shlex v2.0.1\n   Compiling itoa v1.0.19\n   Compiling anyhow v1.0.105\n   Compiling syn v3.0.10\n   Compiling find-msvc-tools v0.1.15\n   Compiling cc v1.11.3\n   Compiling syn v2.0.119\n   Compiling bitflags v2.13.2\n   Compiling either v1.19.0\n   Compiling bytes v1.12.2\n   Compiling itertools v0.14.0\n   Compiling pin-project-lite v0.2.18\n   Compiling generic-array v0.14.7\n   Compiling futures-core v0.3.34\n   Compiling serde_core v1.0.229\n   Compiling rustix v0.38.44\n   Compiling http v1.5.0\n   Compiling prost-derive v0.13.5\n   Compiling errno v0.3.15\n   Compiling zerocopy v0.8.66\n   Compiling hashbrown v0.17.2\n   Compiling fastrand v2.5.0\n   Compiling memchr v2.8.3\n   Compiling typenum v1.20.1\n   Compiling equivalent v1.0.3\n   Compiling once_cell v1.21.4\n   Compiling prettyplease v0.2.37\n   Compiling linux-raw-sys v0.4.15\n   Compiling regex-syntax v0.8.12\n   Compiling indexmap v2.14.2\n   Compiling prost v0.13.5\n   Compiling getrandom v0.2.17\n   Compiling signal-hook-registry v1.4.8\n   Compiling http-body v1.1.0\n   Compiling regex-automata v0.4.19\n   Compiling tokio-macros v2.7.2\n   Compiling mio v1.2.5\n   Compiling socket2 v0.6.5\n   Compiling ahash v0.8.16\n   Compiling fixedbitset v0.5.9\n   Compiling autocfg v1.5.1\n   Compiling httparse v1.10.1\n   Compiling zmij v1.0.23\n   Compiling num-traits v0.2.19\n   Compiling petgraph v0.7.1\n   Compiling tempfile v3.15.0\n   Compiling tokio v1.54.1\n   Compiling regex v1.13.2\n   Compiling prost-types v0.13.5\n   Compiling lz4-sys v1.11.1+lz4-1.10.0\n   Compiling protoc-bin-vendored-macos-aarch_64 v3.3.0\n   Compiling protoc-bin-vendored-linux-aarch_64 v3.3.0\n   Compiling heck v0.5.0\n   Compiling vcpkg v0.2.15\n   Compiling multimap v0.10.1\n   Compiling protoc-bin-vendored-win32 v3.3.0\n   Compiling protoc-bin-vendored-linux-ppcle_64 v3.3.0\n   Compiling protoc-bin-vendored-linux-x86_64 v3.3.0\n   Compiling tower-service v0.3.3\n   Compiling protoc-bin-vendored-linux-s390_64 v3.3.0\n   Compiling pkg-config v0.3.34\n   Compiling protoc-bin-vendored-macos-x86_64 v3.3.0\n   Compiling log v0.4.35\n   Compiling smallvec v1.16.6\n   Compiling serde_json v1.0.154\n   Compiling protoc-bin-vendored-linux-x86_32 v3.3.0\n   Compiling protoc-bin-vendored v3.3.0\n   Compiling prost-build v0.13.5\n   Compiling libsqlite3-sys v0.30.1\n   Compiling crypto-common v0.1.7\n   Compiling block-buffer v0.10.4\n   Compiling thiserror v2.0.21\n   Compiling slab v0.4.12\n   Compiling httpdate v1.0.3\n   Compiling serde v1.0.229\n   Compiling atomic-waker v1.1.2\n   Compiling futures-task v0.3.34\n   Compiling sync_wrapper v1.0.2\n   Compiling tower-layer v0.3.3\n   Compiling futures-util v0.3.34\n   Compiling hyper v1.13.0\n   Compiling digest v0.10.7\n   Compiling llmlang-spg v0.1.0 (/workspace/scratch/rt11-build-023c5904/draft/build/library)\n   Compiling hashbrown v0.14.5\n   Compiling http-body-util v0.1.5\n   Compiling aho-corasick v1.1.5\n   Compiling serde_derive v1.0.229\n   Compiling thiserror-impl v2.0.21\n   Compiling mime v0.3.18\n   Compiling cpufeatures v0.2.17\n   Compiling sha2 v0.10.9\n   Compiling axum-core v0.5.6\n   Compiling lz4 v1.28.1\n   Compiling hashlink v0.9.1\n   Compiling num-integer v0.1.47\n   Compiling tower v0.5.3\n   Compiling hyper-util v0.1.21\n   Compiling serde_path_to_error v0.1.20\n   Compiling fallible-streaming-iterator v0.1.9\n   Compiling matchit v0.8.4\n   Compiling percent-encoding v2.3.2\n   Compiling hex v0.4.3\n   Compiling fallible-iterator v0.3.0\n   Compiling base64 v0.22.1\n   Compiling rusqlite v0.32.1\n   Compiling axum v0.8.9\n   Compiling num-bigint v0.4.8\n   Compiling fs2 v0.4.3\n   Compiling subtle v2.6.1\n   Compiling llmlang-server v0.1.0 (/workspace/scratch/rt11-build-023c5904/draft/build/server)\nwarning: variants `Loan` and `Moved` are never constructed\n  --> ../../src/server/native_resource/affine.rs:35:5\n   |\n33 | enum Binding {\n   |      ------- variants in this enum\n34 |     Owner(Resource),\n35 |     Loan(Resource, ReceiverMode),\n   |     ^^^^\n...\n38 |     Moved,\n   |     ^^^^^\n   |\n   = note: `Binding` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis\n   = note: `#[warn(dead_code)]` on by default\n\nwarning: field `identity` is never read\n  --> ../../src/server/native_resource/affine.rs:47:5\n   |\n46 | struct Scope<'a> {\n   |        ----- field in this struct\n47 |     identity: Rc<()>,\n   |     ^^^^^^^^\n   |\n   = note: `Scope` has derived impls for the traits `Default` and `Clone`, but these are intentionally ignored during dead code analysis\n\nwarning: variants `InvalidLoanMode` and `MismatchedBranchScopes` are never constructed\n  --> ../../src/server/native_resource/affine.rs:57:5\n   |\n52 | enum Error {\n   |      ----- variants in this enum\n...\n57 |     InvalidLoanMode,\n   |     ^^^^^^^^^^^^^^^\n...\n63 |     MismatchedBranchScopes,\n   |     ^^^^^^^^^^^^^^^^^^^^^^\n   |\n   = note: `Error` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis\n\nwarning: methods `join`, `move_to`, `borrow`, and `use_binding` are never used\n   --> ../../src/server/native_resource/affine.rs:106:8\n    |\n76  | impl<'a> Checker<'a> {\n    | -------------------- methods in this implementation\n...\n106 |     fn join<T>(\n    |        ^^^^\n...\n149 |     fn move_to(&mut self, source: &str, destination: &'a str) -> Result<(), Error> {\n    |        ^^^^^^^\n...\n157 |     fn borrow(\n    |        ^^^^^^\n...\n174 |     fn use_binding(&self, name: &str) -> Result<Resource, Error> {\n    |        ^^^^^^^^^^^\n\nwarning: method `merge` is never used\n   --> ../../src/server/native_resource/affine.rs:259:8\n    |\n254 | impl Scope<'_> {\n    | -------------- method in this implementation\n...\n259 |     fn merge(&mut self, mut incoming: Self) {\n    |        ^^^^^\n\nwarning: constant `CANVAS` is never used\n   --> ../../src/server/native_resource/affine.rs:277:7\n    |\n277 | const CANVAS: AdmittedAcquisition = AdmittedAcquisition { kind: \"CanvasHandle\" };\n    |       ^^^^^^\n\nwarning: function `canvas` is never used\n   --> ../../src/server/native_resource/affine.rs:279:4\n    |\n279 | fn canvas<'a>(checker: &mut Checker<'a>, name: &'a str, displayed: u32) -> (u32, Resource) {\n    |    ^^^^^^\n\nwarning: `llmlang-server` (lib) generated 7 warnings\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 57s\n",
+  "stderr_sha256": "fa17400a216562c24b6face04c9c90c73c230a7b7f1895dcea5903df80e6199c",
+  "binary": {
+    "path": "/workspace/scratch/rt11-qualification-58a180fd/target-023c5904/debug/llmlang-server",
+    "size": 212345120,
+    "sha256": "b7e71f952f8989c818f5ad66ad8eb2125d4604bd5dfa3dda6a02c5bc09a45d94"
+  }
+}

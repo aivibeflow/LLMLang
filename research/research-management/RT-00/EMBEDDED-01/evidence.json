@@ -1,0 +1,2912 @@
+{
+  "base": "6aaa24a3bfd67723ca570aeeeb5bd7abec3413b9",
+  "caller": {
+    "links": {
+      "r11": [
+        "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md",
+        "07d892934b383f2daffef1fe9750b376c7bc641f586b9a047b2bf47b337d4854",
+        "d60a74b3c44c61339369c84d9097ad4f6d20f2fe301a86f1122aa49d4d1750d6"
+      ],
+      "r13": [
+        "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md",
+        "b8805c746343a4fa7c2b43f5c6c8858828fadca311c6ecb0412ff55a41338625",
+        "b1c23cc3854ec777bf02e59792af07100869dc99df4e342fbbced40615f8cadd"
+      ]
+    },
+    "revisions": [
+      "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+      "1e8a41d298b7e4a1d50a118007d559d8570b8b7e"
+    ],
+    "test": "Exercise the complete Toolchain Server workflow in a disposable repository. Reject incomplete plans before mutation and block omitted actions, unexpected edits, stale evidence and candidate substitution before committing.",
+    "trees": {
+      "draft/build/server": "643c197c034e6e47f1c07fa892e963ec684ba800",
+      "draft/src": "468b977b64164f0bc78e0817ca66c8de68de164a"
+    }
+  },
+  "decisions": {
+    "0/corpus-claim-evidence/c3": [
+      "6ff7908d54a603c9a3ff4dda1a1f2b91d9ef2754d1a8770885c91e335e0ce17e",
+      "Inventory the remaining claims across the pinned corpus, including reports without structural warnings.",
+      null,
+      null
+    ],
+    "0/corpus-claim-evidence/c4": [
+      "6ff7908d54a603c9a3ff4dda1a1f2b91d9ef2754d1a8770885c91e335e0ce17e",
+      "For each claim, verify the source and record the evidence class, reproduction outcome, limits, falsifier and affected decisions.",
+      null,
+      null
+    ],
+    "3/compiler-invalidation/c1": [
+      "8b762983624a2f1a5507b9e3d9a9236dfdd2a81d02077cb065f93081d5c9d9fb",
+      "Cold and primed verification agreed on 28 guarded-call pairs. The separate native rebuild comparison distinguished reused verification from rebuilt machine code.",
+      "r2",
+      "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md"
+    ],
+    "3/compiler-invalidation/c2": [
+      "8b762983624a2f1a5507b9e3d9a9236dfdd2a81d02077cb065f93081d5c9d9fb",
+      "Exercise compiler reuse after an edit to a consumed dependency contract. Compare artifacts, invalidated actions and cost with a fresh build and explain every false hit or avoidable miss.",
+      null,
+      null
+    ],
+    "3/incremental-build-comparison/c1": [
+      "8b762983624a2f1a5507b9e3d9a9236dfdd2a81d02077cb065f93081d5c9d9fb",
+      "The pipeline comparison records host contention, tool versions, concurrency, timing spread, solver and compiler work, and output differences across 50 paired trials.",
+      "r2",
+      "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md"
+    ],
+    "3/native-build-workloads/c1": [
+      "8b762983624a2f1a5507b9e3d9a9236dfdd2a81d02077cb065f93081d5c9d9fb",
+      "The native replay separates the shipped syscall example from generated two-function and twelve-function packages with local body and shared-contract edits.",
+      "r2",
+      "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md"
+    ],
+    "4/snapshot-mapping-recovery/c2": [
+      "1f3acafdefa6cc936e4e515c846bb60e66cd42c5002a84dbc2c71eb587d206ac",
+      "Against the same histories check snapshot mapping, required caller changes and recovery after each interrupted update across RT-19, RT-20, RT-22 and RT-23. Preserve unresolved conflicts in synthesis and respect the ADR-014 implementation deferral.",
+      "r12",
+      "research/toolchain-and-collaboration/RT-24/GIT-SPG-PUBLICATION-CUTS-01/REPORT.md"
+    ],
+    "6/provider-selection-races/c2": [
+      "0a735a9a8ac0d70d690456e409b6e8b9b4c567b0411faa9c90860e180ede0801",
+      "Interleave selection, contract edits and binding under each policy. Compare against exhaustive resolution on the active revision and record stale, ambiguous or incompatible selections and their diagnostics.",
+      null,
+      null
+    ],
+    "7/scoped-function-retrieval/c1": [
+      "24c373c82a17a7617d0a849d2ce4a302572a60707edf9834960364612cef3961",
+      "Five rankers are compared with exhaustive selection and independent fixture labels, including pending and ambiguous outcomes.",
+      "r1",
+      "research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md"
+    ]
+  },
+  "documents": {
+    "research/semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md": [
+      "SEMANTIC-RESIDUAL",
+      146
+    ],
+    "research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md": [
+      "SEMANTIC-RESIDUAL",
+      147
+    ],
+    "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md": [
+      "TOOLCHAIN-RESIDUAL",
+      46
+    ],
+    "research/toolchain-and-collaboration/RT-24/GIT-SPG-PUBLICATION-CUTS-01/REPORT.md": [
+      "TOOLCHAIN-RESIDUAL",
+      218
+    ]
+  },
+  "metrics": [
+    "| Structured | 6/36 | 8/48 | 0.0741 | 0.1667 | 0.1667 | 30/36 | 2/36 | 0/36 |",
+    "| Lexical | 36/36 | 42/48 | 0.3889 | 0.5000 | 0.6007 | 36/36 | 18/36 | 6/36 |",
+    "| Single vector | 36/36 | 41/48 | 0.3796 | 0.4444 | 0.5541 | 36/36 | 19/36 | 17/36 |",
+    "| Multi-aspect | 36/36 | 42/48 | 0.3889 | 0.5000 | 0.6007 | 36/36 | 18/36 | 6/36 |",
+    "| Hybrid | 28/36 | 30/48 | 0.2778 | 0.4352 | 0.4639 | 31/36 | 17/36 | 6/36 |"
+  ],
+  "native": {
+    "calls": 6020,
+    "elf": {
+      "default": {
+        "2 body": [
+          ".note.gnu.build-id",
+          ".rodata"
+        ],
+        "2 cold": [
+          ".note.gnu.build-id",
+          ".rodata"
+        ],
+        "2 contract": [
+          ".note.gnu.build-id",
+          ".rodata"
+        ],
+        "2 warm": [
+          ".note.gnu.build-id",
+          ".rodata"
+        ],
+        "hello warm": [
+          ".gnu_debuglink",
+          ".note.gnu.build-id",
+          ".rodata"
+        ]
+      },
+      "remap": {
+        "2 body": [],
+        "2 cold": [],
+        "2 contract": [],
+        "2 warm": [],
+        "hello warm": []
+      }
+    },
+    "rows": {
+      "Scalar 12 cold": [
+        "| Scalar 12 cold | 0.96 [0.90, 1.22] | 0.96 [0.78, 1.24] | 0 / 12 |",
+        {
+          "compiler": 81.602,
+          "solver": 49.316
+        }
+      ],
+      "Scalar 12 local body": [
+        "| Scalar 12 local body | 1.54 [1.42, 1.61] | 0.88 [0.65, 0.99] | 11 / 1 |",
+        {
+          "compiler": 80.075,
+          "solver": 48.672
+        }
+      ],
+      "Scalar 12 shared contract": [
+        "| Scalar 12 shared contract | 1.50 [1.42, 1.93] | 1.05 [0.80, 1.06] | 12 / 12 |",
+        {
+          "compiler": 81.225,
+          "solver": 53.174
+        }
+      ],
+      "Scalar 12 warm": [
+        "| Scalar 12 warm | 5.82 [5.74, 6.42] | 0.99 [0.93, 1.05] | 12 / 0 |",
+        {
+          "compiler": 79.436,
+          "solver": 51.468
+        }
+      ],
+      "Scalar 2 cold": [
+        "| Scalar 2 cold | 1.03 [0.90, 1.06] | 1.01 [0.94, 1.32] | 0 / 2 |",
+        {
+          "compiler": 93.951,
+          "solver": 45.988
+        }
+      ],
+      "Scalar 2 local body": [
+        "| Scalar 2 local body | 1.44 [1.39, 1.58] | 0.95 [0.82, 1.21] | 1 / 1 |",
+        {
+          "compiler": 94.242,
+          "solver": 46.968
+        }
+      ],
+      "Scalar 2 shared contract": [
+        "| Scalar 2 shared contract | 1.36 [1.29, 1.53] | 1.20 [0.98, 1.48] | 2 / 2 |",
+        {
+          "compiler": 94.25,
+          "solver": 48.1
+        }
+      ],
+      "Scalar 2 warm": [
+        "| Scalar 2 warm | 5.55 [3.91, 6.01] | 0.88 [0.70, 1.06] | 2 / 0 |",
+        {
+          "compiler": 93.734,
+          "solver": 46.156
+        }
+      ],
+      "Shipped cold": [
+        "| Shipped cold | 1.00 [0.87, 1.45] | 1.01 [0.73, 1.16] | 0 / 0 |",
+        {
+          "compiler": 16.019,
+          "solver": 0.0
+        }
+      ],
+      "Shipped warm": [
+        "| Shipped warm | 1.87 [1.72, 1.90] | 1.09 [0.97, 1.10] | 0 / 0 |",
+        {
+          "compiler": 18.444,
+          "solver": 0.0
+        }
+      ]
+    }
+  },
+  "paired_maps": [
+    [
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-37.json",
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-91.json",
+      [
+        "cases",
+        0,
+        "early",
+        "complete_staged_or_published_inventory"
+      ],
+      [
+        "package.json",
+        "verification_obligations.index.json",
+        "verification_obligations.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-37.json",
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-91.json",
+      [
+        "cases",
+        0,
+        "late",
+        "complete_staged_or_published_inventory"
+      ],
+      [
+        "package.json",
+        "verification_obligations.index.json",
+        "verification_obligations.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-37.json",
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-91.json",
+      [
+        "cases",
+        0,
+        "old_package_inventory"
+      ],
+      [
+        "package.json",
+        "verification_obligations.index.json",
+        "verification_obligations.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-37.json",
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-91.json",
+      [
+        "cases",
+        1,
+        "early",
+        "complete_staged_or_published_inventory"
+      ],
+      [
+        "package.json",
+        "verification_obligations.index.json",
+        "verification_obligations.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-37.json",
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-91.json",
+      [
+        "cases",
+        1,
+        "late",
+        "complete_staged_or_published_inventory"
+      ],
+      [
+        "package.json",
+        "verification_obligations.index.json",
+        "verification_obligations.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-37.json",
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-91.json",
+      [
+        "cases",
+        1,
+        "old_package_inventory"
+      ],
+      [
+        "package.json",
+        "verification_obligations.index.json",
+        "verification_obligations.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-37.json",
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-91.json",
+      [
+        "cases",
+        2,
+        "early",
+        "complete_staged_or_published_inventory"
+      ],
+      [
+        "package.json",
+        "verification_obligations.index.json",
+        "verification_obligations.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-37.json",
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-91.json",
+      [
+        "cases",
+        2,
+        "late",
+        "complete_staged_or_published_inventory"
+      ],
+      [
+        "package.json",
+        "verification_obligations.index.json",
+        "verification_obligations.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-37.json",
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-91.json",
+      [
+        "cases",
+        2,
+        "old_package_inventory"
+      ],
+      [
+        "package.json",
+        "verification_obligations.index.json",
+        "verification_obligations.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-37.json",
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-91.json",
+      [
+        "cases",
+        3,
+        "early",
+        "complete_staged_or_published_inventory"
+      ],
+      [
+        "package.json",
+        "verification_obligations.index.json",
+        "verification_obligations.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-37.json",
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-91.json",
+      [
+        "cases",
+        3,
+        "late",
+        "complete_staged_or_published_inventory"
+      ],
+      [
+        "package.json",
+        "verification_obligations.index.json",
+        "verification_obligations.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-37.json",
+      "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/raw-91.json",
+      [
+        "cases",
+        3,
+        "old_package_inventory"
+      ],
+      [
+        "package.json",
+        "verification_obligations.index.json",
+        "verification_obligations.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/TRACKED-PACKAGE-SYNC-COST-01/evidence.json",
+      "research/toolchain-and-collaboration/RT-19/TRACKED-PACKAGE-SYNC-COST-01/replay-91.json",
+      [
+        "imports",
+        "branch",
+        "observed",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/TRACKED-PACKAGE-SYNC-COST-01/evidence.json",
+      "research/toolchain-and-collaboration/RT-19/TRACKED-PACKAGE-SYNC-COST-01/replay-91.json",
+      [
+        "imports",
+        "branch_and_receipt",
+        "observed",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/TRACKED-PACKAGE-SYNC-COST-01/evidence.json",
+      "research/toolchain-and-collaboration/RT-19/TRACKED-PACKAGE-SYNC-COST-01/replay-91.json",
+      [
+        "producer_inputs",
+        "packages",
+        "provider42",
+        "artifact",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-19/TRACKED-PACKAGE-SYNC-COST-01/evidence.json",
+      "research/toolchain-and-collaboration/RT-19/TRACKED-PACKAGE-SYNC-COST-01/replay-91.json",
+      [
+        "producer_inputs",
+        "packages",
+        "provider43",
+        "artifact",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-OMISSIONS-01/evidence-37.json",
+      "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-OMISSIONS-01/evidence-91.json",
+      [
+        "cases",
+        "bind",
+        "git",
+        "files"
+      ],
+      [
+        "ordinary_caller_revision/bindings.index.json",
+        "ordinary_caller_revision/bindings.json",
+        "ordinary_caller_revision/contract_rules.index.json",
+        "ordinary_caller_revision/contract_rules.json",
+        "ordinary_caller_revision/contracts.index.json",
+        "ordinary_caller_revision/contracts.json",
+        "ordinary_caller_revision/functions.index.json",
+        "ordinary_caller_revision/functions.json",
+        "ordinary_caller_revision/interfaces.index.json",
+        "ordinary_caller_revision/interfaces.json",
+        "ordinary_caller_revision/package.json",
+        "ordinary_caller_revision/verification_obligations.index.json",
+        "ordinary_caller_revision/verification_obligations.json",
+        "ordinary_caller_revision/verification_runs.index.json",
+        "ordinary_caller_revision/verification_runs.json",
+        "ordinary_caller_revision/versions.index.json",
+        "ordinary_caller_revision/versions.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-OMISSIONS-01/evidence-37.json",
+      "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-OMISSIONS-01/evidence-91.json",
+      [
+        "cases",
+        "complete",
+        "git",
+        "files"
+      ],
+      [
+        "ordinary_caller_revision/bindings.index.json",
+        "ordinary_caller_revision/bindings.json",
+        "ordinary_caller_revision/contract_rules.index.json",
+        "ordinary_caller_revision/contract_rules.json",
+        "ordinary_caller_revision/contracts.index.json",
+        "ordinary_caller_revision/contracts.json",
+        "ordinary_caller_revision/functions.index.json",
+        "ordinary_caller_revision/functions.json",
+        "ordinary_caller_revision/interfaces.index.json",
+        "ordinary_caller_revision/interfaces.json",
+        "ordinary_caller_revision/package.json",
+        "ordinary_caller_revision/verification_obligations.index.json",
+        "ordinary_caller_revision/verification_obligations.json",
+        "ordinary_caller_revision/verification_runs.index.json",
+        "ordinary_caller_revision/verification_runs.json",
+        "ordinary_caller_revision/versions.index.json",
+        "ordinary_caller_revision/versions.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-OMISSIONS-01/evidence-37.json",
+      "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-OMISSIONS-01/evidence-91.json",
+      [
+        "cases",
+        "set_entry_point",
+        "git",
+        "files"
+      ],
+      [
+        "ordinary_caller_revision/bindings.index.json",
+        "ordinary_caller_revision/bindings.json",
+        "ordinary_caller_revision/contract_rules.index.json",
+        "ordinary_caller_revision/contract_rules.json",
+        "ordinary_caller_revision/contracts.index.json",
+        "ordinary_caller_revision/contracts.json",
+        "ordinary_caller_revision/functions.index.json",
+        "ordinary_caller_revision/functions.json",
+        "ordinary_caller_revision/interfaces.index.json",
+        "ordinary_caller_revision/interfaces.json",
+        "ordinary_caller_revision/package.json",
+        "ordinary_caller_revision/verification_obligations.index.json",
+        "ordinary_caller_revision/verification_obligations.json",
+        "ordinary_caller_revision/verification_runs.index.json",
+        "ordinary_caller_revision/verification_runs.json",
+        "ordinary_caller_revision/versions.index.json",
+        "ordinary_caller_revision/versions.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-37.json",
+      "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-91.json",
+      [
+        "results",
+        "accepted_sibling",
+        "git",
+        "files"
+      ],
+      [
+        "ordinary_caller_revision/bindings.index.json",
+        "ordinary_caller_revision/bindings.json",
+        "ordinary_caller_revision/contract_rules.index.json",
+        "ordinary_caller_revision/contract_rules.json",
+        "ordinary_caller_revision/contracts.index.json",
+        "ordinary_caller_revision/contracts.json",
+        "ordinary_caller_revision/functions.index.json",
+        "ordinary_caller_revision/functions.json",
+        "ordinary_caller_revision/interfaces.index.json",
+        "ordinary_caller_revision/interfaces.json",
+        "ordinary_caller_revision/package.json",
+        "ordinary_caller_revision/verification_obligations.index.json",
+        "ordinary_caller_revision/verification_obligations.json",
+        "ordinary_caller_revision/verification_runs.index.json",
+        "ordinary_caller_revision/verification_runs.json",
+        "ordinary_caller_revision/versions.index.json",
+        "ordinary_caller_revision/versions.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-37.json",
+      "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/evidence-91.json",
+      [
+        "results",
+        "base",
+        "git",
+        "files"
+      ],
+      [
+        "ordinary_caller_revision/bindings.index.json",
+        "ordinary_caller_revision/bindings.json",
+        "ordinary_caller_revision/contract_rules.index.json",
+        "ordinary_caller_revision/contract_rules.json",
+        "ordinary_caller_revision/contracts.index.json",
+        "ordinary_caller_revision/contracts.json",
+        "ordinary_caller_revision/functions.index.json",
+        "ordinary_caller_revision/functions.json",
+        "ordinary_caller_revision/interfaces.index.json",
+        "ordinary_caller_revision/interfaces.json",
+        "ordinary_caller_revision/package.json",
+        "ordinary_caller_revision/verification_obligations.index.json",
+        "ordinary_caller_revision/verification_obligations.json",
+        "ordinary_caller_revision/verification_runs.index.json",
+        "ordinary_caller_revision/verification_runs.json",
+        "ordinary_caller_revision/versions.index.json",
+        "ordinary_caller_revision/versions.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/replay-91.json",
+      [
+        "cold_imports",
+        "ancestor",
+        "observed",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/replay-91.json",
+      [
+        "cold_imports",
+        "left",
+        "observed",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/replay-91.json",
+      [
+        "cold_imports",
+        "right",
+        "observed",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/replay-91.json",
+      [
+        "histories",
+        "ancestor",
+        "artifact",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/replay-91.json",
+      [
+        "histories",
+        "left",
+        "artifact",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/replay-91.json",
+      [
+        "histories",
+        "right",
+        "artifact",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/GIT-TRACKED-PACKAGE-RECOVERY-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/GIT-TRACKED-PACKAGE-RECOVERY-01/replay-91.json",
+      [
+        "generations",
+        0,
+        "observed",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/GIT-TRACKED-PACKAGE-RECOVERY-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/GIT-TRACKED-PACKAGE-RECOVERY-01/replay-91.json",
+      [
+        "generations",
+        1,
+        "observed",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/GIT-TRACKED-PACKAGE-RECOVERY-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/GIT-TRACKED-PACKAGE-RECOVERY-01/replay-91.json",
+      [
+        "generations",
+        2,
+        "observed",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/GIT-TRACKED-PACKAGE-RECOVERY-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/GIT-TRACKED-PACKAGE-RECOVERY-01/replay-91.json",
+      [
+        "generations",
+        4,
+        "observed",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/ORDINARY-COMPOSITION-CUTS-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/ORDINARY-COMPOSITION-CUTS-01/replay-91.json",
+      [
+        "producer_artifacts",
+        "provider42",
+        "artifact",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/ORDINARY-COMPOSITION-CUTS-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/ORDINARY-COMPOSITION-CUTS-01/replay-91.json",
+      [
+        "producer_artifacts",
+        "provider43",
+        "artifact",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/ORDINARY-WORKTREE-MAPPING-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/ORDINARY-WORKTREE-MAPPING-01/replay-91.json",
+      [
+        "ordinary_toolchain",
+        "versions",
+        0,
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/ORDINARY-WORKTREE-MAPPING-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/ORDINARY-WORKTREE-MAPPING-01/replay-91.json",
+      [
+        "ordinary_toolchain",
+        "versions",
+        1,
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/SHALLOW-DIVERGENT-LINEAGE-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/SHALLOW-DIVERGENT-LINEAGE-01/replay-91.json",
+      [
+        "same_spg_after_hydration",
+        "left",
+        "selected",
+        "mapping",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    [
+      "research/toolchain-and-collaboration/RT-24/SHALLOW-DIVERGENT-LINEAGE-01/replay-37.json",
+      "research/toolchain-and-collaboration/RT-24/SHALLOW-DIVERGENT-LINEAGE-01/replay-91.json",
+      [
+        "same_spg_after_hydration",
+        "right",
+        "selected",
+        "mapping",
+        "export_files"
+      ],
+      [
+        "package.json",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ]
+  ],
+  "previous": "12a6062f337bea263ae42887c436748b7a4be011",
+  "proposals": {
+    "baseline": "696c0a627d794b880b86c4d693e190baf183d789",
+    "mvp": "c0559cb12469f876e7f5143798cad71e6f841480",
+    "rows": {
+      "R35-01": [
+        "research/semantic-representation/RT-35/MVP-RELATIONAL-SCHEMA-DIAGRAM.md",
+        88,
+        90,
+        "2af4f925094fbb3a6d0f3e4e37c203129b5ada7eb22ef0e026e145267bd6ec76",
+        "proposal_and_existing_scope",
+        [
+          "ADR-020",
+          "LL-003"
+        ]
+      ],
+      "R35-02": [
+        "research/semantic-representation/RT-35/MVP-RELATIONAL-SCHEMA-DIAGRAM.md",
+        91,
+        93,
+        "ec8044f76637e629c889fd20666bfb4fce23cd01f7b1a33a3fb2da1002323097",
+        "proposal_and_existing_scope",
+        [
+          "ADR-074"
+        ]
+      ],
+      "R35-03": [
+        "research/semantic-representation/RT-35/MVP-RELATIONAL-SCHEMA-DIAGRAM.md",
+        94,
+        95,
+        "fe14268cdb0097ac6f43dd5ed9d7507c9803642a9249c24b3468df519653342e",
+        "proposal_and_existing_scope",
+        [
+          "ADR-020"
+        ]
+      ],
+      "R35-39": [
+        "research/semantic-representation/RT-35/RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md",
+        16,
+        42,
+        "3e03b0b71f13c17e76e343f2bb427fd58a31fbd4fb3d3e26be80d9400d2b7490",
+        "proposal_and_existing_scope",
+        [
+          "LL-003",
+          "ADR-020"
+        ]
+      ],
+      "R35-40": [
+        "research/semantic-representation/RT-35/RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md",
+        49,
+        52,
+        "33c4e4c1ae89c9a0ee472877be8761168bb77c66350b3d3c778c3049574159af",
+        "proposal_and_existing_scope",
+        [
+          "LL-003",
+          "ADR-020"
+        ]
+      ],
+      "R35-41": [
+        "research/semantic-representation/RT-35/RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md",
+        179,
+        199,
+        "0290415f33558e384b74dd86868cbb6e8e2899500a848bd77c2f118e7ae7cb98",
+        "open_capability",
+        [
+          "LL-003"
+        ]
+      ]
+    },
+    "scalar": "4d5a9ec2500a03b19c318741687fb98c14bbb3196a6f44eeca5b8819bbde2f8d",
+    "trace": "402a557b6db826db4cc2ec9615156e39f96b0b0cd64ac29ce0167faa1026fc4a",
+    "witness": [
+      "acba89b187e917f8043526aa0870b736ba3ce45a923df17fbd033da570945822",
+      "8f348cc0c2f069a1da80581af99fe33f417bcf3a0b0a86777bfbb632e41d2342",
+      "8e59c856e41be5b6c81b3b2aafedcd98018968f08098755fda0c1386ea2c8fbd"
+    ]
+  },
+  "provenance": {
+    "controls": [
+      [
+        "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+        "agent-test-tasks/t04_mutations.py",
+        "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/evidence.json",
+        "source_sha256",
+        "t04_mutations.py",
+        "249f432e65c308ff659d4894fe20a74d12ef42df40c593a93a9b21f73fe77547"
+      ],
+      [
+        "6361ff9c47719d6feb24b5839236895a4e2dd55b",
+        "agent-test-tasks/t51_control.py",
+        "research/language-design/RT-01/T51-PUBLICATION-QUALIFICATION-01/evidence.json",
+        "sources",
+        "t51_control.py",
+        "b223bce8eb874b4490e2164a0731ca7ebf5a1c2f41b4fa0b760061ff63b17e53"
+      ]
+    ],
+    "counts": {
+      "adapted": [
+        1,
+        1
+      ],
+      "alias": [
+        3,
+        3
+      ],
+      "binary": [
+        1,
+        1
+      ],
+      "copresent": [
+        99,
+        87
+      ],
+      "dafny": [
+        8,
+        5
+      ],
+      "digest-map": [
+        7067,
+        802
+      ],
+      "frontend": [
+        4,
+        4
+      ],
+      "historical": [
+        3,
+        3
+      ],
+      "local": [
+        5,
+        3
+      ],
+      "lowered": [
+        4,
+        1
+      ],
+      "reconstructed": [
+        7,
+        2
+      ],
+      "release-or-header": [
+        392,
+        159
+      ],
+      "runtime-input": [
+        112,
+        59
+      ],
+      "template": [
+        3,
+        3
+      ]
+    },
+    "groups": 462,
+    "ledgers": {
+      "research/research-management/RT-00/COMPILER-RESIDUAL-01/ledger.json": "a13f71be54a4b20d18af1a37fffb2aa5681f0764431f301f7accd4e4d12c3398",
+      "research/research-management/RT-00/FORMAL-CLAIMS-01/ledger.json": "caf5b1dfd9704aeb4bd95fa5fe8de25f252624ddd02b8f902ca57b0620045462",
+      "research/research-management/RT-00/FORMAL-RESIDUAL-01/ledger.json": "3505d6d57e05ab2ebcb833ea223b33eaff16ffad67663d70e170498e7da5ff71",
+      "research/research-management/RT-00/LANGUAGE-RESIDUAL-01/ledger.json": "20e85cfae326df43466906e3998ee6f12d3e3498cc81a56a503e73e746b171e2",
+      "research/research-management/RT-00/MANAGEMENT-RESIDUAL-01/ledger.json": "4cc3da3c7c9de859d3e8a41ab39a82547bce09bb22cdeb82225cd57692432172",
+      "research/research-management/RT-00/RT33-RESIDUAL-01/ledger.json": "785cb560f11093d18beeec59a5c6f96f0ac9df2336e28c3a041559059cf29120",
+      "research/research-management/RT-00/RUNTIME-RESIDUAL-01/ledger.json": "2856a2dc2688b5d4e625d9cfd423c5c94496e6db1d197862496cbe30a736b095",
+      "research/research-management/RT-00/SEMANTIC-RESIDUAL-01/ledger.json": "5e8c095d24e15e5f9cfcb40d725a5cdfc765ecdc66cca6091dc054dbe5238bee",
+      "research/research-management/RT-00/TOOLCHAIN-RESIDUAL-01/ledger.json": "f75331a8ec976bcee3ed1ab09015444a8697744fc2835cda5f634622d41f16a1"
+    },
+    "public": {
+      "blobs": 10217,
+      "excluded": 87,
+      "hits": {},
+      "paths": 10379
+    },
+    "receipts": 149
+  },
+  "publication": {
+    "json after_export": [
+      "9aa7bf7391c5d3f4cafc69dced60711edaf029bd",
+      "a391f32b5f43be971ddd02bb7b8c822d33a7af7e",
+      25,
+      []
+    ],
+    "json after_pending": [
+      "9aa7bf7391c5d3f4cafc69dced60711edaf029bd",
+      "79d74805f42070e1bc7d8a811da284e5e69c9735",
+      25,
+      [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    "sqlite after_export": [
+      "3401ed2845c4f9a374bca5e8a030a2b0de3eefe7",
+      "d9adc30c0e03a0754a3d21dba66f96677ebaa076",
+      25,
+      []
+    ],
+    "sqlite after_pending": [
+      "3401ed2845c4f9a374bca5e8a030a2b0de3eefe7",
+      "2f3cfe8c152a007efcb61be2ef0aed63b38fbd50",
+      25,
+      [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ]
+  },
+  "ranking": {
+    "positions": [
+      [
+        "absolute sign-free value",
+        "core",
+        "structured",
+        [
+          1
+        ],
+        []
+      ],
+      [
+        "absolute sign-free value",
+        "core",
+        "lexical",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "absolute sign-free value",
+        "core",
+        "single_vector",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "absolute sign-free value",
+        "core",
+        "multi_aspect",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "absolute sign-free value",
+        "core",
+        "hybrid",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "absolute sign-free value",
+        "extended",
+        "structured",
+        [
+          1,
+          2
+        ],
+        []
+      ],
+      [
+        "absolute sign-free value",
+        "extended",
+        "lexical",
+        [
+          2,
+          16
+        ],
+        []
+      ],
+      [
+        "absolute sign-free value",
+        "extended",
+        "single_vector",
+        [
+          2,
+          33
+        ],
+        []
+      ],
+      [
+        "absolute sign-free value",
+        "extended",
+        "multi_aspect",
+        [
+          2,
+          8
+        ],
+        []
+      ],
+      [
+        "absolute sign-free value",
+        "extended",
+        "hybrid",
+        [
+          1,
+          6
+        ],
+        []
+      ],
+      [
+        "absolute sign-free value",
+        "review",
+        "structured",
+        [
+          1
+        ],
+        [
+          7
+        ]
+      ],
+      [
+        "absolute sign-free value",
+        "review",
+        "lexical",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "absolute sign-free value",
+        "review",
+        "single_vector",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "absolute sign-free value",
+        "review",
+        "multi_aspect",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "absolute sign-free value",
+        "review",
+        "hybrid",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "distance from zero",
+        "core",
+        "structured",
+        [
+          1
+        ],
+        []
+      ],
+      [
+        "distance from zero",
+        "core",
+        "lexical",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "distance from zero",
+        "core",
+        "single_vector",
+        [
+          3
+        ],
+        []
+      ],
+      [
+        "distance from zero",
+        "core",
+        "multi_aspect",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "distance from zero",
+        "core",
+        "hybrid",
+        [
+          1
+        ],
+        []
+      ],
+      [
+        "distance from zero",
+        "extended",
+        "structured",
+        [
+          1,
+          2
+        ],
+        []
+      ],
+      [
+        "distance from zero",
+        "extended",
+        "lexical",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "distance from zero",
+        "extended",
+        "single_vector",
+        [
+          3,
+          4
+        ],
+        []
+      ],
+      [
+        "distance from zero",
+        "extended",
+        "multi_aspect",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "distance from zero",
+        "extended",
+        "hybrid",
+        [
+          1,
+          3
+        ],
+        []
+      ],
+      [
+        "distance from zero",
+        "review",
+        "structured",
+        [
+          1
+        ],
+        [
+          7
+        ]
+      ],
+      [
+        "distance from zero",
+        "review",
+        "lexical",
+        [
+          2
+        ],
+        [
+          9
+        ]
+      ],
+      [
+        "distance from zero",
+        "review",
+        "single_vector",
+        [
+          3
+        ],
+        [
+          29
+        ]
+      ],
+      [
+        "distance from zero",
+        "review",
+        "multi_aspect",
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ],
+      [
+        "distance from zero",
+        "review",
+        "hybrid",
+        [
+          1
+        ],
+        [
+          9
+        ]
+      ],
+      [
+        "clamp negative values",
+        "core",
+        "structured",
+        [
+          7
+        ],
+        []
+      ],
+      [
+        "clamp negative values",
+        "core",
+        "lexical",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "clamp negative values",
+        "core",
+        "single_vector",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "clamp negative values",
+        "core",
+        "multi_aspect",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "clamp negative values",
+        "core",
+        "hybrid",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "clamp negative values",
+        "extended",
+        "structured",
+        [
+          8,
+          9
+        ],
+        []
+      ],
+      [
+        "clamp negative values",
+        "extended",
+        "lexical",
+        [
+          2,
+          15
+        ],
+        []
+      ],
+      [
+        "clamp negative values",
+        "extended",
+        "single_vector",
+        [
+          2,
+          23
+        ],
+        []
+      ],
+      [
+        "clamp negative values",
+        "extended",
+        "multi_aspect",
+        [
+          2,
+          8
+        ],
+        []
+      ],
+      [
+        "clamp negative values",
+        "extended",
+        "hybrid",
+        [
+          2,
+          12
+        ],
+        []
+      ],
+      [
+        "clamp negative values",
+        "review",
+        "structured",
+        [
+          8
+        ],
+        [
+          14
+        ]
+      ],
+      [
+        "clamp negative values",
+        "review",
+        "lexical",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "clamp negative values",
+        "review",
+        "single_vector",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "clamp negative values",
+        "review",
+        "multi_aspect",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "clamp negative values",
+        "review",
+        "hybrid",
+        [
+          2
+        ],
+        [
+          9
+        ]
+      ],
+      [
+        "floor at zero",
+        "core",
+        "structured",
+        [
+          7
+        ],
+        []
+      ],
+      [
+        "floor at zero",
+        "core",
+        "lexical",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "floor at zero",
+        "core",
+        "single_vector",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "floor at zero",
+        "core",
+        "multi_aspect",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "floor at zero",
+        "core",
+        "hybrid",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "floor at zero",
+        "extended",
+        "structured",
+        [
+          8,
+          9
+        ],
+        []
+      ],
+      [
+        "floor at zero",
+        "extended",
+        "lexical",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "floor at zero",
+        "extended",
+        "single_vector",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "floor at zero",
+        "extended",
+        "multi_aspect",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "floor at zero",
+        "extended",
+        "hybrid",
+        [
+          1,
+          3
+        ],
+        []
+      ],
+      [
+        "floor at zero",
+        "review",
+        "structured",
+        [
+          8
+        ],
+        [
+          14
+        ]
+      ],
+      [
+        "floor at zero",
+        "review",
+        "lexical",
+        [
+          2
+        ],
+        [
+          15
+        ]
+      ],
+      [
+        "floor at zero",
+        "review",
+        "single_vector",
+        [
+          2
+        ],
+        [
+          8
+        ]
+      ],
+      [
+        "floor at zero",
+        "review",
+        "multi_aspect",
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ],
+      [
+        "floor at zero",
+        "review",
+        "hybrid",
+        [
+          2
+        ],
+        [
+          14
+        ]
+      ],
+      [
+        "increment integer",
+        "core",
+        "structured",
+        [
+          31
+        ],
+        []
+      ],
+      [
+        "increment integer",
+        "core",
+        "lexical",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "increment integer",
+        "core",
+        "single_vector",
+        [
+          3
+        ],
+        []
+      ],
+      [
+        "increment integer",
+        "core",
+        "multi_aspect",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "increment integer",
+        "core",
+        "hybrid",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "increment integer",
+        "extended",
+        "structured",
+        [
+          36,
+          37
+        ],
+        []
+      ],
+      [
+        "increment integer",
+        "extended",
+        "lexical",
+        [
+          2,
+          33
+        ],
+        []
+      ],
+      [
+        "increment integer",
+        "extended",
+        "single_vector",
+        [
+          3,
+          4
+        ],
+        []
+      ],
+      [
+        "increment integer",
+        "extended",
+        "multi_aspect",
+        [
+          2,
+          7
+        ],
+        []
+      ],
+      [
+        "increment integer",
+        "extended",
+        "hybrid",
+        [
+          2,
+          26
+        ],
+        []
+      ],
+      [
+        "increment integer",
+        "review",
+        "structured",
+        [
+          36
+        ],
+        [
+          42
+        ]
+      ],
+      [
+        "increment integer",
+        "review",
+        "lexical",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "increment integer",
+        "review",
+        "single_vector",
+        [
+          3
+        ],
+        [
+          7
+        ]
+      ],
+      [
+        "increment integer",
+        "review",
+        "multi_aspect",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "increment integer",
+        "review",
+        "hybrid",
+        [
+          2
+        ],
+        [
+          8
+        ]
+      ],
+      [
+        "next counting value",
+        "core",
+        "structured",
+        [
+          31
+        ],
+        []
+      ],
+      [
+        "next counting value",
+        "core",
+        "lexical",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "next counting value",
+        "core",
+        "single_vector",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "next counting value",
+        "core",
+        "multi_aspect",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "next counting value",
+        "core",
+        "hybrid",
+        [
+          5
+        ],
+        []
+      ],
+      [
+        "next counting value",
+        "extended",
+        "structured",
+        [
+          36,
+          37
+        ],
+        []
+      ],
+      [
+        "next counting value",
+        "extended",
+        "lexical",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "next counting value",
+        "extended",
+        "single_vector",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "next counting value",
+        "extended",
+        "multi_aspect",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "next counting value",
+        "extended",
+        "hybrid",
+        [
+          5,
+          8
+        ],
+        []
+      ],
+      [
+        "next counting value",
+        "review",
+        "structured",
+        [
+          36
+        ],
+        [
+          42
+        ]
+      ],
+      [
+        "next counting value",
+        "review",
+        "lexical",
+        [
+          2
+        ],
+        [
+          47
+        ]
+      ],
+      [
+        "next counting value",
+        "review",
+        "single_vector",
+        [
+          2
+        ],
+        [
+          9
+        ]
+      ],
+      [
+        "next counting value",
+        "review",
+        "multi_aspect",
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ],
+      [
+        "next counting value",
+        "review",
+        "hybrid",
+        [
+          6
+        ],
+        [
+          27
+        ]
+      ],
+      [
+        "double input",
+        "core",
+        "structured",
+        [
+          13
+        ],
+        []
+      ],
+      [
+        "double input",
+        "core",
+        "lexical",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "double input",
+        "core",
+        "single_vector",
+        [
+          3
+        ],
+        []
+      ],
+      [
+        "double input",
+        "core",
+        "multi_aspect",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "double input",
+        "core",
+        "hybrid",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "double input",
+        "extended",
+        "structured",
+        [
+          15,
+          16
+        ],
+        []
+      ],
+      [
+        "double input",
+        "extended",
+        "lexical",
+        [
+          2,
+          29
+        ],
+        []
+      ],
+      [
+        "double input",
+        "extended",
+        "single_vector",
+        [
+          3,
+          35
+        ],
+        []
+      ],
+      [
+        "double input",
+        "extended",
+        "multi_aspect",
+        [
+          2,
+          8
+        ],
+        []
+      ],
+      [
+        "double input",
+        "extended",
+        "hybrid",
+        [
+          2,
+          17
+        ],
+        []
+      ],
+      [
+        "double input",
+        "review",
+        "structured",
+        [
+          15
+        ],
+        [
+          21
+        ]
+      ],
+      [
+        "double input",
+        "review",
+        "lexical",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "double input",
+        "review",
+        "single_vector",
+        [
+          3
+        ],
+        [
+          7
+        ]
+      ],
+      [
+        "double input",
+        "review",
+        "multi_aspect",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "double input",
+        "review",
+        "hybrid",
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ],
+      [
+        "scale by two",
+        "core",
+        "structured",
+        [
+          13
+        ],
+        []
+      ],
+      [
+        "scale by two",
+        "core",
+        "lexical",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "scale by two",
+        "core",
+        "single_vector",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "scale by two",
+        "core",
+        "multi_aspect",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "scale by two",
+        "core",
+        "hybrid",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "scale by two",
+        "extended",
+        "structured",
+        [
+          15,
+          16
+        ],
+        []
+      ],
+      [
+        "scale by two",
+        "extended",
+        "lexical",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "scale by two",
+        "extended",
+        "single_vector",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "scale by two",
+        "extended",
+        "multi_aspect",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "scale by two",
+        "extended",
+        "hybrid",
+        [
+          2,
+          4
+        ],
+        []
+      ],
+      [
+        "scale by two",
+        "review",
+        "structured",
+        [
+          15
+        ],
+        [
+          21
+        ]
+      ],
+      [
+        "scale by two",
+        "review",
+        "lexical",
+        [
+          2
+        ],
+        [
+          25
+        ]
+      ],
+      [
+        "scale by two",
+        "review",
+        "single_vector",
+        [
+          2
+        ],
+        [
+          29
+        ]
+      ],
+      [
+        "scale by two",
+        "review",
+        "multi_aspect",
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ],
+      [
+        "scale by two",
+        "review",
+        "hybrid",
+        [
+          3
+        ],
+        [
+          20
+        ]
+      ],
+      [
+        "classify sign",
+        "core",
+        "structured",
+        [
+          19
+        ],
+        []
+      ],
+      [
+        "classify sign",
+        "core",
+        "lexical",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "classify sign",
+        "core",
+        "single_vector",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "classify sign",
+        "core",
+        "multi_aspect",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "classify sign",
+        "core",
+        "hybrid",
+        [
+          3
+        ],
+        []
+      ],
+      [
+        "classify sign",
+        "extended",
+        "structured",
+        [
+          22,
+          23
+        ],
+        []
+      ],
+      [
+        "classify sign",
+        "extended",
+        "lexical",
+        [
+          2,
+          31
+        ],
+        []
+      ],
+      [
+        "classify sign",
+        "extended",
+        "single_vector",
+        [
+          2,
+          37
+        ],
+        []
+      ],
+      [
+        "classify sign",
+        "extended",
+        "multi_aspect",
+        [
+          2,
+          8
+        ],
+        []
+      ],
+      [
+        "classify sign",
+        "extended",
+        "hybrid",
+        [
+          3,
+          21
+        ],
+        []
+      ],
+      [
+        "classify sign",
+        "review",
+        "structured",
+        [
+          22
+        ],
+        [
+          28
+        ]
+      ],
+      [
+        "classify sign",
+        "review",
+        "lexical",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "classify sign",
+        "review",
+        "single_vector",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "classify sign",
+        "review",
+        "multi_aspect",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "classify sign",
+        "review",
+        "hybrid",
+        [
+          3
+        ],
+        [
+          12
+        ]
+      ],
+      [
+        "identify polarity",
+        "core",
+        "structured",
+        [
+          19
+        ],
+        []
+      ],
+      [
+        "identify polarity",
+        "core",
+        "lexical",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "identify polarity",
+        "core",
+        "single_vector",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "identify polarity",
+        "core",
+        "multi_aspect",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "identify polarity",
+        "core",
+        "hybrid",
+        [
+          5
+        ],
+        []
+      ],
+      [
+        "identify polarity",
+        "extended",
+        "structured",
+        [
+          22,
+          23
+        ],
+        []
+      ],
+      [
+        "identify polarity",
+        "extended",
+        "lexical",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "identify polarity",
+        "extended",
+        "single_vector",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "identify polarity",
+        "extended",
+        "multi_aspect",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "identify polarity",
+        "extended",
+        "hybrid",
+        [
+          4,
+          6
+        ],
+        []
+      ],
+      [
+        "identify polarity",
+        "review",
+        "structured",
+        [
+          22
+        ],
+        [
+          28
+        ]
+      ],
+      [
+        "identify polarity",
+        "review",
+        "lexical",
+        [
+          2
+        ],
+        [
+          31
+        ]
+      ],
+      [
+        "identify polarity",
+        "review",
+        "single_vector",
+        [
+          2
+        ],
+        [
+          21
+        ]
+      ],
+      [
+        "identify polarity",
+        "review",
+        "multi_aspect",
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ],
+      [
+        "identify polarity",
+        "review",
+        "hybrid",
+        [
+          5
+        ],
+        [
+          21
+        ]
+      ],
+      [
+        "square input",
+        "core",
+        "structured",
+        [
+          25
+        ],
+        []
+      ],
+      [
+        "square input",
+        "core",
+        "lexical",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "square input",
+        "core",
+        "single_vector",
+        [
+          3
+        ],
+        []
+      ],
+      [
+        "square input",
+        "core",
+        "multi_aspect",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "square input",
+        "core",
+        "hybrid",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "square input",
+        "extended",
+        "structured",
+        [
+          29,
+          30
+        ],
+        []
+      ],
+      [
+        "square input",
+        "extended",
+        "lexical",
+        [
+          2,
+          39
+        ],
+        []
+      ],
+      [
+        "square input",
+        "extended",
+        "single_vector",
+        [
+          3,
+          39
+        ],
+        []
+      ],
+      [
+        "square input",
+        "extended",
+        "multi_aspect",
+        [
+          2,
+          8
+        ],
+        []
+      ],
+      [
+        "square input",
+        "extended",
+        "hybrid",
+        [
+          2,
+          27
+        ],
+        []
+      ],
+      [
+        "square input",
+        "review",
+        "structured",
+        [
+          29
+        ],
+        [
+          35
+        ]
+      ],
+      [
+        "square input",
+        "review",
+        "lexical",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "square input",
+        "review",
+        "single_vector",
+        [
+          3
+        ],
+        [
+          7
+        ]
+      ],
+      [
+        "square input",
+        "review",
+        "multi_aspect",
+        [
+          2
+        ],
+        [
+          6
+        ]
+      ],
+      [
+        "square input",
+        "review",
+        "hybrid",
+        [
+          2
+        ],
+        [
+          11
+        ]
+      ],
+      [
+        "multiply by itself",
+        "core",
+        "structured",
+        [
+          25
+        ],
+        []
+      ],
+      [
+        "multiply by itself",
+        "core",
+        "lexical",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "multiply by itself",
+        "core",
+        "single_vector",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "multiply by itself",
+        "core",
+        "multi_aspect",
+        [
+          2
+        ],
+        []
+      ],
+      [
+        "multiply by itself",
+        "core",
+        "hybrid",
+        [
+          4
+        ],
+        []
+      ],
+      [
+        "multiply by itself",
+        "extended",
+        "structured",
+        [
+          29,
+          30
+        ],
+        []
+      ],
+      [
+        "multiply by itself",
+        "extended",
+        "lexical",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "multiply by itself",
+        "extended",
+        "single_vector",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "multiply by itself",
+        "extended",
+        "multi_aspect",
+        [
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        "multiply by itself",
+        "extended",
+        "hybrid",
+        [
+          3,
+          6
+        ],
+        []
+      ],
+      [
+        "multiply by itself",
+        "review",
+        "structured",
+        [
+          29
+        ],
+        [
+          35
+        ]
+      ],
+      [
+        "multiply by itself",
+        "review",
+        "lexical",
+        [
+          2
+        ],
+        [
+          39
+        ]
+      ],
+      [
+        "multiply by itself",
+        "review",
+        "single_vector",
+        [
+          2
+        ],
+        [
+          34
+        ]
+      ],
+      [
+        "multiply by itself",
+        "review",
+        "multi_aspect",
+        [
+          2
+        ],
+        [
+          7
+        ]
+      ],
+      [
+        "multiply by itself",
+        "review",
+        "hybrid",
+        [
+          4
+        ],
+        [
+          25
+        ]
+      ]
+    ],
+    "stable": {
+      "hybrid": 27,
+      "lexical": 47,
+      "multi_aspect": 8,
+      "single_vector": 39,
+      "structured": 42
+    }
+  },
+  "sources": {
+    "PLAN.md": "ac64b62d9111c9ee81940ecf6c6db69f2f8f5fa79b1ee279e23d24d48a0f8441",
+    "draft/adr/014-git-semantic-merge.md": "4530a402d0f3e2a56d7a634e8e446c64f47976c3b99fbf5c7f5aaf7fe50e3e50",
+    "draft/adr/020-immutable-objects-and-implhash-calls.md": "82b6760eaf3ea40948781441165a4eced929b957ac1d5aae73dc4544a9e813bd",
+    "draft/adr/074-bodyhash-and-duplicate-discovery.md": "50b1881169dcb1fa88248582cfadb2d3e208092cb4391856f36a840f73b5c08d",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea",
+    "research/compiler-and-translation/RT-13/DIRECT-NATIVE-THRESHOLD-01/run.py": "e677f101e0ba4bbfa7ce58f95679e157e9f64959d294ebf1380b43a5d0d6d80a",
+    "research/compiler-and-translation/RT-13/FFI-AGGREGATE-CROSS-ABI-01/run.py": "78074fbf11d1a7193afd5fbe4c4857e05c20795d063bd420518cee3a1669e6ec",
+    "research/compiler-and-translation/RT-13/FFI-CROSS-BUILD-CACHE-01/run.py": "2c5b1220656466caf7a4d171bc214ee97b7b1c9ed8a1bac7ba5313fb5b619c82",
+    "research/compiler-and-translation/RT-13/FFI-HEADER-IMPORT-01/run.py": "18087236b9d511ee6975af509463e7b2570ec9ca40f23a268faffa0630fba623",
+    "research/compiler-and-translation/RT-13/JIT-MATERIALIZATION-01/run.py": "2809b03be696eade7080c268d73be42894d2de02faf40e13bebc9b90625f4414",
+    "research/runtime-and-systems/RT-25/DARWIN-CONCURRENT-01/run.py": "630a13e67a4db44b32702be1bb1c9443fd4af127fef26d60adfa599ae8df5f8a",
+    "research/semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md": "3fa6b372833144f5d1b58221e885b5fc17c71727abde0b547e68a051c073ae1a",
+    "research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md": "8ef724d93eeafb8a74747cd22dd7122933101879b28955861aec72e1d666aa5f",
+    "research/semantic-representation/RT-35/SCOPED-RETRIEVAL-01/evidence.json": "e00902d063a76344b1f7c68c612ed9b58ab01d9c02516b3a0e9ed9d13bbbedbb",
+    "research/semantic-representation/RT-35/SCOPED-RETRIEVAL-01/run.py": "e2c957ff05d8f56c9264211e22cbbc328f825d5296c835674c0a8c61118c2527",
+    "research/toolchain-and-collaboration/RT-11/NATIVE-BUILD-REPLAY-01/artifact_probe.py": "8eaeb62dabe60002852b8d94688d5c9ac91ac18dcb1f4421282080c09a5cf2df",
+    "research/toolchain-and-collaboration/RT-11/NATIVE-BUILD-REPLAY-01/elf-default.json": "d23c4535fa29ab73c641fb8b70472f2dce8f4c8df7b84a66ec23b00f820a887a",
+    "research/toolchain-and-collaboration/RT-11/NATIVE-BUILD-REPLAY-01/elf-remap.json": "a4f1fdcfc009ba65a1776528cd701efa6cc4d34049a78cee072842f6887755d6",
+    "research/toolchain-and-collaboration/RT-11/NATIVE-BUILD-REPLAY-01/evidence.json": "36c2dda22f98c0e4ef1ac1f6c0171354d3c368436ca258d65e33179432edd3b7",
+    "research/toolchain-and-collaboration/RT-11/NATIVE-BUILD-REPLAY-01/run.py": "6a94031cb521555add09ce665d31c45ce57e03fe1d86f7f96b9352970a7378d2",
+    "research/toolchain-and-collaboration/RT-11/NATIVE-BUILD-REPLAY-01/rustc_remap.py": "698194c8ee58d94d4b6130f5e8b399c50c57026fee35e22922606f0d81ad7f41",
+    "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md": "6f3d2cfef2a6e911a54ff4ae57f72d7e206e5e7588c49974b21308986700770a",
+    "research/toolchain-and-collaboration/RT-24/GIT-SPG-PUBLICATION-CUTS-01/REPORT.md": "f6058eed47ab1bc51b2a8592698d9fbefe6d523f579c0b28779b0258e74e2585",
+    "research/toolchain-and-collaboration/RT-24/GIT-SPG-PUBLICATION-CUTS-01/raw.json": "0a5939d257e3a84d70670440a06c19707fe2b96c3b0eef4e337c85ed36482d74"
+  }
+}

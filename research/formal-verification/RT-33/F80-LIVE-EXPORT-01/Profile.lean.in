@@ -1,0 +1,44 @@
+
+-- Append to LoadedCopysign.lean. This recognizes one instruction family only.
+set_option maxRecDepth 4096
+set_option maxHeartbeats 2000000
+
+def little (xs : List Nat) : Nat :=
+  xs.foldr (fun b n => b + 256 * n) 0
+
+def interpret (xs : List Nat) (m : Word) (d : BitVec 16) : Option Word :=
+  let field := fun i n => (xs.drop i).take n
+  let a := field 5 4
+  let b := field 15 4
+  let c := field 41 8
+  let e := field 54 4
+  let profile :=
+    [0x0f,0xb7,0x46,8,0x25] ++ a ++
+    [0x0f,0xb7,0x4a,8,0x81,0xe1] ++ b ++
+    [9,0xc1,0x48,0x8b,0x16,0x85,0xc0,0x0f,0x95,0xc0,0x48,0x85,0xd2,
+     0x40,0x0f,0x99,0xc6,0x40,0x30,0xc6,0x48,0xbe] ++ c ++
+    [0x48,0x0f,0x45,0xf2,0xba] ++ e ++
+    [0x0f,0x45,0xd1,0x48,0x89,0xf8,0x48,0x89,0x37,0x66,0x89,0x57,8,0xc3]
+  if xs.length == 72 && xs == profile then
+    let eax := m.1.zeroExtend 32 &&& BitVec.ofNat 32 (little a)
+    let ecx := (d.zeroExtend 32 &&& BitVec.ofNat 32 (little b)) ||| eax
+    let nz := (eax != 0) != !m.2.getLsbD 63
+    let edx := if nz then ecx else BitVec.ofNat 32 (little e)
+    some (edx.extractLsb' 0 16, if nz then m.2 else BitVec.ofNat 64 (little c))
+  else none
+
+def span : List Nat := BYTE_LIST
+
+theorem live (m : Word) (d : BitVec 16) :
+    interpret span m d = some (source m d) := by
+  rw [← selected_word_correspondence]
+  change some ((if _ then _ else _ : BitVec 32).extractLsb' 0 16, _) = _
+  rw [apply_ite (fun x : BitVec 32 => x.extractLsb' 0 16)]
+  rfl
+
+theorem live_canonical (m : Word) (d : BitVec 16) (h : canonical m = true) :
+    interpret span m d = some ((m.1 &&& 0x7fff) ||| (d &&& 0x8000), m.2) := by
+  rw [live, canonical_sign_copy m d h]
+
+#print axioms live
+#print axioms live_canonical

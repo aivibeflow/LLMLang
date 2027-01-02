@@ -1,0 +1,174 @@
+{
+  "atomic_handoff_observations": 0,
+  "audit_controls": {
+    "omitted_match": true,
+    "wrong_contract": true,
+    "wrong_refusal": true,
+    "wrong_snapshot": true
+  },
+  "calls": 51,
+  "discovery_read_only": true,
+  "native": {
+    "active_app": {
+      "callee": "934216b30bb013047ef94da64f8cc75343b0182ab7e0bcbb580852ddac8d61c8",
+      "native_status": "unchecked",
+      "required": "8b40d230666343ad7978f0ad8282883c2ccf9a2dd1e762d9ab24c41ce1fa99e9",
+      "returned": 41,
+      "version": "2"
+    },
+    "retained_app": {
+      "callee": "934216b30bb013047ef94da64f8cc75343b0182ab7e0bcbb580852ddac8d61c8",
+      "native_status": "unchecked",
+      "required": "8e3cf62b04b63eae01cea08b9cfbd6f260dc47da85c1d7aade51f714c4051513",
+      "returned": 41,
+      "version": "1"
+    }
+  },
+  "observations": {
+    "absent_signature": [],
+    "ambiguous_score": [
+      {
+        "binding_version": "3",
+        "contract_hash": "7e5dba23ac233ea3bc2f62aa442918ab26a200d0e7028edd3721535940178b92",
+        "function_signature_content": "(input: I32) -> I32",
+        "function_signature_hash": "d53d1eba965d51ab8de5ce0623d6413bbab8cd045a0b600605ef00a4ccf3b9ce",
+        "impl_hash": "bf632499109cc490b6ee4e21d087609f68d0888baf65f6d30be38c0656c3bc27",
+        "interface_name": "arithmetic_choices.alternate",
+        "package_name": "arithmetic_choices"
+      }
+    ],
+    "discover_v1": [
+      {
+        "binding_version": "1",
+        "contract_hash": "7e5dba23ac233ea3bc2f62aa442918ab26a200d0e7028edd3721535940178b92",
+        "function_signature_content": "(input: I32) -> I32",
+        "function_signature_hash": "d53d1eba965d51ab8de5ce0623d6413bbab8cd045a0b600605ef00a4ccf3b9ce",
+        "impl_hash": "bf632499109cc490b6ee4e21d087609f68d0888baf65f6d30be38c0656c3bc27",
+        "interface_name": "arithmetic_choices.alternate",
+        "package_name": "arithmetic_choices"
+      },
+      {
+        "binding_version": "1",
+        "contract_hash": "8e3cf62b04b63eae01cea08b9cfbd6f260dc47da85c1d7aade51f714c4051513",
+        "function_signature_content": "(input: I32) -> I32",
+        "function_signature_hash": "d53d1eba965d51ab8de5ce0623d6413bbab8cd045a0b600605ef00a4ccf3b9ce",
+        "impl_hash": "934216b30bb013047ef94da64f8cc75343b0182ab7e0bcbb580852ddac8d61c8",
+        "interface_name": "arithmetic_choices.score",
+        "package_name": "arithmetic_choices"
+      }
+    ],
+    "discover_v2": [
+      {
+        "binding_version": "2",
+        "contract_hash": "7e5dba23ac233ea3bc2f62aa442918ab26a200d0e7028edd3721535940178b92",
+        "function_signature_content": "(input: I32) -> I32",
+        "function_signature_hash": "d53d1eba965d51ab8de5ce0623d6413bbab8cd045a0b600605ef00a4ccf3b9ce",
+        "impl_hash": "bf632499109cc490b6ee4e21d087609f68d0888baf65f6d30be38c0656c3bc27",
+        "interface_name": "arithmetic_choices.alternate",
+        "package_name": "arithmetic_choices"
+      },
+      {
+        "binding_version": "2",
+        "contract_hash": "8b40d230666343ad7978f0ad8282883c2ccf9a2dd1e762d9ab24c41ce1fa99e9",
+        "function_signature_content": "(input: I32) -> I32",
+        "function_signature_hash": "d53d1eba965d51ab8de5ce0623d6413bbab8cd045a0b600605ef00a4ccf3b9ce",
+        "impl_hash": "934216b30bb013047ef94da64f8cc75343b0182ab7e0bcbb580852ddac8d61c8",
+        "interface_name": "arithmetic_choices.score",
+        "package_name": "arithmetic_choices"
+      }
+    ],
+    "first_page": [
+      {
+        "binding_version": "1",
+        "contract_hash": "7e5dba23ac233ea3bc2f62aa442918ab26a200d0e7028edd3721535940178b92",
+        "function_signature_content": "(input: I32) -> I32",
+        "function_signature_hash": "d53d1eba965d51ab8de5ce0623d6413bbab8cd045a0b600605ef00a4ccf3b9ce",
+        "impl_hash": "bf632499109cc490b6ee4e21d087609f68d0888baf65f6d30be38c0656c3bc27",
+        "interface_name": "arithmetic_choices.alternate",
+        "package_name": "arithmetic_choices"
+      }
+    ],
+    "retained_discovery": [
+      {
+        "binding_version": "1",
+        "contract_hash": "7e5dba23ac233ea3bc2f62aa442918ab26a200d0e7028edd3721535940178b92",
+        "function_signature_content": "(input: I32) -> I32",
+        "function_signature_hash": "d53d1eba965d51ab8de5ce0623d6413bbab8cd045a0b600605ef00a4ccf3b9ce",
+        "impl_hash": "bf632499109cc490b6ee4e21d087609f68d0888baf65f6d30be38c0656c3bc27",
+        "interface_name": "arithmetic_choices.alternate",
+        "package_name": "arithmetic_choices"
+      },
+      {
+        "binding_version": "1",
+        "contract_hash": "8e3cf62b04b63eae01cea08b9cfbd6f260dc47da85c1d7aade51f714c4051513",
+        "function_signature_content": "(input: I32) -> I32",
+        "function_signature_hash": "d53d1eba965d51ab8de5ce0623d6413bbab8cd045a0b600605ef00a4ccf3b9ce",
+        "impl_hash": "934216b30bb013047ef94da64f8cc75343b0182ab7e0bcbb580852ddac8d61c8",
+        "interface_name": "arithmetic_choices.score",
+        "package_name": "arithmetic_choices"
+      }
+    ],
+    "retained_page": [
+      {
+        "binding_version": "1",
+        "contract_hash": "8e3cf62b04b63eae01cea08b9cfbd6f260dc47da85c1d7aade51f714c4051513",
+        "function_signature_content": "(input: I32) -> I32",
+        "function_signature_hash": "d53d1eba965d51ab8de5ce0623d6413bbab8cd045a0b600605ef00a4ccf3b9ce",
+        "impl_hash": "934216b30bb013047ef94da64f8cc75343b0182ab7e0bcbb580852ddac8d61c8",
+        "interface_name": "arithmetic_choices.score",
+        "package_name": "arithmetic_choices"
+      }
+    ],
+    "second_page": [
+      {
+        "binding_version": "1",
+        "contract_hash": "8e3cf62b04b63eae01cea08b9cfbd6f260dc47da85c1d7aade51f714c4051513",
+        "function_signature_content": "(input: I32) -> I32",
+        "function_signature_hash": "d53d1eba965d51ab8de5ce0623d6413bbab8cd045a0b600605ef00a4ccf3b9ce",
+        "impl_hash": "934216b30bb013047ef94da64f8cc75343b0182ab7e0bcbb580852ddac8d61c8",
+        "interface_name": "arithmetic_choices.score",
+        "package_name": "arithmetic_choices"
+      }
+    ],
+    "unpinned": []
+  },
+  "operations": [
+    "bind",
+    "bind_structure",
+    "pin_dependency",
+    "put_constant",
+    "put_contract",
+    "put_enum",
+    "put_export",
+    "put_function",
+    "put_import",
+    "put_interface",
+    "put_state_contract",
+    "put_structure",
+    "remove_export",
+    "remove_object",
+    "set_entry_point",
+    "set_version",
+    "unbind",
+    "unbind_structure",
+    "unpin_dependency"
+  ],
+  "refusals": {
+    "stale_cursor": "InvalidArguments",
+    "stale_pin": "StaleRevision",
+    "stale_scope": "StaleRevision",
+    "wrong_prior_pin": "Conflict"
+  },
+  "tools": [
+    "apply_change_set",
+    "build_package",
+    "commit_workspace",
+    "create_package",
+    "find_functions_by_parameter_types",
+    "import_package",
+    "inspect_spg",
+    "inspect_workspace",
+    "open_workspace",
+    "verify_workspace"
+  ]
+}

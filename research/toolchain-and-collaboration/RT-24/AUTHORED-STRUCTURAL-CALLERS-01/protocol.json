@@ -1,0 +1,23 @@
+{
+  "experiment": "AUTHORED-STRUCTURAL-CALLERS-01",
+  "study": "snapshot-mapping-recovery",
+  "criterion": "c2",
+  "baseline": "3d06989f8f86a5c6d9a2451547894b5357827a27",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can the ordinary Toolchain publish explicitly revised caller contracts at selected split and merged providers, preserve the still-pinned old callers, and recover selected decisions from exact Git trees after the producer catalog is removed?",
+  "scope": "Use the complete split and merge endpoint pairs and all four incompatible unchanged-requirement controls from ORDINARY-STRUCTURAL-HISTORIES-01. Append explicitly authored caller decisions at the selected exact target IDs. Split branches use old result 42 and separate 43 and 44 successors. Merge retains 43 and 44 callers and explicitly adds distinct caller revisions requiring selected joined result 45. Do not authorize any automatic retarget or semantic merge.",
+  "checks": [
+    "Open the ordinary structural endpoints. Stage a direct call to each selected provider with a new contract permitting exactly its declared result and an explicitly bound public caller revision. Verify and publish via the existing ordinary operations. Preserve all original exact caller pins.",
+    "Attempt the same revised implementation behind an unchanged strict old public contract as a diagnostic where that old interface declares its result. Distinguish this public refinement boundary from the independently re-executed unchanged call requirement controls.",
+    "Track both structural endpoints and authored successor in disposable Git histories. Recover exact exported package and external direct caller-decision mapping from independent clones after producer removal. Check commit parents, payload git blobs, ordinary snapshots, selected call/required-contract tuples and crossed mapping rejection.",
+    "Use normal native C shared builds at O0 and O3 to evaluate all explicitly authored exports and preserved observations. Compare them with an independent scalar interpretation of both published call tuple and exact required contract."
+  ],
+  "falsifiers": [
+    "A revised selected caller or preserved old call names the wrong exact provider or required contract, verifies under the wrong contract, or produces the wrong observed value.",
+    "The unchanged strict public contract is silently weakened, an unchanged incompatible call is accepted, or a crossed mapping verifies against the wrong exact tree.",
+    "The cold exact import reconstructs a different package/caller subject, or an external decision sidecar is treated as trusted production lineage authority."
+  ],
+  "limits": "One local host, scalar ordinary verification and native C outputs, exact local Git recovery. No new server operation, worktree coordination, repeated process cuts, namespace authority, autonomous retargeting or adoption of deferred ADR-014 implementation.",
+  "seeds": [37, 91]
+}

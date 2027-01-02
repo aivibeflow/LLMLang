@@ -1,0 +1,54 @@
+{
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "architecture": "x86_64",
+  "artifact_kind": "hosted_native_prototype",
+  "cgroup_cpu_max": "400000 100000",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "experiment_base": "cf8d44fb019433ede09f4084dff5c91d37e294bd",
+  "filesystem": {
+    "page_cache": "overlayfs",
+    "tmpfs": "tmpfs"
+  },
+  "flags": [
+    "-O3",
+    "-std=c11",
+    "-pthread",
+    "-Wall",
+    "-Wextra",
+    "-Werror"
+  ],
+  "kernel": "6.18.57",
+  "libc": [
+    "glibc",
+    "2.41"
+  ],
+  "network": "IPv4 loopback",
+  "paired_cells": 50,
+  "perf_event_open_errno": {
+    "branch_misses": 1,
+    "cache_misses": 1,
+    "context_switches": 1,
+    "cycles": 1,
+    "instructions": 1,
+    "page_faults": 1
+  },
+  "perf_event_paranoid": "2",
+  "process_runs": 4500,
+  "python": "3.12.14",
+  "raw_data_sha256": "2abf0306f5cb05a5e95cd1027e8c7be8bebdc6b94614ee079676fd82625724eb",
+  "repetitions": 30,
+  "rounds_per_worker": 360,
+  "seed": 260765,
+  "source_sha256": {
+    "bench.c": "aa1b2354e7d33f27753048c3ac5c719d21a512f758944fd812fe432447ba2c22",
+    "run.py": "e1ea49066856462e8bd76268de74fc037ef34faeaee879164efb95be3f3e9875"
+  },
+  "worker_warmup_operations": 16
+}

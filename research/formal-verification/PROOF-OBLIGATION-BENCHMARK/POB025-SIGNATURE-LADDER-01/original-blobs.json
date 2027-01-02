@@ -1,0 +1,8 @@
+{
+  "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-025.json": "067fe009713923c7188f2bd8848c3cf86095899a",
+  "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL-01/bodies.json": "d5caf77d184513f0d22cd7dc5fcc9edab9ed00b0",
+  "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-COPY-ADDRESS-01/bodies.json": "4dddb30bdff1953cb08eba047482c4bace7d8708",
+  "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-025-TYPED-INDEX-WITNESSES-01/bodies.json": "0b6dc7f2bd5df3c4e336708d2cbcad77193f4e10",
+  "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-MAINTAINED-TOOLCHAIN-01/observations.json": "8fd778f467120de747f4b66fa934490271396eb8",
+  "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW-01/audit.json": "ebf8069d09cc17067ed5c39de8fd53f0ca363f66"
+}

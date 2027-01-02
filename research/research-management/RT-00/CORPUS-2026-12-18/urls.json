@@ -1,0 +1,245 @@
+{
+  "baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "curl": "curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0",
+  "curated": [
+    {
+      "url": "https://smt-lib.org/papers/smt-lib-reference-v2.7-r2026-09-09.pdf",
+      "effective_url": "https://smt-lib.org/papers/smt-lib-reference-v2.7-r2026-09-09.pdf",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 713335
+    },
+    {
+      "url": "https://cvc5.github.io/docs/cvc5-1.4.2/proofs/proofs.html",
+      "effective_url": "https://cvc5.github.io/docs/cvc5-1.4.2/proofs/proofs.html",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 14447
+    },
+    {
+      "url": "https://lean-lang.org/doc/reference/latest/",
+      "effective_url": "https://lean-lang.org/doc/reference/latest/",
+      "http_status": 200,
+      "curl_exit": 28,
+      "error": "curl: (28) Operation timed out after 20002 milliseconds with 11203 out of 104456 bytes received",
+      "bytes": 11203
+    },
+    {
+      "url": "https://github.com/leanprover/lean4/releases",
+      "effective_url": "https://github.com/leanprover/lean4/releases",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 389049
+    },
+    {
+      "url": "https://llvm.org/docs/LangRef.html",
+      "effective_url": "https://llvm.org/docs/LangRef.html",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 3182013
+    },
+    {
+      "url": "https://llvm.org/docs/UndefinedBehavior.html",
+      "effective_url": "https://llvm.org/docs/UndefinedBehavior.html",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 105088
+    },
+    {
+      "url": "https://doc.rust-lang.org/reference/destructors.html",
+      "effective_url": "https://doc.rust-lang.org/reference/destructors.html",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 76132
+    },
+    {
+      "url": "https://go.dev/ref/mem",
+      "effective_url": "https://go.dev/ref/mem",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 54188
+    },
+    {
+      "url": "https://eel.is/c++draft/intro.races",
+      "effective_url": "https://eel.is/c++draft/intro.races",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 38893
+    },
+    {
+      "url": "https://www.sqlite.org/c3ref/close.html",
+      "effective_url": "https://www.sqlite.org/c3ref/close.html",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 6433
+    },
+    {
+      "url": "https://www.sqlite.org/c3ref/backup_finish.html",
+      "effective_url": "https://www.sqlite.org/c3ref/backup_finish.html",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 15852
+    },
+    {
+      "url": "https://www.sqlite.org/threadsafe.html",
+      "effective_url": "https://www.sqlite.org/threadsafe.html",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 8473
+    },
+    {
+      "url": "https://git-scm.com/docs/gitformat-pack",
+      "effective_url": "https://git-scm.com/docs/gitformat-pack",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 67374
+    },
+    {
+      "url": "https://git-scm.com/docs/gitprotocol-v2",
+      "effective_url": "https://git-scm.com/docs/gitprotocol-v2",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 85554
+    },
+    {
+      "url": "https://nix.dev/manual/nix/2.35/store/store-object/content-address.html",
+      "effective_url": "https://nix.dev/manual/nix/2.35/store/store-object/content-address.html",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 32721
+    },
+    {
+      "url": "https://nix.dev/manual/nix/2.35/protocols/store-path.html",
+      "effective_url": "https://nix.dev/manual/nix/2.35/protocols/store-path.html",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 31976
+    },
+    {
+      "url": "https://pubs.opengroup.org/onlinepubs/9799919799/",
+      "effective_url": "https://pubs.opengroup.org/onlinepubs/9799919799/",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 685
+    }
+  ],
+  "snapshot_files": [
+    {
+      "url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/5f5440bb26a62e2cf3440b92da5a667efa03b267/LICENSE",
+      "effective_url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/5f5440bb26a62e2cf3440b92da5a667efa03b267/LICENSE",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 12227,
+      "git_blob_sha": "4a93985763241755401a10678395303de4e720ba",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/5f5440bb26a62e2cf3440b92da5a667efa03b267/docs/specification/2026-07-28/basic/index.mdx",
+      "effective_url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/5f5440bb26a62e2cf3440b92da5a667efa03b267/docs/specification/2026-07-28/basic/index.mdx",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 25134,
+      "git_blob_sha": "dfe11ecc1443b7dec051b1b1b9a93982b735c647",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/5f5440bb26a62e2cf3440b92da5a667efa03b267/docs/specification/2026-07-28/basic/authorization/index.mdx",
+      "effective_url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/5f5440bb26a62e2cf3440b92da5a667efa03b267/docs/specification/2026-07-28/basic/authorization/index.mdx",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 25678,
+      "git_blob_sha": "b41b14e23eeecef953025d90d565d4ed18137dbc",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/5f5440bb26a62e2cf3440b92da5a667efa03b267/docs/specification/2026-07-28/basic/transports/index.mdx",
+      "effective_url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/5f5440bb26a62e2cf3440b92da5a667efa03b267/docs/specification/2026-07-28/basic/transports/index.mdx",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 4059,
+      "git_blob_sha": "2fb00fecf6a95627d9a46a5898f9ba86e3ac900c",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/5f5440bb26a62e2cf3440b92da5a667efa03b267/schema/2026-07-28/schema.json",
+      "effective_url": "https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/5f5440bb26a62e2cf3440b92da5a667efa03b267/schema/2026-07-28/schema.json",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 181474,
+      "git_blob_sha": "213c58f6d9a1c2ce6ad055afe90bbdb095a29ee8",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/opencontainers/image-spec/4feed4a6674e59d301b9294f187ac46acb2de99f/LICENSE",
+      "effective_url": "https://raw.githubusercontent.com/opencontainers/image-spec/4feed4a6674e59d301b9294f187ac46acb2de99f/LICENSE",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 11358,
+      "git_blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/opencontainers/image-spec/4feed4a6674e59d301b9294f187ac46acb2de99f/descriptor.md",
+      "effective_url": "https://raw.githubusercontent.com/opencontainers/image-spec/4feed4a6674e59d301b9294f187ac46acb2de99f/descriptor.md",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 12950,
+      "git_blob_sha": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/opencontainers/image-spec/4feed4a6674e59d301b9294f187ac46acb2de99f/manifest.md",
+      "effective_url": "https://raw.githubusercontent.com/opencontainers/image-spec/4feed4a6674e59d301b9294f187ac46acb2de99f/manifest.md",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 14008,
+      "git_blob_sha": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/opencontainers/image-spec/4feed4a6674e59d301b9294f187ac46acb2de99f/image-layout.md",
+      "effective_url": "https://raw.githubusercontent.com/opencontainers/image-spec/4feed4a6674e59d301b9294f187ac46acb2de99f/image-layout.md",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 8790,
+      "git_blob_sha": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AliveToolkit/alive2/3bdd4f5e1cefa47057e93110e707acd11cfe08e4/LICENSE",
+      "effective_url": "https://raw.githubusercontent.com/AliveToolkit/alive2/3bdd4f5e1cefa47057e93110e707acd11cfe08e4/LICENSE",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 1084,
+      "git_blob_sha": "82e50dda93fcfb77e6ba072106019c323d015681",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AliveToolkit/alive2/3bdd4f5e1cefa47057e93110e707acd11cfe08e4/README.md",
+      "effective_url": "https://raw.githubusercontent.com/AliveToolkit/alive2/3bdd4f5e1cefa47057e93110e707acd11cfe08e4/README.md",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 14995,
+      "git_blob_sha": "372a07fc19b0967be02217c01302a59820a7b7d6",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bazelbuild/remote-apis/e0c0554bfc8a37abf336c3e78070684367738e1d/LICENSE",
+      "effective_url": "https://raw.githubusercontent.com/bazelbuild/remote-apis/e0c0554bfc8a37abf336c3e78070684367738e1d/LICENSE",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 11358,
+      "git_blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "matches_manifest": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/bazelbuild/remote-apis/e0c0554bfc8a37abf336c3e78070684367738e1d/build/bazel/remote/execution/v2/remote_execution.proto",
+      "effective_url": "https://raw.githubusercontent.com/bazelbuild/remote-apis/e0c0554bfc8a37abf336c3e78070684367738e1d/build/bazel/remote/execution/v2/remote_execution.proto",
+      "http_status": 200,
+      "curl_exit": 0,
+      "bytes": 125715,
+      "git_blob_sha": "67615206f8386fd412bae02e5b2abe75a87160cc",
+      "matches_manifest": true
+    }
+  ]
+}

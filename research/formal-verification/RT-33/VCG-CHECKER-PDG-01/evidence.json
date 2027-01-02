@@ -1,0 +1,2821 @@
+{
+  "cases": {
+    "guarded.admitted-overflow": {
+      "closures": {
+        "dropped-foreign-trust-edge": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "incomplete-or-different-dependencies"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "external": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              },
+              "reason": "unresolved-assumption"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 4
+        },
+        "inventory": [
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "assumption",
+              "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+              "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+            },
+            "requires": []
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "exact-query-binding",
+              "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+              "theorem": "edcec6d02c8874123dbfd956e90531433cc770240d909595c1b0a213f59bc708"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "stored-subject",
+                "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+                "theorem": "typed-scalar-envelope"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "external-runtime-refutation",
+              "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+              "theorem": "Logos-runtime"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+                "theorem": "edcec6d02c8874123dbfd956e90531433cc770240d909595c1b0a213f59bc708"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "kernel-refutation",
+              "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+              "theorem": "checked_guarded_admitted_overflow_unsat"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+                "theorem": "edcec6d02c8874123dbfd956e90531433cc770240d909595c1b0a213f59bc708"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+              "theorem": "guarded.admitted-overflow/external"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+                "theorem": "edcec6d02c8874123dbfd956e90531433cc770240d909595c1b0a213f59bc708"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+                "theorem": "Logos-runtime"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+              "theorem": "guarded.admitted-overflow/kernel"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+                "theorem": "edcec6d02c8874123dbfd956e90531433cc770240d909595c1b0a213f59bc708"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+                "theorem": "checked_guarded_admitted_overflow_unsat"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "stored-subject",
+              "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+              "theorem": "typed-scalar-envelope"
+            },
+            "requires": []
+          }
+        ],
+        "kernel": {
+          "blockers": [],
+          "digest": "656e6b53b624046f9044fb639f21f0e82114b0dc1cc0b551605f30aa67e53caa",
+          "visited_checked_claims": 4
+        },
+        "missing-transitive-query-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+                "theorem": "edcec6d02c8874123dbfd956e90531433cc770240d909595c1b0a213f59bc708"
+              },
+              "reason": "pending-receipt"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "solver-only-foreign": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "solver-only-unsat"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "unsupported-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+                "theorem": "edcec6d02c8874123dbfd956e90531433cc770240d909595c1b0a213f59bc708"
+              },
+              "reason": "unsupported"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "wrong-lean-provenance": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+                "theorem": "checked_guarded_admitted_overflow_unsat"
+              },
+              "reason": "wrong-provenance"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        }
+      },
+      "evidence": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "cpc_proofs": {
+          "dsl": "175d86a54de925639f5e21e024c84c4dd7123a98d904e0d5fc0db9a61928f92b",
+          "no-trust": "175d86a54de925639f5e21e024c84c4dd7123a98d904e0d5fc0db9a61928f92b"
+        },
+        "kernel_source_sha": "37301d7c968002a41d17923025f21e788b9542d779b93dee2b1d7cae019e134a",
+        "subject_sha": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+        "theorem": "checked_guarded_admitted_overflow_unsat",
+        "typed_sha": "02b6a61ea57aa89f9afc146636037be254c781b6fc28d753105cd3d0c12a2571",
+        "wire_sha": "edcec6d02c8874123dbfd956e90531433cc770240d909595c1b0a213f59bc708"
+      }
+    },
+    "guarded.agrees": {
+      "closures": {
+        "dropped-foreign-trust-edge": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "incomplete-or-different-dependencies"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "external": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              },
+              "reason": "unresolved-assumption"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 4
+        },
+        "inventory": [
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "assumption",
+              "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+              "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+            },
+            "requires": []
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "exact-query-binding",
+              "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+              "theorem": "2230a2cee7a8d05369fc431dc708e690af947efbca3456852d9256a2dbbbedf8"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "stored-subject",
+                "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+                "theorem": "typed-scalar-envelope"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "external-runtime-refutation",
+              "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+              "theorem": "Logos-runtime"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+                "theorem": "2230a2cee7a8d05369fc431dc708e690af947efbca3456852d9256a2dbbbedf8"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "kernel-refutation",
+              "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+              "theorem": "checked_guarded_agrees_unsat"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+                "theorem": "2230a2cee7a8d05369fc431dc708e690af947efbca3456852d9256a2dbbbedf8"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+              "theorem": "guarded.agrees/external"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+                "theorem": "2230a2cee7a8d05369fc431dc708e690af947efbca3456852d9256a2dbbbedf8"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+                "theorem": "Logos-runtime"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+              "theorem": "guarded.agrees/kernel"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+                "theorem": "2230a2cee7a8d05369fc431dc708e690af947efbca3456852d9256a2dbbbedf8"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+                "theorem": "checked_guarded_agrees_unsat"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "stored-subject",
+              "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+              "theorem": "typed-scalar-envelope"
+            },
+            "requires": []
+          }
+        ],
+        "kernel": {
+          "blockers": [],
+          "digest": "49a35531174dc6ce6be823f5193815287d57c06acfc882dc8982cfebaf124bd2",
+          "visited_checked_claims": 4
+        },
+        "missing-transitive-query-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+                "theorem": "2230a2cee7a8d05369fc431dc708e690af947efbca3456852d9256a2dbbbedf8"
+              },
+              "reason": "pending-receipt"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "solver-only-foreign": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "solver-only-unsat"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "unsupported-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+                "theorem": "2230a2cee7a8d05369fc431dc708e690af947efbca3456852d9256a2dbbbedf8"
+              },
+              "reason": "unsupported"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "wrong-lean-provenance": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+                "theorem": "checked_guarded_agrees_unsat"
+              },
+              "reason": "wrong-provenance"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        }
+      },
+      "evidence": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "cpc_proofs": {
+          "dsl": "46543f97e21b811ec15dda43bd5cdc942fcb8b036edf7ae42c3320501683e4f9",
+          "no-trust": "46543f97e21b811ec15dda43bd5cdc942fcb8b036edf7ae42c3320501683e4f9"
+        },
+        "kernel_source_sha": "37301d7c968002a41d17923025f21e788b9542d779b93dee2b1d7cae019e134a",
+        "subject_sha": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+        "theorem": "checked_guarded_agrees_unsat",
+        "typed_sha": "d8c328f1b1e4383d9e80fbf1baa3de0c74083af86dfbc8cc48bed1584cf2186e",
+        "wire_sha": "2230a2cee7a8d05369fc431dc708e690af947efbca3456852d9256a2dbbbedf8"
+      }
+    },
+    "guarded.coverage": {
+      "closures": {
+        "dropped-foreign-trust-edge": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "incomplete-or-different-dependencies"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "external": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              },
+              "reason": "unresolved-assumption"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 4
+        },
+        "inventory": [
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "assumption",
+              "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+              "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+            },
+            "requires": []
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "exact-query-binding",
+              "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+              "theorem": "2b740b9ddac59ae660c2b433a385fe82fcdd3d6eeb917ec96ae8eefca43fe049"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "stored-subject",
+                "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+                "theorem": "typed-scalar-envelope"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "external-runtime-refutation",
+              "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+              "theorem": "Logos-runtime"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+                "theorem": "2b740b9ddac59ae660c2b433a385fe82fcdd3d6eeb917ec96ae8eefca43fe049"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "kernel-refutation",
+              "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+              "theorem": "checked_guarded_coverage_unsat"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+                "theorem": "2b740b9ddac59ae660c2b433a385fe82fcdd3d6eeb917ec96ae8eefca43fe049"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+              "theorem": "guarded.coverage/external"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+                "theorem": "2b740b9ddac59ae660c2b433a385fe82fcdd3d6eeb917ec96ae8eefca43fe049"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+                "theorem": "Logos-runtime"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+              "theorem": "guarded.coverage/kernel"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+                "theorem": "2b740b9ddac59ae660c2b433a385fe82fcdd3d6eeb917ec96ae8eefca43fe049"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+                "theorem": "checked_guarded_coverage_unsat"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "stored-subject",
+              "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+              "theorem": "typed-scalar-envelope"
+            },
+            "requires": []
+          }
+        ],
+        "kernel": {
+          "blockers": [],
+          "digest": "3b3228ecbbc3a9cd529b80b696636cd2c9f4e6f3d3bfca551d6eb01d20418909",
+          "visited_checked_claims": 4
+        },
+        "missing-transitive-query-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+                "theorem": "2b740b9ddac59ae660c2b433a385fe82fcdd3d6eeb917ec96ae8eefca43fe049"
+              },
+              "reason": "pending-receipt"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "solver-only-foreign": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "solver-only-unsat"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "unsupported-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+                "theorem": "2b740b9ddac59ae660c2b433a385fe82fcdd3d6eeb917ec96ae8eefca43fe049"
+              },
+              "reason": "unsupported"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "wrong-lean-provenance": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+                "theorem": "checked_guarded_coverage_unsat"
+              },
+              "reason": "wrong-provenance"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        }
+      },
+      "evidence": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "cpc_proofs": {
+          "dsl": "75189b718df938c492c614d05d45289cf70da7515faa8422abb90124a08818d8",
+          "no-trust": "75189b718df938c492c614d05d45289cf70da7515faa8422abb90124a08818d8"
+        },
+        "kernel_source_sha": "37301d7c968002a41d17923025f21e788b9542d779b93dee2b1d7cae019e134a",
+        "subject_sha": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+        "theorem": "checked_guarded_coverage_unsat",
+        "typed_sha": "7fd3018caad8f347ff6deb399ffb602d32d376ab955616bab5e86c2aba3ef02e",
+        "wire_sha": "2b740b9ddac59ae660c2b433a385fe82fcdd3d6eeb917ec96ae8eefca43fe049"
+      }
+    },
+    "guarded.disjoint": {
+      "closures": {
+        "dropped-foreign-trust-edge": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "incomplete-or-different-dependencies"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "external": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              },
+              "reason": "unresolved-assumption"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 4
+        },
+        "inventory": [
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "assumption",
+              "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+              "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+            },
+            "requires": []
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "exact-query-binding",
+              "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+              "theorem": "43227ae80f7e74943142c8dae218c79f4492e7b36f5e3e28f106b471c0771439"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "stored-subject",
+                "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+                "theorem": "typed-scalar-envelope"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "external-runtime-refutation",
+              "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+              "theorem": "Logos-runtime"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+                "theorem": "43227ae80f7e74943142c8dae218c79f4492e7b36f5e3e28f106b471c0771439"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "kernel-refutation",
+              "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+              "theorem": "checked_guarded_disjoint_unsat"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+                "theorem": "43227ae80f7e74943142c8dae218c79f4492e7b36f5e3e28f106b471c0771439"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+              "theorem": "guarded.disjoint/external"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+                "theorem": "43227ae80f7e74943142c8dae218c79f4492e7b36f5e3e28f106b471c0771439"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+                "theorem": "Logos-runtime"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+              "theorem": "guarded.disjoint/kernel"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+                "theorem": "43227ae80f7e74943142c8dae218c79f4492e7b36f5e3e28f106b471c0771439"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+                "theorem": "checked_guarded_disjoint_unsat"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "stored-subject",
+              "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+              "theorem": "typed-scalar-envelope"
+            },
+            "requires": []
+          }
+        ],
+        "kernel": {
+          "blockers": [],
+          "digest": "308296fdfd7c06cbced417675b56f54f7c8b6598cf0ce4c7f53ba9a679e26b9d",
+          "visited_checked_claims": 4
+        },
+        "missing-transitive-query-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+                "theorem": "43227ae80f7e74943142c8dae218c79f4492e7b36f5e3e28f106b471c0771439"
+              },
+              "reason": "pending-receipt"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "solver-only-foreign": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "solver-only-unsat"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "unsupported-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+                "theorem": "43227ae80f7e74943142c8dae218c79f4492e7b36f5e3e28f106b471c0771439"
+              },
+              "reason": "unsupported"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "wrong-lean-provenance": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+                "theorem": "checked_guarded_disjoint_unsat"
+              },
+              "reason": "wrong-provenance"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        }
+      },
+      "evidence": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "cpc_proofs": {
+          "dsl": "ecde7869331880168f78ff762ebd36a7035cba95cbd7bbba0a4bbffb16c59024",
+          "no-trust": "ecde7869331880168f78ff762ebd36a7035cba95cbd7bbba0a4bbffb16c59024"
+        },
+        "kernel_source_sha": "37301d7c968002a41d17923025f21e788b9542d779b93dee2b1d7cae019e134a",
+        "subject_sha": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+        "theorem": "checked_guarded_disjoint_unsat",
+        "typed_sha": "ac51e4060cb1e8a78a62e7c04c4e2cf8eb89126e21cc9474598c04ff3876a68c",
+        "wire_sha": "43227ae80f7e74943142c8dae218c79f4492e7b36f5e3e28f106b471c0771439"
+      }
+    },
+    "increment.admitted-overflow": {
+      "closures": {
+        "dropped-foreign-trust-edge": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "incomplete-or-different-dependencies"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "external": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              },
+              "reason": "unresolved-assumption"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 4
+        },
+        "inventory": [
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "assumption",
+              "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+              "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+            },
+            "requires": []
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "exact-query-binding",
+              "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+              "theorem": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "stored-subject",
+                "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+                "theorem": "typed-scalar-envelope"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "external-runtime-refutation",
+              "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+              "theorem": "Logos-runtime"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+                "theorem": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "kernel-refutation",
+              "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+              "theorem": "checked_increment_admitted_overflow_unsat"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+                "theorem": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+              "theorem": "increment.admitted-overflow/external"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+                "theorem": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+                "theorem": "Logos-runtime"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+              "theorem": "increment.admitted-overflow/kernel"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+                "theorem": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+                "theorem": "checked_increment_admitted_overflow_unsat"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "stored-subject",
+              "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+              "theorem": "typed-scalar-envelope"
+            },
+            "requires": []
+          }
+        ],
+        "kernel": {
+          "blockers": [],
+          "digest": "796687c20a0a91722af48fa4c22ca874682a83a0d4b09f049253fa129eddc08b",
+          "visited_checked_claims": 4
+        },
+        "missing-transitive-query-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+                "theorem": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d"
+              },
+              "reason": "pending-receipt"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "solver-only-foreign": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "solver-only-unsat"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "unsupported-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+                "theorem": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d"
+              },
+              "reason": "unsupported"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "wrong-lean-provenance": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+                "theorem": "checked_increment_admitted_overflow_unsat"
+              },
+              "reason": "wrong-provenance"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        }
+      },
+      "evidence": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "cpc_proofs": {
+          "dsl": "27d95b9d9a68ba479019ef67d6ac157f8a76137d4a6e16453bfe070c685b6bbe",
+          "no-trust": "27d95b9d9a68ba479019ef67d6ac157f8a76137d4a6e16453bfe070c685b6bbe"
+        },
+        "kernel_source_sha": "37301d7c968002a41d17923025f21e788b9542d779b93dee2b1d7cae019e134a",
+        "subject_sha": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "theorem": "checked_increment_admitted_overflow_unsat",
+        "typed_sha": "5090f1bdc1ef9f8042654ea16895bb2584a853d447e891e912f693086b5f7952",
+        "wire_sha": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d"
+      }
+    },
+    "increment.agrees": {
+      "closures": {
+        "dropped-foreign-trust-edge": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "incomplete-or-different-dependencies"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "external": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              },
+              "reason": "unresolved-assumption"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 4
+        },
+        "inventory": [
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "assumption",
+              "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+              "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+            },
+            "requires": []
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "exact-query-binding",
+              "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+              "theorem": "a9833e75bdd5eb930599d7d75a5bf0e38f9ace6074ca52c77b9e6089f135cbf7"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "stored-subject",
+                "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+                "theorem": "typed-scalar-envelope"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "external-runtime-refutation",
+              "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+              "theorem": "Logos-runtime"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+                "theorem": "a9833e75bdd5eb930599d7d75a5bf0e38f9ace6074ca52c77b9e6089f135cbf7"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "kernel-refutation",
+              "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+              "theorem": "checked_increment_agrees_unsat"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+                "theorem": "a9833e75bdd5eb930599d7d75a5bf0e38f9ace6074ca52c77b9e6089f135cbf7"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+              "theorem": "increment.agrees/external"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+                "theorem": "a9833e75bdd5eb930599d7d75a5bf0e38f9ace6074ca52c77b9e6089f135cbf7"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+                "theorem": "Logos-runtime"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+              "theorem": "increment.agrees/kernel"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+                "theorem": "a9833e75bdd5eb930599d7d75a5bf0e38f9ace6074ca52c77b9e6089f135cbf7"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+                "theorem": "checked_increment_agrees_unsat"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "stored-subject",
+              "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+              "theorem": "typed-scalar-envelope"
+            },
+            "requires": []
+          }
+        ],
+        "kernel": {
+          "blockers": [],
+          "digest": "38e22da5138f466a8417ae409000447c07e0bbcb9fcb67a1b7f7a19e4177f963",
+          "visited_checked_claims": 4
+        },
+        "missing-transitive-query-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+                "theorem": "a9833e75bdd5eb930599d7d75a5bf0e38f9ace6074ca52c77b9e6089f135cbf7"
+              },
+              "reason": "pending-receipt"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "solver-only-foreign": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "solver-only-unsat"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "unsupported-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+                "theorem": "a9833e75bdd5eb930599d7d75a5bf0e38f9ace6074ca52c77b9e6089f135cbf7"
+              },
+              "reason": "unsupported"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "wrong-lean-provenance": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+                "theorem": "checked_increment_agrees_unsat"
+              },
+              "reason": "wrong-provenance"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        }
+      },
+      "evidence": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "cpc_proofs": {
+          "dsl": "2ee60d7e3377a0922d27f9e7813f2996215a7820e96849387304be790853f298",
+          "no-trust": "2ee60d7e3377a0922d27f9e7813f2996215a7820e96849387304be790853f298"
+        },
+        "kernel_source_sha": "37301d7c968002a41d17923025f21e788b9542d779b93dee2b1d7cae019e134a",
+        "subject_sha": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "theorem": "checked_increment_agrees_unsat",
+        "typed_sha": "08ad3bec42a67682857efbd1ff8ec0f8c8fb7a2b3109f20c528b69f839661915",
+        "wire_sha": "a9833e75bdd5eb930599d7d75a5bf0e38f9ace6074ca52c77b9e6089f135cbf7"
+      }
+    },
+    "increment.coverage": {
+      "closures": {
+        "dropped-foreign-trust-edge": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "incomplete-or-different-dependencies"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "external": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              },
+              "reason": "unresolved-assumption"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 4
+        },
+        "inventory": [
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "assumption",
+              "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+              "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+            },
+            "requires": []
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "exact-query-binding",
+              "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+              "theorem": "7b0472171a343033fe96338dacc6da581495452cf6037e4e05b6256eaaf68cea"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "stored-subject",
+                "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+                "theorem": "typed-scalar-envelope"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "external-runtime-refutation",
+              "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+              "theorem": "Logos-runtime"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+                "theorem": "7b0472171a343033fe96338dacc6da581495452cf6037e4e05b6256eaaf68cea"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "kernel-refutation",
+              "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+              "theorem": "checked_increment_coverage_unsat"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+                "theorem": "7b0472171a343033fe96338dacc6da581495452cf6037e4e05b6256eaaf68cea"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+              "theorem": "increment.coverage/external"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+                "theorem": "7b0472171a343033fe96338dacc6da581495452cf6037e4e05b6256eaaf68cea"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+                "theorem": "Logos-runtime"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+              "theorem": "increment.coverage/kernel"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+                "theorem": "7b0472171a343033fe96338dacc6da581495452cf6037e4e05b6256eaaf68cea"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+                "theorem": "checked_increment_coverage_unsat"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "stored-subject",
+              "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+              "theorem": "typed-scalar-envelope"
+            },
+            "requires": []
+          }
+        ],
+        "kernel": {
+          "blockers": [],
+          "digest": "6514afa919d54a140fd0b951ca49c04eeab5848ef2acc467cfc04d35cf90ff53",
+          "visited_checked_claims": 4
+        },
+        "missing-transitive-query-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+                "theorem": "7b0472171a343033fe96338dacc6da581495452cf6037e4e05b6256eaaf68cea"
+              },
+              "reason": "pending-receipt"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "solver-only-foreign": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "solver-only-unsat"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "unsupported-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+                "theorem": "7b0472171a343033fe96338dacc6da581495452cf6037e4e05b6256eaaf68cea"
+              },
+              "reason": "unsupported"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "wrong-lean-provenance": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+                "theorem": "checked_increment_coverage_unsat"
+              },
+              "reason": "wrong-provenance"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        }
+      },
+      "evidence": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "cpc_proofs": {
+          "dsl": "1637dbb64e335194990196a92a7201d1a4257bfb07278fa9c5ba97d5ef0f6320",
+          "no-trust": "1637dbb64e335194990196a92a7201d1a4257bfb07278fa9c5ba97d5ef0f6320"
+        },
+        "kernel_source_sha": "37301d7c968002a41d17923025f21e788b9542d779b93dee2b1d7cae019e134a",
+        "subject_sha": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "theorem": "checked_increment_coverage_unsat",
+        "typed_sha": "03c8ab259f1a6da47c26a7f8e92639e1e0b23fa9885ed26ebf0886ab47eca981",
+        "wire_sha": "7b0472171a343033fe96338dacc6da581495452cf6037e4e05b6256eaaf68cea"
+      }
+    },
+    "increment.disjoint": {
+      "closures": {
+        "dropped-foreign-trust-edge": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "incomplete-or-different-dependencies"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "external": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              },
+              "reason": "unresolved-assumption"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 4
+        },
+        "inventory": [
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "assumption",
+              "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+              "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+            },
+            "requires": []
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "exact-query-binding",
+              "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+              "theorem": "4d0f7e09e42da5daa9d0732530d86e8aff3103cec7e3f44c45d0917ed851d897"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "stored-subject",
+                "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+                "theorem": "typed-scalar-envelope"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "external-runtime-refutation",
+              "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+              "theorem": "Logos-runtime"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+                "theorem": "4d0f7e09e42da5daa9d0732530d86e8aff3103cec7e3f44c45d0917ed851d897"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "kernel-refutation",
+              "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+              "theorem": "checked_increment_disjoint_unsat"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+                "theorem": "4d0f7e09e42da5daa9d0732530d86e8aff3103cec7e3f44c45d0917ed851d897"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+              "theorem": "increment.disjoint/external"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+                "theorem": "4d0f7e09e42da5daa9d0732530d86e8aff3103cec7e3f44c45d0917ed851d897"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+                "theorem": "Logos-runtime"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+              "theorem": "increment.disjoint/kernel"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+                "theorem": "4d0f7e09e42da5daa9d0732530d86e8aff3103cec7e3f44c45d0917ed851d897"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+                "theorem": "checked_increment_disjoint_unsat"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "stored-subject",
+              "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+              "theorem": "typed-scalar-envelope"
+            },
+            "requires": []
+          }
+        ],
+        "kernel": {
+          "blockers": [],
+          "digest": "8a3292868b82d167410167a813741295ba399576cedc6ebe67bc9e36be746d5e",
+          "visited_checked_claims": 4
+        },
+        "missing-transitive-query-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+                "theorem": "4d0f7e09e42da5daa9d0732530d86e8aff3103cec7e3f44c45d0917ed851d897"
+              },
+              "reason": "pending-receipt"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "solver-only-foreign": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "solver-only-unsat"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "unsupported-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+                "theorem": "4d0f7e09e42da5daa9d0732530d86e8aff3103cec7e3f44c45d0917ed851d897"
+              },
+              "reason": "unsupported"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "wrong-lean-provenance": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+                "theorem": "checked_increment_disjoint_unsat"
+              },
+              "reason": "wrong-provenance"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        }
+      },
+      "evidence": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "cpc_proofs": {
+          "dsl": "07807ed481be653bc30b5dbc946f91213ee069bbbcfe5ba4e05c2f4e9eba0790",
+          "no-trust": "07807ed481be653bc30b5dbc946f91213ee069bbbcfe5ba4e05c2f4e9eba0790"
+        },
+        "kernel_source_sha": "37301d7c968002a41d17923025f21e788b9542d779b93dee2b1d7cae019e134a",
+        "subject_sha": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "theorem": "checked_increment_disjoint_unsat",
+        "typed_sha": "2b5f7cd506312be358c77c2b4bfc0b0c731105eabc8a474d2d849dd2e45f67ad",
+        "wire_sha": "4d0f7e09e42da5daa9d0732530d86e8aff3103cec7e3f44c45d0917ed851d897"
+      }
+    },
+    "saturating.agrees": {
+      "closures": {
+        "dropped-foreign-trust-edge": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "incomplete-or-different-dependencies"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "external": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              },
+              "reason": "unresolved-assumption"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 4
+        },
+        "inventory": [
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "assumption",
+              "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+              "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+            },
+            "requires": []
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "exact-query-binding",
+              "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+              "theorem": "c10e8bb7f6f48a2462460dde2437f3b293c57d9b30064bb49aab95bb09aacc6c"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "stored-subject",
+                "subject": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+                "theorem": "typed-scalar-envelope"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "external-runtime-refutation",
+              "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+              "theorem": "Logos-runtime"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+                "theorem": "c10e8bb7f6f48a2462460dde2437f3b293c57d9b30064bb49aab95bb09aacc6c"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "kernel-refutation",
+              "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+              "theorem": "checked_saturating_agrees_unsat"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+                "theorem": "c10e8bb7f6f48a2462460dde2437f3b293c57d9b30064bb49aab95bb09aacc6c"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+              "theorem": "saturating.agrees/external"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+                "theorem": "c10e8bb7f6f48a2462460dde2437f3b293c57d9b30064bb49aab95bb09aacc6c"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+                "theorem": "Logos-runtime"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+              "theorem": "saturating.agrees/kernel"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+                "theorem": "c10e8bb7f6f48a2462460dde2437f3b293c57d9b30064bb49aab95bb09aacc6c"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+                "theorem": "checked_saturating_agrees_unsat"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "stored-subject",
+              "subject": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+              "theorem": "typed-scalar-envelope"
+            },
+            "requires": []
+          }
+        ],
+        "kernel": {
+          "blockers": [],
+          "digest": "a9eace1c9c5b8d5d37d9718248f36e699174189aee4b0acddf259bbf7d89f26f",
+          "visited_checked_claims": 4
+        },
+        "missing-transitive-query-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+                "theorem": "c10e8bb7f6f48a2462460dde2437f3b293c57d9b30064bb49aab95bb09aacc6c"
+              },
+              "reason": "pending-receipt"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "solver-only-foreign": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "solver-only-unsat"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "unsupported-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+                "theorem": "c10e8bb7f6f48a2462460dde2437f3b293c57d9b30064bb49aab95bb09aacc6c"
+              },
+              "reason": "unsupported"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "wrong-lean-provenance": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+                "theorem": "checked_saturating_agrees_unsat"
+              },
+              "reason": "wrong-provenance"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        }
+      },
+      "evidence": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "cpc_proofs": {
+          "dsl": "9c6adf9d651490a27dc0b605548b38f6a33d5e411d599d21ee3871f835a28e80",
+          "no-trust": "9c6adf9d651490a27dc0b605548b38f6a33d5e411d599d21ee3871f835a28e80"
+        },
+        "kernel_source_sha": "37301d7c968002a41d17923025f21e788b9542d779b93dee2b1d7cae019e134a",
+        "subject_sha": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+        "theorem": "checked_saturating_agrees_unsat",
+        "typed_sha": "53f9f66786748882af2c95e87a632372e97b2a7edb4efca2c28cac8839e38622",
+        "wire_sha": "c10e8bb7f6f48a2462460dde2437f3b293c57d9b30064bb49aab95bb09aacc6c"
+      }
+    },
+    "saturating.coverage": {
+      "closures": {
+        "dropped-foreign-trust-edge": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "incomplete-or-different-dependencies"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "external": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              },
+              "reason": "unresolved-assumption"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 4
+        },
+        "inventory": [
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "assumption",
+              "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+              "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+            },
+            "requires": []
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "exact-query-binding",
+              "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+              "theorem": "425fbaca53361e4ed8cbb60288fdd7d9884255a79a3d9eadfde182100e9c395f"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "stored-subject",
+                "subject": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+                "theorem": "typed-scalar-envelope"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "external-runtime-refutation",
+              "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+              "theorem": "Logos-runtime"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+                "theorem": "425fbaca53361e4ed8cbb60288fdd7d9884255a79a3d9eadfde182100e9c395f"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "kernel-refutation",
+              "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+              "theorem": "checked_saturating_coverage_unsat"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+                "theorem": "425fbaca53361e4ed8cbb60288fdd7d9884255a79a3d9eadfde182100e9c395f"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+              "theorem": "saturating.coverage/external"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+                "theorem": "425fbaca53361e4ed8cbb60288fdd7d9884255a79a3d9eadfde182100e9c395f"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+                "theorem": "Logos-runtime"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+              "theorem": "saturating.coverage/kernel"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+                "theorem": "425fbaca53361e4ed8cbb60288fdd7d9884255a79a3d9eadfde182100e9c395f"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+                "theorem": "checked_saturating_coverage_unsat"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "stored-subject",
+              "subject": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+              "theorem": "typed-scalar-envelope"
+            },
+            "requires": []
+          }
+        ],
+        "kernel": {
+          "blockers": [],
+          "digest": "f7936009712c5217f3386073eb9bec053d88029ae4bf4fa429a8707d255924fd",
+          "visited_checked_claims": 4
+        },
+        "missing-transitive-query-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+                "theorem": "425fbaca53361e4ed8cbb60288fdd7d9884255a79a3d9eadfde182100e9c395f"
+              },
+              "reason": "pending-receipt"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "solver-only-foreign": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "solver-only-unsat"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "unsupported-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+                "theorem": "425fbaca53361e4ed8cbb60288fdd7d9884255a79a3d9eadfde182100e9c395f"
+              },
+              "reason": "unsupported"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "wrong-lean-provenance": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+                "theorem": "checked_saturating_coverage_unsat"
+              },
+              "reason": "wrong-provenance"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        }
+      },
+      "evidence": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "cpc_proofs": {
+          "dsl": "05d9edd0d0c46402bd84daa4fca4af26150930503155b687788f895a9be1d74e",
+          "no-trust": "05d9edd0d0c46402bd84daa4fca4af26150930503155b687788f895a9be1d74e"
+        },
+        "kernel_source_sha": "37301d7c968002a41d17923025f21e788b9542d779b93dee2b1d7cae019e134a",
+        "subject_sha": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+        "theorem": "checked_saturating_coverage_unsat",
+        "typed_sha": "5daa0558391c711b4bab1901b909e7ee0dcf70caac5b2ec744fc627a7f7a2ec0",
+        "wire_sha": "425fbaca53361e4ed8cbb60288fdd7d9884255a79a3d9eadfde182100e9c395f"
+      }
+    },
+    "saturating.disjoint": {
+      "closures": {
+        "dropped-foreign-trust-edge": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "incomplete-or-different-dependencies"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "external": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              },
+              "reason": "unresolved-assumption"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 4
+        },
+        "inventory": [
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "assumption",
+              "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+              "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+            },
+            "requires": []
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "exact-query-binding",
+              "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+              "theorem": "cd303b0421a49cc5d08011ade3e5512ca2e5a080a8d1c6ec2db6ebb529473c11"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "stored-subject",
+                "subject": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+                "theorem": "typed-scalar-envelope"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "external-runtime-refutation",
+              "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+              "theorem": "Logos-runtime"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+                "theorem": "cd303b0421a49cc5d08011ade3e5512ca2e5a080a8d1c6ec2db6ebb529473c11"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "kernel-refutation",
+              "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+              "theorem": "checked_saturating_disjoint_unsat"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+                "theorem": "cd303b0421a49cc5d08011ade3e5512ca2e5a080a8d1c6ec2db6ebb529473c11"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+              "theorem": "saturating.disjoint/external"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+                "theorem": "cd303b0421a49cc5d08011ade3e5512ca2e5a080a8d1c6ec2db6ebb529473c11"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+                "theorem": "Logos-runtime"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+              "theorem": "saturating.disjoint/kernel"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+                "theorem": "cd303b0421a49cc5d08011ade3e5512ca2e5a080a8d1c6ec2db6ebb529473c11"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+                "theorem": "checked_saturating_disjoint_unsat"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "stored-subject",
+              "subject": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+              "theorem": "typed-scalar-envelope"
+            },
+            "requires": []
+          }
+        ],
+        "kernel": {
+          "blockers": [],
+          "digest": "1946ac2f4c49199e953ba803994b1cad2e78b339e4eed31cec09a3941455d41d",
+          "visited_checked_claims": 4
+        },
+        "missing-transitive-query-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+                "theorem": "cd303b0421a49cc5d08011ade3e5512ca2e5a080a8d1c6ec2db6ebb529473c11"
+              },
+              "reason": "pending-receipt"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "solver-only-foreign": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "solver-only-unsat"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "unsupported-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+                "theorem": "cd303b0421a49cc5d08011ade3e5512ca2e5a080a8d1c6ec2db6ebb529473c11"
+              },
+              "reason": "unsupported"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "wrong-lean-provenance": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+                "theorem": "checked_saturating_disjoint_unsat"
+              },
+              "reason": "wrong-provenance"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        }
+      },
+      "evidence": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "cpc_proofs": {
+          "dsl": "51b8ded6f165f42e3c97a0066d0719fb302b849d4859c3f8acdc315b3b7cad9d",
+          "no-trust": "51b8ded6f165f42e3c97a0066d0719fb302b849d4859c3f8acdc315b3b7cad9d"
+        },
+        "kernel_source_sha": "37301d7c968002a41d17923025f21e788b9542d779b93dee2b1d7cae019e134a",
+        "subject_sha": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+        "theorem": "checked_saturating_disjoint_unsat",
+        "typed_sha": "c1566b077d80fea51c15599a77395b2c0815c4e1be105fb67a1e6e9fa6e852ec",
+        "wire_sha": "cd303b0421a49cc5d08011ade3e5512ca2e5a080a8d1c6ec2db6ebb529473c11"
+      }
+    },
+    "saturating.path-2": {
+      "closures": {
+        "dropped-foreign-trust-edge": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "incomplete-or-different-dependencies"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "external": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              },
+              "reason": "unresolved-assumption"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 4
+        },
+        "inventory": [
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "assumption",
+              "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+              "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+            },
+            "requires": []
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "exact-query-binding",
+              "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+              "theorem": "c87a616f746dce3f8863a208d75325866b41450402325c78448557732b6c0fd6"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "stored-subject",
+                "subject": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+                "theorem": "typed-scalar-envelope"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "external-runtime-refutation",
+              "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+              "theorem": "Logos-runtime"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+                "theorem": "c87a616f746dce3f8863a208d75325866b41450402325c78448557732b6c0fd6"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "assumption",
+                "subject": "0e485448cebd3fed83132e65c5551b71f5cd5f4d2240bd3d6dc595c0825b05bf",
+                "theorem": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "kernel-refutation",
+              "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+              "theorem": "checked_saturating_path_2_unsat"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+                "theorem": "c87a616f746dce3f8863a208d75325866b41450402325c78448557732b6c0fd6"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+              "theorem": "saturating.path-2/external"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+                "theorem": "c87a616f746dce3f8863a208d75325866b41450402325c78448557732b6c0fd6"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+                "theorem": "Logos-runtime"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "query-refutation",
+              "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+              "theorem": "saturating.path-2/kernel"
+            },
+            "requires": [
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+                "theorem": "c87a616f746dce3f8863a208d75325866b41450402325c78448557732b6c0fd6"
+              },
+              {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+                "theorem": "checked_saturating_path_2_unsat"
+              }
+            ]
+          },
+          {
+            "claim": {
+              "profile": "typed-integer-refutation/1",
+              "role": "stored-subject",
+              "subject": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+              "theorem": "typed-scalar-envelope"
+            },
+            "requires": []
+          }
+        ],
+        "kernel": {
+          "blockers": [],
+          "digest": "a759d5b4a5d2b29e1f6f03620273f55e175943537a20827679a61bb5e3ff6e52",
+          "visited_checked_claims": 4
+        },
+        "missing-transitive-query-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+                "theorem": "c87a616f746dce3f8863a208d75325866b41450402325c78448557732b6c0fd6"
+              },
+              "reason": "pending-receipt"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "solver-only-foreign": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "external-runtime-refutation",
+                "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+                "theorem": "Logos-runtime"
+              },
+              "reason": "solver-only-unsat"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        },
+        "unsupported-binding": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "exact-query-binding",
+                "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+                "theorem": "c87a616f746dce3f8863a208d75325866b41450402325c78448557732b6c0fd6"
+              },
+              "reason": "unsupported"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 2
+        },
+        "wrong-lean-provenance": {
+          "blockers": [
+            {
+              "claim": {
+                "profile": "typed-integer-refutation/1",
+                "role": "kernel-refutation",
+                "subject": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+                "theorem": "checked_saturating_path_2_unsat"
+              },
+              "reason": "wrong-provenance"
+            }
+          ],
+          "digest": null,
+          "visited_checked_claims": 3
+        }
+      },
+      "evidence": {
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "cpc_proofs": {
+          "dsl": "b1e316550fda15bd6acae5cf78368f71d5a786e30f5064414f5327549c3070ee",
+          "no-trust": "b1e316550fda15bd6acae5cf78368f71d5a786e30f5064414f5327549c3070ee"
+        },
+        "kernel_source_sha": "37301d7c968002a41d17923025f21e788b9542d779b93dee2b1d7cae019e134a",
+        "subject_sha": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+        "theorem": "checked_saturating_path_2_unsat",
+        "typed_sha": "38595670e04051498f9c6f764664627704225b2ecb9e7bcb5725bcbcf85a461d",
+        "wire_sha": "c87a616f746dce3f8863a208d75325866b41450402325c78448557732b6c0fd6"
+      }
+    }
+  },
+  "externally_observed_verdicts": 24,
+  "foreign_verdict_boundary": {
+    "native_decide_axioms": 2118,
+    "set_sha256": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146",
+    "total_axioms": 2121
+  },
+  "independent_kernel_closures": 12,
+  "inputs": {
+    "research/formal-verification/RT-07/LOGOS-VERDICT-PROOF-01/rebuild-evidence.json": "fbd833a7c23e02c2bd9c6d0d152821206cb7b80560a6364c15c768f5083c5394",
+    "research/formal-verification/RT-32/TRANSITIVE-CLOSURE-01/closure.py": "747591a47f1b39c9b31dea14d6895eb32242ccebdfb50c8fcad98f4cf3c02d10",
+    "research/formal-verification/RT-33/CPC-SCALAR-CLOSURE-01/evidence.json": "7aaa6e3c032506c872e0eb4f174d3037238c696bd800ee4c34f9daa7b2ebc2bf",
+    "research/formal-verification/RT-33/CPC-SCALAR-CLOSURE-01/proofs.json.gz": "60ff3b9dcd9a0ee119ee67e791c1b27e5b1391382253cbb427ca2f7bb1b81b07",
+    "research/formal-verification/RT-33/NATIVE-VCG-DIRECT-SMT-01/evidence.json": "197cd9f5afc315ed95afacfc87ca820a71af42801fb00d30abf4d7fa85e83482",
+    "research/formal-verification/RT-33/NATIVE-VCG-INDEPENDENT-01/check.py": "7e4b670612fdf95efa56e405bd9f0239f14d669d9e931ff567a0b8cdd91429b8",
+    "research/formal-verification/RT-33/NATIVE-VCG-INDEPENDENT-01/evidence.json": "c3df9d3c4e434f02ad055bf327af9d0d3b458db3ee4bd5c308fda743423d1471",
+    "research/formal-verification/RT-33/NATIVE-VIR-SPG-01/evidence.json": "0f275541b9c79fc0ad86601c0267d47a644cc575b29fbd043d02c9821c3a119f"
+  },
+  "pin": "3c466b87024d55702f542a4009dad6679b88213b",
+  "profile": "typed-integer-refutation/1",
+  "python": "3.12.14",
+  "toolchain_profile_sha256": "fc00cb13610e364d8d7c45e720b6ef6c4e6927cc53b8589827a0a29423353b67"
+}

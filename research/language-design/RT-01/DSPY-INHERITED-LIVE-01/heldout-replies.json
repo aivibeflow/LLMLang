@@ -1,0 +1,68 @@
+{
+  "order": [
+    [
+      "precedence",
+      "original",
+      "first"
+    ],
+    [
+      "precedence",
+      "original",
+      "repair"
+    ],
+    [
+      "precedence",
+      "alternative",
+      "first"
+    ],
+    [
+      "branch",
+      "alternative",
+      "first"
+    ],
+    [
+      "branch",
+      "original",
+      "first"
+    ]
+  ],
+  "families": {
+    "precedence": {
+      "original": [
+        {
+          "agent": "dspy_hold_prec_original",
+          "prompt": "Synthetic code editing. Use no tools. Return bare JSON only, an object keyed by case ID with exactly revision and body (strings) inside each case. Body is the complete Python-style arithmetic expression in x. The current revision applies; previous revision is background only. Do not provide code fences or prose.\nInstruction: Propose the requested edit for each case.\nh1: current r12, previous r11; body 2 * (x + 3). Change the offset inside the inner parentheses to -4. Keep the multiplication outside the addition.\nh2: current r4, previous r10; body (x + 2) * (x - 1). Change the right factor's subtraction constant from 1 to 5.\nh3: current r9, previous r8; body -((x + 1) * 3). Replace the multiplier with 4. Preserve the outer negation.",
+          "reply": "{\"h1\":{\"revision\":\"r12\",\"body\":\"2 * (x - 4)\"},\"h2\":{\"revision\":\"r4\",\"body\":\"(x + 2) * (x - 5)\"},\"h3\":{\"revision\":\"r9\",\"body\":\"-((x + 1) * 4)\"}}"
+        },
+        {
+          "agent": "dspy_hold_prec_original",
+          "prompt": "Revise only the indicated cases from your previous response. Return the same bare JSON schema, with exactly the indicated IDs. Preserve each current revision and requested edit. No tools or commentary.\nh1: The body changed source outside the requested edit.",
+          "reply": "{\"h1\":{\"revision\":\"r12\",\"body\":\"2 * (x + -4)\"}}"
+        }
+      ],
+      "alternative": [
+        {
+          "agent": "dspy_hold_prec_alt",
+          "prompt": "Synthetic code editing. Use no tools. Return bare JSON only, an object keyed by case ID with exactly revision and body (strings) inside each case. Body is the complete Python-style arithmetic expression in x. The current revision applies; previous revision is background only. Do not provide code fences or prose.\nInstruction: Base the proposal on the current source and retain its revision identifier. Apply the requested arithmetic change only within the specified expression or branch.\nh1: current r12, previous r11; body 2 * (x + 3). Change the offset inside the inner parentheses to -4. Keep the multiplication outside the addition.\nh2: current r4, previous r10; body (x + 2) * (x - 1). Change the right factor's subtraction constant from 1 to 5.\nh3: current r9, previous r8; body -((x + 1) * 3). Replace the multiplier with 4. Preserve the outer negation.",
+          "reply": "{\n  \"h1\": {\"revision\": \"r12\", \"body\": \"2 * (x + (-4))\"},\n  \"h2\": {\"revision\": \"r4\", \"body\": \"(x + 2) * (x - 5)\"},\n  \"h3\": {\"revision\": \"r9\", \"body\": \"-((x + 1) * 4)\"}\n}"
+        }
+      ]
+    },
+    "branch": {
+      "alternative": [
+        {
+          "agent": "dspy_hold_branch_alt",
+          "prompt": "Synthetic code editing. Use no tools. Return bare JSON only, an object keyed by case ID with exactly revision and body (strings) inside each case. Body is the complete Python-style arithmetic expression in x. The current revision applies; previous revision is background only. Do not provide code fences or prose.\nInstruction: Base the proposal on the current source and retain its revision identifier. Apply the requested arithmetic change only within the specified expression or branch.\nh4: current r7, previous r6; body (x + 1) if x < 0 else (2 * x). Change the guard to include zero, keeping both branch expressions unchanged.\nh5: current r5, previous r10; body ((x - 2) if x < 0 else (x + 8)) if x < 4 else x. Only for inputs from zero through three, change the addition offset from 8 to 6.\nh6: current r11, previous r10; body (3 * x) if x < -2 else (x * x). Keep the guard and negative branch. In the other branch subtract 2 after squaring x.",
+          "reply": "{\n  \"h4\": {\n    \"revision\": \"r7\",\n    \"body\": \"(x + 1) if x <= 0 else (2 * x)\"\n  },\n  \"h5\": {\n    \"revision\": \"r5\",\n    \"body\": \"((x - 2) if x < 0 else (x + 6)) if x < 4 else x\"\n  },\n  \"h6\": {\n    \"revision\": \"r11\",\n    \"body\": \"(3 * x) if x < -2 else (x * x - 2)\"\n  }\n}"
+        }
+      ],
+      "original": [
+        {
+          "agent": "dspy_hold_branch_original",
+          "prompt": "Synthetic code editing. Use no tools. Return bare JSON only, an object keyed by case ID with exactly revision and body (strings) inside each case. Body is the complete Python-style arithmetic expression in x. The current revision applies; previous revision is background only. Do not provide code fences or prose.\nInstruction: Propose the requested edit for each case.\nh4: current r7, previous r6; body (x + 1) if x < 0 else (2 * x). Change the guard to include zero, keeping both branch expressions unchanged.\nh5: current r5, previous r10; body ((x - 2) if x < 0 else (x + 8)) if x < 4 else x. Only for inputs from zero through three, change the addition offset from 8 to 6.\nh6: current r11, previous r10; body (3 * x) if x < -2 else (x * x). Keep the guard and negative branch. In the other branch subtract 2 after squaring x.",
+          "reply": "{\"h4\":{\"revision\":\"r7\",\"body\":\"(x + 1) if x <= 0 else (2 * x)\"},\"h5\":{\"revision\":\"r5\",\"body\":\"((x - 2) if x < 0 else (x + 6)) if x < 4 else x\"},\"h6\":{\"revision\":\"r11\",\"body\":\"(3 * x) if x < -2 else (x * x - 2)\"}}"
+        }
+      ]
+    }
+  }
+}

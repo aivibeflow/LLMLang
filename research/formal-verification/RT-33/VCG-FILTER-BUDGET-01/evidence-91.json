@@ -1,0 +1,497 @@
+{
+  "arms": {
+    "above_cap": {
+      "commit": "VerificationFailed",
+      "failures": [],
+      "path_observations": 9,
+      "recorded_queries": [],
+      "report": "UNSUPPORTED",
+      "retained_obligations": [],
+      "roles": [],
+      "semantics": null,
+      "subject": {
+        "function": {
+          "arch": "",
+          "canonicalBody": "{\n    let mut value = value;\n    let mut predicate = predicate;\n    iterator::from_fn(move || {\n        for item in &mut value {\n            if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { return Some(item); } } } } } } } } }\n        }\n        None\n    })\n}",
+          "functionSignatureHash": "64d70fb21ebf955ee389c5e664c111331b6fda772b8162cb52be60e73cc66871",
+          "implHash": "bb5df08969f1b7cfb7ffc8943c4e727224c92a37d17fcef28dc665ad1da3c379",
+          "os": "",
+          "providedContractHash": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819"
+        },
+        "ids": {
+          "cursor": "99536059900a45d704e2563ac2643f6d47157f740ef90f6a39d170547d652846",
+          "cursor_api": "921fc10e64a8dc07ae05a4cf5c3f170d1defe4c45f3960b5107f65a9f74ba47c",
+          "cursor_contract": "cdeea1c91c9aa35d29da111587958fb7d543fc4fca168eb81bc4557cb4735a52",
+          "filter": "bb5df08969f1b7cfb7ffc8943c4e727224c92a37d17fcef28dc665ad1da3c379",
+          "filter_api": "1bd3d097559cc677c735adfc95c91d122a85a61a7c1aaeb73612472e30502c9f",
+          "filter_contract": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+          "next": "64af36a1ebdac06dde640e795d66d4c77a9a6dfbefd0e891a76a1eaa5c331745",
+          "next_api": "1c0c754daf260dc6c4086721c537314fb29d70e81b2d2e2e4fbcd894bcd3ca5c",
+          "next_contract": "a50b874877e3fe5f0d7090112980498dced352cdd48f15d94584b21677a2064f"
+        },
+        "rule": {
+          "contractHash": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+          "kind": "ensures",
+          "predicate": {
+            "expression": "filters_in_order(value, predicate)"
+          },
+          "ruleHash": "8e146bcaa21c19842f4e5769f9626a7e610e89abd57a837c2523a31805d5fc8e"
+        },
+        "signature": "<T>(value: Iterator<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<T>"
+      }
+    },
+    "at_cap": {
+      "commit": "VerificationFailed",
+      "failures": [],
+      "path_observations": 8,
+      "recorded_queries": [
+        "(declare-const yielded Bool)\n(declare-const predicate_0 Bool)\n(declare-const predicate_1 Bool)\n(declare-const predicate_2 Bool)\n(declare-const predicate_3 Bool)\n(declare-const predicate_4 Bool)\n(declare-const predicate_5 Bool)\n(declare-const predicate_6 Bool)\n(declare-const predicate_7 Bool)\n(assert (or (and yielded true predicate_0 predicate_1 predicate_2 predicate_3 predicate_4 predicate_5 predicate_6 predicate_7 (not false))\n(and yielded true predicate_0 predicate_1 predicate_2 predicate_3 predicate_4 predicate_5 predicate_6 (not predicate_7) (not false))\n(and yielded true predicate_0 predicate_1 predicate_2 predicate_3 predicate_4 predicate_5 (not predicate_6) (not false))\n(and yielded true predicate_0 predicate_1 predicate_2 predicate_3 predicate_4 (not predicate_5) (not false))\n(and yielded true predicate_0 predicate_1 predicate_2 predicate_3 (not predicate_4) (not false))\n(and yielded true predicate_0 predicate_1 predicate_2 (not predicate_3) (not false))\n(and yielded true predicate_0 predicate_1 (not predicate_2) (not false))\n(and yielded true predicate_0 (not predicate_1) (not false))\n(and yielded true (not predicate_0) (not (not predicate_0)))))"
+      ],
+      "report": "UNKNOWN",
+      "retained_obligations": [],
+      "roles": [
+        {
+          "contract_hash": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+          "history_query_digest": "e28d2c5086b7d7aa3f1ab14dafd34ac5f456c7558444c53ea41f47abc96ade63",
+          "implementation_hash": "ffdffe6872d17860d63a11953bef2cbf8419a69ce371fd7be5ab5cb8800915aa",
+          "kind": "body_conformance",
+          "predicate": "filters_in_order(value, predicate)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "8e146bcaa21c19842f4e5769f9626a7e610e89abd57a837c2523a31805d5fc8e",
+          "solver": {
+            "fingerprint": {
+              "executable": "<scratch>/at_cap/z3",
+              "executable_digest": "f5e4e9ef0f704fcc153d040d6b7045b77abe0a5bdbfdcf29f27a3245d5b937c0",
+              "mapped_files": {
+                "/usr/bin/dash": "a6f559e00b69a4aa4d8cb607be18d9386c5aee55c509e2c075549dcf00e00fc7",
+                "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+                "/usr/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+              },
+              "version": "4.13.3"
+            },
+            "version": "4.13.3"
+          },
+          "solver_check": true,
+          "status": "UNKNOWN"
+        },
+        {
+          "contract_hash": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+          "implementation_hash": "ffdffe6872d17860d63a11953bef2cbf8419a69ce371fd7be5ab5cb8800915aa",
+          "interface_hash": "1bd3d097559cc677c735adfc95c91d122a85a61a7c1aaeb73612472e30502c9f",
+          "kind": "public_refinement",
+          "predicate": "filters_in_order(value, predicate)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "8e146bcaa21c19842f4e5769f9626a7e610e89abd57a837c2523a31805d5fc8e",
+          "solver": {
+            "fingerprint": {
+              "executable": "<scratch>/at_cap/z3",
+              "executable_digest": "f5e4e9ef0f704fcc153d040d6b7045b77abe0a5bdbfdcf29f27a3245d5b937c0",
+              "mapped_files": {
+                "/usr/bin/dash": "a6f559e00b69a4aa4d8cb607be18d9386c5aee55c509e2c075549dcf00e00fc7",
+                "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+                "/usr/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+              },
+              "version": "4.13.3"
+            },
+            "version": "4.13.3"
+          },
+          "solver_check": false,
+          "status": "UNKNOWN"
+        }
+      ],
+      "semantics": {
+        "assignments": 512,
+        "verdict": "sat",
+        "violations": 128,
+        "witness_in_declared_order": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      "subject": {
+        "function": {
+          "arch": "",
+          "canonicalBody": "{\n    let mut value = value;\n    let mut predicate = predicate;\n    iterator::from_fn(move || {\n        for item in &mut value {\n            if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { if predicate(&item) { return Some(item); } } } } } } } }\n        }\n        None\n    })\n}",
+          "functionSignatureHash": "64d70fb21ebf955ee389c5e664c111331b6fda772b8162cb52be60e73cc66871",
+          "implHash": "ffdffe6872d17860d63a11953bef2cbf8419a69ce371fd7be5ab5cb8800915aa",
+          "os": "",
+          "providedContractHash": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819"
+        },
+        "ids": {
+          "cursor": "99536059900a45d704e2563ac2643f6d47157f740ef90f6a39d170547d652846",
+          "cursor_api": "921fc10e64a8dc07ae05a4cf5c3f170d1defe4c45f3960b5107f65a9f74ba47c",
+          "cursor_contract": "cdeea1c91c9aa35d29da111587958fb7d543fc4fca168eb81bc4557cb4735a52",
+          "filter": "ffdffe6872d17860d63a11953bef2cbf8419a69ce371fd7be5ab5cb8800915aa",
+          "filter_api": "1bd3d097559cc677c735adfc95c91d122a85a61a7c1aaeb73612472e30502c9f",
+          "filter_contract": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+          "next": "64af36a1ebdac06dde640e795d66d4c77a9a6dfbefd0e891a76a1eaa5c331745",
+          "next_api": "1c0c754daf260dc6c4086721c537314fb29d70e81b2d2e2e4fbcd894bcd3ca5c",
+          "next_contract": "a50b874877e3fe5f0d7090112980498dced352cdd48f15d94584b21677a2064f"
+        },
+        "rule": {
+          "contractHash": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+          "kind": "ensures",
+          "predicate": {
+            "expression": "filters_in_order(value, predicate)"
+          },
+          "ruleHash": "8e146bcaa21c19842f4e5769f9626a7e610e89abd57a837c2523a31805d5fc8e"
+        },
+        "signature": "<T>(value: Iterator<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<T>"
+      }
+    },
+    "reference": {
+      "commit": "published",
+      "failures": [],
+      "path_observations": 1,
+      "recorded_queries": [
+        "(declare-const yielded Bool)\n(declare-const predicate_0 Bool)\n(declare-const predicate_1 Bool)\n(declare-const predicate_2 Bool)\n(declare-const predicate_3 Bool)\n(declare-const predicate_4 Bool)\n(declare-const predicate_5 Bool)\n(declare-const predicate_6 Bool)\n(declare-const predicate_7 Bool)\n(assert (or (and yielded true predicate_0 (not predicate_0))\n(and yielded true (not predicate_0) (not (not predicate_0)))))"
+      ],
+      "report": "VERIFIED",
+      "retained_obligations": [
+        {
+          "callerImplHash": "1df613ef8e4b093ef64f82da3186cf021b27f7bc5a93f6f278edb41b45b604de",
+          "kind": "body_conformance",
+          "obligationHash": "0ac80c4628db3c87ddea5ffaeabf5cb237c12073f40d0e432237c5097298c722",
+          "verificationContextHash": "a15b7529a60e9e94c44615da708d53e03f19f9612d048ba834e659872da013b2"
+        },
+        {
+          "callerImplHash": "1df613ef8e4b093ef64f82da3186cf021b27f7bc5a93f6f278edb41b45b604de",
+          "kind": "public_refinement",
+          "obligationHash": "5363d29b30dad412356b2ef23c8a396871382e6864255daa3d97aa9ecf74fff9",
+          "publicContractHash": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+          "verificationContextHash": "22f1a87e85338c068d2ca5b41c9e226b7716be3cb745f982ba750f6df6c58629"
+        },
+        {
+          "callerImplHash": "1df613ef8e4b093ef64f82da3186cf021b27f7bc5a93f6f278edb41b45b604de",
+          "kind": "body_conformance",
+          "obligationHash": "59c84287641875e9d0765ba0c00847643671cd0bb251888d1d78f223a3533b53",
+          "verificationContextHash": "c4b497131c69edf6b9f2021ba914bd43b43cd55e837c3384be1018d1681fdd10"
+        }
+      ],
+      "roles": [
+        {
+          "contract_hash": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+          "history_query_digest": "70c323720a44f0267ce49f4bfe5a3804a21c8f3c8d5ac2b61169cc2083d31c1a",
+          "implementation_hash": "1df613ef8e4b093ef64f82da3186cf021b27f7bc5a93f6f278edb41b45b604de",
+          "kind": "body_conformance",
+          "predicate": "filters_in_order(value, predicate)",
+          "rule_hash": "8e146bcaa21c19842f4e5769f9626a7e610e89abd57a837c2523a31805d5fc8e",
+          "solver": {
+            "fingerprint": {
+              "executable": "<scratch>/reference/z3",
+              "executable_digest": "095254528ec1faca568772621fe118882233171a248539eb4ddd124bb68c4f73",
+              "mapped_files": {
+                "/usr/bin/dash": "a6f559e00b69a4aa4d8cb607be18d9386c5aee55c509e2c075549dcf00e00fc7",
+                "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+                "/usr/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+              },
+              "version": "4.13.3"
+            },
+            "version": "4.13.3"
+          },
+          "solver_check": true,
+          "status": "VERIFIED"
+        },
+        {
+          "contract_hash": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+          "implementation_hash": "1df613ef8e4b093ef64f82da3186cf021b27f7bc5a93f6f278edb41b45b604de",
+          "interface_hash": "1bd3d097559cc677c735adfc95c91d122a85a61a7c1aaeb73612472e30502c9f",
+          "kind": "public_refinement",
+          "predicate": "filters_in_order(value, predicate)",
+          "rule_hash": "8e146bcaa21c19842f4e5769f9626a7e610e89abd57a837c2523a31805d5fc8e",
+          "solver": {
+            "fingerprint": {
+              "executable": "<scratch>/reference/z3",
+              "executable_digest": "095254528ec1faca568772621fe118882233171a248539eb4ddd124bb68c4f73",
+              "mapped_files": {
+                "/usr/bin/dash": "a6f559e00b69a4aa4d8cb607be18d9386c5aee55c509e2c075549dcf00e00fc7",
+                "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+                "/usr/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+              },
+              "version": "4.13.3"
+            },
+            "version": "4.13.3"
+          },
+          "solver_check": false,
+          "status": "VERIFIED"
+        }
+      ],
+      "semantics": {
+        "assignments": 512,
+        "verdict": "unsat",
+        "violations": 0,
+        "witness_in_declared_order": null
+      },
+      "subject": {
+        "function": {
+          "arch": "",
+          "canonicalBody": "{\n    let mut value = value;\n    let mut predicate = predicate;\n    iterator::from_fn(move || {\n        for item in &mut value {\n            if predicate(&item) { return Some(item); }\n        }\n        None\n    })\n}",
+          "functionSignatureHash": "64d70fb21ebf955ee389c5e664c111331b6fda772b8162cb52be60e73cc66871",
+          "implHash": "1df613ef8e4b093ef64f82da3186cf021b27f7bc5a93f6f278edb41b45b604de",
+          "os": "",
+          "providedContractHash": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819"
+        },
+        "ids": {
+          "cursor": "99536059900a45d704e2563ac2643f6d47157f740ef90f6a39d170547d652846",
+          "cursor_api": "921fc10e64a8dc07ae05a4cf5c3f170d1defe4c45f3960b5107f65a9f74ba47c",
+          "cursor_contract": "cdeea1c91c9aa35d29da111587958fb7d543fc4fca168eb81bc4557cb4735a52",
+          "filter": "1df613ef8e4b093ef64f82da3186cf021b27f7bc5a93f6f278edb41b45b604de",
+          "filter_api": "1bd3d097559cc677c735adfc95c91d122a85a61a7c1aaeb73612472e30502c9f",
+          "filter_contract": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+          "next": "64af36a1ebdac06dde640e795d66d4c77a9a6dfbefd0e891a76a1eaa5c331745",
+          "next_api": "1c0c754daf260dc6c4086721c537314fb29d70e81b2d2e2e4fbcd894bcd3ca5c",
+          "next_contract": "a50b874877e3fe5f0d7090112980498dced352cdd48f15d94584b21677a2064f"
+        },
+        "rule": {
+          "contractHash": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+          "kind": "ensures",
+          "predicate": {
+            "expression": "filters_in_order(value, predicate)"
+          },
+          "ruleHash": "8e146bcaa21c19842f4e5769f9626a7e610e89abd57a837c2523a31805d5fc8e"
+        },
+        "signature": "<T>(value: Iterator<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<T>"
+      }
+    }
+  },
+  "baseline": "61966419d6d19a4ebca4a84beba93a5bbebcffd9",
+  "finite_model": {
+    "detached_non_consuming_miss_rank": [
+      3,
+      3
+    ],
+    "masks": [
+      {
+        "callback_items": [
+          1,
+          2,
+          3
+        ],
+        "kept": [],
+        "mask": 0,
+        "rank": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "result": 3
+      },
+      {
+        "callback_items": [
+          1,
+          2,
+          3
+        ],
+        "kept": [
+          1
+        ],
+        "mask": 1,
+        "rank": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "result": 13
+      },
+      {
+        "callback_items": [
+          1,
+          2,
+          3
+        ],
+        "kept": [
+          2
+        ],
+        "mask": 2,
+        "rank": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "result": 23
+      },
+      {
+        "callback_items": [
+          1,
+          2,
+          3
+        ],
+        "kept": [
+          1,
+          2
+        ],
+        "mask": 3,
+        "rank": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "result": 63
+      },
+      {
+        "callback_items": [
+          1,
+          2,
+          3
+        ],
+        "kept": [
+          3
+        ],
+        "mask": 4,
+        "rank": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "result": 33
+      },
+      {
+        "callback_items": [
+          1,
+          2,
+          3
+        ],
+        "kept": [
+          1,
+          3
+        ],
+        "mask": 5,
+        "rank": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "result": 73
+      },
+      {
+        "callback_items": [
+          1,
+          2,
+          3
+        ],
+        "kept": [
+          2,
+          3
+        ],
+        "mask": 6,
+        "rank": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "result": 113
+      },
+      {
+        "callback_items": [
+          1,
+          2,
+          3
+        ],
+        "kept": [
+          1,
+          2,
+          3
+        ],
+        "mask": 7,
+        "rank": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "result": 273
+      }
+    ]
+  },
+  "finite_native": {
+    "artifact_sha256": "0bf9d10dc17c150b3cff00f959915511bf45ef1a2af1da515fe5c057ccaaa6a7",
+    "build": "built_and_executed",
+    "build_verification_status": "unchecked",
+    "export": "llmlang_source_1c271d1af043083a4d88ed2cd7e065065443247efd05f09e5029018f6c346143",
+    "optimization": 0,
+    "provider_edge": {
+      "callee": "1df613ef8e4b093ef64f82da3186cf021b27f7bc5a93f6f278edb41b45b604de",
+      "caller": "1c271d1af043083a4d88ed2cd7e065065443247efd05f09e5029018f6c346143",
+      "required_contract_hash": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819"
+    },
+    "reference_roles": [
+      {
+        "contract_hash": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+        "history_query_digest": "70c323720a44f0267ce49f4bfe5a3804a21c8f3c8d5ac2b61169cc2083d31c1a",
+        "implementation_hash": "1df613ef8e4b093ef64f82da3186cf021b27f7bc5a93f6f278edb41b45b604de",
+        "kind": "body_conformance",
+        "predicate": "filters_in_order(value, predicate)",
+        "rule_hash": "8e146bcaa21c19842f4e5769f9626a7e610e89abd57a837c2523a31805d5fc8e",
+        "solver": {
+          "fingerprint": {
+            "executable": "<scratch>/reference/z3",
+            "executable_digest": "095254528ec1faca568772621fe118882233171a248539eb4ddd124bb68c4f73",
+            "mapped_files": {
+              "/usr/bin/dash": "a6f559e00b69a4aa4d8cb607be18d9386c5aee55c509e2c075549dcf00e00fc7",
+              "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+              "/usr/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+            },
+            "version": "4.13.3"
+          },
+          "version": "4.13.3"
+        },
+        "solver_check": false,
+        "status": "VERIFIED"
+      },
+      {
+        "caller_impl_hash": "1c271d1af043083a4d88ed2cd7e065065443247efd05f09e5029018f6c346143",
+        "contract_hash": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+        "implementation_hash": "1df613ef8e4b093ef64f82da3186cf021b27f7bc5a93f6f278edb41b45b604de",
+        "kind": "call_refinement",
+        "predicate": "filters_in_order(value, predicate)",
+        "rule_hash": "8e146bcaa21c19842f4e5769f9626a7e610e89abd57a837c2523a31805d5fc8e",
+        "solver": {
+          "fingerprint": {
+            "executable": "<scratch>/reference/z3",
+            "executable_digest": "095254528ec1faca568772621fe118882233171a248539eb4ddd124bb68c4f73",
+            "mapped_files": {
+              "/usr/bin/dash": "a6f559e00b69a4aa4d8cb607be18d9386c5aee55c509e2c075549dcf00e00fc7",
+              "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+              "/usr/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+            },
+            "version": "4.13.3"
+          },
+          "version": "4.13.3"
+        },
+        "solver_check": false,
+        "status": "VERIFIED"
+      }
+    ],
+    "source": {
+      "arch": "x86_64",
+      "canonicalBody": "{\n    let mut index: U8 = 0;\n    let values = iterator::from_fn(move || {\n        index += 1;\n        if index <= 3 { Some(index) } else { None }\n    });\n    let mut calls: U8 = 0;\n    let mut code: U8 = 0;\n    {\n        let mut selected = stdlib::filter(values, |item| {\n            calls += 1;\n            (mask & (1u8 << (*item - 1u8))) != 0u8\n        });\n        for item in &mut selected {\n            code = (code * 4u8) + item;\n        }\n    }\n    (code as I64) * 10i64 + (calls as I64)\n}",
+      "functionSignatureHash": "67924540062086c5aec930778b39ec74eb02b60ce67550a8674567554cf4c723",
+      "implHash": "1c271d1af043083a4d88ed2cd7e065065443247efd05f09e5029018f6c346143",
+      "os": "linux",
+      "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    },
+    "stdout": "3\n13\n23\n63\n33\n73\n113\n273\n",
+    "target": "linux-x86_64"
+  },
+  "id": "VCG-FILTER-BUDGET-01",
+  "python": "3.12.14",
+  "tools_sha256": {
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

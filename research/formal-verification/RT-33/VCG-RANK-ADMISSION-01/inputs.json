@@ -1,0 +1,9 @@
+{
+  "source": {"canonicalBody": "{\n    let mut offset: Usize = 0;\n    let total = slice::len(bytes);\n    while offset < total {\n        if bytes[offset] == needle { return Some(offset); }\n        offset = offset + 1;\n    }\n    None\n}"},
+  "stall": {"canonicalBody": "{\n    let mut offset: Usize = 0;\n    let total = slice::len(bytes);\n    while offset < total {\n        offset = offset + 0;\n    }\n    None\n}"},
+  "wrong": {"canonicalBody": "{\n    let mut offset: Usize = 0;\n    let total = slice::len(bytes);\n    while offset < total {\n        if bytes[offset] == needle { return Some(offset + 1); }\n        offset = offset + 1;\n    }\n    None\n}"},
+  "base": {"canonicalBody": "{ self.upper = 2i64; self.lower = 1i64; }"},
+  "replace": {"canonicalBody": "{ self.upper = 2i64; self.lower = 0i64; }"},
+  "write": {"canonicalBody": "{ call(\"@provider@\", \"@plain@\", &mut self.left.base); self.left.base.upper = 1i64; }"},
+  "redirect": {"canonicalBody": "{ call(\"@provider@\", \"@plain@\", &mut self.left.base); self.left.base.lower = 1i64; }"}
+}

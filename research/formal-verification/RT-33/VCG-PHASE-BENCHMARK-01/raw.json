@@ -1,0 +1,1262 @@
+{
+  "allowed_cpus_before": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "baseline": "e279317eaba866ceb51f742d388fceec832a7ef7",
+  "controls": {
+    "changed_scope": "ValueError: refused stale authority",
+    "corrupt_proof": "ValueError: refused changed proof"
+  },
+  "cpu": 0,
+  "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "host": {
+    "machine": "x86_64",
+    "node": "9e063501aec6",
+    "processor": "",
+    "release": "6.18.64",
+    "system": "Linux",
+    "version": "#1 SMP Fri Nov 20 00:21:14 UTC 2026"
+  },
+  "one_time_module_setup": {
+    "Decoder": {
+      "peak_rss_kib": 773364,
+      "wall_ns": 931988858
+    },
+    "Emit": {
+      "peak_rss_kib": 774128,
+      "wall_ns": 493969762
+    },
+    "Paths": {
+      "peak_rss_kib": 785136,
+      "wall_ns": 1617455022
+    },
+    "Symbolic": {
+      "peak_rss_kib": 788612,
+      "wall_ns": 1416794572
+    }
+  },
+  "pins": {
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "python": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+    "timer": "911a2c0481efc0e0be35db5a434444176ac4bdaae4fa5bf6f64e6753a7ecee93"
+  },
+  "protocol_sha256": "1747560bf9fa5f88ab0696b5ba0e12e492b94fd9030302475fd753ffa76364f7",
+  "python_hash_seed": "37",
+  "runner_sha256": "4269ea28c889a6a50ea5918eea27464bf3611b886476a2ac2af42f74cf445c98",
+  "samples": [
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 357,
+        "receipt": 783,
+        "wire": 217
+      },
+      "block": 0,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "solver_stdout": "unsat"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 741008,
+          "wall_ns": 420168019
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 141263355
+        },
+        "generation": {
+          "peak_rss_kib": 755572,
+          "wall_ns": 358072622
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14464,
+          "wall_ns": 58158355
+        },
+        "solving": {
+          "peak_rss_kib": 18488,
+          "wall_ns": 6121970
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 755572,
+        "wall_ns": 1055664773
+      }
+    },
+    {
+      "block": 0,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 58050610
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 119820205
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 348,
+        "receipt": 779,
+        "wire": 217
+      },
+      "block": 0,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' does not depend on any axioms",
+        "solver_stdout": "sat\n(\n(define-fun n () Int 9223372036854775806)\n)"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 737544,
+          "wall_ns": 386547033
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 126045888
+        },
+        "generation": {
+          "peak_rss_kib": 755048,
+          "wall_ns": 356892904
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14464,
+          "wall_ns": 63751551
+        },
+        "solving": {
+          "peak_rss_kib": 18616,
+          "wall_ns": 6938154
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 755048,
+        "wall_ns": 1005467051
+      }
+    },
+    {
+      "block": 0,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 52970180
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 134732889
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 348,
+        "receipt": 779,
+        "wire": 217
+      },
+      "block": 1,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' does not depend on any axioms",
+        "solver_stdout": "sat\n(\n(define-fun n () Int 9223372036854775806)\n)"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 735976,
+          "wall_ns": 387413543
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 139390144
+        },
+        "generation": {
+          "peak_rss_kib": 755664,
+          "wall_ns": 368191701
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14336,
+          "wall_ns": 60687584
+        },
+        "solving": {
+          "peak_rss_kib": 18616,
+          "wall_ns": 5611834
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 755664,
+        "wall_ns": 1027705600
+      }
+    },
+    {
+      "block": 1,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 54384995
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 137217278
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 357,
+        "receipt": 783,
+        "wire": 217
+      },
+      "block": 1,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "solver_stdout": "unsat"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 739264,
+          "wall_ns": 454283652
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 135117958
+        },
+        "generation": {
+          "peak_rss_kib": 755124,
+          "wall_ns": 371229829
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14336,
+          "wall_ns": 64286829
+        },
+        "solving": {
+          "peak_rss_kib": 18488,
+          "wall_ns": 6635289
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 755124,
+        "wall_ns": 1098498045
+      }
+    },
+    {
+      "block": 1,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 51554171
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 102748726
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 357,
+        "receipt": 783,
+        "wire": 217
+      },
+      "block": 2,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "solver_stdout": "unsat"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 741164,
+          "wall_ns": 385314689
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 152093313
+        },
+        "generation": {
+          "peak_rss_kib": 755440,
+          "wall_ns": 361024975
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14464,
+          "wall_ns": 64221950
+        },
+        "solving": {
+          "peak_rss_kib": 18488,
+          "wall_ns": 6830013
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 755440,
+        "wall_ns": 1045615659
+      }
+    },
+    {
+      "block": 2,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 106898895
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 177162214
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 348,
+        "receipt": 779,
+        "wire": 217
+      },
+      "block": 2,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' does not depend on any axioms",
+        "solver_stdout": "sat\n(\n(define-fun n () Int 9223372036854775806)\n)"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 735128,
+          "wall_ns": 345779535
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 134733498
+        },
+        "generation": {
+          "peak_rss_kib": 756088,
+          "wall_ns": 434213020
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14336,
+          "wall_ns": 54600770
+        },
+        "solving": {
+          "peak_rss_kib": 18616,
+          "wall_ns": 6027149
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 756088,
+        "wall_ns": 1045870484
+      }
+    },
+    {
+      "block": 2,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 52839912
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 139296747
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 348,
+        "receipt": 779,
+        "wire": 217
+      },
+      "block": 3,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' does not depend on any axioms",
+        "solver_stdout": "sat\n(\n(define-fun n () Int 9223372036854775806)\n)"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 737292,
+          "wall_ns": 509763433
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 125844614
+        },
+        "generation": {
+          "peak_rss_kib": 756160,
+          "wall_ns": 358143414
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14336,
+          "wall_ns": 59521017
+        },
+        "solving": {
+          "peak_rss_kib": 18616,
+          "wall_ns": 5336573
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 756160,
+        "wall_ns": 1168494803
+      }
+    },
+    {
+      "block": 3,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 106002970
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 266233246
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 357,
+        "receipt": 783,
+        "wire": 217
+      },
+      "block": 3,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "solver_stdout": "unsat"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 739668,
+          "wall_ns": 390117646
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 142742175
+        },
+        "generation": {
+          "peak_rss_kib": 755460,
+          "wall_ns": 609037024
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14336,
+          "wall_ns": 82344551
+        },
+        "solving": {
+          "peak_rss_kib": 18488,
+          "wall_ns": 6644113
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 755460,
+        "wall_ns": 1321334348
+      }
+    },
+    {
+      "block": 3,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 52642621
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 112289946
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 357,
+        "receipt": 783,
+        "wire": 217
+      },
+      "block": 4,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "solver_stdout": "unsat"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 738716,
+          "wall_ns": 398638267
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 139752127
+        },
+        "generation": {
+          "peak_rss_kib": 755444,
+          "wall_ns": 354181874
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14336,
+          "wall_ns": 59458306
+        },
+        "solving": {
+          "peak_rss_kib": 18488,
+          "wall_ns": 5670758
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 755444,
+        "wall_ns": 1028336576
+      }
+    },
+    {
+      "block": 4,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 50817741
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 106548441
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 348,
+        "receipt": 779,
+        "wire": 217
+      },
+      "block": 4,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' does not depend on any axioms",
+        "solver_stdout": "sat\n(\n(define-fun n () Int 9223372036854775806)\n)"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 738008,
+          "wall_ns": 347175828
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 126800585
+        },
+        "generation": {
+          "peak_rss_kib": 755700,
+          "wall_ns": 363751597
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14464,
+          "wall_ns": 62838918
+        },
+        "solving": {
+          "peak_rss_kib": 18616,
+          "wall_ns": 6303356
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 755700,
+        "wall_ns": 982142578
+      }
+    },
+    {
+      "block": 4,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 51848139
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 127080007
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 348,
+        "receipt": 779,
+        "wire": 217
+      },
+      "block": 5,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' does not depend on any axioms",
+        "solver_stdout": "sat\n(\n(define-fun n () Int 9223372036854775806)\n)"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 737000,
+          "wall_ns": 393795697
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 128235891
+        },
+        "generation": {
+          "peak_rss_kib": 755072,
+          "wall_ns": 495659678
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14464,
+          "wall_ns": 74039606
+        },
+        "solving": {
+          "peak_rss_kib": 18616,
+          "wall_ns": 6496684
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 755072,
+        "wall_ns": 1179142272
+      }
+    },
+    {
+      "block": 5,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 49865355
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 129617430
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 357,
+        "receipt": 783,
+        "wire": 217
+      },
+      "block": 5,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "solver_stdout": "unsat"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 739356,
+          "wall_ns": 399168307
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 135265939
+        },
+        "generation": {
+          "peak_rss_kib": 757540,
+          "wall_ns": 406969393
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14464,
+          "wall_ns": 57688583
+        },
+        "solving": {
+          "peak_rss_kib": 18488,
+          "wall_ns": 5691175
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 757540,
+        "wall_ns": 1073758608
+      }
+    },
+    {
+      "block": 5,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 50268930
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 108113056
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 357,
+        "receipt": 783,
+        "wire": 217
+      },
+      "block": 6,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "solver_stdout": "unsat"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 739024,
+          "wall_ns": 376920106
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 132333603
+        },
+        "generation": {
+          "peak_rss_kib": 755144,
+          "wall_ns": 401355762
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14336,
+          "wall_ns": 57751141
+        },
+        "solving": {
+          "peak_rss_kib": 18488,
+          "wall_ns": 6303814
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 755144,
+        "wall_ns": 1047281492
+      }
+    },
+    {
+      "block": 6,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 60752964
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 112368391
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 348,
+        "receipt": 779,
+        "wire": 217
+      },
+      "block": 6,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' does not depend on any axioms",
+        "solver_stdout": "sat\n(\n(define-fun n () Int 9223372036854775806)\n)"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 734920,
+          "wall_ns": 341486837
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 130185325
+        },
+        "generation": {
+          "peak_rss_kib": 755020,
+          "wall_ns": 366026143
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14336,
+          "wall_ns": 61167921
+        },
+        "solving": {
+          "peak_rss_kib": 18616,
+          "wall_ns": 6037619
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 755020,
+        "wall_ns": 973121658
+      }
+    },
+    {
+      "block": 6,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 50035980
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 130922580
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 348,
+        "receipt": 779,
+        "wire": 217
+      },
+      "block": 7,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' does not depend on any axioms",
+        "solver_stdout": "sat\n(\n(define-fun n () Int 9223372036854775806)\n)"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 737776,
+          "wall_ns": 383552689
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 186917272
+        },
+        "generation": {
+          "peak_rss_kib": 756432,
+          "wall_ns": 678347690
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14464,
+          "wall_ns": 64301472
+        },
+        "solving": {
+          "peak_rss_kib": 18616,
+          "wall_ns": 5980509
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 756432,
+        "wall_ns": 1408391299
+      }
+    },
+    {
+      "block": 7,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 58868439
+        }
+      },
+      "receipt": {
+        "authority": "d48d0ac2fa44a48c1c14f01c78198d247fdf6efa07fe626ff8b53718f22b6dc2",
+        "evidence": "checked-witness",
+        "proof_sha256": "7bb4104c02366faa64f581171003fc2a842b57b6b157055aea37a65b36c804ed",
+        "solver": "sat",
+        "wire_sha256": "7725fed226d6dae86b15778165be6b01d4928f61c70a35ca4045521ca5ab7340",
+        "witness": 9223372036854775806
+      },
+      "subject": "increment_fault",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 136362834
+      }
+    },
+    {
+      "artifact_sizes": {
+        "emitted": 271,
+        "proof": 357,
+        "receipt": 783,
+        "wire": 217
+      },
+      "block": 7,
+      "cache_hit": false,
+      "diagnostics": {
+        "lean_axioms": "'fresh_claim' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "solver_stdout": "unsat"
+      },
+      "mode": "cold",
+      "phases": {
+        "checker": {
+          "peak_rss_kib": 738892,
+          "wall_ns": 607261078
+        },
+        "encoding": {
+          "peak_rss_kib": 16256,
+          "wall_ns": 210713815
+        },
+        "generation": {
+          "peak_rss_kib": 756164,
+          "wall_ns": 568002094
+        },
+        "proof_assembly": {
+          "peak_rss_kib": 14336,
+          "wall_ns": 101075615
+        },
+        "solving": {
+          "peak_rss_kib": 18488,
+          "wall_ns": 25441563
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 756164,
+        "wall_ns": 1645762360
+      }
+    },
+    {
+      "block": 7,
+      "cache_hit": true,
+      "mode": "warm",
+      "phases": {
+        "lookup": {
+          "peak_rss_kib": 12544,
+          "wall_ns": 53546031
+        }
+      },
+      "receipt": {
+        "authority": "91d864607d51fa5a2bbb48257fa14e43aa87805a55dc1cd9e4149ae95b043764",
+        "evidence": "checked-refutation",
+        "proof_sha256": "545f945ccbaf803f0bc4928a1e90d9860ff7abdfc779fbed01d6506f475ceeb5",
+        "solver": "unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d",
+        "witness": null
+      },
+      "subject": "increment_reference",
+      "total": {
+        "peak_rss_kib": 12544,
+        "wall_ns": 127560480
+      }
+    }
+  ],
+  "source_sha256": {
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py": "78d838d4216ed21bf85f5d5610bf5167dba718a1296ee2c5b381fdb308d24356",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/formal_core.py": "cbe12536449b82249b1fd675680248f2513199560ddcdbd5632d063108697f5e",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/qf_lia_ir.py": "54f71963d3bcfd5bf6a9549001ad4febeb96b8e6c11a9ce5febf2ae569fb3f01",
+    "research/formal-verification/RT-33/NATIVE-VCG-DIRECT-SMT-01/check.py": "ac87f9ee08eb9dbdbab4e18973be3247512525e19720f18d2fb40208c7994ebe",
+    "research/formal-verification/RT-33/NATIVE-VCG-INDEPENDENT-01/check.py": "7e4b670612fdf95efa56e405bd9f0239f14d669d9e931ff567a0b8cdd91429b8",
+    "research/formal-verification/RT-33/NATIVE-VCG-PAIRED-01/evidence.json": "ee0507eaaa74bd5dd2a636c18bedeb58fae82f9c28cc8de8e4cbf5d1e34c38a4",
+    "research/formal-verification/RT-33/NATIVE-VCG-PATHS-01/Paths.lean": "bec26903a7a8e14c66e2360dbee37fe768c5823d616541b778e73a609f4f93ce",
+    "research/formal-verification/RT-33/NATIVE-VCG-REUSE-01/check.py": "fa7ef46261c35e6bfb3b6f439f7e9b5b888a40876e8bbd32c020756b8b48bc1b",
+    "research/formal-verification/RT-33/NATIVE-VCG-SYMBOLIC-PATHS-01/Emit.lean": "97214f30b58b7f0345e51e1d8938ca57252740647fe56aa2c9a768b6f0393ac1",
+    "research/formal-verification/RT-33/NATIVE-VCG-SYMBOLIC-PATHS-01/Symbolic.lean": "7ab1e2ec660efa51d5f9c4a8ed43b4a52ba75f33a083ada4790e3a42f5c7bd96",
+    "research/formal-verification/RT-33/NATIVE-VCG-SYMBOLIC-PATHS-01/check.py": "f352a07513623cd0fec7a7fb2807a28c356d2554d5d856c4679409250916b27a",
+    "research/formal-verification/RT-33/NATIVE-VCG-SYMBOLIC-SMT-01/check.py": "d4bb9eb79d44f4a3bd4d86a1eb717e36bffdcbbc888571d95e5468a40afb39da",
+    "research/formal-verification/RT-33/NATIVE-VIR-LEAN-DECODER-01/Decoder.lean": "cf42a37278001a3d113204eb21c95d25c06282942a2e207d23ac69eeb7875eba",
+    "research/formal-verification/RT-33/PROOF-CACHE-BENCHMARK-01/measure.c": "a6f5e04457c78eeeac8593219846281c77e8fc22891030743b4623a11dbed67c",
+    "research/formal-verification/RT-33/VCG-REGENERATION-CACHE-01/check.py": "ee4fa0c0ce72e4648793c417935d40d0a0632b55d0f3a9fe7c00b62451ebbf58",
+    "research/formal-verification/RT-33/VCG-REGENERATION-CACHE-01/evidence.json": "d286a0a80f2502419d7b2fdac9c9a3db60cf6abaeb2b152bf5fbb89f26f608ea"
+  },
+  "tool_versions": {
+    "cc": "cc (Debian 14.2.0-19) 14.2.0",
+    "cvc5": "cvc5 1.4.2 [git 282d5e0 on branch HEAD]",
+    "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "python": "Python 3.12.14"
+  }
+}

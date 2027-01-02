@@ -1,0 +1,78 @@
+[
+  {
+    "arm": "broad",
+    "backend_spans_ns": [
+      685804602,
+      265819800
+    ],
+    "context": "body-only",
+    "total_ns": 1130571988
+  },
+  {
+    "arm": "exact",
+    "backend_spans_ns": [
+      915655823
+    ],
+    "context": "body-only",
+    "total_ns": 1016742870
+  },
+  {
+    "arm": "cut",
+    "backend_spans_ns": [
+      944070386
+    ],
+    "context": "body-only",
+    "total_ns": 1043190723
+  },
+  {
+    "arm": "broad",
+    "backend_spans_ns": [
+      671402252,
+      251769053
+    ],
+    "context": "binding-only",
+    "total_ns": 1057945458
+  },
+  {
+    "arm": "exact",
+    "backend_spans_ns": [
+      893649593
+    ],
+    "context": "binding-only",
+    "total_ns": 1016968250
+  },
+  {
+    "arm": "cut",
+    "backend_spans_ns": [
+      847965198
+    ],
+    "context": "binding-only",
+    "total_ns": 951777034
+  },
+  {
+    "arm": "broad",
+    "backend_spans_ns": [
+      650190319,
+      254417808
+    ],
+    "context": "mixed",
+    "total_ns": 1011203236
+  },
+  {
+    "arm": "exact",
+    "backend_spans_ns": [
+      625975207,
+      245917253
+    ],
+    "context": "mixed",
+    "total_ns": 990598353
+  },
+  {
+    "arm": "cut",
+    "backend_spans_ns": [
+      913063697
+    ],
+    "context": "mixed",
+    "total_ns": 1012479104
+  }
+]

@@ -1,0 +1,238 @@
+{
+  "independent": {
+    "queries": 23,
+    "receipt_sha256": "c3df9d3c4e434f02ad055bf327af9d0d3b458db3ee4bd5c308fda743423d1471",
+    "refusal_controls": 6,
+    "theorems": 34
+  },
+  "legacy_server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "path_programs": [
+    "git"
+  ],
+  "production": {
+    "discovery_limited": {
+      "division_reference": {
+        "boogie_sha256": "b5202bc6deac98f0a9b1e54e63bdb616a9a8dd973b46ce66feb090bcd5100703",
+        "confirmed_failure_kinds": [],
+        "diagnostic": "Boogie was not found through the BOOGIE environment variable or as boogie on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+        "identities": {
+          "api": "ec01cdefec362a16133260b21602f85e7a39576ccb6381ac4940d2fd4920ea5e",
+          "f": "58c215cb68495c48d3f65fcf13f7b2db3ba18d7f220891992d3dd75c6ab07116",
+          "goal": "682085b15527cd4a60e60eea6160c2afc881c1a88fdf7981766a63182c8c4957"
+        },
+        "published": false,
+        "source_content": "0047aca0ebe2a8aec4f51f4152886b699e4afc16a571df512756728ed9cbcaf0",
+        "status": "ERROR"
+      },
+      "guarded_fault": {
+        "boogie_sha256": "4d0a2ccc53d57f96b10b798c3805f5fde9f7181d69ec2a07c600e6ad8ed1fade",
+        "confirmed_failure_kinds": [],
+        "diagnostic": "Boogie was not found through the BOOGIE environment variable or as boogie on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+        "identities": {
+          "api": "ca96dd5172b65e5b82b90eac72e0300ade0f37333c3bd001288d780500d1cd4b",
+          "f": "eb193d7dc09e454e39d78c85abb9b12f897413e0ae5aba9fee7f4a942852f37a",
+          "goal": "e3e6b8ef29717f2b2ce48e82f21ecf0678b3116877149def9a38903f43975d4a"
+        },
+        "published": false,
+        "source_content": "bf9672ff3592d27fb97899cbd6913a905dd512bfa99a52e8cc80a70324414851",
+        "status": "ERROR"
+      },
+      "guarded_reference": {
+        "boogie_sha256": "6629584cc17fca3134ae97125b3564b02858a8bd100463dd08cc4a0058dc5525",
+        "confirmed_failure_kinds": [],
+        "diagnostic": "Boogie was not found through the BOOGIE environment variable or as boogie on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+        "identities": {
+          "api": "ca96dd5172b65e5b82b90eac72e0300ade0f37333c3bd001288d780500d1cd4b",
+          "f": "e3bf37850dc5588f970782a91563d623164b98a9dc8dcd01151993a94a4896f6",
+          "goal": "e3e6b8ef29717f2b2ce48e82f21ecf0678b3116877149def9a38903f43975d4a"
+        },
+        "published": false,
+        "source_content": "bd018c086fa5973b7f691d366dfb3abaa720cc317a56e48ea95a1a9c2668b3ef",
+        "status": "ERROR"
+      },
+      "increment_fault": {
+        "boogie_sha256": "3be1d813a94fefb99b3c5de044802735ce35dfb017a01f7dc5bd17630521086b",
+        "confirmed_failure_kinds": [],
+        "diagnostic": "Boogie was not found through the BOOGIE environment variable or as boogie on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+        "identities": {
+          "api": "565e45506af5395cd4994560ad635f1eb4717db64304f5c72a64bb5abe982d65",
+          "f": "08f267cfce4fa3af9db790cea1bb51dc173ccd96a05a927d9215c5c2a0867300",
+          "goal": "e5ce995de2eec4f62d77f8a78fa047e0c806a8ef6fd59539f917cd50a7be559e"
+        },
+        "published": false,
+        "source_content": "33c243fe1e40a1209a486c5626463995764db49e7177e39b7cea02d5f314a35f",
+        "status": "ERROR"
+      },
+      "increment_reference": {
+        "boogie_sha256": "bc65b6e90d4f384fb756d693f72291b636d1cc4c01effcfe84a0ce9e12bb7a0d",
+        "confirmed_failure_kinds": [],
+        "diagnostic": "Boogie was not found through the BOOGIE environment variable or as boogie on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+        "identities": {
+          "api": "565e45506af5395cd4994560ad635f1eb4717db64304f5c72a64bb5abe982d65",
+          "f": "79190f22e2d2dee715509590cca539fff6833e468e10d909b7e30808739b384a",
+          "goal": "e5ce995de2eec4f62d77f8a78fa047e0c806a8ef6fd59539f917cd50a7be559e"
+        },
+        "published": false,
+        "source_content": "678357b7ac58e06d9303c1bf19c29bc113b4fb91ed482221550e51c52cbc61f6",
+        "status": "ERROR"
+      },
+      "saturating_fault": {
+        "boogie_sha256": "5f18eceb95a1ec9e67e6d208881bf95532a03058cbe8849e51f867f13ab6f815",
+        "confirmed_failure_kinds": [],
+        "diagnostic": "Boogie was not found through the BOOGIE environment variable or as boogie on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+        "identities": {
+          "api": "3e63de90bc2029d9ef31c41b5b889161f445550fbc84dcd23973bc114a7831a5",
+          "f": "273716a276d6788081dea30d16f4948a9ef5ae6172e68215c692df01952a5d53",
+          "goal": "2cd98a59ece1c20591e9daca5983ff5f660ebd065d4be9eeda092d5c20d9277d"
+        },
+        "published": false,
+        "source_content": "d25ea4300be06e6ff469ecdae3daac3e11e57665895754e08d5cc4acd62f4ece",
+        "status": "ERROR"
+      },
+      "saturating_reference": {
+        "boogie_sha256": "ea4177bef89eeb511e28efb86a4040c109ba6939f1d1351d29f381c3d95f8aee",
+        "confirmed_failure_kinds": [],
+        "diagnostic": "Boogie was not found through the BOOGIE environment variable or as boogie on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+        "identities": {
+          "api": "3e63de90bc2029d9ef31c41b5b889161f445550fbc84dcd23973bc114a7831a5",
+          "f": "5596f0f5a715cd3c1f9a68b2bb072bb09d11aa33fe286890b8092bcc1414e38c",
+          "goal": "2cd98a59ece1c20591e9daca5983ff5f660ebd065d4be9eeda092d5c20d9277d"
+        },
+        "published": false,
+        "source_content": "9f3bc569f434bf4e6b56b69452903b6bf235eecc885b93457d78990458b3546a",
+        "status": "ERROR"
+      }
+    },
+    "explicit_legacy": {
+      "division_reference": {
+        "boogie_sha256": "b5202bc6deac98f0a9b1e54e63bdb616a9a8dd973b46ce66feb090bcd5100703",
+        "confirmed_failure_kinds": [],
+        "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_7317a83d98fb68e7f5fb9bca1954809c7ac04654dadca4472188e7f83e3fc1fb ...\n\nVerifying refinement_function_7317a83d98fb68e7f5fb9bca1954809c7ac04654dadca4472188e7f83e3fc1fb ...\n\nBoogie program verifier finished with 2 verified, 0 errors",
+        "identities": {
+          "api": "ec01cdefec362a16133260b21602f85e7a39576ccb6381ac4940d2fd4920ea5e",
+          "f": "58c215cb68495c48d3f65fcf13f7b2db3ba18d7f220891992d3dd75c6ab07116",
+          "goal": "682085b15527cd4a60e60eea6160c2afc881c1a88fdf7981766a63182c8c4957"
+        },
+        "published": true,
+        "source_content": "0047aca0ebe2a8aec4f51f4152886b699e4afc16a571df512756728ed9cbcaf0",
+        "status": "VERIFIED"
+      },
+      "guarded_fault": {
+        "boogie_sha256": "4d0a2ccc53d57f96b10b798c3805f5fde9f7181d69ec2a07c600e6ad8ed1fade",
+        "confirmed_failure_kinds": [
+          "body-postcondition"
+        ],
+        "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_24399946523c61c0978246174b041f3656c7974aa8849b1cd37ce7fea6111b8c ...\nobligations.bpl(20,5): Error: a postcondition could not be proved on this return path\nobligations.bpl(13,3): Related location: this is the postcondition that could not be proved\nExecution trace:\n    obligations.bpl(16,16): anon0\n    obligations.bpl(19,18): anon7_Then\n\nVerifying refinement_function_24399946523c61c0978246174b041f3656c7974aa8849b1cd37ce7fea6111b8c ...\n\nBoogie program verifier finished with 1 verified, 1 error",
+        "identities": {
+          "api": "ca96dd5172b65e5b82b90eac72e0300ade0f37333c3bd001288d780500d1cd4b",
+          "f": "eb193d7dc09e454e39d78c85abb9b12f897413e0ae5aba9fee7f4a942852f37a",
+          "goal": "e3e6b8ef29717f2b2ce48e82f21ecf0678b3116877149def9a38903f43975d4a"
+        },
+        "published": false,
+        "source_content": "bf9672ff3592d27fb97899cbd6913a905dd512bfa99a52e8cc80a70324414851",
+        "status": "REJECTED"
+      },
+      "guarded_reference": {
+        "boogie_sha256": "6629584cc17fca3134ae97125b3564b02858a8bd100463dd08cc4a0058dc5525",
+        "confirmed_failure_kinds": [],
+        "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_65df1f67ad50ab0416c6d7c99dd705666990fa34e6fe2fd9bf85db2f087e6fdb ...\n\nVerifying refinement_function_65df1f67ad50ab0416c6d7c99dd705666990fa34e6fe2fd9bf85db2f087e6fdb ...\n\nBoogie program verifier finished with 2 verified, 0 errors",
+        "identities": {
+          "api": "ca96dd5172b65e5b82b90eac72e0300ade0f37333c3bd001288d780500d1cd4b",
+          "f": "e3bf37850dc5588f970782a91563d623164b98a9dc8dcd01151993a94a4896f6",
+          "goal": "e3e6b8ef29717f2b2ce48e82f21ecf0678b3116877149def9a38903f43975d4a"
+        },
+        "published": true,
+        "source_content": "bd018c086fa5973b7f691d366dfb3abaa720cc317a56e48ea95a1a9c2668b3ef",
+        "status": "VERIFIED"
+      },
+      "increment_fault": {
+        "boogie_sha256": "3be1d813a94fefb99b3c5de044802735ce35dfb017a01f7dc5bd17630521086b",
+        "confirmed_failure_kinds": [
+          "body-postcondition"
+        ],
+        "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_4583fa898c31af490e0449b3d3bd60f8c5d696adde7c169cd05d7fccfbb8021c ...\nobligations.bpl(19,94): Error: a postcondition could not be proved on this return path\nobligations.bpl(13,3): Related location: this is the postcondition that could not be proved\nExecution trace:\n    obligations.bpl(16,16): anon0\n    obligations.bpl(19,88): anon4_Then\n\nVerifying refinement_function_4583fa898c31af490e0449b3d3bd60f8c5d696adde7c169cd05d7fccfbb8021c ...\n\nBoogie program verifier finished with 1 verified, 1 error",
+        "identities": {
+          "api": "565e45506af5395cd4994560ad635f1eb4717db64304f5c72a64bb5abe982d65",
+          "f": "08f267cfce4fa3af9db790cea1bb51dc173ccd96a05a927d9215c5c2a0867300",
+          "goal": "e5ce995de2eec4f62d77f8a78fa047e0c806a8ef6fd59539f917cd50a7be559e"
+        },
+        "published": false,
+        "source_content": "33c243fe1e40a1209a486c5626463995764db49e7177e39b7cea02d5f314a35f",
+        "status": "REJECTED"
+      },
+      "increment_reference": {
+        "boogie_sha256": "bc65b6e90d4f384fb756d693f72291b636d1cc4c01effcfe84a0ce9e12bb7a0d",
+        "confirmed_failure_kinds": [],
+        "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_97d0b414d4a77b1b579dbfa45bb3dfd2d2fbfc360754746b9a64bb9ad725937a ...\n\nVerifying refinement_function_97d0b414d4a77b1b579dbfa45bb3dfd2d2fbfc360754746b9a64bb9ad725937a ...\n\nBoogie program verifier finished with 2 verified, 0 errors",
+        "identities": {
+          "api": "565e45506af5395cd4994560ad635f1eb4717db64304f5c72a64bb5abe982d65",
+          "f": "79190f22e2d2dee715509590cca539fff6833e468e10d909b7e30808739b384a",
+          "goal": "e5ce995de2eec4f62d77f8a78fa047e0c806a8ef6fd59539f917cd50a7be559e"
+        },
+        "published": true,
+        "source_content": "678357b7ac58e06d9303c1bf19c29bc113b4fb91ed482221550e51c52cbc61f6",
+        "status": "VERIFIED"
+      },
+      "saturating_fault": {
+        "boogie_sha256": "5f18eceb95a1ec9e67e6d208881bf95532a03058cbe8849e51f867f13ab6f815",
+        "confirmed_failure_kinds": [
+          "body-postcondition"
+        ],
+        "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_a5d789620523a13d866777e0f1e7049fc2c7036d60b14cfd03f12a4606959f80 ...\nobligations.bpl(19,94): Error: a postcondition could not be proved on this return path\nobligations.bpl(13,3): Related location: this is the postcondition that could not be proved\nExecution trace:\n    obligations.bpl(16,16): anon0\n    obligations.bpl(19,88): anon4_Then\n\nVerifying refinement_function_a5d789620523a13d866777e0f1e7049fc2c7036d60b14cfd03f12a4606959f80 ...\n\nBoogie program verifier finished with 1 verified, 1 error",
+        "identities": {
+          "api": "3e63de90bc2029d9ef31c41b5b889161f445550fbc84dcd23973bc114a7831a5",
+          "f": "273716a276d6788081dea30d16f4948a9ef5ae6172e68215c692df01952a5d53",
+          "goal": "2cd98a59ece1c20591e9daca5983ff5f660ebd065d4be9eeda092d5c20d9277d"
+        },
+        "published": false,
+        "source_content": "d25ea4300be06e6ff469ecdae3daac3e11e57665895754e08d5cc4acd62f4ece",
+        "status": "REJECTED"
+      },
+      "saturating_reference": {
+        "boogie_sha256": "ea4177bef89eeb511e28efb86a4040c109ba6939f1d1351d29f381c3d95f8aee",
+        "confirmed_failure_kinds": [],
+        "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_c26adbf4fc5d315e6abf62fe1500ca382cea412eb46b5caac5cb714d5d2c8661 ...\n\nVerifying refinement_function_c26adbf4fc5d315e6abf62fe1500ca382cea412eb46b5caac5cb714d5d2c8661 ...\n\nBoogie program verifier finished with 2 verified, 0 errors",
+        "identities": {
+          "api": "3e63de90bc2029d9ef31c41b5b889161f445550fbc84dcd23973bc114a7831a5",
+          "f": "5596f0f5a715cd3c1f9a68b2bb072bb09d11aa33fe286890b8092bcc1414e38c",
+          "goal": "2cd98a59ece1c20591e9daca5983ff5f660ebd065d4be9eeda092d5c20d9277d"
+        },
+        "published": true,
+        "source_content": "9f3bc569f434bf4e6b56b69452903b6bf235eecc885b93457d78990458b3546a",
+        "status": "VERIFIED"
+      }
+    }
+  },
+  "python": "3.12.14",
+  "source_revision": "a159fc52825aa0e44b9f029c6c4f2cb1af702b02",
+  "tools_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "dotnet": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "git": "64873200c15dcbcdfa54d9831b8b336bb57da7e661141b7f9ea04b6fe7f14515",
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "unavailable_on_path": [
+    "boogie",
+    "dotnet",
+    "java",
+    "why3"
+  ],
+  "workflows": {
+    "ci-required.yml": {
+      "required_steps": [
+        "uses: ./.github/workflows/llmlang-server.yml"
+      ],
+      "sha256": "c6ff1e2068a991eea27ed0e333a57df6294f582f44e6b5dc136063c9e530a595"
+    },
+    "llmlang-server.yml": {
+      "required_steps": [
+        "uses: actions/setup-dotnet@v4",
+        "dotnet tool install Boogie --version 3.5.5",
+        "mcp_e2e.py draft/build/server/target/debug/llmlang-server --suite"
+      ],
+      "sha256": "a3123f3d0303d8072f8c51683e374be6a87973b5ed0c77e87614fda84507d05c"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+Verified 12 prompt, assistant prefix, emitted suffix and known EOS-fit token receipts without inference.

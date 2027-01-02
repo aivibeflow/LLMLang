@@ -1,0 +1,73 @@
+{
+  "roots": {
+    "main": {
+      "revision": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+      "reachable_commits": 2748,
+      "tip_report_paths": {
+        "15": [
+          "research/language-design/RT-02/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md"
+        ],
+        "16": [],
+        "17": [
+          "research/language-design/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md"
+        ]
+      },
+      "historical_report_paths": {
+        "15": [
+          "RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md",
+          "draft/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md",
+          "research/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md",
+          "research/RT-02/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md",
+          "research/language-design/RT-02/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md"
+        ],
+        "16": [],
+        "17": [
+          "RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+          "draft/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+          "research/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+          "research/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+          "research/language-design/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md"
+        ]
+      },
+      "matching_commit_messages": []
+    },
+    "research/all": {
+      "revision": "da4e6554ee991a252d7d01b11f40846e32511168",
+      "reachable_commits": 2396,
+      "tip_report_paths": {
+        "15": [
+          "research/language-design/RT-02/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md"
+        ],
+        "16": [],
+        "17": [
+          "research/language-design/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md"
+        ]
+      },
+      "historical_report_paths": {
+        "15": [
+          "RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md",
+          "draft/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md",
+          "research/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md",
+          "research/RT-02/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md",
+          "research/language-design/RT-02/RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md"
+        ],
+        "16": [],
+        "17": [
+          "RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+          "draft/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+          "research/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+          "research/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+          "research/language-design/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md"
+        ]
+      },
+      "matching_commit_messages": []
+    }
+  },
+  "prototype_16": {
+    "introduction": "113377c9f18c198589e2678695fc488c86e9ec54",
+    "path": "PROTOTYPES/DEPENDENCY-GRAPH-01/PROTOTYPE-16-RESULTS.md",
+    "blob": "0b21a4114a5ce9e76b2b0597dbc628b3e249653f",
+    "heading": "# Prototype 16: Business Intent to Formal Contract \u2014 Results",
+    "related_research": "**Related research:** [Research Scenario 15](../../RESEARCH-SCENARIO-15-BUSINESS-INTENT-TO-FORMAL-CONTRACT.md)"
+  }
+}

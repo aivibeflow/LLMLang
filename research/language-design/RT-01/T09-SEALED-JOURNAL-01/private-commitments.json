@@ -1,0 +1,45 @@
+{
+  "cases": [
+    {
+      "id": "0e30fb8c70cc98aacbb499b9",
+      "sha256": "c74e84e7062d2b3127e01848e71a534d4906308dd28808ee69c4b986f34ccead"
+    },
+    {
+      "id": "30a8816184e70d1dd47929df",
+      "sha256": "8713fe11dc4b13ed25f10e81c9bdd0462556dc3f7c6160b66abd602d3b7e980b"
+    },
+    {
+      "id": "6717c26a80a506c72f6adeef",
+      "sha256": "09794825210eb9474a634570dfe46f3dc436a647a8e7800e0dbf1697eac175a6"
+    },
+    {
+      "id": "7acfc8d959bd2b65c8accadb",
+      "sha256": "6e1c7d15e0d29672eef0355047309c5fdd8e917dfcee1cdc58f976991889de88"
+    },
+    {
+      "id": "b9a4cd76977273f154e5c9f6",
+      "sha256": "bcaf1ceab99bb78b1260a57201340c51c57d85f724356cf65ef58077287554f8"
+    },
+    {
+      "id": "be50b2a5fcb91663ba59b4de",
+      "sha256": "5ab4bd1007a82983bbd91a606a3a800a129a9fcf33c76b49d92a41418f03a8d7"
+    },
+    {
+      "id": "bf9380b47344c962b398b612",
+      "sha256": "4a504b674abf376f523b2b65e81ee54fcdfac774187e5fe978322681ab0c3fe7"
+    },
+    {
+      "id": "c805a71c4f0be3bae95a06ab",
+      "sha256": "a17460707e37ba64020b6e8757ba841d85857c5339bb8c7b0203edb48bd973fc"
+    },
+    {
+      "id": "dd175b5e9195d00b3c4a91d0",
+      "sha256": "a035535c3c9212f5266c49f91277b5ec0d288c90bfceb769956fb3292b8310ae"
+    },
+    {
+      "id": "e493175ab02a0959c4eaf490",
+      "sha256": "0db8ee8f7e12f15968244ba363090579aabd351a2ef4964193fbf070d72a75f9"
+    }
+  ],
+  "commitment_format": "LLMLang:T09:journal:v1; per-case random 256-bit salt"
+}

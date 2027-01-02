@@ -1,0 +1,83 @@
+{
+  "ucm_version": "ucm version: release/2.0.2 (built on 2026-11-22)",
+  "ucm_sha256": "b47fb2c268929590fabbc0b33f799f441b61ff4d2da672218a2e73ff8a2203c5",
+  "python": "3.12.14",
+  "inputs_sha256": {
+    "identity.md": "253d0bee349ecc34daec7b5a5021d0ff35efd4b0ad819638da44e95a1724e35e",
+    "symmetric.md": "0046a5f17251c026805d66f249bea8f14c23f527490e43731dc30bd2e134b701",
+    "run.py": "f1183bde4b5bf45266ce541a5dd0b1586ee97e2ed095a4dfba937d07bf95e16b"
+  },
+  "observations": {
+    "term_references": {
+      "base": {
+        "caller": "#nsp0g05itete46rahffrgg4ek7pabu52bt0d42f49cr464r8u0v4lrpfur51ogilaa7el0tqjke62grp7q8m0cna2mvkenjtu4f9ti8",
+        "provider": "#f3lgjvjqoocpt8v6kdgd2bgthh11a7md3qdp9rf5datccmo580btjd5bt5dro3irqs0is7vm7s1dphddjbtufch620te7ef7canmjj8",
+        "first_member": "#1gk7r7v0nqkek8ei7t21g27hkkh9enir79q998rrr0uj2h489d0a2cf05609gnh8b30mbe7ebsve82d13814kf00me3iiao5it8631o.1",
+        "second_member": "#1gk7r7v0nqkek8ei7t21g27hkkh9enir79q998rrr0uj2h489d0a2cf05609gnh8b30mbe7ebsve82d13814kf00me3iiao5it8631o"
+      },
+      "rename": {
+        "caller": "#nsp0g05itete46rahffrgg4ek7pabu52bt0d42f49cr464r8u0v4lrpfur51ogilaa7el0tqjke62grp7q8m0cna2mvkenjtu4f9ti8",
+        "provider": "#f3lgjvjqoocpt8v6kdgd2bgthh11a7md3qdp9rf5datccmo580btjd5bt5dro3irqs0is7vm7s1dphddjbtufch620te7ef7canmjj8",
+        "first_member": "#1gk7r7v0nqkek8ei7t21g27hkkh9enir79q998rrr0uj2h489d0a2cf05609gnh8b30mbe7ebsve82d13814kf00me3iiao5it8631o.1",
+        "second_member": "#1gk7r7v0nqkek8ei7t21g27hkkh9enir79q998rrr0uj2h489d0a2cf05609gnh8b30mbe7ebsve82d13814kf00me3iiao5it8631o"
+      },
+      "reauthor": {
+        "caller": "#nsp0g05itete46rahffrgg4ek7pabu52bt0d42f49cr464r8u0v4lrpfur51ogilaa7el0tqjke62grp7q8m0cna2mvkenjtu4f9ti8",
+        "provider": "#f3lgjvjqoocpt8v6kdgd2bgthh11a7md3qdp9rf5datccmo580btjd5bt5dro3irqs0is7vm7s1dphddjbtufch620te7ef7canmjj8",
+        "first_member": "#1gk7r7v0nqkek8ei7t21g27hkkh9enir79q998rrr0uj2h489d0a2cf05609gnh8b30mbe7ebsve82d13814kf00me3iiao5it8631o.1",
+        "second_member": "#1gk7r7v0nqkek8ei7t21g27hkkh9enir79q998rrr0uj2h489d0a2cf05609gnh8b30mbe7ebsve82d13814kf00me3iiao5it8631o"
+      },
+      "replace_provider": {
+        "caller": "#bpkhir0i15ecpn4r5c590qpbg48p2v2dnj9bg6od5nh85ii5c7rch4hbendtgt4uu9q9u6frph3g720l5t30am4ceing1ba0rkd9ic8",
+        "provider": "#vcfbbslncd2qloc03kalgsmufl3j5es6cehcrbmlj6t78d4uk5j9gpa3hhf2opln1u2kiepg5n2cn49ianf2oig0mi4c2ldn1r9lf40",
+        "first_member": "#1gk7r7v0nqkek8ei7t21g27hkkh9enir79q998rrr0uj2h489d0a2cf05609gnh8b30mbe7ebsve82d13814kf00me3iiao5it8631o.1",
+        "second_member": "#1gk7r7v0nqkek8ei7t21g27hkkh9enir79q998rrr0uj2h489d0a2cf05609gnh8b30mbe7ebsve82d13814kf00me3iiao5it8631o"
+      },
+      "edit_component": {
+        "caller": "#bpkhir0i15ecpn4r5c590qpbg48p2v2dnj9bg6od5nh85ii5c7rch4hbendtgt4uu9q9u6frph3g720l5t30am4ceing1ba0rkd9ic8",
+        "provider": "#vcfbbslncd2qloc03kalgsmufl3j5es6cehcrbmlj6t78d4uk5j9gpa3hhf2opln1u2kiepg5n2cn49ianf2oig0mi4c2ldn1r9lf40",
+        "first_member": "#4tv2qcha575296qrmhnlufh23s2d9oa1p7jvj4mftjv49g9ebiesvvjgoh2lf9lf0btlrljmhde01jqcfb60gl3nqk2elepd5vemoj0.1",
+        "second_member": "#4tv2qcha575296qrmhnlufh23s2d9oa1p7jvj4mftjv49g9ebiesvvjgoh2lf9lf0btlrljmhde01jqcfb60gl3nqk2elepd5vemoj0"
+      }
+    },
+    "dependents": [
+      [
+        "left",
+        "choose"
+      ],
+      [
+        "renamed",
+        "choose"
+      ],
+      [
+        "renamed",
+        "choose"
+      ]
+    ],
+    "observed_values": [
+      [
+        3,
+        7,
+        true,
+        false
+      ],
+      [
+        4,
+        7,
+        true,
+        false
+      ],
+      [
+        4,
+        7,
+        false,
+        false
+      ]
+    ]
+  },
+  "symmetric_control": {
+    "exit": 1,
+    "diagnostic": "The following cyclic definition sets could not be completely ordered:\n  * User \"odd\", User \"tick\"",
+    "bug_reference": "E253299"
+  }
+}

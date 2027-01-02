@@ -1,0 +1,29 @@
+{
+  "setting": "include_features=smap",
+  "attempts": [
+    {
+      "profile": "fastpath-disabled",
+      "row": "smap-enabled",
+      "exit": 1,
+      "diagnostic": "00000000000p[      ] >>PANIC<< <config> cpu directive malformed."
+    },
+    {
+      "profile": "fastpath-disabled",
+      "row": "smap-only",
+      "exit": 1,
+      "diagnostic": "00000000000p[      ] >>PANIC<< <config> cpu directive malformed."
+    },
+    {
+      "profile": "upstream-default",
+      "row": "smap-enabled",
+      "exit": 1,
+      "diagnostic": "00000000000p[      ] >>PANIC<< <config> cpu directive malformed."
+    },
+    {
+      "profile": "upstream-default",
+      "row": "smap-only",
+      "exit": 1,
+      "diagnostic": "00000000000p[      ] >>PANIC<< <config> cpu directive malformed."
+    }
+  ]
+}

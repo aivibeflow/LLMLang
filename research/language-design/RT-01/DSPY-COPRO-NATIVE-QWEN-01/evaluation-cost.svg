@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 775 172" role="img" aria-labelledby="title detail">
+<title id="title">Native inference with development optimization accounted separately</title>
+<desc id="detail">Blue rectangles represent held-out first and repair calls. Orange is one real Qwen candidate proposal and every actual candidate score call on development.</desc>
+<rect width="775" height="172" fill="white"/>
+<g font-family="system-ui" font-size="15" fill="#172554">
+<text x="16" y="49">Original</text>
+<rect x="145" y="33" width="270.81" height="22" fill="#1d4ed8"/>
+<rect x="415.81" y="33" width="0.00" height="22" fill="#b45309"/>
+<text x="425.81" y="49">129.34 s</text>
+<text x="16" y="96">COPRO-selected</text>
+<rect x="145" y="80" width="257.72" height="22" fill="#1d4ed8"/>
+<rect x="402.72" y="80" width="156.28" height="22" fill="#b45309"/>
+<text x="569.00" y="96">197.73 s</text>
+<text x="16" y="147">Blue: held-out model calls including repairs. Orange: all real optimization calls.</text>
+</g>
+</svg>

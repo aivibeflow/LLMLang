@@ -1,0 +1,1594 @@
+{
+  "assignments": {
+    "T01": {
+      "brief": "agent-test-tasks/examples/T01-line-total.md",
+      "brief_sha256": "c8d25b120c0554887ad4df6ceca3b25b9abb489b5324271be28b27bcf8ca6724",
+      "public_key_rows": {
+        "01": "067f440aeec759b0a993e882831e12cc0de81f718b1068100308b9b746f1cb02",
+        "02": "d0e89e05e45153cf39546be45feab45366b19166e6ffab9d679b260647b23588",
+        "03": "e76cae88e2b0e34f7b5875c87919f06a778f9319222e3f8d538bb968b0f443ef",
+        "04": "1dd5393c775bbd74f56338626913cfaa74aa17c50c11773541e11b132bf4123f",
+        "05": "a5aeffc85259f89afbbeea30d31db1f7a266b56cbe74424a514854b21cd9af14",
+        "06": "c6e4e1ef95f9005492c0bdebd8940ccf302c4c13b753210efcb5a6fefa4b8c8e",
+        "07": "08a9fe8673a63eb68fad3d990af05ad0f8ff2f216be8ffd4547484d968e14759",
+        "08": "e28d2c9b848238456a8c42cc47693244af7bf923d4e484e2eff8f06b770a172a",
+        "09": "dac7c238fc6904d9a8a5c48ea0263452c83c0bfb2407cd0345d4bd0295dd5486",
+        "10": "ea48837f33dc5cd2e2ac8d69c4c06630500e0e5422040d1e38a9afd584e94476"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/evidence.json": "ecdae539f6b5e8b5ecff2a82a4e2173eb51d198c20e0e1239357ad5c1a5b1a9c"
+      },
+      "report": "research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md",
+      "report_sha256": "c0f6ea12c016fe9e9e2e42fb444d15d5e960a3d972d3b22c428be21792c0f1ef"
+    },
+    "T02": {
+      "brief": "agent-test-tasks/examples/T02-threshold-discount.md",
+      "brief_sha256": "29c26df9fc592570eee598a2df265a9502947944749c28f2c523ade5538d1b0a",
+      "public_key_rows": {
+        "01": "4c39d74a2eb2afa3d602e3cee8d2848b76c1e2b6d167b30096916a722bfeec7a",
+        "02": "14cb7ab83173e5852ba12c0a6e6e70da6e3a77e2c6a86160a9df4f56302aa7f0",
+        "03": "14344851a4ad9eeb8529e8909e8a41f6068e1e673a0fd97773e9a27d4b47848c",
+        "04": "4714bc0ce5a67e2778418bcc6c6a17bf59c712113bfdabbd66b74e6a8a5f8f92",
+        "05": "c442c72e7055df19a0b4768038c9d32359532d0614a38eeea64c910042874f17",
+        "06": "e9c91bbc418624c8f69a1d85a0cf73c5741cdb07ecad599fdb4e1241a5dc6a5c",
+        "07": "fa962c1a750bb01d009d1956a2ff20d586823404212ed6c417e71bb69d6710c1",
+        "08": "0481d0ead3f4e3100265cfa82418c083b380d972fe457aaf0f753d22e2eea214",
+        "09": "eeae1cdda1f1cc51b9df2627183d0b842a72104b7b6b32a185cea1ce69277f6e",
+        "10": "2aaabe7302359b168621158cbecffc018001765d3a8fbba649fa28fc85a8a07f"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/evidence.json": "ecdae539f6b5e8b5ecff2a82a4e2173eb51d198c20e0e1239357ad5c1a5b1a9c"
+      },
+      "report": "research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md",
+      "report_sha256": "c0f6ea12c016fe9e9e2e42fb444d15d5e960a3d972d3b22c428be21792c0f1ef"
+    },
+    "T03": {
+      "brief": "agent-test-tasks/examples/T03-extract-the-pricing-rule.md",
+      "brief_sha256": "a6448b940f9e1aad8e015f3302f8a256c09ea8e608b264ee4484dff5e7a9a634",
+      "public_key_rows": {
+        "01": "4cd2c9529577fcbe6dca7c6338614299ebd30266c53ec8f1e463613bc3bf6eaa",
+        "02": "5e99f3b25dcb8941dd18248fb43c09b3b36984b1f924279718e67fd1e4622aa1",
+        "03": "6422f39a28ed367699ad0092815ecdd0fa52d6198126cae9aa32fc56b4b06a04",
+        "04": "6975ac4b9f5596e375f06100648670efe77d87af57cf75634fb398f0436759fb",
+        "05": "7082a64da91312d6f557049d764b41573e4b3b722bb470e177b45ebc0fa139d7",
+        "06": "94bd23db35e11cb4ece70a6bdcfcee2824fb7bed8854004be7eab517919ab086",
+        "07": "23521140dda1893a562660c0c4f603c2440d4adc8b7bc82bd0d7aae4fd361613",
+        "08": "b6544f67fb4478641f2f28abdb29b70c4a72690996567c0ec35d2585dcb20cd3",
+        "09": "17958ec24640198ba6dbcf905b4368fcaf4c91f9c4a07a2b68d95bbaa4f2d89d",
+        "10": "3fc1fd87f06b8c65f67ae3d5cd88c1ac344b142a4c69c8f95d8b6e3f85fce3bd"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/evidence.json": "ecdae539f6b5e8b5ecff2a82a4e2173eb51d198c20e0e1239357ad5c1a5b1a9c"
+      },
+      "report": "research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md",
+      "report_sha256": "c0f6ea12c016fe9e9e2e42fb444d15d5e960a3d972d3b22c428be21792c0f1ef"
+    },
+    "T04": {
+      "brief": "agent-test-tasks/examples/T04-capped-member-discount.md",
+      "brief_sha256": "3c091690b9de08d301b1dc4a0c49ca55d7fc546f789abeee62151322e9dd025d",
+      "public_key_rows": {
+        "01": "c4186f0b8f368b234a1b3620d01910754eb239454858d6e2d880aebf585dfc1e",
+        "02": "bfa4d0132994f4ec9b67c4b8299a1498fc1ad41939012a2156eccf4d5aac3cdb",
+        "03": "acabc07edd2d18a591f196039b747fa42cdd46d43c7587fb698bf6b4ae1ba505",
+        "04": "3cd0f898f97fcda103b270ee9b3876ce5cd9b53dfe3b283f4233b62c54c0b971",
+        "05": "9b036eb09472674f3371ae608e70ffb89563bc9f0c81560b4f821cfeb0b0436e",
+        "06": "8a7623ae3917794c3fac760b6065c77c71ad4de29b678a5c3553ffee27ad276b",
+        "07": "2ac064a612ad50727013a5856b47e411c366592a0b6f1541063acdeada39bf8e",
+        "08": "8e1c1565002756ddc08327a46b8e3ae4d32995571f159889cfe17780b7047bd9",
+        "09": "634729ecdeb60e72c7dd6d53729baa803503f62a29b20e1011e9fbf16b3a6786",
+        "10": "eae406328af2fa0696cc0f93eb389122c0441437961c863e157f9642289438b9"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T04-NATIVE-QUALIFICATION-01/evidence.json": "b9aa819a1a70f1f423c42a1504137c444ac71a931ea68286bf2412c0f3221e78"
+      },
+      "report": "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md",
+      "report_sha256": "0ba63466ca44c1b3051bdec3f321790cb37b718455d83b7bb8b994650ed08ae8"
+    },
+    "T05": {
+      "brief": "agent-test-tasks/examples/T05-shared-pricing-package.md",
+      "brief_sha256": "e0bbfbef563cd1c1991a6d77db6c14b9e38a05f9ea1875bd909a7e4c251fa9e8",
+      "public_key_rows": {
+        "01": "1f51c57bdfa670b2991d924d09d23904a09bbe016224af53fb76d522eda5cf68",
+        "02": "d9bfc4130727ab033754025bee19d75afc5072709ae5bdfee0b38ae38b41cb1f",
+        "03": "78557c154272b127d1b97a1a835ddfcac412423967dcde08d4a80b69661d7c59",
+        "04": "862c4cdea141cf49aa91439144991f6862164982d8af69009677cec25eb5739e",
+        "05": "19c31338617f227b49bd2d46138eaf32946ac3a673e0c7700776940086bce104",
+        "06": "8fbc520fa5e6365388134407fc83ed08caf97c5a3fb80aa129949a76f757d491",
+        "07": "368805d75d360e497823d4d9f3398961417a4571ddd73f3a6d7345384c454638",
+        "08": "96cccf14912e6080aa0b54df6cbbc143afc3d67a2c69ecade0b32d0c964b3fd3",
+        "09": "0bf24396fd2447602fbe0b48e3addb5ca1bc45de690a4b5fa8208f221aeff2a8",
+        "10": "a1622ddfe9f51a1bf41c6cb70f6c7e8390e8a3956710eabf977448e4bf686cb5"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T05-T06-PROVIDER-REPLAY-01/evidence.json": "a8db2e5b08c7aafd6c2945dd8f87f26a44a4cafa5c21847853d00420a468abfa"
+      },
+      "report": "research/language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md",
+      "report_sha256": "dd6e755abd9d63a916fdb3268a1ea408eee326206a63648eba1f9099a3daa059"
+    },
+    "T06": {
+      "brief": "agent-test-tasks/examples/T06-replace-the-pricing-provider.md",
+      "brief_sha256": "0ae44c06dd54c18698592c672cb36f92081ffc5322944f1460599dcc16e493e4",
+      "public_key_rows": {
+        "01": "6bb2c44ddcc0738284e96e597ea6d9e5bc0a119b3da9093ad9fe960e1e728163",
+        "02": "adf4ce54b9b955efd0c2f745c6ee39ac1f7d848719c1e6c72bb739991df1b40e",
+        "03": "a6ecd15c155304fca9c7c672f0207cd55ede906a7a1eb9f6ae214cd0652d425d",
+        "04": "4997b98fc61002ff878e2e6061738b2ed627c2398595d1408ed9b58f04258ca5",
+        "05": "0690ee4bd1ad4a1ffc09ddb73a4da9c245240af0acb2d4aedb9a3600e1243822",
+        "06": "dd6ac98d3878ee6d33570ce6cd47fbfb6bbbc5924be5164b1f7deed2bba921f8",
+        "07": "ebaf0694d8c99959436c568db5c7c21eb9520f92aabc472ca801a754fe581852",
+        "08": "56d9c30b670ec2052fe52f93d4ab3ed9926e103c15a56b2e80dc501d5d3b2e49",
+        "09": "09d3f1b8a50ce40013e0818467963faa659a94a8ff312c86ce95f6896c7bce47",
+        "10": "a9113017f4ecc2cc46b1b96bd6ef73c08235aa133aaf00555137ba6c24d28836"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T05-T06-PROVIDER-REPLAY-01/evidence.json": "a8db2e5b08c7aafd6c2945dd8f87f26a44a4cafa5c21847853d00420a468abfa"
+      },
+      "report": "research/language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md",
+      "report_sha256": "dd6e755abd9d63a916fdb3268a1ea408eee326206a63648eba1f9099a3daa059"
+    },
+    "T07": {
+      "brief": "agent-test-tasks/examples/T07-stock-ledger.md",
+      "brief_sha256": "2e2baed5a2826d1b9d18298ee5502d1b4da4ead7da01dd0f7ec91560f6b2311e",
+      "public_key_rows": {
+        "01": "6bc8c8749a3e77512894742607958f061b4b35ae4510fb3986de4819ddf559b5",
+        "02": "9658d0299dfdeaf6c0c0792f36e3d723b008ccba0edb1308cea8890fd1390993",
+        "03": "2faf9996a96484a69bd6b8d81639c5653549e8850e2e5920cf8d21240fa906bc",
+        "04": "c8799737e8e07a14a6ed8b69a0e16bc3de7fd36805bacc79916970f7ee1e42fb",
+        "05": "f490490893abf325ccec04d40c4e58d85df0b17ecb267e0515db5c236645ce1f",
+        "06": "8a0db44961c6232b5f1e6e929215d16b2fdf1f146da65447bc0a8e93ff13dc61",
+        "07": "85771ce082b42fab416050e976115b68f3e50a573b4175f26533248c014434a6",
+        "08": "6d55c3fb35e99aff905fd6de205b5ebc33f88c352aea2656b518864e210a07e1",
+        "09": "e938283bf2cb1f909613bf4af39bc8032f1f54284744b8313b8f77c4c0a9c11a",
+        "10": "d8d919854b5d78ad1bfd0fab1fcb956c18f41e20e052b159834bd7eebdf9389e"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T07-STOCK-LEDGER-01/evidence.json": "a54df706f43786e5500e5823f52273b711e8af6b54d4ebc6d35eb06c2c490462"
+      },
+      "report": "research/language-design/RT-01/RT-01-T07-NATIVE-STOCK-LEDGER.md",
+      "report_sha256": "a10d95bed7b41d8215de6418d922299966fe00e2ffbf93c720c73b12821e2cd1"
+    },
+    "T08": {
+      "brief": "agent-test-tasks/examples/T08-order-lifecycle.md",
+      "brief_sha256": "40e2808a9f72eea58e0e3f1a73346cb78208d80756de7d4a5382f06425a56d23",
+      "public_key_rows": {
+        "01": "57dd3750f1995d4f1b54342026c896f22229228b1fe7d3bfdef75bcb5f07c4bd",
+        "02": "774ae11664825d0eecf7ab4bd9e6da876a67b6107b67f19bd29026d268760d7a",
+        "03": "c3c5503dbd2d8f45066ef7c374d17e959604ce4a3287152294144b8612453917",
+        "04": "4adabc1ad5dfa644180673800f38e48936ada00da73353eed1d66e8aace273ea",
+        "05": "ca98306d5546a80b059dada1a01eef9cd2852d4c186843710462b823ea9f5c44",
+        "06": "268289754515158c2bc6a758e0039453210b7ba11264efc599863fd4cce34c4a",
+        "07": "e7e4012aa7b1f5d7027162cd807f672b4e75341b25628d0b5ae72a9bea1ab352",
+        "08": "d74cd01d0dab65af3df0282c5eba1fab99e929f37638336803eecd79bf36a966",
+        "09": "cfeb3cb8686eaed0e410a088aa4b5f91a7f9fca33d8d69096591538046142fec",
+        "10": "cb53d5c8f044d0ef551513f430c3361368cbfbae74d0c24eb4465d8e6df0e004"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/evidence.json": "faa947ee4f63103a27975970c628dca40ae5c8ff4d130b9a9112a393569b51dc"
+      },
+      "report": "research/language-design/RT-01/RT-01-T08-ORDER-COMPOSITION.md",
+      "report_sha256": "43794edacbea0aed6afbf1380257235f2e17e6ed6192c2e12a251441c972ee54"
+    },
+    "T09": {
+      "brief": "agent-test-tasks/examples/T09-idempotent-commands.md",
+      "brief_sha256": "6f7e7f6da7266d4f48b165102305021f3cad71a4aa7323fa5aaebfc18eb22ef1",
+      "public_key_rows": {
+        "01": "1377b95f524a6bbb809b0a28bc157dff9df8259f01f267d0a52b1fc96d8da7f4",
+        "02": "4e161a21ef88435e705af21b911ae8255e9b283da827147938281d0b176b1544",
+        "03": "1f293bbbb943f3b54a2495ad1b01781313b560c3bfe60a48976d6dddcf4c29eb",
+        "04": "4583062ea12fc9ef894447d330f03501e3d317a2e75c6c4bc0adbe9f672724fe",
+        "05": "d5abf4313630b554e3712db90bbf536fc247e9d311c6d047f89233f50fd71049",
+        "06": "f79382672a7e5a87bb05743419a64c8095b9a927804e36f7234a7a7ae2c3ca4c",
+        "07": "9e3ed1e97ca2ba5fe23ef6d7558a37e848b0434d0480fa4739f77ac8ac34d9c2",
+        "08": "5dca4031db40b283ebc00544e1dcf5bc6a840e723ad315c65cccaa6b5c2a3317",
+        "09": "c67bffc5d6c65324b555090878d9bb40651abab191bd8ac40d027f89ee317755",
+        "10": "4ddbc9f912ad257322a1115c9018381c275e5c1704592afae16686c17566bb9d"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T09-IDEMPOTENT-COMPOSITION-01/evidence.json": "18e1d3b673de76badbd9111a67338cd4c794d278be9acd044face1882081433a"
+      },
+      "report": "research/language-design/RT-01/RT-01-T09-IDEMPOTENT-COMPOSITION.md",
+      "report_sha256": "c0bedfd7890b24d63460bbed26c600ff3a6342ba5b85745984d0df99d271c20e"
+    },
+    "T10": {
+      "brief": "agent-test-tasks/examples/T10-atomic-multi-item-holds.md",
+      "brief_sha256": "ad21d2af2edec0198ae5beb4641d7ef00ec88350dd6b4b18ce8fd78b06cd2479",
+      "public_key_rows": {
+        "01": "6b5a38fddcdda0ebda50ab227059eea2d0b84b2404381d88fd4a347edabe49f0",
+        "02": "8773e42b0ddffe3cec3fe96f2e673734579f25fa19aa72cca6972aa263768d5a",
+        "03": "d6c845c1992aa2c1a15645a41cef9b3c4d42f5df32eabc332408ffcc114b204a",
+        "04": "59771bcbc504608d557de960d058bead9a789a89d3ed2e77db43a87f3cc9198b",
+        "05": "aa7f30c9c227b90ab72ee18eec2d356abef789c0d3554aa5aa9890f74d748665",
+        "06": "abd63354f9eeaf2d2c8e1633e055b73f715416a0f7403839cab560bd841a17a9",
+        "07": "4ab18ec9d1f834fca5694ace7e047c23bda61946f898cb08924156c666e54e6b",
+        "08": "aaed61309f466a14d2b2b322df26918f591c0b921573416f1a0c8dcef0356ba3",
+        "09": "7679e9642c9f6aba87a6a9859eaf6b15fef37fbcaa8157d47ca1cbb54776b9b3",
+        "10": "7387f4e097dac7c61a0e32d1441c87772b95048749a4024584f06c3b6e761c08"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T10-BASKET-COMPOSITION-01/evidence.json": "2ebe25e83272f540904c09aa51180e5eb34415e8bac7ceeaa5e718c6d7aa9177"
+      },
+      "report": "research/language-design/RT-01/RT-01-T10-BASKET-COMPOSITION.md",
+      "report_sha256": "2eb684336fb3efabb816e542b4a7ff96e2de9b8320a297c38d9d26d3c2855b78"
+    },
+    "T11": {
+      "brief": "agent-test-tasks/examples/T11-expiring-reservations.md",
+      "brief_sha256": "d7b3cd3f4deaecd90a3d9a04aee3c93539f07344cf7183a7526e3a0a5865ba2f",
+      "public_key_rows": {
+        "01": "30f48a5f573b0a8cf89b5550790cd579c855a9ab5061c1bbbba32a6286f213d5",
+        "02": "47a09bfaaf7dd9ae0e25d21a700fa87af1c2e826068c5db0f277fce615cd4415",
+        "03": "3229d3d54d842a5ea5beabc666739e10202b9c85086ba7255302260df83a443a",
+        "04": "07d0dfc65ba9359407e64468d21aadc0d237d82f6a148fa336170515ff858a51",
+        "05": "13ec205ce269c7bea2fc43f011c5c7e4d28b68d5694ee98f1eb26ce1d8754a1a",
+        "06": "3ae79aa6770549d49dc8b2a0ef53cb7e759751ccaee53978e5e2b7e5b0d279d7",
+        "07": "7c20394ca1d5eb190ebed8270b1dbd85722189a62faedf4e2eddae858cc0f245",
+        "08": "c506f8015c938ae9d91236c3178e7d41394934146b35a04828434283c03510a0",
+        "09": "7acb2c2029859f543899cddbda865f3b6e2309f28151e3eb90f53943f88545b4",
+        "10": "ec83789ef25785b231499bb1a33ba36dfe315315da67830bb8e946e5593e935f"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T11-EXPIRY-COMPOSITION-01/evidence.json": "919b8ee6743696736e1ed6e06d8318842d7d7e1ae0b0a4dc9e5e318d957532ff"
+      },
+      "report": "research/language-design/RT-01/RT-01-T11-EXPIRY-COMPOSITION.md",
+      "report_sha256": "3b89b45b63b8691600422b5243cc6d1380737aad31b44ecf99d42c97f6b14958"
+    },
+    "T12": {
+      "brief": "agent-test-tasks/examples/T12-crash-recovery.md",
+      "brief_sha256": "896e11a6c7d014f92cf900c04c315fcde1bc3f6bb680430ef907b290f585f29b",
+      "public_key_rows": {
+        "01": "6202602e547be18f6ad51b9f0238079d7be8377e7bf696afbe57f682821bcb5e",
+        "02": "5a6e2ac2114d2cff855359150c6b7bea6451619a3094ada934a4e5e263caec4a",
+        "03": "b2ef5b2967eb66e74180c119fd769ddbebef4f5ea7f1e222403e2419326aa3c1",
+        "04": "6d4260e1f42eaaeb9e190b1d169e366f9f35f82aebeac6a651e824695b669228",
+        "05": "1b528521cf3a1c74ca141c0684adfced5ae0695fb305a8f20422e0bb2227d011",
+        "06": "6ca6258df5aeac3c990a90ca5f245b4961624721fb3ebbdde8c77282d2f8a383",
+        "07": "bcd8176b5cf6a3707bc4095c3bb218504020cc1f03751bc9565db89a9ef5b5eb",
+        "08": "326f07be15266554a8d3b26fcc9b911e64022ccd7f052f63daa570acd4881aa8",
+        "09": "d24d12c33508bb4e5acd46d28b0469f7fa2356fe43f5d26ebb0cecc783d724af",
+        "10": "1ebfc5fdda98300a2d950fa776874dcdf66e820e61d0f7f777c3049fdd3fdd6f"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T12-DURABLE-EXPIRY-01/evidence.json": "5e0abb0c7e6c7a3de330ef501c1c430effe70edba525263f1d2ff611deab9c2b"
+      },
+      "report": "research/language-design/RT-01/RT-01-T12-DURABLE-EXPIRY.md",
+      "report_sha256": "30b3f5cfffe789dba71db56339cc684c7890ac1935904a1fe9ac4c207b79f5ea"
+    },
+    "T13": {
+      "brief": "agent-test-tasks/examples/T13-concurrent-reservations.md",
+      "brief_sha256": "8de4f247e32ebef77493a95cfb39c7827f047f5a320f4285df8573c68780041b",
+      "public_key_rows": {
+        "01": "fa0d37308d8f942b1f9402d69887dcf3d465019e000c40490d187605478f0ee8",
+        "02": "c68ad1c483f57f7ec60f215b94536924748184a790d1b95cad2f9cac25f8cb4c",
+        "03": "a393f91f7eaa140c54b20d8cade4ed511e51d2a1e79987561b365c493de1ce22",
+        "04": "4039cf7a2ad53466248e6fbcc6ad2fe7b2a9b5e2836e5a25149b26613aa6ba3b",
+        "05": "134d105aa6d32539742f462b701e7f1cb702a8fc92af1a5ec5d565986bfe736f",
+        "06": "8238a7b8dfbf039f20094ef2502d57297ad4aaeeb814db95821490fdde9593ef",
+        "07": "3ebe96f7541239584b8f6b8bf5efdf2ea778f5cb1c518f2bb7eb6725b49df9a7",
+        "08": "40538bf15f140ef404a8b55cba2e5357168da07c935e40b49454136d2ceec780",
+        "09": "d7b05304dacf4cc23ffefece39034b433ffc581e376f889d023a386f74c18160",
+        "10": "24ceb9bb9241b1f271eebeac0d11cf5360f55746a9c2936c4bf579e6cfa8d01a"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T13-CONCURRENT-RESERVATIONS-01/evidence.json": "2621d15cec12498d82215678a4fac65c0d1a8dac255a2de8b9fe2ab289c53530"
+      },
+      "report": "research/language-design/RT-01/RT-01-T13-CONCURRENT-RESERVATIONS.md",
+      "report_sha256": "f6ade8fa1112c53e1d0a7ab654ff9e3434a5e71fe7633ed6275d431c32e9f0e9"
+    },
+    "T14": {
+      "brief": "agent-test-tasks/examples/T14-rolling-policy-change.md",
+      "brief_sha256": "0f419b3a0bd699487f5e854cbec2ec66ecb5715b4b68da8e39593a3f8ea5d6f9",
+      "public_key_rows": {
+        "01": "f583a58426f4953858d7c54866bbf070d69c333388f5b6d420fa6e7c1d521940",
+        "02": "4efc51da8f4a27b48b545d8f4249c0132f0c04d226e256b2d3103f8a1931b950",
+        "03": "795a2bf24cdba9d31f1ad80f50b5ccc46acddabf34e2eea4b94247a2200bbf37",
+        "04": "08408ec72733d92636728f7cc7374894cb3eeefea2b83a134356d27cccc95921",
+        "05": "57ea289f98cbdce51497100cd22e55eeb585791f773816cef7f73e0f3880e906",
+        "06": "96a15c81af4a0f494a7e65129183559ce7d0eb89a3a2e3427fa4f84e8ce3fa8b",
+        "07": "51cdfdd752cb429b40aeea93f2efbe9365083804923f469c8ead1ce37fc68bac",
+        "08": "55f35f3fd751ba15c1fdd6e2f8dfa9c3d45e31e80434a8bc09fddd64b78a4caa",
+        "09": "305e8160c195769f7a5eeed1dd41fb26f7d51ab9b706107a39c203b4477b45dc",
+        "10": "c16fce8e3c713aff0f2f70a4d45af2afa0e63e5e2b1b05b16cc4366a255ce79a"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T14-POLICY-CUTOVER-01/evidence.json": "5ca01cb5c39b770a8686c0b2c16f7dd2d0d1be5f996da7470cca2d16e373da8c"
+      },
+      "report": "research/language-design/RT-01/RT-01-T14-POLICY-CUTOVER.md",
+      "report_sha256": "6d9755fdf1ccb1b02f4146e83ca7e861eb0f8a5a70f09e5f1ada90d687d10627"
+    },
+    "T15": {
+      "brief": "agent-test-tasks/examples/T15-promotion-combinations.md",
+      "brief_sha256": "f22ef7e51eb5166ab919b700496f7b617616005b6d86edab89d9473ec8e77ce9",
+      "public_key_rows": {
+        "01": "1b6ab7276e5fba04b40ad44e565f12982f49e2a0dbfba7f3c22d417b20b6019a",
+        "02": "ae5e37460e30ad8bf7fed62588364c5bd7a089d47dfefaa2385fe769db766e5d",
+        "03": "f171b59da583009f41be8b90151c7607c0db43a1a0b5e2341da9e6038ca1bde0",
+        "04": "d2b1b76ee89974c0cb9d64902275b4d200f683e996f7f77f22e4d5ee12c2ed8f",
+        "05": "9752dca4f1b453ab9ca8675fc7bc155227a9829509b62f3ef196131881a1ae01",
+        "06": "6c27546839cdfb3d06a7dcd6746955897d2f02399ff2821fc54f7b471f4f8d38",
+        "07": "61f3157dc482570bb1718d494977655efe68edbcd753b3131935cced251c3837",
+        "08": "7f3656278f777e04ac191201f62a07ae8fbb526721bbccc6894e61bd82c685e0",
+        "09": "1bb85172a7c1cfc1edd757a5f11573a4a84956293fdad440887d0c1655e9f705",
+        "10": "fe3626624d6f35cd9fe6c16f37b6723a33f81f09942d47cfe71fb242cacf8675"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T15-PROMOTION-CHOICE-01/evidence.json": "d305779a91ba185535c0a5a4fbbc30110da5fcc04c7a1c3a4406b285cffbc2bf"
+      },
+      "report": "research/language-design/RT-01/RT-01-T15-PROMOTION-CHOICE.md",
+      "report_sha256": "631f293a521a925de95ef6e19a17903c1173c40db9b017fb7ebeeca55c7dcb1b"
+    },
+    "T16": {
+      "brief": "agent-test-tasks/examples/T16-partial-refunds.md",
+      "brief_sha256": "6872e6f4880e3afdb672a7827c6444a00399209b0b4713e6fe0aaf14dcaee3ee",
+      "public_key_rows": {
+        "01": "22010e3c33704d162fa1111adc3304c392928a83de9d22c67d3a5ec4ae4e8daf",
+        "02": "d19cc6a3d127a3b2422e8f3704939a842199cac65fd7c9a6ad42d3c6918a7c02",
+        "03": "900baf32445cdc32aac24184f36366376b3715feeb0e3807e363517472f8f4cb",
+        "04": "51492eea3cbd146477220a35d3ea7f902ba4de7d164aea4b8f5d1edc51ad9a54",
+        "05": "fcc862f54d575c24a061448ebe2364e3e5a6cb329348b0df9eba5d967eb39f0c",
+        "06": "91978d5b1eb1bea3142f57b79130c3b017b1ec8154fdb0c5395ef7249fc122a8",
+        "07": "8c0df4afae835a8ad29aeb450d151de8bb8e52a4640c8b5dfa2b0f8bfc3920de",
+        "08": "bdf0e2c8d1da5e48f88fbe9b70724447b7b82994f8ec8d279ebc42aa173fadc7",
+        "09": "f04f5491fd22238b4799403391208f1226530684e4eaf8d166040b40998a051a",
+        "10": "6108530765e5a386a8d29be1ec7d8d6d9ea605bb26db2786884698d1c7ec2f2f"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T16-PARTIAL-REFUND-01/evidence.json": "c2dfccfeaf88441429cb13ef954f7886e69d6a4b83b2870ddf333a138dbb2447"
+      },
+      "report": "research/language-design/RT-01/RT-01-T16-PARTIAL-REFUND.md",
+      "report_sha256": "f19c9a03bbbae8a18b573cabbf1a05be050a7b59752c2d2bdea24f6d724c38ca"
+    },
+    "T17": {
+      "brief": "agent-test-tasks/examples/T17-discount-allocation.md",
+      "brief_sha256": "e42ec2acd383b45435467129cd70e531855bed74341a0356e5dfbb4b803a0c2c",
+      "public_key_rows": {
+        "01": "ba1cd06ff5f8405c0b7d50cc4d6fa7e8849a978191407dc2734d1f15b9d42080",
+        "02": "3dadf89664e92e808357abcab1065cbd7aa3fda3e958e2ff37c963fc0596191e",
+        "03": "455c021f989831c51611ef5056c959a3b6f1fc1527c89dac2ac84f0ffe5c551d",
+        "04": "92fdbeeb2c1d5ba3b7542bd75f496b1158dd65909e5263efb3f544e359398a3b",
+        "05": "315f6224f8eb6ccb1302db404efab9d688215b47e9738a6a16a8851f68bfcc04",
+        "06": "b166fa8b17f44bb838bcf00d5a3f419136a96539a10c4ce610b03eee1e87c6ee",
+        "07": "5aaf9a9cca450da4c2e26e693e76a5189c725cb942d89c4b687c9cc88d8e427c",
+        "08": "84d51c671de9d39f52efa5c7eca089ae1bb53f1ae3758eb5e0fb2034908dbdfb",
+        "09": "dffac16301e0118d7e9c9d4d84b6ecc62efe556d56e2546700cf4e568274a81c",
+        "10": "63b6e40fe2ee9e3fd3cefc0bba30b3cc1e17c5564e110cb0099cd9e3f46d41c2"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T17-DISCOUNT-ALLOCATION-01/evidence.json": "93d336498fa9418ffaeeadfa8f91d35ed6c12edf6d094643800be217535cc821"
+      },
+      "report": "research/language-design/RT-01/RT-01-T17-DISCOUNT-ALLOCATION.md",
+      "report_sha256": "dae36ed785198eea6c5e0526e55f2d34269d1ee453dde910806017c80256a973"
+    },
+    "T18": {
+      "brief": "agent-test-tasks/examples/T18-currency-conversion.md",
+      "brief_sha256": "af724f28d49c9e2d509aafc17c0edfb2f84a33433a134074bc597f95981e87d1",
+      "public_key_rows": {
+        "01": "f0dd95effbe3df089f6affde7167551e131974b3d048e8e94fa34cefc548437d",
+        "02": "bbcbeb7a236c78bb359ebfeb3916b49724d34111db7bf4903193632e954a4ca4",
+        "03": "6031d990b33fc4d6b7826300836a78456644abcffb7d18bd994490afd2659c2a",
+        "04": "2edb6cc46990afd4a762d64ca220190cd52008027d9bc5b8b7bbd3cfa17a8490",
+        "05": "aa19bac017082883194429301678b808eb486d4305e81a3d88f05063024f836a",
+        "06": "3e30be9034de72da7c90ec3c7ed80dacda76875545ae7181a74867485180cad4",
+        "07": "4a305f34c69cbc3879031a6f8b20d7d482cb6e16068ebeca2c25a220a58177b9",
+        "08": "280c2f48850fab3a4dde2307d4183636561a4e53ebedc0c9d73501d0b27c3b57",
+        "09": "cc31a9c179acc82c20fc22a8909663d6b840aaaa0475c578e9135eff35591252",
+        "10": "95ce673a713d4e0c24db749289400fa8e97ee2c2b38864a95b73b05e928fe6e9"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T18-CURRENCY-SETTLEMENT-01/evidence.json": "18d8f359be1dd7c9566de273ebbeadac154a1bf0e2c7fded46f58c6b8cb99a79"
+      },
+      "report": "research/language-design/RT-01/RT-01-T18-CURRENCY-SETTLEMENT.md",
+      "report_sha256": "4e562156910bfff0d2a9de1f60c8d3d3510979b75823ec669aa53ff8498b4535"
+    },
+    "T19": {
+      "brief": "agent-test-tasks/examples/T19-expiring-points.md",
+      "brief_sha256": "bc020de65f2b3a7df14f0d435e645c12f7cfa767b97bd5f8ecda3633d6ccdd0d",
+      "public_key_rows": {
+        "01": "60c1f2469a2ba749a0e5676816cb4edd82b7fa67e93c35ea42db51d60ba4f126",
+        "02": "fb78cc205fce01636f62ac04c084a286c702aea67940cb08de649992e7538cb3",
+        "03": "140cd6c7925d9651ba24ea72bdd2145c15f9ae9fdbb8f967436a7d1d7d206f0f",
+        "04": "07aa09b36092dd44c8e7c0d30ceeef2c84339494b84655f6a0a01fa478d1cdba",
+        "05": "cd2d7d0177bc9b2d50c063dd51bc23eb58619bca434ce26a4153744e160242a1",
+        "06": "de375de094f219b2c275741e3f2808984f24bf3f5cab4574b54d14b9e654c774",
+        "07": "b70e3981336b826daebe16017cca3df09bc69d155a8beda88c165c8f37688950",
+        "08": "6c2b1ed7857c30cf360e8a641f74c43b14d5a1567856bd52e8d61f0d7ba00da7",
+        "09": "e456c870090692ee3bf85c6bf1b963201e4f7b7db5b7798c0c0c95b60c2a5831",
+        "10": "8a7c648de5289002601a868f1fda398776916e1bc213e726c6bc1713f60130c4"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T19-EXPIRING-POINTS-01/evidence.json": "254826571f16911a29bc95fa37fb806cf946744bdc7077159ee5b5fc6f83792c"
+      },
+      "report": "research/language-design/RT-01/RT-01-T19-EXPIRING-POINTS.md",
+      "report_sha256": "35df76eaa9217da58d624ea1b0764960d0837b6bcc25ce5295b041d1ca156b11"
+    },
+    "T20": {
+      "brief": "agent-test-tasks/examples/T20-split-fulfillment.md",
+      "brief_sha256": "0fb242d306d919feee6592de4d215703e6ed0361034d24bc4eb4a4cb79250076",
+      "public_key_rows": {
+        "01": "8ec99685c9f3771972edcb4483d64450b79e71c6a4cb893d60f012f437869f16",
+        "02": "2fd2d554e2d602357e90f08f0544dc939a23cf385ebe071be445fc3b6176e5f9",
+        "03": "8cba6cd900413662e8219554cbc2e7a4028016cae58adb793a9ff8a3d5cae1a7",
+        "04": "ae159ff41bbedf1a49ac04a7a61eb4177b0a5227ddd170a3ee1474d1840a55f1",
+        "05": "6c8ee9b148b305a7bff73f6feda0f893ec14cd08eb3909a4fbb61a49d3e7c997",
+        "06": "13f9564ba95505907bf5a70275051c57f7f15de1cb452c36995fe0dda6647c4d",
+        "07": "7ac58e5ea36e23b2b14e1ad35ba94a013538590837e708d84aa44dee3eaaed72",
+        "08": "7bd9510b094f7cd3215a5c334086b60056682d2735691faf87fa0fa1c919c464",
+        "09": "9037f02bfe811b3d76fee153d23c3f2d159fe9292921610aa15a1b40251da213",
+        "10": "17a6d4c5d1fa30bb21b5fdf13746e7acb12fdd9bdbfcd10c9ba8484cde1ea69b"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T20-SPLIT-FULFILLMENT-01/evidence.json": "190b6dfba68399e95ea8deb414936f8af0fcaa014f2e4e95fef632bad4311b81"
+      },
+      "report": "research/language-design/RT-01/RT-01-T20-SPLIT-FULFILLMENT.md",
+      "report_sha256": "eb17597b616b0b9576c78d2cf26932ecd788a7cc256cbd34ce8b2d217f796d78"
+    },
+    "T21": {
+      "brief": "agent-test-tasks/examples/T21-nested-transactions.md",
+      "brief_sha256": "edb91193449bc9a02438b46eeb465ae7783c2c032e74049002f71fed2f9bb9e5",
+      "public_key_rows": {
+        "01": "a182ebd8d201fa73420465f0c8c432152c37fbb625176cce0b1c96f6e17c5b90",
+        "02": "97813ecd9e5c610864fd7ca862016bd9bd046609fcb39d37c72d59c3ea838e5a",
+        "03": "323bc1af6d3097fda325c827121f46f67f6586787aec65d36a4e36bbc68706d1",
+        "04": "8b848a2ec2ec9e897cb813b568859700e294cdb20e09febc41e9cd8c68eda8b7",
+        "05": "c1d6754755cfb428e923fa04af4069d268ce0070ca6bbb9b77e94162d8d69cf7",
+        "06": "19e2711531e72bcd5f942f26b263e860cce37606318f1843e88b4c42c1062197",
+        "07": "e782d18d22d476d369ad5b075268a6d8b4211eb2e46e417b768ffdbb2f1c9ae9",
+        "08": "63b8487b5b3ba423b60e4fbdfaa42f4da4ed75de24e1fe1d8d7638a5fc5f9674",
+        "09": "a68389c58eb33e68727db0c42f085193c2ac74506b147c57c4031af5a099696c",
+        "10": "84077c85a771e20ece1f2147ea6e14ce76851accf3d80436f7554698133aa787"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T21-NESTED-TRANSACTIONS-01/evidence.json": "7c276991a6a6e32b8612d140ca9b37f2853aacb065a5598abe0c10e05d17b860"
+      },
+      "report": "research/language-design/RT-01/RT-01-T21-NESTED-TRANSACTIONS.md",
+      "report_sha256": "35737775f50d4b44efd9eae336d9721cec5f13b28a9ae7b2d8ffa611922ef76b"
+    },
+    "T22": {
+      "brief": "agent-test-tasks/examples/T22-asynchronous-cancellation.md",
+      "brief_sha256": "a9f9e7301f61a998965b4d8dc2e4cad05a81415a797f20d15e72c4ce61ddb38f",
+      "public_key_rows": {
+        "01": "49c2de86c46e1f5eec27474b2657b4d2b67b1f8871e91507eaed47a25d53deb2",
+        "02": "fa5439428313ded8f6a8c38c8cc9c894b78e446d201a5830883e5e4907acdf8a",
+        "03": "196c839e323928bfdde6381a2d96d1961f0195ffd0a80ddfd14f0c664d794f96",
+        "04": "36a87fcd950f916814cf51e9e2310757658ff24758ede329ca451d5d5443f3da",
+        "05": "eccf64f09f50f7b0a4752ffc381ce950a22c1383e4f57d5f63f01fb3e855680a",
+        "06": "e53d307dfe56ae2850a02f428772388f6183c5eab13026d8859d3d690f969e34",
+        "07": "cb467bd2ce31633b0fb73446f0dfaa185b90e53374d4080cfbf3877ed0496678",
+        "08": "36f856e7249d73300c4f0e78000adccfbff8e6f985b8d701bfc824da2ead99d8",
+        "09": "61e012e0e72a63e96afad4ef909a4c174c08ef1534ab6fc194946126303732a0",
+        "10": "d978940c5771e45b03ca743407d14314e27bd0b729dff255fb04cb25caf257dd"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T22-ASYNC-CANCELLATION-01/evidence.json": "5828b961ef8358cccae1b1291432caec91f91794fa41242f74c25f178aba5848"
+      },
+      "report": "research/language-design/RT-01/RT-01-T22-ASYNC-CANCELLATION.md",
+      "report_sha256": "4d4102d4b0e2831ba72117f4feae47456b7ee25896aae102ae39b2e193602207"
+    },
+    "T23": {
+      "brief": "agent-test-tasks/examples/T23-out-of-order-events.md",
+      "brief_sha256": "dc6061b7b46e4bc817dda80e724c6ccc70ff6a9c3e5e2a9071e34447b80ea92c",
+      "public_key_rows": {
+        "01": "5ba64be3085a994d5a1fad137eee63898af4754b917783d17f1d8f6c33ef2b0e",
+        "02": "a331573beca0774841b1a3a35153847cabd70e65b0d45c229e6a39a2ffc8d105",
+        "03": "4e0e606db324d0366b96934346e4375d4cc911994863494730e7b20a58566e5f",
+        "04": "57cf6d70568f64159b2743d276542bc0eded786754955afb4cb852305dc95858",
+        "05": "c7271c6389b704ef004804c10ae41d90101d86b415ec4b6b14ecfa057e726133",
+        "06": "55c0bd1a51aca237fc352882256914f40d5d13a75237611d47cb0bfa8ff67d2e",
+        "07": "101108c80eb475fb95620d52d2d96aac1f9a3bc181f1670fdc2d277b78a2dda1",
+        "08": "ed807af609069946f3e1b8335e06ee394af59e898a11e3bad6a09526645fa238",
+        "09": "ab3f223e3a087efc5906d6b5cff1df33a3220cbe2b2ed3d44c168464addcb46f",
+        "10": "4c2607877cb857f9b110cce71b35993033f5c786b6f544436422851bb04e1782"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T23-OUT-OF-ORDER-EVENTS-01/evidence.json": "529c5dbd74890ce1d8b3a3c84ec31e23288e3eb214edf17ebaede59a70f3a48c"
+      },
+      "report": "research/language-design/RT-01/RT-01-T23-OUT-OF-ORDER-EVENTS.md",
+      "report_sha256": "077c7f94dd13cb31b1e8c3fbb3ad0d783801d0813b0ad324e190c2fa0115a076"
+    },
+    "T24": {
+      "brief": "agent-test-tasks/examples/T24-distributed-reservations.md",
+      "brief_sha256": "f9a027c8dee5e6e6323c9778cd711303689a3421d3a0b703a646c0a436a115bf",
+      "public_key_rows": {
+        "01": "6b68b236927e488535a808a8bb468fdfb7e28f7afc35309ad41f2af21ed17d23",
+        "02": "c5342d39024459d8eb6d2c65d80da2cccc9180ba3602d409bed3e0911a414fc4",
+        "03": "7e9e3af6183116708dd6226d2238935f2bd546d847af6ca276606920e8b8c035",
+        "04": "97668b615119e2fbff3b057641e9299eada9ec29113728db8115d8210d493928",
+        "05": "a4c4977ba18eade6ed814c18f52d0a64b38e7955b71cd6bd4d8cb7b6c6a11962",
+        "06": "38fd2adbd892c3610b1069d4590379d0c695e0d336f2d786ad4df2fec8416d27",
+        "07": "aa89c72a5729f9703254a4ca2a3f59a00e7cca2f9063c7e6323a2f65dada81d1",
+        "08": "76745da9889554ae9ce228baf0031d5fa03536bfb567a64cc4d8eb26e55b5025",
+        "09": "22bf4c72b63bfd552e33816efd5cb1eaa50b47ed25bc6a07db7e0352515b0813",
+        "10": "68fb77df16ea8d6f8d4850809a1b493fa5b946151a553e7f9db6fbfc761e2f27"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T24-DISTRIBUTED-RESERVATIONS-01/evidence.json": "315b56f077fc3086272d3422acc612a6e47c8fdfe7b18990a512299bbf366305"
+      },
+      "report": "research/language-design/RT-01/RT-01-T24-DISTRIBUTED-RESERVATIONS.md",
+      "report_sha256": "c7a730c196bbc6ea3a33587a75447d85ecf3f611b349abc2478ecdbc3daf6617"
+    },
+    "T25": {
+      "brief": "agent-test-tasks/examples/T25-hierarchical-quotas.md",
+      "brief_sha256": "ab99683a50793ee618cea7d50990ce3baad818cbd48b4d4756f1716e1ff0ea88",
+      "public_key_rows": {
+        "01": "05a6ca2880d6165d3e0cd53d71f8418d32b759d0423ac7318079fff07f4eb22c",
+        "02": "45327c1bf59303720675c2847df5511d4c46592e04746b4bf8452aaba5c8599b",
+        "03": "6d1c6caf47824de9024a5a4b54f518c2e322fbd66e5664eb2ac29a44a4e9c82f",
+        "04": "c0dfc93f2554c57125899e31c6008f4788d7d4f08ba74015ede58f0f72f00fdf",
+        "05": "e7fa97f5ddcf91773adcdb1cc7b001409a0438db97af465a1ba452131eed1729",
+        "06": "efceb447e3f39fad6d3fe509bb8ac6fac689765aacfc8511fcea8eea4ff532e0",
+        "07": "03bb1a4792e1bfb0713f8f253a77fc8e4953e72d3c92f6236bf07f7d60622d9f",
+        "08": "64bf511516efcb66a9e6b8acf112b86464060068e59d380ac9d451e25b1f95d2",
+        "09": "82f12d2b18ceecde35aafb16d797cfcf433cc87b2650a22622461b3b734f5779",
+        "10": "93372a5000b2ac94d0be9c78e51fb960e90028989d0887a593c54a9b68e83440"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T25-HIERARCHICAL-QUOTAS-01/evidence.json": "44b552f5755f703604991142074e775d4a76a7d7ca97e0fe0d067a45a97c7c13"
+      },
+      "report": "research/language-design/RT-01/RT-01-T25-HIERARCHICAL-QUOTAS.md",
+      "report_sha256": "76554837803bad5565d03cff3a84d048380bf88b6763ebba5d31d81ee64bf8a1"
+    },
+    "T26": {
+      "brief": "agent-test-tasks/examples/T26-transitive-contract-change.md",
+      "brief_sha256": "046c8b741c073d43cefd5b9fa6377fba77646f9f1309a15b4a95b20edeb5dd29",
+      "public_key_rows": {
+        "01": "ec33f4dead7671363ffac6c684d615851a56c313de3928162ebd39a08c6f6348",
+        "02": "650089dfe9263f18b3ac9821838a796c20e0abe93a1f859d0e2d25d940303b5c",
+        "03": "5852a1ef9c1d72603bbcfdaf48ee0e0698b9177acf06fb781a9f24013f25a99c",
+        "04": "981abd28c314f081526f2d4d72a1b768ec72e4f2fc254c104cfa2b03a8153a60",
+        "05": "30ba1140249b4b9107060a41074ed8c4d7c01f475f83f5d709377be8376d3eaf",
+        "06": "fe1911009a1b5aacc51da0d93e0000bdb12832f1cb2acd87244b071dbaefa280",
+        "07": "b9be04f592f81056cc4539f38a4f1b73f8ffeb799a05bd9c6c11cbeb5a86ce01",
+        "08": "55aeeb86cc6d3d2152974b4a0a8af7abb2f841b2f281fabfa16c671e8e9a2896",
+        "09": "0a10b59cc55d1c735196074dbec7d13c7b16f488ef5a4485c82f46df34b62221",
+        "10": "af96b7c52e210c5bb234aaf8af02297b813ab297d8193f5758709c8da4e3b708"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T26-TRANSITIVE-REBATE-01/evidence.json": "7d9988497a47519191ccbc16cbcc68305e180310646f250acc18117b6bf3e838"
+      },
+      "report": "research/language-design/RT-01/RT-01-T26-TRANSITIVE-REBATE.md",
+      "report_sha256": "ecb7fdfe5a01a970cbdf678a9a61acf2c9fd333d4eb2742ad1a5282cb01da67b"
+    },
+    "T27": {
+      "brief": "agent-test-tasks/examples/T27-many-consumers.md",
+      "brief_sha256": "a590c4c13532777b092b2823675efd41fa500bba4a6dc9d074f74257079d233f",
+      "public_key_rows": {
+        "01": "15ed97474e95e57d6312a034ec890fafdf53ff0ae4c790c844542805cbc34f15",
+        "02": "a8651dd4069648c2d123c109e4ee5b364e3863b3413f4ec197926d9e008b5a35",
+        "03": "bd406670ef6f3c685a15f827090256ac4aae4df1b3ae9a60a1539979ab07b1e9",
+        "04": "49b6cc5570a60eeb5477c869b4a1e4842ad69c3ed4f8360bb11260e68948451d",
+        "05": "97c6b3e5b32ae52de79e5e3adf3644d4f41a4225436353edd3daa25473ff568f",
+        "06": "980225ac7a2191153fd77e3806d864d7f000a6f88f896fa57ba4834368b8e881",
+        "07": "35ad3d35f46168196e34ef24dc4e16db337e25b06fe1116a3f140096135fc83f",
+        "08": "8b3822621819a467cc44b491d04500dae88b2a81f716dbd10a74671fcd3b0821",
+        "09": "8a5768944b395dc16a2e19eb9009daa6cfadd04c21684a14eb9eaeb3c9940165",
+        "10": "eaa27ff98b253bac096013d149e39f3a937a144edd2d0f4007af5543585bf66b"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T27-MANY-CONSUMERS-01/evidence.json": "0873a1a81b0224dac9c2ad5f6860309f98509a0183572b69d114eab4198dcbbd"
+      },
+      "report": "research/language-design/RT-01/RT-01-T27-MANY-CONSUMERS.md",
+      "report_sha256": "a67d283081ee7d54aac5c3bdb115af5fc329fa40c9dbb76098b0ff65db146f0c"
+    },
+    "T28": {
+      "brief": "agent-test-tasks/examples/T28-historical-migration.md",
+      "brief_sha256": "d081527fb2d7f35e39b93046125cb36439dadb6d03ac21550f9924516823c1af",
+      "public_key_rows": {
+        "01": "91df3c91246e2b8643285a86eaee2c25cd0878f7e02b2c9e5ef40b39eb22f587",
+        "02": "a0f04cb6e6b7246b5ce289bdd574ce171bc6a874d3d9b89fd018ef19e45d4aa1",
+        "03": "80324d80f1bf4c9a28eab017836ffc57bf776357814d426d3a29ab70e67a9180",
+        "04": "3aa748b01f88322530a869933a8040ac83af27a789ff0f0905060e2334c70e06",
+        "05": "0738a291e860924f1ecefe02d03c2594abc5fab77a9e9a5f23266988853739f9",
+        "06": "4a2bb19a7581fbdfa910f351dcb408385ffc94ebf601accd9dedcc064f531c61",
+        "07": "5e136b3dfb2ca4739ed16057bd76faaf33b8562b0cab63c6a134eea3731325d9",
+        "08": "fdccfd505e5ea75434a4547eac518d5f99a197435284355463052c6d5d68e1ca",
+        "09": "68329d5323dc8da034cb27034ccc75f8a63897696cb3e86b91b3f6da5b155bff",
+        "10": "15558c6e97f488e1febc6a5c6c9398be2eed25fdf16a69a67668b6ce8b35f9cf"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T28-HISTORICAL-MIGRATION-01/evidence.json": "16c4fbeba4befbcdf478ac7ec5c98d23eecd0db1f1c8feec071387652c5464e7"
+      },
+      "report": "research/language-design/RT-01/RT-01-T28-HISTORICAL-MIGRATION.md",
+      "report_sha256": "a211fc855b700df6d61de81ec76583fecee97161a2556dae5eeba56e247fc303"
+    },
+    "T29": {
+      "brief": "agent-test-tasks/examples/T29-interacting-rules.md",
+      "brief_sha256": "2a6fa0bf2955d3b874c7e4a849b3a46aa6f98fccb73bc3539348fe687121c3cf",
+      "public_key_rows": {
+        "01": "77b869ab63845274687857d260ce50f024d1dd08d746c23709f3410e6bf1559f",
+        "02": "2a36678351ab5287a3ead1fb793c575e379e0f2c6dcfdee469133eaa1c7693bd",
+        "03": "41c3b75d8405fdac49f16acf7d4337f3d42de088931fe37b7c91fea047d10540",
+        "04": "85533e63d3f6688430e66cfa4a8983a65050d4e5d26519ba232ecd4915ad084f",
+        "05": "b6a2686786750c3313b6d320ad59a775106857845e22f725307d32c2316cbcf3",
+        "06": "d25fe0ff24b5953cc550945fc74a48d45f877684f1982063ddcabd64af0d7a98",
+        "07": "584d5a42dff193a10d16ad131635dc3b003f23f9cb6a8406b7bceb06dd15dae0",
+        "08": "b7d7ee8829132d6530a4479a849031938b1f972f2abc959d788027831dd0981e",
+        "09": "406333720c37073b1656567e62b26bf5f4a85fcd5ccd57a16ab80c9f7be785b8",
+        "10": "4ffbf7131cd4c4b5b2c0816a21218bb8357bad80362deda1aa333cc4795f6a3a"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T29-INTERACTING-RULES-01/evidence.json": "e711fc9cd117d1cdfd1f2caff8367d400b5b9d64516d42ec2ce09dfa45829d48"
+      },
+      "report": "research/language-design/RT-01/RT-01-T29-INTERACTING-RULES.md",
+      "report_sha256": "e81a3cd62c13c51bf2b3c4f8b63e549257186c4cd1d717bd2610cc497b87c28c"
+    },
+    "T30": {
+      "brief": "agent-test-tasks/examples/T30-longitudinal-maintenance.md",
+      "brief_sha256": "9f5d6747ef45a9420ce4c81071f5272eb1cf1087bf5d9e6c9c24aea8bf635e43",
+      "public_key_rows": {
+        "01": "bc1b8d22dd6cd03e49923a3a5dbbdc29f36fbaf12d87bc4a091e1d726e2a138d",
+        "02": "62b7c71658fc3bf92ecd09ffd0e9edc645c8e6012321313693f3ca0f50515aa5",
+        "03": "c9334727ebd650ce856b6c7cdb941d8caa10b6e4dc572f602063a86f59cca157",
+        "04": "3cab0edb0c638bb8fb17994921cca728dbe2300de962351976feba1515c93995",
+        "05": "46f09e3966d2e7f768f9426708d0acc5c3b8d37e1054e97e774672654471012c",
+        "06": "320003fb896eaf9d03618fbdc5c7217012d0fa9944648c12958c00ea94c63194",
+        "07": "2a6a108e7c870a6f65b783e2c20fb76e57b87cafa14d4aacf1a9bace2551f4d7",
+        "08": "defb9a95d650b86162dbf44c2197a5d785405376f8d6240c398877c2e068fc4f",
+        "09": "de5baef10f6b56206e33e1f87914d3da42d3cc54ec1fd6d73a1d7e8e456abb58",
+        "10": "55cfbffb7c2d7d81888a02119a8d11d61233b6216d77de7b4120cb66c675dff5"
+      },
+      "public_packets": 5,
+      "receipts": {
+        "research/language-design/RT-01/T30-LONGITUDINAL-MAINTENANCE-01/evidence.json": "ebbdec5cc398ce927f4c6bf0b2c159800770e5e4a2d083fa4dc173a45e825ed4"
+      },
+      "report": "research/language-design/RT-01/RT-01-T30-LONGITUDINAL-MAINTENANCE.md",
+      "report_sha256": "f08f07b2b96eb8083c5dfc0df598aeb4a78667e196131d7f9d962f0fe361086a"
+    },
+    "T31": {
+      "brief": "agent-test-tasks/examples/T31-fifo-mutex.md",
+      "brief_sha256": "c6a5730d5d074f882dfba4be53f4581cb9be503ae68d19e8113dd3b441823670",
+      "public_key_rows": {
+        "01": "b79b392f7d3aa8a3e0d11205c19f1b6edac17fa56aacdfe5b7e0676d42fa7b15",
+        "02": "195d3ef471c9cbebfa3fca631559835272e8f0fff6ada4e78a43b2a1269fb64a",
+        "03": "ceb135308ece89f3f2d22befd51e35ce4438accb959eb412b5a85d7c1cf3b3e3",
+        "04": "d22ed2acd149c24c73a01b8b3d31a54a1be060c3e6f74db51da764c6d385da7d",
+        "05": "e1145b3f9de713acd44a91326ddb0eaca78a7c0bb45fed844fc8d50b17e65e85",
+        "06": "18936f62e84e4594727a09c6ccd3db6a32706ed5f368c0caffe287934abd233a",
+        "07": "c148a53484f82c5f86234a27c78ab6b0ea58945594f3365a0194265acb1cb5e2",
+        "08": "ad9754fe0fc3c533b0b0ba9fa5e53a9e4d5f391db9a9d683eaf9decbbaf24e6a",
+        "09": "d3207f928c95ba7cb05abd6e1818b1acd1d6907b113ab1ed42faa208f929696d",
+        "10": "8422775e33e8907c84213b565bc5c4de83497852b74643aa9580ebabba12a502"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T31-FIFO-MUTEX-01/evidence.json": "8e383ce60a7fa87165df52a95d6aac6d9250a054fdd47872c966603b5c9a3fd8"
+      },
+      "report": "research/language-design/RT-01/RT-01-T31-FIFO-MUTEX.md",
+      "report_sha256": "dac46d515d5dfee1c02b441b965dd635392d87f5a1a5c67982aef8ee09614366"
+    },
+    "T32": {
+      "brief": "agent-test-tasks/examples/T32-bounded-fifo-queue.md",
+      "brief_sha256": "761170f3297a2ce3fd425e866f6c10f609c2627add13fd4e5281e182fe5f155c",
+      "public_key_rows": {
+        "01": "68a94d06a99ea0dedb3043b2b5ec797bf289c5f8a242dca12663e45798fe6034",
+        "02": "3687dcc51aacd234ebeb2ec99fccd2ac48a8ddaf14ad2d7101cbf344b3809c0f",
+        "03": "a2f63baf89874a48838013a9288bea576f78eb362631d8e0484cb4ce62313d50",
+        "04": "05f7e0ec7f7e3e7abf09f8bc9eb94daecf19416a9d6c2ea12b877134e133e482",
+        "05": "843c9a9f16eaac23b997b3b128abbcd9ac245e697ae362fac68ed8ba79e9ff42",
+        "06": "fc9f36b48ec7c5163728c02fafa0a3429cdfe676e8b80ae1b2d999e76f9d1dd4",
+        "07": "b2a8aae4afe25c1637070a5a18913d3917c1be9d68cd86aeaeeae506bf5c5598",
+        "08": "f99c3f01712b5eda522f340ea9a0f0857fc27eae43f8d527866f7401f2bd31ce",
+        "09": "83c151b1a8e50f48d7ccf7ebdfea1291ca6ef3c9405f3c703e5e45d9b54aef84",
+        "10": "ccb8e408eb4c5eca389c95598e73c2e7310ae88b4e9b582275ad716b602871bb"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T32-BOUNDED-FIFO-01/evidence.json": "96fe893fa24136f10c51d9c85e580846167965fff30a289dbfa8e46104643f47"
+      },
+      "report": "research/language-design/RT-01/RT-01-T32-BOUNDED-FIFO.md",
+      "report_sha256": "4a1b4be61eddab4d296f600919523a23651c70f8239fa706ecca79b2e0f712e9"
+    },
+    "T33": {
+      "brief": "agent-test-tasks/examples/T33-scheduler-cancellation.md",
+      "brief_sha256": "92c49ea4b23000ab161e57131edbcd10f63d7da7a9169d56e8a141a7fd4382ba",
+      "public_key_rows": {
+        "01": "470e29d799837a69bd1a253478eed88b2d89f50ca8de2e3c9dc7599ccc643f3c",
+        "02": "5432b627b67021d11de8fba8b02ed3f569b6869e1179e7d610b9300c2c6c7596",
+        "03": "614f5a76911005d5abc7b5a3ae90d8bff068432d3cc13c4657be22ca61de27bb",
+        "04": "778b204fff160c5631ae7bc9c3dc8c32b5b69009fa15863bde1593588bdbf6ff",
+        "05": "7824575a7820583848bb58985c2906a1795bec9119bde03fb93c94829fa31f85",
+        "06": "db3168978f2c3a4def975a07bb039bd0c2151ab8851848ee87b3f6c986a9df5a",
+        "07": "876d4dadde26df9067ea8dd46b220cefae7ec24e886c768fef4665e87c889fc4",
+        "08": "603b52b7e50f90d7a1fb557e583a358ce6e25a5d97c07c35d38c11056769d142",
+        "09": "60d0a53b4da483ab847c1bd830988cf67656b6e9b9aacde3f5cd240c9cb7542e",
+        "10": "4deef3ccbdb18efe88ca3d5d116c6eda4e8d22f3813226666115331cd28b9d26"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T33-NATIVE-TRANSITIONS-01/evidence.json": "8a4250310506d981874eaf6aca1ce79af3db33af8e9f7d2aaaa52dd54073f12f",
+        "research/language-design/RT-01/T33-NATIVE-TRANSITIONS-01/runtime-evidence.json": "49381c84a38489384bc1039de6cfc7c51107f7a9fabaada1a911d590a5d39701"
+      },
+      "report": "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md",
+      "report_sha256": "08db8601d110e0c16d18c62524e9807ef6fd55fa7208fee0c6c7ef17b022768e"
+    },
+    "T34": {
+      "brief": "agent-test-tasks/examples/T34-readers-writer-lock.md",
+      "brief_sha256": "3f1dbc23188fb6dd0f0569cb853f698f21d216a65d05c13e01753e95499fc78e",
+      "public_key_rows": {
+        "01": "1a248faf074b857a024c1aefd5a4a136f122e07ac47e23faa717fa79d6d54bba",
+        "02": "56f39b343fd2f37697ad0803980e6019ad73ed93855b799f0d13a7c67d610765",
+        "03": "ff39128fd48b2afde3648c77f7833460975d2f4cb547bf7807a190d2689c3c43",
+        "04": "16cedafb239899c1a4e48c7ba1be88bade91eb621ac0f78827118b4259d7fe4e",
+        "05": "4a4816b38cab648ba4ead053a9009d93c7f45950b10c4cc9ec79f8033e6417a3",
+        "06": "69e177a8860c49175be0f42a536ec628be994f59ab610d5f2d3303bee7fe951b",
+        "07": "4710536893dfedbe640a7d4e1ba9c0eb063f8441060116ef2f9fc1aac1d1283b",
+        "08": "3b87318cfc6f5c6376cb58c4c37605b05401d970536eb39678b1f2b01a7d13aa",
+        "09": "51690f93b201b6dac710aa3bfd1d29e51f691bd89d38a25115e0bd8494d10823",
+        "10": "a18f7d2c3069622e318ccd1e4ffdbc95df093b91d07f49dbe1e33fb937eef003"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T34-READERS-WRITER-01/evidence.json": "0dd5cb8c36bdc287156084795fb2d4052ad88e994a0630ee771aa9c17e7a287f"
+      },
+      "report": "research/language-design/RT-01/RT-01-T34-READERS-WRITER.md",
+      "report_sha256": "1b552d2868b4c9000e66413d38b1816587703498168f6cfe1418945b4b4e95cd"
+    },
+    "T35": {
+      "brief": "agent-test-tasks/examples/T35-concurrent-bank-transfers.md",
+      "brief_sha256": "b8479a021fb72ad1cf8d19b3fdccc844548d4d152b1298c0ca93e383acc0a84f",
+      "public_key_rows": {
+        "01": "09f5b1d473ad4b50c9ec8f8b3c0ea3c9ec97a889d6508fc2453886129259f299",
+        "02": "1f69cbf610e9405a17cb93316544fb0b27aefc4efa1ceeb8d03df09d2f12e178",
+        "03": "9cef6348502fb5b6627f1ff6aaf42d3b3b58e7cfb020bfe97d05a89a763330a9",
+        "04": "41c47002e81273cb780c625a04ca9863ad0d7260d92e5ba6dde12dc8943bc32e",
+        "05": "988df6f9d6b73ab35be6513deae9933261c356b98f387ba1273f3acf1be53615",
+        "06": "c739cbc8666da7b5dd48ea3ae5d071358c70eb70e5eace8f4220a3fe9243cd7d",
+        "07": "ac72106fc0dc5d262bfb9e265ca219a4f37d9641cc0b10cefd934ecdfa536b72",
+        "08": "629d693b6558033d15cfccdd1a0745bd8d7fdac483a65a47641eb5a3a2bf5ce4",
+        "09": "588391f8ce7ece008a821c54ff6f5d14345ab4897382ec662f4e77a01151185a",
+        "10": "684a9655b2648a33164acd2440627f5a950e5799784683dd958cc3a8f5cfb285"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T35-CONCURRENT-TRANSFERS-01/evidence.json": "7658dfd8455d6c8448e0b8e02b2e0b618742cc4c4c747e51f79c84253a3f1b00"
+      },
+      "report": "research/language-design/RT-01/RT-01-T35-CONCURRENT-TRANSFERS.md",
+      "report_sha256": "4a35d8aaf965f5ed1d19dc3149b23edd577331946aa3bc3d530a6bf06904976f"
+    },
+    "T36": {
+      "brief": "agent-test-tasks/examples/T36-lease-fencing.md",
+      "brief_sha256": "de86b208c42c42446279fd0fe4fc24ca33cd27db1dfa853d758b86536a5a6565",
+      "public_key_rows": {
+        "01": "066a77d31563513c559e8f0bf2d0b437c69c873459563d5cca1c6b28521e224e",
+        "02": "2b845b0d1858883d1d7277a562e233420b11cc64cc853454f8850c8580d9a5bd",
+        "03": "f6f867bb392ec6001fe97b7b8506162957748f1802ac9a169742318c08fd3078",
+        "04": "9fd335c40b29948205beee4aab2a782029ab12602e4ed016da961da94d3e75a2",
+        "05": "1452f92660335bb0742e15eadb64d304c17fc6152776164b1b2daa7b504dc6aa",
+        "06": "05c6f3a751e5e4af40f51d741b9a3046ee0a441fdcc65c9ec9a2ba5dd775530e",
+        "07": "5d8a12ba59bdb1bb98dcf74d785b785185de5c3a7d65b349d78b941426d931aa",
+        "08": "29675dab5388fd4012856d6ca469cbe4ca69a81ca695de3b10de4a8551c4cbd3",
+        "09": "e996edd2920fa6911ac13b0c6e2c5c1a9beedd6e3e9e563b5467b8e8e4195047",
+        "10": "8d0d54c44c8cc5520321727c630b477a3252892677ba251f1dfedb5bd755b952"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T36-LEASE-FENCING-01/evidence.json": "cee5a56f2ed90277ea25b0e64713d2d5af04fc76b5a180c5f021e18a6dfae737"
+      },
+      "report": "research/language-design/RT-01/RT-01-T36-LEASE-FENCING.md",
+      "report_sha256": "fa3db29ced9a64587a7b8f6ae5f870401e2040b99f46b36efd15991ba5577822"
+    },
+    "T37": {
+      "brief": "agent-test-tasks/examples/T37-two-phase-commit.md",
+      "brief_sha256": "679b76f6ab962043e85c877f72bf1a210875372154822fc51a5e0bacec680496",
+      "public_key_rows": {
+        "01": "e625e253e47e5eae2c022f384570abb1ee14be4375af673b540329e1a942c7ad",
+        "02": "49bd1426f1adcd1bba4c9380ae30b0b05ca40d3aa472938e69a306eb0ba57c60",
+        "03": "6c8728b958cc312cf995e005dbf9b58cb31c716dfefd0c865064289b9d2e3bef",
+        "04": "815d897818cf4a3b12090a04362faf5f56f5ffb39c5f986e5df3abc26f882a2d",
+        "05": "e2e169446874ca0e92759d82059b9b963f54510f1a816b3b670b913f1ea8c136",
+        "06": "b40e2cb154c4f02f2c0fac3235f44c0bcd581715b4121a342bd62f02fa85a217",
+        "07": "2f9bdc2f22345d65a1c51738a46169c4184a6d4c2a141e8bf7025577bc32670c",
+        "08": "fd75ea2dc73e64ff0d73b382cb5e67314e6d86c06e1320356ddb51fd029cdce8",
+        "09": "63b03425ebe4a5e4a8448920c2f4e77466bbf1bb97fa775daf10e63d25f1f457",
+        "10": "670705050b88df2d351edc061faff13d41ad888181cd93a60864012e8922d417"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T37-TWO-PHASE-COMMIT-01/evidence.json": "97dd1259a48102352ba634b0f35c2afcea3bd5b53d5cc282d00ed07e193029bd"
+      },
+      "report": "research/language-design/RT-01/RT-01-T37-TWO-PHASE-COMMIT.md",
+      "report_sha256": "b86f1d49ca8f9c62c4ec84346f5e173f3f8a29add6cfa4a0f13f3d963a7df15d"
+    },
+    "T38": {
+      "brief": "agent-test-tasks/examples/T38-replicated-log.md",
+      "brief_sha256": "80a24c3a4d2cc5ef34c30d40d729a4b3875f2ef5f2c3ed08c722b57261263080",
+      "public_key_rows": {
+        "01": "1a902aa4ad8e6b1a48745946566dbe5dea176f3cbf3b985d0b3c9c61f86937b6",
+        "02": "485ef4605e6880be363f03099348894600e76482569c6cd3d6e83aecfc836112",
+        "03": "6bd5cd7eaca5675aca7b9954ad3744c7876b9929a23f8974182726038c8c5c39",
+        "04": "680042236bf1c7bd017467d7c570756f13629bfbafdb7f63fbe5c8a40d8bc60b",
+        "05": "13f157ae6c5b73efa35c32eb3cfcd7514a04754e1a52745902164ccd0aa94cd3",
+        "06": "6a3ab28ae263bdf0ec2242023c8c9fe9611aad211372576374163b711a1e0710",
+        "07": "b9d24c0d4d112bb625cc7825c06721ab1f05097e1b345bb684fc40847ff1139c",
+        "08": "5ff9412327ac15364f1d6be2b2076646923a03c433d4cc12358dd725186fba40",
+        "09": "4a12f604cbb44f26970fe5e3ce495be86da51df6fd27dcc8abbf6e86085e92ad",
+        "10": "cc58f611a1b097856bad982fe41ac468c3c7fbfc8d404ac9d8d8c557168c11ac"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T38-REPLICATED-LOG-01/evidence.json": "903b1262419be9bcbf92e4d745b18b6954730f5ccd5d340699689d70322074de"
+      },
+      "report": "research/language-design/RT-01/RT-01-T38-REPLICATED-LOG.md",
+      "report_sha256": "e295fc8276a28714bb3e0f9727b7b39e1d09aac2a5b1227d47443ffb1747213a"
+    },
+    "T39": {
+      "brief": "agent-test-tasks/examples/T39-consensus-reconfiguration.md",
+      "brief_sha256": "c4994ceb78044b49fb9fd98a9e6362c50531508cb6420d579285a8c4e218390b",
+      "public_key_rows": {
+        "01": "b2b7e0362390fec62d7e12227f022342ea1ab50d6f7755044d919897bc922c37",
+        "02": "6f3b6e188a85be0070022ae7cc55103b221aa4d9197599d8beb9bcc66b1c471c",
+        "03": "4059cdbf6c84e2dd50be304112e5c4ad7dcf996ffd260ba18f83656d799ddb8c",
+        "04": "082ed2fb78e9687eefe02b53d0ebf5696d170fa2329256101e65c4eae3d1c07e",
+        "05": "f0d72c39eac80ba9825342625e888430c578ffd62d889699bd09e0c8cc6d8b59",
+        "06": "8cce8d12876cd0be628e46615592dbc9cf8cd49bcde0070fc9a4990e0be76843",
+        "07": "f00523772a3b89a352555919c494a431747053c1e1dbc6f961c4da2fa5d3ab61",
+        "08": "650c7a46fae4568d40c7a1309cc9a6b30c94256e1c767be560760236b7a6e39e",
+        "09": "7b90f17025b7d3eac4ca023ab05fe80c496f1c0f606e96589b8ada463ee54163",
+        "10": "ffabbc35bb114d440c364954b008061d343626003adde571d36d7a1c36ae866d"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T39-CONSENSUS-RECONFIGURATION-01/evidence.json": "629caba134f432993da02f7f66ad0f994ae9a4a22c5062e62dcb516a0f41bda1"
+      },
+      "report": "research/language-design/RT-01/RT-01-T39-CONSENSUS-RECONFIGURATION.md",
+      "report_sha256": "8294c2b03e351f0e5d2893e9375fc5b74652a9ae0159936dba644ccfd46efacb"
+    },
+    "T40": {
+      "brief": "agent-test-tasks/examples/T40-distributed-order-service.md",
+      "brief_sha256": "948b0807c1ad9ed5d76560ec83ae92b9a2a4e66adc5f897abc628a68fc4f9ff8",
+      "public_key_rows": {
+        "01": "fca848834a53b654c6616998cd278e91aea30e69fa8d13a08258b14364a72013",
+        "02": "f77e6d5346b22fde20469e48c734737b6024e3539fd9d2ade114755b86ed8b02",
+        "03": "59d384f79abf9fd7f72c55a1a9a0faf1174c25e8ce9a7abd5d0417487b2d33ad",
+        "04": "9aa131c690b42117cb1376e9c3a4e3593a9a53a8241e4832cfaaa3182cb4d27d",
+        "05": "ce5223c0c6f30f5d0d96b74591fbdbefe8dcbec82c39d9c962cf5347d7814843",
+        "06": "8c6e66b81431fe0cbfeb1bd1bcc1827b788ac98efd2295ec59cbaeb4fd6a0f99",
+        "07": "13ae8109216a87e486a012535a834e3f3906c9a0bb957f9ab7a76f7962f0a5b4",
+        "08": "0b2cd2409db5e03941dfdd871676f37a23bb7fc8cfedc96dc1165e2790d63052",
+        "09": "a39014ca23448236a0541d9371975a2a58d6cda7186e29540b5a5e8fa1675d6e",
+        "10": "1e6bd9826ae4cb72f93f00f11135fe95c97d540de5322f51b986abe309bd99b0"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T40-DISTRIBUTED-ORDER-01/evidence.json": "25bcb563c5ab805431895f92f1c0a1ee0adc8a9eaeeeefc6d8b694a5cc8f8770"
+      },
+      "report": "research/language-design/RT-01/RT-01-T40-DISTRIBUTED-ORDER.md",
+      "report_sha256": "5caa07f1f4ced81349b45899b0a8806e296f7c9f178aa60642d38d741da25081"
+    },
+    "T41": {
+      "brief": "agent-test-tasks/examples/T41-checked-array-sum.md",
+      "brief_sha256": "f78ee182feede3866429d452ce9909711486c7ab30e2e151dbabab53abe801ae",
+      "direct_key_replay": {
+        "path": "research/language-design/RT-01/T41-ORGANIZER-CONTROLS-01/evidence.json",
+        "public_rows_with_outcomes": 10,
+        "sha256": "a600bc02c68560c51e54ae4354520d11198f796bc222f6634c985910badff5c0"
+      },
+      "public_key_rows": {
+        "01": "3aaad2b0f9a6974b6fdb4e1b91cb741d68868b7c4a51787ff85fa7ff75a8ae9a",
+        "02": "7c761033d163a936f2b522bcf8c9530e740158c8bcb255f0a818ce4cdb954a1e",
+        "03": "83224dd315dfea7fc77497d4a4f787e531bf801b2f92aa58d7a5c9a88002def5",
+        "04": "8a1da2fc799350d761b75c760b93617bd86fbfe9cfdee203d45065a7297522a4",
+        "05": "02fe9b07adddda1fe2e2e56759fe3246af84e31b9de5421717380b59e7a35335",
+        "06": "b34ec469aad0e96434e142aba183e8cac9491be829aa6c021c9ba9cb8fcb2159",
+        "07": "e20edcdbfce6440131a00868c5af6a7e05b6e091eb588841c29bdd2d5d40434c",
+        "08": "6c66064e4df8148f5eef84bf093c56aaeb8ea1195e8b298d81627bb5a6f6fb9c",
+        "09": "ff694eb25e6db46f032b996b31d66d37f9667d67bf87b1d538bb01d9e28a9f81",
+        "10": "90e7963902a8e82069b636a982da41ae6d6aeca9dbbba3ab6c761a1405ccf94c"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/evidence.json": "1fbb1517197295d6554b5851559688edc6a55d2cb46290e0e6533da964e86198"
+      },
+      "report": "research/language-design/RT-01/RT-01-T41-CHECKED-ARRAY-SUM.md",
+      "report_sha256": "b85a96f18d0a3cbf957cf1bafedf0b0e5f45780252db21c98b2738a2bf3005d1"
+    },
+    "T42": {
+      "brief": "agent-test-tasks/examples/T42-range-copy.md",
+      "brief_sha256": "99bef5debde63a90fe39f134021cd9a6d592edf44f9edbaa2a43e1e468855de3",
+      "direct_key_replay": {
+        "path": "research/language-design/RT-01/T42-ORGANIZER-CONTROLS-01/evidence.json",
+        "public_rows_with_outcomes": 10,
+        "sha256": "539e03be2c1216f961a1d88a5dd323c22c106c52fb3b84fcfff8849d72a9a72a"
+      },
+      "public_key_rows": {
+        "01": "885724289631e81ed21e30734b6c484c65c172549b2439663dbea95a8f884acb",
+        "02": "75b0f6c7545e1f24cc9fe21dd0970d014ba8013b54d1a571dbf3d9f7fa4e3f7b",
+        "03": "1a8814358550fece791f7365e6bb9ee1e02cfbba27969a4522bb13f284a3df30",
+        "04": "ff39208a54079f00c77ec805eb75c822346ff7b0c085a624a9ec6c3d12a7d874",
+        "05": "8725c3329be196213b1ebcb4b01832bad198dd2e070f6fccd83db4f8c6ed97e1",
+        "06": "6fb40f61a301b2adb971f769ebb2a51d4c7b0b1577b65ca77a8e8bdf6b681a8c",
+        "07": "4802679e751b5af3c759f6c75f90a48c94c8634da6e6b2a04a9153d756e70adb",
+        "08": "067b9fce6b0043b39d453a4a2f9d861920b1605434167277ed50d9d32c2377f0",
+        "09": "7fb05416664486737c27e8187ece5ab551d7749aec405598d6c1ea2da1dd08a3",
+        "10": "f0af40a4fb5f27f7f01c2f9e7f141ea142a108f720ea0db66676b1a2e9c6709a"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T42-OPERATIONAL-COPY-01/evidence.json": "7b4a5af94e050681b8b787367e2fd18d2359b8d420350e16449364de46722363"
+      },
+      "report": "research/language-design/RT-01/RT-01-T42-OPERATIONAL-COPY.md",
+      "report_sha256": "2653fa8b8293474d8bbb70c9e83b71c1386156379843d09b09d5710c7b7ecf45"
+    },
+    "T43": {
+      "brief": "agent-test-tasks/examples/T43-binary-search.md",
+      "brief_sha256": "3dc5a39ca3752f339da2e6775cb6c1b0f89d48e4a0658548bc837c64e13305d9",
+      "direct_key_replay": {
+        "path": "research/language-design/RT-01/T43-ORGANIZER-CONTROLS-01/evidence.json",
+        "public_rows_with_outcomes": 10,
+        "sha256": "af7e66bb6b9eb1fd274f0acc211882c422689128a07073dc2c23202d618bd8cf"
+      },
+      "public_key_rows": {
+        "01": "98bb7919e5923142a9ab9e6aedd76fd9f20c8f2feb067bd0a0362cb2b0d4d09c",
+        "02": "b96665cc12c4d871ae360b34cfc74f49284372ca50edae04478bd27f65324a7f",
+        "03": "9cc07adbdc09957e1d81a8f4b8a0d3dc624cf8cf31e86f5fdd7077cd4f3fe618",
+        "04": "c19f22bc018cf2ef3cdafa3c5c7afb13b578463839d23d6023d84a349f6f00fc",
+        "05": "8e5a5df26f201aa161488a5fbeb2ffba5ee6bf333b5ea96ab08774485d3e90ce",
+        "06": "aaff61723df0c5c3b80430e00d42dc0b86a6fcad8d75a9adaf2757b328c69e21",
+        "07": "a4f336f73b89121299e797c881fc1ac7f88696e00c803ea27281d3920493b06e",
+        "08": "f5968659fabde8b94cd2498a1dcdeea1c82567d9793800bd1ecc177565cc8b5f",
+        "09": "ea2bf535a04da7879970c95646d661f70d3d0b6d3871ca9363ca78beba3c99e9",
+        "10": "fa8b7db3d745d40608bdbfb5178b57cafc3e9b8b567b6d07b572ad21d67e087b"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T43-UNSIGNED-SEARCH-01/evidence.json": "9796f6382999e4f7601a969f9c08280f606f0a26e0e2d30e163dc6bbd506e49c"
+      },
+      "report": "research/language-design/RT-01/RT-01-T43-UNSIGNED-SEARCH.md",
+      "report_sha256": "9bbc772bdf63ae7b9a094bfa0c25a5e8bb5bb049de899ef7becd95c06459ac47"
+    },
+    "T44": {
+      "brief": "agent-test-tasks/examples/T44-in-place-sorting.md",
+      "brief_sha256": "ab47e9b051c95ad0b6e3e0ab59ddb9b17926b2d110143b6a2d889198aceb341f",
+      "direct_key_replay": {
+        "path": "research/language-design/RT-01/T44-ORGANIZER-CONTROLS-01/evidence.json",
+        "public_rows_with_outcomes": 10,
+        "sha256": "dc286d098df83a5815a36fda184364b7dd4288ab5925afa6144bf8aa9c3781de"
+      },
+      "public_key_rows": {
+        "01": "77540280ef22fcd0362f9915cf93e9aeae1002885a590733b92b5c466c54f5d7",
+        "02": "1b0844bb82378b6168f3f4dd67070fc0bf9add3df1a9ecfe53413026e4c13ed3",
+        "03": "d63bda5f34e62d34f651759ec1e470dca53b067e2e66f78837dfed72f457e17e",
+        "04": "1049ba6e4762845bb3aa0ca821f96f1882f02a301af7eaa97266ca4cea67fd7d",
+        "05": "de22d79c6e034868deadbbba149a76c3f789adf01cf56bb13e0d08aedc020ae1",
+        "06": "dca74f6d7319928cc20b75111a70219fd60ebec976982ea2f54f1edc7951556e",
+        "07": "4270a96487ff0053b3966c0846a4c672fc02641857534234975cddb3c07699d9",
+        "08": "9d90670596782f1598e31932f0bb504b026288b4cf298e32ca3d9b14e72ec6ea",
+        "09": "719ae4a4f8a58e082a75f4759b000476d9a2b01fc46cc1383db2842da0350611",
+        "10": "e2afe57bff88ea54bcd91ed271a4b5b6b53b8f2e8c94622d2e00b247b000211f"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T44-UNSIGNED-SORT-01/evidence.json": "74f0a62264df9f1a3e35c8e353151d72fa682ddf40a1c0c0dfbf172a39d92e3a"
+      },
+      "report": "research/language-design/RT-01/RT-01-T44-UNSIGNED-SORT.md",
+      "report_sha256": "f0a15ae72d79d25b3ad68dc8d10d97fa044732b39967bb6a37d038f64b18e75c"
+    },
+    "T45": {
+      "brief": "agent-test-tasks/examples/T45-linked-list-reversal.md",
+      "brief_sha256": "a311d1538808038dbd15b71b96921099467ae4db3ca70bff317b07907308a77c",
+      "public_key_rows": {
+        "01": "9196f49411d1e27246265a2c57269c3a0f0eabb3945a934956c98039f9e551ac",
+        "02": "a775aacd317102e9c48e701e3a7b6cc8a17abb2eeaa743543a764f3ab93ffa4a",
+        "03": "34ff1f9510aab1d12804442a9c1c8ccb761c41ebb94e291c7ebb4292b8c026fe",
+        "04": "05a3da41ad6258f2c4e0ae217727dda9d4bfc057d2dfc48dbe7bea673ff0ae6d",
+        "05": "c67201944f15bcf5f40d95b63f736412a373a4dd19203ee9bfc9976f58acd191",
+        "06": "11bfa1c544046972c7f043e7d38866d9d16e13d340c8d56aaa20871550b8abfd",
+        "07": "8e0bf76652809390b0c23797d82c4648593dccdd3b7e2cd6d4172a5b14134aba",
+        "08": "487b958a801019037481400d3efedffbf22de21b1d061625852c6176a2cf8518",
+        "09": "a5282bf0d0dd0da2af15528f83d6bb910cf472b0d260107197ed01d33fd47cc0",
+        "10": "ca197862eb11dd64ef4f9881b8bdb3bb449f6ce98f8cdfd90c50df093f8b2da1"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T45-LIST-REVERSAL-01/evidence.json": "55399d1befa8f56d79d43d9887050488e3bdda169fbb8faf9a13e14fe9f7cea1"
+      },
+      "report": "research/language-design/RT-01/RT-01-T45-LIST-REVERSAL.md",
+      "report_sha256": "ca8a1d171a650e5acbee0c10b2eb2c1e9fdd6776104c38d2b74c65144d2a765e"
+    },
+    "T46": {
+      "brief": "agent-test-tasks/examples/T46-balanced-search-tree.md",
+      "brief_sha256": "19f3bcb4b4765e507610be720684fc1734fb708f9af0b6a706cd1ceefa7ec570",
+      "public_key_rows": {
+        "01": "07c33146ff8420724c4e6ab8729f36227edc4490f35f9b1384e78d169c94606d",
+        "02": "4abaec65555efee52fe09f693fe4b3ce730cd9c867062727d5a75d0433c6b3a9",
+        "03": "876a5e41d3ab096ca5a1caf2db5dcdeb27d529b4bd66a3370033808dae67ddcb",
+        "04": "7d2328b401f749e816f9a7164af1a70357a65f97f11f812159346e1c38671c65",
+        "05": "44e28ff2680defca8d3526a5bdb9c8335f7828bdd48da33c37cbe61a613f47c5",
+        "06": "a1197ea280b0d26b13cdee5c4491119123944a0fad7619a8d304f8bb3a13307c",
+        "07": "0528e019eb5d7a1a576be1808c39de2c1f7ebd0bf4a187068a1fe48ff70d22c6",
+        "08": "7d74475e0cd3596d77995870353fb4de268f69ad221b44a95a84c64eeff19c47",
+        "09": "785bcd88dd5cf36e96923a084a41b3616c9eff17696d3bd75e0de4cd3753525d",
+        "10": "7eff79b92bd193fa6450943d14ebfbe0f2a45c024d2839b1c6387d32c13d6ba7"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T46-AVL-TREE-01/evidence.json": "859572e3b3faae7e35aff627057ce93c255edf86ab803ac0803b75b27a289b78"
+      },
+      "report": "research/language-design/RT-01/RT-01-T46-AVL-TREE.md",
+      "report_sha256": "8d8177afb5bbd647cb2f4fde8445221be9dc3eb4810d3d163de8548ec136c0c5"
+    },
+    "T47": {
+      "brief": "agent-test-tasks/examples/T47-rounded-allocation.md",
+      "brief_sha256": "e7a5697a0dd92aabcd341a5287b4e237c7b6f266ef7432ccfb6b7b2df5ec220e",
+      "public_key_rows": {
+        "01": "96423a0a73473ad94d25eec99d904411fe7d5c1e57d38ba746f8114b66e56191",
+        "02": "92fb4a9c64a5703cfbb83c1e020f70681ce7c4f88c7cd5473b47c135c3055e43",
+        "03": "72011a4a187677ea8db931990635a7d5d464028460a14fe46c39ed250033ee2d",
+        "04": "beae53fd3e027411da36db2d180d65294fc13c9a111c0284cdcbade9268437b5",
+        "05": "a9ff2a3950683ccb8e664f8e9c14c3cb4c8bd8ddaab04cffcf52955fe817fe6a",
+        "06": "5141dab6adf436d8ac169f3e3dd01fc55c5f196c8ff4fb9f6f4bd246404523d2",
+        "07": "38582668fcea31fdd7c191b79492be15bdf9c6ea1930967eeb7658af410dbe6a",
+        "08": "ba5b8ac61f6a93ceca01f7b3578cb3f8071972fd47b8f43dfa372a4a22068409",
+        "09": "7ffadc6c5029ae2595feb4f99a7a9c00bab905039f9f0194809c0264bae0ec61",
+        "10": "1687dcfa2d7787135796722ad3409775a32ee3767185f7d7483231b7047b7631"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T47-WIDE-ALLOCATION-01/evidence.json": "854bc0aaac277bd3e1593a827c561795e409001839d5f6f3cdc72260bd261f6f"
+      },
+      "report": "research/language-design/RT-01/RT-01-T47-WIDE-ALLOCATION.md",
+      "report_sha256": "136e50de2cdda8dd0e426709fb85c65a38dce98476bdc33aa33278114846a7e9"
+    },
+    "T48": {
+      "brief": "agent-test-tasks/examples/T48-equivalent-implementations.md",
+      "brief_sha256": "5f35e92439fa4d920a4e4e76a859b967053ffab977f23299a684c79bdeb790b8",
+      "public_key_rows": {
+        "01": "d608addb039511ee5ce199dd1bfc1a4588715f3f23e684931a5699b1510e070d",
+        "02": "e4be940ac08f061906c2b82d63b69999b91ddb5cab24345e890f94175d5791b7",
+        "03": "1bf37a6063ad644466cfeab90087e5f7e03cc303d6011a6979f6ef79cc6e9bab",
+        "04": "f6b6b6dd2e4a495a75648dfab813aa314bb9aa4fadb3c8d2840ee6affbb19e24",
+        "05": "0f4d8d1ac9d9d5f3f04ec414092e5bf54e3286cf44bdab21d25d52d77aec1889",
+        "06": "4013d15c0aaca8a0a6dbfa170a72bac401bf7633c23259323273c2d3b6bda3b7",
+        "07": "c6adb692a8db8149487bcc9a7a3173b63a97500aaace83b5add65ff9774be818",
+        "08": "50d1452b832dd19262678d999d69680affa772d22f57366f857358db62f0355f",
+        "09": "9d0da84f3a9c5acc206f886045c897301bfd7ebd3d7bd15e694bb4a3f63f4a0f",
+        "10": "8706871721cd2e0896f03aae8c221649305fce531eaf060f3ac5c73982d89a2f"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T48-CHUNK-EQUIVALENCE-01/evidence.json": "35de3bdbdc7ede8dd8f480a37dd828fc49475fb807142dbd344e1677de62c06e"
+      },
+      "report": "research/language-design/RT-01/RT-01-T48-CHUNK-EQUIVALENCE.md",
+      "report_sha256": "be299608855a452b1e779b3b56dd8bf6322001202fe583336d8c2d62ac1a5a92"
+    },
+    "T49": {
+      "brief": "agent-test-tasks/examples/T49-ir-optimization.md",
+      "brief_sha256": "91b193371d978bf2d8b9cec03cb771a02b7b25d4dc5ac76ed0727dbad8ed73cf",
+      "public_key_rows": {
+        "01": "9614ca9c466c6f4014ac824dc41053a2fe0e1f999dd5ff65c582bce62d353291",
+        "02": "3de7e1cfecc565845616a79925c811fe994eb65f16d3d10848c83e9eb92e8092",
+        "03": "9dd26e6899cc167b168c93f8ef9bbcd016b308b3e983f1c5846a01415457f134",
+        "04": "5249c11dccb9864bb4a57c7d53facc662eaadf01e73d2b614aab5c00f881b96a",
+        "05": "edd272a03dbe9c2987b6ea0bfa0da5ee002b5fa13a5dbf37094ff2b911981bd6",
+        "06": "5ea2c1fd88e3f1a48ab63a210188d2cb8c24c8707f4f8ded3426e3976b613444",
+        "07": "ce7998118727c6bc2a210e21071dd68e3aaa61a88adee9368c319a81ebc9f5cb",
+        "08": "202186f6732729a3c313a9a540cfa5100b50d37a15b91150741c62d1e5a24f52",
+        "09": "ffd32bb21a9f84df5b966d28d9fe6501812b1c78094cd369997cc9235f8a41d6",
+        "10": "a8834812a777cca1911a1c029daf215569efb1beffc14cd701d38b91e73fa14f"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T49-CHECKED-DIVIDE-IR-01/evidence.json": "a2805990f4f8608eeea4e36a91067ae851b863eb0f492bb3972076d1bcf5f545"
+      },
+      "report": "research/language-design/RT-01/RT-01-T49-CHECKED-DIVIDE-IR.md",
+      "report_sha256": "dfac1f3539ad151354216660610a7df745385de41ca1ef6436c07c999fb6cde4"
+    },
+    "T50": {
+      "brief": "agent-test-tasks/examples/T50-linked-range-copy.md",
+      "brief_sha256": "c1b092ce98733272b97f61b6f867d95f5853d03d2119527d5ff21b18d62e58ba",
+      "public_key_rows": {
+        "01": "60720a2921ded154324d807db434757670ddeaa2df920a13c8a1154c39d12d03",
+        "02": "ec9dc3288f69f9392a6f08d16e116a0b91c9c890fb543da59a620befe3f3d0e5",
+        "03": "0ca71b3daf3b9527534f8d30f7bc9ff26f0f235091e811d3773457a9e43ab485",
+        "04": "335a990d0508ea6e7b8187c7b72587d619dd3cdf73f6b8f412b2bb0a59a629cc",
+        "05": "b1ba3547bc18a51bbb4b6f1c10058186c0bdc4c5b189af36ff9b5015f36eb817",
+        "06": "51928587bca42e859c115f5ed3827b4486a32a9499273ddbfb7da8f23e595883",
+        "07": "d9ff98f1d1867d99676b3818d4162c2a93ed603ca617522462de131f034ac896",
+        "08": "696b31182c63238248559504dffb5e4d5e4b3c66478076788d0930ebd7446dc9",
+        "09": "4156ac61bd4392d34d56979ffb2cc84be229a28c0adf70c21b96174d552a20dc",
+        "10": "5c3188491f021f9d76c9f0dc0e83da67b723d54d441aaf109f7f07cc4e271878"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T50-LINKED-COPY-01/evidence.json": "1d286b49161be55a7c446cd9a1f6b27146c125f796d638a317dd3014e96cb1f9"
+      },
+      "report": "research/language-design/RT-01/RT-01-T50-LINKED-COPY.md",
+      "report_sha256": "e61c1d0b9b3e50e3eef6e365f75e323fb11d23b946814d28ec513416c7210626"
+    },
+    "T51": {
+      "brief": "agent-test-tasks/examples/T51-concurrent-bank-ledger.md",
+      "brief_sha256": "af5b6359e2775da629fdff566bf725853a233fffeff19e1d0b4ad2de682e5772",
+      "public_key_rows": {
+        "01": "a56493c7ca3149b0fa856df844f6a8c53e26649d8f75b0793c1ab2e583bf7433",
+        "02": "471c24c2e44e30ea6c683cf79c794964b825bc4233503eaa10db025b16fa1cff",
+        "03": "9bce494385b5cf22a8a681e820cb667a5f240c9b20dc4fa37f4018a00a1a94e2",
+        "04": "21c2c512ba9b64252503e6c20d1966571fab9177c8587a14de88bbb5886f06c3",
+        "05": "0919acd70b7b1c9c6b1a19999ab5b9c7a6e6196b864f2594c93533619a3daa05",
+        "06": "d4f4905a5cc0cd46f570fe7e46338004b9c0a4ae5764b4e56cf7bb92ef0354d6",
+        "07": "c0f8f1df9c798f441ba671fb8ad3813522fce79285f67f038cd85607cde67d46",
+        "08": "3b228d973bbf762d81483d66eb7498fd33ca7082fc9a66bee7028c837c1c0a0e",
+        "09": "6ca406719d89afb5522174616b2268d8fddc014860cd0549f449cd1d00dd8003",
+        "10": "f2a04d29d81338bc641ac49f2d087c83ed96587048ebe76b724c1330e3234966"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T51-JOINT-LEDGER-01/evidence.json": "d1dc0624325e34f542ff47e9271c0273a9082745bff5f80889643d93aa975f3b"
+      },
+      "report": "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md",
+      "report_sha256": "803e5c2b1bd0aeff94259187c399cf3ec70f086284be8c0e383bdc306366069f"
+    },
+    "T52": {
+      "brief": "agent-test-tasks/examples/T52-concurrent-queue.md",
+      "brief_sha256": "63dfc48682806d53ff736ecfb4bdd05abe3181b58f61e436ed878edcf0594b81",
+      "public_key_rows": {
+        "01": "d4bad38cf9ac5efc89395019f7693526d14f7bb751a33716e2b752841992ebaf",
+        "02": "3b26a295f0f368a31d151857c1c558c9decdc53eee907ad307faf6f5b804201b",
+        "03": "1c6582ce1702d8b8c76344446878279020e63465be11437156db541304d88612",
+        "04": "cc21e638eb946bd588ea6ab47429a1df03da61304c9cce95cb1ea2bd4a221787",
+        "05": "d5309a10da400ae784b8ab7b6aee4cdddde1af69f4d1f8ee202ab9d8787dda63",
+        "06": "a48ba50ebd18c1989b46fc8318fd7da71511ad1953f25284d738ba75a2017993",
+        "07": "90c52768566d07b65bc17ee3a2bf9260457056f0d0676787823a47c4f7598b4e",
+        "08": "e1ec8c24ef2a985ebb829589571906db0c3fedb4be1f295c97ff84eedcc9785a",
+        "09": "31ab6f5f4f900696034dd1b1db955d0dc6898269ac1393d4eb2a4f5fd86a70d9",
+        "10": "c2e44dbd09a1e18e2bb4b57d1222476017fd561df5b0604968e8c340b2108c7e"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T52-GENERATION-QUEUE-01/evidence.json": "f3791ee111a14267e02852677fa8ef206f146ccbb52e9848732c83f77e4d8c88"
+      },
+      "report": "research/language-design/RT-01/RT-01-T52-GENERATION-QUEUE.md",
+      "report_sha256": "1f700c17bb803a218f5e82e5a0af9a97044649a99bbe5e98b1c66ea4392a5904"
+    },
+    "T53": {
+      "brief": "agent-test-tasks/examples/T53-hierarchical-quota-transfers.md",
+      "brief_sha256": "436722bcdab68f70325eb2c2cbac66e55925f1c210cbdf04d537d8e139b8d463",
+      "public_key_rows": {
+        "01": "bd5c84601ab528440aac023dddc02a2793c37e96b29edda6abdf6f391f1ddb53",
+        "02": "a4a997c2e2611d91d50ab8e8706750c84090effc4dde067cf4cb7ef995603cf3",
+        "03": "d59bc099dc707f305324be0e087b7a1f06e79a0bc5c40cffc6120cdb1b245ac1",
+        "04": "f39a35322732108203efd9578b20296c8d9469635f9bb937d65e2e8409eee622",
+        "05": "a3a5799ada3bbcaa57afe772a523960523420964c7aff4af73c0e1d990bb72d3",
+        "06": "321463d95f0c42f02ca30ee8d622ffd3f1cc06c08c8f6528df125eec8748b656",
+        "07": "fc8ce0b99089f35aa05531d662c43d0036b35cbe31efe071b51e09b0ff8d6e88",
+        "08": "f829634f28e9467254ede885904e63b5b17de7f6f27b7e630fd1249e2bed7899",
+        "09": "190d7e18b2ca276be1a39577e2388a324daf6ed8f33498a81cbe9cc14e146794",
+        "10": "e37ec6eb976d33751f3642920cdddc84f32642e6fedb48a16ebc42e706f89342"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T53-QUOTA-TRANSFERS-01/evidence.json": "b6688123c58d01205478b8c8a35b2fce44e7d81b49f9b5077023881051425f24"
+      },
+      "report": "research/language-design/RT-01/RT-01-T53-QUOTA-TRANSFERS.md",
+      "report_sha256": "57c6f7c016e2d76fb41cc0d28e1bb65c3815fe1f1472fbec69871bb0016bca85"
+    },
+    "T54": {
+      "brief": "agent-test-tasks/examples/T54-distributed-payments.md",
+      "brief_sha256": "4420385134de68daa69a12b36a570170625ba8edb99b2d8374ec28be6bbd1310",
+      "public_key_rows": {
+        "01": "3f44342ba10448f2c10a4c84f40dedb1ca2df2ed67570790cd3383a38df1bf8e",
+        "02": "961b8074ed67d913435f8d827d3e774edfdfd21d73482e928db0cb68d9d40d1f",
+        "03": "c5b85ba529b41c2e14e34a4d733b5050cd57186dfa2794c8585054e5dd574f05",
+        "04": "ef937608f70f344335960487173cac296aac68e6d1fb360a5a468759706e77f4",
+        "05": "d4d25dab82ed2f324f874e88361f4988c2583279c451be03e9072893619b4a79",
+        "06": "a8bf3501c895c4041dad0cbe1c91f61c11553d09c102a80eba8b8ae3acaecbc3",
+        "07": "e60cd21668436369bb507bf864b2910b9768c5b02f19e6dd4488679435c8d538",
+        "08": "398056e8f0acc8ddebad5db86e9aa2203a334ff762e950add072e97893f37956",
+        "09": "1215d2234d21eb4eaa604ced36575106800a299bfdb6fa2de7aef86a4e4a5e56",
+        "10": "b4fa9f4f95d0fc582614b9e892bcb0c5c01ca9e769a99b3b864b82038d927c68"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T54-DISTRIBUTED-PAYMENT-01/evidence.json": "25c47bfddd2275b57229294d9e526c6a9264386613de390afed6b0126d816f11"
+      },
+      "report": "research/language-design/RT-01/RT-01-T54-DISTRIBUTED-PAYMENT.md",
+      "report_sha256": "8d9bc71cd4f4ed4c2f1789061b1117a248348115339c64413950eda42b409820"
+    },
+    "T55": {
+      "brief": "agent-test-tasks/examples/T55-scheduler-refinement.md",
+      "brief_sha256": "f059b475ba950b9ca3f7db122d5503b170e55a820c08e17f5b6803404f8867f8",
+      "public_key_rows": {
+        "01": "36932f4f1443b9616e1de2bb7de2eb4ca3b87afd0312b53edf28b98148068db8",
+        "02": "ddbbd2a29d9aabd5e7657e38fe9cab4ebeb0c099be88cdc0a202f279fb43bc81",
+        "03": "4a6bc5d9b1ebaed0a6586182da5ba9da5db93c20f366823ee008814f53df278e",
+        "04": "30335db64a48eced8d88d3ed55e1aa6827022761f4646dd11d4694b795cfb569",
+        "05": "070004e595b93ce03297bb3b619acf3b4539a0ed6dfabb420da28c6b7f9573a7",
+        "06": "0da10af01755ef327db0ac301874b3b9ac969568269da676c0ab941ce91c429d",
+        "07": "19355220d5a85ffb354330d2feda5d40586b5699c457e0f018763614c599c8e1",
+        "08": "f8fa973d4faa53b3ff3254bafb949bc31b2d302d60b89f5f3be8c2ff02279886",
+        "09": "8701d9c1777712a12be33dfa833fb9fd0163890f97452e38dcc8065b83420ac0",
+        "10": "d03f6c7bfe444311b463a2925ed851323510e8a09745f500063a534be4e58df5"
+      },
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/T55-SCHEDULER-REFINEMENT-01/evidence.json": "db23fe0918925dd52e74ea767a582a421e0bbb46d8253d2f54734a87124d58f9"
+      },
+      "report": "research/language-design/RT-01/RT-01-T55-SCHEDULER-REFINEMENT.md",
+      "report_sha256": "d992a4e799c3e55495ad5e0405c60d9ce91517002d749a1663834a1a7def0d25"
+    },
+    "T56": {
+      "brief": "agent-test-tasks/examples/T56-author-pricing.md",
+      "brief_sha256": "b7f194d96406f75e71a1c1edf44d3a4fbb51a40ee6b393a66b9ce70b741cbe65",
+      "frozen_starter": "agent-test-tasks/examples/projects/pricing.py",
+      "frozen_starter_sha256": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7",
+      "public_key_rows": {
+        "01": "011f7a62655f19a98acde1ffa24432030dd2aa8508d738d0c24c6dbab8774990",
+        "02": "5bb5f789282fa7acb5d61204366bc8ce55b8a795ac228d797cfe2c94c64dfc0b",
+        "03": "14c6088d7bb9d2d2260ad5900ebf63b5a50e4e757ac3d67726a8e215a4f31d81",
+        "04": "bfcd40935b0ed4f6ad8ccfa6fd789468920a64069693c16cb8f19b8d952baca5",
+        "05": "82d73517eea4311557728275f389eb915c00b540cfb5826fb516bbfe13ed7037",
+        "06": "19469e95819db9e1d37b590f6c2e313e539819e5264ee4dfc0c239223250c985",
+        "07": "c65ea815c408e77e138c54197e49d25b6b90d0f4a75a3a1e8f9a4fb6730987fc",
+        "08": "7b1822e3e1b7ce567ebe9f086b8e1fb4600d948fa2f541a6af0a0c4440ab633c",
+        "09": "836159f244b3721adc4ed4ae37c7e0131edd42f2e6a33d1dfab603c8bcd88c02",
+        "10": "03df6a67e4dd6b9dadf11ffcb309da6c6e3f225aa2ce9de1edd7c194e604362b"
+      },
+      "public_oracle_cohort": "pricing",
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "ac9cd023118146ffd653fc39f7fc28d9f1ae839351b89c871078363ae306e90d"
+      },
+      "report": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+      "report_sha256": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+    },
+    "T57": {
+      "brief": "agent-test-tasks/examples/T57-audit-pricing.md",
+      "brief_sha256": "81cc76c9822da61f158fe511cbd7fcb4a26e4157df788c51f0c526232dd89c6e",
+      "frozen_starter": "agent-test-tasks/examples/projects/pricing.py",
+      "frozen_starter_sha256": "1bf15231ec3cf68dc0c0318848311703dbeb7dcbdab1bd51b635ea156deaabd7",
+      "public_key_rows": {
+        "01": "4dff4cb6818793df0cca7fdc7989512a99e2bce2e211b1c5f992493633c93c22",
+        "02": "a302788ab0a25fff2ef05de24c6cbccf2931c560b33c8af3c1f3a4a142e77641",
+        "03": "ad1b89f62cfbdf412db195ebb2344d3bfc187ab9cf36f5781ca846a32e856cb2",
+        "04": "00128a59959ed9a1b1a52f1e20939742f8e875d679c44c03beb7ff2f37c49c91",
+        "05": "664e875587181a975fd3a2f225e168ffac3e5ef7ec73964495fffc122a8e5e31",
+        "06": "a3729fcef05405ee51af24ba77e7d3d967f3e55cab3b0341e851f72fb35aa6bb",
+        "07": "99b1287097d01245ea2814d4119d106c0e72e3f877e774702117806256129685",
+        "08": "e396b9daf70cf56a1f51727e16a903758b21ca97bc25fb2002d8326c082c1da9",
+        "09": "3175b879a0fe25b8b7f29ea0ecd72ae620eda3d1f071013d62f2f1ac19c56bb8",
+        "10": "73b5ebb5a8324e986f8a12fb662d503b0d70439e3606cf07649da2b1ee4b65c9"
+      },
+      "public_oracle_cohort": "pricing",
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "ac9cd023118146ffd653fc39f7fc28d9f1ae839351b89c871078363ae306e90d"
+      },
+      "report": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+      "report_sha256": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+    },
+    "T58": {
+      "brief": "agent-test-tasks/examples/T58-author-ledger.md",
+      "brief_sha256": "b7f19a0c39c8d8ab0637905a18ac993bb4d2c015b617a203a95c7cadb2beca92",
+      "frozen_starter": "agent-test-tasks/examples/projects/ledger.py",
+      "frozen_starter_sha256": "dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c",
+      "public_key_rows": {
+        "01": "75c577197b7ac035e161bc406d05a17d8ccceede0ac900f6f9b14b2ea222bed2",
+        "02": "ed24dce0126f49a686961aebfd826104eef6856de72d0dc40e0aeb8df4c9450d",
+        "03": "331f927eabb3db38335838bb8b8a557cec2f3a7b303d49d28b98e8b3e04ba039",
+        "04": "b0a1374b957a6e550c2ed0e905523b02535c5813b6c1b9698e1be42ed70f5fb2",
+        "05": "ba15803ed89120e15cc3dbc268add3063d9751b9d4852d1b47e0b1c40fa14795",
+        "06": "7318302e2904e99f84263ab6761559ac9d3750c0a8ab2d5e359e9a55ab105bc5",
+        "07": "2140f02861a22ed4f2f03569011326f1bdd5b175e21ce6fefdedbb4e4e85aff9",
+        "08": "8963af867cf90cd03660fe6afc4e36e24d990063a50240a6342378d7d71412f4",
+        "09": "f7597f7489b811fb3c22b0190795ca10d4a00267594eae6536775963e8b5c444",
+        "10": "6c5a0799478ce098b7afac9736eeea61691a9c3139c4e2d9a585f6e857a37ed6"
+      },
+      "public_oracle_cohort": "ledger",
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "ac9cd023118146ffd653fc39f7fc28d9f1ae839351b89c871078363ae306e90d"
+      },
+      "report": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+      "report_sha256": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+    },
+    "T59": {
+      "brief": "agent-test-tasks/examples/T59-audit-ledger.md",
+      "brief_sha256": "f09f98e732c8c52cecf5d6f2b96544920f153110a46e13e24d0a54fc8367b14c",
+      "frozen_starter": "agent-test-tasks/examples/projects/ledger.py",
+      "frozen_starter_sha256": "dac69c00331c0c06ad5830a6c8e737eef2bca5bca34efddce36449f389855a9c",
+      "public_key_rows": {
+        "01": "df874061d9ee4d29019cc6d52577ff1cbd8740f517b68155259bca2e30f13a62",
+        "02": "43ebf7f8310e08e756b69b3181bc06554c309879580be210d43f6e7a8f855d79",
+        "03": "309347d2f6dbc078ebffab8313351a8491c5624c361863f74a70eb852bb9ea1d",
+        "04": "9bc693709b7660023b3f20c1c32a2d3059260260d26c1069c05aa75c42787d47",
+        "05": "6f704a9ac49efd46cfef1d37fdc7c317a5883f80ee0c4d183244449f5f56517f",
+        "06": "a9f009242d0de34bc3a8f51395cd5cbbb6b29c24a9c58b74186c32fb54554cf1",
+        "07": "7dfdd2bac208a0ccf804c16f80ac8dc9119fbdfec690071fdd870cae48cadac9",
+        "08": "a12373a96cc81f053487dcacb1ef6ebf6a4fc0a32fc6aea656b9948f70fc4d35",
+        "09": "8b76aea2a5740d3fb38fcad2d4be850ea18c6dbc8b92a0e52bdda268077114b5",
+        "10": "669e738f10277f0155c2832487ef6454aeb8ac08f1579a96520099a235b4f31b"
+      },
+      "public_oracle_cohort": "ledger",
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "ac9cd023118146ffd653fc39f7fc28d9f1ae839351b89c871078363ae306e90d"
+      },
+      "report": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+      "report_sha256": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+    },
+    "T60": {
+      "brief": "agent-test-tasks/examples/T60-specify-checked-lowering.md",
+      "brief_sha256": "26c2d6bba2c62bd1995f994dd177177a310b0cd00eb893b06edb2f3aa544ea2f",
+      "frozen_starter": "agent-test-tasks/examples/projects/lowering.py",
+      "frozen_starter_sha256": "6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c",
+      "public_key_rows": {
+        "01": "0133e9bc6fa8fc50f4d2f1dd5bf67ad9345a711861dc8f7be6a079ef1769fbde",
+        "02": "551e9cc5348f737d3f450c6bf74eb4e666eaea77e7e844472d1adf54a7973834",
+        "03": "bc810bb5820fda944c2a07197fc9aafa2859d0c6bc56a16e9bf5862f000df37a",
+        "04": "c97b7e48284874c1f01b173d3d8ec061dcde02bef30e07b0ec7b2e6972b2e7b3",
+        "05": "d7ce859449da5031f700078eb95b0f794950996469e32c6b4ec636b6e9452f9d",
+        "06": "68142166f68bd9dd3f658e4739ea234bb96421d26a78bbb1f362a2c9a40c83ec",
+        "07": "ab67aee9a66ee785c0288cefb2d334c878d2ca7592757dab3849234faba2910c",
+        "08": "81a6acb5f171fbf91ecf452240bd6bd30d2fc4e3a872e4450728bae5f2dd9cce",
+        "09": "8c649707ea351af3e6963f0c7535e8636ddb6adba7a4f70278123a21363f5268",
+        "10": "caccca824778a0fb94a205b417ba5e716c56bbe76fe85e57bc1e16ac83245590"
+      },
+      "public_oracle_cohort": "lowering",
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "ac9cd023118146ffd653fc39f7fc28d9f1ae839351b89c871078363ae306e90d"
+      },
+      "report": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+      "report_sha256": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+    },
+    "T61": {
+      "brief": "agent-test-tasks/examples/T61-audit-checked-lowering.md",
+      "brief_sha256": "97b6333ff6295f6c0de33a8cf5df67c2335be5d8ba4c9d02c1f7317d669aea04",
+      "frozen_starter": "agent-test-tasks/examples/projects/lowering.py",
+      "frozen_starter_sha256": "6effb2647a177c9857878e168a74082096e1c1592ceceff3b6d48dfd21c2028c",
+      "public_key_rows": {
+        "01": "467b3989e1983aa5152bef108b82c0dd35bc94daea6c553c8a971d65ba3198e0",
+        "02": "a8d09de72f89073175077e363776c4f7aa63b1f40dad004f6d4a96514ddf1336",
+        "03": "04475defe68fec7e1e4be881c1966af8bd24c3d526de4c15dd0538548afa0df7",
+        "04": "e9857b0ec03d2691de404df36e8360d641519506d7babc3240110c3eee9e268a",
+        "05": "bd4332ea65aa3389662d61327ec3543ae8376e031393592d034c8a62e9033930",
+        "06": "cc82dfe132b1fe92b20304f24cc4ec8b40ffec0e33b0a8fe1f613c586b632766",
+        "07": "39f0724c4d4d7ff1e9a9cbdca4014af3debd9f12f730916a2fe9a77dc74ee273",
+        "08": "5dd2bd6a3a91df7ef6d4803c45bcb24fbfbdfd5a527882d05da507b563bd5811",
+        "09": "1118244a61d59c6a75fb4ac69ed9551ac04aeeaae04d9aa55f4915477051d0bf",
+        "10": "5256dcfed62221bd617f6d5115bb0a60ba1f923e2427db86b439711c113331b6"
+      },
+      "public_oracle_cohort": "lowering",
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "ac9cd023118146ffd653fc39f7fc28d9f1ae839351b89c871078363ae306e90d"
+      },
+      "report": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+      "report_sha256": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+    },
+    "T62": {
+      "brief": "agent-test-tasks/examples/T62-specify-proof-reuse.md",
+      "brief_sha256": "021c57bb91840876fb8cc5eb49b8656c6d9842c14ac885c9bc462943d34a6e1b",
+      "frozen_starter": "agent-test-tasks/examples/projects/verification.py",
+      "frozen_starter_sha256": "617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e",
+      "public_key_rows": {
+        "01": "77fe4d439aab161bda93c16ec63783bb2ac17fe294b66d3b0bc9423c712718c5",
+        "02": "0e372cdf16655ede50881cfa1acac885991e1ff554db6094db55d019b5adcf5e",
+        "03": "7c378a3c5997c09ea96788a5572c692a227b69f4ac24f8a25a28fdf3e7e2868a",
+        "04": "9457b9a1244aa4f799076f5de679d11c202da54e9733eff78bd67e4938090e41",
+        "05": "460253f1ef90364ee9dee3258e0ed3d58cd3ac59b970eadeb227361fb4687b6d",
+        "06": "85a73429ed49c899e3501c81fd4ec3ddaf205ebf67b8d1009ce5bbbec318a5d1",
+        "07": "11d0de8440c01ec441be911a33719867eeb72d97c9d4518ce578ceb6eee95583",
+        "08": "902e874ae63ffa7ab278d905143b28cb135794106a1df059b92974ba7f5bbd62",
+        "09": "3420c8865023558cdbdd946619596b289c58e88e30467e4799f8ec576b6eec6d",
+        "10": "a0404fd8392ee079e49a898f8cecadebd416ebcfa9a0804337041152a7bd2b39"
+      },
+      "public_oracle_cohort": "verification",
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "ac9cd023118146ffd653fc39f7fc28d9f1ae839351b89c871078363ae306e90d"
+      },
+      "report": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+      "report_sha256": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+    },
+    "T63": {
+      "brief": "agent-test-tasks/examples/T63-audit-proof-reuse.md",
+      "brief_sha256": "7a62f27a4f0267ec76b42a6526c04666393a657d55cb4edf7ab54b69daa1e268",
+      "frozen_starter": "agent-test-tasks/examples/projects/verification.py",
+      "frozen_starter_sha256": "617ac96ef504d8be281efe376fcd51f222f5dc2516d754123f2a0882939a545e",
+      "public_key_rows": {
+        "01": "797568047bbf6ca561344941f3f81fd966b1960796ca6210d62088c919aea44d",
+        "02": "579efc56b445344cb2cfa820cfbd799c28e417b1fcb30699c846c58c95614d48",
+        "03": "fbdda48431314ebe2964999881ac3619a0f7cf6808cbd191469d7c9abe0bd423",
+        "04": "57a89f55afa57fd4ffc05eed4ce92df2a47945ad118bdaca38f40ea0f603e1c7",
+        "05": "5f19c97b6ae225ab37ad39463af6ccbc47d00651c38b6168e5507d1802836a09",
+        "06": "9fbf0a8a0085a526345f4c35655cfe7833541105dd851ad6fbfad633dac265ae",
+        "07": "02afa540b3cd8d7b1e26993d927fa6fc890a282b1c43729d5bfe5af0f935d1e1",
+        "08": "259e4663e7780ff29dbd14341752452af5b53ec0183c3c90eb92ab9f739f8e27",
+        "09": "10a18b53ef0ad8ee5accd8682f3ee39858439a320c4e085c2b1cab9da9dda542",
+        "10": "0fba86c74b1ccf4266823885591de6d6aaf022afc86cf71edcf825321a0719af"
+      },
+      "public_oracle_cohort": "verification",
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "ac9cd023118146ffd653fc39f7fc28d9f1ae839351b89c871078363ae306e90d"
+      },
+      "report": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+      "report_sha256": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+    },
+    "T64": {
+      "brief": "agent-test-tasks/examples/T64-specify-workspace-commit.md",
+      "brief_sha256": "f9fd6e44247391498abf469eb1e2cd9488a0a0a8ffb0ed42b863cc082d64b43e",
+      "frozen_starter": "agent-test-tasks/examples/projects/commit.py",
+      "frozen_starter_sha256": "d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d",
+      "public_key_rows": {
+        "01": "910ad298a01f7a1c04c7c9c878d724f9cb73ce7e1d5f7481b03f5efe431e35e6",
+        "02": "8d92057b2a6edd10c001a4397efa0b8a9994381a284b3475ffdee8ea1ef5300e",
+        "03": "423289fb1e9e74fa86bd9e8a4af01f6b616dce4d59c5653b1f7d7d0b7ea54420",
+        "04": "03ba9370c9e07d81dd38c431b43dfa47521fe5b94bbf96e090e1247ea0d0fbb5",
+        "05": "e5226464f86926d899d972592cc7d65a88b78a1c655be9ba9b3329596269fb49",
+        "06": "301b4c6dd09449b8302af402f500ac23a0ae333364162a672d518c377b336496",
+        "07": "9cee49dc2c0fd549bd714418406ba456c2d44105ab146104a5433a0c5ed6caae",
+        "08": "b074eef5bc830b603ff0b3d036ccfc3294f968f7e62c8eb73b032751f12d109a",
+        "09": "16729e287bb284b93126f921400ea552707a7dd9287522d887b5b2a7475ff6db",
+        "10": "44860051dabc72c260f4b14f26affb952ea58b3ad6c6217aa785a1cf386f7e7a"
+      },
+      "public_oracle_cohort": "commit",
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "ac9cd023118146ffd653fc39f7fc28d9f1ae839351b89c871078363ae306e90d"
+      },
+      "report": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+      "report_sha256": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+    },
+    "T65": {
+      "brief": "agent-test-tasks/examples/T65-audit-workspace-commit.md",
+      "brief_sha256": "d4aba9b027cd3d7dc6df3991d7028ba186c6422ea65462019e5c5656e5b5f03a",
+      "frozen_starter": "agent-test-tasks/examples/projects/commit.py",
+      "frozen_starter_sha256": "d8fb48178c370e1215e43accc845fc7eedd7f1f1f77a0463549244f77124db4d",
+      "public_key_rows": {
+        "01": "732a8aed896a266f7a263229c188c444f440a64707066c070f7bbb5c04e5c080",
+        "02": "cd68658a08c7c53bcb2bf082bacd4f8d6f03376f5f21c2bb044e590a6a838a7f",
+        "03": "42b586f440ac22d015b671103e8de607516f984430ac21691ea6ba2e8e8111d6",
+        "04": "53056fabb26eb2f03d79c4504c6a368e5b6c073c659aa69570f6e7dd88617677",
+        "05": "ee34a26b73b72cee859e2b9831df4eb210c74933d574208782f4d48c1e9a08e1",
+        "06": "e30b26615f179e0aa8e69f9b75b487480416aa653c5c38d1cea536b333e44da0",
+        "07": "3dd194d579269c14a6621d5afaff3e135ef197fa56956c7a251357989e52f3ec",
+        "08": "1a828d9388313b65f953bf2aa3d844758d97a46bdc6b8bd3340f2e28026adcd0",
+        "09": "17a7b1252fd2586246a881fa7e861baa80f4c4aed01ace504f0744ff4ce7d440",
+        "10": "dc2dd4be2c2b5f59066372317bb4cbc85cb2a9120baf72c7bf46f82f546d9d41"
+      },
+      "public_oracle_cohort": "commit",
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "ac9cd023118146ffd653fc39f7fc28d9f1ae839351b89c871078363ae306e90d"
+      },
+      "report": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+      "report_sha256": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+    },
+    "T66": {
+      "brief": "agent-test-tasks/examples/T66-specify-publication-recovery.md",
+      "brief_sha256": "3548de3bcd095dc762d193192f13c83a7dd399f8f08b619cd3b6b11c9d0c8416",
+      "frozen_starter": "agent-test-tasks/examples/projects/recovery.py",
+      "frozen_starter_sha256": "84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a",
+      "public_key_rows": {
+        "01": "a2ca15514d08420603d0158c4e9c927e1c343061c17c9cee7e5f1448b71c3c7f",
+        "02": "10d3ced6f3188dc27f1d25794fd2a97332ec50a78cfb44e70bf0178a8d01fc3d",
+        "03": "c7abeffdfc440e2da44519de59ec375e5073ed89914552d50dcec19df54e8f47",
+        "04": "5e407df86068ea9daec8b7088fc989867d7da7b78c808ef742c537a7f60933aa",
+        "05": "ef413a3aa8d2c584226f5000486116f67a61fa82f124157d8493801956bcfd7e",
+        "06": "54f85473510b01bca577df639aed00cfa2cc4ddd7b69f4e3266d8a5c7984625e",
+        "07": "6542bd7ba32d95072e6bbe4780f4e68c8874f69251192241266579b8b74e0b2c",
+        "08": "6fc0dd95867749c47fe14747eb32bc22676f62ac18cc081dc6e7e2199e44be39",
+        "09": "dd6533459a826e111a25032fc53668b9ee7aa680bb4c6f485cca0005102ef6f7",
+        "10": "41088823b28dc1644a63ddd2abc2284c8ea95340b63352081e0991e4235cccb0"
+      },
+      "public_oracle_cohort": "recovery",
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "ac9cd023118146ffd653fc39f7fc28d9f1ae839351b89c871078363ae306e90d"
+      },
+      "report": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+      "report_sha256": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+    },
+    "T67": {
+      "brief": "agent-test-tasks/examples/T67-audit-publication-recovery.md",
+      "brief_sha256": "2354247cfd1a57a568f4722c7ec9eddc7cbcc13f551deb03e5f8946820eeb6e5",
+      "frozen_starter": "agent-test-tasks/examples/projects/recovery.py",
+      "frozen_starter_sha256": "84e661cd9913212d3d01c4ce473c36cacf19c406f5a2c335e907605c333c763a",
+      "public_key_rows": {
+        "01": "ccd498891660728556bee46f2bf64a2cbe7fd7f203a8c6f27f98a02d0dc99cc8",
+        "02": "31ba56e46a6a33f1e2a6cb12ae92c48287dc3abf149c9f479ea01cc27e38174a",
+        "03": "f00de2a92131d2758bcf7b8b83aa80e6d2e9b1a1e250c1816f4b846812f94f13",
+        "04": "afb11bdd0bcb64152ec4f5a59a61d6fe3f47ee81d2e7267a47d700d2074386fb",
+        "05": "935618726d5c039407dc6164c5fa929d5a0706dc709f2cf248b53728eface918",
+        "06": "34e5263aafb342b5b7a6bf4a080a0231e303f508c064c579d8004aa24687f964",
+        "07": "867bc9525c7f28fb144371c92e545fcd1374586e08fd3ec311ae2c6db19d910e",
+        "08": "3cb48ef4d6a24550d4d998786ee0b8464bd956153bfd0a15016f8605f09e7165",
+        "09": "c5273f2125fba24ebcb9e1008b680655d98f823f8c36077e50b65cb10c92692e",
+        "10": "4c74e4571e18a62436fe0b1f577832b3a9a26a3c118f18910d037e7b1e0ebf1d"
+      },
+      "public_oracle_cohort": "recovery",
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "ac9cd023118146ffd653fc39f7fc28d9f1ae839351b89c871078363ae306e90d"
+      },
+      "report": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+      "report_sha256": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+    },
+    "T68": {
+      "brief": "agent-test-tasks/examples/T68-author-calculator.md",
+      "brief_sha256": "6d41e9f506ff9992d0ba436950ae56f9ad52555e5cd9f0fb116ae007b580a30c",
+      "frozen_starter": "agent-test-tasks/examples/projects/calculator.json",
+      "frozen_starter_sha256": "ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8",
+      "public_key_rows": {
+        "01": "87acf1664fa90b79d9b3322cc492d099da0093ca3589e89cb90b8ecd4e5e399d",
+        "02": "648d8632b63b40c9831d3f874501f36458c8d9dc6ddca240f6374331dce2bce4",
+        "03": "cc343857edc692f7642ef5dd4c56669958269b45c82909156d05734c7ede90f6",
+        "04": "a03892b140bf658fd77f5311e1ff3fff2dd5899b3f32fa212afd3f40b7becc72",
+        "05": "cccadddc121dfcb41a7c5f6853ca8d61ce2c60d6026a2b51ef1988786e0f2b1c",
+        "06": "771de156297e001d13a59705c1f113fc37fae0188714d5a7e45c6eeb20f2c391",
+        "07": "6cf817d976a5367dd47a7ebed85e107c50b5b4d6f7aee636a05f2098158711d6",
+        "08": "2f0fe109123738d1bc007cc9870086e78f988cb8438a6d8f570ce1703bcf0971",
+        "09": "ebf2a8d77fce15a734ff17083b5f3907dccef6c1c1b5298789959b80c7ed20bd",
+        "10": "82fa0598a3d0915eda33e22f2f3240e478d2ed94334b4ead4a9f6d79aea1931c"
+      },
+      "public_oracle_cohort": "calculator",
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "ac9cd023118146ffd653fc39f7fc28d9f1ae839351b89c871078363ae306e90d"
+      },
+      "report": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+      "report_sha256": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+    },
+    "T69": {
+      "brief": "agent-test-tasks/examples/T69-audit-calculator.md",
+      "brief_sha256": "7abc7389b97710d51cf1487b8cb996a67ee553d78a44d4e403ff2c80b0bedfc5",
+      "frozen_starter": "agent-test-tasks/examples/projects/calculator.json",
+      "frozen_starter_sha256": "ea11f36438314ad19f5d00dd3e82e19c65682cd277c42a623f1e6be1a00c21d8",
+      "public_key_rows": {
+        "01": "c055acb5c99412b7273a25a7bd5602abee2c8205a0acbd1e992d214510307c36",
+        "02": "31192a8af28123f815c9cb701d0a5810a5dff9cec6da1d02534faf3397cb5203",
+        "03": "127efd4fc713724c77ffa45c3df3c1fa3f564d577da5a7bc10a7aea7e910d0fb",
+        "04": "8764b702a5160bda15d9a7fdab6d27caa9c6c272640b9c984cff8d1cd78f1aea",
+        "05": "72be43167234e760a60bf48e9c5a5a4222a4409db0424fe73e8533b1dc61fa49",
+        "06": "8971f194aef7d49cf9fe00751827a456b7cc013c75a518c49122aaf3a62f43cf",
+        "07": "316e484905b4df1874fec28f0fb3672094ea3cac656dd0fc2364c718721ed861",
+        "08": "efe616e185ff662d186e2c304e0cc650cc5a0ba46d6cd50daedf3982e3dcba11",
+        "09": "79a63e694e04a77b3c056542e54bef228262b1dab1028795c41ba6b22738fb0b",
+        "10": "0248ad11866f1738923f3bf16991929c7066e996e3fa2a75c71ab402158bceac"
+      },
+      "public_oracle_cohort": "calculator",
+      "public_packets": 1,
+      "receipts": {
+        "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "ac9cd023118146ffd653fc39f7fc28d9f1ae839351b89c871078363ae306e90d"
+      },
+      "report": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+      "report_sha256": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+    }
+  },
+  "distinct_linked_receipts": 54,
+  "distinct_primary_reports": 53,
+  "key_rows_replayed_by_dedicated_studies": 40,
+  "organizer_key_sha256": "aaef9215d29cb33bb4923da38d3b2d9aeee080375d100d47acf2bedb93e2035e",
+  "paired_oracle_tasks": 14,
+  "pin": "ee936ebcaadc0e4cdb568e651bfc8b4a5eac1dd5",
+  "preflight_sha256": "45f9da5e3e64c4c39981350ed20ca56836e0e118d5d1c176c20bd5de85205000",
+  "public_key_rows": 690,
+  "python": "3.12.14"
+}

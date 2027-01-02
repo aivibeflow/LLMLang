@@ -1,0 +1,50 @@
+{
+  "cases": 27,
+  "checks_per_replay": 162,
+  "mismatches": {
+    "O0": {
+      "node_only": {
+        "journal": 27,
+        "scalar": 6
+      },
+      "preserving": {
+        "journal": 0,
+        "scalar": 0
+      },
+      "value_key": {
+        "journal": 21,
+        "scalar": 0
+      }
+    },
+    "O3": {
+      "node_only": {
+        "journal": 27,
+        "scalar": 6
+      },
+      "preserving": {
+        "journal": 0,
+        "scalar": 0
+      },
+      "value_key": {
+        "journal": 21,
+        "scalar": 0
+      }
+    }
+  },
+  "replay_identities": [
+    [
+      "701b08522b888e509de3bbd58b7ba500b5aefb663ede76a10afe10b3cd582be9",
+      {
+        "O0": "eee59fb2fa95fec1333520d7d6530be7851c23be62098c452fb15355d6d582ac",
+        "O3": "d1e90050bbdc69cf22b410f49b695d0465c0d15ca9ed978cae8db04dc5817d6a"
+      }
+    ],
+    [
+      "1f2b2792eac5703f9d63820bde8a36a2a1214be25529eed133e869717d4c1215",
+      {
+        "O0": "c39a0f56ba6074eeff996f72f3edddc5f8316421b728b1ff3ca7ad60c785e95b",
+        "O3": "184bc74934ff9bdbcb5ab4ae0dfdd4df3c9922a0a3b4a87402f47ad76e6363e2"
+      }
+    ]
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "alternative": {
+    "canonicalBody": "{\n    let length = slice::len(bytes);\n    if length > 3usize || i < 0 || i >= (length as I64) { return record::pob_025_record::Result { slot: 255u8, byte: 0u8 }; }\n    let index = (length as I64) - ((length as I64) - i);\n    if index < 0 || index >= (length as I64) { return record::pob_025_record::Result { slot: 254u8, byte: 0u8 }; }\n    record::pob_025_record::Result { slot: index as U8, byte: bytes[index as Usize] }\n}"
+  }
+}

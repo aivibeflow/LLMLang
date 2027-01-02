@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/llmlang-quarantine/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/host.py", line 10, in <module>
+    SEALS = fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_WRITE | fcntl.F_SEAL_SEAL
+            ^^^^^^^^^^^^^^^^^
+AttributeError: module 'fcntl' has no attribute 'F_SEAL_GROW'
+Traceback (most recent call last):
+  File "/tmp/llmlang-quarantine/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/check.py", line 79, in <module>
+    verify(lines, meta)
+  File "/tmp/llmlang-quarantine/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/check.py", line 48, in verify
+    raise Rejection("length")
+Rejection: length

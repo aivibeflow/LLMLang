@@ -1,0 +1,13 @@
+{
+  "experiment": "POB-040-LOGICAL-WORK",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "fc6035976d5ed00f8f2381864bd3c953780fc447",
+  "benchmark": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-040.json",
+  "domain": "n 0..5, unit cost 0..3. Only cost 0..2 is admitted. O1 is exactly n outer iterations and termination in the finite case. O2 is work <=2n.",
+  "variants": "Ascending reference scan, countdown fold, and one complete inner scan per outer item. C records ordered outer and charged-visit events from ordinary compiled LLMLang scanner functions, then exposes total work and visit count. No resource measurement includes observer overhead.",
+  "proof": "Separate ordinary bounded scalar projections encode 128*iterations + work. The reference and fold summaries claim both O1/O2. The rescan summary is tried under the complete claim and its truthful O1-only claim. Capture exact Boogie procedures and compare submitted finite semantics and roles independently.",
+  "predictions": "Three actual scanner routes complete 24 cases each. Correct variants match n visits and cost*n. The rescan has n outer events and n*n visits including at zero cost, with seven O2 refutations among the eighteen admitted cases. Complete scalar rescan refuses. O1-only supports publication of its scalar projection. Ordinary scanner verification and proof requirements stay unchanged.",
+  "falsifiers": "Wrong ordered event, incorrect native logical work or packet, no distinction at zero cost with n>1, any ordinary complete rescan success, missing or swapped proof scope, or a positive check conflicting with the independent finite model.",
+  "limits": "Logical units only, no exploit or dangerous effect, no timing or memory budget, no full target authorization, no arbitrary loop or lifecycle proof, no extrapolation beyond the fixed domain."
+}

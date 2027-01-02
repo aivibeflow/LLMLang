@@ -1,0 +1,166 @@
+{
+  "base_revision": "ce97441868c10ffaa639018d1989b58b0cd1d96c",
+  "cases": {
+    "arithmetic_only": {
+      "cvc5": {
+        "finite_witness": {
+          "dst": 1,
+          "n": 1,
+          "r": 0,
+          "readOffset": 0,
+          "src": 0,
+          "w": 1,
+          "writeOffset": 0
+        },
+        "status": "sat",
+        "wire_sha256": "21421380692b036acf88a7f2ee686e8747d7e55d3f1cc73cabd61aa82a385cc3"
+      },
+      "wire": "(set-option :produce-models true)\n(set-logic QF_AUFLIA)\n(declare-const src Int)\n(declare-const dst Int)\n(declare-const n Int)\n(declare-const readOffset Int)\n(declare-const writeOffset Int)\n(declare-const r Int)\n(declare-const w Int)\n(declare-const m (Array Int Int))\n(assert (= (+ src n) dst))\n(assert (<= 0 readOffset))\n(assert (< readOffset n))\n(assert (<= 0 writeOffset))\n(assert (< writeOffset n))\n(assert (= r (+ src readOffset)))\n(assert (= w (+ dst writeOffset)))\n(check-sat)\n(get-value (src dst n readOffset writeOffset r w))\n(exit)\n",
+      "z3": {
+        "finite_witness": {
+          "dst": 0,
+          "n": 1,
+          "r": -1,
+          "readOffset": 0,
+          "src": -1,
+          "w": 0,
+          "writeOffset": 0
+        },
+        "status": "sat",
+        "wire_sha256": "21421380692b036acf88a7f2ee686e8747d7e55d3f1cc73cabd61aa82a385cc3"
+      }
+    },
+    "array_only": {
+      "cvc5": {
+        "finite_witness": {
+          "dst": 0,
+          "n": 0,
+          "r": 0,
+          "readOffset": 0,
+          "src": 0,
+          "w": 0,
+          "writeOffset": 0
+        },
+        "status": "sat",
+        "wire_sha256": "c26fcc13f7645c55dfd58ede6be39434277a4fcc24bc6d8d80f21167a21218ac"
+      },
+      "wire": "(set-option :produce-models true)\n(set-logic QF_AUFLIA)\n(declare-const src Int)\n(declare-const dst Int)\n(declare-const n Int)\n(declare-const readOffset Int)\n(declare-const writeOffset Int)\n(declare-const r Int)\n(declare-const w Int)\n(declare-const m (Array Int Int))\n(assert (= m ((as const (Array Int Int)) 0)))\n(assert (not (= (select (store m w 1) r) (select m r))))\n(check-sat)\n(get-value (src dst n readOffset writeOffset r w))\n(exit)\n",
+      "z3": {
+        "finite_witness": {
+          "dst": 0,
+          "n": 0,
+          "r": 0,
+          "readOffset": 0,
+          "src": 0,
+          "w": 0,
+          "writeOffset": 0
+        },
+        "status": "sat",
+        "wire_sha256": "c26fcc13f7645c55dfd58ede6be39434277a4fcc24bc6d8d80f21167a21218ac"
+      }
+    },
+    "inclusive_boundary": {
+      "cvc5": {
+        "finite_witness": {
+          "dst": 1,
+          "n": 1,
+          "r": 1,
+          "readOffset": 1,
+          "src": 0,
+          "w": 1,
+          "writeOffset": 0
+        },
+        "status": "sat",
+        "wire_sha256": "924c7fb0863abac2ebda49e3bb0d80daa5670812603625a428d43ddc0e3c1c5b"
+      },
+      "wire": "(set-option :produce-models true)\n(set-logic QF_AUFLIA)\n(declare-const src Int)\n(declare-const dst Int)\n(declare-const n Int)\n(declare-const readOffset Int)\n(declare-const writeOffset Int)\n(declare-const r Int)\n(declare-const w Int)\n(declare-const m (Array Int Int))\n(assert (= (+ src n) dst))\n(assert (<= 0 readOffset))\n(assert (<= readOffset n))\n(assert (<= 0 writeOffset))\n(assert (< writeOffset n))\n(assert (= r (+ src readOffset)))\n(assert (= w (+ dst writeOffset)))\n(assert (= m ((as const (Array Int Int)) 0)))\n(assert (not (= (select (store m w 1) r) (select m r))))\n(check-sat)\n(get-value (src dst n readOffset writeOffset r w))\n(exit)\n",
+      "z3": {
+        "finite_witness": {
+          "dst": 0,
+          "n": 1,
+          "r": 0,
+          "readOffset": 1,
+          "src": -1,
+          "w": 0,
+          "writeOffset": 0
+        },
+        "status": "sat",
+        "wire_sha256": "924c7fb0863abac2ebda49e3bb0d80daa5670812603625a428d43ddc0e3c1c5b"
+      }
+    },
+    "joined": {
+      "cvc5": {
+        "status": "unsat",
+        "wire_sha256": "3144c0e3dc29dc12f73e0bd51f63f7367db05738d70c4192d958e934b8c47909"
+      },
+      "wire": "(set-option :produce-models true)\n(set-logic QF_AUFLIA)\n(declare-const src Int)\n(declare-const dst Int)\n(declare-const n Int)\n(declare-const readOffset Int)\n(declare-const writeOffset Int)\n(declare-const r Int)\n(declare-const w Int)\n(declare-const m (Array Int Int))\n(assert (<= (+ src n) dst))\n(assert (<= 0 readOffset))\n(assert (< readOffset n))\n(assert (<= 0 writeOffset))\n(assert (< writeOffset n))\n(assert (= r (+ src readOffset)))\n(assert (= w (+ dst writeOffset)))\n(assert (not (= (select (store m w 1) r) (select m r))))\n(check-sat)\n(exit)\n",
+      "z3": {
+        "status": "unsat",
+        "wire_sha256": "3144c0e3dc29dc12f73e0bd51f63f7367db05738d70c4192d958e934b8c47909"
+      }
+    },
+    "missing_write_binding": {
+      "cvc5": {
+        "finite_witness": {
+          "dst": 0,
+          "n": 1,
+          "r": -1,
+          "readOffset": 0,
+          "src": -1,
+          "w": -1,
+          "writeOffset": 0
+        },
+        "status": "sat",
+        "wire_sha256": "06c1a46778f2e570f6819479ddc7f82c69de59f5966cf3fcf633b79ccdc0075b"
+      },
+      "wire": "(set-option :produce-models true)\n(set-logic QF_AUFLIA)\n(declare-const src Int)\n(declare-const dst Int)\n(declare-const n Int)\n(declare-const readOffset Int)\n(declare-const writeOffset Int)\n(declare-const r Int)\n(declare-const w Int)\n(declare-const m (Array Int Int))\n(assert (<= (+ src n) dst))\n(assert (<= 0 readOffset))\n(assert (< readOffset n))\n(assert (<= 0 writeOffset))\n(assert (< writeOffset n))\n(assert (= r (+ src readOffset)))\n(assert (= m ((as const (Array Int Int)) 0)))\n(assert (not (= (select (store m w 1) r) (select m r))))\n(check-sat)\n(get-value (src dst n readOffset writeOffset r w))\n(exit)\n",
+      "z3": {
+        "finite_witness": {
+          "dst": 0,
+          "n": 1,
+          "r": -1,
+          "readOffset": 0,
+          "src": -1,
+          "w": -1,
+          "writeOffset": 0
+        },
+        "status": "sat",
+        "wire_sha256": "06c1a46778f2e570f6819479ddc7f82c69de59f5966cf3fcf633b79ccdc0075b"
+      }
+    }
+  },
+  "cvc5_default_profile_refusal": {
+    "exit": 1,
+    "stdout": "(error \"Cannot handle assertion with term of kind STORE_ALL in this configuration. Try --arrays-exp.\")\n"
+  },
+  "cvc5_options": [
+    "--lang=smt2",
+    "--arrays-exp"
+  ],
+  "lean": {
+    "array_model_sha256": "f442e7c3dddfc16dccaefd3b4887b610c66dea15f2d05aa81646a992ae80af3d",
+    "axioms": [
+      "'ArrayIntervals.distinct_indices' depends on axioms: [propext, Quot.sound]",
+      "'ArrayIntervals.joined_frame' depends on axioms: [propext, Quot.sound]",
+      "'ArrayIntervals.missing_write_binding' does not depend on any axioms",
+      "'ArrayIntervals.inclusive_boundary' does not depend on any axioms"
+    ],
+    "combined_model_sha256": "b70b112c4eed3990b21bee29047b565adaba0964bf97c8afebadcc34334c8192"
+  },
+  "python": "3.12.14",
+  "scope": "known constant memory for SAT replay",
+  "tools": {
+    "cvc5": {
+      "sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+      "version": "cvc5 1.4.2 [git 282d5e0 on branch HEAD]"
+    },
+    "lean": {
+      "sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+    },
+    "z3": {
+      "sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+      "version": "Z3 version 4.13.3 - 64 bit"
+    }
+  }
+}

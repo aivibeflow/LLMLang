@@ -1,0 +1,38 @@
+{
+  "baseline": "0bbb18f085bb698f70aa097c48a192b5d7f0ee54",
+  "criterion": "c4",
+  "experiment": "SMT-SHARED-STATE-COMBINATION-01",
+  "falsifiers": [
+    "Private fields receive different SMT identities for one actual shared path",
+    "A sort mismatch reaches the solver or required unresolved combination publishes",
+    "Any ordinary witness contradicts either applicable rule set",
+    "A false proof claim treats origin pins, release policy or one positive nested record test as general theory-combination completeness"
+  ],
+  "method": "Pin canonical source and declaration identities, exact rule scopes, trusted solver wire/response, published runs and independent six assignments over bounded numeric and Boolean values. Reuse benign local transparent test launcher. Limit controls do not impose a public budget or change a gate. Keep single solver result, checked evidence and source correspondence distinct.",
+  "pinned_files": {
+    "draft/build/server/tests/state_composition_target.py": "908bc41f263c63706316a19b868ffdf5464a6c703da55734b84eef83b555572f",
+    "draft/src/library/state_contract.rs": "010924b3a3f736874d67c88f54e98b364a1bec6bf2e8d574eafbea20ed09b4fe",
+    "draft/src/server/state_solver.rs": "c998118dd449ebef9565496c9b99d2f0d1afc16347acf969008221805d931694",
+    "research/formal-verification/RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md": "b9b2ba83c63e8cc761c4fe31e04e3160e115704bdfa50917e572774ba952966c",
+    "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md": "80226f9fadd2f95d1752387803bcbd31345bce084bd68c643c3a900e3d91187c",
+    "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md": "70152314db1fae20ec62ab30c576d9f7f25e929609dc703061d6f3a5f48ddc19",
+    "research/formal-verification/RT-33/SMT-TYPED-RESOURCE-01/backend.py": "add4ee29a13765cee1b6c5df3f45a2afc81185696d6f83abc09a7692ed540a44"
+  },
+  "question": "Does existing ordinary state composition preserve sharing of typed fields and prevent inconsistent, ill-typed or undecided combinations from passing the required gate?",
+  "seeds": [
+    37,
+    91
+  ],
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "study": "smt-20-31-theory-combination",
+  "typed_fixture": "Embed Leaf with amount:I64 and active:Bool under Outer.part. Leaf requires 0 <= amount <= 2 and active = (amount >= 1). Root requires amount >= 1 and active=false in the conflict. The fields must represent the exact same nested members.",
+  "variants": [
+    "conflict: both local declarations satisfiable; their combined required constraints inconsistent",
+    "relax_numeric: root requires amount >= 0 plus active=false; shared model (0,false)",
+    "omit_boolean: root requires amount >= 1 only; shared models (1,true),(2,true)",
+    "wrong_sort: use Int 0 as right operand of active=0; typed authoring must refuse before any solver check",
+    "joint_budget: same declared conflict fixture; native Z3 rlimit=1 applied only to the joint four-rule query, ordinary compatibility queries run normally",
+    "constructor: under relaxed combined contract author exact nested record witness and a wrong active flag control; separately record whether actual typed construction generates required proofs"
+  ]
+}

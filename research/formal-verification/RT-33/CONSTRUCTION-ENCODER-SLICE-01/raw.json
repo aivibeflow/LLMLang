@@ -1,0 +1,262 @@
+{
+  "baseline": "bc31783af0a3a690fe7b2d70046ba52172c9eb74",
+  "source_sha256": "c998118dd449ebef9565496c9b99d2f0d1afc16347acf969008221805d931694",
+  "generated_sha256": "51fc6f00900cd2c3bd3ef82bd1dc0c64dfb67dd6f3588a15e9a2b7176329b317",
+  "binary_sha256": "c27765074c559b5f4ef714df4f62986b77b7112b211211ac77cab27878c6a0cd",
+  "cpu": 0,
+  "rust": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7\n",
+  "runs": [
+    {
+      "pair": 0,
+      "arm": "ge",
+      "observation": {
+        "batch_ns": [
+          6012183,
+          3099677,
+          1404492,
+          2377238,
+          3498213,
+          4999348,
+          2835046,
+          1109509,
+          1191671,
+          1075819
+        ],
+        "first_ns": 10766,
+        "per_batch": 1000,
+        "wire": "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n"
+      }
+    },
+    {
+      "pair": 0,
+      "arm": "gt",
+      "observation": {
+        "batch_ns": [
+          1477377,
+          1131185,
+          4080038,
+          2410642,
+          1039924,
+          4876092,
+          1087449,
+          2271612,
+          2891859,
+          1389694
+        ],
+        "first_ns": 7044,
+        "per_batch": 1000,
+        "wire": "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (> arg_0 0)))\n"
+      }
+    },
+    {
+      "pair": 1,
+      "arm": "gt",
+      "observation": {
+        "batch_ns": [
+          4567177,
+          1043113,
+          3209108,
+          1102098,
+          2915086,
+          1069679,
+          2013981,
+          3790009,
+          2004207,
+          3773576
+        ],
+        "first_ns": 10255,
+        "per_batch": 1000,
+        "wire": "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (> arg_0 0)))\n"
+      }
+    },
+    {
+      "pair": 1,
+      "arm": "ge",
+      "observation": {
+        "batch_ns": [
+          4679608,
+          1727598,
+          1521172,
+          5016759,
+          1868797,
+          4043718,
+          1626223,
+          2689874,
+          1972037,
+          1146935
+        ],
+        "first_ns": 7528,
+        "per_batch": 1000,
+        "wire": "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n"
+      }
+    },
+    {
+      "pair": 2,
+      "arm": "ge",
+      "observation": {
+        "batch_ns": [
+          1398195,
+          1142046,
+          1846739,
+          1720274,
+          2161445,
+          1408262,
+          2484431,
+          1361410,
+          3613843,
+          3166178
+        ],
+        "first_ns": 6909,
+        "per_batch": 1000,
+        "wire": "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n"
+      }
+    },
+    {
+      "pair": 2,
+      "arm": "gt",
+      "observation": {
+        "batch_ns": [
+          4332282,
+          1061209,
+          2068563,
+          2765961,
+          2092208,
+          3523020,
+          2674070,
+          1083964,
+          3878232,
+          1077287
+        ],
+        "first_ns": 9545,
+        "per_batch": 1000,
+        "wire": "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (> arg_0 0)))\n"
+      }
+    },
+    {
+      "pair": 3,
+      "arm": "gt",
+      "observation": {
+        "batch_ns": [
+          5323733,
+          1837397,
+          1846768,
+          1723201,
+          1176168,
+          1146376,
+          5146779,
+          1137095,
+          1580092,
+          1909711
+        ],
+        "first_ns": 9136,
+        "per_batch": 1000,
+        "wire": "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (> arg_0 0)))\n"
+      }
+    },
+    {
+      "pair": 3,
+      "arm": "ge",
+      "observation": {
+        "batch_ns": [
+          2605919,
+          2878138,
+          1080663,
+          4223422,
+          2775994,
+          1394146,
+          1228597,
+          4068184,
+          1418434,
+          2973942
+        ],
+        "first_ns": 9624,
+        "per_batch": 1000,
+        "wire": "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n"
+      }
+    },
+    {
+      "pair": 4,
+      "arm": "ge",
+      "observation": {
+        "batch_ns": [
+          4056875,
+          1553856,
+          1199954,
+          3630994,
+          1259132,
+          3805447,
+          1202231,
+          1185214,
+          1312448,
+          3339277
+        ],
+        "first_ns": 7847,
+        "per_batch": 1000,
+        "wire": "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n"
+      }
+    },
+    {
+      "pair": 4,
+      "arm": "gt",
+      "observation": {
+        "batch_ns": [
+          1380657,
+          1332079,
+          2663331,
+          2762889,
+          2421313,
+          1065207,
+          2823581,
+          3566060,
+          1081754,
+          5142307
+        ],
+        "first_ns": 10884,
+        "per_batch": 1000,
+        "wire": "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (> arg_0 0)))\n"
+      }
+    },
+    {
+      "pair": 5,
+      "arm": "gt",
+      "observation": {
+        "batch_ns": [
+          1146327,
+          10554635,
+          1043767,
+          6149471,
+          6024397,
+          2860346,
+          6689673,
+          3093198,
+          3268037,
+          2947229
+        ],
+        "first_ns": 9047,
+        "per_batch": 1000,
+        "wire": "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (> arg_0 0)))\n"
+      }
+    },
+    {
+      "pair": 5,
+      "arm": "ge",
+      "observation": {
+        "batch_ns": [
+          5186213,
+          1737352,
+          4889832,
+          1132181,
+          2658302,
+          1076437,
+          4144309,
+          2660444,
+          1079369,
+          4083737
+        ],
+        "first_ns": 9488,
+        "per_batch": 1000,
+        "wire": "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 255))\n(assert (not (>= arg_0 0)))\n"
+      }
+    }
+  ]
+}

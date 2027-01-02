@@ -1,0 +1,29 @@
+{
+  "exact_publications": [
+    "aae64895cec7391bf59f394d8ad8d29c469487a0c586634c0b4b6b71db3535c2",
+    "023b16168a90947ca918ff9b4b832344d0e18dac2b64ee8291e5fe3df6aaf71b"
+  ],
+  "raw_sha256": [
+    "12ab6bf632658e9453a478d77641e51c738620996e6c854a1a40667869e077a2",
+    "1b766b842514709058439ba500661a95fc3f916771ff721d710ad42234e95214"
+  ],
+  "selection": {
+    "policy_counts": {
+      "closed-only": {
+        "current_history": 3,
+        "published": 4,
+        "scenarios": 12
+      },
+      "conditional-draft": {
+        "current_history": 3,
+        "published": 4,
+        "scenarios": 12
+      }
+    },
+    "role_hashes": {
+      "first": "066464984e5e7dd5c858d13162b5218f058407b85eee79464382df1ed9c3e00f",
+      "second": "f36af369fc086eccfd7b08dfec58e89b9e22eab7425c60d56605fdbaa297db20",
+      "shared": "6e856f82a99728e71e3c078ddeca3ce0bd8646460a67e3322d105587727386d0"
+    }
+  }
+}

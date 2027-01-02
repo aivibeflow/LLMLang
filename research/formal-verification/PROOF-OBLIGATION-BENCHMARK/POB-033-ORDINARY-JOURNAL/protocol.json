@@ -1,0 +1,18 @@
+{
+  "experiment": "POB-033-ORDINARY-JOURNAL",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "f26265f06552d5b84cd64d3db69ffda442ce066d",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "case": "cases/POB-033.json",
+  "historical_evidence": "POB033-JOURNAL-RECOVERY-01/evidence.json",
+  "question": "Can the ordinary Toolchain verify exact finite undo preparation and rollback/commit observation as distinct O1/O2 roles and reject recorded controls even when the returned old scalar is correct?",
+  "carrier": "journal availability in {0,1}, old in 0..2, failed in {0,1}, logical checkpoint in 0..6. Checkpoint 0 completed request, 1 before prepare, 2 after prepare, 3 tentative update, 4 commit without a request reply, 5 recovery restored with undo pending, 6 recovered with undo cleared. Checkpoint 4 requires success; checkpoints 5 and 6 require failure. Active-journal ordinary admission contains 33 scoped inputs; six absent-journal checkpoint-zero probes extend the observed set to 39.",
+  "observation": "Packet 256*prior + 128*prepared + 64*pending + 16*stored + 4*reply + reply_present. The prepared prior remains available in the observation after logical journal clearing. Reply is zero without a completed request reply. The observation encodes logical fields only.",
+  "criteria": "O1 exact prior in all prepared snapshots and no prepared record beforehand. O2 exact observed store value, undo-pending state, and request reply at each checkpoint. A valid old reply with tentative state and outstanding undo fails O2 for a completed failure.",
+  "variants": "Reference stages exact prior then tentative update; terminal success stores the increment, terminal failure restores old and clears journal. Ignored-undo mutation leaves tentative value and clears undo on ordinary failure. Return-only mutation responds with old before restoring or clearing undo. Wrong-prior mutation changes the independent prepared prior to old+1.",
+  "admission": "Reference publishes with O1/O2. Ignored-undo and return-only fail O2 under complete claims and publish with truthful O1 only if the stock route behaves as predicted. Wrong-prior fails O1 independently. Exact ordinary body and public roles plus actual Boogie input must be archived, including source-confirmed witnesses when obtainable.",
+  "native": "Through one admitted ordinary package, compare reference and two O1-only control exports on all 39 intended carrier points at O0/O3, one ELF at a time. Payload omitted by rejected strong contract can be observed only through a separately admitted narrower contract with the same source.",
+  "independent": "Check exact case and archived process, worker and preregistration bytes against the named source tree. Independently read each of the 30 archived histories and reconcile observable value, live journal and reply with modeled checkpoint records, retaining interim recovery ordering. Separately interpret exact Boogie source, current guards, result clauses and ordinary admissions on independently specified field records. Repeat both Python hash seeds.",
+  "limits": "Exact authored, bounded scalar observation and distinct historical local file-process fixture. No invocation of ordinary maintained journal persistence, no cross-process or power-loss proof, no concurrency claim, no new tool dependencies."
+}

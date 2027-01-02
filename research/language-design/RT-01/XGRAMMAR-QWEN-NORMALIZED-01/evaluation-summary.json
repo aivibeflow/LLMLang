@@ -1,0 +1,144 @@
+{
+  "both_accepted": [
+    "he_c",
+    "he_d"
+  ],
+  "controls_ns": 131153290,
+  "family_resample_empirical_range_95": [
+    0.0,
+    0.0
+  ],
+  "grammar_compile_ns": 14939510,
+  "paired_task_mean": 0,
+  "pairs": [
+    {
+      "case": "he_a",
+      "family": "gain-delta",
+      "paired_delta": 0,
+      "unconstrained": "semantic-refusal",
+      "unconstrained_grammar": false,
+      "xgrammar": "semantic-refusal",
+      "xgrammar_grammar": true
+    },
+    {
+      "case": "he_b",
+      "family": "bias-delta",
+      "paired_delta": 0,
+      "unconstrained": "semantic-refusal",
+      "unconstrained_grammar": false,
+      "xgrammar": "semantic-refusal",
+      "xgrammar_grammar": true
+    },
+    {
+      "case": "he_c",
+      "family": "neutralize-slope",
+      "paired_delta": 0,
+      "unconstrained": "accepted",
+      "unconstrained_grammar": false,
+      "xgrammar": "accepted",
+      "xgrammar_grammar": true
+    },
+    {
+      "case": "he_d",
+      "family": "copy-bias",
+      "paired_delta": 0,
+      "unconstrained": "accepted",
+      "unconstrained_grammar": false,
+      "xgrammar": "accepted",
+      "xgrammar_grammar": true
+    },
+    {
+      "case": "he_e",
+      "family": "gain-delta",
+      "paired_delta": 0,
+      "unconstrained": "semantic-refusal",
+      "unconstrained_grammar": false,
+      "xgrammar": "semantic-refusal",
+      "xgrammar_grammar": true
+    },
+    {
+      "case": "he_f",
+      "family": "bias-delta",
+      "paired_delta": 0,
+      "unconstrained": "shape",
+      "unconstrained_grammar": false,
+      "xgrammar": "semantic-refusal",
+      "xgrammar_grammar": true
+    },
+    {
+      "case": "he_g",
+      "family": "neutralize-slope",
+      "paired_delta": 0,
+      "unconstrained": "semantic-refusal",
+      "unconstrained_grammar": false,
+      "xgrammar": "semantic-refusal",
+      "xgrammar_grammar": true
+    },
+    {
+      "case": "he_h",
+      "family": "copy-bias",
+      "paired_delta": 0,
+      "unconstrained": "semantic-refusal",
+      "unconstrained_grammar": false,
+      "xgrammar": "semantic-refusal",
+      "xgrammar_grammar": true
+    }
+  ],
+  "qualified": null,
+  "receipt_negatives_refused": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "routes": {
+    "unconstrained": {
+      "accepted": 2,
+      "cases": 8,
+      "common_secondary_decoder_agrees": 8,
+      "evaluation_ns": 2086423,
+      "generated_positions_with_stop": 568,
+      "grammar_admitted": 0,
+      "input_positions": 1587,
+      "mask_replacements": 0,
+      "matcher_ns": 0,
+      "model_forward_ns": 63393417477,
+      "normalization_ns": 57876,
+      "normalized_wrapper_count": 8,
+      "per_accepted_wall_ns": 32055806625.0,
+      "process_cpu_ns": 249361865362,
+      "raw_strict_accepted": 0,
+      "statuses": {
+        "accepted": 2,
+        "semantic-refusal": 5,
+        "shape": 1
+      },
+      "wall_ns": 64111613250
+    },
+    "xgrammar": {
+      "accepted": 2,
+      "cases": 8,
+      "common_secondary_decoder_agrees": 8,
+      "evaluation_ns": 1816099,
+      "generated_positions_with_stop": 536,
+      "grammar_admitted": 8,
+      "input_positions": 1587,
+      "mask_replacements": 9,
+      "matcher_ns": 625930106,
+      "model_forward_ns": 55517855075,
+      "normalization_ns": 20239,
+      "normalized_wrapper_count": 0,
+      "per_accepted_wall_ns": 28408534549.5,
+      "process_cpu_ns": 218867988347,
+      "raw_strict_accepted": 2,
+      "statuses": {
+        "accepted": 2,
+        "semantic-refusal": 6
+      },
+      "wall_ns": 56817069099
+    }
+  },
+  "setup_ns": 5558718138
+}

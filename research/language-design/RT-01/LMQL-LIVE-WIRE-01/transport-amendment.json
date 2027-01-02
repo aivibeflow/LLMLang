@@ -1,0 +1,6 @@
+{
+  "reason": "First seed-37 batch obtained nine live model attempts, but the capture driver incorrectly added http scheme and path to the complete URL advertised by the maintained local daemon. Initialization failed in URL resolution before any Toolchain request or staged workspaces.",
+  "change": "Pass the maintained daemon endpoint through unchanged; no change to model, task, roster, controls, caps, cost definition, server or transport semantics.",
+  "decision": "Retain the first partial raw model capture and diagnostic separately, do not treat it as any joined/complete trial, and repeat both registered seeds from fresh workspaces after this published correction.",
+  "run_file_commit": "77af441b6cbdcbcfcf3c259f02c9c18b311f4f68"
+}

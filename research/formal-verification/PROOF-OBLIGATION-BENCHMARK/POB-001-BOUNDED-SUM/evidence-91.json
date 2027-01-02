@@ -1,0 +1,5282 @@
+{
+  "claims": {
+    "scalar_drop_last": {
+      "gate": "VerificationFailed",
+      "report": {
+        "failures": [
+          {
+            "contract": {
+              "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+              "contract_kind": "function",
+              "ir": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "!=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1"
+                          }
+                        ],
+                        "op": "!=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "name": "a",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "2"
+                          }
+                        ],
+                        "op": "!=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "a",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "b",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "+",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "3"
+                          }
+                        ],
+                        "op": "!=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "result",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "name": "a",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "name": "b",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "+",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "c",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "+",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "n",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "a",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "b",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "c",
+                    "type": "I64"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "negate",
+                            "type": "Int"
+                          },
+                          {
+                            "name": "a",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "a",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "negate",
+                            "type": "Int"
+                          },
+                          {
+                            "name": "b",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "b",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "negate",
+                            "type": "Int"
+                          },
+                          {
+                            "name": "c",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "c",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "n",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "3"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              },
+              "review_records": [],
+              "rules": [
+                {
+                  "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                  "kind": "requires",
+                  "predicate": "-1 <= b <= 1",
+                  "rule_hash": "05132249cd82b8614e1932fda0d094f12cf4a729a13f1accbc3bea4ab9faadd2"
+                },
+                {
+                  "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                  "kind": "requires",
+                  "predicate": "-1 <= a <= 1",
+                  "rule_hash": "25367c80dcab15f461d963c2611f2d97757eb5c3d22b8c5ddc560c98c49bc8c2"
+                },
+                {
+                  "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                  "kind": "requires",
+                  "predicate": "-1 <= c <= 1",
+                  "rule_hash": "2fd96dbb726b33d22f90f59e8be517374101bf7089abca82db0b247305898ca1"
+                },
+                {
+                  "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                  "kind": "ensures",
+                  "predicate": "(n != 0 or result == 0)",
+                  "rule_hash": "916084840a76e1274843129731c8ca4b0ec03bebafca842355a7cd24b1b3588a"
+                },
+                {
+                  "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                  "kind": "ensures",
+                  "predicate": "(n != 2 or result == a + b)",
+                  "rule_hash": "99282d621d7a2d0a910128b9abb2e9091098c329d690176d8a04cc63ed372237"
+                },
+                {
+                  "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                  "kind": "requires",
+                  "predicate": "0 <= n <= 3",
+                  "rule_hash": "a4ff122f6201fb3553b4d2f9c19cdd8b2996ee2ea4a2e8a227a5b647b6dc783f"
+                },
+                {
+                  "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                  "kind": "ensures",
+                  "predicate": "(n != 3 or result == a + b + c)",
+                  "rule_hash": "af9899158ecc027a8a9836792f843f2e4a58e716d2c7f310a0cf09ee8b91836c"
+                },
+                {
+                  "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                  "kind": "ensures",
+                  "predicate": "(n != 1 or result == a)",
+                  "rule_hash": "c8b36e89ba4c74a8b5da6517cc373cd463c447543410401d9fa10181a8ae713a"
+                }
+              ],
+              "user_request_texts": []
+            },
+            "contract_role": "provided",
+            "evidence": {
+              "arguments": {
+                "a": -1,
+                "b": 0,
+                "c": 0,
+                "n": 1
+              },
+              "kind": "body-postcondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 0
+              },
+              "status": "confirmed-source"
+            },
+            "function": {
+              "arch": "",
+              "canonical_body": "{\n    if n <= 1 { return 0; }\n    if n == 2 { return a; }\n    return a + b;\n}",
+              "function_signature": {
+                "function_signature_content": "(n: I64, a: I64, b: I64, c: I64) -> I64",
+                "function_signature_hash": "0729aada0a5ae53bc715a244c26f86a5d8bfee6946fbfadbf4ecb4185ff09a6c",
+                "typed_signature": {
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "a",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "b",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "c",
+                      "type": "I64"
+                    }
+                  ],
+                  "result": "I64"
+                }
+              },
+              "function_signature_hash": "0729aada0a5ae53bc715a244c26f86a5d8bfee6946fbfadbf4ecb4185ff09a6c",
+              "impl_hash": "4064b0335bb0c5d075ee842b74fe613ee15f01bab10cdf054975ae80468cc0af",
+              "os": "",
+              "provided_contract": {
+                "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                "contract_kind": "function",
+                "ir": {
+                  "ensures": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": "!=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "or",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "!=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "a",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "or",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "2"
+                            }
+                          ],
+                          "op": "!=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "a",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "name": "b",
+                                  "op": "variable",
+                                  "type": "Int"
+                                }
+                              ],
+                              "op": "+",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "or",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "3"
+                            }
+                          ],
+                          "op": "!=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "args": [
+                                    {
+                                      "name": "a",
+                                      "op": "variable",
+                                      "type": "Int"
+                                    },
+                                    {
+                                      "name": "b",
+                                      "op": "variable",
+                                      "type": "Int"
+                                    }
+                                  ],
+                                  "op": "+",
+                                  "type": "Int"
+                                },
+                                {
+                                  "name": "c",
+                                  "op": "variable",
+                                  "type": "Int"
+                                }
+                              ],
+                              "op": "+",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "or",
+                      "type": "Bool"
+                    }
+                  ],
+                  "errors": {},
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "a",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "b",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "c",
+                      "type": "I64"
+                    }
+                  ],
+                  "requires": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "a",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "a",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "b",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "b",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "c",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "c",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            },
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "3"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "returns": "I64",
+                  "schema": "llmlang-contract-ir/scalar-v1"
+                },
+                "review_records": [],
+                "rules": [
+                  {
+                    "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                    "kind": "requires",
+                    "predicate": "-1 <= b <= 1",
+                    "rule_hash": "05132249cd82b8614e1932fda0d094f12cf4a729a13f1accbc3bea4ab9faadd2"
+                  },
+                  {
+                    "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                    "kind": "requires",
+                    "predicate": "-1 <= a <= 1",
+                    "rule_hash": "25367c80dcab15f461d963c2611f2d97757eb5c3d22b8c5ddc560c98c49bc8c2"
+                  },
+                  {
+                    "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                    "kind": "requires",
+                    "predicate": "-1 <= c <= 1",
+                    "rule_hash": "2fd96dbb726b33d22f90f59e8be517374101bf7089abca82db0b247305898ca1"
+                  },
+                  {
+                    "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                    "kind": "ensures",
+                    "predicate": "(n != 0 or result == 0)",
+                    "rule_hash": "916084840a76e1274843129731c8ca4b0ec03bebafca842355a7cd24b1b3588a"
+                  },
+                  {
+                    "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                    "kind": "ensures",
+                    "predicate": "(n != 2 or result == a + b)",
+                    "rule_hash": "99282d621d7a2d0a910128b9abb2e9091098c329d690176d8a04cc63ed372237"
+                  },
+                  {
+                    "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                    "kind": "requires",
+                    "predicate": "0 <= n <= 3",
+                    "rule_hash": "a4ff122f6201fb3553b4d2f9c19cdd8b2996ee2ea4a2e8a227a5b647b6dc783f"
+                  },
+                  {
+                    "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                    "kind": "ensures",
+                    "predicate": "(n != 3 or result == a + b + c)",
+                    "rule_hash": "af9899158ecc027a8a9836792f843f2e4a58e716d2c7f310a0cf09ee8b91836c"
+                  },
+                  {
+                    "contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                    "kind": "ensures",
+                    "predicate": "(n != 1 or result == a)",
+                    "rule_hash": "c8b36e89ba4c74a8b5da6517cc373cd463c447543410401d9fa10181a8ae713a"
+                  }
+                ],
+                "user_request_texts": []
+              },
+              "provided_contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6"
+            },
+            "kind": "body-postcondition"
+          }
+        ],
+        "result": {
+          "code": "VerificationFailed",
+          "message": "scalar verification returned REJECTED",
+          "ok": false,
+          "report": {
+            "boogie_source_sha256": "77cf01e51c0b6a42fd384a763766cbdba4fb8a37829af26cd04e44a221eaa6c2",
+            "boogie_summary": {
+              "errors": 1,
+              "expected_input_domain_probe_errors": 0,
+              "verified": 1
+            },
+            "calls": [],
+            "checks": [
+              {
+                "body": "error",
+                "body_counterexamples": [
+                  {
+                    "arguments": {
+                      "a": -1,
+                      "b": 0,
+                      "c": 0,
+                      "n": 1
+                    },
+                    "kind": "body-postcondition",
+                    "observed_outcome": {
+                      "error": null,
+                      "value": 0
+                    },
+                    "status": "confirmed-source"
+                  }
+                ],
+                "body_procedure": "body_function_f0a42909e43655837d546287124794db4130f194dc4a8bf100c610cebcb748de",
+                "domains": {
+                  "provided": {
+                    "arguments": {
+                      "a": 0,
+                      "b": 0,
+                      "c": 0,
+                      "n": 0
+                    },
+                    "status": "inhabited"
+                  },
+                  "public": {
+                    "arguments": {
+                      "a": 0,
+                      "b": 0,
+                      "c": 0,
+                      "n": 0
+                    },
+                    "status": "inhabited"
+                  }
+                },
+                "function": "function_f0a42909e43655837d546287124794db4130f194dc4a8bf100c610cebcb748de",
+                "impl_hash": "sha256:5c6ddada24c4f6f23d2e31d03248c1d99568061897dc048f1b050ae950feada6",
+                "provided_contract_hash": "sha256:0a7321a6fe54d33962c7992530db780c1a2a8d96ec682c8ee81ff593069b01a4",
+                "public_contract_hash": "sha256:0a7321a6fe54d33962c7992530db780c1a2a8d96ec682c8ee81ff593069b01a4",
+                "refinement": "verified",
+                "refinement_procedure": "refinement_function_f0a42909e43655837d546287124794db4130f194dc4a8bf100c610cebcb748de"
+              }
+            ],
+            "contract_ir": {
+              "4064b0335bb0c5d075ee842b74fe613ee15f01bab10cdf054975ae80468cc0af": {
+                "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6": {
+                  "ensures": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": "!=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "or",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "!=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "a",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "or",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "2"
+                            }
+                          ],
+                          "op": "!=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "a",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "name": "b",
+                                  "op": "variable",
+                                  "type": "Int"
+                                }
+                              ],
+                              "op": "+",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "or",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "3"
+                            }
+                          ],
+                          "op": "!=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "args": [
+                                    {
+                                      "name": "a",
+                                      "op": "variable",
+                                      "type": "Int"
+                                    },
+                                    {
+                                      "name": "b",
+                                      "op": "variable",
+                                      "type": "Int"
+                                    }
+                                  ],
+                                  "op": "+",
+                                  "type": "Int"
+                                },
+                                {
+                                  "name": "c",
+                                  "op": "variable",
+                                  "type": "Int"
+                                }
+                              ],
+                              "op": "+",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "or",
+                      "type": "Bool"
+                    }
+                  ],
+                  "errors": {},
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "a",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "b",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "c",
+                      "type": "I64"
+                    }
+                  ],
+                  "requires": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "a",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "a",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "b",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "b",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "c",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "c",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            },
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "3"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "returns": "I64",
+                  "schema": "llmlang-contract-ir/scalar-v1"
+                }
+              }
+            },
+            "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_f0a42909e43655837d546287124794db4130f194dc4a8bf100c610cebcb748de ...\nobligations.bpl(20,5): Error: a postcondition could not be proved on this return path\nobligations.bpl(13,3): Related location: this is the postcondition that could not be proved\nExecution trace:\n    obligations.bpl(16,16): anon0\n    obligations.bpl(19,18): anon10_Then\n\nVerifying refinement_function_f0a42909e43655837d546287124794db4130f194dc4a8bf100c610cebcb748de ...\n\nBoogie program verifier finished with 1 verified, 1 error",
+            "identities": {
+              "function_f0a42909e43655837d546287124794db4130f194dc4a8bf100c610cebcb748de": {
+                "implementation_hash": "4064b0335bb0c5d075ee842b74fe613ee15f01bab10cdf054975ae80468cc0af",
+                "provided_contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                "required_or_public_contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6"
+              }
+            },
+            "no_behavioral_obligations": [],
+            "primitive_boundaries": [],
+            "scalar_status": "REJECTED",
+            "status": "REJECTED",
+            "timeout_seconds": 30,
+            "tools": {
+              "Boogie": {
+                "executable_sha256": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e",
+                "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+              },
+              "Z3": {
+                "executable_sha256": "63b74f0b3fa6af4f2ce2cb5ee92f6e99156800b884c76c46c257c3990fa763ab",
+                "version": "Z3 version 4.13.3 - 64 bit"
+              }
+            }
+          }
+        },
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "4064b0335bb0c5d075ee842b74fe613ee15f01bab10cdf054975ae80468cc0af",
+              "kind": "public_refinement",
+              "obligation_hash": "3179f23702c917795aecd64e1074326309bd930e7efad67918436a73e090b1d1",
+              "public_contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+              "verification_context_hash": "c1ac585a44cb8e8679c074f7daf5143de37c1460ed434c471006f81f25026d30"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "4064b0335bb0c5d075ee842b74fe613ee15f01bab10cdf054975ae80468cc0af",
+              "kind": "body_conformance",
+              "obligation_hash": "e25e6bfa39113f387afdd3a4d1b744accd0c5f55695b7157b3224d5871eb44f9",
+              "verification_context_hash": "867cde63df75a35fbfbc955c34524e1b433dbb7966d968ea81bbf1936df421ae"
+            },
+            "status": "REJECTED"
+          }
+        ]
+      },
+      "subject": {
+        "body": "{\n    if n <= 1 { return 0; }\n    if n == 2 { return a; }\n    return a + b;\n}",
+        "contract": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+        "implementation": "4064b0335bb0c5d075ee842b74fe613ee15f01bab10cdf054975ae80468cc0af",
+        "interface": "49f664a8ea510dbc1c6868c34bb51e67ba49f7ee8f3fd33dedbddda14ff0aa83",
+        "rules": [
+          [
+            "ensures",
+            "(n != 0 or result == 0)"
+          ],
+          [
+            "ensures",
+            "(n != 1 or result == a)"
+          ],
+          [
+            "ensures",
+            "(n != 2 or result == a + b)"
+          ],
+          [
+            "ensures",
+            "(n != 3 or result == a + b + c)"
+          ],
+          [
+            "requires",
+            "-1 <= a <= 1"
+          ],
+          [
+            "requires",
+            "-1 <= b <= 1"
+          ],
+          [
+            "requires",
+            "-1 <= c <= 1"
+          ],
+          [
+            "requires",
+            "0 <= n <= 3"
+          ]
+        ]
+      }
+    },
+    "scalar_reference": {
+      "gate": "published",
+      "report": {
+        "failures": [],
+        "result": {
+          "ok": true,
+          "report": {
+            "boogie_source_sha256": "2706b3c38eda1909e005eb0a59f9192a4fa6e90db21f2c0249abbf9d97a27112",
+            "boogie_summary": {
+              "errors": 0,
+              "expected_input_domain_probe_errors": 0,
+              "verified": 2
+            },
+            "calls": [],
+            "checks": [
+              {
+                "body": "verified",
+                "body_procedure": "body_function_c2f6bc488ce5f3a3346a0007865059a8aaad08406bb8d10f158e37466ca206d9",
+                "domains": {
+                  "provided": {
+                    "arguments": {
+                      "a": 0,
+                      "b": 0,
+                      "c": 0,
+                      "n": 0
+                    },
+                    "status": "inhabited"
+                  },
+                  "public": {
+                    "arguments": {
+                      "a": 0,
+                      "b": 0,
+                      "c": 0,
+                      "n": 0
+                    },
+                    "status": "inhabited"
+                  }
+                },
+                "function": "function_c2f6bc488ce5f3a3346a0007865059a8aaad08406bb8d10f158e37466ca206d9",
+                "impl_hash": "sha256:db77228f82be80cbc71c971b66feab21927e2e2c81d01e1dde71f0088ae2a8ef",
+                "provided_contract_hash": "sha256:0a7321a6fe54d33962c7992530db780c1a2a8d96ec682c8ee81ff593069b01a4",
+                "public_contract_hash": "sha256:0a7321a6fe54d33962c7992530db780c1a2a8d96ec682c8ee81ff593069b01a4",
+                "refinement": "verified",
+                "refinement_procedure": "refinement_function_c2f6bc488ce5f3a3346a0007865059a8aaad08406bb8d10f158e37466ca206d9"
+              }
+            ],
+            "contract_ir": {
+              "6d209023cb6184e22f2e3ff1b9c10c6e1ddd9edb8aa5efe487cb2a7ca558b602": {
+                "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6": {
+                  "ensures": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": "!=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "or",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "!=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "a",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "or",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "2"
+                            }
+                          ],
+                          "op": "!=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "a",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "name": "b",
+                                  "op": "variable",
+                                  "type": "Int"
+                                }
+                              ],
+                              "op": "+",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "or",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "3"
+                            }
+                          ],
+                          "op": "!=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "args": [
+                                    {
+                                      "name": "a",
+                                      "op": "variable",
+                                      "type": "Int"
+                                    },
+                                    {
+                                      "name": "b",
+                                      "op": "variable",
+                                      "type": "Int"
+                                    }
+                                  ],
+                                  "op": "+",
+                                  "type": "Int"
+                                },
+                                {
+                                  "name": "c",
+                                  "op": "variable",
+                                  "type": "Int"
+                                }
+                              ],
+                              "op": "+",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "or",
+                      "type": "Bool"
+                    }
+                  ],
+                  "errors": {},
+                  "parameters": [
+                    {
+                      "name": "n",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "a",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "b",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "c",
+                      "type": "I64"
+                    }
+                  ],
+                  "requires": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "a",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "a",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "b",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "b",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "c",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "c",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            },
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "n",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "3"
+                            }
+                          ],
+                          "op": "<=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "returns": "I64",
+                  "schema": "llmlang-contract-ir/scalar-v1"
+                }
+              }
+            },
+            "diagnostic": "Coalescing blocks...\nInlining...\n\nVerifying body_function_c2f6bc488ce5f3a3346a0007865059a8aaad08406bb8d10f158e37466ca206d9 ...\n\nVerifying refinement_function_c2f6bc488ce5f3a3346a0007865059a8aaad08406bb8d10f158e37466ca206d9 ...\n\nBoogie program verifier finished with 2 verified, 0 errors",
+            "identities": {
+              "function_c2f6bc488ce5f3a3346a0007865059a8aaad08406bb8d10f158e37466ca206d9": {
+                "implementation_hash": "6d209023cb6184e22f2e3ff1b9c10c6e1ddd9edb8aa5efe487cb2a7ca558b602",
+                "provided_contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+                "required_or_public_contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6"
+              }
+            },
+            "no_behavioral_obligations": [],
+            "primitive_boundaries": [],
+            "scalar_status": "VERIFIED",
+            "status": "VERIFIED",
+            "timeout_seconds": 30,
+            "tools": {
+              "Boogie": {
+                "executable_sha256": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e",
+                "version": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft."
+              },
+              "Z3": {
+                "executable_sha256": "63b74f0b3fa6af4f2ce2cb5ee92f6e99156800b884c76c46c257c3990fa763ab",
+                "version": "Z3 version 4.13.3 - 64 bit"
+              }
+            }
+          }
+        },
+        "runs": [
+          {
+            "obligation": {
+              "caller_impl_hash": "6d209023cb6184e22f2e3ff1b9c10c6e1ddd9edb8aa5efe487cb2a7ca558b602",
+              "kind": "body_conformance",
+              "obligation_hash": "631907140173e4f871f11e4a6df1de0e12224b8e1ae138b44d9b2313c7f457a3",
+              "verification_context_hash": "8c8bf190781f47686f3b04e228587285d528e243eb130fc72769b9d58f0faa7f"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "obligation": {
+              "caller_impl_hash": "6d209023cb6184e22f2e3ff1b9c10c6e1ddd9edb8aa5efe487cb2a7ca558b602",
+              "kind": "public_refinement",
+              "obligation_hash": "ba871a3bf65735e56758e72ff2589ed465e2a0627fd52b116b7ed297ff050008",
+              "public_contract_hash": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+              "verification_context_hash": "064eb1b2a6fb6c57c7225db2777c0fb734d5e8e1faa8930ececa0184335694bf"
+            },
+            "status": "VERIFIED"
+          }
+        ]
+      },
+      "subject": {
+        "body": "{\n    if n <= 0 { return 0; }\n    if n == 1 { return a; }\n    if n == 2 { return a + b; }\n    return a + b + c;\n}",
+        "contract": "90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6",
+        "implementation": "6d209023cb6184e22f2e3ff1b9c10c6e1ddd9edb8aa5efe487cb2a7ca558b602",
+        "interface": "f7ca41ef1cdc59192c6ecdd596c0b2f7d9acf5015074b8ad6dfb794789cd175c",
+        "rules": [
+          [
+            "ensures",
+            "(n != 0 or result == 0)"
+          ],
+          [
+            "ensures",
+            "(n != 1 or result == a)"
+          ],
+          [
+            "ensures",
+            "(n != 2 or result == a + b)"
+          ],
+          [
+            "ensures",
+            "(n != 3 or result == a + b + c)"
+          ],
+          [
+            "requires",
+            "-1 <= a <= 1"
+          ],
+          [
+            "requires",
+            "-1 <= b <= 1"
+          ],
+          [
+            "requires",
+            "-1 <= c <= 1"
+          ],
+          [
+            "requires",
+            "0 <= n <= 3"
+          ]
+        ]
+      }
+    },
+    "typed_drop_last": {
+      "authoring_error": {
+        "code": "ValidationFailed",
+        "message": "floating contract \"90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6\" on \"9a3f0156802d18f430d261939ae5c1b83e23dc42a065127ba887eb026f091475\": expected a floating-point operand"
+      },
+      "declarations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "typed_drop_last_contract",
+          "op": "put_contract",
+          "rules": [
+            {
+              "kind": "requires",
+              "predicate": "0 <= n <= 3"
+            },
+            {
+              "kind": "requires",
+              "predicate": "-1 <= a <= 1"
+            },
+            {
+              "kind": "requires",
+              "predicate": "-1 <= b <= 1"
+            },
+            {
+              "kind": "requires",
+              "predicate": "-1 <= c <= 1"
+            },
+            {
+              "kind": "ensures",
+              "predicate": "(n != 0 or result == 0)"
+            },
+            {
+              "kind": "ensures",
+              "predicate": "(n != 1 or result == a)"
+            },
+            {
+              "kind": "ensures",
+              "predicate": "(n != 2 or result == a + b)"
+            },
+            {
+              "kind": "ensures",
+              "predicate": "(n != 3 or result == a + b + c)"
+            }
+          ]
+        },
+        {
+          "canonical_body": "{\n    if n < 0 || n > 3 { return 0; }\n    let data = [a, b, c];\n    let values = &data[..(n as Usize)];\n    let length = slice::len(values);\n    let mut i: Usize = 0;\n    let mut sum: I64 = 0;\n    while i + 1 < length {\n        sum = sum + values[i];\n        i = i + 1;\n    }\n    sum\n}",
+          "id": "typed_drop_last",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "typed_drop_last_contract"
+          },
+          "signature": "(n: I64, a: I64, b: I64, c: I64) -> I64"
+        },
+        {
+          "id": "typed_drop_last_api",
+          "name": "typed_drop_last",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "typed_drop_last_contract"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "typed_drop_last"
+          },
+          "interface": {
+            "local": "typed_drop_last_api"
+          },
+          "op": "bind"
+        },
+        {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_pob001_typed_drop_last"
+          },
+          "interface": {
+            "local": "typed_drop_last_api"
+          },
+          "op": "put_export"
+        }
+      ]
+    },
+    "typed_reference": {
+      "authoring_error": {
+        "code": "ValidationFailed",
+        "message": "floating contract \"90ec722c74fbc20e0a5703c67e04c03b6848046606bc4910dff7a0ac09b447d6\" on \"36e6efbaba617d63c1ef1124c0cdba5984d77cce28cd4333c78cb24a358e600d\": expected a floating-point operand"
+      },
+      "declarations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "typed_reference_contract",
+          "op": "put_contract",
+          "rules": [
+            {
+              "kind": "requires",
+              "predicate": "0 <= n <= 3"
+            },
+            {
+              "kind": "requires",
+              "predicate": "-1 <= a <= 1"
+            },
+            {
+              "kind": "requires",
+              "predicate": "-1 <= b <= 1"
+            },
+            {
+              "kind": "requires",
+              "predicate": "-1 <= c <= 1"
+            },
+            {
+              "kind": "ensures",
+              "predicate": "(n != 0 or result == 0)"
+            },
+            {
+              "kind": "ensures",
+              "predicate": "(n != 1 or result == a)"
+            },
+            {
+              "kind": "ensures",
+              "predicate": "(n != 2 or result == a + b)"
+            },
+            {
+              "kind": "ensures",
+              "predicate": "(n != 3 or result == a + b + c)"
+            }
+          ]
+        },
+        {
+          "canonical_body": "{\n    if n < 0 || n > 3 { return 0; }\n    let data = [a, b, c];\n    let values = &data[..(n as Usize)];\n    let length = slice::len(values);\n    let mut i: Usize = 0;\n    let mut sum: I64 = 0;\n    while i < length {\n        sum = sum + values[i];\n        i = i + 1;\n    }\n    sum\n}",
+          "id": "typed_reference",
+          "op": "put_function",
+          "provided_contract": {
+            "local": "typed_reference_contract"
+          },
+          "signature": "(n: I64, a: I64, b: I64, c: I64) -> I64"
+        },
+        {
+          "id": "typed_reference_api",
+          "name": "typed_reference",
+          "op": "put_interface",
+          "public_contract": {
+            "local": "typed_reference_contract"
+          }
+        },
+        {
+          "expected_implementation": null,
+          "implementation": {
+            "local": "typed_reference"
+          },
+          "interface": {
+            "local": "typed_reference_api"
+          },
+          "op": "bind"
+        },
+        {
+          "declaration": {
+            "abi": "linux-x86_64-sysv",
+            "symbol": "llmlang_c_pob001_typed_reference"
+          },
+          "interface": {
+            "local": "typed_reference_api"
+          },
+          "op": "put_export"
+        }
+      ]
+    }
+  },
+  "inputs": {
+    "bodies.json": "f4f5f19d07f4112927882a2c4c3e44d598191ef6c0e7b42129af2b406287a17f",
+    "check.py": "4ef13bc2165fc6fe0c451dbe46b14a394c64669732b2c0b8d18454febe98b8f0",
+    "protocol.json": "20d2e49e90aa71aa5951f175a298bc66f9fb522a1efd650eb042a165a566c10c"
+  },
+  "native": {
+    "modes": {
+      "O0": {
+        "artifact_bytes": 3939152,
+        "artifact_sha256": "0eadfcea2bd206b8ebeb28a05357aecdb6ce6ecafe40c218cb247087145c87b0",
+        "header_sha256": "3d44a4fec46c89a542d8ee16a1a9ca48285ddad9494bbd242a61fc1adfab3532",
+        "rows": {
+          "typed_drop_last": [
+            [
+              0,
+              -1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              0,
+              -1,
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              -1,
+              1,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              -1,
+              1,
+              -1,
+              0
+            ],
+            [
+              0,
+              -1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              -1,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              -1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              0,
+              1,
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              -1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              -1,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              -1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              1,
+              -1,
+              -1,
+              0,
+              0
+            ],
+            [
+              1,
+              -1,
+              -1,
+              1,
+              0
+            ],
+            [
+              1,
+              -1,
+              0,
+              -1,
+              0
+            ],
+            [
+              1,
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              -1,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              -1,
+              1,
+              -1,
+              0
+            ],
+            [
+              1,
+              -1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              -1,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              -1,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              -1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              1,
+              1,
+              -1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              -1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              -1,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              -1,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            [
+              2,
+              -1,
+              -1,
+              0,
+              -1
+            ],
+            [
+              2,
+              -1,
+              -1,
+              1,
+              -1
+            ],
+            [
+              2,
+              -1,
+              0,
+              -1,
+              -1
+            ],
+            [
+              2,
+              -1,
+              0,
+              0,
+              -1
+            ],
+            [
+              2,
+              -1,
+              0,
+              1,
+              -1
+            ],
+            [
+              2,
+              -1,
+              1,
+              -1,
+              -1
+            ],
+            [
+              2,
+              -1,
+              1,
+              0,
+              -1
+            ],
+            [
+              2,
+              -1,
+              1,
+              1,
+              -1
+            ],
+            [
+              2,
+              0,
+              -1,
+              -1,
+              0
+            ],
+            [
+              2,
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              -1,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              -1,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              -1,
+              -1,
+              1
+            ],
+            [
+              2,
+              1,
+              -1,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              -1,
+              1,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              -1,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              2,
+              1,
+              1,
+              -1,
+              1
+            ],
+            [
+              2,
+              1,
+              1,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              3,
+              -1,
+              -1,
+              -1,
+              -2
+            ],
+            [
+              3,
+              -1,
+              -1,
+              0,
+              -2
+            ],
+            [
+              3,
+              -1,
+              -1,
+              1,
+              -2
+            ],
+            [
+              3,
+              -1,
+              0,
+              -1,
+              -1
+            ],
+            [
+              3,
+              -1,
+              0,
+              0,
+              -1
+            ],
+            [
+              3,
+              -1,
+              0,
+              1,
+              -1
+            ],
+            [
+              3,
+              -1,
+              1,
+              -1,
+              0
+            ],
+            [
+              3,
+              -1,
+              1,
+              0,
+              0
+            ],
+            [
+              3,
+              -1,
+              1,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            [
+              3,
+              0,
+              -1,
+              0,
+              -1
+            ],
+            [
+              3,
+              0,
+              -1,
+              1,
+              -1
+            ],
+            [
+              3,
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              1,
+              -1,
+              1
+            ],
+            [
+              3,
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              3,
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              3,
+              1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              3,
+              1,
+              -1,
+              0,
+              0
+            ],
+            [
+              3,
+              1,
+              -1,
+              1,
+              0
+            ],
+            [
+              3,
+              1,
+              0,
+              -1,
+              1
+            ],
+            [
+              3,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              3,
+              1,
+              1,
+              -1,
+              2
+            ],
+            [
+              3,
+              1,
+              1,
+              0,
+              2
+            ],
+            [
+              3,
+              1,
+              1,
+              1,
+              2
+            ]
+          ],
+          "typed_reference": [
+            [
+              0,
+              -1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              0,
+              -1,
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              -1,
+              1,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              -1,
+              1,
+              -1,
+              0
+            ],
+            [
+              0,
+              -1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              -1,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              -1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              0,
+              1,
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              -1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              -1,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            [
+              1,
+              -1,
+              -1,
+              0,
+              -1
+            ],
+            [
+              1,
+              -1,
+              -1,
+              1,
+              -1
+            ],
+            [
+              1,
+              -1,
+              0,
+              -1,
+              -1
+            ],
+            [
+              1,
+              -1,
+              0,
+              0,
+              -1
+            ],
+            [
+              1,
+              -1,
+              0,
+              1,
+              -1
+            ],
+            [
+              1,
+              -1,
+              1,
+              -1,
+              -1
+            ],
+            [
+              1,
+              -1,
+              1,
+              0,
+              -1
+            ],
+            [
+              1,
+              -1,
+              1,
+              1,
+              -1
+            ],
+            [
+              1,
+              0,
+              -1,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              -1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              -1,
+              -1,
+              1
+            ],
+            [
+              1,
+              1,
+              -1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              -1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              -1,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              -1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              2,
+              -1,
+              -1,
+              -1,
+              -2
+            ],
+            [
+              2,
+              -1,
+              -1,
+              0,
+              -2
+            ],
+            [
+              2,
+              -1,
+              -1,
+              1,
+              -2
+            ],
+            [
+              2,
+              -1,
+              0,
+              -1,
+              -1
+            ],
+            [
+              2,
+              -1,
+              0,
+              0,
+              -1
+            ],
+            [
+              2,
+              -1,
+              0,
+              1,
+              -1
+            ],
+            [
+              2,
+              -1,
+              1,
+              -1,
+              0
+            ],
+            [
+              2,
+              -1,
+              1,
+              0,
+              0
+            ],
+            [
+              2,
+              -1,
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            [
+              2,
+              0,
+              -1,
+              0,
+              -1
+            ],
+            [
+              2,
+              0,
+              -1,
+              1,
+              -1
+            ],
+            [
+              2,
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              -1,
+              1
+            ],
+            [
+              2,
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              2,
+              1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              2,
+              1,
+              -1,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              -1,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              0,
+              -1,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              2,
+              1,
+              1,
+              -1,
+              2
+            ],
+            [
+              2,
+              1,
+              1,
+              0,
+              2
+            ],
+            [
+              2,
+              1,
+              1,
+              1,
+              2
+            ],
+            [
+              3,
+              -1,
+              -1,
+              -1,
+              -3
+            ],
+            [
+              3,
+              -1,
+              -1,
+              0,
+              -2
+            ],
+            [
+              3,
+              -1,
+              -1,
+              1,
+              -1
+            ],
+            [
+              3,
+              -1,
+              0,
+              -1,
+              -2
+            ],
+            [
+              3,
+              -1,
+              0,
+              0,
+              -1
+            ],
+            [
+              3,
+              -1,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              -1,
+              1,
+              -1,
+              -1
+            ],
+            [
+              3,
+              -1,
+              1,
+              0,
+              0
+            ],
+            [
+              3,
+              -1,
+              1,
+              1,
+              1
+            ],
+            [
+              3,
+              0,
+              -1,
+              -1,
+              -2
+            ],
+            [
+              3,
+              0,
+              -1,
+              0,
+              -1
+            ],
+            [
+              3,
+              0,
+              -1,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              -1,
+              -1
+            ],
+            [
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              3,
+              0,
+              1,
+              -1,
+              0
+            ],
+            [
+              3,
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              3,
+              0,
+              1,
+              1,
+              2
+            ],
+            [
+              3,
+              1,
+              -1,
+              -1,
+              -1
+            ],
+            [
+              3,
+              1,
+              -1,
+              0,
+              0
+            ],
+            [
+              3,
+              1,
+              -1,
+              1,
+              1
+            ],
+            [
+              3,
+              1,
+              0,
+              -1,
+              0
+            ],
+            [
+              3,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              1,
+              0,
+              1,
+              2
+            ],
+            [
+              3,
+              1,
+              1,
+              -1,
+              1
+            ],
+            [
+              3,
+              1,
+              1,
+              0,
+              2
+            ],
+            [
+              3,
+              1,
+              1,
+              1,
+              3
+            ]
+          ]
+        },
+        "verification_status": "unchecked"
+      },
+      "O3": {
+        "artifact_bytes": 3938560,
+        "artifact_sha256": "b2784de1819f1e25e1a402931fed3be4ffd0f32c7a7d9ae0e7e53810aeac45fe",
+        "header_sha256": "3d44a4fec46c89a542d8ee16a1a9ca48285ddad9494bbd242a61fc1adfab3532",
+        "rows": {
+          "typed_drop_last": [
+            [
+              0,
+              -1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              0,
+              -1,
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              -1,
+              1,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              -1,
+              1,
+              -1,
+              0
+            ],
+            [
+              0,
+              -1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              -1,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              -1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              0,
+              1,
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              -1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              -1,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              -1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              1,
+              -1,
+              -1,
+              0,
+              0
+            ],
+            [
+              1,
+              -1,
+              -1,
+              1,
+              0
+            ],
+            [
+              1,
+              -1,
+              0,
+              -1,
+              0
+            ],
+            [
+              1,
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              -1,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              -1,
+              1,
+              -1,
+              0
+            ],
+            [
+              1,
+              -1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              -1,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              -1,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              -1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              1,
+              1,
+              -1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              -1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              -1,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              -1,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            [
+              2,
+              -1,
+              -1,
+              0,
+              -1
+            ],
+            [
+              2,
+              -1,
+              -1,
+              1,
+              -1
+            ],
+            [
+              2,
+              -1,
+              0,
+              -1,
+              -1
+            ],
+            [
+              2,
+              -1,
+              0,
+              0,
+              -1
+            ],
+            [
+              2,
+              -1,
+              0,
+              1,
+              -1
+            ],
+            [
+              2,
+              -1,
+              1,
+              -1,
+              -1
+            ],
+            [
+              2,
+              -1,
+              1,
+              0,
+              -1
+            ],
+            [
+              2,
+              -1,
+              1,
+              1,
+              -1
+            ],
+            [
+              2,
+              0,
+              -1,
+              -1,
+              0
+            ],
+            [
+              2,
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              -1,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              -1,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              -1,
+              -1,
+              1
+            ],
+            [
+              2,
+              1,
+              -1,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              -1,
+              1,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              -1,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              2,
+              1,
+              1,
+              -1,
+              1
+            ],
+            [
+              2,
+              1,
+              1,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              3,
+              -1,
+              -1,
+              -1,
+              -2
+            ],
+            [
+              3,
+              -1,
+              -1,
+              0,
+              -2
+            ],
+            [
+              3,
+              -1,
+              -1,
+              1,
+              -2
+            ],
+            [
+              3,
+              -1,
+              0,
+              -1,
+              -1
+            ],
+            [
+              3,
+              -1,
+              0,
+              0,
+              -1
+            ],
+            [
+              3,
+              -1,
+              0,
+              1,
+              -1
+            ],
+            [
+              3,
+              -1,
+              1,
+              -1,
+              0
+            ],
+            [
+              3,
+              -1,
+              1,
+              0,
+              0
+            ],
+            [
+              3,
+              -1,
+              1,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            [
+              3,
+              0,
+              -1,
+              0,
+              -1
+            ],
+            [
+              3,
+              0,
+              -1,
+              1,
+              -1
+            ],
+            [
+              3,
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              1,
+              -1,
+              1
+            ],
+            [
+              3,
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              3,
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              3,
+              1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              3,
+              1,
+              -1,
+              0,
+              0
+            ],
+            [
+              3,
+              1,
+              -1,
+              1,
+              0
+            ],
+            [
+              3,
+              1,
+              0,
+              -1,
+              1
+            ],
+            [
+              3,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              3,
+              1,
+              1,
+              -1,
+              2
+            ],
+            [
+              3,
+              1,
+              1,
+              0,
+              2
+            ],
+            [
+              3,
+              1,
+              1,
+              1,
+              2
+            ]
+          ],
+          "typed_reference": [
+            [
+              0,
+              -1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              0,
+              -1,
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              -1,
+              1,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              -1,
+              1,
+              -1,
+              0
+            ],
+            [
+              0,
+              -1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              -1,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              -1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              -1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              0,
+              1,
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              -1,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              -1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              -1,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            [
+              1,
+              -1,
+              -1,
+              0,
+              -1
+            ],
+            [
+              1,
+              -1,
+              -1,
+              1,
+              -1
+            ],
+            [
+              1,
+              -1,
+              0,
+              -1,
+              -1
+            ],
+            [
+              1,
+              -1,
+              0,
+              0,
+              -1
+            ],
+            [
+              1,
+              -1,
+              0,
+              1,
+              -1
+            ],
+            [
+              1,
+              -1,
+              1,
+              -1,
+              -1
+            ],
+            [
+              1,
+              -1,
+              1,
+              0,
+              -1
+            ],
+            [
+              1,
+              -1,
+              1,
+              1,
+              -1
+            ],
+            [
+              1,
+              0,
+              -1,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              -1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              -1,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              -1,
+              -1,
+              1
+            ],
+            [
+              1,
+              1,
+              -1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              -1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              -1,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              -1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              2,
+              -1,
+              -1,
+              -1,
+              -2
+            ],
+            [
+              2,
+              -1,
+              -1,
+              0,
+              -2
+            ],
+            [
+              2,
+              -1,
+              -1,
+              1,
+              -2
+            ],
+            [
+              2,
+              -1,
+              0,
+              -1,
+              -1
+            ],
+            [
+              2,
+              -1,
+              0,
+              0,
+              -1
+            ],
+            [
+              2,
+              -1,
+              0,
+              1,
+              -1
+            ],
+            [
+              2,
+              -1,
+              1,
+              -1,
+              0
+            ],
+            [
+              2,
+              -1,
+              1,
+              0,
+              0
+            ],
+            [
+              2,
+              -1,
+              1,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            [
+              2,
+              0,
+              -1,
+              0,
+              -1
+            ],
+            [
+              2,
+              0,
+              -1,
+              1,
+              -1
+            ],
+            [
+              2,
+              0,
+              0,
+              -1,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              1,
+              -1,
+              1
+            ],
+            [
+              2,
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              1,
+              1,
+              1
+            ],
+            [
+              2,
+              1,
+              -1,
+              -1,
+              0
+            ],
+            [
+              2,
+              1,
+              -1,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              -1,
+              1,
+              0
+            ],
+            [
+              2,
+              1,
+              0,
+              -1,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              2,
+              1,
+              1,
+              -1,
+              2
+            ],
+            [
+              2,
+              1,
+              1,
+              0,
+              2
+            ],
+            [
+              2,
+              1,
+              1,
+              1,
+              2
+            ],
+            [
+              3,
+              -1,
+              -1,
+              -1,
+              -3
+            ],
+            [
+              3,
+              -1,
+              -1,
+              0,
+              -2
+            ],
+            [
+              3,
+              -1,
+              -1,
+              1,
+              -1
+            ],
+            [
+              3,
+              -1,
+              0,
+              -1,
+              -2
+            ],
+            [
+              3,
+              -1,
+              0,
+              0,
+              -1
+            ],
+            [
+              3,
+              -1,
+              0,
+              1,
+              0
+            ],
+            [
+              3,
+              -1,
+              1,
+              -1,
+              -1
+            ],
+            [
+              3,
+              -1,
+              1,
+              0,
+              0
+            ],
+            [
+              3,
+              -1,
+              1,
+              1,
+              1
+            ],
+            [
+              3,
+              0,
+              -1,
+              -1,
+              -2
+            ],
+            [
+              3,
+              0,
+              -1,
+              0,
+              -1
+            ],
+            [
+              3,
+              0,
+              -1,
+              1,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              -1,
+              -1
+            ],
+            [
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              3,
+              0,
+              1,
+              -1,
+              0
+            ],
+            [
+              3,
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              3,
+              0,
+              1,
+              1,
+              2
+            ],
+            [
+              3,
+              1,
+              -1,
+              -1,
+              -1
+            ],
+            [
+              3,
+              1,
+              -1,
+              0,
+              0
+            ],
+            [
+              3,
+              1,
+              -1,
+              1,
+              1
+            ],
+            [
+              3,
+              1,
+              0,
+              -1,
+              0
+            ],
+            [
+              3,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              3,
+              1,
+              0,
+              1,
+              2
+            ],
+            [
+              3,
+              1,
+              1,
+              -1,
+              1
+            ],
+            [
+              3,
+              1,
+              1,
+              0,
+              2
+            ],
+            [
+              3,
+              1,
+              1,
+              1,
+              3
+            ]
+          ]
+        },
+        "verification_status": "unchecked"
+      }
+    },
+    "report": {
+      "ok": true,
+      "report": {
+        "checks": [],
+        "no_behavioral_obligations": [
+          "7a644008e72efbc28a4d9d8975c3fb119791698375ea8e38607c37cc92b0791a",
+          "93d8a89b679ce6fb0f3a55ab2bccbc7bcf0e121b159fa80a14f2ac4acbef1b66"
+        ],
+        "primitive_boundaries": [],
+        "status": "NO_OBLIGATIONS"
+      }
+    },
+    "subjects": {
+      "typed_drop_last": {
+        "body": "{\n    if n < 0 || n > 3 { return 0; }\n    let data = [a, b, c];\n    let values = &data[..(n as Usize)];\n    let length = slice::len(values);\n    let mut i: Usize = 0;\n    let mut sum: I64 = 0;\n    while i + 1 < length {\n        sum = sum + values[i];\n        i = i + 1;\n    }\n    sum\n}",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "93d8a89b679ce6fb0f3a55ab2bccbc7bcf0e121b159fa80a14f2ac4acbef1b66",
+        "interface": "eda615da2a015b6e845efe988289850c1e85beec66e0398c36c90f7320da9b34",
+        "rules": []
+      },
+      "typed_reference": {
+        "body": "{\n    if n < 0 || n > 3 { return 0; }\n    let data = [a, b, c];\n    let values = &data[..(n as Usize)];\n    let length = slice::len(values);\n    let mut i: Usize = 0;\n    let mut sum: I64 = 0;\n    while i < length {\n        sum = sum + values[i];\n        i = i + 1;\n    }\n    sum\n}",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "implementation": "7a644008e72efbc28a4d9d8975c3fb119791698375ea8e38607c37cc92b0791a",
+        "interface": "d4feff804d3c6fed08351869c9fdd9da38839f40d9f7a8d9724f65f29fc54012",
+        "rules": []
+      }
+    }
+  },
+  "sources": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-GUARDED-INDEX-01/capture-z3.sh": "63b74f0b3fa6af4f2ce2cb5ee92f6e99156800b884c76c46c257c3990fa763ab",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-001.json": "dbdae8416e4139b9a1f05ac68d44b13d1f66b31abe1bf8e84ed7a0bd2356834c",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "tools": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+  },
+  "versions": {
+    "python": "3.12.14",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "z3": "Z3 version 4.13.3 - 64 bit"
+  },
+  "wire": [
+    "2706b3c38eda1909e005eb0a59f9192a4fa6e90db21f2c0249abbf9d97a27112.bpl",
+    "7223be94e71ba4cb968e313b57969a576b08b521abc8deed0f56313c78531bfb.smt2",
+    "7223be94e71ba4cb968e313b57969a576b08b521abc8deed0f56313c78531bfb.smt2",
+    "732f2de84cec601c9ab7b536f2f5b79754018d6de2b94e15fec1f6068ab243c3.smt2",
+    "732f2de84cec601c9ab7b536f2f5b79754018d6de2b94e15fec1f6068ab243c3.smt2",
+    "77cf01e51c0b6a42fd384a763766cbdba4fb8a37829af26cd04e44a221eaa6c2.bpl",
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.smt2",
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.smt2",
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.smt2",
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.smt2"
+  ]
+}

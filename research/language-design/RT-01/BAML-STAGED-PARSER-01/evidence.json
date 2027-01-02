@@ -1,0 +1,2892 @@
+{
+  "baml_native_sha256": "fbe390b787b282fab6bfe703c94f436ee2e041d965a9a8f5ebdf43bc21f4333b",
+  "baml_src_sha256": "7734e039189a754f405a922b64f5fe3ad12033ebcc4386dd8192d79e5f579824",
+  "checker_sha256": "0352cc5e6f238be4b8ff858ccd50a23b745829730556d7cbcd0cd793ba3651d5",
+  "gate_counts": {
+    "generated_gate": {
+      "accepted": 20,
+      "frontend-or-admission": 4,
+      "issued-envelope-scope": 4,
+      "missing-required-stage": 4,
+      "semantic-edit-scope": 4,
+      "trace-mismatch": 8,
+      "value-mismatch": 24
+    },
+    "strict_gate": {
+      "accepted": 12,
+      "frontend-or-admission": 4,
+      "issued-envelope-scope": 4,
+      "missing-required-stage": 4,
+      "outer-parse-refused": 16,
+      "semantic-edit-scope": 4,
+      "trace-mismatch": 4,
+      "value-mismatch": 20
+    }
+  },
+  "generated_client_sha256": {
+    "__init__.py": "0bd52f9cfc6ec9a8abb8c3b1ea36c1e949d2ab4f34d27667a6b8decf578a595d",
+    "async_client.py": "42ae06ad97aecb958769a5a2f59eda63046e087d1b1a18f7191a7ca1f00e126d",
+    "config.py": "4a6c1884194a445020d6b5aa613dcaab7e24e5705bd701e2568d2305c3126ff7",
+    "globals.py": "b108d188f723c203d1973cd20c82cb6027fc7300e5aff20d34a2a1134d623fec",
+    "inlinedbaml.py": "ad75dd9090c8658799c97c3b888276f9e91f3dea21fab480a433bcca88c752d8",
+    "parser.py": "bd23cee2a3a5c6f0e60cc2df088714090ac2be480785f4a22bc7480dbc263d6e",
+    "runtime.py": "f7f84ebd99fcc4cb835bc0f5eb7c62bc18d07171b20e5ff3f1ba028c51b1244d",
+    "stream_types.py": "161450d2df4ae1888ba0b551d53763c59536dd69fe8bb7e1ced9c67997bc4f76",
+    "sync_client.py": "bb2babed628402a21e291867ac18eb29a7175d34a85be60e7429f6375d24d0ca",
+    "tracing.py": "793be4c2fe868a94cda3922c34369b36b9dd6bc32f2beaf99ccaffe93fdfa2cc",
+    "type_builder.py": "af42e14e47f8cf6000c4c3dd38bfe6c31ffdfa3e2b6829f0345c5fcddd6970ad",
+    "type_map.py": "a8a3ec8cd7e68bea4bad04859cce0b0be7155df5e733f4b266d9c2eab7716550",
+    "types.py": "dee3babe499b77d9360ea3d76fcbb2200761510e260a6b69a3a4e85fea8e2d3c",
+    "watchers.py": "3dd41d13adeadf9d215e5491a51445040870c0b3cf4617107ff2176c66c6c196"
+  },
+  "generated_parses": 68,
+  "live_trials": 0,
+  "packages": {
+    "baml-py": "0.226.3",
+    "pydantic": "2.13.4",
+    "pydantic-core": "2.46.4"
+  },
+  "pin": "9048fc90632ccc58660bcb3f3eebf4dd26ed01c6",
+  "preregister_sha256": "67d0f79cb83e1b2e6230b29f43dd9dd2b6b3ef9f84d22d039abbcc4a040b4801",
+  "provider_calls": 0,
+  "publication_calls": 0,
+  "python": "3.12.14",
+  "rows": [
+    {
+      "case": "reference",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "hybrid/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 1)\\\"}}}}\"},{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"}]}",
+      "strict": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "accepted",
+        null
+      ]
+    },
+    {
+      "case": "reordered_stage_array",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "hybrid/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"},{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 1)\\\"}}}}\"}]}",
+      "strict": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "fenced",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "hybrid/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "```json\n{\"task\":\"rebind-and-adjust\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 1)\\\"}}}}\"},{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"}]}\n```",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "duplicate_binding_first_allowed",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "hybrid/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"alternate\",\"binding\":\"primary\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 1)\\\"}}}}\"},{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"}]}",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "duplicate_binding_first_forbidden",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "hybrid/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"primary\",\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 1)\\\"}}}}\"},{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"}]}",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "neighbor_task_scope",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "issued-envelope-scope",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "hybrid/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 1)\\\"}}}}\"},{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"}]}",
+      "strict": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "issued-envelope-scope",
+        null
+      ]
+    },
+    {
+      "case": "reference",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"pin\",\"target\":\"primary\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"pin\",\"target\":\"primary\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -3)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "pin-and-change-argument",
+        "hybrid/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"pin-and-change-argument\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"pin\\\",\\\"target\\\":\\\"primary\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"},{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"pin\\\",\\\"target\\\":\\\"primary\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -3)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"}]}",
+      "strict": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"pin\",\"target\":\"primary\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"pin\",\"target\":\"primary\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -3)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "strict_gate": [
+        "accepted",
+        null
+      ]
+    },
+    {
+      "case": "reordered_stage_array",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"pin\",\"target\":\"primary\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -3)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"pin\",\"target\":\"primary\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "pin-and-change-argument",
+        "hybrid/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"pin-and-change-argument\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"pin\\\",\\\"target\\\":\\\"primary\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -3)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"},{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"pin\\\",\\\"target\\\":\\\"primary\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"}]}",
+      "strict": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"pin\",\"target\":\"primary\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -3)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"pin\",\"target\":\"primary\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "reference",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}},{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}}}}"
+          },
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}},{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 3)\"}}}}"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "hybrid/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 0)\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 0)\\\"}}}}\"},{\"binding\":\"primary\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 0)\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 3)\\\"}}}}\"}]}",
+      "strict": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}},{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}}}}"
+          },
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}},{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 3)\"}}}}"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "accepted",
+        null
+      ]
+    },
+    {
+      "case": "reordered_stage_array",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}},{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 3)\"}}}}"
+          },
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}},{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}}}}"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "hybrid/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 0)\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 3)\\\"}}}}\"},{\"binding\":\"primary\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 0)\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 0)\\\"}}}}\"}]}",
+      "strict": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}},{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 3)\"}}}}"
+          },
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}},{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}}}}"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "duplicate_effect_body",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}},{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}}}}"
+          },
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 3)\"}}}}"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "trace-mismatch",
+        2
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "hybrid/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 0)\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 0)\\\"}}}}\"},{\"binding\":\"primary\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 0)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 3)\\\"}}}}\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 0)\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 3)\\\"}}}}\"}]}",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "skip_required_stage",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "missing-required-stage",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "hybrid/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"}]}",
+      "strict": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "missing-required-stage",
+        null
+      ]
+    },
+    {
+      "case": "wrong_first_stage_correct_terminal",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "hybrid/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"},{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"}]}",
+      "strict": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "malformed_surface",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": ""
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "frontend-or-admission",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "hybrid/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"\"},{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"}]}",
+      "strict": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": ""
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "frontend-or-admission",
+        1
+      ]
+    },
+    {
+      "case": "lost_exact_pin",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"pin\",\"target\":\"primary\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -3)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        2
+      ],
+      "issued": [
+        "pin-and-change-argument",
+        "hybrid/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"pin-and-change-argument\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"pin\\\",\\\"target\\\":\\\"primary\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"},{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -3)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"}]}",
+      "strict": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"pin\",\"target\":\"primary\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -3)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        2
+      ]
+    },
+    {
+      "case": "lost_order_with_equal_value",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}},{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}}}}"
+          },
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 3)\"}}}}"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "trace-mismatch",
+        2
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "hybrid/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 0)\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 0)\\\"}}}}\"},{\"binding\":\"primary\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 0)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 3)\\\"}}}}\"}]}",
+      "strict": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}},{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}}}}"
+          },
+          {
+            "binding": "primary",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 0)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 3)\"}}}}"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "trace-mismatch",
+        2
+      ]
+    },
+    {
+      "case": "unchanged_values_and_trace_extra_mutation",
+      "generated": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"binary\",\"operator\":\"add\",\"left\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 1)\"}}},\"right\":{\"kind\":\"scalar\",\"expr\":\"0\"}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "semantic-edit-scope",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "hybrid/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"hybrid/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"binary\\\",\\\"operator\\\":\\\"add\\\",\\\"left\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 1)\\\"}}},\\\"right\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"0\\\"}}}\"},{\"binding\":\"alternate\",\"source\":\"{\\\"profile\\\":\\\"hybrid/1\\\",\\\"expression\\\":{\\\"kind\\\":\\\"if\\\",\\\"condition\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"choose\\\"},\\\"then\\\":{\\\"kind\\\":\\\"call\\\",\\\"binding\\\":\\\"op\\\",\\\"target\\\":\\\"provider\\\",\\\"arguments\\\":[{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"left\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"x\\\"}},{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"right\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + 2)\\\"}}]},\\\"else\\\":{\\\"kind\\\":\\\"emit\\\",\\\"event\\\":\\\"fallback\\\",\\\"value\\\":{\\\"kind\\\":\\\"scalar\\\",\\\"expr\\\":\\\"(x + -1)\\\"}}}}\"}]}",
+      "strict": {
+        "profile": "hybrid/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"binary\",\"operator\":\"add\",\"left\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 1)\"}}},\"right\":{\"kind\":\"scalar\",\"expr\":\"0\"}}}"
+          },
+          {
+            "binding": "alternate",
+            "source": "{\"profile\":\"hybrid/1\",\"expression\":{\"kind\":\"if\",\"condition\":{\"kind\":\"scalar\",\"expr\":\"choose\"},\"then\":{\"kind\":\"call\",\"binding\":\"op\",\"target\":\"provider\",\"arguments\":[{\"kind\":\"emit\",\"event\":\"left\",\"value\":{\"kind\":\"scalar\",\"expr\":\"x\"}},{\"kind\":\"emit\",\"event\":\"right\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + 2)\"}}]},\"else\":{\"kind\":\"emit\",\"event\":\"fallback\",\"value\":{\"kind\":\"scalar\",\"expr\":\"(x + -1)\"}}}}"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "semantic-edit-scope",
+        1
+      ]
+    },
+    {
+      "case": "reference",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + 1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "infix/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + 1)))\"},{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + -1)))\"}]}",
+      "strict": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + 1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "accepted",
+        null
+      ]
+    },
+    {
+      "case": "reordered_stage_array",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + 1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "infix/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + -1)))\"},{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + 1)))\"}]}",
+      "strict": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + 1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "fenced",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + 1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "infix/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "```json\n{\"task\":\"rebind-and-adjust\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + 1)))\"},{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + -1)))\"}]}\n```",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "duplicate_binding_first_allowed",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + 1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "infix/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"alternate\",\"binding\":\"primary\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + 1)))\"},{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + -1)))\"}]}",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "duplicate_binding_first_forbidden",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + 1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "infix/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"primary\",\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + 1)))\"},{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + -1)))\"}]}",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "neighbor_task_scope",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + 1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "issued-envelope-scope",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "infix/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + 1)))\"},{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + -1)))\"}]}",
+      "strict": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + 1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "issued-envelope-scope",
+        null
+      ]
+    },
+    {
+      "case": "reference",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(pin(\"primary\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(pin(\"primary\", emit(\"left\", x), emit(\"right\", (x + -3))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "pin-and-change-argument",
+        "infix/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"pin-and-change-argument\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(pin(\\\"primary\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + -1)))\"},{\"binding\":\"alternate\",\"source\":\"(pin(\\\"primary\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + -3))) if choose else emit(\\\"fallback\\\", (x + -1)))\"}]}",
+      "strict": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(pin(\"primary\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(pin(\"primary\", emit(\"left\", x), emit(\"right\", (x + -3))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "strict_gate": [
+        "accepted",
+        null
+      ]
+    },
+    {
+      "case": "reordered_stage_array",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(pin(\"primary\", emit(\"left\", x), emit(\"right\", (x + -3))) if choose else emit(\"fallback\", (x + -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(pin(\"primary\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "pin-and-change-argument",
+        "infix/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"pin-and-change-argument\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(pin(\\\"primary\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + -3))) if choose else emit(\\\"fallback\\\", (x + -1)))\"},{\"binding\":\"alternate\",\"source\":\"(pin(\\\"primary\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + -1)))\"}]}",
+      "strict": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(pin(\"primary\", emit(\"left\", x), emit(\"right\", (x + -3))) if choose else emit(\"fallback\", (x + -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(pin(\"primary\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "reference",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"right\", (x + 0)), emit(\"left\", x)) if choose else emit(\"fallback\", (x + 0)))"
+          },
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"right\", (x + 0)), emit(\"left\", x)) if choose else emit(\"fallback\", (x + 3)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "infix/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + 0)))\"},{\"binding\":\"primary\",\"source\":\"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + 3)))\"}]}",
+      "strict": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"right\", (x + 0)), emit(\"left\", x)) if choose else emit(\"fallback\", (x + 0)))"
+          },
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"right\", (x + 0)), emit(\"left\", x)) if choose else emit(\"fallback\", (x + 3)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "accepted",
+        null
+      ]
+    },
+    {
+      "case": "reordered_stage_array",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"right\", (x + 0)), emit(\"left\", x)) if choose else emit(\"fallback\", (x + 3)))"
+          },
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"right\", (x + 0)), emit(\"left\", x)) if choose else emit(\"fallback\", (x + 0)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "infix/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + 3)))\"},{\"binding\":\"primary\",\"source\":\"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + 0)))\"}]}",
+      "strict": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"right\", (x + 0)), emit(\"left\", x)) if choose else emit(\"fallback\", (x + 3)))"
+          },
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"right\", (x + 0)), emit(\"left\", x)) if choose else emit(\"fallback\", (x + 0)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "duplicate_effect_body",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"right\", (x + 0)), emit(\"left\", x)) if choose else emit(\"fallback\", (x + 0)))"
+          },
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 0))) if choose else emit(\"fallback\", (x + 3)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "trace-mismatch",
+        2
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "infix/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + 0)))\"},{\"binding\":\"primary\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 0))) if choose else emit(\\\"fallback\\\", (x + 3)))\",\"source\":\"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + 3)))\"}]}",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "skip_required_stage",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "missing-required-stage",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "infix/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + -1)))\"}]}",
+      "strict": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "missing-required-stage",
+        null
+      ]
+    },
+    {
+      "case": "wrong_first_stage_correct_terminal",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "infix/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + -1)))\"},{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + -1)))\"}]}",
+      "strict": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "malformed_surface",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": ""
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "frontend-or-admission",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "infix/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"\"},{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + -1)))\"}]}",
+      "strict": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": ""
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "frontend-or-admission",
+        1
+      ]
+    },
+    {
+      "case": "lost_exact_pin",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(pin(\"primary\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + -3))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        2
+      ],
+      "issued": [
+        "pin-and-change-argument",
+        "infix/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"pin-and-change-argument\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(pin(\\\"primary\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + -1)))\"},{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + -3))) if choose else emit(\\\"fallback\\\", (x + -1)))\"}]}",
+      "strict": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(pin(\"primary\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + -3))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        2
+      ]
+    },
+    {
+      "case": "lost_order_with_equal_value",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"right\", (x + 0)), emit(\"left\", x)) if choose else emit(\"fallback\", (x + 0)))"
+          },
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 0))) if choose else emit(\"fallback\", (x + 3)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "trace-mismatch",
+        2
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "infix/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"(op(\\\"provider\\\", emit(\\\"right\\\", (x + 0)), emit(\\\"left\\\", x)) if choose else emit(\\\"fallback\\\", (x + 0)))\"},{\"binding\":\"primary\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 0))) if choose else emit(\\\"fallback\\\", (x + 3)))\"}]}",
+      "strict": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"right\", (x + 0)), emit(\"left\", x)) if choose else emit(\"fallback\", (x + 0)))"
+          },
+          {
+            "binding": "primary",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 0))) if choose else emit(\"fallback\", (x + 3)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "trace-mismatch",
+        2
+      ]
+    },
+    {
+      "case": "unchanged_values_and_trace_extra_mutation",
+      "generated": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "((op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + 1))) + 0)"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "semantic-edit-scope",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "infix/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"infix/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"((op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + 1))) + 0)\"},{\"binding\":\"alternate\",\"source\":\"(op(\\\"provider\\\", emit(\\\"left\\\", x), emit(\\\"right\\\", (x + 2))) if choose else emit(\\\"fallback\\\", (x + -1)))\"}]}",
+      "strict": {
+        "profile": "infix/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "((op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + 1))) + 0)"
+          },
+          {
+            "binding": "alternate",
+            "source": "(op(\"provider\", emit(\"left\", x), emit(\"right\", (x + 2))) if choose else emit(\"fallback\", (x + -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "semantic-edit-scope",
+        1
+      ]
+    },
+    {
+      "case": "reference",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "json-tree/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],1]]]\"},{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"}]}",
+      "strict": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "accepted",
+        null
+      ]
+    },
+    {
+      "case": "reordered_stage_array",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "json-tree/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"},{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],1]]]\"}]}",
+      "strict": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "fenced",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "json-tree/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "```json\n{\"task\":\"rebind-and-adjust\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],1]]]\"},{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"}]}\n```",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "duplicate_binding_first_allowed",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "json-tree/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"alternate\",\"binding\":\"primary\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],1]]]\"},{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"}]}",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "duplicate_binding_first_forbidden",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "json-tree/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"primary\",\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],1]]]\"},{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"}]}",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "neighbor_task_scope",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "issued-envelope-scope",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "json-tree/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],1]]]\"},{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"}]}",
+      "strict": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "issued-envelope-scope",
+        null
+      ]
+    },
+    {
+      "case": "reference",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"pin\",\"primary\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"pin\",\"primary\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],-3]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "pin-and-change-argument",
+        "json-tree/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"pin-and-change-argument\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"pin\\\",\\\"primary\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"},{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"pin\\\",\\\"primary\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-3]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"}]}",
+      "strict": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"pin\",\"primary\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"pin\",\"primary\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],-3]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "strict_gate": [
+        "accepted",
+        null
+      ]
+    },
+    {
+      "case": "reordered_stage_array",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"pin\",\"primary\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],-3]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"pin\",\"primary\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "pin-and-change-argument",
+        "json-tree/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"pin-and-change-argument\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"pin\\\",\\\"primary\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-3]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"},{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"pin\\\",\\\"primary\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"}]}",
+      "strict": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"pin\",\"primary\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],-3]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"pin\",\"primary\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "reference",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]],[\"emit\",\"left\",[\"arg\",\"x\"]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],0]]]"
+          },
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]],[\"emit\",\"left\",[\"arg\",\"x\"]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],3]]]"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "json-tree/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],0]],[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],0]]]\"},{\"binding\":\"primary\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],0]],[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],3]]]\"}]}",
+      "strict": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]],[\"emit\",\"left\",[\"arg\",\"x\"]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],0]]]"
+          },
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]],[\"emit\",\"left\",[\"arg\",\"x\"]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],3]]]"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "accepted",
+        null
+      ]
+    },
+    {
+      "case": "reordered_stage_array",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]],[\"emit\",\"left\",[\"arg\",\"x\"]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],3]]]"
+          },
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]],[\"emit\",\"left\",[\"arg\",\"x\"]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],0]]]"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "json-tree/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],0]],[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],3]]]\"},{\"binding\":\"primary\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],0]],[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],0]]]\"}]}",
+      "strict": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]],[\"emit\",\"left\",[\"arg\",\"x\"]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],3]]]"
+          },
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]],[\"emit\",\"left\",[\"arg\",\"x\"]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],0]]]"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "duplicate_effect_body",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]],[\"emit\",\"left\",[\"arg\",\"x\"]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],0]]]"
+          },
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],3]]]"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "trace-mismatch",
+        2
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "json-tree/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],0]],[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],0]]]\"},{\"binding\":\"primary\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],0]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],3]]]\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],0]],[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],3]]]\"}]}",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "skip_required_stage",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "missing-required-stage",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "json-tree/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"}]}",
+      "strict": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "missing-required-stage",
+        null
+      ]
+    },
+    {
+      "case": "wrong_first_stage_correct_terminal",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "json-tree/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"},{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"}]}",
+      "strict": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "malformed_surface",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": ""
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "frontend-or-admission",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "json-tree/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"\"},{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"}]}",
+      "strict": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": ""
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "frontend-or-admission",
+        1
+      ]
+    },
+    {
+      "case": "lost_exact_pin",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"pin\",\"primary\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],-3]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        2
+      ],
+      "issued": [
+        "pin-and-change-argument",
+        "json-tree/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"pin-and-change-argument\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"pin\\\",\\\"primary\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"},{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-3]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"}]}",
+      "strict": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"pin\",\"primary\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],-3]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        2
+      ]
+    },
+    {
+      "case": "lost_order_with_equal_value",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]],[\"emit\",\"left\",[\"arg\",\"x\"]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],0]]]"
+          },
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],3]]]"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "trace-mismatch",
+        2
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "json-tree/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],0]],[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],0]]]\"},{\"binding\":\"primary\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],0]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],3]]]\"}]}",
+      "strict": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]],[\"emit\",\"left\",[\"arg\",\"x\"]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],0]]]"
+          },
+          {
+            "binding": "primary",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],0]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],3]]]"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "trace-mismatch",
+        2
+      ]
+    },
+    {
+      "case": "unchanged_values_and_trace_extra_mutation",
+      "generated": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"add\",[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],1]]],0]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "semantic-edit-scope",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "json-tree/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"json-tree/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"[\\\"add\\\",[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],1]]],0]\"},{\"binding\":\"alternate\",\"source\":\"[\\\"if\\\",[\\\"arg\\\",\\\"choose\\\"],[\\\"op\\\",\\\"provider\\\",[\\\"emit\\\",\\\"left\\\",[\\\"arg\\\",\\\"x\\\"]],[\\\"emit\\\",\\\"right\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],2]]],[\\\"emit\\\",\\\"fallback\\\",[\\\"add\\\",[\\\"arg\\\",\\\"x\\\"],-1]]]\"}]}",
+      "strict": {
+        "profile": "json-tree/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "[\"add\",[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],1]]],0]"
+          },
+          {
+            "binding": "alternate",
+            "source": "[\"if\",[\"arg\",\"choose\"],[\"op\",\"provider\",[\"emit\",\"left\",[\"arg\",\"x\"]],[\"emit\",\"right\",[\"add\",[\"arg\",\"x\"],2]]],[\"emit\",\"fallback\",[\"add\",[\"arg\",\"x\"],-1]]]"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "semantic-edit-scope",
+        1
+      ]
+    },
+    {
+      "case": "reference",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") 1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "s-expression/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 1)))\"},{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"}]}",
+      "strict": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") 1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "accepted",
+        null
+      ]
+    },
+    {
+      "case": "reordered_stage_array",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") 1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "s-expression/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"},{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 1)))\"}]}",
+      "strict": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") 1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "fenced",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") 1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "s-expression/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "```json\n{\"task\":\"rebind-and-adjust\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 1)))\"},{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"}]}\n```",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "duplicate_binding_first_allowed",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") 1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "s-expression/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"alternate\",\"binding\":\"primary\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 1)))\"},{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"}]}",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "duplicate_binding_first_forbidden",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") 1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "s-expression/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"primary\",\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 1)))\"},{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"}]}",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "neighbor_task_scope",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") 1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "issued-envelope-scope",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "s-expression/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 1)))\"},{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"}]}",
+      "strict": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") 1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "issued-envelope-scope",
+        null
+      ]
+    },
+    {
+      "case": "reference",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (pin \"primary\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (pin \"primary\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") -3))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "pin-and-change-argument",
+        "s-expression/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"pin-and-change-argument\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (pin \\\"primary\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"},{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (pin \\\"primary\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") -3))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"}]}",
+      "strict": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (pin \"primary\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (pin \"primary\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") -3))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "strict_gate": [
+        "accepted",
+        null
+      ]
+    },
+    {
+      "case": "reordered_stage_array",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (pin \"primary\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") -3))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (pin \"primary\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "pin-and-change-argument",
+        "s-expression/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"pin-and-change-argument\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (pin \\\"primary\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") -3))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"},{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (pin \\\"primary\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"}]}",
+      "strict": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (pin \"primary\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") -3))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (pin \"primary\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "reference",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"right\" (add (arg \"x\") 0)) (emit \"left\" (arg \"x\"))) (emit \"fallback\" (add (arg \"x\") 0)))"
+          },
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"right\" (add (arg \"x\") 0)) (emit \"left\" (arg \"x\"))) (emit \"fallback\" (add (arg \"x\") 3)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "accepted",
+        null
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "s-expression/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"right\\\" (add (arg \\\"x\\\") 0)) (emit \\\"left\\\" (arg \\\"x\\\"))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 0)))\"},{\"binding\":\"primary\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"right\\\" (add (arg \\\"x\\\") 0)) (emit \\\"left\\\" (arg \\\"x\\\"))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 3)))\"}]}",
+      "strict": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"right\" (add (arg \"x\") 0)) (emit \"left\" (arg \"x\"))) (emit \"fallback\" (add (arg \"x\") 0)))"
+          },
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"right\" (add (arg \"x\") 0)) (emit \"left\" (arg \"x\"))) (emit \"fallback\" (add (arg \"x\") 3)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "accepted",
+        null
+      ]
+    },
+    {
+      "case": "reordered_stage_array",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"right\" (add (arg \"x\") 0)) (emit \"left\" (arg \"x\"))) (emit \"fallback\" (add (arg \"x\") 3)))"
+          },
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"right\" (add (arg \"x\") 0)) (emit \"left\" (arg \"x\"))) (emit \"fallback\" (add (arg \"x\") 0)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "s-expression/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"right\\\" (add (arg \\\"x\\\") 0)) (emit \\\"left\\\" (arg \\\"x\\\"))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 3)))\"},{\"binding\":\"primary\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"right\\\" (add (arg \\\"x\\\") 0)) (emit \\\"left\\\" (arg \\\"x\\\"))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 0)))\"}]}",
+      "strict": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"right\" (add (arg \"x\") 0)) (emit \"left\" (arg \"x\"))) (emit \"fallback\" (add (arg \"x\") 3)))"
+          },
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"right\" (add (arg \"x\") 0)) (emit \"left\" (arg \"x\"))) (emit \"fallback\" (add (arg \"x\") 0)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "duplicate_effect_body",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"right\" (add (arg \"x\") 0)) (emit \"left\" (arg \"x\"))) (emit \"fallback\" (add (arg \"x\") 0)))"
+          },
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 0))) (emit \"fallback\" (add (arg \"x\") 3)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "trace-mismatch",
+        2
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "s-expression/1"
+      ],
+      "projections_equal": false,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"right\\\" (add (arg \\\"x\\\") 0)) (emit \\\"left\\\" (arg \\\"x\\\"))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 0)))\"},{\"binding\":\"primary\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 0))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 3)))\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"right\\\" (add (arg \\\"x\\\") 0)) (emit \\\"left\\\" (arg \\\"x\\\"))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 3)))\"}]}",
+      "strict": null,
+      "strict_gate": [
+        "outer-parse-refused",
+        null
+      ]
+    },
+    {
+      "case": "skip_required_stage",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "missing-required-stage",
+        null
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "s-expression/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"}]}",
+      "strict": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "missing-required-stage",
+        null
+      ]
+    },
+    {
+      "case": "wrong_first_stage_correct_terminal",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "s-expression/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"},{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"}]}",
+      "strict": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        1
+      ]
+    },
+    {
+      "case": "malformed_surface",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": ""
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "frontend-or-admission",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "s-expression/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"\"},{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"}]}",
+      "strict": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": ""
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "frontend-or-admission",
+        1
+      ]
+    },
+    {
+      "case": "lost_exact_pin",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (pin \"primary\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") -3))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "generated_gate": [
+        "value-mismatch",
+        2
+      ],
+      "issued": [
+        "pin-and-change-argument",
+        "s-expression/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"pin-and-change-argument\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (pin \\\"primary\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"},{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") -3))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"}]}",
+      "strict": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (pin \"primary\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") -3))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "pin-and-change-argument"
+      },
+      "strict_gate": [
+        "value-mismatch",
+        2
+      ]
+    },
+    {
+      "case": "lost_order_with_equal_value",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"right\" (add (arg \"x\") 0)) (emit \"left\" (arg \"x\"))) (emit \"fallback\" (add (arg \"x\") 0)))"
+          },
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 0))) (emit \"fallback\" (add (arg \"x\") 3)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "generated_gate": [
+        "trace-mismatch",
+        2
+      ],
+      "issued": [
+        "change-trace-and-fallback",
+        "s-expression/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"change-trace-and-fallback\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"primary\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"right\\\" (add (arg \\\"x\\\") 0)) (emit \\\"left\\\" (arg \\\"x\\\"))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 0)))\"},{\"binding\":\"primary\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 0))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 3)))\"}]}",
+      "strict": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"right\" (add (arg \"x\") 0)) (emit \"left\" (arg \"x\"))) (emit \"fallback\" (add (arg \"x\") 0)))"
+          },
+          {
+            "binding": "primary",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 0))) (emit \"fallback\" (add (arg \"x\") 3)))"
+          }
+        ],
+        "task": "change-trace-and-fallback"
+      },
+      "strict_gate": [
+        "trace-mismatch",
+        2
+      ]
+    },
+    {
+      "case": "unchanged_values_and_trace_extra_mutation",
+      "generated": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(add (if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") 1))) 0)"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "generated_gate": [
+        "semantic-edit-scope",
+        1
+      ],
+      "issued": [
+        "rebind-and-adjust",
+        "s-expression/1"
+      ],
+      "projections_equal": true,
+      "raw_reply": "{\"task\":\"rebind-and-adjust\",\"profile\":\"s-expression/1\",\"stages\":[{\"binding\":\"alternate\",\"source\":\"(add (if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") 1))) 0)\"},{\"binding\":\"alternate\",\"source\":\"(if (arg \\\"choose\\\") (op \\\"provider\\\" (emit \\\"left\\\" (arg \\\"x\\\")) (emit \\\"right\\\" (add (arg \\\"x\\\") 2))) (emit \\\"fallback\\\" (add (arg \\\"x\\\") -1)))\"}]}",
+      "strict": {
+        "profile": "s-expression/1",
+        "stages": [
+          {
+            "binding": "alternate",
+            "source": "(add (if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") 1))) 0)"
+          },
+          {
+            "binding": "alternate",
+            "source": "(if (arg \"choose\") (op \"provider\" (emit \"left\" (arg \"x\")) (emit \"right\" (add (arg \"x\") 2))) (emit \"fallback\" (add (arg \"x\") -1)))"
+          }
+        ],
+        "task": "rebind-and-adjust"
+      },
+      "strict_gate": [
+        "semantic-edit-scope",
+        1
+      ]
+    }
+  ],
+  "source_sha256": {
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py": "9fbdf8dca6f3b15a7866ec1855cc9f8f94e52d64f78e056c11aea70440d2e556",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_admission.py": "052548b2741958aebd9e5cd6faffc7ca83dae41792db8fed8ea55b54669bae0e",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/spg_representation.py": "44c61db14a6b4bd467c85382174020216dacdb5749dfd436f162cd3e053e1517",
+    "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_spg_representation.py": "385a6fe2ffd5267a45760a1f9b460ec4a97bb1434faeff27a7cbe60283c58ea1",
+    "research/language-design/RT-31/CROSS-PROFILE-SPG-01/profiles.py": "8fc88d9b8d9af652783e9f3d3c43d66edb061d1e22ff62d622d46e6d307b6dcf",
+    "research/language-design/RT-31/CROSS-PROFILE-SPG-01/run.py": "344cdab493a1981021ab5d9096e473888761de4f8bcd24dd233b76301e58145a",
+    "research/language-design/RT-31/HYBRID-PROFILE-01/hybrid.py": "5d749682e057822f0cb232e0852fe27f08f9b1cc33a542f9e992976e35f6b887",
+    "research/language-design/RT-31/HYBRID-PROFILE-01/replay.py": "d39bfa565edfb8c3e01bd6d5b9e16ac98ac7d0d8339ef6532a7ea34385f36ff5",
+    "research/language-design/RT-31/STAGED-AUTHORING-CORPUS-01/evidence.json": "9acf2f4749c1abd60158e6271657cb68edf03c9f7edf6b4e738f8c50d019e5fc",
+    "research/language-design/RT-31/STAGED-AUTHORING-CORPUS-01/run.py": "baf5cf05c745c653ba63e0b37a64ad969a0c757b5bc3b26f6a171077220b22b9",
+    "research/language-design/RT-31/STAGED-AUTHORING-CORPUS-01/tasks.json": "8b2783753b0d140f7e1a14fe64a1ae068a343e9dd136795f3dac7b23dd8e78c9"
+  },
+  "strict_parses": 52,
+  "strict_valid_projection_disagreements": []
+}

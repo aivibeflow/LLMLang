@@ -1,0 +1,3 @@
+'exactTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'resolve' does not depend on any axioms
+'bounded' depends on axioms: [propext, Quot.sound]

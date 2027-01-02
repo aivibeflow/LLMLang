@@ -1,0 +1,140 @@
+{
+  "histories": 4608,
+  "observation_grid_sha256": "7300759d63d934a33bea4b93634c018a3c6e08a3f7b77f6bf28b41bec1a14aeb",
+  "old_reader_views": 4608,
+  "outcomes": {
+    "Full then Full": 624,
+    "Full then Insufficient": 96,
+    "Full then Posted": 240,
+    "Insufficient then Full": 96,
+    "Insufficient then Insufficient": 1120,
+    "Insufficient then Posted": 704,
+    "Posted then Full": 240,
+    "Posted then Insufficient": 704,
+    "Posted then Posted": 784
+  },
+  "overlapping_writers_busy": 4608,
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources_sha256": {
+    "research/language-design/RT-01/T51-JOINT-LEDGER-01/contract.json": "4fadfde1387598fc7ca2474719af0619ae3fcdfa9c0cf5ebeabe3e1d972fa804",
+    "research/language-design/RT-01/T51-JOINT-LEDGER-01/decision.llmlang": "38e60c5842bfa22564a85763f71cd9549c6b292a9ec92589951ca0d2c9fe54fd",
+    "research/language-design/RT-01/T51-JOINT-LEDGER-01/evidence.json": "d1dc0624325e34f542ff47e9271c0273a9082745bff5f80889643d93aa975f3b",
+    "research/language-design/RT-01/T51-JOINT-LEDGER-01/ledger.py": "9e4797c20621f5321e0100dc8e461be7b0ef3b0de94dac25a77aaf11481040b7",
+    "research/language-design/RT-01/T51-JOINT-LEDGER-01/model.py": "1aee12a384273107122e94c7a0de4513f310721a6333f53ec3d2c55c8d6fd321",
+    "research/language-design/RT-01/T51-JOINT-LEDGER-01/native.py": "4c7debc26754ddb3e7d740e2d7e2d06409d53a0cc28effc2cc44880fa39ad2ce",
+    "research/language-design/RT-01/T51-OVERLAPPING-WRITERS-01/run.py": "16d5cbb5b6c830c35e1cfe4501a95f6dd035ffbb3830e3a58ece54589f6e2c77"
+  },
+  "sqlite": "3.53.1",
+  "stale_control": {
+    "initial": {
+      "a": 0,
+      "b": 1,
+      "commands": [
+        1,
+        -1
+      ],
+      "initial": [
+        0,
+        1
+      ],
+      "ledger": [],
+      "phase": [
+        "pending",
+        "pending"
+      ],
+      "rev": 0,
+      "saved": [
+        [
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    "legal_stale_attempt": {
+      "a": 1,
+      "b": 0,
+      "commands": [
+        1,
+        -1
+      ],
+      "initial": [
+        0,
+        1
+      ],
+      "ledger": [
+        [
+          "Y",
+          "Posted",
+          1,
+          0,
+          1
+        ]
+      ],
+      "phase": [
+        "pending",
+        "done"
+      ],
+      "rev": 1,
+      "saved": [
+        [
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    "stale_write": [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        [
+          "Y",
+          "Posted",
+          1,
+          0,
+          1
+        ],
+        [
+          "X",
+          "Insufficient",
+          0,
+          1,
+          2
+        ]
+      ]
+    ]
+  },
+  "stale_retries": 4608,
+  "typed_subject": {
+    "content_hash": "367371e5dd51ba3a1fe6a4bab0b5af149f5b354e4e10ca84b115ae3d633a162b",
+    "identities": {
+      "api": "92c2cec1f8d6cc8fad1a8fef2a5368465dbe11b59e1e6d0e08ebf22e40a55941",
+      "decide": "e1f44cda55d0ca635bd4a760dc04fb82229d3728593d65e04c70ed78b3dfad38",
+      "goal": "5e582fb7956b6d6a3d4687e9b73ef02e2c25aa042c7f4a370f22d3277f574c92"
+    },
+    "source": {
+      "arch": "",
+      "canonical_body": "{\n    if delta > 0 {\n        if a < delta { return 36 + 6 * a + b; }\n        if b + delta > 5 { return 72 + 6 * a + b; }\n    } else {\n        if b + delta < 0 { return 36 + 6 * a + b; }\n        if a - delta > 5 { return 72 + 6 * a + b; }\n    }\n    return 6 * (a - delta) + (b + delta);\n}",
+      "function_signature_hash": "47782bbc3509321882f8deda8f1ac2772a0914a573e8219377ad5af8f7e4bf44",
+      "impl_hash": "e1f44cda55d0ca635bd4a760dc04fb82229d3728593d65e04c70ed78b3dfad38",
+      "os": "",
+      "provided_contract_hash": "5e582fb7956b6d6a3d4687e9b73ef02e2c25aa042c7f4a370f22d3277f574c92"
+    },
+    "verification": "VERIFIED"
+  }
+}

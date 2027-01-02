@@ -1,0 +1,244 @@
+{
+  "MATCHED-BACKEND-MODES": [
+    {
+      "anchor": "Direct LLVM O0/O3",
+      "class": "bounded experiment",
+      "check": "Regenerate all 4,596 input and reference rows and match every archived launch trace digest.",
+      "limit": "No fresh JIT or native mode execution in this audit.",
+      "falsifier": "Any mismatching exact input or output trace digest.",
+      "decision": "backend-mode-alternatives/c2"
+    },
+    {
+      "anchor": "Native AOT build/link times",
+      "class": "bounded measurement",
+      "check": "Recompute exact recorded profile samples, process medians and phase totals; inspect saved disjoint build phases.",
+      "limit": "All original times describe one host and launch boundary.",
+      "falsifier": "A timing cell with a different sample count or incomparable phase.",
+      "decision": "backend-mode-alternatives/c3"
+    },
+    {
+      "anchor": "Both Release variants recover",
+      "class": "artifact observation",
+      "check": "Compare exact detached-file identity and callback coordinates across both archives.",
+      "limit": "No new binary DWARF decoding or debugger session.",
+      "falsifier": "A changed digest or callback origin.",
+      "decision": "backend-mode-alternatives/c2"
+    },
+    {
+      "anchor": "All six reversed-effect controls",
+      "class": "bounded experiment",
+      "check": "Recompute 3,661 changed callback sequences and first witness independently.",
+      "limit": "Preserved status and slot across the finite corpus.",
+      "falsifier": "Different callback count, witness or control field.",
+      "decision": "backend-mode-alternatives/c2"
+    },
+    {
+      "anchor": "The alternate C++ Debug mapping",
+      "class": "artifact observation",
+      "check": "Check saved wrong mapping and CRC admissions; inspect conditional producer assertions for structural and code equality.",
+      "limit": "Wrong mapping text identity is asserted by the producer; no separate raw section bytes or inspector output survive.",
+      "falsifier": "Any differing saved origin or a producer missing the equality assertion.",
+      "decision": "backend-mode-alternatives/c2"
+    },
+    {
+      "anchor": "The restricted source parser refuses",
+      "class": "source and receipt",
+      "check": "Check failed-source location and unsupported source diagnostic in both receipts.",
+      "limit": "Does not qualify general diagnostic mapping.",
+      "falsifier": "A source failure at a different site or an accepted unsupported shape.",
+      "decision": "backend-mode-alternatives/c2"
+    },
+    {
+      "anchor": "Neither GDB nor LLDB",
+      "class": "scope limitation",
+      "check": "Check pinned trial entry points and record the absence of a source-debugger/JIT-registration result in scope.",
+      "limit": "No independent inventory of installed applications at the earlier host.",
+      "falsifier": "A recorded live debugger or JIT registration observation would extend scope.",
+      "decision": "backend-mode-alternatives/c3"
+    }
+  ],
+  "REAL-DESCRIPTOR-LIFECYCLE": [
+    {
+      "anchor": "All 28 outcomes match",
+      "class": "bounded experiment",
+      "check": "Derive descriptor states from access and request and check all raw events, bits and bytes; repeat exact host C at O0/O2.",
+      "limit": "WASI observations are archived, and the fresh pair is current host Linux only.",
+      "falsifier": "Any incorrect case, event, byte or liveness observation.",
+      "decision": "backend-effect-portability/c2"
+    },
+    {
+      "anchor": "Linux returns numeric EBADF",
+      "class": "artifact and runtime observation",
+      "check": "Normalize only errno 9 on native Linux and 8 on WASI and verify all resulting independent traces.",
+      "limit": "No general equivalence among error namespaces.",
+      "falsifier": "An unexpected raw error admitted by normalization.",
+      "decision": "backend-effect-portability/c2"
+    },
+    {
+      "anchor": "Native executables were",
+      "class": "artifact measurement",
+      "check": "Match all four recorded size rows and compiler-target evidence.",
+      "limit": "Different native and WASI deployment boundaries.",
+      "falsifier": "A declared size that differs from its archived artifact metadata.",
+      "decision": "backend-effect-portability/c2"
+    },
+    {
+      "anchor": "The skipped-close toggle leaves",
+      "class": "bounded experiment",
+      "check": "Compare matching bytes and status with live-probe controls on both archived backends and fresh native Linux.",
+      "limit": "Harness eventually releases the opened descriptor.",
+      "falsifier": "A skipped close that returns the ordinary dead-probe trace.",
+      "decision": "backend-effect-portability/c2"
+    },
+    {
+      "anchor": "Removing the Wasm close import",
+      "class": "bounded experiment",
+      "check": "Read exact two import refusal records, empty events and unchanged file bytes.",
+      "limit": "No fresh Node/WASI execution here.",
+      "falsifier": "Any file change or descriptor event before the nominal import refusal.",
+      "decision": "backend-effect-portability/c2"
+    },
+    {
+      "anchor": "It exercises close failure for a missing",
+      "class": "scope limitation",
+      "check": "Distinguish an absent descriptor from late close fault on a live descriptor in the case inventory.",
+      "limit": "Short write, concurrent reuse and live close fault remain unmeasured.",
+      "falsifier": "A current fixture covering one of those states changes the scope.",
+      "decision": "backend-effect-portability/c2"
+    }
+  ],
+  "REAL-DESCRIPTOR-LINUX-USER": [
+    {
+      "anchor": "Both target machines, interpreters",
+      "class": "artifact observation",
+      "check": "Check exact AArch64 and RV64 machine IDs, interpreters and resolved loader path in each profile.",
+      "limit": "Pinned guest-root metadata and projected loader observation.",
+      "falsifier": "Mismatch in guest profile, loader or artifact scope.",
+      "decision": "backend-effect-portability/c2"
+    },
+    {
+      "anchor": "All 28 observations per replay",
+      "class": "bounded experiment",
+      "check": "Compare all ordinary observations to independent state oracle and exact earlier native Linux rows.",
+      "limit": "QEMU Linux user mode over one host kernel.",
+      "falsifier": "Any case-specific liveness, status, order or byte difference.",
+      "decision": "backend-effect-portability/c2"
+    },
+    {
+      "anchor": "All four controls preserve success",
+      "class": "bounded experiment",
+      "check": "Check skipped-close raw positive status and live probes in each guest cell.",
+      "limit": "The harness close is a separate trace event.",
+      "falsifier": "A skipped guest output without an observed live descriptor.",
+      "decision": "backend-effect-portability/c2"
+    },
+    {
+      "anchor": "The QEMU guest trace confirms",
+      "class": "bounded experiment",
+      "check": "Check normal and skipped projections with probe command and exact results.",
+      "limit": "Eight archived traced launches per root; repeat evidence merged by producer.",
+      "falsifier": "Different trace order or probe errno.",
+      "decision": "backend-effect-portability/c2"
+    },
+    {
+      "anchor": "The [eleven-row audit]",
+      "class": "source and receipt",
+      "check": "Pin original matrix and match all eleven exact profile IDs to separate remaining tests.",
+      "limit": "The audit is a coverage classification, with emulated and adjacent profiles kept distinct.",
+      "falsifier": "A missing target row or a classification credited as unobserved execution.",
+      "decision": "backend-effect-portability/c2"
+    }
+  ],
+  "REAL-DESCRIPTOR-RAW-LINUX": [
+    {
+      "anchor": "Both static ELF64 machine variants",
+      "class": "artifact observation",
+      "check": "Recompute declared ABI operation-number mappings against archived linked inspections and confirm no dynamic dependencies or undefined symbols.",
+      "limit": "Does not establish physical execution on AArch64 or full machine semantics.",
+      "falsifier": "A wrong machine ID, immediate or unresolved dependency.",
+      "decision": "backend-effect-portability/c2"
+    },
+    {
+      "anchor": "All 28 ordinary cases per replay",
+      "class": "bounded experiment",
+      "check": "Translate actual negative returns to errno independently and compare every trace with independent outcome and earlier Linux case.",
+      "limit": "One kernel and one maintained emulation wrapper.",
+      "falsifier": "Different status, retained bytes or translated errno.",
+      "decision": "backend-effect-portability/c2"
+    },
+    {
+      "anchor": "Twelve traced launches per replay",
+      "class": "bounded experiment",
+      "check": "Check open, write, close and probe order for three archived traces in four profiles and wrong-machine link refusal.",
+      "limit": "Independent tracer projections retained; full raw syscall recording is not rerun.",
+      "falsifier": "A missing trace or accepted foreign machine link.",
+      "decision": "backend-effect-portability/c2"
+    },
+    {
+      "anchor": "Two separate roots produced",
+      "class": "producer observation",
+      "check": "Check both-root provenance indicator and distinct exact artifact profiles.",
+      "limit": "The producer compares separate roots but publishes one merged ledger.",
+      "falsifier": "Independent root digests differing or an absent equality test in the pinned producer.",
+      "decision": "backend-effect-portability/c2"
+    },
+    {
+      "anchor": "The skipped-close control preserves",
+      "class": "bounded experiment",
+      "check": "Recover harness versus operation cleanup distinction from live probe preceding close in independent tracer projections.",
+      "limit": "One resource and one failure mechanism.",
+      "falsifier": "An apparently equivalent status and bytes without the live-probe divergence.",
+      "decision": "backend-effect-portability/c2"
+    }
+  ],
+  "REPOSITORY-LLVM-WORKLOADS": [
+    {
+      "anchor": "Recomputed Git blob identities",
+      "class": "source and receipt",
+      "check": "Rehash all 298 input blobs and reconstruct all six snapshot manifest pins.",
+      "limit": "Original package import states are asserted by the pinned runner.",
+      "falsifier": "Any roster or manifest hash mismatch.",
+      "decision": "llvm-workload-coverage/c3"
+    },
+    {
+      "anchor": "102 shipped process outcomes",
+      "class": "bounded experiment",
+      "check": "Match all status, output and error triples and independently rebuild both 1,234-vector oracle files.",
+      "limit": "Direct AOT receipt retains aggregate field checks and not every raw returned value.",
+      "falsifier": "Any ordinary triple or direct oracle digest mismatch.",
+      "decision": "llvm-workload-coverage/c3"
+    },
+    {
+      "anchor": "Three independent compiler invocations",
+      "class": "bounded measurement",
+      "check": "Recompute per-cell trials, timing minima, medians and maxima plus each artifact size.",
+      "limit": "Samples describe build requests and workload-specific process batches.",
+      "falsifier": "Invalid trial coverage, arithmetic or comparable phase label.",
+      "decision": "llvm-workload-coverage/c3"
+    },
+    {
+      "anchor": "Both ordinary workloads had smaller",
+      "class": "artifact observation",
+      "check": "Verify distinct ordinary ELF and debug hashes and stable generated source plus stable per-cell sizes; confirm direct-AOT per-cell hashes.",
+      "limit": "No cause of byte variation is established.",
+      "falsifier": "An ordinary same-cell digest collision or changed direct digest.",
+      "decision": "llvm-workload-coverage/c3"
+    },
+    {
+      "anchor": "Both `backend:",
+      "class": "source and receipt",
+      "check": "Recompute the two-by-two scope and exact request-schema rejections.",
+      "limit": "No per-request compiler trace remains in the receipt; no compiler invocation is a producer assertion.",
+      "falsifier": "Any admitted direct selector or unaccounted rejection.",
+      "decision": "llvm-workload-coverage/c3"
+    },
+    {
+      "anchor": "Criterion c3 asks",
+      "class": "decision boundary",
+      "check": "Read the pinned Stage 6 wording and keep the two workload lanes separate.",
+      "limit": "Does not close the same-program cross-lane or production backend comparison.",
+      "falsifier": "An interpretation treating generated inputs as direct compilation of shipped LLMLang.",
+      "decision": "llvm-workload-coverage/c3"
+    }
+  ]
+}

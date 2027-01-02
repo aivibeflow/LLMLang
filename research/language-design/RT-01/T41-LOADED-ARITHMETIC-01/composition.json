@@ -1,0 +1,37 @@
+{
+  "checks": {
+    "decoded_completion": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "decoded_guard": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "decoded_next_cursor": [
+      "propext",
+      "Quot.sound"
+    ],
+    "decoded_run": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ordered_loaded_model": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "sources_sha256": {
+    "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/Prefix.lean": "d42de6d1e8fd73a4b84fa49246d07014b08bd3ab9f7d249d20a291f8b5656a6f",
+    "research/language-design/RT-01/T41-LOADED-ARITHMETIC-01/Composition.lean": "9261ae16f61e60f7ea7554a134c00709d267305c1b0602111b51afa1add7edcc",
+    "research/language-design/RT-01/T41-LOADED-ARITHMETIC-01/Guards.lean": "ff08d3e2003309c685a751de138b1579eaff1f47eff2aaff2dc1f04117379622",
+    "research/language-design/RT-01/T41-LOADED-ARITHMETIC-01/check.py": "224d05793537b3b63a149f96af4b094f543a5e33e3c34a970a68f87231728f5f",
+    "research/language-design/RT-01/T41-LOADED-ARITHMETIC-01/compose.py": "7303a1a3fa8f90a70fd45c9727e90ef7eb4ea4f06c0eedf4a1a4b7a908029160",
+    "research/language-design/RT-01/T41-LOADED-ARITHMETIC-01/evidence.json": "73f8b4dc24780e4b8e316c7af59ae0f9ad2af39486866b9a8476a7f29e57ab6f"
+  }
+}

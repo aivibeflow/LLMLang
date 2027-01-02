@@ -1,0 +1,5 @@
+{
+  "expanded": {
+    "canonicalBody": "{\n    let r0 = n;\n    let t0 = n;\n    if r0 == 0 { return t0 * 16 + 1; }\n    let r1 = call(\"STEP\", \"STEP_CONTRACT\", r0);\n    let t1 = t0 * 8 + r1;\n    if r1 == 0 { return t1 * 16 + 3; }\n    let r2 = call(\"STEP\", \"STEP_CONTRACT\", r1);\n    let t2 = t1 * 8 + r2;\n    if r2 == 0 { return t2 * 16 + 5; }\n    let r3 = call(\"STEP\", \"STEP_CONTRACT\", r2);\n    let t3 = t2 * 8 + r3;\n    if r3 == 0 { return t3 * 16 + 7; }\n    let r4 = call(\"STEP\", \"STEP_CONTRACT\", r3);\n    let t4 = t3 * 8 + r4;\n    if r4 == 0 { return t4 * 16 + 9; }\n    let r5 = call(\"STEP\", \"STEP_CONTRACT\", r4);\n    let t5 = t4 * 8 + r5;\n    if r5 == 0 { return t5 * 16 + 11; }\n    let r6 = call(\"STEP\", \"STEP_CONTRACT\", r5);\n    let t6 = t5 * 8 + r6;\n    if r6 == 0 { return t6 * 16 + 13; }\n    return t6 * 16 + 12;\n}"
+  }
+}

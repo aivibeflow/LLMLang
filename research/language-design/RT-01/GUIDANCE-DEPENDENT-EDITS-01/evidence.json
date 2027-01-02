@@ -1,0 +1,1216 @@
+{
+  "python": "3.12.14",
+  "packages": {
+    "guidance": "0.3.1",
+    "llguidance": "1.5.0",
+    "numpy": "2.5.5",
+    "guidance-stitch": "0.1.5"
+  },
+  "sources": {
+    "runner": "2d280f5c685f726bbc8bed266f72d7a3d490f3e878936cd75c1841fe4fb2380f",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "scalar_fixture": "afb7c091d35837692ca808cbbc16e4c11a67ad79e8dcad06fec2ab5f182e0fb6"
+  },
+  "totals": {
+    "whole_independent_fields": {
+      "emitted": 32,
+      "reader_refusals": 24,
+      "preferred_retained": 32,
+      "compatible_alternative": 8,
+      "generation_segments": 32,
+      "mock_logits_calls": 144
+    },
+    "whole_dependent_fields": {
+      "emitted": 32,
+      "reader_refusals": 0,
+      "preferred_retained": 8,
+      "compatible_alternative": 32,
+      "generation_segments": 32,
+      "mock_logits_calls": 96
+    },
+    "staged": {
+      "emitted": 32,
+      "reader_refusals": 0,
+      "preferred_retained": 8,
+      "compatible_alternative": 32,
+      "generation_segments": 96,
+      "mock_logits_calls": 160
+    }
+  },
+  "rows": [
+    {
+      "variant": "valid",
+      "preferred": "replace_body|body|41|r0",
+      "fallback": "replace_body|body|41|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|body|41|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|41|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|41|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_field",
+      "preferred": "replace_body|provider|41|r0",
+      "fallback": "replace_body|body|41|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|provider|41|r0",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|41|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|41|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_value",
+      "preferred": "replace_body|body|left|r0",
+      "fallback": "replace_body|body|41|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|body|left|r0",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|41|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|41|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "both_wrong",
+      "preferred": "replace_body|provider|left|r0",
+      "fallback": "replace_body|body|41|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|provider|left|r0",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|41|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|41|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "valid",
+      "preferred": "replace_body|body|42|r0",
+      "fallback": "replace_body|body|42|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|body|42|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|42|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|42|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_field",
+      "preferred": "replace_body|provider|42|r0",
+      "fallback": "replace_body|body|42|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|provider|42|r0",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|42|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|42|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_value",
+      "preferred": "replace_body|body|right|r0",
+      "fallback": "replace_body|body|42|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|body|right|r0",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|42|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|42|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "both_wrong",
+      "preferred": "replace_body|provider|right|r0",
+      "fallback": "replace_body|body|42|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|provider|right|r0",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|42|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|42|r0",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "valid",
+      "preferred": "replace_body|body|41|r1",
+      "fallback": "replace_body|body|41|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|body|41|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|41|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|41|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_field",
+      "preferred": "replace_body|provider|41|r1",
+      "fallback": "replace_body|body|41|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|provider|41|r1",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|41|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|41|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_value",
+      "preferred": "replace_body|body|left|r1",
+      "fallback": "replace_body|body|41|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|body|left|r1",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|41|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|41|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "both_wrong",
+      "preferred": "replace_body|provider|left|r1",
+      "fallback": "replace_body|body|41|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|provider|left|r1",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|41|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|41|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "41",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "valid",
+      "preferred": "replace_body|body|42|r1",
+      "fallback": "replace_body|body|42|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|body|42|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|42|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|42|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_field",
+      "preferred": "replace_body|provider|42|r1",
+      "fallback": "replace_body|body|42|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|provider|42|r1",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|42|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|42|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_value",
+      "preferred": "replace_body|body|right|r1",
+      "fallback": "replace_body|body|42|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|body|right|r1",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|42|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|42|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "both_wrong",
+      "preferred": "replace_body|provider|right|r1",
+      "fallback": "replace_body|body|42|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "replace_body|provider|right|r1",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "replace_body|body|42|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "replace_body|body|42|r1",
+          "reader": {
+            "operation": "replace_body",
+            "key": "body",
+            "value": "42",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "valid",
+      "preferred": "pin_provider|provider|left|r0",
+      "fallback": "pin_provider|provider|left|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|provider|left|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|left|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|left|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_field",
+      "preferred": "pin_provider|body|left|r0",
+      "fallback": "pin_provider|provider|left|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|body|left|r0",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|left|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|left|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_value",
+      "preferred": "pin_provider|provider|41|r0",
+      "fallback": "pin_provider|provider|left|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|provider|41|r0",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|left|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|left|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "both_wrong",
+      "preferred": "pin_provider|body|41|r0",
+      "fallback": "pin_provider|provider|left|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|body|41|r0",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|left|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|left|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "valid",
+      "preferred": "pin_provider|provider|right|r0",
+      "fallback": "pin_provider|provider|right|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|provider|right|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|right|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|right|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_field",
+      "preferred": "pin_provider|body|right|r0",
+      "fallback": "pin_provider|provider|right|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|body|right|r0",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|right|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|right|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_value",
+      "preferred": "pin_provider|provider|42|r0",
+      "fallback": "pin_provider|provider|right|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|provider|42|r0",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|right|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|right|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "both_wrong",
+      "preferred": "pin_provider|body|42|r0",
+      "fallback": "pin_provider|provider|right|r0",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|body|42|r0",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|right|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r0"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|right|r0",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r0"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "valid",
+      "preferred": "pin_provider|provider|left|r1",
+      "fallback": "pin_provider|provider|left|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|provider|left|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|left|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|left|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_field",
+      "preferred": "pin_provider|body|left|r1",
+      "fallback": "pin_provider|provider|left|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|body|left|r1",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|left|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|left|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_value",
+      "preferred": "pin_provider|provider|41|r1",
+      "fallback": "pin_provider|provider|left|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|provider|41|r1",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|left|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|left|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "both_wrong",
+      "preferred": "pin_provider|body|41|r1",
+      "fallback": "pin_provider|provider|left|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|body|41|r1",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|left|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|left|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "left",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "valid",
+      "preferred": "pin_provider|provider|right|r1",
+      "fallback": "pin_provider|provider|right|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|provider|right|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|right|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|right|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_field",
+      "preferred": "pin_provider|body|right|r1",
+      "fallback": "pin_provider|provider|right|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|body|right|r1",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 4
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|right|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|right|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "wrong_value",
+      "preferred": "pin_provider|provider|42|r1",
+      "fallback": "pin_provider|provider|right|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|provider|42|r1",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|right|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|right|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    },
+    {
+      "variant": "both_wrong",
+      "preferred": "pin_provider|body|42|r1",
+      "fallback": "pin_provider|provider|right|r1",
+      "routes": {
+        "whole_independent_fields": {
+          "reply": "pin_provider|body|42|r1",
+          "reader": null,
+          "generation_segments": 1,
+          "mock_logits_calls": 5
+        },
+        "whole_dependent_fields": {
+          "reply": "pin_provider|provider|right|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r1"
+          },
+          "generation_segments": 1,
+          "mock_logits_calls": 3
+        },
+        "staged": {
+          "reply": "pin_provider|provider|right|r1",
+          "reader": {
+            "operation": "pin_provider",
+            "key": "provider",
+            "value": "right",
+            "revision": "r1"
+          },
+          "generation_segments": 3,
+          "mock_logits_calls": 5
+        }
+      }
+    }
+  ],
+  "server": {
+    "correct": {
+      "edit": "accepted",
+      "commit": "published"
+    },
+    "wrong": {
+      "edit": "accepted",
+      "commit": "VerificationFailed"
+    },
+    "stale": {
+      "edit": "StaleRevision",
+      "commit": null
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "registry_study": "synthesis-vector-compatibility",
+  "criterion": "c2",
+  "experiment": "DESCRIPTOR-RENUMBER-INTERACTIONS-01",
+  "baseline": "8b162e7541b5c85ab3c05909d80cb536e8c660c5",
+  "question": "What can be composed across target ABI, explicit resource ownership, effect order and observable projections when an existing read descriptor replaces another slot?",
+  "pins_under_rt13": [
+    "POSITIONED-DESCRIPTOR-PORTABILITY-01/check.py",
+    "POSITIONED-DESCRIPTOR-PORTABILITY-01/protocol.json",
+    "POSITIONED-DESCRIPTOR-PORTABILITY-01/raw-observation.json",
+    "REAL-DESCRIPTOR-LINUX-USER-01/run.py",
+    "REAL-DESCRIPTOR-LINUX-USER-01/criteria.json",
+    "PIPE-EOF-PORTABILITY-01/host.mjs"
+  ],
+  "compiler_level": 2,
+  "platforms": ["linux-x86_64-gcc", "linux-aarch64-clang-qemu", "linux-rv64gc-clang-qemu", "wasm32-clang-node-wasi"],
+  "lanes": {"Linux on each architecture": ["duplicate with dup2", "move with dup2 followed by close"], "Node WASI Preview 1": ["move with fd_renumber"]},
+  "request_shapes": {
+    "live_distinct": [0, 1, false],
+    "invalid_source": [2147483647, 1, false],
+    "invalid_target": [0, 2147483647, false],
+    "self": [0, 0, false],
+    "vacant_target": [0, 1, true]
+  },
+  "payload_ascii": {"empty": "", "one": "A", "four": "ABCD"},
+  "destination_ascii": "wxyz",
+  "observation": [
+    "Probe both inherited read slots. For vacant target close the live destination first.",
+    "Read one byte from the source slot before the operation. Record normalized and raw status of attempted transfer.",
+    "Probe source and destination. Read source then destination. Close source. Read destination again. Close destination and probe both slots again.",
+    "Read the independent open-description offsets from the Linux parent after the child exits. For WASI capture actual host source/destination descriptor status immediately before and after every forwarded import and actual open-description positions at the end using lseek(SEEK_CUR) on the inherited parent-side aliases.",
+    "Check payload files remain byte-identical. Use one actual Node instantiation with renumber import omitted per payload and check zero imported calls."
+  ],
+  "comparison_projections": {
+    "target_followup_bytes": "Ordered data octets (EOF or failed calls contribute no octet) for the two target observations after transfer. Diagnostic only.",
+    "transfer_status": "Normalized code for attempted transfer only. Diagnostic only.",
+    "ownership_lifecycle": "Post-transfer slot probes, both close statuses and both final probes.",
+    "complete_trace": "Exact ordered normalized events including each byte or absence and all transition results. Does not transfer identity of a target implementation, atomicity, or an authorized grant."
+  },
+  "falsifiers": [
+    "A correctly bound scoped Linux lane deviates from an independently interpreted POSIX slot/alias state table.",
+    "On distinct initially live descriptors the WASI move yields a different normalized complete trace or keeps the old guest slot live after success. Record disagreement; do not broaden the admitted transfer.",
+    "Linux duplication and move have the same lifecycle on distinct live slots, or expected preserved source ownership has no actual observable witness.",
+    "At least one projected compatibility count disagrees with independent partition cardinalities.",
+    "Missing import forwards any call or a putative move claim transfers evidence to unsupported atomic, concurrent or authority scope."
+  ],
+  "limits": [
+    "Real read-only local outcomes, one process/guest at a time, initial fixtures pre-bound by the harness. Linux paths share one kernel; two lanes use QEMU Linux user mode.",
+    "Linux two-step move does not establish atomicity. Same-slot local move uses the existing live slot as a checked no-op. Raw WASI behavior for separately declared edge shapes is observed rather than inferred.",
+    "True portable duplicate on WASI, concurrent table mutations, native LLMLang implementation, arbitrary target grants and production publication remain unresolved."
+  ],
+  "seeds": [37, 91]
+}

@@ -1,0 +1,103 @@
+{
+  "base": "2b755e9c51756adb8aa2f7e0c1fa924c243e9450",
+  "head": "3f05f3362e1b29e3535fd843007566321337628e",
+  "tree": "806388ede7335b642038a7b35ed01905fc155a2e",
+  "draft_tree": "6def01d240b791b170f8ec29340a097eabdb55ce",
+  "sources": {
+    "draft/build/read-executor/README.md": "f12dd7d29586c882500e5c30dcb653bb3a91b98e295e269b0b38b62f4611b595",
+    "draft/build/read-executor/tests/streams.rs": "430965e5deaf3311bcb3ce407530a7bc83300a5b8602485bd61ff354e247cda1",
+    "draft/build/server/Cargo.toml": "083d59e8182a6641bbf8ca121dc1e7389f7098e2ec8e44e4cf173f1e69a08fae",
+    "draft/build/server/README.md": "ff8613125082ddc18e885d4cd2ad2334b4847de6f8714af68319300162b7bf6c",
+    "draft/build/server/boolean_replay.py": "ab93fbf2c7a6cc4847c8a565313cbc30b7a1c3a00bf36acc48117b072b18445c",
+    "draft/build/server/tests/alethe_unit.py": "6619d3b2be8810e07a305a64cf28b50d1de1ca8275c06d8c3a9f14528f394d85",
+    "draft/build/server/tests/boolean_replay_target.py": "9540f8d3421bc6f53bcaabcc641dc3622d2aa28d960b363444ab2b1d6bcbc04b",
+    "draft/build/server/tests/verification_certificate_target.py": "d8274aed7142aaae514ad12fb4adfe299cedf9ed44e7090206bf584b72b41c4e",
+    "draft/src/server/boolean_certificates.rs": "a5fb6f9f64065c0e068aec62e23baed42dde4897685278f6dfb522a948428ecd",
+    "draft/src/server/boolean_requirement.rs": "483c869f3d53686b90a868544b39d866bdc2326c49ed94299b97c76a40c73887",
+    "draft/src/server/boolean_rows.rs": "f1ac263be1f7351e435c9ea858b086c470defd6ca0a711c2f457f46e9380b0cd",
+    "draft/src/server/lib.rs": "6a1162e85370708e5ee59db7562d3e41a1b77b7c1df5f41e6b39a8c849ada471",
+    "draft/src/server/main.rs": "1812e3eb2cb80d62f07636b361954f9883a5838383369df1e2ab701093b36d13",
+    "draft/src/server/read_meter.rs": "00b9c82962503a1581b85ec21d82eb621f6d909d03bca455c815c38061e17177",
+    "draft/src/server/sequence_proof.rs": "d65a19a99b0578f2638dbb499f3c150dadb9676de1dce45692ebc754362d1d60",
+    "draft/src/server/state_solver.rs": "81aac5b0d4051f785d8aba64fcba63ab8996c454cf021a16e61ff5d6b7d83a70",
+    "draft/src/server/state_solver/composition_model.rs": "e8bb444a8ca786bcfd45cbe59a6cd55125ad709eeef53f9e4fe5d968f0e08c3a"
+  },
+  "versions": {
+    "dbffd7990807540a37c784a9613075d3715659ee33658cbb441164d8c910270c": {
+      "original": "research/runtime-and-systems/RT-26/HOSTED-ATTRIBUTION-01/protocol.md",
+      "example_revision": "70dc84c32956c30d5b35d0691510d5449b83a4b5"
+    },
+    "806aa549b5401313e9fbe4c04510b87ddddca13865102d4cc6dd85c08802ab2c": {
+      "original": "draft/build/server/README.md",
+      "example_revision": "805feb2bb2634bf760259b46f21d42ca600df922"
+    },
+    "e29311363d0a825a0acbb1af69bc1b076ae9a504563e1f918c3f5d182c5a81fb": {
+      "original": "draft/build/server/boolean_replay.py",
+      "example_revision": "805feb2bb2634bf760259b46f21d42ca600df922"
+    },
+    "1943038e0169001c9b85acb7e2faf989598140183ace9d6d5fea0a6325cc7d3b": {
+      "original": "draft/build/server/tests/boolean_replay_target.py",
+      "example_revision": "805feb2bb2634bf760259b46f21d42ca600df922"
+    },
+    "994d92bb182557a8bda23232ac4eca701e483f8ff78454f3961a906f93b49b2f": {
+      "original": "draft/src/server/boolean_certificates.rs",
+      "example_revision": "805feb2bb2634bf760259b46f21d42ca600df922"
+    },
+    "7eeb726f79b496c8197697417cb93e75674da6088e121e8862039c00d04f6209": {
+      "original": "draft/src/server/boolean_requirement.rs",
+      "example_revision": "805feb2bb2634bf760259b46f21d42ca600df922"
+    },
+    "2e301fcf7a4e70e4d7a889953b99b8e025d484287e763adf9f32e25267ce8a6b": {
+      "original": "draft/src/server/lib.rs",
+      "example_revision": "805feb2bb2634bf760259b46f21d42ca600df922"
+    },
+    "8d44af6e708c0367aef1cc1a4c67fca867df9333103afbbb250d340ebaeae6ed": {
+      "original": "draft/src/server/main.rs",
+      "example_revision": "805feb2bb2634bf760259b46f21d42ca600df922"
+    },
+    "6b0827f7f11ff17c4f9f6459d2fae0f21edb2fa3543f2155e2fba65e175e3b85": {
+      "original": "draft/src/server/boolean_certificates.rs",
+      "example_revision": "4d8302107437bccc5ac7bcf1727a8c108d624d73"
+    },
+    "8072c5ade8d427158d5d21006bb33545991a506b238c2ea6b0db3b07efd2991b": {
+      "original": "research/formal-verification/RT-07/BOOLEAN-ROWS-01/protocol.md",
+      "example_revision": "6e2cd825bbfc7885f7723a0de37ca5024ff6b1ee"
+    },
+    "e50564bf293aa5ba23e54a17e8f2a366f9e16c221862d5f15faa80776078d37d": {
+      "original": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-VKA/README.md",
+      "example_revision": "db46d377b56418206ae9156fd65ffb6c52e49e87"
+    },
+    "2801f7b65ead8686efcbe9bc1aa7711071418cea154d82f65e11af505088f113": {
+      "original": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-VKA/README.md",
+      "example_revision": "782c7719e9074a2ef48acd11d4e93cc2b82c73b5"
+    },
+    "d2b730d83624448e295a29888ead270010259b1eb77e6b60ec943408287dd4e1": {
+      "original": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_joint_model.py",
+      "example_revision": "e5ed13c17d3345a42ccc67c3521dbf68a2b651b9"
+    },
+    "ce95552814f6e6400abfab757881a2854165b6b2a78c8594bcb813623ec15a0c": {
+      "original": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/SCAN-MODEL.md",
+      "example_revision": "5396795b28057a3aeb0f3e1063aee26e92bf1dae"
+    },
+    "258610f0e51e239b7a8e290347b4d3f9f3fa23ea94fbe1f8daf83baafd84f697": {
+      "original": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_scan_model.py",
+      "example_revision": "5396795b28057a3aeb0f3e1063aee26e92bf1dae"
+    },
+    "fbfbde68ebfe774c47fd1cac03e9d3f5311050f57ad30ff0caae0c575db784e8": {
+      "original": "research/runtime-and-systems/RT-26/stdlib-delivery/README.md",
+      "example_revision": "958ddbbd94a57b7f7b746f6e08c3dc441734b619"
+    },
+    "bfac5d16a4398d7ab8ebfd1f2117889f610d09d665f62a8b5ff181db68ed7de2": {
+      "original": "research/formal-verification/RT-07/BOOLEAN-SUBTERMS-01/correspondence/README.md",
+      "example_revision": "1e5e9c67dc4a20834efa53bfcdd8c102d706707b"
+    },
+    "b58e40bcaaffec5e39015583d1487a9ef5c52ece03493204a3a39e5e286d3b79": {
+      "original": "research/formal-verification/RT-07/BOOLEAN-SUBTERMS-01/correspondence/README.md",
+      "example_revision": "d8ff202cdb74ec2348ec0c865e468806ccc3c5b4"
+    },
+    "8f8f98f8296b22e90462c915c048bafcececead2a6887a98183e8172f2e9d5d0": {
+      "original": "research/formal-verification/RT-07/BOOLEAN-SUBTERMS-01/correspondence/README.md",
+      "example_revision": "16b1f1f1d8d66103dfb8ac5a824ce0c956e97516"
+    }
+  }
+}

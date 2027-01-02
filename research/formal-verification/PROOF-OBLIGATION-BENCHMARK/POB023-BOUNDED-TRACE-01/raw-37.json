@@ -1,0 +1,901 @@
+{
+  "baseline": "615f369de38f4919b191ffd00b6828c0b21e1a6b",
+  "hash_seed": "37",
+  "kernel_axioms": [
+    "'CountedTrace.referenceExact' does not depend on any axioms",
+    "'CountedTrace.stutterExact' does not depend on any axioms",
+    "'CountedTrace.strictStepFailsAtOne' does not depend on any axioms"
+  ],
+  "kernel_trace_tables": [
+    [
+      {
+        "complete": true,
+        "states": [
+          0
+        ]
+      },
+      {
+        "complete": true,
+        "states": [
+          1,
+          0
+        ]
+      },
+      {
+        "complete": true,
+        "states": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "complete": true,
+        "states": [
+          3,
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "complete": true,
+        "states": [
+          4,
+          3,
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "complete": true,
+        "states": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ]
+      }
+    ],
+    [
+      {
+        "complete": true,
+        "states": [
+          0
+        ]
+      },
+      {
+        "complete": false,
+        "states": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "complete": false,
+        "states": [
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "complete": false,
+        "states": [
+          3,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "complete": false,
+        "states": [
+          4,
+          3,
+          2,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "complete": false,
+        "states": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  ],
+  "model_sha256": "74261379df9f88c7de24a7b77a1323c49e72ddd1428655aa24de099f10803a46",
+  "ordinary": {
+    "linked_reference": {
+      "attempts": [
+        {
+          "obligation": {
+            "caller_impl_hash": "5d3120808d76fa4b0c8df141cc102a0ee0e387995b546e8a76831f110c044c12",
+            "kind": "body_conformance",
+            "obligation_hash": "05885bc58b0940f80660cb4f4a661b460836c4ed0ee87185264c388b2838a732",
+            "verification_context_hash": "8195d9bdc1d180921df4ad08c7374bc93fa614aa39b2600109bfd0cb94b30ad4"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "5d3120808d76fa4b0c8df141cc102a0ee0e387995b546e8a76831f110c044c12",
+            "kind": "public_refinement",
+            "obligation_hash": "6ae22cba73d7a509c22b49b044827e00cd1fa7c9de331b81ab1107c65079896a",
+            "public_contract_hash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d",
+            "verification_context_hash": "0466897420362552bd8000f214ee4da664e069c331016a4df7f10ca36634839e"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "callee_impl_hash": "5d3120808d76fa4b0c8df141cc102a0ee0e387995b546e8a76831f110c044c12",
+            "caller_impl_hash": "ffabf7cc3922356288eb70c96ce8685905ec90d4e4741cf66101ada27525f632",
+            "caller_required_contract_hash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d",
+            "kind": "call_compatibility",
+            "obligation_hash": "dbeba5b9972fb63da1f27cd038d0fca7d914ad3eb656d055755ec4f5f8eebbdf",
+            "verification_context_hash": "4e952518dd1ad03179e7ae938e8d7578924afa98f7f188010e4a08df3df62a2d"
+          },
+          "status": "UNSUPPORTED"
+        }
+      ],
+      "boogie_sha256": "9c2df6f3d526833f737ca929edb26e846fb59cc60859feb55137f0d3ddc33c1b",
+      "checks": [
+        {
+          "body": "verified",
+          "body_procedure": "body_function_cc94867d3d7809f17674f6301a760990ceadf5b146a4a5d0a49aa614a5703c10",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_cc94867d3d7809f17674f6301a760990ceadf5b146a4a5d0a49aa614a5703c10"
+        }
+      ],
+      "commit": "VerificationFailed",
+      "native": null,
+      "no_behavioral_obligations": [],
+      "ordinary": "UNSUPPORTED",
+      "source": {
+        "call_graph": {
+          "edges": [
+            {
+              "callee": "5d3120808d76fa4b0c8df141cc102a0ee0e387995b546e8a76831f110c044c12",
+              "caller": "ffabf7cc3922356288eb70c96ce8685905ec90d4e4741cf66101ada27525f632",
+              "required_contract_hash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "5d3120808d76fa4b0c8df141cc102a0ee0e387995b546e8a76831f110c044c12",
+              "name": "advance",
+              "package": "countdown_linked_reference",
+              "package_level": 0
+            },
+            {
+              "id": "ffabf7cc3922356288eb70c96ce8685905ec90d4e4741cf66101ada27525f632",
+              "name": "bounded_trace",
+              "package": "countdown_linked_reference",
+              "package_level": 0
+            }
+          ]
+        },
+        "ids": {
+          "observational": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "step": "5d3120808d76fa4b0c8df141cc102a0ee0e387995b546e8a76831f110c044c12",
+          "step_api": "097d3633e45f34e77edfe3844323a292637b21de41ea1c145efa2284ddc2df55",
+          "step_claim": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d",
+          "trace": "ffabf7cc3922356288eb70c96ce8685905ec90d4e4741cf66101ada27525f632",
+          "trace_api": "35e6f3b66c701e31ea63a95d09dc76c94a4e223a470ed06746e025b3e1504b46"
+        },
+        "selected_step_rules": [
+          {
+            "contractHash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d",
+            "kind": "requires",
+            "predicate": {
+              "expression": "1 <= n <= 5"
+            },
+            "ruleHash": "6da5463f7c06842285a18e609d084f4700b9c8bcc8d2d10ad29e743ce9ac0fb4"
+          },
+          {
+            "contractHash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == n - 1"
+            },
+            "ruleHash": "bcd4146363e17aa6774ae68827844efaf468dab4c4b61a9522c755f9052cfe22"
+          }
+        ],
+        "step": {
+          "arch": "",
+          "canonicalBody": "{ return n - 1; }",
+          "functionSignatureHash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+          "implHash": "5d3120808d76fa4b0c8df141cc102a0ee0e387995b546e8a76831f110c044c12",
+          "os": "",
+          "providedContractHash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d"
+        },
+        "step_scope": {
+          "interfaceHash": "097d3633e45f34e77edfe3844323a292637b21de41ea1c145efa2284ddc2df55",
+          "name": "advance",
+          "publicContractHash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d"
+        },
+        "trace": {
+          "arch": "",
+          "canonicalBody": "{\n    if n < 0i64 || n > 5i64 { return -1i64; }\n    let mut remaining = n;\n    let mut trace = n;\n    let mut steps = 0i64;\n    while steps < 6i64 {\n        if remaining == 0i64 { return trace * 16i64 + steps * 2i64 + 1i64; }\n        remaining = countdown_linked_reference::advance(remaining);\n        trace = trace * 8i64 + remaining;\n        steps = steps + 1i64;\n    }\n    if remaining == 0i64 { return trace * 16i64 + steps * 2i64 + 1i64; }\n    return trace * 16i64 + steps * 2i64;\n}",
+          "functionSignatureHash": "956a0bfc218f884be6cb691981406cd57e771a43889f798fb8cdab1adb2afb6c",
+          "implHash": "ffabf7cc3922356288eb70c96ce8685905ec90d4e4741cf66101ada27525f632",
+          "os": "",
+          "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      },
+      "source_confirmed_witnesses": [],
+      "unsupported": [
+        {
+          "callee_impl_hash": "5d3120808d76fa4b0c8df141cc102a0ee0e387995b546e8a76831f110c044c12",
+          "contract_hash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d",
+          "diagnostic": "the source is outside the floating-point proof fragment",
+          "implementation_hash": "ffabf7cc3922356288eb70c96ce8685905ec90d4e4741cf66101ada27525f632",
+          "kind": "callee_precondition",
+          "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "status": "UNSUPPORTED"
+        }
+      ]
+    },
+    "linked_stutter": {
+      "attempts": [
+        {
+          "obligation": {
+            "callee_impl_hash": "6400bd55aaea1dfceef5dd416144f8d561120ddcf89c9926325fb2be27e4e743",
+            "caller_impl_hash": "722e22cad73ed41e4b2566bf01d2d321154537f034f086bd89e0dbdddadd49ea",
+            "caller_required_contract_hash": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e",
+            "kind": "call_compatibility",
+            "obligation_hash": "b6fda52a3c62879a78119b7b724776607d386b097aa5b3c466fe1a476fbc00fa",
+            "verification_context_hash": "302cae6efc8d6e261243503f2f3329528c33e8a3525c8a41d9750c4fbab4207c"
+          },
+          "status": "UNSUPPORTED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "6400bd55aaea1dfceef5dd416144f8d561120ddcf89c9926325fb2be27e4e743",
+            "kind": "body_conformance",
+            "obligation_hash": "c388bce590b174abcba6ef856fc4456983e204b40faa5888f86d48faa3982dab",
+            "verification_context_hash": "4eef1c8fd33427198ac6191f4be5fc95485378888d237c4b663ef8deef203935"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "6400bd55aaea1dfceef5dd416144f8d561120ddcf89c9926325fb2be27e4e743",
+            "kind": "public_refinement",
+            "obligation_hash": "efe4b1c4cf683e6a97f4bd8ef15880ece457ef0d01d2f0a176cba439fee7158e",
+            "public_contract_hash": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e",
+            "verification_context_hash": "34668be126a8a9b8c6649986e17b0e99bf860f45e31bc58faa356489b14d8deb"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "boogie_sha256": "165da960891e6e0579a9f8107107a64d84014e414c7a55925be45ea569886a38",
+      "checks": [
+        {
+          "body": "verified",
+          "body_procedure": "body_function_67dc51211a3364ff3c8ff3183039347dfa64e3323e213dfd2ced256439706a0e",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_67dc51211a3364ff3c8ff3183039347dfa64e3323e213dfd2ced256439706a0e"
+        }
+      ],
+      "commit": "VerificationFailed",
+      "native": null,
+      "no_behavioral_obligations": [],
+      "ordinary": "UNSUPPORTED",
+      "source": {
+        "call_graph": {
+          "edges": [
+            {
+              "callee": "6400bd55aaea1dfceef5dd416144f8d561120ddcf89c9926325fb2be27e4e743",
+              "caller": "722e22cad73ed41e4b2566bf01d2d321154537f034f086bd89e0dbdddadd49ea",
+              "required_contract_hash": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "6400bd55aaea1dfceef5dd416144f8d561120ddcf89c9926325fb2be27e4e743",
+              "name": "advance",
+              "package": "countdown_linked_stutter",
+              "package_level": 0
+            },
+            {
+              "id": "722e22cad73ed41e4b2566bf01d2d321154537f034f086bd89e0dbdddadd49ea",
+              "name": "bounded_trace",
+              "package": "countdown_linked_stutter",
+              "package_level": 0
+            }
+          ]
+        },
+        "ids": {
+          "observational": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "step": "6400bd55aaea1dfceef5dd416144f8d561120ddcf89c9926325fb2be27e4e743",
+          "step_api": "f49a4c981da7f91e9cd8d941ca0262c71e233611b735b097521c405d3a921607",
+          "step_claim": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e",
+          "trace": "722e22cad73ed41e4b2566bf01d2d321154537f034f086bd89e0dbdddadd49ea",
+          "trace_api": "35e6f3b66c701e31ea63a95d09dc76c94a4e223a470ed06746e025b3e1504b46"
+        },
+        "selected_step_rules": [
+          {
+            "contractHash": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "(n == 1 and result == 1) or (n >= 2 and result == n - 1)"
+            },
+            "ruleHash": "6be2b7e86a6be54df85a4d81584b90a05692f6083fe996d18d89e8fd5b766df1"
+          },
+          {
+            "contractHash": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e",
+            "kind": "requires",
+            "predicate": {
+              "expression": "1 <= n <= 5"
+            },
+            "ruleHash": "6da5463f7c06842285a18e609d084f4700b9c8bcc8d2d10ad29e743ce9ac0fb4"
+          }
+        ],
+        "step": {
+          "arch": "",
+          "canonicalBody": "{ if n == 1 { return n; } return n - 1; }",
+          "functionSignatureHash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+          "implHash": "6400bd55aaea1dfceef5dd416144f8d561120ddcf89c9926325fb2be27e4e743",
+          "os": "",
+          "providedContractHash": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e"
+        },
+        "step_scope": {
+          "interfaceHash": "f49a4c981da7f91e9cd8d941ca0262c71e233611b735b097521c405d3a921607",
+          "name": "advance",
+          "publicContractHash": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e"
+        },
+        "trace": {
+          "arch": "",
+          "canonicalBody": "{\n    if n < 0i64 || n > 5i64 { return -1i64; }\n    let mut remaining = n;\n    let mut trace = n;\n    let mut steps = 0i64;\n    while steps < 6i64 {\n        if remaining == 0i64 { return trace * 16i64 + steps * 2i64 + 1i64; }\n        remaining = countdown_linked_stutter::advance(remaining);\n        trace = trace * 8i64 + remaining;\n        steps = steps + 1i64;\n    }\n    if remaining == 0i64 { return trace * 16i64 + steps * 2i64 + 1i64; }\n    return trace * 16i64 + steps * 2i64;\n}",
+          "functionSignatureHash": "956a0bfc218f884be6cb691981406cd57e771a43889f798fb8cdab1adb2afb6c",
+          "implHash": "722e22cad73ed41e4b2566bf01d2d321154537f034f086bd89e0dbdddadd49ea",
+          "os": "",
+          "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      },
+      "source_confirmed_witnesses": [],
+      "unsupported": [
+        {
+          "callee_impl_hash": "6400bd55aaea1dfceef5dd416144f8d561120ddcf89c9926325fb2be27e4e743",
+          "contract_hash": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e",
+          "diagnostic": "the source is outside the floating-point proof fragment",
+          "implementation_hash": "722e22cad73ed41e4b2566bf01d2d321154537f034f086bd89e0dbdddadd49ea",
+          "kind": "callee_precondition",
+          "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "status": "UNSUPPORTED"
+        }
+      ]
+    },
+    "reference": {
+      "attempts": [
+        {
+          "obligation": {
+            "caller_impl_hash": "5d3120808d76fa4b0c8df141cc102a0ee0e387995b546e8a76831f110c044c12",
+            "kind": "body_conformance",
+            "obligation_hash": "3f262c47567723537753339c62c36a835a70207da36a17017a7537f2fd31ce15",
+            "verification_context_hash": "c87296e7fde24cb8b13107aaefb595adaf0b988b0a8ec0932ae64f383a0b37c2"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "5d3120808d76fa4b0c8df141cc102a0ee0e387995b546e8a76831f110c044c12",
+            "kind": "public_refinement",
+            "obligation_hash": "4bdc4ab900ea965764519c737be730204e88a4ba9b1e6e4ea191e944a4efa42a",
+            "public_contract_hash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d",
+            "verification_context_hash": "f533c94b53223733708ac209f91ab5b61749d58d15677e3de3cf554eb5fb374c"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "boogie_sha256": "9c2df6f3d526833f737ca929edb26e846fb59cc60859feb55137f0d3ddc33c1b",
+      "checks": [
+        {
+          "body": "verified",
+          "body_procedure": "body_function_cc94867d3d7809f17674f6301a760990ceadf5b146a4a5d0a49aa614a5703c10",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_cc94867d3d7809f17674f6301a760990ceadf5b146a4a5d0a49aa614a5703c10"
+        }
+      ],
+      "commit": "published",
+      "native": {
+        "elf_sha256": "aea7c9bf8783881ce561d12df316f1f2ba728d46bac1444461ae8a2ee533c7a7",
+        "observations": [
+          {
+            "n": 0,
+            "packed": 1,
+            "trace": {
+              "complete": true,
+              "states": [
+                0
+              ]
+            }
+          },
+          {
+            "n": 1,
+            "packed": 131,
+            "trace": {
+              "complete": true,
+              "states": [
+                1,
+                0
+              ]
+            }
+          },
+          {
+            "n": 2,
+            "packed": 2181,
+            "trace": {
+              "complete": true,
+              "states": [
+                2,
+                1,
+                0
+              ]
+            }
+          },
+          {
+            "n": 3,
+            "packed": 26759,
+            "trace": {
+              "complete": true,
+              "states": [
+                3,
+                2,
+                1,
+                0
+              ]
+            }
+          },
+          {
+            "n": 4,
+            "packed": 288905,
+            "trace": {
+              "complete": true,
+              "states": [
+                4,
+                3,
+                2,
+                1,
+                0
+              ]
+            }
+          },
+          {
+            "n": 5,
+            "packed": 2910347,
+            "trace": {
+              "complete": true,
+              "states": [
+                5,
+                4,
+                3,
+                2,
+                1,
+                0
+              ]
+            }
+          }
+        ],
+        "snapshot": "31ac5fdd37f57bc05be5e0e1df1e33dc6095d4e0e9ece7e0448df390cf041860"
+      },
+      "no_behavioral_obligations": [
+        "1f6cd049675d5d22547ecbdd3e283192eab4983676d7317e596f6e6f3bfc98a0"
+      ],
+      "ordinary": "VERIFIED",
+      "source": {
+        "call_graph": {
+          "edges": [],
+          "nodes": [
+            {
+              "id": "1f6cd049675d5d22547ecbdd3e283192eab4983676d7317e596f6e6f3bfc98a0",
+              "name": "bounded_trace",
+              "package": "countdown_reference",
+              "package_level": 0
+            },
+            {
+              "id": "5d3120808d76fa4b0c8df141cc102a0ee0e387995b546e8a76831f110c044c12",
+              "name": "advance",
+              "package": "countdown_reference",
+              "package_level": 0
+            }
+          ]
+        },
+        "ids": {
+          "observational": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "step": "5d3120808d76fa4b0c8df141cc102a0ee0e387995b546e8a76831f110c044c12",
+          "step_api": "097d3633e45f34e77edfe3844323a292637b21de41ea1c145efa2284ddc2df55",
+          "step_claim": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d",
+          "trace": "1f6cd049675d5d22547ecbdd3e283192eab4983676d7317e596f6e6f3bfc98a0",
+          "trace_api": "35e6f3b66c701e31ea63a95d09dc76c94a4e223a470ed06746e025b3e1504b46"
+        },
+        "selected_step_rules": [
+          {
+            "contractHash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d",
+            "kind": "requires",
+            "predicate": {
+              "expression": "1 <= n <= 5"
+            },
+            "ruleHash": "6da5463f7c06842285a18e609d084f4700b9c8bcc8d2d10ad29e743ce9ac0fb4"
+          },
+          {
+            "contractHash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == n - 1"
+            },
+            "ruleHash": "bcd4146363e17aa6774ae68827844efaf468dab4c4b61a9522c755f9052cfe22"
+          }
+        ],
+        "step": {
+          "arch": "",
+          "canonicalBody": "{ return n - 1; }",
+          "functionSignatureHash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+          "implHash": "5d3120808d76fa4b0c8df141cc102a0ee0e387995b546e8a76831f110c044c12",
+          "os": "",
+          "providedContractHash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d"
+        },
+        "step_scope": {
+          "interfaceHash": "097d3633e45f34e77edfe3844323a292637b21de41ea1c145efa2284ddc2df55",
+          "name": "advance",
+          "publicContractHash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d"
+        },
+        "trace": {
+          "arch": "",
+          "canonicalBody": "{\n    if n < 0i64 || n > 5i64 { return -1i64; }\n    let mut remaining = n;\n    let mut trace = n;\n    let mut steps = 0i64;\n    while steps < 6i64 {\n        if remaining == 0i64 { return trace * 16i64 + steps * 2i64 + 1i64; }\n        remaining = remaining - 1i64;\n        trace = trace * 8i64 + remaining;\n        steps = steps + 1i64;\n    }\n    if remaining == 0i64 { return trace * 16i64 + steps * 2i64 + 1i64; }\n    return trace * 16i64 + steps * 2i64;\n}",
+          "functionSignatureHash": "956a0bfc218f884be6cb691981406cd57e771a43889f798fb8cdab1adb2afb6c",
+          "implHash": "1f6cd049675d5d22547ecbdd3e283192eab4983676d7317e596f6e6f3bfc98a0",
+          "os": "",
+          "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      },
+      "source_confirmed_witnesses": [],
+      "unsupported": []
+    },
+    "stutter": {
+      "attempts": [
+        {
+          "obligation": {
+            "caller_impl_hash": "6400bd55aaea1dfceef5dd416144f8d561120ddcf89c9926325fb2be27e4e743",
+            "kind": "public_refinement",
+            "obligation_hash": "c4fc3c57e40e9af74b4bd9c066adcd0b9388f1f86bb105b0ff567443adebbb25",
+            "public_contract_hash": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e",
+            "verification_context_hash": "3878865c2484d33a6bd87895fa0b8d22724c5b9e8e71a7bafe14cebc245c0d01"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "6400bd55aaea1dfceef5dd416144f8d561120ddcf89c9926325fb2be27e4e743",
+            "kind": "body_conformance",
+            "obligation_hash": "f39d72f83275db3a195617cfea88da51abad4adb21e16ae84323449a0ea8648a",
+            "verification_context_hash": "661134b79e47a4bcb68cdfaa919b427e583b131face7ca6787f3a34504abce46"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "boogie_sha256": "165da960891e6e0579a9f8107107a64d84014e414c7a55925be45ea569886a38",
+      "checks": [
+        {
+          "body": "verified",
+          "body_procedure": "body_function_67dc51211a3364ff3c8ff3183039347dfa64e3323e213dfd2ced256439706a0e",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_67dc51211a3364ff3c8ff3183039347dfa64e3323e213dfd2ced256439706a0e"
+        }
+      ],
+      "commit": "published",
+      "native": {
+        "elf_sha256": "c9974bb764b3666672eee07dd4d6af767c9a90da9ef707572d25c3ae432125e3",
+        "observations": [
+          {
+            "n": 0,
+            "packed": 1,
+            "trace": {
+              "complete": true,
+              "states": [
+                0
+              ]
+            }
+          },
+          {
+            "n": 1,
+            "packed": 4793500,
+            "trace": {
+              "complete": false,
+              "states": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "n": 2,
+            "packed": 8987804,
+            "trace": {
+              "complete": false,
+              "states": [
+                2,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "n": 3,
+            "packed": 13706396,
+            "trace": {
+              "complete": false,
+              "states": [
+                3,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "n": 4,
+            "packed": 18490524,
+            "trace": {
+              "complete": false,
+              "states": [
+                4,
+                3,
+                2,
+                1,
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "n": 5,
+            "packed": 23282844,
+            "trace": {
+              "complete": false,
+              "states": [
+                5,
+                4,
+                3,
+                2,
+                1,
+                1,
+                1
+              ]
+            }
+          }
+        ],
+        "snapshot": "6b844176412480467d0dbdfe11e85f266ad929ae0f0c4b303c74c3e3d68daad5"
+      },
+      "no_behavioral_obligations": [
+        "eb9653320db28d14d3bf38a8ce963390324df83ed498631fbed754c806093b3c"
+      ],
+      "ordinary": "VERIFIED",
+      "source": {
+        "call_graph": {
+          "edges": [],
+          "nodes": [
+            {
+              "id": "6400bd55aaea1dfceef5dd416144f8d561120ddcf89c9926325fb2be27e4e743",
+              "name": "advance",
+              "package": "countdown_stutter",
+              "package_level": 0
+            },
+            {
+              "id": "eb9653320db28d14d3bf38a8ce963390324df83ed498631fbed754c806093b3c",
+              "name": "bounded_trace",
+              "package": "countdown_stutter",
+              "package_level": 0
+            }
+          ]
+        },
+        "ids": {
+          "observational": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "step": "6400bd55aaea1dfceef5dd416144f8d561120ddcf89c9926325fb2be27e4e743",
+          "step_api": "f49a4c981da7f91e9cd8d941ca0262c71e233611b735b097521c405d3a921607",
+          "step_claim": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e",
+          "trace": "eb9653320db28d14d3bf38a8ce963390324df83ed498631fbed754c806093b3c",
+          "trace_api": "35e6f3b66c701e31ea63a95d09dc76c94a4e223a470ed06746e025b3e1504b46"
+        },
+        "selected_step_rules": [
+          {
+            "contractHash": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "(n == 1 and result == 1) or (n >= 2 and result == n - 1)"
+            },
+            "ruleHash": "6be2b7e86a6be54df85a4d81584b90a05692f6083fe996d18d89e8fd5b766df1"
+          },
+          {
+            "contractHash": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e",
+            "kind": "requires",
+            "predicate": {
+              "expression": "1 <= n <= 5"
+            },
+            "ruleHash": "6da5463f7c06842285a18e609d084f4700b9c8bcc8d2d10ad29e743ce9ac0fb4"
+          }
+        ],
+        "step": {
+          "arch": "",
+          "canonicalBody": "{ if n == 1 { return n; } return n - 1; }",
+          "functionSignatureHash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+          "implHash": "6400bd55aaea1dfceef5dd416144f8d561120ddcf89c9926325fb2be27e4e743",
+          "os": "",
+          "providedContractHash": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e"
+        },
+        "step_scope": {
+          "interfaceHash": "f49a4c981da7f91e9cd8d941ca0262c71e233611b735b097521c405d3a921607",
+          "name": "advance",
+          "publicContractHash": "0129c0eb259066f8e0370adaa8d70ecf483f2c7a583ffc09d28644b8e9c4b53e"
+        },
+        "trace": {
+          "arch": "",
+          "canonicalBody": "{\n    if n < 0i64 || n > 5i64 { return -1i64; }\n    let mut remaining = n;\n    let mut trace = n;\n    let mut steps = 0i64;\n    while steps < 6i64 {\n        if remaining == 0i64 { return trace * 16i64 + steps * 2i64 + 1i64; }\n        if remaining != 1i64 { remaining = remaining - 1i64; }\n        trace = trace * 8i64 + remaining;\n        steps = steps + 1i64;\n    }\n    if remaining == 0i64 { return trace * 16i64 + steps * 2i64 + 1i64; }\n    return trace * 16i64 + steps * 2i64;\n}",
+          "functionSignatureHash": "956a0bfc218f884be6cb691981406cd57e771a43889f798fb8cdab1adb2afb6c",
+          "implHash": "eb9653320db28d14d3bf38a8ce963390324df83ed498631fbed754c806093b3c",
+          "os": "",
+          "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      },
+      "source_confirmed_witnesses": [],
+      "unsupported": []
+    },
+    "stutter_strict_claim": {
+      "attempts": [
+        {
+          "obligation": {
+            "caller_impl_hash": "ebbd553a6a5119807bab29a633bd8bc92d10f92d7057c51935c272805c67dcf0",
+            "kind": "body_conformance",
+            "obligation_hash": "0353142e16913a417b7488d910ed1dfd7e84309a8d5368c09fd2da69ab01b6a4",
+            "verification_context_hash": "cf2a16d2c796d2349a5ac5b89d81c8a763015af7988110934f0f229229ec5c9b"
+          },
+          "status": "REJECTED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "ebbd553a6a5119807bab29a633bd8bc92d10f92d7057c51935c272805c67dcf0",
+            "kind": "public_refinement",
+            "obligation_hash": "a0d7f6891920557614ed86dd5f2220f8b79dc380d3f58f41c5707fa6083aa85a",
+            "public_contract_hash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d",
+            "verification_context_hash": "78ca68e1fac8d9fdaa88743e11118dd1d4537926b7aa0a676b87a7f4a22e88fc"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "boogie_sha256": "b2cbda6ff840f30dc03072aefd26e248e9f3ad72ad7bd3d5f744d53dc6825516",
+      "checks": [
+        {
+          "body": "error",
+          "body_procedure": "body_function_1c2b22289a834332754ddf3246d5e56859ea0dcd85aab13c5fdb930a4fae1b39",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_1c2b22289a834332754ddf3246d5e56859ea0dcd85aab13c5fdb930a4fae1b39"
+        }
+      ],
+      "commit": "VerificationFailed",
+      "native": null,
+      "no_behavioral_obligations": [],
+      "ordinary": "REJECTED",
+      "source": {
+        "call_graph": {
+          "edges": [],
+          "nodes": [
+            {
+              "id": "ebbd553a6a5119807bab29a633bd8bc92d10f92d7057c51935c272805c67dcf0",
+              "name": "advance",
+              "package": "countdown_stutter_strict_claim",
+              "package_level": 0
+            }
+          ]
+        },
+        "ids": {
+          "step": "ebbd553a6a5119807bab29a633bd8bc92d10f92d7057c51935c272805c67dcf0",
+          "step_api": "097d3633e45f34e77edfe3844323a292637b21de41ea1c145efa2284ddc2df55",
+          "step_claim": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d"
+        },
+        "selected_step_rules": [
+          {
+            "contractHash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d",
+            "kind": "requires",
+            "predicate": {
+              "expression": "1 <= n <= 5"
+            },
+            "ruleHash": "6da5463f7c06842285a18e609d084f4700b9c8bcc8d2d10ad29e743ce9ac0fb4"
+          },
+          {
+            "contractHash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == n - 1"
+            },
+            "ruleHash": "bcd4146363e17aa6774ae68827844efaf468dab4c4b61a9522c755f9052cfe22"
+          }
+        ],
+        "step": {
+          "arch": "",
+          "canonicalBody": "{ if n == 1 { return n; } return n - 1; }",
+          "functionSignatureHash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+          "implHash": "ebbd553a6a5119807bab29a633bd8bc92d10f92d7057c51935c272805c67dcf0",
+          "os": "",
+          "providedContractHash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d"
+        },
+        "step_scope": {
+          "interfaceHash": "097d3633e45f34e77edfe3844323a292637b21de41ea1c145efa2284ddc2df55",
+          "name": "advance",
+          "publicContractHash": "73f93a261380f3cef332c7063a27237efc4c2a7c3e3afc91c3327b539fd59d1d"
+        },
+        "trace": null
+      },
+      "source_confirmed_witnesses": [
+        {
+          "arguments": {
+            "n": 1
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": null,
+            "value": 1
+          },
+          "status": "confirmed-source"
+        }
+      ],
+      "unsupported": []
+    }
+  },
+  "sampled_scratch_bytes": 7133040,
+  "sources": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/src/server/boogie_verify.rs": "430559887ef049a6f4d266e1802c0a246155d897e3185350d4e9e214e42fcd55",
+    "draft/src/server/scalar_source.rs": "e942541313b7e4f38d478758a501adbd0acfaac641cccdd285699843d2f4bfd6",
+    "draft/src/server/verification_runs.rs": "065b06cc18e310913d244154f58775fbab4b966c655bafde344d9e72ea24d897",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-023.json": "7ff16e59af70e8f6ef8143241eafac0526b8b9da35c24967c9b01399c09c1340",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "tools": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "baseline": "ee8451e2919dfa917ed6f3fb5e605456544cc9e3",
+  "case": "POB-025",
+  "copy_scope": "The real maintained CopySequence<T> to Vector<T> body and contract copies_sequence(value); compare exact iteration reference, repeat slot zero with same logical cursor, and a harmless logically guarded spelling outside the source matcher. Ordinary source, proof and publication evidence, original solver requests and independent finite oracle.",
+  "criterion": "c3",
+  "direct_scope": "ByteSlice and signed I64 requested index. Existing 0..3 length / -1..3 index domain, exact reference and guarded wrong-address forms, and preserved independent subscript guard. Change only the result representation to record {slot, byte} with direct record_result claim and exact length/admission premises. Ordinary verify and required commit. Separately test a supported no-slice record result as a control for dispatch.",
+  "experiment": "POB025-COPY-ADDRESS-01",
+  "falsifiers": [
+    "A supported exact typed claim is misidentified, an unsupported row presented as proof, unexpected admitted reference violation or failure to recognize the equal-byte wrong-address mutant, suppression of legitimate outside-scope input labels, or claiming copy provenance closes direct lookup."
+  ],
+  "finite_grounding": "All 40 lengths 0..3 byte arrays over 0,128,255, with signed requests from -1 to 3; copy proof has 102 reachable admitted positions and 98 outside rows separately counted. At each admitted position bind count=length, processed=probe=requested, ground exact input terms to abstract Element constants. Obtain reference and incorrect solver results, and separate independent address and byte checks.",
+  "invalid_guard_control": "On the detached finite arithmetic model only, allow the comparison candidate to select i+1 at the last admitted position. Require rejection before any load. Native/direct bodies retain independent physical checks. No real out-of-bounds access is executed.",
+  "obligations": [
+    "O1",
+    "O2"
+  ],
+  "pinned_files": {
+    "draft/build/server/stdlib_io_packages.py": "50cb96eaba2a2d05913b348b347ce3df9a0671ece180cf3b76888014f410fd3f",
+    "draft/build/server/tests/to_vec_target.py": "837577de961d74882e651796f74bf6d0c6255b9a9fa3d57712029c4d7efcb247",
+    "draft/src/server/record_result.rs": "b3624c081d46614dcbd3869266298ef5cee26495c26add66db2f7ecc46b3ef46",
+    "draft/src/server/sequence_proof.rs": "634cbf034277d20bcf876dec9a1782157585583d64673cfa3191101038487439",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW.md": "c9fe089b0fcb8b2a87ee46430bdd62993f95efeaf84ea9dc2dd06f0f1ad5bd8b",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-025-TYPED-INDEX-WITNESSES.md": "45576dc9756651453ef4b96d45f5fdc1cb5fae72be772d651b0dac61a5ed73a6",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-GUARDED-INDEX.md": "f01d3231fb4a41b1d7fb15de119e2dd9b5c06f369bb6f2520f229ec8f7d269c3",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-025.json": "339895081fc4a44c8f47bb481c4b83b9287abbe18cc14daf25e4f2ed26c6d5ea"
+  },
+  "question": "Can an ordinary typed direct ByteSlice read obtain bound and selected-byte proof evidence with a typed result record, and how does it differ from the maintained typed source-address trace in sequence copy?",
+  "sample_plan": [
+    37,
+    91
+  ],
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "study": "contract-corpus-routing"
+}

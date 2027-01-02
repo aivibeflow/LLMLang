@@ -1,0 +1,18 @@
+{
+  "a": {
+    "canonicalBody": "{\n    if credit_boundary::event(3i32) != 0i32 { return -1i64; }\n    if !builtin::task_switch_worker().await { return -2i64; }\n    if credit_boundary::event(2i32) != 0i32 { return -3i64; }\n    while credit_boundary::event(0i32) != 2i32 {}\n    if builtin::task_current_cancel_requested() != Some(true) { return -4i64; }\n    credit_boundary::event(7i32) as I64\n}",
+    "signature": "async () -> I64"
+  },
+  "b": {
+    "canonicalBody": "{\n    credit_boundary::event(9i32) as I64\n}",
+    "signature": "async () -> I64"
+  },
+  "event": {
+    "canonicalBody": "{ credit_boundary::event_c(operation) }",
+    "signature": "(operation: I32) -> I32"
+  },
+  "main": {
+    "canonicalBody": "{\n    let answer = builtin::task_run_movable_scope_i64(|scope| {\n        if credit_boundary::event(1i32) != 0i32 { return -1i64; }\n        let mode = credit_boundary::event(13i32);\n        let mut a = match builtin::task_submit_movable_child_i64(scope, credit_boundary::a()) {\n            Some(child) => child,\n            None => return -2i64,\n        };\n        let av = builtin::task_movable_child_completion(&a);\n        while credit_boundary::event(0i32) != 1i32 && !builtin::task_completion_is_ready(&av) {}\n        if builtin::task_completion_is_ready(&av) { return -3i64; }\n        if mode != 0i32 {\n            if !builtin::task_cancel_movable_child_i64(&a) || credit_boundary::event(4i32) != 0i32 {\n                return -4i64;\n            }\n        }\n        if mode == 2i32 {\n            if !builtin::task_close_movable_admission(scope) || credit_boundary::event(5i32) != 0i32 {\n                return -5i64;\n            }\n        }\n        match builtin::task_submit_movable_child_i64(scope, credit_boundary::b()) {\n            Some(handle) => {\n                let mut b = handle;\n                if credit_boundary::event(8i32) != 0i32 || mode == 2i32 { return -6i64; }\n                let bv = builtin::task_movable_child_completion(&b);\n                while !builtin::task_completion_is_ready(&bv) {}\n                match builtin::task_take_movable_result_i64(&mut b) {\n                    Ok(Some(Some(actual))) => {\n                        if actual != 3i64 || credit_boundary::event(14i32) != 0i32 { return -7i64; }\n                    },\n                    _ => return -8i64,\n                }\n            },\n            None => {\n                if mode != 2i32 || credit_boundary::event(10i32) != 0i32 { return -9i64; }\n            },\n        }\n        if mode == 0i32 {\n            if !builtin::task_cancel_movable_child_i64(&a) || credit_boundary::event(4i32) != 0i32 {\n                return -10i64;\n            }\n        }\n        if builtin::task_completion_is_ready(&av) || credit_boundary::event(6i32) != 0i32 {\n            return -11i64;\n        }\n        while !builtin::task_completion_is_ready(&av) {}\n        match builtin::task_take_movable_result_i64(&mut a) {\n            Ok(Some(Some(actual))) => {\n                if actual != 2i64 || credit_boundary::event(11i32) != 0i32 { return -12i64; }\n            },\n            _ => return -13i64,\n        }\n        match builtin::task_take_movable_result_i64(&mut a) {\n            Err(_) => {},\n            _ => return -14i64,\n        }\n        if credit_boundary::event(12i32) != 0i32 { return -15i64; }\n        0i64\n    });\n    if answer == Some(0i64) { return 0; }\n    1\n}",
+    "signature": "() -> ExitStatus"
+  }
+}

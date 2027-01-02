@@ -1,0 +1,17 @@
+{
+  "id": "POB-035-OVERLAPPING-QUEUE-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "341e984f3976185cbcd00f98bedc462025aeb7d9",
+  "source_server": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "Does the ordinary Toolchain preserve the two POB-035 obligations for a scalar encoding of the exact completed enqueue/dequeue event histories, and distinguish a candidate-order fault from a FIFO-response fault?",
+  "scope": "One enqueue(1) and one dequeue from the empty queue. Four overlapping completed orders plus two disjoint completed orders. Response and invocation event positions are exact distinct I64 values in 0..3 and each invocation precedes its response. The strong proof admits only the six histories with atomic=1. Preserve another six atomic=0 rows for each modeled variant as outside-assumption probes without a contract verdict. This is a sequential projection of fixed histories, with atomicity assumed and no real concurrent implementation or runtime event acquisition.",
+  "encoding": "Result 0 is proposed dequeue-first with empty reply, 1 is proposed dequeue-first with value 1, 2 is proposed enqueue-first with empty reply, and 3 is proposed enqueue-first with value 1. O1 requires proposal compatibility with all real-time edges. O2 requires the observed reply be allowed by some compatible FIFO order. Also record whether the proposed order itself explains the reply. This diagnostic does not replace the original existential O2.",
+  "plans": [
+    "Author response-order reference, invocation-order alternative, always-empty mutation, and a control which reverses the proposed order but leaves the reference result unchanged. Verify and try to commit each with O1, O2 and both. Pin selected source, interface and provided/public contracts, exact submitted Boogie body and refinement and ordinary run verdicts.",
+    "Enumerate legal FIFO orders independently by real-time edge construction and list-based FIFO replay. Compare pointwise with the archived composed oracle for the three original candidates. Hold back outside-assumption cases from every contract denominator.",
+    "Interpret the actual submitted procedures over the full finite domain and sample guard mistakes. Independently compare role assertions, complete and weakened declaration choices and exact source-confirmed counterexamples. A replay of the body without its contract cannot count toward acceptance.",
+    "In a separate plain-contract publication, observe all four compiled scalar projections across 12 carriers each at O0 and O3. Record any unchecked build and source identities separately. Native observations validate exact scalar returns for their profile only."
+  ],
+  "falsifier": "Wrong trace or endpoint, false honor of real-time precedence, wrong accepted reply, admission for non-atomic input or a required failing assertion, conflation of proposed-order conformance and existence of another FIFO witness, or assertion of concurrent proof from this projection."
+}

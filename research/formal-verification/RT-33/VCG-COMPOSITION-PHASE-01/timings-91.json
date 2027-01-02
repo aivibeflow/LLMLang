@@ -1,0 +1,2317 @@
+{
+  "cases": [
+    {
+      "fixture": [
+        "parent",
+        "ge",
+        "static"
+      ],
+      "identities": {
+        "base": "bba49e822fbdbff4b935844c3612bdd8136cedeb6bed1328a29dc89a9113572a",
+        "base_rules": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+        "outer": "a009da063d85638072ac309d0a551bbfab0b0a5834b72a0ceb2c70ac0daa529d",
+        "outer_rules": "52253b3f44c10adde5a748c68fa734cbd4e7376a3cc41ed9f6d40882735089c1"
+      },
+      "independent_receipt_check_ns": 478211,
+      "legacy": {
+        "bytes": 179,
+        "derive_ns": 13886,
+        "encode_ns": 27442,
+        "source": "procedure consistency(amount: int)\n  requires -9223372036854775808 <= amount && amount < 9223372036854775808;\n  requires amount >= 0;\n  requires amount >= 0;\n  ensures false;\n{\n}\n",
+        "trials": [
+          {
+            "command_ns": 615971995,
+            "exit": 0,
+            "peak_wait4_kib": 64008,
+            "stderr": "",
+            "stdout": "match.bpl(7,1): Error: a postcondition could not be proved on this return path\nmatch.bpl(5,3): Related location: this is the postcondition that could not be proved\nExecution trace:\n    match.bpl(7,1): anon0\n\nBoogie program verifier finished with 0 verified, 1 error\n"
+          },
+          {
+            "command_ns": 547178650,
+            "exit": 0,
+            "peak_wait4_kib": 64836,
+            "stderr": "",
+            "stdout": "match.bpl(7,1): Error: a postcondition could not be proved on this return path\nmatch.bpl(5,3): Related location: this is the postcondition that could not be proved\nExecution trace:\n    match.bpl(7,1): anon0\n\nBoogie program verifier finished with 0 verified, 1 error\n"
+          }
+        ]
+      },
+      "native": [
+        {
+          "compatibility": [
+            {
+              "contract_hash": "52253b3f44c10adde5a748c68fa734cbd4e7376a3cc41ed9f6d40882735089c1",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "0"
+                }
+              ]
+            },
+            {
+              "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "0"
+                }
+              ]
+            }
+          ],
+          "daemon_lifetime_peak_kib": 31312,
+          "failures": [],
+          "mcp_ns": 386567670,
+          "mode": "cold",
+          "phases": [
+            {
+              "category": "generator",
+              "elapsed_ns": 36937820,
+              "offset_ns": 4015384,
+              "status": "passed",
+              "step": "workspace obligations"
+            },
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 41420106,
+              "offset_ns": 305853844,
+              "status": "passed",
+              "step": "initialize Z3 solver"
+            },
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 1472981,
+              "offset_ns": 347347427,
+              "status": "passed",
+              "step": "initialize state proof cache"
+            },
+            {
+              "category": "generator",
+              "elapsed_ns": 74991,
+              "offset_ns": 349005629,
+              "status": "passed",
+              "step": "state composition obligations"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 15571466,
+              "offset_ns": 349309796,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 11444154,
+              "offset_ns": 366422175,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 3879986,
+              "offset_ns": 379690359,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "mcp",
+              "elapsed_ns": 386497501,
+              "offset_ns": 10968,
+              "status": "passed",
+              "step": "verify_workspace"
+            }
+          ],
+          "reused_state_checks": 0,
+          "rows": [
+            {
+              "rules": [
+                {
+                  "component_path": [],
+                  "contract_hash": "52253b3f44c10adde5a748c68fa734cbd4e7376a3cc41ed9f6d40882735089c1",
+                  "rule_hash": "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25",
+                  "struct_impl_hash": "a009da063d85638072ac309d0a551bbfab0b0a5834b72a0ceb2c70ac0daa529d"
+                },
+                {
+                  "component_path": [
+                    "part"
+                  ],
+                  "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                  "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                  "struct_impl_hash": "bba49e822fbdbff4b935844c3612bdd8136cedeb6bed1328a29dc89a9113572a"
+                }
+              ],
+              "status": "VERIFIED",
+              "struct_impl_hash": "a009da063d85638072ac309d0a551bbfab0b0a5834b72a0ceb2c70ac0daa529d",
+              "witness": {
+                "part": {
+                  "amount": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "compatibility": [
+            {
+              "contract_hash": "52253b3f44c10adde5a748c68fa734cbd4e7376a3cc41ed9f6d40882735089c1",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "0"
+                }
+              ]
+            },
+            {
+              "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "0"
+                }
+              ]
+            }
+          ],
+          "daemon_lifetime_peak_kib": 31352,
+          "failures": [],
+          "mcp_ns": 7341917,
+          "mode": "repeat",
+          "phases": [
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 1248096,
+              "offset_ns": 3658726,
+              "status": "passed",
+              "step": "initialize state proof cache"
+            },
+            {
+              "category": "mcp",
+              "elapsed_ns": 7275946,
+              "offset_ns": 17453,
+              "status": "passed",
+              "step": "verify_workspace"
+            }
+          ],
+          "reused_state_checks": 3,
+          "rows": [
+            {
+              "rules": [
+                {
+                  "component_path": [],
+                  "contract_hash": "52253b3f44c10adde5a748c68fa734cbd4e7376a3cc41ed9f6d40882735089c1",
+                  "rule_hash": "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25",
+                  "struct_impl_hash": "a009da063d85638072ac309d0a551bbfab0b0a5834b72a0ceb2c70ac0daa529d"
+                },
+                {
+                  "component_path": [
+                    "part"
+                  ],
+                  "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                  "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                  "struct_impl_hash": "bba49e822fbdbff4b935844c3612bdd8136cedeb6bed1328a29dc89a9113572a"
+                }
+              ],
+              "status": "VERIFIED",
+              "struct_impl_hash": "a009da063d85638072ac309d0a551bbfab0b0a5834b72a0ceb2c70ac0daa529d",
+              "witness": {
+                "part": {
+                  "amount": 0
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "operations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "base_rules",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "amount"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "outer_rules",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "part",
+                        "amount"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "base_rules"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "amount",
+              "type": "I64"
+            }
+          ],
+          "id": "base",
+          "name": "phase_parent_ge_static.Base",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "contract_hash": {
+            "local": "outer_rules"
+          },
+          "copy_policy": "copyable",
+          "fields": [],
+          "id": "outer",
+          "name": "phase_parent_ge_static.Outer",
+          "op": "put_structure",
+          "parents": [
+            {
+              "name": "part",
+              "struct_impl_hash": {
+                "local": "base"
+              }
+            }
+          ]
+        }
+      ],
+      "wire": {
+        "diagnostic_rows": [
+          {
+            "rules": [
+              {
+                "component_path": [],
+                "contract_hash": "52253b3f44c10adde5a748c68fa734cbd4e7376a3cc41ed9f6d40882735089c1",
+                "rule_hash": "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25",
+                "struct_impl_hash": "a009da063d85638072ac309d0a551bbfab0b0a5834b72a0ceb2c70ac0daa529d"
+              },
+              {
+                "component_path": [
+                  "part"
+                ],
+                "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                "struct_impl_hash": "bba49e822fbdbff4b935844c3612bdd8136cedeb6bed1328a29dc89a9113572a"
+              }
+            ],
+            "status": "VERIFIED",
+            "struct_impl_hash": "a009da063d85638072ac309d0a551bbfab0b0a5834b72a0ceb2c70ac0daa529d",
+            "witness": {
+              "part": {
+                "amount": 0
+              }
+            }
+          }
+        ],
+        "requests": [
+          "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores true)\n(set-option :timeout 5000)\n(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (>= field_0 0) :named rule_0))\n(assert (! (>= field_0 0) :named rule_1))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n"
+        ]
+      }
+    },
+    {
+      "fixture": [
+        "parent",
+        "lt",
+        "static"
+      ],
+      "identities": {
+        "base": "e0ae61ca6250c3bfdc905e6e25e0a69b7e6e4f7caa46a356636c7139b442e981",
+        "base_rules": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+        "outer": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410",
+        "outer_rules": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8"
+      },
+      "independent_receipt_check_ns": 109830,
+      "legacy": {
+        "bytes": 178,
+        "derive_ns": 8549,
+        "encode_ns": 9771,
+        "source": "procedure consistency(amount: int)\n  requires -9223372036854775808 <= amount && amount < 9223372036854775808;\n  requires amount >= 0;\n  requires amount < 0;\n  ensures false;\n{\n}\n",
+        "trials": [
+          {
+            "command_ns": 555624902,
+            "exit": 0,
+            "peak_wait4_kib": 63816,
+            "stderr": "",
+            "stdout": "\nBoogie program verifier finished with 1 verified, 0 errors\n"
+          },
+          {
+            "command_ns": 592014837,
+            "exit": 0,
+            "peak_wait4_kib": 63332,
+            "stderr": "",
+            "stdout": "\nBoogie program verifier finished with 1 verified, 0 errors\n"
+          }
+        ]
+      },
+      "native": [
+        {
+          "compatibility": [
+            {
+              "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "-1"
+                }
+              ]
+            },
+            {
+              "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "0"
+                }
+              ]
+            }
+          ],
+          "daemon_lifetime_peak_kib": 31252,
+          "failures": [
+            {
+              "evidence": {
+                "conflicts": [
+                  {
+                    "component_path": [],
+                    "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                    "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                    "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+                  },
+                  {
+                    "component_path": [
+                      "part"
+                    ],
+                    "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                    "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                    "struct_impl_hash": "e0ae61ca6250c3bfdc905e6e25e0a69b7e6e4f7caa46a356636c7139b442e981"
+                  }
+                ],
+                "rules": [
+                  {
+                    "component_path": [],
+                    "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                    "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                    "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+                  },
+                  {
+                    "component_path": [
+                      "part"
+                    ],
+                    "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                    "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                    "struct_impl_hash": "e0ae61ca6250c3bfdc905e6e25e0a69b7e6e4f7caa46a356636c7139b442e981"
+                  }
+                ],
+                "status": "REJECTED",
+                "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+              },
+              "kind": "incompatible-structure-invariants",
+              "structure": {
+                "canonical_declaration": {
+                  "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                  "copy_policy": "copyable",
+                  "fields": [],
+                  "name": "phase_parent_lt_static.Outer",
+                  "parents": [
+                    {
+                      "name": "part",
+                      "struct_impl_hash": "e0ae61ca6250c3bfdc905e6e25e0a69b7e6e4f7caa46a356636c7139b442e981"
+                    }
+                  ]
+                },
+                "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410",
+                "type_hash": "c6c9123d5bc35c74d6e867856a49e622da7486c0710a38d493124063c0dc136a"
+              }
+            }
+          ],
+          "mcp_ns": 513017884,
+          "mode": "cold",
+          "phases": [
+            {
+              "category": "generator",
+              "elapsed_ns": 45407527,
+              "offset_ns": 4283857,
+              "status": "passed",
+              "step": "workspace obligations"
+            },
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 53515169,
+              "offset_ns": 414109191,
+              "status": "passed",
+              "step": "initialize Z3 solver"
+            },
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 1197596,
+              "offset_ns": 467841182,
+              "status": "passed",
+              "step": "initialize state proof cache"
+            },
+            {
+              "category": "generator",
+              "elapsed_ns": 77326,
+              "offset_ns": 469213928,
+              "status": "passed",
+              "step": "state composition obligations"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 11367437,
+              "offset_ns": 469526144,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 12607022,
+              "offset_ns": 483807140,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 4823549,
+              "offset_ns": 498803122,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "mcp",
+              "elapsed_ns": 512921334,
+              "offset_ns": 13309,
+              "status": "passed",
+              "step": "verify_workspace"
+            }
+          ],
+          "reused_state_checks": 0,
+          "rows": [
+            {
+              "conflicts": [
+                {
+                  "component_path": [],
+                  "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                  "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                  "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+                },
+                {
+                  "component_path": [
+                    "part"
+                  ],
+                  "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                  "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                  "struct_impl_hash": "e0ae61ca6250c3bfdc905e6e25e0a69b7e6e4f7caa46a356636c7139b442e981"
+                }
+              ],
+              "rules": [
+                {
+                  "component_path": [],
+                  "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                  "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                  "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+                },
+                {
+                  "component_path": [
+                    "part"
+                  ],
+                  "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                  "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                  "struct_impl_hash": "e0ae61ca6250c3bfdc905e6e25e0a69b7e6e4f7caa46a356636c7139b442e981"
+                }
+              ],
+              "status": "REJECTED",
+              "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+            }
+          ]
+        },
+        {
+          "compatibility": [
+            {
+              "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "-1"
+                }
+              ]
+            },
+            {
+              "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "0"
+                }
+              ]
+            }
+          ],
+          "daemon_lifetime_peak_kib": 31304,
+          "failures": [
+            {
+              "evidence": {
+                "conflicts": [
+                  {
+                    "component_path": [],
+                    "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                    "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                    "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+                  },
+                  {
+                    "component_path": [
+                      "part"
+                    ],
+                    "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                    "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                    "struct_impl_hash": "e0ae61ca6250c3bfdc905e6e25e0a69b7e6e4f7caa46a356636c7139b442e981"
+                  }
+                ],
+                "rules": [
+                  {
+                    "component_path": [],
+                    "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                    "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                    "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+                  },
+                  {
+                    "component_path": [
+                      "part"
+                    ],
+                    "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                    "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                    "struct_impl_hash": "e0ae61ca6250c3bfdc905e6e25e0a69b7e6e4f7caa46a356636c7139b442e981"
+                  }
+                ],
+                "status": "REJECTED",
+                "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+              },
+              "kind": "incompatible-structure-invariants",
+              "structure": {
+                "canonical_declaration": {
+                  "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                  "copy_policy": "copyable",
+                  "fields": [],
+                  "name": "phase_parent_lt_static.Outer",
+                  "parents": [
+                    {
+                      "name": "part",
+                      "struct_impl_hash": "e0ae61ca6250c3bfdc905e6e25e0a69b7e6e4f7caa46a356636c7139b442e981"
+                    }
+                  ]
+                },
+                "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410",
+                "type_hash": "c6c9123d5bc35c74d6e867856a49e622da7486c0710a38d493124063c0dc136a"
+              }
+            }
+          ],
+          "mcp_ns": 21758030,
+          "mode": "repeat",
+          "phases": [
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 3434486,
+              "offset_ns": 6497216,
+              "status": "passed",
+              "step": "initialize state proof cache"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 5252739,
+              "offset_ns": 10825394,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "mcp",
+              "elapsed_ns": 21647105,
+              "offset_ns": 16452,
+              "status": "passed",
+              "step": "verify_workspace"
+            }
+          ],
+          "reused_state_checks": 2,
+          "rows": [
+            {
+              "conflicts": [
+                {
+                  "component_path": [],
+                  "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                  "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                  "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+                },
+                {
+                  "component_path": [
+                    "part"
+                  ],
+                  "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                  "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                  "struct_impl_hash": "e0ae61ca6250c3bfdc905e6e25e0a69b7e6e4f7caa46a356636c7139b442e981"
+                }
+              ],
+              "rules": [
+                {
+                  "component_path": [],
+                  "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                  "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                  "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+                },
+                {
+                  "component_path": [
+                    "part"
+                  ],
+                  "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                  "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                  "struct_impl_hash": "e0ae61ca6250c3bfdc905e6e25e0a69b7e6e4f7caa46a356636c7139b442e981"
+                }
+              ],
+              "status": "REJECTED",
+              "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+            }
+          ]
+        }
+      ],
+      "operations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "base_rules",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "amount"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "outer_rules",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "lt",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "part",
+                        "amount"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "base_rules"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "amount",
+              "type": "I64"
+            }
+          ],
+          "id": "base",
+          "name": "phase_parent_lt_static.Base",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "contract_hash": {
+            "local": "outer_rules"
+          },
+          "copy_policy": "copyable",
+          "fields": [],
+          "id": "outer",
+          "name": "phase_parent_lt_static.Outer",
+          "op": "put_structure",
+          "parents": [
+            {
+              "name": "part",
+              "struct_impl_hash": {
+                "local": "base"
+              }
+            }
+          ]
+        }
+      ],
+      "wire": {
+        "diagnostic_rows": [
+          {
+            "conflicts": [
+              {
+                "component_path": [],
+                "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+              },
+              {
+                "component_path": [
+                  "part"
+                ],
+                "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                "struct_impl_hash": "e0ae61ca6250c3bfdc905e6e25e0a69b7e6e4f7caa46a356636c7139b442e981"
+              }
+            ],
+            "rules": [
+              {
+                "component_path": [],
+                "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+              },
+              {
+                "component_path": [
+                  "part"
+                ],
+                "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                "struct_impl_hash": "e0ae61ca6250c3bfdc905e6e25e0a69b7e6e4f7caa46a356636c7139b442e981"
+              }
+            ],
+            "status": "REJECTED",
+            "struct_impl_hash": "a27fa868ce699150b4419e01e75433fa76935b20bf617709875602fcaa405410"
+          }
+        ],
+        "requests": [
+          "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores true)\n(set-option :timeout 5000)\n(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (< field_0 0) :named rule_0))\n(assert (! (>= field_0 0) :named rule_1))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n",
+          "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores true)\n(set-option :timeout 5000)\n(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (< field_0 0) :named rule_0))\n(assert (! (>= field_0 0) :named rule_1))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n"
+        ]
+      }
+    },
+    {
+      "fixture": [
+        "embedded",
+        "ge",
+        "static"
+      ],
+      "identities": {
+        "base": "1a36de261868af4b34f5e7a5a05cfa156016d5522e604651cafdff5b021e4b51",
+        "base_rules": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+        "outer": "1eafca6a4df145f619bab4d73a8bfa5eee511e60986e11a79344ac84fa9088c0",
+        "outer_rules": "52253b3f44c10adde5a748c68fa734cbd4e7376a3cc41ed9f6d40882735089c1"
+      },
+      "independent_receipt_check_ns": 89005,
+      "legacy": {
+        "bytes": 179,
+        "derive_ns": 10406,
+        "encode_ns": 10897,
+        "source": "procedure consistency(amount: int)\n  requires -9223372036854775808 <= amount && amount < 9223372036854775808;\n  requires amount >= 0;\n  requires amount >= 0;\n  ensures false;\n{\n}\n",
+        "trials": [
+          {
+            "command_ns": 878849045,
+            "exit": 0,
+            "peak_wait4_kib": 65436,
+            "stderr": "",
+            "stdout": "match.bpl(7,1): Error: a postcondition could not be proved on this return path\nmatch.bpl(5,3): Related location: this is the postcondition that could not be proved\nExecution trace:\n    match.bpl(7,1): anon0\n\nBoogie program verifier finished with 0 verified, 1 error\n"
+          },
+          {
+            "command_ns": 884216982,
+            "exit": 0,
+            "peak_wait4_kib": 63580,
+            "stderr": "",
+            "stdout": "match.bpl(7,1): Error: a postcondition could not be proved on this return path\nmatch.bpl(5,3): Related location: this is the postcondition that could not be proved\nExecution trace:\n    match.bpl(7,1): anon0\n\nBoogie program verifier finished with 0 verified, 1 error\n"
+          }
+        ]
+      },
+      "native": [
+        {
+          "compatibility": [
+            {
+              "contract_hash": "52253b3f44c10adde5a748c68fa734cbd4e7376a3cc41ed9f6d40882735089c1",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "0"
+                }
+              ]
+            },
+            {
+              "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "0"
+                }
+              ]
+            }
+          ],
+          "daemon_lifetime_peak_kib": 30596,
+          "failures": [],
+          "mcp_ns": 561146105,
+          "mode": "cold",
+          "phases": [
+            {
+              "category": "generator",
+              "elapsed_ns": 54432158,
+              "offset_ns": 7819938,
+              "status": "passed",
+              "step": "workspace obligations"
+            },
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 80894390,
+              "offset_ns": 434754503,
+              "status": "passed",
+              "step": "initialize Z3 solver"
+            },
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 4549180,
+              "offset_ns": 515763671,
+              "status": "passed",
+              "step": "initialize state proof cache"
+            },
+            {
+              "category": "generator",
+              "elapsed_ns": 114428,
+              "offset_ns": 520776554,
+              "status": "passed",
+              "step": "state composition obligations"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 11080340,
+              "offset_ns": 521967192,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 9917610,
+              "offset_ns": 537012573,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 4869766,
+              "offset_ns": 548751347,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "mcp",
+              "elapsed_ns": 560896382,
+              "offset_ns": 171788,
+              "status": "passed",
+              "step": "verify_workspace"
+            }
+          ],
+          "reused_state_checks": 0,
+          "rows": [
+            {
+              "rules": [
+                {
+                  "component_path": [],
+                  "contract_hash": "52253b3f44c10adde5a748c68fa734cbd4e7376a3cc41ed9f6d40882735089c1",
+                  "rule_hash": "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25",
+                  "struct_impl_hash": "1eafca6a4df145f619bab4d73a8bfa5eee511e60986e11a79344ac84fa9088c0"
+                },
+                {
+                  "component_path": [
+                    "part"
+                  ],
+                  "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                  "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                  "struct_impl_hash": "1a36de261868af4b34f5e7a5a05cfa156016d5522e604651cafdff5b021e4b51"
+                }
+              ],
+              "status": "VERIFIED",
+              "struct_impl_hash": "1eafca6a4df145f619bab4d73a8bfa5eee511e60986e11a79344ac84fa9088c0",
+              "witness": {
+                "part": {
+                  "amount": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "compatibility": [
+            {
+              "contract_hash": "52253b3f44c10adde5a748c68fa734cbd4e7376a3cc41ed9f6d40882735089c1",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "0"
+                }
+              ]
+            },
+            {
+              "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "0"
+                }
+              ]
+            }
+          ],
+          "daemon_lifetime_peak_kib": 30708,
+          "failures": [],
+          "mcp_ns": 17612861,
+          "mode": "repeat",
+          "phases": [
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 2239237,
+              "offset_ns": 9308645,
+              "status": "passed",
+              "step": "initialize state proof cache"
+            },
+            {
+              "category": "mcp",
+              "elapsed_ns": 17512573,
+              "offset_ns": 16614,
+              "status": "passed",
+              "step": "verify_workspace"
+            }
+          ],
+          "reused_state_checks": 3,
+          "rows": [
+            {
+              "rules": [
+                {
+                  "component_path": [],
+                  "contract_hash": "52253b3f44c10adde5a748c68fa734cbd4e7376a3cc41ed9f6d40882735089c1",
+                  "rule_hash": "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25",
+                  "struct_impl_hash": "1eafca6a4df145f619bab4d73a8bfa5eee511e60986e11a79344ac84fa9088c0"
+                },
+                {
+                  "component_path": [
+                    "part"
+                  ],
+                  "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                  "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                  "struct_impl_hash": "1a36de261868af4b34f5e7a5a05cfa156016d5522e604651cafdff5b021e4b51"
+                }
+              ],
+              "status": "VERIFIED",
+              "struct_impl_hash": "1eafca6a4df145f619bab4d73a8bfa5eee511e60986e11a79344ac84fa9088c0",
+              "witness": {
+                "part": {
+                  "amount": 0
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "operations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "base_rules",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "amount"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "outer_rules",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "part",
+                        "amount"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "base_rules"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "amount",
+              "type": "I64"
+            }
+          ],
+          "id": "base",
+          "name": "phase_embedded_ge_static.Base",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "contract_hash": {
+            "local": "outer_rules"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "part",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "base"
+                }
+              }
+            }
+          ],
+          "id": "outer",
+          "name": "phase_embedded_ge_static.Outer",
+          "op": "put_structure",
+          "parents": []
+        }
+      ],
+      "wire": {
+        "diagnostic_rows": [
+          {
+            "rules": [
+              {
+                "component_path": [],
+                "contract_hash": "52253b3f44c10adde5a748c68fa734cbd4e7376a3cc41ed9f6d40882735089c1",
+                "rule_hash": "e29b336aac75717b295123ccbfbab3708ac4c00dcc72011f5735e4bb3b8e4a25",
+                "struct_impl_hash": "1eafca6a4df145f619bab4d73a8bfa5eee511e60986e11a79344ac84fa9088c0"
+              },
+              {
+                "component_path": [
+                  "part"
+                ],
+                "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                "struct_impl_hash": "1a36de261868af4b34f5e7a5a05cfa156016d5522e604651cafdff5b021e4b51"
+              }
+            ],
+            "status": "VERIFIED",
+            "struct_impl_hash": "1eafca6a4df145f619bab4d73a8bfa5eee511e60986e11a79344ac84fa9088c0",
+            "witness": {
+              "part": {
+                "amount": 0
+              }
+            }
+          }
+        ],
+        "requests": [
+          "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores true)\n(set-option :timeout 5000)\n(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (>= field_0 0) :named rule_0))\n(assert (! (>= field_0 0) :named rule_1))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n"
+        ]
+      }
+    },
+    {
+      "fixture": [
+        "embedded",
+        "lt",
+        "static"
+      ],
+      "identities": {
+        "base": "91dede64ab26838fc2fb4efd24fc21eb69cc8e0c97c8fdde9c1bac23af33d3f7",
+        "base_rules": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+        "outer": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce",
+        "outer_rules": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8"
+      },
+      "independent_receipt_check_ns": 205567,
+      "legacy": {
+        "bytes": 178,
+        "derive_ns": 9757,
+        "encode_ns": 8653,
+        "source": "procedure consistency(amount: int)\n  requires -9223372036854775808 <= amount && amount < 9223372036854775808;\n  requires amount >= 0;\n  requires amount < 0;\n  ensures false;\n{\n}\n",
+        "trials": [
+          {
+            "command_ns": 1160822077,
+            "exit": 0,
+            "peak_wait4_kib": 64508,
+            "stderr": "",
+            "stdout": "\nBoogie program verifier finished with 1 verified, 0 errors\n"
+          },
+          {
+            "command_ns": 981156151,
+            "exit": 0,
+            "peak_wait4_kib": 64072,
+            "stderr": "",
+            "stdout": "\nBoogie program verifier finished with 1 verified, 0 errors\n"
+          }
+        ]
+      },
+      "native": [
+        {
+          "compatibility": [
+            {
+              "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "-1"
+                }
+              ]
+            },
+            {
+              "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "0"
+                }
+              ]
+            }
+          ],
+          "daemon_lifetime_peak_kib": 30656,
+          "failures": [
+            {
+              "evidence": {
+                "conflicts": [
+                  {
+                    "component_path": [],
+                    "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                    "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                    "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+                  },
+                  {
+                    "component_path": [
+                      "part"
+                    ],
+                    "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                    "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                    "struct_impl_hash": "91dede64ab26838fc2fb4efd24fc21eb69cc8e0c97c8fdde9c1bac23af33d3f7"
+                  }
+                ],
+                "rules": [
+                  {
+                    "component_path": [],
+                    "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                    "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                    "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+                  },
+                  {
+                    "component_path": [
+                      "part"
+                    ],
+                    "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                    "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                    "struct_impl_hash": "91dede64ab26838fc2fb4efd24fc21eb69cc8e0c97c8fdde9c1bac23af33d3f7"
+                  }
+                ],
+                "status": "REJECTED",
+                "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+              },
+              "kind": "incompatible-structure-invariants",
+              "structure": {
+                "canonical_declaration": {
+                  "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                  "copy_policy": "copyable",
+                  "fields": [
+                    {
+                      "name": "part",
+                      "type": {
+                        "struct_impl_hash": "91dede64ab26838fc2fb4efd24fc21eb69cc8e0c97c8fdde9c1bac23af33d3f7"
+                      }
+                    }
+                  ],
+                  "name": "phase_embedded_lt_static.Outer",
+                  "parents": []
+                },
+                "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce",
+                "type_hash": "c6c9123d5bc35c74d6e867856a49e622da7486c0710a38d493124063c0dc136a"
+              }
+            }
+          ],
+          "mcp_ns": 883825370,
+          "mode": "cold",
+          "phases": [
+            {
+              "category": "generator",
+              "elapsed_ns": 113453278,
+              "offset_ns": 6655158,
+              "status": "passed",
+              "step": "workspace obligations"
+            },
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 76188881,
+              "offset_ns": 681193602,
+              "status": "passed",
+              "step": "initialize Z3 solver"
+            },
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 1194272,
+              "offset_ns": 757455644,
+              "status": "passed",
+              "step": "initialize state proof cache"
+            },
+            {
+              "category": "generator",
+              "elapsed_ns": 110348,
+              "offset_ns": 758821361,
+              "status": "passed",
+              "step": "state composition obligations"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 77269921,
+              "offset_ns": 759177478,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 19582963,
+              "offset_ns": 840311812,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 8082442,
+              "offset_ns": 870320682,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "mcp",
+              "elapsed_ns": 883746612,
+              "offset_ns": 17766,
+              "status": "passed",
+              "step": "verify_workspace"
+            }
+          ],
+          "reused_state_checks": 0,
+          "rows": [
+            {
+              "conflicts": [
+                {
+                  "component_path": [],
+                  "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                  "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                  "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+                },
+                {
+                  "component_path": [
+                    "part"
+                  ],
+                  "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                  "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                  "struct_impl_hash": "91dede64ab26838fc2fb4efd24fc21eb69cc8e0c97c8fdde9c1bac23af33d3f7"
+                }
+              ],
+              "rules": [
+                {
+                  "component_path": [],
+                  "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                  "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                  "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+                },
+                {
+                  "component_path": [
+                    "part"
+                  ],
+                  "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                  "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                  "struct_impl_hash": "91dede64ab26838fc2fb4efd24fc21eb69cc8e0c97c8fdde9c1bac23af33d3f7"
+                }
+              ],
+              "status": "REJECTED",
+              "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+            }
+          ]
+        },
+        {
+          "compatibility": [
+            {
+              "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "-1"
+                }
+              ]
+            },
+            {
+              "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "0"
+                }
+              ]
+            }
+          ],
+          "daemon_lifetime_peak_kib": 30772,
+          "failures": [
+            {
+              "evidence": {
+                "conflicts": [
+                  {
+                    "component_path": [],
+                    "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                    "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                    "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+                  },
+                  {
+                    "component_path": [
+                      "part"
+                    ],
+                    "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                    "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                    "struct_impl_hash": "91dede64ab26838fc2fb4efd24fc21eb69cc8e0c97c8fdde9c1bac23af33d3f7"
+                  }
+                ],
+                "rules": [
+                  {
+                    "component_path": [],
+                    "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                    "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                    "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+                  },
+                  {
+                    "component_path": [
+                      "part"
+                    ],
+                    "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                    "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                    "struct_impl_hash": "91dede64ab26838fc2fb4efd24fc21eb69cc8e0c97c8fdde9c1bac23af33d3f7"
+                  }
+                ],
+                "status": "REJECTED",
+                "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+              },
+              "kind": "incompatible-structure-invariants",
+              "structure": {
+                "canonical_declaration": {
+                  "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                  "copy_policy": "copyable",
+                  "fields": [
+                    {
+                      "name": "part",
+                      "type": {
+                        "struct_impl_hash": "91dede64ab26838fc2fb4efd24fc21eb69cc8e0c97c8fdde9c1bac23af33d3f7"
+                      }
+                    }
+                  ],
+                  "name": "phase_embedded_lt_static.Outer",
+                  "parents": []
+                },
+                "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce",
+                "type_hash": "c6c9123d5bc35c74d6e867856a49e622da7486c0710a38d493124063c0dc136a"
+              }
+            }
+          ],
+          "mcp_ns": 39980621,
+          "mode": "repeat",
+          "phases": [
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 1216846,
+              "offset_ns": 20575115,
+              "status": "passed",
+              "step": "initialize state proof cache"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 12724461,
+              "offset_ns": 22649946,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "mcp",
+              "elapsed_ns": 39888491,
+              "offset_ns": 14199,
+              "status": "passed",
+              "step": "verify_workspace"
+            }
+          ],
+          "reused_state_checks": 2,
+          "rows": [
+            {
+              "conflicts": [
+                {
+                  "component_path": [],
+                  "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                  "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                  "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+                },
+                {
+                  "component_path": [
+                    "part"
+                  ],
+                  "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                  "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                  "struct_impl_hash": "91dede64ab26838fc2fb4efd24fc21eb69cc8e0c97c8fdde9c1bac23af33d3f7"
+                }
+              ],
+              "rules": [
+                {
+                  "component_path": [],
+                  "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                  "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                  "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+                },
+                {
+                  "component_path": [
+                    "part"
+                  ],
+                  "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                  "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                  "struct_impl_hash": "91dede64ab26838fc2fb4efd24fc21eb69cc8e0c97c8fdde9c1bac23af33d3f7"
+                }
+              ],
+              "status": "REJECTED",
+              "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+            }
+          ]
+        }
+      ],
+      "operations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "base_rules",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "amount"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "outer_rules",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "lt",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "part",
+                        "amount"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "base_rules"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "amount",
+              "type": "I64"
+            }
+          ],
+          "id": "base",
+          "name": "phase_embedded_lt_static.Base",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "contract_hash": {
+            "local": "outer_rules"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "part",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "base"
+                }
+              }
+            }
+          ],
+          "id": "outer",
+          "name": "phase_embedded_lt_static.Outer",
+          "op": "put_structure",
+          "parents": []
+        }
+      ],
+      "wire": {
+        "diagnostic_rows": [
+          {
+            "conflicts": [
+              {
+                "component_path": [],
+                "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+              },
+              {
+                "component_path": [
+                  "part"
+                ],
+                "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                "struct_impl_hash": "91dede64ab26838fc2fb4efd24fc21eb69cc8e0c97c8fdde9c1bac23af33d3f7"
+              }
+            ],
+            "rules": [
+              {
+                "component_path": [],
+                "contract_hash": "88db24f1c3330c79da4bc56623c135d71611bd88f145beafc646d4f9bc0e49b8",
+                "rule_hash": "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd",
+                "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+              },
+              {
+                "component_path": [
+                  "part"
+                ],
+                "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+                "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+                "struct_impl_hash": "91dede64ab26838fc2fb4efd24fc21eb69cc8e0c97c8fdde9c1bac23af33d3f7"
+              }
+            ],
+            "status": "REJECTED",
+            "struct_impl_hash": "f594cbac0bca56bd72de899645b4216c8751f5ccb712e219fce483d2ac3892ce"
+          }
+        ],
+        "requests": [
+          "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores true)\n(set-option :timeout 5000)\n(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (< field_0 0) :named rule_0))\n(assert (! (>= field_0 0) :named rule_1))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n",
+          "(reset)\n(set-option :produce-models true)\n(set-option :produce-unsat-cores true)\n(set-option :timeout 5000)\n(declare-const field_0 Int)\n(assert (>= field_0 (- 9223372036854775808)))\n(assert (<= field_0 9223372036854775807))\n(assert (! (< field_0 0) :named rule_0))\n(assert (! (>= field_0 0) :named rule_1))\n\n(check-sat)\n(echo \"llmlang-response-end\")\n"
+        ]
+      }
+    },
+    {
+      "fixture": [
+        "embedded",
+        "lt",
+        "runtime"
+      ],
+      "identities": {
+        "base": "890f0797d16901f189c10ab1ad97a80c29097b7985c6c746049763d5ccdda606",
+        "base_rules": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+        "outer": "4905a489106a58a09a8df232cb43d8a0b5d9d1da761ffb381d5811d488c5787c",
+        "outer_rules": "db064d68a8e62c44248e37c17869b863f80925b4343927b518753238cea71170"
+      },
+      "independent_receipt_check_ns": 22424,
+      "legacy": null,
+      "native": [
+        {
+          "compatibility": [
+            {
+              "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "0"
+                }
+              ]
+            },
+            {
+              "contract_hash": "db064d68a8e62c44248e37c17869b863f80925b4343927b518753238cea71170",
+              "kind": "state_compatibility",
+              "mode": "runtime",
+              "rule_hashes": [
+                "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd"
+              ],
+              "status": "DEFERRED"
+            }
+          ],
+          "daemon_lifetime_peak_kib": 30516,
+          "failures": [],
+          "mcp_ns": 814011011,
+          "mode": "cold",
+          "phases": [
+            {
+              "category": "generator",
+              "elapsed_ns": 124468554,
+              "offset_ns": 12731843,
+              "status": "passed",
+              "step": "workspace obligations"
+            },
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 100010101,
+              "offset_ns": 682276534,
+              "status": "passed",
+              "step": "initialize Z3 solver"
+            },
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 2489829,
+              "offset_ns": 782610378,
+              "status": "passed",
+              "step": "initialize state proof cache"
+            },
+            {
+              "category": "generator",
+              "elapsed_ns": 113926,
+              "offset_ns": 785340507,
+              "status": "passed",
+              "step": "state composition obligations"
+            },
+            {
+              "category": "solver",
+              "elapsed_ns": 14593883,
+              "offset_ns": 785843188,
+              "status": "passed",
+              "step": "Z3"
+            },
+            {
+              "category": "mcp",
+              "elapsed_ns": 813924141,
+              "offset_ns": 18789,
+              "status": "passed",
+              "step": "verify_workspace"
+            }
+          ],
+          "reused_state_checks": 0,
+          "rows": []
+        },
+        {
+          "compatibility": [
+            {
+              "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+              "kind": "state_compatibility",
+              "mode": "static",
+              "rule_hashes": [
+                "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb"
+              ],
+              "status": "VERIFIED",
+              "witness": [
+                {
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "value": "0"
+                }
+              ]
+            },
+            {
+              "contract_hash": "db064d68a8e62c44248e37c17869b863f80925b4343927b518753238cea71170",
+              "kind": "state_compatibility",
+              "mode": "runtime",
+              "rule_hashes": [
+                "723609f8aa0fa5b5472b4378935db05b6f01bfc2d72d2b94642a94d2d5c81ccd"
+              ],
+              "status": "DEFERRED"
+            }
+          ],
+          "daemon_lifetime_peak_kib": 30612,
+          "failures": [],
+          "mcp_ns": 26364247,
+          "mode": "repeat",
+          "phases": [
+            {
+              "category": "backend-detail",
+              "elapsed_ns": 10125607,
+              "offset_ns": 7759889,
+              "status": "passed",
+              "step": "initialize state proof cache"
+            },
+            {
+              "category": "mcp",
+              "elapsed_ns": 26282544,
+              "offset_ns": 13538,
+              "status": "passed",
+              "step": "verify_workspace"
+            }
+          ],
+          "reused_state_checks": 1,
+          "rows": []
+        }
+      ],
+      "operations": [
+        {
+          "expected_version": null,
+          "op": "set_version",
+          "version": "1"
+        },
+        {
+          "id": "base_rules",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "ge",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "amount"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "outer_rules",
+          "kind": "structure",
+          "op": "put_state_contract",
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "part",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "lt",
+                "right": {
+                  "op": "int",
+                  "value": 0
+                }
+              }
+            }
+          ],
+          "state_signature": {
+            "compatibility": "runtime",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "part",
+                        "amount"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "contract_hash": {
+            "local": "base_rules"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "amount",
+              "type": "I64"
+            }
+          ],
+          "id": "base",
+          "name": "phase_embedded_lt_runtime.Base",
+          "op": "put_structure",
+          "parents": []
+        },
+        {
+          "contract_hash": {
+            "local": "outer_rules"
+          },
+          "copy_policy": "copyable",
+          "fields": [
+            {
+              "name": "part",
+              "type": {
+                "struct_impl_hash": {
+                  "local": "base"
+                }
+              }
+            }
+          ],
+          "id": "outer",
+          "name": "phase_embedded_lt_runtime.Outer",
+          "op": "put_structure",
+          "parents": []
+        }
+      ],
+      "wire": {
+        "diagnostic_rows": [],
+        "requests": []
+      }
+    }
+  ],
+  "digests": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "composition_fixture": "908bc41f263c63706316a19b868ffdf5464a6c703da55734b84eef83b555572f",
+    "measure_c": "a6f5e04457c78eeeac8593219846281c77e8fc22891030743b4623a11dbed67c",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+  },
+  "kernel": "6.18.64",
+  "machine": "x86_64",
+  "os": "Linux",
+  "protocol_sha256": "94c51a9d3a8cf2e4dc0151e621aa0886c12cc643cfda5b0843f597995c604121",
+  "python": "3.12.14",
+  "seed": "91"
+}

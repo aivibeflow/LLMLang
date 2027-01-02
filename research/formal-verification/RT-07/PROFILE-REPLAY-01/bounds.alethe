@@ -1,0 +1,7 @@
+(assume low (>= arg_0 0))
+(assume high (<= arg_1 127))
+(assume failed (not (and (>= arg_0 0) (<= arg_1 127))))
+(step lemma (cl (and (>= arg_0 0) (<= arg_1 127)) (not (>= arg_0 0)) (not (<= arg_1 127))) :rule and_neg)
+(step first (cl (and (>= arg_0 0) (<= arg_1 127)) (not (<= arg_1 127))) :rule resolution :premises (low lemma) :args ((>= arg_0 0) true))
+(step both (cl (and (>= arg_0 0) (<= arg_1 127))) :rule resolution :premises (high first) :args ((<= arg_1 127) true))
+(step contradiction (cl) :rule resolution :premises (both failed) :args ((and (>= arg_0 0) (<= arg_1 127)) true))

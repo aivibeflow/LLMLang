@@ -1,0 +1,339 @@
+{
+  "baseline": "913e03e8319d1ef79e4f023215262eeb292a365b",
+  "layouts": {
+    "by-kind": {
+      "baseline": {
+        "after": {
+          "allocated_bytes": 708608,
+          "file_bytes": 708608,
+          "page_bytes": 4096,
+          "pages": 173
+        },
+        "before": {
+          "allocated_bytes": 708608,
+          "file_bytes": 708608,
+          "page_bytes": 4096,
+          "pages": 173
+        },
+        "logical_new_address_bytes": 0,
+        "oracle_cases": 16,
+        "physical_objects": 5,
+        "total_encoded_bytes": 679824
+      },
+      "foreign": {
+        "after": {
+          "allocated_bytes": 1392640,
+          "file_bytes": 1392640,
+          "page_bytes": 4096,
+          "pages": 340
+        },
+        "before": {
+          "allocated_bytes": 708608,
+          "file_bytes": 708608,
+          "page_bytes": 4096,
+          "pages": 173
+        },
+        "logical_new_address_bytes": 679824,
+        "oracle_cases": 16,
+        "physical_objects": 5,
+        "total_encoded_bytes": 679824
+      },
+      "proof": {
+        "after": {
+          "allocated_bytes": 1363968,
+          "file_bytes": 1363968,
+          "page_bytes": 4096,
+          "pages": 333
+        },
+        "before": {
+          "allocated_bytes": 708608,
+          "file_bytes": 708608,
+          "page_bytes": 4096,
+          "pages": 173
+        },
+        "logical_new_address_bytes": 655529,
+        "oracle_cases": 16,
+        "physical_objects": 5,
+        "total_encoded_bytes": 679846
+      },
+      "recursive": {
+        "after": {
+          "allocated_bytes": 1368064,
+          "file_bytes": 1368064,
+          "page_bytes": 4096,
+          "pages": 334
+        },
+        "before": {
+          "allocated_bytes": 708608,
+          "file_bytes": 708608,
+          "page_bytes": 4096,
+          "pages": 173
+        },
+        "logical_new_address_bytes": 659827,
+        "oracle_cases": 16,
+        "physical_objects": 5,
+        "total_encoded_bytes": 679880
+      },
+      "rename": {
+        "after": {
+          "allocated_bytes": 708608,
+          "file_bytes": 708608,
+          "page_bytes": 4096,
+          "pages": 173
+        },
+        "before": {
+          "allocated_bytes": 708608,
+          "file_bytes": 708608,
+          "page_bytes": 4096,
+          "pages": 173
+        },
+        "logical_new_address_bytes": 0,
+        "oracle_cases": 16,
+        "physical_objects": 5,
+        "total_encoded_bytes": 679824
+      }
+    },
+    "by-record": {
+      "baseline": {
+        "after": {
+          "allocated_bytes": 708608,
+          "file_bytes": 708608,
+          "page_bytes": 4096,
+          "pages": 173
+        },
+        "before": {
+          "allocated_bytes": 708608,
+          "file_bytes": 708608,
+          "page_bytes": 4096,
+          "pages": 173
+        },
+        "logical_new_address_bytes": 0,
+        "oracle_cases": 16,
+        "physical_objects": 14,
+        "total_encoded_bytes": 680438
+      },
+      "foreign": {
+        "after": {
+          "allocated_bytes": 1388544,
+          "file_bytes": 1388544,
+          "page_bytes": 4096,
+          "pages": 339
+        },
+        "before": {
+          "allocated_bytes": 708608,
+          "file_bytes": 708608,
+          "page_bytes": 4096,
+          "pages": 173
+        },
+        "logical_new_address_bytes": 677002,
+        "oracle_cases": 16,
+        "physical_objects": 14,
+        "total_encoded_bytes": 680438
+      },
+      "proof": {
+        "after": {
+          "allocated_bytes": 1363968,
+          "file_bytes": 1363968,
+          "page_bytes": 4096,
+          "pages": 333
+        },
+        "before": {
+          "allocated_bytes": 708608,
+          "file_bytes": 708608,
+          "page_bytes": 4096,
+          "pages": 173
+        },
+        "logical_new_address_bytes": 656134,
+        "oracle_cases": 16,
+        "physical_objects": 14,
+        "total_encoded_bytes": 680460
+      },
+      "recursive": {
+        "after": {
+          "allocated_bytes": 1368064,
+          "file_bytes": 1368064,
+          "page_bytes": 4096,
+          "pages": 334
+        },
+        "before": {
+          "allocated_bytes": 708608,
+          "file_bytes": 708608,
+          "page_bytes": 4096,
+          "pages": 173
+        },
+        "logical_new_address_bytes": 658851,
+        "oracle_cases": 16,
+        "physical_objects": 14,
+        "total_encoded_bytes": 680494
+      },
+      "rename": {
+        "after": {
+          "allocated_bytes": 708608,
+          "file_bytes": 708608,
+          "page_bytes": 4096,
+          "pages": 173
+        },
+        "before": {
+          "allocated_bytes": 708608,
+          "file_bytes": 708608,
+          "page_bytes": 4096,
+          "pages": 173
+        },
+        "logical_new_address_bytes": 0,
+        "oracle_cases": 16,
+        "physical_objects": 14,
+        "total_encoded_bytes": 680438
+      }
+    },
+    "whole": {
+      "baseline": {
+        "after": {
+          "allocated_bytes": 700416,
+          "file_bytes": 700416,
+          "page_bytes": 4096,
+          "pages": 171
+        },
+        "before": {
+          "allocated_bytes": 700416,
+          "file_bytes": 700416,
+          "page_bytes": 4096,
+          "pages": 171
+        },
+        "logical_new_address_bytes": 0,
+        "oracle_cases": 16,
+        "physical_objects": 1,
+        "total_encoded_bytes": 679548
+      },
+      "foreign": {
+        "after": {
+          "allocated_bytes": 1380352,
+          "file_bytes": 1380352,
+          "page_bytes": 4096,
+          "pages": 337
+        },
+        "before": {
+          "allocated_bytes": 700416,
+          "file_bytes": 700416,
+          "page_bytes": 4096,
+          "pages": 171
+        },
+        "logical_new_address_bytes": 679548,
+        "oracle_cases": 16,
+        "physical_objects": 1,
+        "total_encoded_bytes": 679548
+      },
+      "proof": {
+        "after": {
+          "allocated_bytes": 1380352,
+          "file_bytes": 1380352,
+          "page_bytes": 4096,
+          "pages": 337
+        },
+        "before": {
+          "allocated_bytes": 700416,
+          "file_bytes": 700416,
+          "page_bytes": 4096,
+          "pages": 171
+        },
+        "logical_new_address_bytes": 679570,
+        "oracle_cases": 16,
+        "physical_objects": 1,
+        "total_encoded_bytes": 679570
+      },
+      "recursive": {
+        "after": {
+          "allocated_bytes": 1380352,
+          "file_bytes": 1380352,
+          "page_bytes": 4096,
+          "pages": 337
+        },
+        "before": {
+          "allocated_bytes": 700416,
+          "file_bytes": 700416,
+          "page_bytes": 4096,
+          "pages": 171
+        },
+        "logical_new_address_bytes": 679604,
+        "oracle_cases": 16,
+        "physical_objects": 1,
+        "total_encoded_bytes": 679604
+      },
+      "rename": {
+        "after": {
+          "allocated_bytes": 700416,
+          "file_bytes": 700416,
+          "page_bytes": 4096,
+          "pages": 171
+        },
+        "before": {
+          "allocated_bytes": 700416,
+          "file_bytes": 700416,
+          "page_bytes": 4096,
+          "pages": 171
+        },
+        "logical_new_address_bytes": 0,
+        "oracle_cases": 16,
+        "physical_objects": 1,
+        "total_encoded_bytes": 679548
+      }
+    }
+  },
+  "refusals": {
+    "foreign-0": "wrong scope",
+    "foreign-1": "wrong proof_sha256",
+    "recursive-0": "wrong scope",
+    "recursive-1": "wrong proof_sha256"
+  },
+  "source_sha256": {
+    "research/semantic-representation/RT-05/MIXED-ARTIFACT-ARCHIVE-01/run.py": "c16d1cd72a6d5d2476c5bfb18eee1ee275f55ec15f79b4877040354631b9e92b",
+    "research/semantic-representation/RT-05/RECURSIVE-OPERATION-ENVELOPE-01/check.py": "76dd5196988f3b1bbbc280476d1404bccca8d678d3dcb76cf8f6f3e122036c49"
+  },
+  "states": {
+    "baseline": {
+      "native_bytes": 14936,
+      "proof_bytes": 491142,
+      "proof_sha256": "854a3bef7f700d15554041e81da5e1119272123881b6d53f701bc88f20e3ba09",
+      "scope": "78c73b499a72278032d25bc75dd3c3e9ebba90f10b32476850c4dc4c38384b42",
+      "source_sha256": "1d185ff44795bb2d1fb489dbe1d2614884777d84a03701d1a9f3fdcd0ede300b",
+      "theorem": "measured"
+    },
+    "foreign": {
+      "native_bytes": 14936,
+      "proof_bytes": 491142,
+      "proof_sha256": "775ab4e2c49fc8b3632b1f5f8534a7b783003ad81fd4e68410e56d547e4dc553",
+      "scope": "35786b098153a04d4326b31c7a54ac8621563262c3fde1d38dac0b983b421c5f",
+      "source_sha256": "20cb51d45b8c0510429d8100e02aa1d1f2c40508e0fb0d4dccfc5d3a2f5e07de",
+      "theorem": "measured"
+    },
+    "proof": {
+      "native_bytes": 14936,
+      "proof_bytes": 491152,
+      "proof_sha256": "fbeebd60e3966970795eac212136c78a7d1ce5403f867104af9c2b376c4ea3ef",
+      "scope": "78c73b499a72278032d25bc75dd3c3e9ebba90f10b32476850c4dc4c38384b42",
+      "source_sha256": "9dd15061e18b717ad57444294895e4f3cec43c9c7487698152a050a147dc1819",
+      "theorem": "renamedTheorem"
+    },
+    "recursive": {
+      "native_bytes": 14936,
+      "proof_bytes": 491183,
+      "proof_sha256": "105f2b250d76f84bc3f505a0d297023f2e732e83e5529e42b0e82e30c609ef04",
+      "scope": "00d2e8a9e9f00f794a7298fa5da4e009b2469c74fd9f998c6ee440744ee5e650",
+      "source_sha256": "eb53df16baee3a3d21c2ca8bf63fc7f47fde4100a86b98e72b75e407dff3207a",
+      "theorem": "measured"
+    },
+    "rename": {
+      "native_bytes": 14936,
+      "proof_bytes": 491142,
+      "proof_sha256": "854a3bef7f700d15554041e81da5e1119272123881b6d53f701bc88f20e3ba09",
+      "scope": "78c73b499a72278032d25bc75dd3c3e9ebba90f10b32476850c4dc4c38384b42",
+      "source_sha256": "1d185ff44795bb2d1fb489dbe1d2614884777d84a03701d1a9f3fdcd0ede300b",
+      "theorem": "measured"
+    }
+  },
+  "tool_sha256": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "leanexport": "8298d4412a1f8986b5dbfd1d9925211778d8d320fc47b72040c8fdfdd5b603d5",
+    "nanoda_bin": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+    "x86_64-linux-gnu-gcc-14": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+  }
+}

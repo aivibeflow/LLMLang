@@ -1,0 +1,48 @@
+{
+  "fastpath-disabled": {
+    "after_rax": "0xffffffff80000000",
+    "bootstrap_pml4": "0x107000",
+    "efer_after_pg": "0x500",
+    "efer_after_wrmsr": "0x100",
+    "far_jump_cs": "0x8",
+    "file_offset": "0x46f",
+    "first_bytes": "48c7c0000000804801c44801c55f5e48",
+    "higher_half_entry": "0xffffffff8010846f",
+    "higher_half_physical": "0x10846f",
+    "identity_entry": "0x10043d",
+    "next_rip": "0xffffffff80108476",
+    "pae": true,
+    "page_size_bytes": 2097152,
+    "refusals": [
+      "lma-early",
+      "cs-long-early",
+      "high-path-absent",
+      "wrong-large-frame",
+      "wrong-retirement"
+    ],
+    "retired_instruction": "48c7c000000080"
+  },
+  "upstream-default": {
+    "after_rax": "0xffffffff80000000",
+    "bootstrap_pml4": "0x107000",
+    "efer_after_pg": "0x500",
+    "efer_after_wrmsr": "0x100",
+    "far_jump_cs": "0x8",
+    "file_offset": "0x46f",
+    "first_bytes": "48c7c0000000804801c44801c55f5e48",
+    "higher_half_entry": "0xffffffff8010846f",
+    "higher_half_physical": "0x10846f",
+    "identity_entry": "0x10043d",
+    "next_rip": "0xffffffff80108476",
+    "pae": true,
+    "page_size_bytes": 2097152,
+    "refusals": [
+      "lma-early",
+      "cs-long-early",
+      "high-path-absent",
+      "wrong-large-frame",
+      "wrong-retirement"
+    ],
+    "retired_instruction": "48c7c000000080"
+  }
+}

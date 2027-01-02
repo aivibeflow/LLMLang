@@ -1,0 +1,535 @@
+{
+  "baseline_revision": "31a373fbef295421980d19d8aeef02a22ad869ed",
+  "model_sha256": "bec26903a7a8e14c66e2360dbee37fe768c5823d616541b778e73a609f4f93ce",
+  "proofs": {
+    "axiom_reports": [
+      "'generated_saturating' does not depend on any axioms",
+      "'generated_increment' does not depend on any axioms",
+      "'generated_guarded' does not depend on any axioms"
+    ],
+    "generated_lean": "import Paths\nopen NativeVCGPaths\ndef expectedGuard : Program := .branch (.less (.slot .input) (.literal 0)) (.finish .input) increment\ntheorem generated_saturating : (.branch (.equal (.slot .input) (.literal (9223372036854775807))) (.finish .input) (.assign (.add (.slot .input) (.literal (1))) (.finish .cell))) = boundedIncrement := by rfl\n#print axioms generated_saturating\ntheorem generated_increment : (.assign (.add (.slot .input) (.literal (1))) (.finish .cell)) = increment := by rfl\n#print axioms generated_increment\ntheorem generated_guarded : (.branch (.less (.slot .input) (.literal (0))) (.finish .input) (.assign (.add (.slot .input) (.literal (1))) (.finish .cell))) = expectedGuard := by rfl\n#print axioms generated_guarded\n"
+  },
+  "python": "3.12.14",
+  "scope": "exact typed SPG envelopes and limited research VIR",
+  "subjects": {
+    "division": {
+      "binding": {
+        "contract_ir_sha256": "51dd19fdada1b0adc88bc09927eedf317160b4f5a72ad1bad72fda70d2be3a66",
+        "identities": {
+          "api": "ec01cdefec362a16133260b21602f85e7a39576ccb6381ac4940d2fd4920ea5e",
+          "f": "58c215cb68495c48d3f65fcf13f7b2db3ba18d7f220891992d3dd75c6ab07116",
+          "goal": "682085b15527cd4a60e60eea6160c2afc881c1a88fdf7981766a63182c8c4957"
+        },
+        "language_version": "2.5.8.1.1",
+        "numeric_profile": "checked-i64-scalar",
+        "public_domain": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "public_result_clause": "(n < 0 and 3 * result >= n and 3 * result - 3 < n) or (n >= 0 and 3 * result <= n and n < 3 * result + 3)",
+        "row_content": "0047aca0ebe2a8aec4f51f4152886b699e4afc16a571df512756728ed9cbcaf0",
+        "signature": "(n: I64) -> I64",
+        "source": "{ return n / 3; }",
+        "source_sha256": "5b3b12317fddc7a0317486550f3ce22f1567a7b93976e76823f5cb1590ff4d42",
+        "target": "linux-x86_64-sysv"
+      },
+      "candidate_status": "UNSUPPORTED",
+      "reason": "unsupported canonical body",
+      "source_legacy_status": "VERIFIED"
+    },
+    "guarded": {
+      "all_model_probes": [
+        [
+          -9223372036854775808,
+          [
+            "Ok",
+            -9223372036854775808
+          ]
+        ],
+        [
+          -9223372036854775807,
+          [
+            "Ok",
+            -9223372036854775807
+          ]
+        ],
+        [
+          -17,
+          [
+            "Ok",
+            -17
+          ]
+        ],
+        [
+          -1,
+          [
+            "Ok",
+            -1
+          ]
+        ],
+        [
+          0,
+          [
+            "Ok",
+            1
+          ]
+        ],
+        [
+          1,
+          [
+            "Ok",
+            2
+          ]
+        ],
+        [
+          17,
+          [
+            "Ok",
+            18
+          ]
+        ],
+        [
+          9223372036854775805,
+          [
+            "Ok",
+            9223372036854775806
+          ]
+        ],
+        [
+          9223372036854775806,
+          [
+            "Ok",
+            9223372036854775807
+          ]
+        ],
+        [
+          9223372036854775807,
+          [
+            "ArithmeticOverflow",
+            null
+          ]
+        ]
+      ],
+      "binding": {
+        "binding": {
+          "contract_ir_sha256": "66f156b1946c6695dc85690106bed4e83197126c8410420a1c462706598b1aed",
+          "identities": {
+            "api": "ca96dd5172b65e5b82b90eac72e0300ade0f37333c3bd001288d780500d1cd4b",
+            "f": "e3bf37850dc5588f970782a91563d623164b98a9dc8dcd01151993a94a4896f6",
+            "goal": "e3e6b8ef29717f2b2ce48e82f21ecf0678b3116877149def9a38903f43975d4a"
+          },
+          "language_version": "2.5.8.1.1",
+          "numeric_profile": "checked-i64-scalar",
+          "public_domain": [
+            -9223372036854775808,
+            9223372036854775806
+          ],
+          "public_result_clause": "(n < 0 and result == n) or (n >= 0 and result == n + 1)",
+          "row_content": "bd018c086fa5973b7f691d366dfb3abaa720cc317a56e48ea95a1a9c2668b3ef",
+          "signature": "(n: I64) -> I64",
+          "source": "{ if n < 0 { return n; } return n + 1; }",
+          "source_sha256": "9cd2749349fe4ae5d5c0858a2ba06d6fa88ee20be56a52dd56b1db7d4b79feaf",
+          "target": "linux-x86_64-sysv"
+        },
+        "program": {
+          "kind": "branch",
+          "no": {
+            "kind": "checked-add-return",
+            "overflow": "ArithmeticOverflow",
+            "range": [
+              32,
+              37
+            ],
+            "rhs_i64": 1,
+            "slot": "input",
+            "type": "I64"
+          },
+          "predicate": {
+            "comparison": "<",
+            "limit_i64": 0,
+            "operand_type": "I64",
+            "range": [
+              7,
+              10
+            ],
+            "slot": "input",
+            "type": "Bool"
+          },
+          "yes": {
+            "kind": "return",
+            "range": [
+              20,
+              21
+            ],
+            "slot": "input",
+            "type": "I64"
+          }
+        },
+        "version": "research-vir/1"
+      },
+      "identity": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+      "native_admitted_inputs": [
+        -9223372036854775808,
+        -9223372036854775807,
+        -17,
+        -1,
+        0,
+        1,
+        17,
+        9223372036854775805,
+        9223372036854775806
+      ],
+      "native_results": {
+        "O0": [
+          -9223372036854775808,
+          -9223372036854775807,
+          -17,
+          -1,
+          1,
+          2,
+          18,
+          9223372036854775806,
+          9223372036854775807
+        ],
+        "O3": [
+          -9223372036854775808,
+          -9223372036854775807,
+          -17,
+          -1,
+          1,
+          2,
+          18,
+          9223372036854775806,
+          9223372036854775807
+        ]
+      },
+      "source_legacy_status": "VERIFIED"
+    },
+    "increment": {
+      "all_model_probes": [
+        [
+          -9223372036854775808,
+          [
+            "Ok",
+            -9223372036854775807
+          ]
+        ],
+        [
+          -9223372036854775807,
+          [
+            "Ok",
+            -9223372036854775806
+          ]
+        ],
+        [
+          -17,
+          [
+            "Ok",
+            -16
+          ]
+        ],
+        [
+          -1,
+          [
+            "Ok",
+            0
+          ]
+        ],
+        [
+          0,
+          [
+            "Ok",
+            1
+          ]
+        ],
+        [
+          1,
+          [
+            "Ok",
+            2
+          ]
+        ],
+        [
+          17,
+          [
+            "Ok",
+            18
+          ]
+        ],
+        [
+          9223372036854775805,
+          [
+            "Ok",
+            9223372036854775806
+          ]
+        ],
+        [
+          9223372036854775806,
+          [
+            "Ok",
+            9223372036854775807
+          ]
+        ],
+        [
+          9223372036854775807,
+          [
+            "ArithmeticOverflow",
+            null
+          ]
+        ]
+      ],
+      "binding": {
+        "binding": {
+          "contract_ir_sha256": "10f9bd6038872d17133f915ef4b26d65c32d4ec436c931287a9daf48ec3984de",
+          "identities": {
+            "api": "565e45506af5395cd4994560ad635f1eb4717db64304f5c72a64bb5abe982d65",
+            "f": "79190f22e2d2dee715509590cca539fff6833e468e10d909b7e30808739b384a",
+            "goal": "e5ce995de2eec4f62d77f8a78fa047e0c806a8ef6fd59539f917cd50a7be559e"
+          },
+          "language_version": "2.5.8.1.1",
+          "numeric_profile": "checked-i64-scalar",
+          "public_domain": [
+            -9223372036854775808,
+            9223372036854775806
+          ],
+          "public_result_clause": "result == n + 1",
+          "row_content": "678357b7ac58e06d9303c1bf19c29bc113b4fb91ed482221550e51c52cbc61f6",
+          "signature": "(n: I64) -> I64",
+          "source": "{ return n + 1; }",
+          "source_sha256": "a9f85e62090cc0e05ef2f58005914e79640f408d4257b7a5cb7d8f0b496df2a5",
+          "target": "linux-x86_64-sysv"
+        },
+        "program": {
+          "kind": "checked-add-return",
+          "overflow": "ArithmeticOverflow",
+          "range": [
+            9,
+            14
+          ],
+          "rhs_i64": 1,
+          "slot": "input",
+          "type": "I64"
+        },
+        "version": "research-vir/1"
+      },
+      "identity": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+      "native_admitted_inputs": [
+        -9223372036854775808,
+        -9223372036854775807,
+        -17,
+        -1,
+        0,
+        1,
+        17,
+        9223372036854775805,
+        9223372036854775806
+      ],
+      "native_results": {
+        "O0": [
+          -9223372036854775807,
+          -9223372036854775806,
+          -16,
+          0,
+          1,
+          2,
+          18,
+          9223372036854775806,
+          9223372036854775807
+        ],
+        "O3": [
+          -9223372036854775807,
+          -9223372036854775806,
+          -16,
+          0,
+          1,
+          2,
+          18,
+          9223372036854775806,
+          9223372036854775807
+        ]
+      },
+      "source_legacy_status": "VERIFIED"
+    },
+    "saturating": {
+      "all_model_probes": [
+        [
+          -9223372036854775808,
+          [
+            "Ok",
+            -9223372036854775807
+          ]
+        ],
+        [
+          -9223372036854775807,
+          [
+            "Ok",
+            -9223372036854775806
+          ]
+        ],
+        [
+          -17,
+          [
+            "Ok",
+            -16
+          ]
+        ],
+        [
+          -1,
+          [
+            "Ok",
+            0
+          ]
+        ],
+        [
+          0,
+          [
+            "Ok",
+            1
+          ]
+        ],
+        [
+          1,
+          [
+            "Ok",
+            2
+          ]
+        ],
+        [
+          17,
+          [
+            "Ok",
+            18
+          ]
+        ],
+        [
+          9223372036854775805,
+          [
+            "Ok",
+            9223372036854775806
+          ]
+        ],
+        [
+          9223372036854775806,
+          [
+            "Ok",
+            9223372036854775807
+          ]
+        ],
+        [
+          9223372036854775807,
+          [
+            "Ok",
+            9223372036854775807
+          ]
+        ]
+      ],
+      "binding": {
+        "binding": {
+          "contract_ir_sha256": "0dc559188fd3238206695d733bfbb407a913b3ba320d0592ceea7677477e4857",
+          "identities": {
+            "api": "3e63de90bc2029d9ef31c41b5b889161f445550fbc84dcd23973bc114a7831a5",
+            "f": "5596f0f5a715cd3c1f9a68b2bb072bb09d11aa33fe286890b8092bcc1414e38c",
+            "goal": "2cd98a59ece1c20591e9daca5983ff5f660ebd065d4be9eeda092d5c20d9277d"
+          },
+          "language_version": "2.5.8.1.1",
+          "numeric_profile": "checked-i64-scalar",
+          "public_domain": [
+            -9223372036854775808,
+            9223372036854775807
+          ],
+          "public_result_clause": "(n == 9223372036854775807 and result == n) or (n < 9223372036854775807 and result == n + 1)",
+          "row_content": "9f3bc569f434bf4e6b56b69452903b6bf235eecc885b93457d78990458b3546a",
+          "signature": "(n: I64) -> I64",
+          "source": "{ if n == 9223372036854775807 { return n; } return n + 1; }",
+          "source_sha256": "48b00802511cd3afadced731c7baaee1936ce8bfd45422a75226243fbded2311",
+          "target": "linux-x86_64-sysv"
+        },
+        "program": {
+          "kind": "branch",
+          "no": {
+            "kind": "checked-add-return",
+            "overflow": "ArithmeticOverflow",
+            "range": [
+              51,
+              56
+            ],
+            "rhs_i64": 1,
+            "slot": "input",
+            "type": "I64"
+          },
+          "predicate": {
+            "comparison": "==",
+            "limit_i64": 9223372036854775807,
+            "operand_type": "I64",
+            "range": [
+              7,
+              29
+            ],
+            "slot": "input",
+            "type": "Bool"
+          },
+          "yes": {
+            "kind": "return",
+            "range": [
+              39,
+              40
+            ],
+            "slot": "input",
+            "type": "I64"
+          }
+        },
+        "version": "research-vir/1"
+      },
+      "identity": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+      "native_admitted_inputs": [
+        -9223372036854775808,
+        -9223372036854775807,
+        -17,
+        -1,
+        0,
+        1,
+        17,
+        9223372036854775805,
+        9223372036854775806,
+        9223372036854775807
+      ],
+      "native_results": {
+        "O0": [
+          -9223372036854775807,
+          -9223372036854775806,
+          -16,
+          0,
+          1,
+          2,
+          18,
+          9223372036854775806,
+          9223372036854775807,
+          9223372036854775807
+        ],
+        "O3": [
+          -9223372036854775807,
+          -9223372036854775806,
+          -16,
+          0,
+          1,
+          2,
+          18,
+          9223372036854775806,
+          9223372036854775807,
+          9223372036854775807
+        ]
+      },
+      "source_legacy_status": "VERIFIED"
+    }
+  },
+  "synthetic_rejections": {
+    "(n: I64) -> I64 { if n <= 0 { return n; } return n + 1; }": "unsupported canonical body",
+    "(n: I64) -> I64 { return n + (1 + 1); }": "unsupported canonical body",
+    "(n: I64) -> I64 { return n + 9223372036854775808; }": "I64 literal outside the profile",
+    "(n: U64) -> U64 { return n; }": "unsupported function signature"
+  },
+  "tools_sha256": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

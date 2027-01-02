@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 675 232" width="675" height="232" role="img" aria-labelledby="title desc">
+<title id="title">Mismatches under the full rollback observation</title>
+<desc id="desc">Both event omissions change 392 rows. The failed-owner omission changes 196 rows.</desc>
+<rect width="675" height="232" fill="#fff"/>
+<g font-family="sans-serif" font-size="14" fill="#172838">
+<text x="19" y="28" font-size="18" font-weight="bold">Rows distinguished by the full observation</text>
+<text x="19" y="50">Each control receives the same 784 inputs.</text>
+<line x1="267" y1="66" x2="267" y2="188" stroke="#d3dce4"/>
+<text x="267" y="210" text-anchor="middle">0</text>
+<line x1="357" y1="66" x2="357" y2="188" stroke="#d3dce4"/>
+<text x="357" y="210" text-anchor="middle">196</text>
+<line x1="447" y1="66" x2="447" y2="188" stroke="#d3dce4"/>
+<text x="447" y="210" text-anchor="middle">392</text>
+<line x1="537" y1="66" x2="537" y2="188" stroke="#d3dce4"/>
+<text x="537" y="210" text-anchor="middle">588</text>
+<line x1="627" y1="66" x2="627" y2="188" stroke="#d3dce4"/>
+<text x="627" y="210" text-anchor="middle">784</text>
+<text x="19" y="90">C2 omission of release event</text>
+<rect x="267" y="75" width="180" height="20" fill="#265e82"/>
+<text x="457" y="90">392</text>
+<text x="19" y="128">C4 omission of release event</text>
+<rect x="267" y="113" width="180" height="20" fill="#265e82"/>
+<text x="457" y="128">392</text>
+<text x="19" y="166">C4 discarded owner on failure</text>
+<rect x="267" y="151" width="90" height="20" fill="#265e82"/>
+<text x="367" y="166">196</text>
+</g>
+</svg>

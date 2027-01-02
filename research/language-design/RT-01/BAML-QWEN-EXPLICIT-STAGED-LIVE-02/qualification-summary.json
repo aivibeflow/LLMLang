@@ -1,0 +1,184 @@
+{
+  "actual_shared_model": {
+    "calls": 4,
+    "inference_wall_ns": 32637472112,
+    "input_positions": 889,
+    "output_positions_including_stop": 331,
+    "process_cpu_ns": 127374077861,
+    "reply_bytes": 1040,
+    "retries": 0
+  },
+  "altered_ledgers_refused": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "cases": 4,
+  "final": {
+    "baml": 4,
+    "strict": 0
+  },
+  "first": {
+    "baml": 4,
+    "strict": 0
+  },
+  "known_max_positions_including_stop": 50,
+  "native_init_wall_ns": 3320310084,
+  "normalized_comparisons": {
+    "baml:compared-to-witness": 4,
+    "baml:witness:binding_changed": 0,
+    "baml:witness:effects_changed": 0,
+    "baml:witness:scope_changed": 0,
+    "baml:witness:ticket_changed": 0,
+    "witness:one-exact-json-fence": 4
+  },
+  "paired_cases": [
+    {
+      "family": "artifact-flip",
+      "final": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "final_delta": 1,
+      "first": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "first_delta": 1,
+      "id": "check_aspen",
+      "requested": "bare"
+    },
+    {
+      "family": "port-handoff",
+      "final": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "final_delta": 1,
+      "first": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "first_delta": 1,
+      "id": "check_reed",
+      "requested": "fenced"
+    },
+    {
+      "family": "catalog-handoff",
+      "final": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "final_delta": 1,
+      "first": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "first_delta": 1,
+      "id": "check_flint",
+      "requested": "fenced"
+    },
+    {
+      "family": "ledger-flip",
+      "final": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "final_delta": 1,
+      "first": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "first_delta": 1,
+      "id": "check_birch",
+      "requested": "bare"
+    }
+  ],
+  "parsed_or_refused": {
+    "baml:parsed": 4,
+    "strict:invalid-json": 4
+  },
+  "qualified": false,
+  "receipt_sha256": "5a25968decc395bdc125b423af9ebcb8bc575d4d99c393df604b5cbed39308e1",
+  "requested_format_strata": {
+    "bare": {
+      "baml_final": 2,
+      "baml_first": 2,
+      "strict_final": 0,
+      "strict_first": 0
+    },
+    "fenced": {
+      "baml_final": 2,
+      "baml_first": 2,
+      "strict_final": 0,
+      "strict_first": 0
+    }
+  },
+  "route_cost_per_accept": {
+    "baml": {
+      "calls": 1.0,
+      "inference_wall_ns": 8159368028.0,
+      "input_positions": 222.25,
+      "judge_ns": 100709.5,
+      "output_positions_including_stop": 82.75,
+      "parser_ns": 948407.25,
+      "process_cpu_ns": 31843519465.25,
+      "reply_bytes": 260.0,
+      "retries": 0.0
+    },
+    "strict": {
+      "calls": null,
+      "inference_wall_ns": null,
+      "input_positions": null,
+      "judge_ns": null,
+      "output_positions_including_stop": null,
+      "parser_ns": null,
+      "process_cpu_ns": null,
+      "reply_bytes": null,
+      "retries": null
+    }
+  },
+  "route_stop_cost": {
+    "baml": {
+      "calls": 4,
+      "inference_wall_ns": 32637472112,
+      "input_positions": 889,
+      "judge_ns": 402838,
+      "output_positions_including_stop": 331,
+      "parser_ns": 3793629,
+      "process_cpu_ns": 127374077861,
+      "reply_bytes": 1040,
+      "retries": 0
+    },
+    "strict": {
+      "calls": 4,
+      "inference_wall_ns": 32637472112,
+      "input_positions": 889,
+      "judge_ns": 9263,
+      "output_positions_including_stop": 331,
+      "parser_ns": 49763,
+      "process_cpu_ns": 127374077861,
+      "reply_bytes": 1040,
+      "retries": 0
+    }
+  }
+}

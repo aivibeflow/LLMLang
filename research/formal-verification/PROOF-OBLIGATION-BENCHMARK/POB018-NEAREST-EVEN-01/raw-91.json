@@ -1,0 +1,269 @@
+{
+  "baseline": "173e7ecd67c28ca9717d7d94750e199bdf6d7bc9",
+  "bodies": "7529b2f440539201b468606d815282c7ed994bacf7c1a5ef70de328433f4742c",
+  "checker": "557f5b3a3648d14afec8759c7612b1a7b14da6ee51d92e2cb221df844110b2fd",
+  "oracle_mutant_disagreements": [
+    [
+      -5,
+      -3
+    ],
+    [
+      -1,
+      -1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      5,
+      3
+    ]
+  ],
+  "python": "3.12.14",
+  "results": {
+    "mutant": {
+      "ids": {
+        "api": "c27128d8a9324597903a585ff74891217756d1e9fe462bf25ebddf598b9abc3b",
+        "rounding_contract": "7c36dd7e95f1df4394d82d62311dac691c82df5097ebdea1aac5bc04bc44b4f0",
+        "sum": "fe8b210f2f3ac320eef5645cdf5cf8773c541f4426e6273cc893b00d5bbe6316"
+      },
+      "procedure_check": {
+        "body": "error",
+        "body_counterexamples": [
+          {
+            "arguments": {
+              "n": 5
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": null,
+              "value": 3
+            },
+            "status": "confirmed-source"
+          }
+        ],
+        "body_procedure": "body_function_9c4e12012a1a8601b3e765d51b07c1761663bd3d3651fce8cba3047d8ed1ee7c",
+        "domains": {
+          "provided": {
+            "arguments": {
+              "n": 0
+            },
+            "status": "inhabited"
+          },
+          "public": {
+            "arguments": {
+              "n": 0
+            },
+            "status": "inhabited"
+          }
+        },
+        "function": "function_9c4e12012a1a8601b3e765d51b07c1761663bd3d3651fce8cba3047d8ed1ee7c",
+        "impl_hash": "sha256:3cab3532adc7172c6964ce986fdf495745e5c95eac125edf3b3f93e5b5f02d30",
+        "provided_contract_hash": "sha256:21241b41e4c5c47b1ab7f87c15d8aadce63c0f8b1276dbfd3c599da5ae896ef4",
+        "public_contract_hash": "sha256:21241b41e4c5c47b1ab7f87c15d8aadce63c0f8b1276dbfd3c599da5ae896ef4",
+        "refinement": "verified",
+        "refinement_procedure": "refinement_function_9c4e12012a1a8601b3e765d51b07c1761663bd3d3651fce8cba3047d8ed1ee7c"
+      },
+      "publication": "VerificationFailed",
+      "selected": {
+        "arch": "",
+        "implHash": "fe8b210f2f3ac320eef5645cdf5cf8773c541f4426e6273cc893b00d5bbe6316",
+        "interfaceHash": "c27128d8a9324597903a585ff74891217756d1e9fe462bf25ebddf598b9abc3b",
+        "os": "",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      },
+      "verdict": "REJECTED",
+      "wire_sha256": "2668ed561b5291b33cc70cb9892d430a5b4ca7b9a7b61d3b37b992081d5c8fc4"
+    },
+    "reference": {
+      "ids": {
+        "api": "c27128d8a9324597903a585ff74891217756d1e9fe462bf25ebddf598b9abc3b",
+        "rounding_contract": "7c36dd7e95f1df4394d82d62311dac691c82df5097ebdea1aac5bc04bc44b4f0",
+        "sum": "a39c77790d5831f467da43aafc190198f18136eebf9bae3d85107f5f2f6c71f6"
+      },
+      "native": {
+        "O0": {
+          "bytes": 3551464,
+          "observations": [
+            [
+              -7,
+              -4
+            ],
+            [
+              -6,
+              -3
+            ],
+            [
+              -5,
+              -2
+            ],
+            [
+              -4,
+              -2
+            ],
+            [
+              -3,
+              -2
+            ],
+            [
+              -2,
+              -1
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              7,
+              4
+            ]
+          ],
+          "sha256": "8c9eb8bb7998279fcbc61849b30fa278314aa87ed42f74bb26fe28e82e4e16d1",
+          "status": "unchecked"
+        },
+        "O3": {
+          "bytes": 3550456,
+          "observations": [
+            [
+              -7,
+              -4
+            ],
+            [
+              -6,
+              -3
+            ],
+            [
+              -5,
+              -2
+            ],
+            [
+              -4,
+              -2
+            ],
+            [
+              -3,
+              -2
+            ],
+            [
+              -2,
+              -1
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              6,
+              3
+            ],
+            [
+              7,
+              4
+            ]
+          ],
+          "sha256": "463c1b4517cc26b6b813a9c5e89bf5e10fb69c5d2d8944c1f5482a04b7afcedd",
+          "status": "unchecked"
+        }
+      },
+      "procedure_check": {
+        "body": "verified",
+        "body_procedure": "body_function_acb20dd2989165e6932216257a14fbdb6cfb8204aee8e4be233d6262889f192b",
+        "domains": {
+          "provided": {
+            "arguments": {
+              "n": 0
+            },
+            "status": "inhabited"
+          },
+          "public": {
+            "arguments": {
+              "n": 0
+            },
+            "status": "inhabited"
+          }
+        },
+        "function": "function_acb20dd2989165e6932216257a14fbdb6cfb8204aee8e4be233d6262889f192b",
+        "impl_hash": "sha256:f93f78ca8165f27d4339620fc09ea82794b65c7c6ed059e5e83457e3c23764e2",
+        "provided_contract_hash": "sha256:21241b41e4c5c47b1ab7f87c15d8aadce63c0f8b1276dbfd3c599da5ae896ef4",
+        "public_contract_hash": "sha256:21241b41e4c5c47b1ab7f87c15d8aadce63c0f8b1276dbfd3c599da5ae896ef4",
+        "refinement": "verified",
+        "refinement_procedure": "refinement_function_acb20dd2989165e6932216257a14fbdb6cfb8204aee8e4be233d6262889f192b"
+      },
+      "selected": {
+        "arch": "",
+        "implHash": "a39c77790d5831f467da43aafc190198f18136eebf9bae3d85107f5f2f6c71f6",
+        "interfaceHash": "c27128d8a9324597903a585ff74891217756d1e9fe462bf25ebddf598b9abc3b",
+        "os": "",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      },
+      "verdict": "VERIFIED",
+      "wire_sha256": "0595acd0a14bdee465b7b7df453b70144ceae3d7f532e36d29dcd237be8dd060"
+    }
+  },
+  "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "sources": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-018.json": "1e8bdedec11bb07a7f9367fdc3014df57197e918f85a809166807b9f3da8ad6d",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "verifiers": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

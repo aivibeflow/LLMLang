@@ -1,0 +1,747 @@
+{
+  "baseline": "14f6e8cc66663695412f4bf9ee700747faf860b4",
+  "bodies_sha256": "d305c6b7af00cf6d6e6045fb48a149fd41586b03ad1c7f6c7c67e73e2152e5a1",
+  "checker_calls": {
+    "cold": [],
+    "cold_supplied": [
+      {
+        "exit": 0,
+        "payload_sha256": "9210791405f7ab76a8cb778b26cfdb104f1e14121108804c6c2c2a99d5723cc0",
+        "stdout": "valid",
+        "wire": "(set-logic QF_LIA)\n(assert (not (<= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+        "stdout": "valid",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+        "stdout": "valid",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      }
+    ],
+    "origin": [
+      {
+        "exit": 0,
+        "payload_sha256": "ebe3cd23891f95cc5861b265c4e23287fa2f6cdcd5ac8ecf13b646d0b971ebbc",
+        "stdout": "holey",
+        "wire": "(set-logic QF_LIA)\n(assert (not (<= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "97147cff6e71ecea7f2e07ff15100015c0a3f08700abd708f989ab31183c926a",
+        "stdout": "holey",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "97147cff6e71ecea7f2e07ff15100015c0a3f08700abd708f989ab31183c926a",
+        "stdout": "holey",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "ebe3cd23891f95cc5861b265c4e23287fa2f6cdcd5ac8ecf13b646d0b971ebbc",
+        "stdout": "holey",
+        "wire": "(set-logic QF_LIA)\n(assert (not (<= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "97147cff6e71ecea7f2e07ff15100015c0a3f08700abd708f989ab31183c926a",
+        "stdout": "holey",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "97147cff6e71ecea7f2e07ff15100015c0a3f08700abd708f989ab31183c926a",
+        "stdout": "holey",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "3ffad5e58580970f4fc861f77338f882d773a2d3860f04e82f349ad78d5e1be1",
+        "stdout": "holey",
+        "wire": "(set-logic QF_LIA)\n(assert (not (<= (- 1) 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "97147cff6e71ecea7f2e07ff15100015c0a3f08700abd708f989ab31183c926a",
+        "stdout": "holey",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "3ffad5e58580970f4fc861f77338f882d773a2d3860f04e82f349ad78d5e1be1",
+        "stdout": "holey",
+        "wire": "(set-logic QF_LIA)\n(assert (not (<= (- 1) 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "97147cff6e71ecea7f2e07ff15100015c0a3f08700abd708f989ab31183c926a",
+        "stdout": "holey",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      }
+    ],
+    "supplied": [
+      {
+        "exit": 0,
+        "payload_sha256": "9210791405f7ab76a8cb778b26cfdb104f1e14121108804c6c2c2a99d5723cc0",
+        "stdout": "valid",
+        "wire": "(set-logic QF_LIA)\n(assert (not (<= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+        "stdout": "valid",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+        "stdout": "valid",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "9210791405f7ab76a8cb778b26cfdb104f1e14121108804c6c2c2a99d5723cc0",
+        "stdout": "valid",
+        "wire": "(set-logic QF_LIA)\n(assert (not (<= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+        "stdout": "valid",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+        "stdout": "valid",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 1,
+        "payload_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+        "stdout": "invalid",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= (- 1) 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+        "stdout": "valid",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 1,
+        "payload_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+        "stdout": "invalid",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= (- 1) 0)))\n(check-sat)\n(exit)\n"
+      },
+      {
+        "exit": 0,
+        "payload_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+        "stdout": "valid",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      }
+    ]
+  },
+  "cold": {
+    "enclosing": {
+      "certificate_rechecked": false,
+      "query_digest": "a847aa8a75a0f63cecfc50425bcae37067a42a25871f18276ae909a4ed69580a",
+      "scope": null,
+      "solver_check": true,
+      "status": "VERIFIED"
+    },
+    "left": {
+      "certificate_rechecked": false,
+      "query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+      "scope": null,
+      "solver_check": true,
+      "status": "VERIFIED"
+    },
+    "right": {
+      "certificate_rechecked": false,
+      "query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+      "scope": null,
+      "solver_check": true,
+      "status": "VERIFIED"
+    }
+  },
+  "cold_supplied": {
+    "enclosing": {
+      "certificate_rechecked": true,
+      "query_digest": "a847aa8a75a0f63cecfc50425bcae37067a42a25871f18276ae909a4ed69580a",
+      "scope": {
+        "callerImplHash": "8b27ca9c03f3e8c0627c5161af18a065bebe4ec9381087ac3f4fa64c657e5097",
+        "kind": "structure_contract_check",
+        "obligationHash": "ac2fede27cb134cf021406b5625df64219264d3cdcb74f24aeb1b9a98110abfc",
+        "structImplHash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+        "verificationContextHash": "13e9463f787850ec44a3da2955680b1f4a34f6f6b2f98335fabef08ab9bd574e"
+      },
+      "solver_check": false,
+      "status": "VERIFIED"
+    },
+    "left": {
+      "certificate_rechecked": true,
+      "query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+      "scope": {
+        "callerImplHash": "8b27ca9c03f3e8c0627c5161af18a065bebe4ec9381087ac3f4fa64c657e5097",
+        "kind": "structure_contract_check",
+        "obligationHash": "1e77f60061cab5118feb903f22cc22918421d0330ecd578bb553a132a36fdab9",
+        "structImplHash": "e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95",
+        "verificationContextHash": "b04b2a81e3c9c8f769a694effa49b3a1f7fe536d7343fade0da4b02a80017ffd"
+      },
+      "solver_check": false,
+      "status": "VERIFIED"
+    },
+    "right": {
+      "certificate_rechecked": true,
+      "query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+      "scope": {
+        "callerImplHash": "8b27ca9c03f3e8c0627c5161af18a065bebe4ec9381087ac3f4fa64c657e5097",
+        "kind": "structure_contract_check",
+        "obligationHash": "ed1f439f242a7efce2dcf28d0223fc9c858cf805fbd20f4819fe5ad1baec1195",
+        "structImplHash": "e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95",
+        "verificationContextHash": "0420d86faefa4d6060cfc429da039e101daeb6c9d0e925b776fba9fd959cc81e"
+      },
+      "solver_check": false,
+      "status": "VERIFIED"
+    }
+  },
+  "independent": {
+    "complete_leaf_payload": true,
+    "outcomes": {
+      "original": {
+        "candidate_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+        "checker_stderr": "",
+        "checker_stdout": "valid",
+        "exit": 0,
+        "query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      },
+      "premise_omitted": {
+        "candidate_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+        "checker_stderr": "error: could not match term to any of the original problem premises: (not (>= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+        "checker_stdout": "invalid",
+        "exit": 1,
+        "query_digest": "182859fab1433819937e2ffacd20c1acbe0df1daf573e4a8925db5f0f3e5cbaf",
+        "wire": "(set-logic QF_LIA)\n(check-sat)\n(exit)\n"
+      },
+      "right_changed": {
+        "candidate_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+        "checker_stderr": "error: could not match term to any of the original problem premises: (not (>= 0 0))\n  --> in file proof.alethe\n  note: checking failed on step failedGoal with rule assume\n\n",
+        "checker_stdout": "invalid",
+        "exit": 1,
+        "query_digest": "29394add998777d70cf8afe19b756aa6d4ce2e902f22de1346146092f90eef5f",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= (- 1) 0)))\n(check-sat)\n(exit)\n"
+      },
+      "truncated": {
+        "candidate_sha256": "640f336746537747d082021de08b76e38be377956d83589fa3019025b09d17c4",
+        "checker_stderr": "error: proof does not conclude empty clause\n  --> in file proof.alethe\n\n",
+        "checker_stdout": "invalid",
+        "exit": 1,
+        "query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+        "wire": "(set-logic QF_LIA)\n(assert (not (>= 0 0)))\n(check-sat)\n(exit)\n"
+      }
+    },
+    "proof_sha256": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37"
+  },
+  "ordinary": {
+    "computed": {
+      "checks": {},
+      "overall": "UNSUPPORTED",
+      "publication": "VerificationFailed",
+      "selected": {
+        "make": "dc14371c4227dd2e5e4334aa2cbab8b8106c1ab94b316cd9d5068153fd0ec418",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "outer": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+        "outer_rules": "721dd2bd50717f877cb717d62ef37f658216213ffd29ccb73f6ea3a0d460db03",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "source": "{ Record_92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad { left : Record_e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95 { amount : 0i64 } , right : Record_e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95 { amount : 0i64 + 0i64 } , } }"
+    },
+    "reference": {
+      "checks": {
+        "enclosing": {
+          "certificate_query_digest": "a847aa8a75a0f63cecfc50425bcae37067a42a25871f18276ae909a4ed69580a",
+          "check_boundary": "operation_exit",
+          "component_path": [],
+          "contract_hash": "721dd2bd50717f877cb717d62ef37f658216213ffd29ccb73f6ea3a0d460db03",
+          "implementation_hash": "8b27ca9c03f3e8c0627c5161af18a065bebe4ec9381087ac3f4fa64c657e5097",
+          "kind": "structure_construction",
+          "root_struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+          "rule_hash": "3c97b5f42d401847843aa14528b41626fec0961c5fc96afc12018f064905c1bf",
+          "solver_check": true,
+          "state": {
+            "left.amount": 0,
+            "right.amount": 0
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad"
+        },
+        "left": {
+          "certificate_query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+          "check_boundary": "operation_exit",
+          "component_path": [
+            "left"
+          ],
+          "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+          "implementation_hash": "8b27ca9c03f3e8c0627c5161af18a065bebe4ec9381087ac3f4fa64c657e5097",
+          "kind": "structure_construction",
+          "root_struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+          "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+          "solver_check": true,
+          "state": {
+            "amount": 0
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95"
+        },
+        "right": {
+          "certificate_query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+          "check_boundary": "operation_exit",
+          "component_path": [
+            "right"
+          ],
+          "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+          "implementation_hash": "8b27ca9c03f3e8c0627c5161af18a065bebe4ec9381087ac3f4fa64c657e5097",
+          "kind": "structure_construction",
+          "root_struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+          "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+          "solver_check": true,
+          "state": {
+            "amount": 0
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95"
+        }
+      },
+      "overall": "VERIFIED",
+      "publication": "published",
+      "selected": {
+        "make": "8b27ca9c03f3e8c0627c5161af18a065bebe4ec9381087ac3f4fa64c657e5097",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "outer": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+        "outer_rules": "721dd2bd50717f877cb717d62ef37f658216213ffd29ccb73f6ea3a0d460db03",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "source": "{ Record_92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad { left : Record_e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95 { amount : 0i64 } , right : Record_e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95 { amount : 0i64 } , } }"
+    },
+    "right_fault": {
+      "checks": {
+        "enclosing": {
+          "certificate_query_digest": "1826c7a5ba5986dd4a92717691e118aaf2edf34c2d2cae321afd6e5728bade44",
+          "check_boundary": "operation_exit",
+          "component_path": [],
+          "contract_hash": "721dd2bd50717f877cb717d62ef37f658216213ffd29ccb73f6ea3a0d460db03",
+          "implementation_hash": "a28e7d1675a1083cd9fd8f2101de085ae11786709b780f26383f917f1cacd629",
+          "kind": "structure_construction",
+          "root_struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+          "rule_hash": "3c97b5f42d401847843aa14528b41626fec0961c5fc96afc12018f064905c1bf",
+          "solver_check": true,
+          "state": {
+            "left.amount": 0,
+            "right.amount": -1
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad"
+        },
+        "left": {
+          "certificate_query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+          "check_boundary": "operation_exit",
+          "component_path": [
+            "left"
+          ],
+          "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+          "implementation_hash": "a28e7d1675a1083cd9fd8f2101de085ae11786709b780f26383f917f1cacd629",
+          "kind": "structure_construction",
+          "root_struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+          "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+          "solver_check": true,
+          "state": {
+            "amount": 0
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95"
+        },
+        "right": {
+          "certificate_query_digest": "29394add998777d70cf8afe19b756aa6d4ce2e902f22de1346146092f90eef5f",
+          "check_boundary": "operation_exit",
+          "component_path": [
+            "right"
+          ],
+          "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+          "implementation_hash": "a28e7d1675a1083cd9fd8f2101de085ae11786709b780f26383f917f1cacd629",
+          "kind": "structure_construction",
+          "root_struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+          "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+          "solver_check": true,
+          "state": {
+            "amount": -1
+          },
+          "status": "REJECTED",
+          "struct_impl_hash": "e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95"
+        }
+      },
+      "overall": "REJECTED",
+      "publication": "VerificationFailed",
+      "selected": {
+        "make": "a28e7d1675a1083cd9fd8f2101de085ae11786709b780f26383f917f1cacd629",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "outer": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+        "outer_rules": "721dd2bd50717f877cb717d62ef37f658216213ffd29ccb73f6ea3a0d460db03",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "source": "{ Record_92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad { left : Record_e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95 { amount : 0i64 } , right : Record_e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95 { amount : - 1i64 } , } }"
+    }
+  },
+  "package_graph": {
+    "enclosing": {
+      "fields": [
+        {
+          "kind": {
+            "structImplHash": "e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95"
+          },
+          "name": "left"
+        },
+        {
+          "kind": {
+            "structImplHash": "e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95"
+          },
+          "name": "right"
+        }
+      ],
+      "invariant": {
+        "checkBoundary": "operation_exit",
+        "contractHash": "721dd2bd50717f877cb717d62ef37f658216213ffd29ccb73f6ea3a0d460db03",
+        "kind": "invariant",
+        "predicate": {
+          "state": {
+            "binary": {
+              "left": {
+                "field": {
+                  "path": [
+                    "right",
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                }
+              },
+              "operator": "le",
+              "right": {
+                "integer": "0"
+              }
+            }
+          }
+        },
+        "ruleHash": "3c97b5f42d401847843aa14528b41626fec0961c5fc96afc12018f064905c1bf"
+      },
+      "typed_view": {
+        "name": "self",
+        "shape": {
+          "view": {
+            "fields": [
+              {
+                "kind": {
+                  "scalar": "I64"
+                },
+                "path": [
+                  "right",
+                  "amount"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "left": {
+      "fields": [
+        {
+          "kind": {
+            "scalar": "I64"
+          },
+          "name": "amount"
+        }
+      ],
+      "invariant": {
+        "checkBoundary": "operation_exit",
+        "contractHash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+        "kind": "invariant",
+        "predicate": {
+          "state": {
+            "binary": {
+              "left": {
+                "field": {
+                  "path": [
+                    "amount"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                }
+              },
+              "operator": "ge",
+              "right": {
+                "integer": "0"
+              }
+            }
+          }
+        },
+        "ruleHash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb"
+      },
+      "typed_view": {
+        "name": "self",
+        "shape": {
+          "view": {
+            "fields": [
+              {
+                "kind": {
+                  "scalar": "I64"
+                },
+                "path": [
+                  "amount"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "stored_body": "{ Record_92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad { left : Record_e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95 { amount : 0i64 } , right : Record_e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95 { amount : 0i64 } , } }"
+  },
+  "protocol_sha256": "d6821bad2981be469bdebcff6526c2b54647e03c9343ece9cf9b310788cf00df",
+  "python": "3.12.14",
+  "runner_sha256": "874077ef83a72ec293f34e6857a7f63c5cc4bf022a79617dff474f4e4475e67c",
+  "semantics": [
+    "2.5.8.1.1",
+    "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+  ],
+  "sources": {
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/state_composition_target.py": "908bc41f263c63706316a19b868ffdf5464a6c703da55734b84eef83b555572f",
+    "draft/src/server/proof_certificates.rs": "37d5c61b72e9fcd75e0ed803f75264fe056024ddedda13c906dc2f411a42b8f5",
+    "draft/src/server/state_solver.rs": "c998118dd449ebef9565496c9b99d2f0d1afc16347acf969008221805d931694",
+    "draft/src/server/state_verification.rs": "b7d4df86735cb199729598140f4bf3cfb2a6f3ea2ae0ebd615353405a1a1ba7c",
+    "draft/src/server/verification_runs.rs": "065b06cc18e310913d244154f58775fbab4b966c655bafde344d9e72ea24d897",
+    "research/formal-verification/RT-33/SMT-EXTERNAL-CERTIFICATE-CACHE-01/checker-proxy.py": "f047c556b8878560338ccbe7e02c15dff2a9aa28a43dbe34ae14827239b6382c",
+    "research/formal-verification/RT-33/SMT-EXTERNAL-CERTIFICATE-CACHE-01/evidence.json": "c5c0e3f5150cbe6b8a1a098bf1f486e0e27bc1b8550ccb02725c9f8a881d2aa4"
+  },
+  "supplied": {
+    "computed": {
+      "checks": {},
+      "overall": "UNSUPPORTED",
+      "publication": "VerificationFailed",
+      "selected": {
+        "make": "dc14371c4227dd2e5e4334aa2cbab8b8106c1ab94b316cd9d5068153fd0ec418",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "outer": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+        "outer_rules": "721dd2bd50717f877cb717d62ef37f658216213ffd29ccb73f6ea3a0d460db03",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "source": "{ Record_92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad { left : Record_e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95 { amount : 0i64 } , right : Record_e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95 { amount : 0i64 + 0i64 } , } }"
+    },
+    "reference": {
+      "checks": {
+        "enclosing": {
+          "certificate_evidence": {
+            "query_digest": "a847aa8a75a0f63cecfc50425bcae37067a42a25871f18276ae909a4ed69580a",
+            "source": "replayed",
+            "tools": {
+              "checker_executable": "1dd12f67438b40a285c92829c1a55d0c1e2e38ee794fd1ee3200b9b52c464360",
+              "configured_producer_executable": null,
+              "format": "alethe/carcara-qf-lia-v1"
+            }
+          },
+          "certificate_query_digest": "a847aa8a75a0f63cecfc50425bcae37067a42a25871f18276ae909a4ed69580a",
+          "check_boundary": "operation_exit",
+          "checked_certificate": {
+            "format": "alethe/carcara-qf-lia-v1",
+            "payload": "KGFzc3VtZSBmYWlsZWRHb2FsIChub3QgKDw9IDAgMCkpKQooc3RlcCBndWFyYW50ZWVkIChjbCAoPD0gMCAwKSkgOnJ1bGUgbGFfZ2VuZXJpYyA6YXJncyAoMSkpCihzdGVwIGNvbnRyYWRpY3Rpb24gKGNsKSA6cnVsZSByZXNvbHV0aW9uIDpwcmVtaXNlcyAoZ3VhcmFudGVlZCBmYWlsZWRHb2FsKSA6YXJncyAoKDw9IDAgMCkgdHJ1ZSkpCg=="
+          },
+          "component_path": [],
+          "contract_hash": "721dd2bd50717f877cb717d62ef37f658216213ffd29ccb73f6ea3a0d460db03",
+          "implementation_hash": "8b27ca9c03f3e8c0627c5161af18a065bebe4ec9381087ac3f4fa64c657e5097",
+          "kind": "structure_construction",
+          "root_struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+          "rule_hash": "3c97b5f42d401847843aa14528b41626fec0961c5fc96afc12018f064905c1bf",
+          "solver_check": false,
+          "state": {
+            "left.amount": 0,
+            "right.amount": 0
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad"
+        },
+        "left": {
+          "certificate_evidence": {
+            "query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+            "source": "replayed",
+            "tools": {
+              "checker_executable": "1dd12f67438b40a285c92829c1a55d0c1e2e38ee794fd1ee3200b9b52c464360",
+              "configured_producer_executable": null,
+              "format": "alethe/carcara-qf-lia-v1"
+            }
+          },
+          "certificate_query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+          "check_boundary": "operation_exit",
+          "checked_certificate": {
+            "format": "alethe/carcara-qf-lia-v1",
+            "payload": "KGFzc3VtZSBmYWlsZWRHb2FsIChub3QgKD49IDAgMCkpKQooc3RlcCBndWFyYW50ZWVkIChjbCAoPj0gMCAwKSkgOnJ1bGUgbGFfZ2VuZXJpYyA6YXJncyAoMSkpCihzdGVwIGNvbnRyYWRpY3Rpb24gKGNsKSA6cnVsZSByZXNvbHV0aW9uIDpwcmVtaXNlcyAoZ3VhcmFudGVlZCBmYWlsZWRHb2FsKSA6YXJncyAoKD49IDAgMCkgdHJ1ZSkpCg=="
+          },
+          "component_path": [
+            "left"
+          ],
+          "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+          "implementation_hash": "8b27ca9c03f3e8c0627c5161af18a065bebe4ec9381087ac3f4fa64c657e5097",
+          "kind": "structure_construction",
+          "root_struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+          "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+          "solver_check": false,
+          "state": {
+            "amount": 0
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95"
+        },
+        "right": {
+          "certificate_evidence": {
+            "query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+            "source": "replayed",
+            "tools": {
+              "checker_executable": "1dd12f67438b40a285c92829c1a55d0c1e2e38ee794fd1ee3200b9b52c464360",
+              "configured_producer_executable": null,
+              "format": "alethe/carcara-qf-lia-v1"
+            }
+          },
+          "certificate_query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+          "check_boundary": "operation_exit",
+          "checked_certificate": {
+            "format": "alethe/carcara-qf-lia-v1",
+            "payload": "KGFzc3VtZSBmYWlsZWRHb2FsIChub3QgKD49IDAgMCkpKQooc3RlcCBndWFyYW50ZWVkIChjbCAoPj0gMCAwKSkgOnJ1bGUgbGFfZ2VuZXJpYyA6YXJncyAoMSkpCihzdGVwIGNvbnRyYWRpY3Rpb24gKGNsKSA6cnVsZSByZXNvbHV0aW9uIDpwcmVtaXNlcyAoZ3VhcmFudGVlZCBmYWlsZWRHb2FsKSA6YXJncyAoKD49IDAgMCkgdHJ1ZSkpCg=="
+          },
+          "component_path": [
+            "right"
+          ],
+          "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+          "implementation_hash": "8b27ca9c03f3e8c0627c5161af18a065bebe4ec9381087ac3f4fa64c657e5097",
+          "kind": "structure_construction",
+          "root_struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+          "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+          "solver_check": false,
+          "state": {
+            "amount": 0
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95"
+        }
+      },
+      "overall": "VERIFIED",
+      "publication": "published",
+      "selected": {
+        "make": "8b27ca9c03f3e8c0627c5161af18a065bebe4ec9381087ac3f4fa64c657e5097",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "outer": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+        "outer_rules": "721dd2bd50717f877cb717d62ef37f658216213ffd29ccb73f6ea3a0d460db03",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "source": "{ Record_92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad { left : Record_e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95 { amount : 0i64 } , right : Record_e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95 { amount : 0i64 } , } }"
+    },
+    "right_fault": {
+      "checks": {
+        "enclosing": {
+          "certificate_query_digest": "1826c7a5ba5986dd4a92717691e118aaf2edf34c2d2cae321afd6e5728bade44",
+          "check_boundary": "operation_exit",
+          "component_path": [],
+          "contract_hash": "721dd2bd50717f877cb717d62ef37f658216213ffd29ccb73f6ea3a0d460db03",
+          "implementation_hash": "a28e7d1675a1083cd9fd8f2101de085ae11786709b780f26383f917f1cacd629",
+          "kind": "structure_construction",
+          "root_struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+          "rule_hash": "3c97b5f42d401847843aa14528b41626fec0961c5fc96afc12018f064905c1bf",
+          "solver_check": true,
+          "state": {
+            "left.amount": 0,
+            "right.amount": -1
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad"
+        },
+        "left": {
+          "certificate_evidence": {
+            "query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+            "source": "replayed",
+            "tools": {
+              "checker_executable": "1dd12f67438b40a285c92829c1a55d0c1e2e38ee794fd1ee3200b9b52c464360",
+              "configured_producer_executable": null,
+              "format": "alethe/carcara-qf-lia-v1"
+            }
+          },
+          "certificate_query_digest": "18cb032ad45744abb687206690661fe2df74d554b5499b35fa95b68d15712fe3",
+          "check_boundary": "operation_exit",
+          "checked_certificate": {
+            "format": "alethe/carcara-qf-lia-v1",
+            "payload": "KGFzc3VtZSBmYWlsZWRHb2FsIChub3QgKD49IDAgMCkpKQooc3RlcCBndWFyYW50ZWVkIChjbCAoPj0gMCAwKSkgOnJ1bGUgbGFfZ2VuZXJpYyA6YXJncyAoMSkpCihzdGVwIGNvbnRyYWRpY3Rpb24gKGNsKSA6cnVsZSByZXNvbHV0aW9uIDpwcmVtaXNlcyAoZ3VhcmFudGVlZCBmYWlsZWRHb2FsKSA6YXJncyAoKD49IDAgMCkgdHJ1ZSkpCg=="
+          },
+          "component_path": [
+            "left"
+          ],
+          "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+          "implementation_hash": "a28e7d1675a1083cd9fd8f2101de085ae11786709b780f26383f917f1cacd629",
+          "kind": "structure_construction",
+          "root_struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+          "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+          "solver_check": false,
+          "state": {
+            "amount": 0
+          },
+          "status": "VERIFIED",
+          "struct_impl_hash": "e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95"
+        },
+        "right": {
+          "certificate_query_digest": "29394add998777d70cf8afe19b756aa6d4ce2e902f22de1346146092f90eef5f",
+          "check_boundary": "operation_exit",
+          "component_path": [
+            "right"
+          ],
+          "contract_hash": "baf40c89fc3bcaba75e7be87a46eb3748e2b9e4e06dfc5f155a9cf115ac71e02",
+          "implementation_hash": "a28e7d1675a1083cd9fd8f2101de085ae11786709b780f26383f917f1cacd629",
+          "kind": "structure_construction",
+          "root_struct_impl_hash": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+          "rule_hash": "f1149cfa5e5544d9051884f2ef9678d82edd09f328565ce8b407f1cfd861c7fb",
+          "solver_check": true,
+          "state": {
+            "amount": -1
+          },
+          "status": "REJECTED",
+          "struct_impl_hash": "e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95"
+        }
+      },
+      "overall": "REJECTED",
+      "publication": "VerificationFailed",
+      "selected": {
+        "make": "a28e7d1675a1083cd9fd8f2101de085ae11786709b780f26383f917f1cacd629",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "outer": "92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad",
+        "outer_rules": "721dd2bd50717f877cb717d62ef37f658216213ffd29ccb73f6ea3a0d460db03",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "source": "{ Record_92f5c666cfa83e6c0e0520ee8f859ed4f975814a883bb8c45d98728dd4aa15ad { left : Record_e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95 { amount : 0i64 } , right : Record_e88516c18dfc41ac994ea46a73a4f65bcbf053d8c4905da5eec49e629e839b95 { amount : - 1i64 } , } }"
+    }
+  },
+  "supplied_payloads": {
+    "enclosing": "9210791405f7ab76a8cb778b26cfdb104f1e14121108804c6c2c2a99d5723cc0",
+    "left": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37",
+    "right": "faab13a1b3d184c144c7d1c68935e3795e4b9f46eaf535cdbec532f245854c37"
+  },
+  "supplied_protocol_sha256": "9eb5e457bd819bc4ea41099ca2498614ca59bcd4c8c53dfb58be6f94ce12b240",
+  "tools": {
+    "carcara": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

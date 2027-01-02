@@ -1,0 +1,21 @@
+{
+  "algorithm": "SHA-256 of ASCII llmlang-t06-case-v1, one NUL, 32-byte salt, then compact sorted ASCII JSON record without salt",
+  "cases": 10,
+  "cohort": "T06-sealed-preparation",
+  "commitments": {
+    "6a635e1462d303332e4c5142f9befc50": "a866d1357dffb5be07ad1c6e3f3e0b5e8b39d41ff41693dffdfc1def49d1ca76",
+    "6baaa0529fb5235ea33b82f7e04ce683": "d19ac07e4f1468bc7b920e7b5cfe6ebf95bd8f68a119132790e37ef557dc75c0",
+    "71f3d296290a75c9a38894937f73c3e0": "92bb6d7328b5542caf83bd92437f2d726defab194120cb5944085eeae4bcbfc9",
+    "827deb497769040429ccf175205d9887": "46015d3a95a299fdbc78dab02a131d569ce3c1b7e0997b389ab757c17d2bc344",
+    "8f98c3a64cf45478d36e964f7ab43e76": "08881ce935ad6d5afc07518fd3f7d7222f35cab16b111c77657c659fde3c83a2",
+    "a48c575e625011aadc7a454faefc4e3d": "6d7bc21cd7d97fd4eebc43e210c093df3ccb657b9447161c65b0d72f0fba1a3a",
+    "bafb2ea1823035eabe9c7a8d5d49853e": "f25ab97ae884b7f3620d0448b207fab59b2164e4e58a221b8b0393037d6e6471",
+    "c1786df732d5deeef3ad3960804b672f": "e5b8150b5af9f1d7c869e4add1a307fc933a5d4b8d1840391f2f8209a66803fa",
+    "e13f6a232ec8816153aa6bc48ad45e71": "374908fc013d0112dc37fb410a38cbd37c23d305bb2e132d9feb32110002e39f",
+    "f3ef7fc7d7031ea417507fd8e7adc994": "8c7776c87191f709763cc7ab00b18ec2d24edddd1f917a9d443b572de099ffff"
+  },
+  "coverage": "five provider axes, direct and indirect clients, quote and helper domains disjoint from public",
+  "native_graph_cases_checked": 10,
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

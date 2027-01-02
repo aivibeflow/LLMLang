@@ -1,0 +1,13 @@
+{
+  "id": "NESTED-CONSTRUCTION-CERTIFICATES-01",
+  "study": "certificate-source-correspondence",
+  "criterion": "c2",
+  "baseline": "14f6e8cc66663695412f4bf9ee700747faf860b4",
+  "question": "For the exact ordinary nested record constructor, can two invariant checks share the proof/query bytes while retaining separate selected component paths and package obligations?",
+  "subject": "A normal published Part{amount:I64} with invariant amount>=0. Ordinary Outer{left:Part,right:Part} with invariant right.amount<=0. Reference initializes both amounts to 0. Right-only source fault initializes right amount to -1. Unsupported source uses right amount 0+0, preserving values in arithmetic but not a recognized composed construction.",
+  "ordinary_reference": "Observe ordinary author/readback/verify/commit and actual cvc5/Carcara receipt. Require distinct saved component and root role scopes and exact proof bytes. Positive publication under trusted solver, if the proof producer or checker is incomplete, must not be promoted to independently checked package evidence.",
+  "scope_check": "If ordinary certificates exist, import the reference and Part into an empty independent catalog, then inspect normal verification. Select each replay by its exact component path, run and obligation. Both identical left and right proof payloads may apply, but distinct saved obligations must be selected. Compare standalone Carcara acceptance on each exact scope.",
+  "negative_controls": "The right-only mutation must leave left and enclosing predicates true. Its right proposition is satisfiable as a violation; required publication must fail even when the unchanged left proof is available. A detached Carcara check of the previously valid leaf proof under the changed right wire must refuse. Ordinary unresolved computed constructor must also refuse.",
+  "falsifiers": ["Wrong source/field path or invariant polarity.", "Two identical proof bytes confuse the saved left/right obligations, or a missing/faulted right check is accepted.", "Claiming independently checked evidence where Carcara returns holey/invalid or no ordinary checked receipt exists."],
+  "limits": "Exact nested copyable constants, Alethe and maintained ordinary policy only. No arbitrary nested field extraction, native layout or execution, production issuer revocation, or closure of all c2."
+}

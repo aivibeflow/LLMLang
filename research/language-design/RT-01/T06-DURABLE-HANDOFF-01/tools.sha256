@@ -1,0 +1,4 @@
+5b031cbfdc43d2338acaa99b95511d0d2ef33aa68ec4dd6be8dc67339c227780  bin/boogie
+1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c  z3/bin/z3
+3e8074db82af68818d4c0a3b41bbeac4575ca7c723513b5ae0c053fe656e4915  runtime/dotnet
+ebae9bfbac9628329d4a17bb361232b8f12d7da509795fdbec8afcfa0066ab9e  tools/net8.0/any/BoogieDriver.dll

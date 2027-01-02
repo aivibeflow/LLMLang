@@ -1,0 +1,35 @@
+{
+  "study": "build-action-authority",
+  "criterion": "c2",
+  "experiment": "STATIC-SEARCH-ORDER-01",
+  "baseline": "a53a71b89ee2c938afec571e81e7862e8d7f1949",
+  "build_revision": "023c590405e6527689e015389b48e3b2ae882f51",
+  "draft_tree": "42d13d9f7cdfff5fa3a8bc68e782aca64f96a0ea",
+  "server_sha256": "b7e71f952f8989c818f5ad66ad8eb2125d4604bd5dfa3dda6a02c5bc09a45d94",
+  "packages_sha256": "504f5a59997e1b5e3598c01d0e6e24381e9b6c514ede4ad18d1cfb4297a08a78",
+  "provider": "fa8fb1a73b79b0a5e58b5f237fbf4212726944da87a3590217c4ee5ed928a533",
+  "request": {
+    "snapshot_id": "6e394e11abcc1a83fbbece45633625239e7fa88f5bf1494a12aee2f3f65bade3",
+    "target": "linux-x86_64",
+    "artifact_kind": "c_shared",
+    "runtime_profile": "auto",
+    "optimize": true
+  },
+  "orders": [["left", "right"], ["right", "left"]],
+  "sources": {
+    "A": "int transform(int x){return x+1;}\n",
+    "B": "int transform(int x){return x+9;}\n",
+    "C": "int transform(int x){return x+17;}\n",
+    "D": "int transform(int x){return x+25;}\n"
+  },
+  "invalid": "RT11 invalid local archive\n",
+  "oracle": "#include <stdio.h>\nextern int transform(int);\nint main(void){printf(\"%d\\n\", transform(7)); return 0;}\n",
+  "phases": [
+    ["initial", {"right": "A"}],
+    ["equal", {"left": "A"}],
+    ["diverge", {"left": "B"}],
+    ["change", {"right": "C"}],
+    ["invalid", {"local": "invalid"}],
+    ["override", {"local": "D"}]
+  ]
+}

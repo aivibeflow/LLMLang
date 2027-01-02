@@ -1,0 +1,845 @@
+{
+  "authority_history": {
+    "014": [
+      {
+        "path": "draft/adr/014-git-semantic-merge.md",
+        "revision": "f796e3c5e13783924367f4662848ca0a69a36182",
+        "sha256": "d265bdbce23cf41d1068235702d7d003f6ffe798f9f68b3a8a4a12caac42ca23",
+        "status": "proposed"
+      },
+      {
+        "path": "draft/adr/014-git-semantic-merge.md",
+        "revision": "7bfb1d878fafc70600222c45443b1b8ebe990eb0",
+        "sha256": "29e2c608eb825be62dbc834fb247a6b422e7a88d6bbec5e4ee29c8457a660334",
+        "status": "accepted"
+      }
+    ],
+    "015": [
+      {
+        "path": "draft/adr/015-toolchain-server-semantic-api.md",
+        "revision": "f796e3c5e13783924367f4662848ca0a69a36182",
+        "sha256": "1d631f18842eb62c46cc38479a1c018aed618f61c473517db1ae44d0e0f55f4f",
+        "status": "proposed"
+      },
+      {
+        "path": "draft/adr/015-toolchain-server-semantic-api.md",
+        "revision": "7bfb1d878fafc70600222c45443b1b8ebe990eb0",
+        "sha256": "0b0916d742b7c45700fb93458cea363adeebd96e159f777d24676bdcd4cb0eaa",
+        "status": "accepted"
+      }
+    ],
+    "storage-report-publication": [
+      {
+        "path": "docs/adr/014-git-semantic-merge.md",
+        "revision": "824c2960aa65dbecdba8aade85175f0c221f1f3f",
+        "sha256": "34e64504c3e7b52937e155935bce1348b176fff1a9eaa7217a9f4a2a936f3269",
+        "status": "proposed"
+      }
+    ],
+    "workspace-experiment": [
+      {
+        "path": "docs/adr/014-git-semantic-merge.md",
+        "revision": "8c114817028f98d74c65bfeb723d5d386d1b17d0",
+        "sha256": "34e64504c3e7b52937e155935bce1348b176fff1a9eaa7217a9f4a2a936f3269",
+        "status": "proposed"
+      },
+      {
+        "path": "docs/adr/015-toolchain-server-semantic-api.md",
+        "revision": "8c114817028f98d74c65bfeb723d5d386d1b17d0",
+        "sha256": "da14ddb61bfd2039122a35fa3bf0da99789d035bf1b2581d66b26ea12f094e10",
+        "status": "proposed"
+      }
+    ]
+  },
+  "context_counts": {
+    "correct-live-reference": 3,
+    "explicit-historical-context": 1,
+    "non-asserting-cue": 1,
+    "pin-original-baseline": 2,
+    "preserved-dated-context": 11,
+    "status-consistent": 10
+  },
+  "decisions": {
+    "014": {
+      "path": "draft/adr/014-git-semantic-merge.md",
+      "sha256": "4530a402d0f3e2a56d7a634e8e446c64f47976c3b99fbf5c7f5aaf7fe50e3e50",
+      "status": "accepted"
+    },
+    "015": {
+      "path": "draft/adr/015-toolchain-server-semantic-api.md",
+      "sha256": "0b0916d742b7c45700fb93458cea363adeebd96e159f777d24676bdcd4cb0eaa",
+      "status": "accepted"
+    },
+    "016": {
+      "path": "draft/adr/016-compiler-bootstrap.md",
+      "sha256": "0722f2b1c086fc142bb79cbf150f69f6f3403ed8a572e0a3bca1ad49e1b6bb04",
+      "status": "accepted"
+    },
+    "017": {
+      "path": "draft/adr/017-mcp-agent-object-format.md",
+      "sha256": "b87189b7bc629bffc0d5d21f816cd85e0ff6ca6d5e5e8539000bed6b5bdc21bd",
+      "status": "accepted"
+    },
+    "018": {
+      "path": "draft/adr/018-formal-verification-backends.md",
+      "sha256": "78c8566ebbde9c046ec0a4be35f9f77bbe30c78c121473c23eadf6e0af9c5a4a",
+      "status": "accepted"
+    },
+    "019": {
+      "path": "draft/adr/019-bidirectional-native-library-abi.md",
+      "sha256": "a338f7a405ec39a199d7b01ffbe5c160765a63c84d2b927c319191997f40e46a",
+      "status": "accepted"
+    },
+    "020": {
+      "path": "draft/adr/020-immutable-objects-and-implhash-calls.md",
+      "sha256": "82b6760eaf3ea40948781441165a4eced929b957ac1d5aae73dc4544a9e813bd",
+      "status": "accepted"
+    },
+    "021": {
+      "path": "draft/adr/021-structures-and-data-layout.md",
+      "sha256": "bf6b81356a5171769a53824b3d57096fdf9cf3754d96c04223e15cf3d553573f",
+      "status": "accepted"
+    },
+    "022": {
+      "path": "draft/adr/022-syntax-dialects-and-shared-semantics.md",
+      "sha256": "c910a1f526b0189f9ea708b2758e203ef9025ad59ac0196f51f9120916c4f73e",
+      "status": "accepted"
+    },
+    "023": {
+      "path": "draft/adr/023-immutable-components-and-toolchain-compatibility.md",
+      "sha256": "d2573405bd1f33e03d8d08daa8962863f708ac1cc4d1e9f29907491072a9d735",
+      "status": "accepted"
+    },
+    "024": {
+      "path": "draft/adr/024-package-directory-and-protobuf-dumps.md",
+      "sha256": "b012e7b843a7c391816248de4242178d47d45824953eeb3935732671927792e9",
+      "status": "accepted"
+    },
+    "025": {
+      "path": "draft/adr/025-optional-embedded-library-contract.md",
+      "sha256": "4ff82c100d7b08143dc5a3fdda3934c6b16be7bf1b76b57acd964b261a903b5c",
+      "status": "accepted"
+    },
+    "026": {
+      "path": "draft/adr/026-structure-contracts-and-invariant-verification.md",
+      "sha256": "b36efca0b28326eef6c9e4cd94e56fed535ee285d78d30c662db7451dd1b266e",
+      "status": "accepted"
+    },
+    "027": {
+      "path": "draft/adr/027-scalar-spg-relational-projection.md",
+      "sha256": "0cdbb10c41bec2f07ca32cfe119f594bff4375d6f85422946c1ba5a123fec9e3",
+      "status": "accepted"
+    },
+    "028": {
+      "path": "draft/adr/028-structure-relational-projection.md",
+      "sha256": "3d175b61a29dac515c280577dfea936e04781629415177fc8c5e27da03323ab3",
+      "status": "accepted"
+    },
+    "029": {
+      "path": "draft/adr/029-caller-scoped-verification-obligations.md",
+      "sha256": "f50aab2916788ae512f44a5768a6ca085e7ec8ee6ab291b20f42aaa46ded75e6",
+      "status": "accepted"
+    },
+    "030": {
+      "path": "draft/adr/030-per-table-package-dumps.md",
+      "sha256": "187825a03d31e6cb63b9a0c827040d08ac1f8368886ddad9e4f4ad67acfa0085",
+      "status": "accepted"
+    },
+    "031": {
+      "path": "draft/adr/031-llmlang-server-mcp-package-authoring.md",
+      "sha256": "8058d007c3d41e5ee6ac518b705f10c85675f17213e6f929f2a519a2a0391d93",
+      "status": "accepted"
+    },
+    "032": {
+      "path": "draft/adr/032-program-package-main.md",
+      "sha256": "c9f0ac0ed1165840fe10752b7494a4d3e315dfd3b340de72d3a98b793f47dbf8",
+      "status": "accepted"
+    },
+    "033": {
+      "path": "draft/adr/033-function-signature-storage.md",
+      "sha256": "78232c0c81c39a8ff33487ec9409647c48db8fdafd9ec4b10a4ea0acf27ea597",
+      "status": "accepted"
+    },
+    "034": {
+      "path": "draft/adr/034-built-in-function-prefix.md",
+      "sha256": "946c2f5f731d3dfa7926099c4502d025767962de37af2d4468c0d8617d414a4b",
+      "status": "accepted"
+    },
+    "035": {
+      "path": "draft/adr/035-platform-specific-bindings.md",
+      "sha256": "24740bcd5ba81144127cd45d74a16fc0a076976e4805db375e208f409751a392",
+      "status": "accepted"
+    },
+    "036": {
+      "path": "draft/adr/036-canonical-platform-identifiers.md",
+      "sha256": "82761bea9f7116a4c53ed4959a9899be8e0a107179e12885394adf626e15f339",
+      "status": "accepted"
+    },
+    "037": {
+      "path": "draft/adr/037-scalar-contract-language.md",
+      "sha256": "363aab1b86ffe89b02d9ca1aad4bbe324d04307a0ce7d8299fd6af7cf357f823",
+      "status": "accepted"
+    },
+    "038": {
+      "path": "draft/adr/038-composite-language-version.md",
+      "sha256": "793ec3ec9fcba122ac0e14e1c8248f614e01d7743a859235335bc39294539534",
+      "status": "accepted"
+    },
+    "039": {
+      "path": "draft/adr/039-unified-compilation-and-contract-verification.md",
+      "sha256": "c42c4f8834233a279dc5f33621f2fda250793e244b794040131e3e07c70a374a",
+      "status": "accepted"
+    },
+    "040": {
+      "path": "draft/adr/040-native-primitive-contracts.md",
+      "sha256": "76b1e06f907c5826e807e25c8b4e623bf6939daac0cda678540a7ec621f52247",
+      "status": "accepted"
+    },
+    "041": {
+      "path": "draft/adr/041-entry-point-process-cases.md",
+      "sha256": "3b249649f50150a5ced4c45ad685857f72e9035ba760cf9c9fc43513a7f191a4",
+      "status": "accepted"
+    },
+    "042": {
+      "path": "draft/adr/042-fixed-width-integer-conversions.md",
+      "sha256": "bbc00b7938738587a80db591fa44f4cc496b21c11d5a0c8b6c36b9355d1e7cb8",
+      "status": "accepted"
+    },
+    "043": {
+      "path": "draft/adr/043-versioned-binary-floating-point-formats.md",
+      "sha256": "299287a2bcdc423452ca89c54f7690d8b493722fdf301666435431a6e02541f1",
+      "status": "accepted"
+    },
+    "044": {
+      "path": "draft/adr/044-floating-point-contract-verification.md",
+      "sha256": "b569cea8d04caaf2b9b47e05350189816199ded07acf0bea8dfd2918ba4e0f95",
+      "status": "accepted"
+    },
+    "045": {
+      "path": "draft/adr/045-generic-builtin-interfaces.md",
+      "sha256": "81cd43696c7e48fdbf1fbcb668688e347b294f7efd20e07adfc6b808421525dd",
+      "status": "accepted"
+    },
+    "046": {
+      "path": "draft/adr/046-generic-user-functions.md",
+      "sha256": "9b5f8fd2fa967ab92b0d712cd18328814b8993d073bd30ffa06db5d3a2c2fc0c",
+      "status": "accepted"
+    },
+    "047": {
+      "path": "draft/adr/047-x87-extended-floating-point.md",
+      "sha256": "77e63cf37618556f6e85238d7cee7c665c0bf7a61f2ef1ef79e4e6b6ba8b421d",
+      "status": "accepted"
+    },
+    "048": {
+      "path": "draft/adr/048-unsigned-integer-type-spelling.md",
+      "sha256": "32f6fecbede10fd5139cf8c942db03f5470649a277f1aac071f6f0ffef6baa7e",
+      "status": "accepted"
+    },
+    "049": {
+      "path": "draft/adr/049-simd-through-builtin.md",
+      "sha256": "17da7c60d7466125bcbf9cc24c0b8b4727939e59b591d29be7f4a1ea9ac2e18b",
+      "status": "accepted"
+    },
+    "050": {
+      "path": "draft/adr/050-function-target-scopes.md",
+      "sha256": "7780c61cd4a765de3a3abf1ee961114a9028f4f34bba48c705136c10f3081415",
+      "status": "accepted"
+    },
+    "051": {
+      "path": "draft/adr/051-verify-sse-intrinsics.md",
+      "sha256": "a618241d100f93c605ed82db887f857f4cf5535fb1b6f4c78afd67cc7db6ec6f",
+      "status": "accepted"
+    },
+    "052": {
+      "path": "draft/adr/052-ownership-and-memory-model.md",
+      "sha256": "63faa948ea80a078b2b04f5ae7fc8d25f637273f575fe10fffcde3fcf63d9ebd",
+      "status": "accepted"
+    },
+    "053": {
+      "path": "draft/adr/053-threads-coroutines-and-local-storage.md",
+      "sha256": "e0e183bf11cdff22592dde1b8852a6fd94b84b788bf55c36a1f0add33915c9f1",
+      "status": "accepted"
+    },
+    "054": {
+      "path": "draft/adr/054-structure-operations-and-object-behavior.md",
+      "sha256": "4db0fed05681974e44c2af9dc318812ccff58f9dac8b5f1b25036eb15be14c9f",
+      "status": "accepted"
+    },
+    "055": {
+      "path": "draft/adr/055-neon-sve-amx-sme-vnni.md",
+      "sha256": "726953fbebce085289f8662bb1b97cffc35e4656841ec2f9877527ddaed2f075",
+      "status": "accepted"
+    },
+    "056": {
+      "path": "draft/adr/056-resource-accounting-and-attribution.md",
+      "sha256": "2ed144c497ab7e7bb3c1ad499c1078f5d8baaf9ad667428f8291c77681c22305",
+      "status": "accepted"
+    },
+    "057": {
+      "path": "draft/adr/057-resource-limits-and-policy.md",
+      "sha256": "fbe93e4305e0322d9334a02c35f2bb0f86ec55f5f7f29f2cf14ba020a30a0994",
+      "status": "accepted"
+    },
+    "058": {
+      "path": "draft/adr/058-x86-crypto-intrinsics.md",
+      "sha256": "f298fff00e7b8d159c5bbfe77dfa09654eac65056abb053e840e74e62fedb84b",
+      "status": "accepted"
+    },
+    "059": {
+      "path": "draft/adr/059-linux-syscall-result-domains.md",
+      "sha256": "903e16f85022c636444563e8861eec6afd1bedc03bed2ebb17861ce2ba3bdc90",
+      "status": "accepted"
+    },
+    "060": {
+      "path": "draft/adr/060-stdlib-io-sync-files.md",
+      "sha256": "2e52c611f4c391c2d12fe5772878148bf7b599ee25d175424c8b80c875f023b8",
+      "status": "accepted"
+    },
+    "061": {
+      "path": "draft/adr/061-exact-package-dependency-versions.md",
+      "sha256": "3983c5080ddbcc9ede1da38d55aebc5be19b222c8e2d527052de5962dfd9d4cb",
+      "status": "accepted"
+    },
+    "062": {
+      "path": "draft/adr/062-package-private-static-variables.md",
+      "sha256": "d0a826280810e7748390a4b001666992fe7235126e88e2239f8651601671cbd6",
+      "status": "accepted"
+    },
+    "063": {
+      "path": "draft/adr/063-structure-cleanup.md",
+      "sha256": "1324fb2fcb200833c20580c8409b2f795251e34cab6bfbf567457b6f890cf224",
+      "status": "accepted"
+    },
+    "064": {
+      "path": "draft/adr/064-callable-safety.md",
+      "sha256": "1ddc1adcf918acee4e250707ec455ed4436392ca2d00ac6315a57f7eb56e3105",
+      "status": "accepted"
+    },
+    "065": {
+      "path": "draft/adr/065-affine-resource-contracts.md",
+      "sha256": "c462803cf3cb7cdf6657bab460d2c76bdc8e6fe789d621dc5142db853f39ebb1",
+      "status": "accepted"
+    },
+    "066": {
+      "path": "draft/adr/066-closed-enums.md",
+      "sha256": "9b85aa1fba96824f6acb6d7dbac67eec498c0778a260b23e2bd88cdb5692be58",
+      "status": "accepted"
+    },
+    "067": {
+      "path": "draft/adr/067-utf8-constant-values.md",
+      "sha256": "5812c71d010055e62e4728671944f4c4a08a50d82a82562500ad434096595534",
+      "status": "accepted"
+    },
+    "068": {
+      "path": "draft/adr/068-network-byte-order-in-structure-layouts.md",
+      "sha256": "a731233b4ae67a456bc2cd010a8dbb89772f431db2b923d1d104416c178a5549",
+      "status": "accepted"
+    },
+    "069": {
+      "path": "draft/adr/069-package-verification-run-history.md",
+      "sha256": "a41310e325194e200423d345c291c1dbbf1d008caefdc2d89506960bd05f2e08",
+      "status": "accepted"
+    },
+    "070": {
+      "path": "draft/adr/070-scheduling-effect-contracts.md",
+      "sha256": "5cbbfb8f9b1f857b85d611a5780f3d5ea0721ad576e25407107e1f23f0033335",
+      "status": "accepted"
+    },
+    "071": {
+      "path": "draft/adr/071-heavy-fiber-scheduling.md",
+      "sha256": "5c081d155b61f755b3e7f190e3da1ff4ec6570788d2278d75ad1ede955eaceda",
+      "status": "accepted"
+    },
+    "072": {
+      "path": "draft/adr/072-stdlib-aio-async-files.md",
+      "sha256": "a5e62e80d64b4b849e525afceaf071892ac012dd98cd891886b5f1cd5d5a4b61",
+      "status": "proposed"
+    },
+    "073": {
+      "path": "draft/adr/073-unified-imports-and-foreign-calling-conventions.md",
+      "sha256": "163e395759d718371560ad5a5558e92fc54a6b9af34f6ca2cefee24086e192ee",
+      "status": "accepted"
+    },
+    "074": {
+      "path": "draft/adr/074-bodyhash-and-duplicate-discovery.md",
+      "sha256": "50b1881169dcb1fa88248582cfadb2d3e208092cb4391856f36a840f73b5c08d",
+      "status": "accepted"
+    },
+    "075": {
+      "path": "draft/adr/075-content-addressed-binding-versions.md",
+      "sha256": "60de6361a80d6e4eac69d90a21c74873c0d4cd056bdc306e0394148fd04dd7f4",
+      "status": "accepted"
+    },
+    "076": {
+      "path": "draft/adr/076-target-profile-capability-bitset.md",
+      "sha256": "7ddf5508ac54ee18035165208956ad4330e95e302c77c1f7a26762d26038b0a7",
+      "status": "accepted"
+    },
+    "077": {
+      "path": "draft/adr/077-checked-callback-contract-syntax.md",
+      "sha256": "0304b9f26b786a9aec4dd4b806803c225b53d006246f806b03d6f45446877b0f",
+      "status": "accepted"
+    },
+    "078": {
+      "path": "draft/adr/078-function-descriptions-and-caller-derivations.md",
+      "sha256": "cb1b1ff05120f04d640bb77a290d2553f2695b8c2ddb9387f2726259089ee95a",
+      "status": "accepted"
+    },
+    "081": {
+      "path": "draft/adr/081-size-aware-llvm-optimization.md",
+      "sha256": "b8b4fd423be72aebb5b8b853d640ab2a085c7a29237e75355acc4de9135dd16d",
+      "status": "accepted"
+    }
+  },
+  "python": "3.12.14",
+  "research_documents": 1372,
+  "screen_counts": {
+    "different": 17,
+    "same": 11
+  },
+  "status_cues": [
+    {
+      "adr": "074",
+      "authority_status": "accepted",
+      "compares_as": "same",
+      "context": "status-consistent",
+      "explicit_pins": [],
+      "line": 31,
+      "path": "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md",
+      "patterns": [
+        "status-before-id"
+      ],
+      "source_sha256": "6a070b9c5ecdaaaf966c03ce4b7b5ce63808047953a7eac8203dd2e93e463d27",
+      "status_cue": "accepted",
+      "text": "The [corpus comparison](../../research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md) traces the exact stored body input to the shipped identity routine and distinguishes the historical profile from the accepted [ADR-074](../../../draft/adr/074-bodyhash-and-duplicate-discovery.md) canonical AST codec."
+    },
+    {
+      "adr": "072",
+      "authority_status": "proposed",
+      "compares_as": "same",
+      "context": "status-consistent",
+      "explicit_pins": [],
+      "line": 13,
+      "path": "research/research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "e35365844b9501b436bd34e014bc583b92eeb9c47cb8fcafa7936a44c96905fb",
+      "status_cue": "proposed",
+      "text": "| RT-10, initial native Linux slice | Linux x86-64 is the first target; native primitive and syscall assumptions bind to exact wrappers and target profiles. [ADR-036](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/036-canonical-platform-identifiers.md), [ADR-040](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/040-native-primitive-contracts.md), [ADR-050](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/050-function-target-scopes.md), [ADR-059](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/059-linux-syscall-result-domains.md) | AArch64 and RV64 native validation, POSIX edition and conformance profile. [ADR-060](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/060-stdlib-io-sync-files.md) adopts the synchronous regular-file API; ADR-072 was still Proposed at this revision. |"
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "preserved-dated-context",
+      "explicit_pins": [],
+      "line": 80,
+      "path": "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md",
+      "patterns": [
+        "status-before-id"
+      ],
+      "source_sha256": "a2ad2e57e3b7cda21ee6ece9544f5bb06ac1a3f18dabf79bb2b97e5c6ec8644d",
+      "status_cue": "proposed",
+      "text": "- The embedded ADR-0001 external-KV-authoritative proposal in `GIT-SEMANTIC-REPOSITORY.md` is historical and superseded by Proposed ADR-014 and `GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md`; the surrounding research remains background."
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "preserved-dated-context",
+      "explicit_pins": [],
+      "line": 58,
+      "path": "research/research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "8cbfcda8b0253b104c4d87ac81c2401551173bb4972af318548c4e3094f87c08",
+      "status_cue": "proposed",
+      "text": "RT-24 remains a proposal. The taxonomy and dependency map describe its candidate scope; the plan records the candidate technical contract as non-normative. ADR-014 remains Proposed. The historical embedded ADR-0001 proposal is superseded as a proposal by ADR-014 and the Git representation/semantic merge research, but this does not accept ADR-014 or settle the canonical semantic representation."
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "preserved-dated-context",
+      "explicit_pins": [],
+      "line": 103,
+      "path": "research/research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "8cbfcda8b0253b104c4d87ac81c2401551173bb4972af318548c4e3094f87c08",
+      "status_cue": "proposed",
+      "text": "The candidate/non-normative status conclusions remain unchanged: the option matrix has not selected a vector; the Semantic Dependency Index and Draft Glossary remain proposals; RT-24 remains non-normative; ADR-014 remains Proposed; and ImpHash/ImplHash remains unresolved. No architecture decision is made by this refresh."
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "preserved-dated-context",
+      "explicit_pins": [],
+      "line": 60,
+      "path": "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md",
+      "patterns": [
+        "status-before-id"
+      ],
+      "source_sha256": "7530881e19ea75a38e30a56c740ece64426d7d368cfb26b47442f8bd4a59666b",
+      "status_cue": "proposed",
+      "text": "| `GIT-SEMANTIC-REPOSITORY.md` | Embedded ADR-0001 proposal making external KV the authoritative semantic store | Proposed ADR-014 and `GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md` | The broader historical research, alternatives, and Git integration analysis remain useful |"
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "preserved-dated-context",
+      "explicit_pins": [],
+      "line": 62,
+      "path": "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md",
+      "patterns": [
+        "status-before-id",
+        "status-after-id"
+      ],
+      "source_sha256": "7530881e19ea75a38e30a56c740ece64426d7d368cfb26b47442f8bd4a59666b",
+      "status_cue": "proposed",
+      "text": "No entire scenario or research document is classified as superseded by these cases. Proposed ADR-014 remains proposed; this review does not promote it to an accepted architecture decision."
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "preserved-dated-context",
+      "explicit_pins": [],
+      "line": 267,
+      "path": "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md",
+      "patterns": [
+        "status-before-id"
+      ],
+      "source_sha256": "694ceafbcf2ee6b45abcddc1bddce33e4a57d99435c8c9b1e6fa04639b7a27c8",
+      "status_cue": "proposed",
+      "text": "3. **GIT-SEMANTIC-REPOSITORY:** the embedded ADR-0001 proposal that made external KV the authoritative semantic store is historical and superseded by Proposed ADR-014 plus `GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md`. The surrounding research and alternatives remain useful background."
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "preserved-dated-context",
+      "explicit_pins": [],
+      "line": 634,
+      "path": "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "694ceafbcf2ee6b45abcddc1bddce33e4a57d99435c8c9b1e6fa04639b7a27c8",
+      "status_cue": "proposed",
+      "text": "The glossary's `ImplHash` and PLAN.md's `ImpHash` spellings remain explicitly unresolved; no normalization or hash-design decision is made. The glossary and semantic dependency index remain proposals, the option matrix remains comparative rather than a selection, and ADR-014 remains Proposed. The duplicate §9 numbering in the semantic dependency index was corrected to §13/§14 without changing its claims."
+    },
+    {
+      "adr": "015",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "preserved-dated-context",
+      "explicit_pins": [],
+      "line": 92,
+      "path": "research/research-management/RT-00/RT-00-B-03-CURRENT-MAIN-DELTA-REVIEW-2026-11-23.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "04f0965d910b0b53815101630799fb171b295edbbe8e1a961d95ed815259faa1",
+      "status_cue": "proposed",
+      "text": "ADR-015 remains Proposed. RT-19's general Toolchain Server architecture and broader wire contract remain research proposals; its current text correctly distinguishes the accepted MCP-facing format from unresolved repository serialization."
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "preserved-dated-context",
+      "explicit_pins": [],
+      "line": 104,
+      "path": "research/research-management/RT-00/RT-00-G-CURRENT-STATUS-AND-EXIT-REPORT-2026-11-21.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "dd88d9dcfbb4912e8e211bd3cf7f2de4d3a1cca9316c95a0e421fbde30ad2413",
+      "status_cue": "proposed",
+      "text": "The Research Option Matrix still says no vector is selected. The Semantic Dependency Index remains a proposal, the Draft Glossary remains a terminology proposal, RT-24 remains non-normative, and ADR-014 remains Proposed. The `ImpHash`/`ImplHash` discrepancy remains unresolved."
+    },
+    {
+      "adr": "017",
+      "authority_status": "accepted",
+      "compares_as": "same",
+      "context": "status-consistent",
+      "explicit_pins": [],
+      "line": 495,
+      "path": "research/research-management/RT-00/RT-00-G-CURRENT-STATUS-AND-EXIT-REPORT-2026-11-21.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "dd88d9dcfbb4912e8e211bd3cf7f2de4d3a1cca9316c95a0e421fbde30ad2413",
+      "status_cue": "accepted",
+      "text": "ADR-017 is accepted but narrowly scoped: JSON is the default representation for independently addressable SPG objects exchanged with agents through MCP; nested structures remain inside one object value and inter-object references use SPG IDs. It does not select the canonical Git repository representation, on-disk/in-memory storage, canonicalization profile, or Content Hash. The earlier B3 and F audits predate this decision and require a bounded follow-up, not a retroactive rewrite."
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "same",
+      "context": "status-consistent",
+      "explicit_pins": [],
+      "line": 20,
+      "path": "research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "889899630d70259f169a70f32200d5fb6ce7e304a9e93ddc3d6054f0f0af0f60",
+      "status_cue": "accepted",
+      "text": "| Q285-C2-02-1 | Hypothesis | Pass | Pass | Pass | Pass | Pass | The pinned report's lines 9 and 22 state the proposal and require repository-level consistency. In the pinned ADR the status is Proposed, even though its proposed decision is written imperatively. The [current ADR-014](../../../draft/adr/014-git-semantic-merge.md) is separately accepted with scoped gates and deferrals. Neither authority establishes proved merge correctness. The MERGE-01 control below supplies a falsifier to the stronger Git-implies-semantic-success claim. |"
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "same",
+      "context": "status-consistent",
+      "explicit_pins": [],
+      "line": 38,
+      "path": "research/research-management/RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md",
+      "patterns": [
+        "status-before-id"
+      ],
+      "source_sha256": "bbc378cafc574641c59a2620403a2a51b7217b49293b09b208a57eb5d68c5780",
+      "status_cue": "accepted",
+      "text": "| Q285-C2-02-1 | Candidate technical contract | P / P / P / P / P | The report defines repository semantic state as the unit of correctness. ADR-014 at the handoff baseline is proposed. The later accepted [ADR-014](../../../draft/adr/014-git-semantic-merge.md) makes the scoped representation and validation decision. It supplies neither a universal semantic merge theorem nor automatic acceptance of the archived report's remaining schema choices. |"
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "same",
+      "context": "non-asserting-cue",
+      "explicit_pins": [],
+      "line": 57,
+      "path": "research/research-management/RT-00/RT-00-QUALITY-RULES-CLAIM-COHORT2-RERUN-2026-11-23.md",
+      "patterns": [
+        "status-before-id"
+      ],
+      "source_sha256": "963db132c0b98174cdac163e292745f0157e8eab25df30163b92bbc2a77f0411",
+      "status_cue": "accepted",
+      "text": "- **RT-24:** seven controlled Git merge/import tests can falsify the assumption that a clean Git merge or warm-store graph audit proves source completeness. They do not establish a complete LLMLang parser/SPG importer, all dispatch relationships, accepted ADR-014, synchronized commit/recovery or production merge correctness."
+    },
+    {
+      "adr": "020",
+      "authority_status": "accepted",
+      "compares_as": "same",
+      "context": "status-consistent",
+      "explicit_pins": [],
+      "line": 3,
+      "path": "research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md",
+      "patterns": [
+        "status-before-id"
+      ],
+      "source_sha256": "e05ead80d58bcd78d72ec34b3f0b8595158677a7b12fe7b87999a1f7ebc30760",
+      "status_cue": "accepted",
+      "text": "This PLAN §3.1 study checks whether the current Toolchain's source verification, object graph, and native lowering agree about two guarded calls. It uses LanguageVersion `2.5.8.1.1` at baseline `3a4c5ab8731b097006fc61433a699377cf48122f`. An **exact pin** identifies a callee implementation and the contract required at the call. A **selected call** uses a qualified interface name and resolves the provider in the current snapshot. [Accepted ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) establishes the immutable pinning rule. The experiment compares the pinned and selected forms admitted by the baseline Toolchain. Its finite edge inventory does not establish general source-to-SPG completeness."
+    },
+    {
+      "adr": "020",
+      "authority_status": "accepted",
+      "compares_as": "same",
+      "context": "status-consistent",
+      "explicit_pins": [],
+      "line": 28,
+      "path": "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md",
+      "patterns": [
+        "status-before-id"
+      ],
+      "source_sha256": "a6f7bedf739232ab71c156e7ac9ad45a27685095b692b2e250ed6ff370d9d410",
+      "status_cue": "accepted",
+      "text": "The bounded evidence favors preserving distinct identities for implementation contents, public names, and binding. The UCM propagation behavior is tied to the `update` command and its ability to rewrite this dependent. It does not establish content equality across independent compilers or equivalent source algorithms. Importing a recursive-component technique also requires a declared typed boundary, a rule for symmetry and a proof or independent check that canonical ordering preserves member references. Compatibility still depends on the caller-required and provider-provided contracts and on applicable evidence. The broader §1.5 synthesis, including cross-system encoding alternatives and LLMLang recursive cases, remains open. [Accepted ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) · [Prior-art comparison](RT-15-PRIOR-ART-IDENTITY-AND-STORAGE-COMPARISON-2026-11-23.md)"
+    },
+    {
+      "adr": "015",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "preserved-dated-context",
+      "explicit_pins": [],
+      "line": 30,
+      "path": "research/toolchain-and-collaboration/RT-17/RESEARCH-SCENARIO-95-EXECUTION-2026-11-20.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "ef499ed6b8fad3a0187c92b9135e4157bf0c29f2d252d1b78533d01b9bc601a4",
+      "status_cue": "proposed",
+      "text": "- ADR-015 — proposed Toolchain API, immutable snapshots, Change Sets, provenance, expected-hash preconditions, and authority enforced outside the model."
+    },
+    {
+      "adr": "015",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "preserved-dated-context",
+      "explicit_pins": [],
+      "line": 78,
+      "path": "research/toolchain-and-collaboration/RT-17/RESEARCH-SCENARIO-95-EXECUTION-2026-11-20.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "ef499ed6b8fad3a0187c92b9135e4157bf0c29f2d252d1b78533d01b9bc601a4",
+      "status_cue": "proposed",
+      "text": "A high applicability label cannot prove the user's intent, hidden-test success, scope discipline, or authorization. In LLMLang, proposed edits should be applied to an isolated Change Set or test copy, validated against explicit preconditions, and checked before any accepted snapshot or repository state changes. This is consistent with ADR-015's proposed separation of Change Sets, immutable snapshots, validation, acceptance, and publication; ADR-015 remains Proposed."
+    },
+    {
+      "adr": "015",
+      "authority_status": "accepted",
+      "compares_as": "same",
+      "context": "status-consistent",
+      "explicit_pins": [
+        {
+          "path": "docs/adr/015-toolchain-server-semantic-api.md",
+          "revision": "e7d5181f72601f6c5e446beeb3b397bc90241fbc",
+          "sha256": "1d631f18842eb62c46cc38479a1c018aed618f61c473517db1ae44d0e0f55f4f",
+          "status": "proposed"
+        }
+      ],
+      "line": 6,
+      "path": "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "1fbbbdd762c9e9dd9df3916eddfda56a19b85b77d052047874b6d02999294809",
+      "status_cue": "accepted",
+      "text": "**Decisions** — At the experiment baseline, [ADR-015](https://github.com/aivibeflow/LLMLang/blob/e7d5181f72601f6c5e446beeb3b397bc90241fbc/docs/adr/015-toolchain-server-semantic-api.md) was proposed and [ADR-017](https://github.com/aivibeflow/LLMLang/blob/e7d5181f72601f6c5e446beeb3b397bc90241fbc/docs/adr/017-mcp-agent-object-format.md) was accepted. [Current ADR-015](../../../draft/adr/015-toolchain-server-semantic-api.md) is accepted."
+    },
+    {
+      "adr": "015",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "explicit-historical-context",
+      "explicit_pins": [
+        {
+          "path": "docs/adr/015-toolchain-server-semantic-api.md",
+          "revision": "e7d5181f72601f6c5e446beeb3b397bc90241fbc",
+          "sha256": "1d631f18842eb62c46cc38479a1c018aed618f61c473517db1ae44d0e0f55f4f",
+          "status": "proposed"
+        }
+      ],
+      "line": 6,
+      "path": "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "1fbbbdd762c9e9dd9df3916eddfda56a19b85b77d052047874b6d02999294809",
+      "status_cue": "proposed",
+      "text": "**Decisions** — At the experiment baseline, [ADR-015](https://github.com/aivibeflow/LLMLang/blob/e7d5181f72601f6c5e446beeb3b397bc90241fbc/docs/adr/015-toolchain-server-semantic-api.md) was proposed and [ADR-017](https://github.com/aivibeflow/LLMLang/blob/e7d5181f72601f6c5e446beeb3b397bc90241fbc/docs/adr/017-mcp-agent-object-format.md) was accepted. [Current ADR-015](../../../draft/adr/015-toolchain-server-semantic-api.md) is accepted."
+    },
+    {
+      "adr": "017",
+      "authority_status": "accepted",
+      "compares_as": "same",
+      "context": "status-consistent",
+      "explicit_pins": [
+        {
+          "path": "docs/adr/017-mcp-agent-object-format.md",
+          "revision": "e7d5181f72601f6c5e446beeb3b397bc90241fbc",
+          "sha256": "a469b9b54c6cc97c2373f767369ad51617b99af763be1d687c92f4830e5feb97",
+          "status": "accepted"
+        }
+      ],
+      "line": 6,
+      "path": "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "1fbbbdd762c9e9dd9df3916eddfda56a19b85b77d052047874b6d02999294809",
+      "status_cue": "accepted",
+      "text": "**Decisions** — At the experiment baseline, [ADR-015](https://github.com/aivibeflow/LLMLang/blob/e7d5181f72601f6c5e446beeb3b397bc90241fbc/docs/adr/015-toolchain-server-semantic-api.md) was proposed and [ADR-017](https://github.com/aivibeflow/LLMLang/blob/e7d5181f72601f6c5e446beeb3b397bc90241fbc/docs/adr/017-mcp-agent-object-format.md) was accepted. [Current ADR-015](../../../draft/adr/015-toolchain-server-semantic-api.md) is accepted."
+    },
+    {
+      "adr": "015",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "pin-original-baseline",
+      "explicit_pins": [],
+      "line": 28,
+      "path": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERSISTENCE-TRANSACTION-BOUNDARY-RECHECK-2026-11-23.md",
+      "patterns": [
+        "status-before-id"
+      ],
+      "source_sha256": "96f5d19497172448cef076bacd861ac3d3361d1cc3d1eea829f247bf6627c382",
+      "status_cue": "proposed",
+      "text": "ADR-014 and Proposed ADR-015 state that Git-visible repository input remains sufficient to reconstruct accepted program meaning; local stores, indexes, and caches are derived/reconstructible. Therefore an external database as the only authority is not a candidate for this comparison. The unresolved choice is the **transaction coordinator and journal** used by a local Toolchain while preserving Git as the reconstruction authority."
+    },
+    {
+      "adr": "015",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "correct-live-reference",
+      "explicit_pins": [],
+      "line": 9,
+      "path": "research/toolchain-and-collaboration/RT-20/RT-20-LLM-PATCH-PLANNING-AND-HASH-PROPAGATION.md",
+      "patterns": [
+        "status-before-id"
+      ],
+      "source_sha256": "1f9650337d8e9f7e4dbd97fc42ea595572407fb63f3c4aff08457b1928e6ca87",
+      "status_cue": "proposed",
+      "text": "> This document records workflow requirements and a candidate algorithm derived from the RT-20 design discussion. It is a research proposal. It does not settle the canonical SPG schema, hash envelope, call-graph semantics, or commit policy, and it does not change the Proposed status of ADR-015."
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "correct-live-reference",
+      "explicit_pins": [],
+      "line": 454,
+      "path": "research/toolchain-and-collaboration/RT-20/RT-20-LLM-PATCH-PLANNING-AND-HASH-PROPAGATION.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "1f9650337d8e9f7e4dbd97fc42ea595572407fb63f3c4aff08457b1928e6ca87",
+      "status_cue": "proposed",
+      "text": "- [ADR-014](../../../draft/adr/014-git-semantic-merge.md) — proposed repository representation and semantic merge direction."
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "correct-live-reference",
+      "explicit_pins": [],
+      "line": 212,
+      "path": "research/toolchain-and-collaboration/RT-22/RT-22-LLMLANG-GIT-REPOSITORY-AND-WORKTREE-MCP.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "ba9da6d9bdca66feb96846e7ba454e80f9a1c2a658b48e456446cc3c68695ab2",
+      "status_cue": "proposed",
+      "text": "- [ADR-014](../../../draft/adr/014-git-semantic-merge.md) — proposed architecture for Git-visible source representation and semantic merge."
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "same",
+      "context": "status-consistent",
+      "explicit_pins": [],
+      "line": 59,
+      "path": "research/toolchain-and-collaboration/RT-24/RT-24-MERGED-TREE-SOURCE-COMPLETENESS.md",
+      "patterns": [
+        "status-before-id"
+      ],
+      "source_sha256": "10615338cc752a76d423b0c005501a9de03b3fd3b159ee8e757dfda170430438",
+      "status_cue": "accepted",
+      "text": "This evaluates DEP-088, RT-06 to RT-24, with concrete cases for source coverage and exact reverse edges. It also supplies bounded evidence for the RT-20 gate in DEP-091 and the RT-23 tree boundary in DEP-093. The experimental selection slots avoid choosing an identity policy. A production reader still needs parser-to-source completeness, authorized evidence producers, versioned external locks and all supported dispatch mechanisms. A semantic merge core, mapping revision, behavioral compatibility, completed caller decisions, and synchronized commit recovery are later gates. The accepted ADR-014 preserves the repository reconstruction boundary. The additional gates above remain research and implementation work. [Dependency map](../../research-management/RESEARCH-DEPENDENCY-MAP.md#12-canonical-semantic-representation-diff-and-merge-rt-24) · [RT-24 implementation sequence](RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md#14-implementation-sequence-and-gates)"
+    },
+    {
+      "adr": "014",
+      "authority_status": "accepted",
+      "compares_as": "different",
+      "context": "pin-original-baseline",
+      "explicit_pins": [],
+      "line": 310,
+      "path": "research/toolchain-and-collaboration/RT-27/GIT-BINARY-SPG-STORAGE-EFFICIENCY.md",
+      "patterns": [
+        "status-after-id"
+      ],
+      "source_sha256": "ba4efa8910e2bea3241cc99c6b57ec0803119164390a2b3f67068be2700b9c7b",
+      "status_cue": "proposed",
+      "text": "- [ADR-014](../../../draft/adr/014-git-semantic-merge.md) — proposed; not accepted"
+    }
+  ],
+  "tree": "b92dcd9574a04a0946ff13f3f668a0d7bce74aeb"
+}

@@ -1,0 +1,12 @@
+{
+  "experiment": "POB-037-COMMIT-MARKER",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "cb892961ffb18600f0ce3cfc7f08d733d96b3e1b",
+  "benchmark": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-037.json",
+  "scope": "Exact product admission flag 0/1 × old values 0-2 × cuts 0 before prepare, 1 after prepare, 2 after commit. Only flag 1 is admitted; flag 0 leaves atomic publication unavailable by fixture policy, without altering filesystem or SQLite sync settings.",
+  "persistence": "Real SQLite temporary database with rollback journal and FULL sync. Prepare persists a proposed next value without changing the visible value or marker. One later transaction updates the visible value and marker and appends exactly one committed log row. At each named cut the writer exits abruptly without connection cleanup; a different read-only process reopens and observes the committed row, committed log, and a read-only prepared-value control.",
+  "ordinary": "Exact bounded marker/value projection encoded as I64 (4*marker + recovered). Verify complete O1/O2 contracts on reference and committed-log projections. Reject the prepared-value control under the complete claim and separately verify/publish the truthful marker-only variant. Build a single positive C shared package and compare the exact finite native values against independent SQLite observations for both admission flags. Native proof concerns finite projection only.",
+  "falsifiers": "Changed marker or value before admitted commit, divergent committed row/log after it, no admitted prepared-only discriminator at cut 1, outside-assumption cases counted in admitted failures, incorrect ordinary publication disposition, or any difference between expected and observed native projection.",
+  "limits": "Completed operation boundaries and process restarts only. No interruption inside SQLite commit, no power-loss, replicated persistence, arbitrary crash histories, retries, or proof of SQLite."
+}

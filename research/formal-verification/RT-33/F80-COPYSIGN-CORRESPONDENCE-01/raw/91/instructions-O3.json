@@ -1,0 +1,102 @@
+{
+  "symbols": [
+    "_ZN14llmlang_native79llmlang_source_d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a17h3982ef1c47405b89E"
+  ],
+  "instructions": [
+    {
+      "offset": 0,
+      "bytes": "0fb74608",
+      "operation": "movzwl 0x8(%rsi),%eax"
+    },
+    {
+      "offset": 4,
+      "bytes": "25ff7f0000",
+      "operation": "and    $0x7fff,%eax"
+    },
+    {
+      "offset": 9,
+      "bytes": "0fb74a08",
+      "operation": "movzwl 0x8(%rdx),%ecx"
+    },
+    {
+      "offset": 13,
+      "bytes": "81e10080ffff",
+      "operation": "and    $0xffff8000,%ecx"
+    },
+    {
+      "offset": 19,
+      "bytes": "09c1",
+      "operation": "or     %eax,%ecx"
+    },
+    {
+      "offset": 21,
+      "bytes": "488b16",
+      "operation": "mov    (%rsi),%rdx"
+    },
+    {
+      "offset": 24,
+      "bytes": "85c0",
+      "operation": "test   %eax,%eax"
+    },
+    {
+      "offset": 26,
+      "bytes": "0f95c0",
+      "operation": "setne  %al"
+    },
+    {
+      "offset": 29,
+      "bytes": "4885d2",
+      "operation": "test   %rdx,%rdx"
+    },
+    {
+      "offset": 32,
+      "bytes": "400f99c6",
+      "operation": "setns  %sil"
+    },
+    {
+      "offset": 36,
+      "bytes": "4030c6",
+      "operation": "xor    %al,%sil"
+    },
+    {
+      "offset": 39,
+      "bytes": "48be00000000000000c0",
+      "operation": "movabs $0xc000000000000000,%rsi"
+    },
+    {
+      "offset": 49,
+      "bytes": "480f45f2",
+      "operation": "cmovne %rdx,%rsi"
+    },
+    {
+      "offset": 53,
+      "bytes": "baff7f0000",
+      "operation": "mov    $0x7fff,%edx"
+    },
+    {
+      "offset": 58,
+      "bytes": "0f45d1",
+      "operation": "cmovne %ecx,%edx"
+    },
+    {
+      "offset": 61,
+      "bytes": "4889f8",
+      "operation": "mov    %rdi,%rax"
+    },
+    {
+      "offset": 64,
+      "bytes": "488937",
+      "operation": "mov    %rsi,(%rdi)"
+    },
+    {
+      "offset": 67,
+      "bytes": "66895708",
+      "operation": "mov    %dx,0x8(%rdi)"
+    },
+    {
+      "offset": 71,
+      "bytes": "c3",
+      "operation": "ret"
+    }
+  ]
+}

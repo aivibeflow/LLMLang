@@ -1,0 +1,6653 @@
+{
+  "cases": {
+    "DIMACS": {
+      "four": {
+        "certificate_sha256": "5e40968c18e42f8af6ee4b6bd5057ef5cadd386c51b0572e8f90f55da74e1c1d",
+        "expect": "unsat",
+        "models": [],
+        "oracle": "Boolean truth table",
+        "valuations": 4,
+        "wire_sha256": "d9231948f3910d44b0069f2e1bda8b5908ed956d408461c20be7a9eea5c7f9ab"
+      },
+      "implication": {
+        "certificate_sha256": "0df5471b4b3f5c4d1e48c4490faaab749fdd0ca21259739b96cfa012e6eca650",
+        "expect": "unsat",
+        "models": [],
+        "oracle": "Boolean truth table",
+        "valuations": 8,
+        "wire_sha256": "1e6df55d511453b67c8ed12e44f220962317bba019efef819ff242bd5dfdd377"
+      },
+      "sat": {
+        "certificate_sha256": null,
+        "expect": "sat",
+        "models": [
+          [
+            true,
+            true
+          ]
+        ],
+        "oracle": "Boolean truth table",
+        "valuations": 4,
+        "wire_sha256": "69ffd4fd20db3d9620816bca652074d980144f0e72d8684fd89079ccbf3b317c"
+      },
+      "swapped": {
+        "certificate_sha256": null,
+        "expect": "sat",
+        "models": [
+          [
+            true
+          ]
+        ],
+        "oracle": "Boolean truth table",
+        "valuations": 2,
+        "wire_sha256": "139098746dcb0c2fbf2ca679aa3685151ae36a54f2e527a67cb0cbac1606bed4"
+      },
+      "unit": {
+        "certificate_sha256": "2e9bf73f333fd3624376d1eb676ce8d6240ba39924936c22bc1a522bfb01b8cc",
+        "expect": "unsat",
+        "models": [],
+        "oracle": "Boolean truth table",
+        "valuations": 2,
+        "wire_sha256": "ac42a371b5a124286c410ed5dfa2e3be7ee7d5b1feac6f08e7e1715f0c3669a8"
+      }
+    },
+    "QF_AX": {
+      "alias_frame_witness": {
+        "expect": "sat",
+        "finite_model": {
+          "i": 0,
+          "j": 0,
+          "m": [
+            0,
+            0
+          ],
+          "v": 1,
+          "w": 0
+        },
+        "finite_valuation_capacity": 64,
+        "kernel_axiom_report": "'ArrayFrame.alias_frame_witness' does not depend on any axioms",
+        "wire_sha256": "0ad7c5cbd229518c264c7c9a10d2adfcc29a386c8ba53499dfba1124398f8d8e"
+      },
+      "alias_order_witness": {
+        "expect": "sat",
+        "finite_model": {
+          "i": 0,
+          "j": 0,
+          "m": [
+            0,
+            0
+          ],
+          "v": 0,
+          "w": 1
+        },
+        "finite_valuation_capacity": 64,
+        "kernel_axiom_report": "'ArrayFrame.alias_order_witness' does not depend on any axioms",
+        "wire_sha256": "d0efee31c6c1978b66e8b4b284c4e380b46f73a8743f2e65ba18375a5f1ab404"
+      },
+      "commute": {
+        "expect": "unsat",
+        "finite_model": null,
+        "finite_valuation_capacity": 64,
+        "kernel_axiom_report": "'ArrayFrame.commute' depends on axioms: [propext, Quot.sound]",
+        "wire_sha256": "2ed19858125989994d8e8ad4f7c7aaa86d05753d37aa20193d4a635ddaedef2f"
+      },
+      "frame": {
+        "expect": "unsat",
+        "finite_model": null,
+        "finite_valuation_capacity": 64,
+        "kernel_axiom_report": "'ArrayFrame.frame' depends on axioms: [propext]",
+        "wire_sha256": "6a69119cfa7ac920e4520603cf2123d7e0265ff9352042c12c4464c420ca03aa"
+      },
+      "read_after_write": {
+        "expect": "unsat",
+        "finite_model": null,
+        "finite_valuation_capacity": 64,
+        "kernel_axiom_report": "'ArrayFrame.read_after_write' depends on axioms: [propext]",
+        "wire_sha256": "086e39c0397a751d1fe415295ce611d21bfe141e1ee507f08077e7adc89b3d04"
+      },
+      "restored": {
+        "expect": "unsat",
+        "finite_model": null,
+        "finite_valuation_capacity": 64,
+        "kernel_axiom_report": "'ArrayFrame.restored' depends on axioms: [propext, Quot.sound]",
+        "wire_sha256": "a00abe20c53ed55bfcf78527001e9d9169abb1e0ccc61025879ccb3cf983f523"
+      },
+      "restored_trace_witness": {
+        "expect": "sat",
+        "finite_model": {
+          "i": 0,
+          "j": 0,
+          "m": [
+            0,
+            0
+          ],
+          "v": 1,
+          "w": 0
+        },
+        "finite_valuation_capacity": 64,
+        "kernel_axiom_report": "'ArrayFrame.restored_trace_witness' depends on axioms: [propext, Quot.sound]",
+        "wire_sha256": "30a3eb8925dbc9a62a9c1ea2ccf94f95a4634a1955c2c4c50a259fdf27e412f5"
+      },
+      "same_value": {
+        "expect": "unsat",
+        "finite_model": null,
+        "finite_valuation_capacity": 64,
+        "kernel_axiom_report": "'ArrayFrame.same_value' depends on axioms: [propext, Quot.sound]",
+        "wire_sha256": "d43335f8d3750c5e66630ed4f125116440fea587b303a755e667a955abfa01a7"
+      }
+    },
+    "QF_BV": {
+      "independent_oracle_rows": [
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "value",
+              0
+            ],
+            [
+              "value",
+              0
+            ],
+            [
+              "value",
+              0
+            ]
+          ],
+          "pair": [
+            0,
+            0
+          ],
+          "scoped_commands_sha256": "0fa04e205d0d3f15e054666e45d423f005cd9eb9333e997243f1e2b47c700a1a"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              1
+            ],
+            [
+              "value",
+              1
+            ],
+            [
+              "value",
+              0
+            ],
+            [
+              "value",
+              0
+            ]
+          ],
+          "pair": [
+            0,
+            1
+          ],
+          "scoped_commands_sha256": "c10e9bde8830c2ea561a71d92158f16c63371f609ff45ca35e7946edb38c97b8"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              2
+            ],
+            [
+              "value",
+              2
+            ],
+            [
+              "value",
+              0
+            ],
+            [
+              "value",
+              0
+            ]
+          ],
+          "pair": [
+            0,
+            2
+          ],
+          "scoped_commands_sha256": "eac4c616a158bc8c7a89f59583ee4f8e09565283fc5ccafe39c155655782ec18"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              3
+            ],
+            [
+              "value",
+              3
+            ],
+            [
+              "value",
+              0
+            ],
+            [
+              "value",
+              0
+            ]
+          ],
+          "pair": [
+            0,
+            3
+          ],
+          "scoped_commands_sha256": "35f7ae77abfa553debe866c3ff161fd65f74f028fc173f3cb5310a0e1b645586"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              4
+            ],
+            [
+              "value",
+              4
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            0,
+            4
+          ],
+          "scoped_commands_sha256": "06d47aab4472647f8fa45f62be563ead7066a536cd51853abeb07e9d45b33664"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              5
+            ],
+            [
+              "value",
+              5
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            0,
+            5
+          ],
+          "scoped_commands_sha256": "fcc9433445fea68360ee0212e000b0a0e08f48f02e8484267caad78085071461"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              6
+            ],
+            [
+              "value",
+              6
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            0,
+            6
+          ],
+          "scoped_commands_sha256": "3c50d4490a1603f061a046c2ae934a4ef1eede910a3bc326c4481167814b24ab"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              7
+            ],
+            [
+              "value",
+              7
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            0,
+            7
+          ],
+          "scoped_commands_sha256": "ce2ca3be290a24cc34f3b9ef0fcfc4122bb3ff0912964dd7c5c4d82a6358cf1c"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              8
+            ],
+            [
+              "value",
+              8
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            0,
+            8
+          ],
+          "scoped_commands_sha256": "894254a353d52796b4a5da6395b2d14e9f08b090daba0db5a5262df540d9a330"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              9
+            ],
+            [
+              "value",
+              9
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            0,
+            9
+          ],
+          "scoped_commands_sha256": "4299fa4ff3ef4c6bd8c2dbcab8bc321a6a539016bd62b4acaef455a63eb32503"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              10
+            ],
+            [
+              "value",
+              10
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            0,
+            10
+          ],
+          "scoped_commands_sha256": "29ec5b01a7d2830a2dc0f1a8eea157bd315fb8e48f0f15259ba5560197542680"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              11
+            ],
+            [
+              "value",
+              11
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            0,
+            11
+          ],
+          "scoped_commands_sha256": "34bf2f14f7d09bf86b187813884bb51aff46d73f0bc36bb8cde0a6f041e8920d"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              12
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            0,
+            12
+          ],
+          "scoped_commands_sha256": "23e3376d2f2a7a4bc5dfea29542660d867c27d45b906154a480ee0b4ad14872c"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            0,
+            13
+          ],
+          "scoped_commands_sha256": "e2ce9f9751a9b1077d4a1158f4d8ea76f78dd23dea018e30bb534903d4a0bcea"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            0,
+            14
+          ],
+          "scoped_commands_sha256": "16d471111a737540b5585589fbe1716815bca3949272f3e5d61b691f9ef2a40a"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            0,
+            15
+          ],
+          "scoped_commands_sha256": "ab249c6a370b29bdc2959a7900bfcc62b2e75dd808ceb820e1c61dc51e4353a4"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              1
+            ],
+            [
+              "value",
+              1
+            ],
+            [
+              "value",
+              1
+            ],
+            [
+              "value",
+              1
+            ]
+          ],
+          "pair": [
+            1,
+            0
+          ],
+          "scoped_commands_sha256": "04353ea6cdb122e0f1a62b31f195b11d0ad12854f44d1a443695d0c684c865db"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              2
+            ],
+            [
+              "value",
+              2
+            ],
+            [
+              "value",
+              2
+            ],
+            [
+              "value",
+              2
+            ]
+          ],
+          "pair": [
+            1,
+            1
+          ],
+          "scoped_commands_sha256": "bf29a6aa7003b32e70a2e2da71747b05566fa93eed63133aa0325187220e1c60"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              3
+            ],
+            [
+              "value",
+              3
+            ],
+            [
+              "value",
+              4
+            ],
+            [
+              "value",
+              4
+            ]
+          ],
+          "pair": [
+            1,
+            2
+          ],
+          "scoped_commands_sha256": "1718e90c4b2e30ab154a2d959e7a9cf179207d34087fee653c6252f0cbb7f3ca"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              4
+            ],
+            [
+              "value",
+              4
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              8
+            ]
+          ],
+          "pair": [
+            1,
+            3
+          ],
+          "scoped_commands_sha256": "4dc3eeb9ec384993068968aa660983c40b46eb5b1a57bdbe5cd8c29dbdd7ffe9"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              5
+            ],
+            [
+              "value",
+              5
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            1,
+            4
+          ],
+          "scoped_commands_sha256": "11c59f56d622f4519ae63e8ed982b53e0be903de6d6cabcb67d3107491a3ca95"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              6
+            ],
+            [
+              "value",
+              6
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            1,
+            5
+          ],
+          "scoped_commands_sha256": "14d6aad8afe0eb5ef68672d74af0426e28de63881537c969f1d4d7b0c96a79a3"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              7
+            ],
+            [
+              "value",
+              7
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            1,
+            6
+          ],
+          "scoped_commands_sha256": "cc86f9a66fa64f1c163f9329ea78ebc799b7f2477c3ce85cfe8334cc344668d7"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              8
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            1,
+            7
+          ],
+          "scoped_commands_sha256": "04d397c9a0775c2bae5cb6d5fb718b3cdcff92a84ca4f7c76ff73432ec06dc71"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              9
+            ],
+            [
+              "value",
+              9
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            1,
+            8
+          ],
+          "scoped_commands_sha256": "3ee181291277710b32e5d27ebd607d695a7f2b889833d089655c59add41a6e20"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              10
+            ],
+            [
+              "value",
+              10
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            1,
+            9
+          ],
+          "scoped_commands_sha256": "888d2b121d03dd5d7a2d9edfd7ece536635ede454f4d5f79c776d359e3e0c47d"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              11
+            ],
+            [
+              "value",
+              11
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            1,
+            10
+          ],
+          "scoped_commands_sha256": "deb84b1a74a3f1701122d44433908aa540798610861fbb6c004143823378c6af"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              12
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            1,
+            11
+          ],
+          "scoped_commands_sha256": "2519a9a043e32006e1ef25efe82f1a2943269921dfeba7b8b86b4ee62ac528ad"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            1,
+            12
+          ],
+          "scoped_commands_sha256": "23640860a79f9efbb31d56382ff1ae068e3485478a2f1e501eb6c92e97a2b870"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            1,
+            13
+          ],
+          "scoped_commands_sha256": "ea59f023ac39ff70df46a9168e03fdc75d7b4dc15405c79e36095485dce7725a"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            1,
+            14
+          ],
+          "scoped_commands_sha256": "a296dfffa6b7bb4c26d505245a01bcc1688c0b9d2830722de226ab47da243a4b"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            1,
+            15
+          ],
+          "scoped_commands_sha256": "2addeb0a277fdf56fb13e1710a97d1a2350f66641fa46e5b0d160092e506c0c6"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              2
+            ],
+            [
+              "value",
+              2
+            ],
+            [
+              "value",
+              2
+            ],
+            [
+              "value",
+              2
+            ]
+          ],
+          "pair": [
+            2,
+            0
+          ],
+          "scoped_commands_sha256": "6ac6d06a4e1a66cd4c36e948722b053083614633edf3d26153fa64ab42def937"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              3
+            ],
+            [
+              "value",
+              3
+            ],
+            [
+              "value",
+              4
+            ],
+            [
+              "value",
+              4
+            ]
+          ],
+          "pair": [
+            2,
+            1
+          ],
+          "scoped_commands_sha256": "3f0a6f1419c036b715fa00e2e2fe0b2f8978d2ab00a4c16da83549b3ba99b632"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              4
+            ],
+            [
+              "value",
+              4
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              8
+            ]
+          ],
+          "pair": [
+            2,
+            2
+          ],
+          "scoped_commands_sha256": "f11cbd8c14ed622437369ae5acfdfd1e4a198af759ed69973f77c9f3181c8450"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              5
+            ],
+            [
+              "value",
+              5
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            2,
+            3
+          ],
+          "scoped_commands_sha256": "22850d63bc8d784e6d93a0ad7d43da97bc3402c763855e07a0041cd695f189ee"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              6
+            ],
+            [
+              "value",
+              6
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            2,
+            4
+          ],
+          "scoped_commands_sha256": "46e28d8463fa659da0cc57a2a58a5a35e814bc8bc221801846c7c7b4631001f1"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              7
+            ],
+            [
+              "value",
+              7
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            2,
+            5
+          ],
+          "scoped_commands_sha256": "56dff24bba0b4bdd606c4d8280f42703a9caef50f6a8ef95e0e3956f4eb04702"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              8
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            2,
+            6
+          ],
+          "scoped_commands_sha256": "294025865aebed2fd9b6e630ec347a914799e1e7ab674455209d687821c32b93"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              9
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            2,
+            7
+          ],
+          "scoped_commands_sha256": "6697da01752cab87afd553fa4e1604945ac52f9185f28abf4baaf72c96745125"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              10
+            ],
+            [
+              "value",
+              10
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            2,
+            8
+          ],
+          "scoped_commands_sha256": "84cb963b8015cceeefeda559918e99826ef6cbe164640b644c837c64d20a5295"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              11
+            ],
+            [
+              "value",
+              11
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            2,
+            9
+          ],
+          "scoped_commands_sha256": "506235eda3248f27d2a05391d63ab4801c642a99c1d52440fa168fa02b00ecad"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              12
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            2,
+            10
+          ],
+          "scoped_commands_sha256": "3416c40e2e033f9e961370f9b49f5cba27882df62b4d3db2abe6f1f1801d39f0"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            2,
+            11
+          ],
+          "scoped_commands_sha256": "3eeeeba750b1855a24abf90b63edff050f7c72f3833f7e4845eac0c920642b36"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            2,
+            12
+          ],
+          "scoped_commands_sha256": "15f700cf511e487ed3c6bc06a307191d1af84beb15d93bde5be2b2c2a3a8ada1"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            2,
+            13
+          ],
+          "scoped_commands_sha256": "a01a09ce31fcf6d603d1f988940525a1ce30553058951184a38cefc8ae83fb31"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            2,
+            14
+          ],
+          "scoped_commands_sha256": "1e1a741f33367ea8d3b5376aa064e8fb6da1c1d33a0440cf035ef00a036ce813"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              1
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            2,
+            15
+          ],
+          "scoped_commands_sha256": "82be66c63a016d6336d28955498a7a5f0bb9a2ef9c4b73ae9b177e9ba00b8fc5"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              3
+            ],
+            [
+              "value",
+              3
+            ],
+            [
+              "value",
+              3
+            ],
+            [
+              "value",
+              3
+            ]
+          ],
+          "pair": [
+            3,
+            0
+          ],
+          "scoped_commands_sha256": "46c56db17aa4053c8876bd6a071804e50bd92ea2f2b26370ae4d3832c6ed6d3a"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              4
+            ],
+            [
+              "value",
+              4
+            ],
+            [
+              "value",
+              6
+            ],
+            [
+              "value",
+              6
+            ]
+          ],
+          "pair": [
+            3,
+            1
+          ],
+          "scoped_commands_sha256": "28d9d07ea2e2f1862b7fb131e051ef2386938130de655595d6ff5db3f8133ece"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              5
+            ],
+            [
+              "value",
+              5
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              12
+            ]
+          ],
+          "pair": [
+            3,
+            2
+          ],
+          "scoped_commands_sha256": "871d4f149c58ea6912288a87adc5d88330b3fc034a0843dfc83e15a0803ede11"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              6
+            ],
+            [
+              "value",
+              6
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            3,
+            3
+          ],
+          "scoped_commands_sha256": "ae0a606ef574885f5db4dad931615f713f4185b9b780e1ec832e2ec9118610fd"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              7
+            ],
+            [
+              "value",
+              7
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            3,
+            4
+          ],
+          "scoped_commands_sha256": "7e100da0f7ab02ff7b03d1840b35fddce170624ecbb9cb32493697d7446ff75c"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              8
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            3,
+            5
+          ],
+          "scoped_commands_sha256": "2eb989047e88c37a6a02c32253bd5f0d876b6dcc0d0b7e7c41974bcd60f4caf4"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              9
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            3,
+            6
+          ],
+          "scoped_commands_sha256": "cb80fa79b832b779713c3bd25bcd655ab784b6c126fcc4d4197117985f7d5c0a"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              10
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            3,
+            7
+          ],
+          "scoped_commands_sha256": "97bdc149a48f4f6c9b7683eeec9ac87c20a548b2a996548abb1e7d7f80959ec1"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              11
+            ],
+            [
+              "value",
+              11
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            3,
+            8
+          ],
+          "scoped_commands_sha256": "66eebf3ecf41165d62aac9a533b3593d051a81cfdb15c4067ac85353f3c6bae0"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              12
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            3,
+            9
+          ],
+          "scoped_commands_sha256": "8bfa0483032c5546af2aaf0800bc8bc3ec22b14c8823a30e97bf6aaa2af29e45"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            3,
+            10
+          ],
+          "scoped_commands_sha256": "114b2af49bfceccb8b3845e27701caab33d0930663008c3186eb3dfc212fea96"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            3,
+            11
+          ],
+          "scoped_commands_sha256": "0a3ddac50878d738e117f35d065faeb7cef10bbca9b2848d3db5763940fc5ec0"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            3,
+            12
+          ],
+          "scoped_commands_sha256": "e7a4281fc5eec4cd7871bc795cad2daed636d268ffd5e9d25988ee3f470e9074"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            3,
+            13
+          ],
+          "scoped_commands_sha256": "2595dfff3579dd27984e41cc08a7d406fb8897f5e29aa7b4f25a5ea8f5de54b7"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              1
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            3,
+            14
+          ],
+          "scoped_commands_sha256": "919ea4e9f435043424c26a648f4fe7293731d77644c1218e8776938872532bef"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              2
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            3,
+            15
+          ],
+          "scoped_commands_sha256": "b34d2fc620f00864d183a51203429a6a4546d04fb95629e5670bff4ffec774db"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              4
+            ],
+            [
+              "value",
+              4
+            ],
+            [
+              "value",
+              4
+            ],
+            [
+              "value",
+              4
+            ]
+          ],
+          "pair": [
+            4,
+            0
+          ],
+          "scoped_commands_sha256": "a3dbcbae65fdbd710cd1ed8bcd49976e678c8113140db8bff0b016df57e0f4a2"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              5
+            ],
+            [
+              "value",
+              5
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              8
+            ]
+          ],
+          "pair": [
+            4,
+            1
+          ],
+          "scoped_commands_sha256": "d1c3177d4fe7e652278d0ebed55fc3d80af9b2a187c38bcab5b13ed0b83527a6"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              6
+            ],
+            [
+              "value",
+              6
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            4,
+            2
+          ],
+          "scoped_commands_sha256": "b46ea9595d515919ecd893473747a57404293412eccaadca6d0b0f30ed87c01d"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              7
+            ],
+            [
+              "value",
+              7
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            4,
+            3
+          ],
+          "scoped_commands_sha256": "93053a4b2c0a863b9fd753a2df3b4c3daac97c42d5c855153cc704fc8ec4d781"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              8
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            4,
+            4
+          ],
+          "scoped_commands_sha256": "6cf2efc6cc65a97f1cafb1904d9dfcd44dc18b01852a8a99ac8eb0c292507a92"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              9
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            4,
+            5
+          ],
+          "scoped_commands_sha256": "e71c38f3683bb8a5a5655245aef204b8d83f7cd9ccdf69f9ba1bbfa548674201"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              10
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            4,
+            6
+          ],
+          "scoped_commands_sha256": "7bd31eee27391125a977de7248cb7a400d6535a49cd86d30c00ff00c19b28af9"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              11
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            4,
+            7
+          ],
+          "scoped_commands_sha256": "f566d9d1c4f37eed9f2d7c888bf0a7b7a52e8fcbedce867522600cefc079d1f9"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              12
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            4,
+            8
+          ],
+          "scoped_commands_sha256": "34c7f58486725b3ed671d448a891fe2e4b42fdfc9676a469563de92653ee8d5b"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            4,
+            9
+          ],
+          "scoped_commands_sha256": "dc53bfa9a6047fdff0de36e5ceb47bd3875d303cfe4ad7776fd4492ef6bb50b3"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            4,
+            10
+          ],
+          "scoped_commands_sha256": "3b4021a0321adc9b42b480483ed6e6f3850166fbedef6af6160c153b2e011009"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            4,
+            11
+          ],
+          "scoped_commands_sha256": "02f2b3ddbdfc543e23d8f240e3a5021e31bf6199fd806e94218d8e19b711318d"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            4,
+            12
+          ],
+          "scoped_commands_sha256": "257ef5a09e278f96b13f210963cdbd9e231bf3ab4b710758e6f0e3dd06ebc24b"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              1
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            4,
+            13
+          ],
+          "scoped_commands_sha256": "e64e2cf967123bf1562763f19f1cd194effcb324700a8dbb2c31b0045a33556b"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              2
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            4,
+            14
+          ],
+          "scoped_commands_sha256": "0b6ba7566dfca88fa9c6896911a83545c2f99fac3bf4f991fa8e4152009e1271"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              3
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            4,
+            15
+          ],
+          "scoped_commands_sha256": "750030a8deb649f40a980eb30df74f1855a7f6042946a7a313ea31dbdf10d561"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              5
+            ],
+            [
+              "value",
+              5
+            ],
+            [
+              "value",
+              5
+            ],
+            [
+              "value",
+              5
+            ]
+          ],
+          "pair": [
+            5,
+            0
+          ],
+          "scoped_commands_sha256": "85ec0f18a1538c4e99d43e60abfbce29c530983ce1731493ff74dfebec4dbf0c"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              6
+            ],
+            [
+              "value",
+              6
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              10
+            ]
+          ],
+          "pair": [
+            5,
+            1
+          ],
+          "scoped_commands_sha256": "d562eefca25ccded94cb8e2bfd03cd9c8e109b0c00f09e3a5adff8b51f347010"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              7
+            ],
+            [
+              "value",
+              7
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            5,
+            2
+          ],
+          "scoped_commands_sha256": "9e84d2f4cdc6b7a4ac5a223661a7e412538af8788a40f86d7f83873548b2a637"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              8
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            5,
+            3
+          ],
+          "scoped_commands_sha256": "23c0d16cdc607b8dbfad60a4a21041ac26cc90d4419c0f1fe809edfae180ac77"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              9
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            5,
+            4
+          ],
+          "scoped_commands_sha256": "ebdd3ab697faf11e09efcfb1d1e10297711331a6c8640a8fe3dbe1f84a8400bf"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              10
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            5,
+            5
+          ],
+          "scoped_commands_sha256": "9ae2c07831b284082ff7809bee768f4e301438645a6e1fd207c0334e0403ff56"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              11
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            5,
+            6
+          ],
+          "scoped_commands_sha256": "412538356328db2fb26824cd1371f8aeb24da9c29f9952f5a77aa145e2c4759d"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            5,
+            7
+          ],
+          "scoped_commands_sha256": "14ba92094664732f55fd4c63ecc2624ae289a41b4c59d5b6bec6889a8d976ee4"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            5,
+            8
+          ],
+          "scoped_commands_sha256": "336c324e517e80ce6c03bdb5281beeb6ba2a327d6655639abb6f64111f8f99cf"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            5,
+            9
+          ],
+          "scoped_commands_sha256": "6d0bd73485a598342b4e9d06a4741bde7e41e24faf7d66b6bae095c835b767bd"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            5,
+            10
+          ],
+          "scoped_commands_sha256": "529b3603b74a494b732934ef9567d6ce1b9cad5eafacbd8b0dcd0dbbaa93b41b"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            5,
+            11
+          ],
+          "scoped_commands_sha256": "beaf2d08ca950d10ae822bc131ea9949fdbcc253bf7bc7af7ee79f634a993209"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              1
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            5,
+            12
+          ],
+          "scoped_commands_sha256": "5818547109f6000b195c1f4974ef9fb9a593737e24d8e0f0eb463b411978daa2"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              2
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            5,
+            13
+          ],
+          "scoped_commands_sha256": "98373ef9682fdb491c0441baa726dfe7bab298a265219ae614db7aca53288794"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              3
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            5,
+            14
+          ],
+          "scoped_commands_sha256": "dffb7e4cf8b05a9b124ca4164acbf77bd1a8d0749b65774bf95e6b9c5166941b"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              4
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            5,
+            15
+          ],
+          "scoped_commands_sha256": "428b187c0a8cceca4f9bb793cdb6f8c4c2342e029232724e82bbbd3c7a9c0726"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              6
+            ],
+            [
+              "value",
+              6
+            ],
+            [
+              "value",
+              6
+            ],
+            [
+              "value",
+              6
+            ]
+          ],
+          "pair": [
+            6,
+            0
+          ],
+          "scoped_commands_sha256": "529d845ae67295d6c5d8bcf1ceb8a60ee0d2fb57d19d27cee60b81c009d16d1b"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              7
+            ],
+            [
+              "value",
+              7
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              12
+            ]
+          ],
+          "pair": [
+            6,
+            1
+          ],
+          "scoped_commands_sha256": "362453e278c2b24195e7ea7c6d01508165f84bc4be112de522ed64c6aab85142"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              8
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            6,
+            2
+          ],
+          "scoped_commands_sha256": "3a7e6bfad3604426a3efaa067508a9f07dd475737555407d0fa5ac375f83f331"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              9
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            6,
+            3
+          ],
+          "scoped_commands_sha256": "851f54faaf53e6811ba05c3f60c920bbdf45b91dd7f3160f2df7e86bfddcf324"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              10
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            6,
+            4
+          ],
+          "scoped_commands_sha256": "47615d40f9635938244299606feb3e2cba6ec69b6aa31a44c686ec5aede4efa0"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              11
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            6,
+            5
+          ],
+          "scoped_commands_sha256": "ba199eaf3fbd1eaadcc8b30d4b898dfa39d58e5c5605d5020fd232106b095238"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            6,
+            6
+          ],
+          "scoped_commands_sha256": "ad01426be44a068453fa4a7fa13041e5b8a90ff81c4723a5cc92b457f73b3d7a"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            6,
+            7
+          ],
+          "scoped_commands_sha256": "d197dfc47ab31923ff8d7c628644b7109844f3ffe406846c465d294d66ee13d1"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            6,
+            8
+          ],
+          "scoped_commands_sha256": "aae722c966b5ad68dbfbbde8dc749a1e78a0dd0cc4d237c41634a50be1479c3e"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            6,
+            9
+          ],
+          "scoped_commands_sha256": "fbd10df69e4d73795ba13757bd031d4eaac7aa4e8b05464e95872cfd69d39965"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            6,
+            10
+          ],
+          "scoped_commands_sha256": "b87bb0c82d5ac19e16b55961c441e421b81aa0d6a75744d871e42f0d84740c62"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              1
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            6,
+            11
+          ],
+          "scoped_commands_sha256": "d8eb6409038e18553495a5c2b2f46ca5b91b5306e0ada730c580bc5636b47c63"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              2
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            6,
+            12
+          ],
+          "scoped_commands_sha256": "7bb1d4e0eb588f13ab7a6b7c328a4b457fbe2f85cfba872e5ae81010df474183"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              3
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            6,
+            13
+          ],
+          "scoped_commands_sha256": "035f1e006b4a6419b03b5da5bb81462e5e3bbd1754ad0ce653ac84d792231825"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              4
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            6,
+            14
+          ],
+          "scoped_commands_sha256": "528ef2c4291db6254a1e441a37efb28e13d8dbb525acf15762b1b5a0bb2e3cd8"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              5
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            6,
+            15
+          ],
+          "scoped_commands_sha256": "8bc1682a81d57d633110913a3f0affa4ac353beb79cb940b66cbf8834ff821f1"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              7
+            ],
+            [
+              "value",
+              7
+            ],
+            [
+              "value",
+              7
+            ],
+            [
+              "value",
+              7
+            ]
+          ],
+          "pair": [
+            7,
+            0
+          ],
+          "scoped_commands_sha256": "5555875f6ff85090c558aa823e884f4890d00e4d9d34415041ce0e1f0599fb85"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              8
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              14
+            ]
+          ],
+          "pair": [
+            7,
+            1
+          ],
+          "scoped_commands_sha256": "8208c2a2701c638ed79372d09504c8b164ee21c02e56b5c84c4e216b224d65b4"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              9
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            7,
+            2
+          ],
+          "scoped_commands_sha256": "b2d0a97ef79e4e843dafe4cb6d18af78d06849b7e79c18bf223cfdb314b0f140"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              10
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            7,
+            3
+          ],
+          "scoped_commands_sha256": "0831edfba09605bd76f183b3d8e0f4c60af86a97f523ef925de22aa4f29221f7"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              11
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            7,
+            4
+          ],
+          "scoped_commands_sha256": "c6fb924715777ed94d6943f09121ff6fd4b17a6af7722ed00e2eacb425cdd96f"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            7,
+            5
+          ],
+          "scoped_commands_sha256": "7564b6df945b96fbd904193b0affad8739a116df23be46b4f16c073c56ba6a74"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            7,
+            6
+          ],
+          "scoped_commands_sha256": "47efddcf8f52ed28f8eaeab39ad367bfcd90e120d6be70f1b8639c4fcad01398"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            7,
+            7
+          ],
+          "scoped_commands_sha256": "03cde47488d7f278a183804efb3bd5c36bf9a7b8c05c5cdedac2ebd9128582a0"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            7,
+            8
+          ],
+          "scoped_commands_sha256": "f19815e990f827583e89433e40f7f3a4eca818e20de31d0d9f879879e7f3e4bd"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            7,
+            9
+          ],
+          "scoped_commands_sha256": "fde81a20fb5d34dbfd6626a4b0dc186b63520c7fc05f8d1a97cc06e60c6027aa"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              1
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            7,
+            10
+          ],
+          "scoped_commands_sha256": "7b7417d9af341baed8a84f76c472a0dc4d3c606b4c4dd14e46122bb7d1d68a0f"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              2
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            7,
+            11
+          ],
+          "scoped_commands_sha256": "cbb5dceeba7ea9565d93b7a682947611d7c41ac14ad22b1c273e8a5b86141a71"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              3
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            7,
+            12
+          ],
+          "scoped_commands_sha256": "01fda606aaf4f8b8373f619e0d76d63d7dcfacb9923c2f9d4796d36ca8b47b67"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              4
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            7,
+            13
+          ],
+          "scoped_commands_sha256": "3fe595358ec9086a48c2a2ca0e8d529bc0aa8b42d8b1895a86b53fc52b9d9f06"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              5
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            7,
+            14
+          ],
+          "scoped_commands_sha256": "f52abdf6435332dbe42b4a2da37c14f7ccea0d2300d5375f8436950c644fbf06"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              6
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            7,
+            15
+          ],
+          "scoped_commands_sha256": "2b69e8a06ba76c535bef8e8ffe9bce1755bb8e8909cd64074d1b6ee9ababb6da"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              8
+            ],
+            [
+              "value",
+              8
+            ],
+            [
+              "value",
+              8
+            ],
+            [
+              "value",
+              8
+            ]
+          ],
+          "pair": [
+            8,
+            0
+          ],
+          "scoped_commands_sha256": "347e0143e397d16e482f97cb3419ef6a22d1ff6e600411b2c041ff1d4e40f09f"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              9
+            ],
+            [
+              "value",
+              9
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            8,
+            1
+          ],
+          "scoped_commands_sha256": "2c17d035e0b8106e87c086322c0d70a6c3c74233c9360612482a6ec5c59577a8"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              10
+            ],
+            [
+              "value",
+              10
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            8,
+            2
+          ],
+          "scoped_commands_sha256": "beff946977699bd4610f50a6837d7f14851558b11f96bbf00cdcf3bce9d07346"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              11
+            ],
+            [
+              "value",
+              11
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            8,
+            3
+          ],
+          "scoped_commands_sha256": "228c2d7bd1ed45c703897e11fd6ce80039eddc7e02e4d5f446a9f686957843a4"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              12
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            8,
+            4
+          ],
+          "scoped_commands_sha256": "3e91dcaa67f5cc5e7007766cce624beca39af4e1d4079b354d672821ae209e7c"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            8,
+            5
+          ],
+          "scoped_commands_sha256": "1e01c57e1edc9d2e89b1db09b4d7392b5a63fb431c5d63745847d67e9fe8f2b4"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            8,
+            6
+          ],
+          "scoped_commands_sha256": "eec5b5be513324892ad7c0f8373e511ff8371570f096c4af99ffbf3c44cf04ef"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            8,
+            7
+          ],
+          "scoped_commands_sha256": "d8824491f92a0ddc866bb017d50eb646e12723b21d41024baeec6f1e22ba0be5"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            8,
+            8
+          ],
+          "scoped_commands_sha256": "fedaffadc0c249bbccdbe804e45a07988cc011d9a66a26e531a12215623bd21e"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            8,
+            9
+          ],
+          "scoped_commands_sha256": "ce3d7a32b5097b0fb83406cfaed213246ed741da6f6b4e217fc5b0cf3b549b72"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            8,
+            10
+          ],
+          "scoped_commands_sha256": "aec27a81228317fcc5b556a0730411d74c32b1b47b394950056096183411df80"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            8,
+            11
+          ],
+          "scoped_commands_sha256": "b3eea3f339134cad44f1fdc3639613925459b6564cf3775d816e0be32598c120"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            8,
+            12
+          ],
+          "scoped_commands_sha256": "41a24905803c1071fba608cd8f70a7e69e029fc30a25a77286dd28c2f1d67cc9"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            8,
+            13
+          ],
+          "scoped_commands_sha256": "ea5c879835cfc596bafd9f2d929c1169f9b70939b4fe60695583a1f91c8e3eb2"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            8,
+            14
+          ],
+          "scoped_commands_sha256": "4d9ecb3e3f1d18c84212ec90b3d9ab0691176410df394e8aea2b83264ce5b38f"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            8,
+            15
+          ],
+          "scoped_commands_sha256": "b9bfd9fea45b2aeb057decba0ae6bbe186de26f98ff720a82e1de2c7ee97bf62"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              9
+            ],
+            [
+              "value",
+              9
+            ],
+            [
+              "value",
+              9
+            ],
+            [
+              "value",
+              9
+            ]
+          ],
+          "pair": [
+            9,
+            0
+          ],
+          "scoped_commands_sha256": "be38668e4f03fff62c31e4536f0d649ddf721fb2905aeae76678b5b2b8ed6968"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              10
+            ],
+            [
+              "value",
+              10
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            9,
+            1
+          ],
+          "scoped_commands_sha256": "49ab8ae9516d3a2cfd9e4460192200b86968990c21ab3832a8d5bcd3cae21c88"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              11
+            ],
+            [
+              "value",
+              11
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            9,
+            2
+          ],
+          "scoped_commands_sha256": "b5ae238b860e8a9f4eb597d2c138b8eb0e938424ea482b56f6fd23a6777c1d45"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              12
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            9,
+            3
+          ],
+          "scoped_commands_sha256": "2e470d297e4e77516ef3094ce8a0fe5f1bf7dbfdebdab9bb3021b716d2cc179e"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            9,
+            4
+          ],
+          "scoped_commands_sha256": "78fa2e99b8c7917460c56ccb5809699a572d6a3fd777da8b34a3b485d61766db"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            9,
+            5
+          ],
+          "scoped_commands_sha256": "6f1311cd10aef9200b8a6eae839bec5aa7874d1b99ceab9abd61c665a4311993"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            9,
+            6
+          ],
+          "scoped_commands_sha256": "f98a5425c469a9b3f0d23668e838fd557079dedfe7a9de9c4f2463917b6e227b"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            9,
+            7
+          ],
+          "scoped_commands_sha256": "018a75f5381376bdb54f4e4cb489987ee7b00ea247808340326350d98104faba"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            9,
+            8
+          ],
+          "scoped_commands_sha256": "00d141c0c1e99fe49a7596e0091fe0ae7e46ef30d1a5f1771ec50a22cd07aa49"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            9,
+            9
+          ],
+          "scoped_commands_sha256": "6d99065ff6fa5661be186330c33c9a9b99190b6670a9d7dd390921ba0025c91e"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            9,
+            10
+          ],
+          "scoped_commands_sha256": "72637f908b1e130d77d25e4b0c783a10607c1cf3f0dfcaf404d6b5903f2cedb1"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            9,
+            11
+          ],
+          "scoped_commands_sha256": "cd654df655a697d9280a920e7e5dc90e9411729fbb95934de49e4de240a0df78"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            9,
+            12
+          ],
+          "scoped_commands_sha256": "428a5e7cd14e1da2b378adc2f67596210d4733c2034e11dc8711ddd4b5bcf6d5"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            9,
+            13
+          ],
+          "scoped_commands_sha256": "1538ae79a97dbcae49300dc32cb25fad8d770bc07d23d44eecf98c11f7353f55"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            9,
+            14
+          ],
+          "scoped_commands_sha256": "35830f2aceacaafbbe52da76eeb6fcfe14f977558f33837d88976b0829e2ed90"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              8
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            9,
+            15
+          ],
+          "scoped_commands_sha256": "57b573ee922cbf0659e398067ee42acbe28ddc88cc1673b26265d7fc4ec8525a"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              10
+            ],
+            [
+              "value",
+              10
+            ],
+            [
+              "value",
+              10
+            ],
+            [
+              "value",
+              10
+            ]
+          ],
+          "pair": [
+            10,
+            0
+          ],
+          "scoped_commands_sha256": "7aefd814e106cc1d398f4f44112c0bd2408a0e6cf9438ace7c669534ce752d2f"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              11
+            ],
+            [
+              "value",
+              11
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            10,
+            1
+          ],
+          "scoped_commands_sha256": "89d544b1f70e74b93da1f079168e6f38aa2e3135c12605342ee9dcc5e936b2d8"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              12
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            10,
+            2
+          ],
+          "scoped_commands_sha256": "adc4eeb396f56a904932451a1076987e5be1de8d5a8ea037981b233f2a852218"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            10,
+            3
+          ],
+          "scoped_commands_sha256": "ae5274b01feb544197a5fadb34608a592886be88c2c73e0aefb119c8369ff3cd"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            10,
+            4
+          ],
+          "scoped_commands_sha256": "a609e246ea7cd4a6fc8d20e433fe40d815aa30dd59e72819aac7e2f2aaebeae2"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            10,
+            5
+          ],
+          "scoped_commands_sha256": "c6ad71a4b4741559973603207707bd658566ca8b4e1541af53ecdf09ea1fee31"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            10,
+            6
+          ],
+          "scoped_commands_sha256": "afaa971b8389c87f41ce579cf6b3e376bccd5648a6e2a3aa0d0fc5eb13c881ef"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              1
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            10,
+            7
+          ],
+          "scoped_commands_sha256": "4fc74fc9b9f2c9df974d226fbb46b63b757b5c8459f2e9a66e1cbdb7d1079f86"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            10,
+            8
+          ],
+          "scoped_commands_sha256": "0cf244da0d17364d5caddb4562d79c618d06b18fb7eb80f49aecc4632a1ae9ac"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            10,
+            9
+          ],
+          "scoped_commands_sha256": "2ce4e185251554782e00b2087a12bffde787ff513d03018df6acb3398f794c4c"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            10,
+            10
+          ],
+          "scoped_commands_sha256": "2f51be3719db364bccf6a1e5c0c83351620fd4d49db56ebdf9322ba5b4b008e5"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            10,
+            11
+          ],
+          "scoped_commands_sha256": "c8ef5b1348958b5c7e224b73afef6964bd7ebc81faa3f005db51d3f3d16b390c"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            10,
+            12
+          ],
+          "scoped_commands_sha256": "faba4b016171663bf118ae72334109de52812350239a35566404c2ca7aeda3e4"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            10,
+            13
+          ],
+          "scoped_commands_sha256": "734db1819520025e1ebecdab64d007916bcacc278bf8a8043e28150ed335fad8"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              8
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            10,
+            14
+          ],
+          "scoped_commands_sha256": "bd1c51a3972344a90fff307207aa333b2f95ea4192b43297959537ed6292f8e7"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              9
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            10,
+            15
+          ],
+          "scoped_commands_sha256": "c86d04646b59a6db4d9f8e8248ad2e071a8a8156fc5598ee8afd5a59af5e2f86"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              11
+            ],
+            [
+              "value",
+              11
+            ],
+            [
+              "value",
+              11
+            ],
+            [
+              "value",
+              11
+            ]
+          ],
+          "pair": [
+            11,
+            0
+          ],
+          "scoped_commands_sha256": "2f182291d3ba4b4c61034659105c7a40b592d948ad2eb78faf965eb5252a5c18"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              12
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            11,
+            1
+          ],
+          "scoped_commands_sha256": "8f994dee11f238d347d513e994f1562f01c1068e252c25297b06c9108183300c"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            11,
+            2
+          ],
+          "scoped_commands_sha256": "0142050c5bd6226368b39a8d65b4790ffcb071528f30cd8d8e326736d08027cd"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            11,
+            3
+          ],
+          "scoped_commands_sha256": "fb93471444e04aac49269f50762a34a3eca5c96d6271a7b8b2ccbd2bc3c04546"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            11,
+            4
+          ],
+          "scoped_commands_sha256": "95c253d3d576cb6850aba05c59504417d3d6efad3cf828fff325d39e3e8b9745"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            11,
+            5
+          ],
+          "scoped_commands_sha256": "47ccede280eeaa906947995fdc97052799575d45f58a0f2cbb22b72ba0ac0181"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              1
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            11,
+            6
+          ],
+          "scoped_commands_sha256": "3cda054db43067aa781721ffc7047908bce0ca450b22baa9d5fc449764bbba4f"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              2
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            11,
+            7
+          ],
+          "scoped_commands_sha256": "b12ec37658a0bec5263788667d53c87d8d409525be6f50db6fd6b6de2d076379"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            11,
+            8
+          ],
+          "scoped_commands_sha256": "0b71b687bccb875b2b1726ca5ceda67e1079a278932159e2ac5ec7ab6500b7e0"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            11,
+            9
+          ],
+          "scoped_commands_sha256": "f70337dec2a3578953c0428053fbe987614fc78bdfb830f5ac1196e301a46480"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            11,
+            10
+          ],
+          "scoped_commands_sha256": "c1c13e69ee94dc0524e43a563b09387ae4b04b325e4f8448fcc19f865cef78c8"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            11,
+            11
+          ],
+          "scoped_commands_sha256": "a750973fe1362e9183c5c4dd76594a0ee0a6ec34e253e6941932ee7fbc834254"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            11,
+            12
+          ],
+          "scoped_commands_sha256": "c7cd4acfe97d29ac7e1d5535e68db7494d73bc99b22a01761a6fd665f88cf275"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              8
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            11,
+            13
+          ],
+          "scoped_commands_sha256": "789e7da3a408289a0c1c1dfe5cfa7a5b30294cecca97a4a41fdcd86dff4692ef"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              9
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            11,
+            14
+          ],
+          "scoped_commands_sha256": "0264616d6e5281d1e698c120823076e657243c16b625f5776e5b53cf7cfa87dc"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              10
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            11,
+            15
+          ],
+          "scoped_commands_sha256": "766cf6c2489a32dbd019442efbfa1f188a5c2402fa102dd4de39fc999a3f23a9"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              12
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "value",
+              12
+            ]
+          ],
+          "pair": [
+            12,
+            0
+          ],
+          "scoped_commands_sha256": "5986acbe3d35d76e09f248da18ca26722c88b5d9d850aa65407e039bc7e47d85"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              8
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            12,
+            1
+          ],
+          "scoped_commands_sha256": "be0ea86dbbd038cda4b16895d888df3217a37bc108f6e79b8e741b8d6d69b1a6"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            12,
+            2
+          ],
+          "scoped_commands_sha256": "f3a944a9cfc93b622f4433b84d2410294d9f2e748b6f864ab95f5b07a4cbe7d4"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            12,
+            3
+          ],
+          "scoped_commands_sha256": "f6df8d47d2df6e1abe4370842adc2149158115a298d98757e4d3d3420e2fa0eb"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            12,
+            4
+          ],
+          "scoped_commands_sha256": "e33d6f21ca29a1327cecd9b7d0e1e3d81f46e85c7d1a60990971098a647bdfad"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              1
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            12,
+            5
+          ],
+          "scoped_commands_sha256": "354bded5af8d100cc717d4e6bbfdd45ccb237afea6660390f56248a0cc8b366e"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              2
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            12,
+            6
+          ],
+          "scoped_commands_sha256": "23671e1f1c0a3f197ab06032a586f3835d7200bea695c8d08fe0eb42e1574e82"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              3
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            12,
+            7
+          ],
+          "scoped_commands_sha256": "dc050372b56a8fea2ce142ca484a87b756f335ebce91cb0d7f93175e0c82448e"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            12,
+            8
+          ],
+          "scoped_commands_sha256": "7037be4ac980a5fd08ff13674634f69398df4e7b7643346fb1002b75bd75f401"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            12,
+            9
+          ],
+          "scoped_commands_sha256": "d738699cc4dc10dd20a1b282d93bcb9ec24ccf0d16ff0e405708a86b207f6ca8"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            12,
+            10
+          ],
+          "scoped_commands_sha256": "df8e7c449212d6cf72caada59b163e7f3dd9dd1f8ed908148c155ec9d83f12d6"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            12,
+            11
+          ],
+          "scoped_commands_sha256": "0ca4d0eae941a2e6eb2ad0a9bbafb488584e83c944ba69b93d002c6ba56d0876"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              8
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            12,
+            12
+          ],
+          "scoped_commands_sha256": "b4c3ef53eb62065adb856c11347326be5622e07a63bef19f4a2e200aa65b90fa"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              9
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            12,
+            13
+          ],
+          "scoped_commands_sha256": "6bd4b0dfa4af684f285cbc19c5aa170165adcc3b711142d1ed7742f88bcee2f1"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              10
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            12,
+            14
+          ],
+          "scoped_commands_sha256": "9c06b47d875c4ec6c3e93c4e2ef95de37316e6966c8bca8648dadb24be42539a"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              11
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            12,
+            15
+          ],
+          "scoped_commands_sha256": "0a35981f20762c30e2a8c7f9f4129d93b2fb5a84e809b8b316eb25d979eaca49"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              13
+            ],
+            [
+              "value",
+              13
+            ]
+          ],
+          "pair": [
+            13,
+            0
+          ],
+          "scoped_commands_sha256": "f64d5f2cb0408ed1bb61365b61ce08fd951fb7bb54190ab0dd73b5307a34a31d"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              10
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            13,
+            1
+          ],
+          "scoped_commands_sha256": "aec56d5a2843df60ae5db1925bc251d8ac5529c322d04b46fe080643ebaa93c2"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            13,
+            2
+          ],
+          "scoped_commands_sha256": "1f5b9d441047af74d3427d2e85b49a828724cbfe75caa77318d7ed6621f880cc"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            13,
+            3
+          ],
+          "scoped_commands_sha256": "dcef43135c305f10f04e6b0070689ed64a72fb9e98fa32cf301bb8b6ee0e2d8e"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              1
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            13,
+            4
+          ],
+          "scoped_commands_sha256": "7b3db187c9f5952bbe05d1d4a8da703d481290a747e86c27bd965c5402305b32"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              2
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            13,
+            5
+          ],
+          "scoped_commands_sha256": "03872bf02f06f1d57b2577938685b6cf4f2dd88d70f58f3b23fd1947cbdc6a95"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              3
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            13,
+            6
+          ],
+          "scoped_commands_sha256": "3584db6073f23c9a24a420b796c42963db6c3c8769629f18901bd0f1c37e5108"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              4
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            13,
+            7
+          ],
+          "scoped_commands_sha256": "414f4acc17def8f546728a3b487a79bbbe75b0929f7ad0a517e612cabc69b47a"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            13,
+            8
+          ],
+          "scoped_commands_sha256": "025fc3da9b846dbd8fb86b3893a1fd573b268ebc5715cc2e69764e63954526a2"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            13,
+            9
+          ],
+          "scoped_commands_sha256": "83e97c84f90afbe026fff67a77000246c6c9bfa6697b8c6b07cc5c9063942c4a"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            13,
+            10
+          ],
+          "scoped_commands_sha256": "2d762d9fef41e41c3d89cbd92d187ff1a6970944617e4efd2753237b73ec431d"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              8
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            13,
+            11
+          ],
+          "scoped_commands_sha256": "26979050859b3035b306d2e292eab59e5069ffa50b2505bfc4a3c9488ef79afb"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              9
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            13,
+            12
+          ],
+          "scoped_commands_sha256": "6a659761ee7919b9cc8513605adc513e0b38cd8d64c51f04d6baca585327cd05"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              10
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            13,
+            13
+          ],
+          "scoped_commands_sha256": "3ed1565d6a25cb2e2d5d7d3c059207d95d7af0add4d83cd164874f389452221e"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              11
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            13,
+            14
+          ],
+          "scoped_commands_sha256": "66ae6efb4d9b167e1de5173e169cfb5b27e7470526542b5f1bde1b5cddee1353"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              12
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            13,
+            15
+          ],
+          "scoped_commands_sha256": "53f3b00baaa2eb1cec90f685257c7ec0286f148bf33110d78d1527b04e381214"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "value",
+              14
+            ]
+          ],
+          "pair": [
+            14,
+            0
+          ],
+          "scoped_commands_sha256": "6191c3ec8e3f95f06bc58074be7e12b84b8d68b9c4ca396496e67f5c750b18c1"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            14,
+            1
+          ],
+          "scoped_commands_sha256": "63be1e86af6e89a5a7221611f985b06c99b9f491650451791852aae6b345bbd6"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              8
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            14,
+            2
+          ],
+          "scoped_commands_sha256": "818e1a9ca4c0fc85aad4bf6bff60d6f6cfd4792bf25f1091422df48ad6f660d8"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              1
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            14,
+            3
+          ],
+          "scoped_commands_sha256": "5c1234cbc025c39bb1f881c610e418e5868ed0f7cfa0f4a841e75764eb48cc34"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              2
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            14,
+            4
+          ],
+          "scoped_commands_sha256": "5dce316487fadb814d8022c86ef16e772d70d062254c537b6a06c3fb7f2ae082"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              3
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            14,
+            5
+          ],
+          "scoped_commands_sha256": "8e533257c9db4ac7d18da9b378139fe6cb5eaf5391dfd87231ab2470f4ca2fe8"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              4
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            14,
+            6
+          ],
+          "scoped_commands_sha256": "67b3aa8d4106b1920b056ba7180303651a29908bab019e1d82ac5addf6308edf"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              5
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            14,
+            7
+          ],
+          "scoped_commands_sha256": "9066eee226f063290121571dcf0ecdfc03b28fc95f36cff3be2b7fda5a71adb2"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            14,
+            8
+          ],
+          "scoped_commands_sha256": "dfb757551504dd6b4fe5a14ea27be95a897f24e4dce4d9b7505c35d29321733a"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            14,
+            9
+          ],
+          "scoped_commands_sha256": "59040904d13714729b836a7e4a44137dde3ca380d69143210e99ffe62ee5154f"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              8
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            14,
+            10
+          ],
+          "scoped_commands_sha256": "d632092ca117204a480548dc4c565029161944f16411d27e8b8676813d3ba3e8"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              9
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            14,
+            11
+          ],
+          "scoped_commands_sha256": "b5eb11405e56ca77391ae44b8c06148c5e95392cf813fe75b336f03767ab4d6d"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              10
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            14,
+            12
+          ],
+          "scoped_commands_sha256": "012d7929532e0e107cc2d5c6a6169bdea14343853a83d38e68dad5e05046296f"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              11
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            14,
+            13
+          ],
+          "scoped_commands_sha256": "92faf23d274bdb0efe51ede105d6d660d42cb65947c2b7728e3ec352d327b4ec"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              12
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            14,
+            14
+          ],
+          "scoped_commands_sha256": "847af973156e13543d6efa598a46e898176ec9f350a8d8b1c157e77fa6aa5e47"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              13
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            14,
+            15
+          ],
+          "scoped_commands_sha256": "0d44e7f910f157cba2cff576b79a99076d1edd40aea50f23ffa8c4feccc75a34"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ],
+            [
+              "value",
+              15
+            ]
+          ],
+          "pair": [
+            15,
+            0
+          ],
+          "scoped_commands_sha256": "d1060faa088170cd37e823948fcda6e1685cd0b03eb61838367d6c5a771c499d"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              0
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              14
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            15,
+            1
+          ],
+          "scoped_commands_sha256": "d168fba2f50f9002998b2cd70eaf5b5d6fe735a9ce5fe5988114c0fd2d5b6571"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              1
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              12
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            15,
+            2
+          ],
+          "scoped_commands_sha256": "dde415f0175dacb6896b9976d22aaed32940f559582a04916b06e935c0b349a6"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              2
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "value",
+              8
+            ],
+            [
+              "overflow"
+            ]
+          ],
+          "pair": [
+            15,
+            3
+          ],
+          "scoped_commands_sha256": "af5da067be65bcba7731c75da60c4586ff35349cc09e0c6baff1d43f43a78eb3"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              3
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            15,
+            4
+          ],
+          "scoped_commands_sha256": "82e451634557512423a67156645872450a22e27787bcdc6315a7debe3a8aa214"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              4
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            15,
+            5
+          ],
+          "scoped_commands_sha256": "0835af3d49bbe5be41131af4513b750ae598c518e2432090322a6b105288ad1f"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              5
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            15,
+            6
+          ],
+          "scoped_commands_sha256": "c371f21278a1814e0ee0b22aca7c6560cb8f1f2aa5713d46ded1e03017016137"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              6
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            15,
+            7
+          ],
+          "scoped_commands_sha256": "3bf00ee8f91c719c773360fbbb2d9929720632cb3a9a5aa4dd0e7d75ed923a7f"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "overflow"
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            15,
+            8
+          ],
+          "scoped_commands_sha256": "b747fb6b421b6401816c553db21ee45a1b938f2fa4f540fd9129d529891b19e0"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              8
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            15,
+            9
+          ],
+          "scoped_commands_sha256": "8c1e2c995414c606c6a706fb44fe67a2cfc994cb67249ff06ee6eeea44ad0b31"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              9
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            15,
+            10
+          ],
+          "scoped_commands_sha256": "af0dae8269fde2d67c9d2c9473bb3b46854238a501d280fec85f4ae48d5a6b8c"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              10
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            15,
+            11
+          ],
+          "scoped_commands_sha256": "b6f8a0ea09d7d5f6ced5e9910464a5ed0cfb1e11fa2d98bc18fe90ed5db8c0d3"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              11
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            15,
+            12
+          ],
+          "scoped_commands_sha256": "a6a98530393eb6eb81971378dbbe67cfb34e5f3665e26c16b8912c20a56d5380"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              12
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            15,
+            13
+          ],
+          "scoped_commands_sha256": "9c3f99880a44df6e5e0e0308532f8b1730aae0429871b43d5ac11a637ba14aa3"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              13
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            15,
+            14
+          ],
+          "scoped_commands_sha256": "9dbef256b81d0f5b4efd26e5f1301fb9833f4092b824459820d3288ae8114d10"
+        },
+        {
+          "expect": "sat",
+          "outcomes": [
+            [
+              "value",
+              14
+            ],
+            [
+              "overflow"
+            ],
+            [
+              "invalid_count"
+            ],
+            [
+              "invalid_count"
+            ]
+          ],
+          "pair": [
+            15,
+            15
+          ],
+          "scoped_commands_sha256": "ed2ff80d125172d1bfa07316a8478fa31db0bbea75f1f09754aa39bb8bd0ff2d"
+        }
+      ],
+      "prefix_sha256": "b8fe96a5bbc7314e319a310089165e0cb0dc9476088cd6d08639912469023242",
+      "stream_sha256": "1676bf7de71732d14b2546bdfdce64de63a26904c8d2a2efef416a6705bf42c4"
+    },
+    "QF_LIA": {
+      "changed-guard-cut": {
+        "expect": "sat",
+        "question": "source outcome disagreement",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 5,
+        "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+        "validated_witness_values": {
+          "cvc5": 0,
+          "z3": 0
+        },
+        "wire_sha256": "a4edb3b597e1314917980ad2abe99540cf3c39b7b27f16145a989f0ee3f9fd67"
+      },
+      "duplicate-normal": {
+        "expect": "sat",
+        "question": "path overlap",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 3,
+        "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "validated_witness_values": {
+          "cvc5": 0,
+          "z3": -9223372036854775808
+        },
+        "wire_sha256": "6d4932ef6b82f445d65a962304d9011fd1bfd453b39fc7d75cffc3e254c8cac0"
+      },
+      "guarded.admitted-overflow": {
+        "expect": "unsat",
+        "kernel_graph": "656e6b53b624046f9044fb639f21f0e82114b0dc1cc0b551605f30aa67e53caa",
+        "question": "public overflow witness",
+        "runtime_graph_blocker": "unresolved-assumption",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775806
+        ],
+        "sign_cells": 4,
+        "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+        "theorem": "checked_guarded_admitted_overflow_unsat",
+        "wire_sha256": "edcec6d02c8874123dbfd956e90531433cc770240d909595c1b0a213f59bc708"
+      },
+      "guarded.agrees": {
+        "expect": "unsat",
+        "kernel_graph": "49a35531174dc6ce6be823f5193815287d57c06acfc882dc8982cfebaf124bd2",
+        "question": "source outcome disagreement",
+        "runtime_graph_blocker": "unresolved-assumption",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 5,
+        "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+        "theorem": "checked_guarded_agrees_unsat",
+        "wire_sha256": "2230a2cee7a8d05369fc431dc708e690af947efbca3456852d9256a2dbbbedf8"
+      },
+      "guarded.coverage": {
+        "expect": "unsat",
+        "kernel_graph": "3b3228ecbbc3a9cd529b80b696636cd2c9f4e6f3d3bfca551d6eb01d20418909",
+        "question": "negated coverage",
+        "runtime_graph_blocker": "unresolved-assumption",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 5,
+        "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+        "theorem": "checked_guarded_coverage_unsat",
+        "wire_sha256": "2b740b9ddac59ae660c2b433a385fe82fcdd3d6eeb917ec96ae8eefca43fe049"
+      },
+      "guarded.disjoint": {
+        "expect": "unsat",
+        "kernel_graph": "308296fdfd7c06cbced417675b56f54f7c8b6598cf0ce4c7f53ba9a679e26b9d",
+        "question": "path overlap",
+        "runtime_graph_blocker": "unresolved-assumption",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 5,
+        "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+        "theorem": "checked_guarded_disjoint_unsat",
+        "wire_sha256": "43227ae80f7e74943142c8dae218c79f4492e7b36f5e3e28f106b471c0771439"
+      },
+      "guarded.path-0": {
+        "expect": "sat",
+        "question": "path feasibility",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 3,
+        "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+        "validated_witness_values": {
+          "cvc5": -1,
+          "z3": -9223372036854775808
+        },
+        "wire_sha256": "5f23e8f6452aa9ccbf49d02091eb66b0e39a85794de4b80e4d90a94ebcf75d1c"
+      },
+      "guarded.path-1": {
+        "expect": "sat",
+        "question": "path feasibility",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 5,
+        "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+        "validated_witness_values": {
+          "cvc5": 0,
+          "z3": 0
+        },
+        "wire_sha256": "d9626c00bb5946c995c27f64e0b17473f496da867024a5a245c61d0b8ba14fe3"
+      },
+      "guarded.path-2": {
+        "expect": "sat",
+        "question": "path feasibility",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 5,
+        "subject": "95e5a87cc1a6557c2e94b18e4ffe7793d700799c160babb43463e53b76707d56",
+        "validated_witness_values": {
+          "cvc5": 9223372036854775807,
+          "z3": 9223372036854775807
+        },
+        "wire_sha256": "c9e63f36a422b9df3f0b408081f85ffccd83cf6053035824aef36bfbd5d57696"
+      },
+      "increment.admitted-overflow": {
+        "expect": "unsat",
+        "kernel_graph": "796687c20a0a91722af48fa4c22ca874682a83a0d4b09f049253fa129eddc08b",
+        "question": "public overflow witness",
+        "runtime_graph_blocker": "unresolved-assumption",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775806
+        ],
+        "sign_cells": 2,
+        "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "theorem": "checked_increment_admitted_overflow_unsat",
+        "wire_sha256": "5206d57b729aaadb3ec5275ba87e56d89a1def9f2e8ef41b687719e2c72b1c9d"
+      },
+      "increment.agrees": {
+        "expect": "unsat",
+        "kernel_graph": "38e22da5138f466a8417ae409000447c07e0bbcb9fcb67a1b7f7a19e4177f963",
+        "question": "source outcome disagreement",
+        "runtime_graph_blocker": "unresolved-assumption",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 3,
+        "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "theorem": "checked_increment_agrees_unsat",
+        "wire_sha256": "a9833e75bdd5eb930599d7d75a5bf0e38f9ace6074ca52c77b9e6089f135cbf7"
+      },
+      "increment.coverage": {
+        "expect": "unsat",
+        "kernel_graph": "6514afa919d54a140fd0b951ca49c04eeab5848ef2acc467cfc04d35cf90ff53",
+        "question": "negated coverage",
+        "runtime_graph_blocker": "unresolved-assumption",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 3,
+        "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "theorem": "checked_increment_coverage_unsat",
+        "wire_sha256": "7b0472171a343033fe96338dacc6da581495452cf6037e4e05b6256eaaf68cea"
+      },
+      "increment.disjoint": {
+        "expect": "unsat",
+        "kernel_graph": "8a3292868b82d167410167a813741295ba399576cedc6ebe67bc9e36be746d5e",
+        "question": "path overlap",
+        "runtime_graph_blocker": "unresolved-assumption",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 3,
+        "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "theorem": "checked_increment_disjoint_unsat",
+        "wire_sha256": "4d0f7e09e42da5daa9d0732530d86e8aff3103cec7e3f44c45d0917ed851d897"
+      },
+      "increment.path-0": {
+        "expect": "sat",
+        "question": "path feasibility",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 3,
+        "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "validated_witness_values": {
+          "cvc5": 0,
+          "z3": -9223372036854775808
+        },
+        "wire_sha256": "6d4932ef6b82f445d65a962304d9011fd1bfd453b39fc7d75cffc3e254c8cac0"
+      },
+      "increment.path-1": {
+        "expect": "sat",
+        "question": "path feasibility",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 3,
+        "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "validated_witness_values": {
+          "cvc5": 9223372036854775807,
+          "z3": 9223372036854775807
+        },
+        "wire_sha256": "ed3a946124d6895a3afb34cb65ceddd2f6157fa6880679257e4627f1444a6dbd"
+      },
+      "missing-overflow": {
+        "expect": "sat",
+        "question": "negated coverage",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 3,
+        "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "validated_witness_values": {
+          "cvc5": 9223372036854775807,
+          "z3": 9223372036854775807
+        },
+        "wire_sha256": "ed3a946124d6895a3afb34cb65ceddd2f6157fa6880679257e4627f1444a6dbd"
+      },
+      "pretend-success": {
+        "expect": "sat",
+        "question": "source outcome disagreement",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 3,
+        "subject": "c00a0ac37b2eab37b39685356506e46a6ef565b9653f2a3f41ccc7d324bbb52c",
+        "validated_witness_values": {
+          "cvc5": 9223372036854775807,
+          "z3": 9223372036854775807
+        },
+        "wire_sha256": "8805777ded9fdda02858d6156b966729f195a0fd1c927c5a76e3a453d6ef48ef"
+      },
+      "saturating.agrees": {
+        "expect": "unsat",
+        "kernel_graph": "a9eace1c9c5b8d5d37d9718248f36e699174189aee4b0acddf259bbf7d89f26f",
+        "question": "source outcome disagreement",
+        "runtime_graph_blocker": "unresolved-assumption",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 3,
+        "subject": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+        "theorem": "checked_saturating_agrees_unsat",
+        "wire_sha256": "c10e8bb7f6f48a2462460dde2437f3b293c57d9b30064bb49aab95bb09aacc6c"
+      },
+      "saturating.coverage": {
+        "expect": "unsat",
+        "kernel_graph": "f7936009712c5217f3386073eb9bec053d88029ae4bf4fa429a8707d255924fd",
+        "question": "negated coverage",
+        "runtime_graph_blocker": "unresolved-assumption",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 3,
+        "subject": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+        "theorem": "checked_saturating_coverage_unsat",
+        "wire_sha256": "425fbaca53361e4ed8cbb60288fdd7d9884255a79a3d9eadfde182100e9c395f"
+      },
+      "saturating.disjoint": {
+        "expect": "unsat",
+        "kernel_graph": "1946ac2f4c49199e953ba803994b1cad2e78b339e4eed31cec09a3941455d41d",
+        "question": "path overlap",
+        "runtime_graph_blocker": "unresolved-assumption",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 3,
+        "subject": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+        "theorem": "checked_saturating_disjoint_unsat",
+        "wire_sha256": "cd303b0421a49cc5d08011ade3e5512ca2e5a080a8d1c6ec2db6ebb529473c11"
+      },
+      "saturating.path-0": {
+        "expect": "sat",
+        "question": "path feasibility",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 2,
+        "subject": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+        "validated_witness_values": {
+          "cvc5": 9223372036854775807,
+          "z3": 9223372036854775807
+        },
+        "wire_sha256": "a40f2c6caeb996e85f83197a637c54d315de6dc8c772b90b0106a42b7e686154"
+      },
+      "saturating.path-1": {
+        "expect": "sat",
+        "question": "path feasibility",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 3,
+        "subject": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+        "validated_witness_values": {
+          "cvc5": 0,
+          "z3": -8646911284551352320
+        },
+        "wire_sha256": "907c60087786bac296e959785a7940a8fd6f303e3c9fed37295011fcf5384785"
+      },
+      "saturating.path-2": {
+        "expect": "unsat",
+        "kernel_graph": "a759d5b4a5d2b29e1f6f03620273f55e175943537a20827679a61bb5e3ff6e52",
+        "question": "path feasibility",
+        "runtime_graph_blocker": "unresolved-assumption",
+        "scope": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "sign_cells": 3,
+        "subject": "9ddfc43f7433180799d2bd888ca9ca54beafd366817dd73f8beac4f66b80f297",
+        "theorem": "checked_saturating_path_2_unsat",
+        "wire_sha256": "c87a616f746dce3f8863a208d75325866b41450402325c78448557732b6c0fd6"
+      }
+    },
+    "QF_LRA": {
+      "direct": {
+        "contradiction_intercept": 1,
+        "expect": "unsat",
+        "nonnegative_weights": [
+          1,
+          1,
+          1
+        ],
+        "wire_sha256": "75af7e27e02ff2848be41cbd1126da01bff758075736e31f04635c4aa3258825"
+      },
+      "fractional_model": {
+        "exact_numerators_and_denominator": [
+          1,
+          0,
+          2
+        ],
+        "expect": "sat",
+        "wire_sha256": "174509e25dd1ce73c74f395d27d1fa90c65b0b41e323a70d926744161d4b698e"
+      },
+      "negative_weight": {
+        "exact_numerators_and_denominator": [
+          0,
+          0,
+          1
+        ],
+        "expect": "sat",
+        "wire_sha256": "7cd5abb2f5db9d7d49beb20938834e12547366118c75ebf395b620d7dd077990"
+      },
+      "nonnegative_bound": {
+        "exact_numerators_and_denominator": [
+          1,
+          2,
+          1
+        ],
+        "expect": "sat",
+        "wire_sha256": "b20200fa06a2d5313566f5381fb5b8cd79dc08b5a22c0ae9453533b472d30e3b"
+      },
+      "weighted": {
+        "contradiction_intercept": 2,
+        "expect": "unsat",
+        "nonnegative_weights": [
+          1,
+          2,
+          1
+        ],
+        "wire_sha256": "17f079ebb42fac7fb67dd84fc3e836838f713d060cb162429377933ef8d7f842"
+      }
+    }
+  },
+  "control_checkpoint": {
+    "bv_signedness_differences": {
+      "add": 112,
+      "shift": 14
+    },
+    "certificate_outcomes": {
+      "cnf_crlf": "false",
+      "cnf_declared-count-too-large": "false",
+      "cnf_declared-count-too-small": "false",
+      "cnf_double-separator": "false",
+      "cnf_duplicated-literal": "false",
+      "cnf_empty-line": "false",
+      "cnf_leading-comment": "false",
+      "cnf_leading-zero": "false",
+      "cnf_missing-final-lf": "false",
+      "cnf_non-ascii": "false",
+      "cnf_noncanonical-literal": "false",
+      "cnf_opposite-literals": "false",
+      "cnf_oversize": "false",
+      "cnf_row-permutation": "false",
+      "cnf_row-without-terminator": "false",
+      "cnf_space-before-lf": "false",
+      "cnf_too-many-clauses": "false",
+      "cnf_trailing-comment": "false",
+      "cnf_wrong-width": "false",
+      "cnf_zero-inside-row": "false",
+      "cnf_zero-width": "false",
+      "deleted_hint": "false",
+      "extra_step_after_close": "false",
+      "four": "true",
+      "implication": "true",
+      "malformed_terminator": "false",
+      "missing_empty_ending": "false",
+      "nonsequential_addition": "false",
+      "order_only": "false",
+      "out_of_scope_hint": "false",
+      "oversize_text": "false",
+      "swapped_formula": "false",
+      "unit": "true",
+      "wrong_hints": "false"
+    },
+    "dimensions": {
+      "accepted": 39,
+      "refused": 198
+    },
+    "foreign_logos_premise": {
+      "native_decide_axioms": 2118,
+      "set_sha256": "e2edb4a4952be9bce2d40511e7b0aee5e4eb25aa0ab45f49fd3dd362dfee0146",
+      "total_axioms": 2121
+    },
+    "process_faults": {
+      "deadline": "wall-timeout",
+      "error": "worker-error",
+      "exit0_invalid_bytes": "protocol-error",
+      "extra_status": "protocol-error",
+      "missing_model": "protocol-error",
+      "signal": "worker-signal",
+      "wrong_model": "witness-refused"
+    },
+    "rational_controls": {
+      "checked_unsat": 3,
+      "no_certificate": 1,
+      "refused_checker": 12,
+      "refused_wire": 12
+    }
+  },
+  "counts": {
+    "DIMACS": {
+      "sat": 2,
+      "unsat": 3
+    },
+    "QF_AX": {
+      "sat": 3,
+      "unsat": 5
+    },
+    "QF_BV": {
+      "sat": 256
+    },
+    "QF_LIA": {
+      "sat": 11,
+      "unsat": 12
+    },
+    "QF_LRA": {
+      "sat": 3,
+      "unsat": 2
+    }
+  },
+  "inputs": {
+    "LINEAR-CERTIFICATE-BINDING-01/evidence.json": "be6d6c62b0c3c248682341c7cec640c1613fb65a41bc14a34e4469f07ab3d972",
+    "LLMLANG-LRAT-DIMACS-01/evidence.json": "69264d3da1d0af817ed16ee559130787ad8560d3529f5e97f0e15c15110d96ac",
+    "LRAT-CHECKER-BASELINE-01/evidence.json": "06603e0dab14c816f401df303a402cf95200c1f3b1c01f98e28871470aa23577",
+    "NATIVE-VCG-DIRECT-SMT-01/evidence.json": "197cd9f5afc315ed95afacfc87ca820a71af42801fb00d30abf4d7fa85e83482",
+    "NATIVE-VCG-INDEPENDENT-01/check.py": "7e4b670612fdf95efa56e405bd9f0239f14d669d9e931ff567a0b8cdd91429b8",
+    "NATIVE-VCG-INDEPENDENT-01/evidence.json": "c3df9d3c4e434f02ad055bf327af9d0d3b458db3ee4bd5c308fda743423d1471",
+    "NATIVE-VCG-PROCESS-01/evidence.json": "33ab12e4996432a19b98f22df213ff5d1e1876e870dec8f4a0bf714dd5ce8c0d",
+    "SMT-ARRAY-FRAME-01/evidence.json": "f257cf78d1caf3b9289d871b75fb7eae67ad075901c1aa353d10f758114ce21f",
+    "SMT-PROOF-INVENTORY-01/evidence.json": "4d27bd300ba17dfb2fd44c26aa517f2ddf053cc1938c652d4399ec8ede1a8c9a",
+    "TINY-BV-CHECKED-BOUNDARY-01/evidence.json": "3f699355ba01c6a4f94b3f4e8b1fb5963dce2df443a4f5fd9000cbcc9421de32",
+    "VCG-CHECKER-PDG-01/evidence.json": "a424099a538b6a2cbccc6419d4e6cbf535b9e83be3f2677af869a42eb0918860"
+  },
+  "pin": "d2b334e129dc8646e2e41bbe5727c3366ee2e4cd",
+  "prior_art_source_count": 19,
+  "python": "3.12.14"
+}

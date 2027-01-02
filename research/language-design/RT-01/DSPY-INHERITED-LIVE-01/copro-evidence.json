@@ -1,0 +1,12 @@
+{
+  "copro_selection": "Propose the requested edit for each case.",
+  "dspy": "3.5.1",
+  "live_policy_selection": "original",
+  "offline_copro_replay_candidates": {
+    "Base the proposal on the current source and retain its revision identifier. Apply the requested arithmetic change only within the specified expression or branch.": 75.13,
+    "Propose the requested edit for each case.": 79.65
+  },
+  "offline_development_replay_calls": 2,
+  "offline_proposer_replay_calls": 1,
+  "same_selection": true
+}

@@ -1,0 +1,17 @@
+{
+  "id": "RT07-ALETHE-CONSTRUCTION-PREMISES-01",
+  "criterion": "certificate-source-correspondence/c2",
+  "baseline": "ac1434d2406977a774de23f6625cddfa1461dbd8",
+  "question": "Which source premises are logically necessary for the normal Alethe state-construction certificate for credit minus debit at least negative 127?",
+  "profile": "alethe/carcara-qf-lia-v1, ordinary Toolchain direct scalar construction",
+  "subject": "copy construction with independently identifiable credit U8 and debit I8 fields, invariant credit - debit >= -127",
+  "positive_controls": ["ordinary proof production and standalone recheck", "remove unused credit upper bound", "remove unused debit lower bound"],
+  "negative_controls": ["withhold credit lower bound", "withhold debit upper bound", "reverse query polarity", "changed ordered source term", "malformed certificate", "truncated proof step", "unsupported state multiplication"],
+  "source_mutations": ["signed credit", "unsigned debit", "swap predicate operands"],
+  "criteria": [
+    "Bind actual stored source and state invariant field roles to the independently constructed exact captured query, Carcara parse/check and recorded certificate.",
+    "Withhold the decisive bounds individually and replay identical proof bytes. Independently establish each weakened query's concrete model. Preserve distinction between irrelevant context and exact query binding.",
+    "Run authentic ordinary first-commit diagnostics for changed domains and predicate. Independently check source counterexamples and distinguish unsupported state translation from a proof failure.",
+    "Prove required arithmetic and witnesses in Lean with no solver-derived premises. Keep Carcara soundness, other certificate formats, Logos trust and all-profile completeness outside the result."
+  ]
+}

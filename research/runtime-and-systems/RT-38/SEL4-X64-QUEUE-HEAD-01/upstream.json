@@ -1,0 +1,590 @@
+{
+  "Schedule_A.thy": {
+    "lines": [
+      [
+        23,
+        "  switch_to_thread :: \"obj_ref \\<Rightarrow> (unit,'z::state_ext) s_monad\" where"
+      ],
+      [
+        24,
+        "  \"switch_to_thread t \\<equiv> do"
+      ],
+      [
+        25,
+        "     state \\<leftarrow> get;"
+      ],
+      [
+        26,
+        "     assert (get_tcb t state \\<noteq> None);"
+      ],
+      [
+        27,
+        "     arch_switch_to_thread t;"
+      ],
+      [
+        28,
+        "     tcb_sched_action (tcb_sched_dequeue) t;"
+      ],
+      [
+        29,
+        "     modify (\\<lambda>s. s \\<lparr> cur_thread := t \\<rparr>)"
+      ],
+      [
+        30,
+        "   od\""
+      ],
+      [
+        31,
+        ""
+      ],
+      [
+        32,
+        "text \\<open>Asserts that a thread is runnable before switching to it.\\<close>"
+      ],
+      [
+        33,
+        "definition guarded_switch_to :: \"obj_ref \\<Rightarrow> (unit, 'z::state_ext) s_monad\" where"
+      ],
+      [
+        34,
+        "  \"guarded_switch_to thread \\<equiv> do"
+      ],
+      [
+        35,
+        "     ts \\<leftarrow> get_thread_state thread;"
+      ],
+      [
+        36,
+        "     assert (runnable ts);"
+      ],
+      [
+        37,
+        "     switch_to_thread thread"
+      ],
+      [
+        40,
+        "text \\<open>Switches to the idle thread.\\<close>"
+      ],
+      [
+        41,
+        "definition"
+      ],
+      [
+        42,
+        "  switch_to_idle_thread :: \"(unit,'z::state_ext) s_monad\" where"
+      ],
+      [
+        43,
+        "  \"switch_to_idle_thread \\<equiv> do"
+      ],
+      [
+        44,
+        "     thread \\<leftarrow> gets idle_thread;"
+      ],
+      [
+        45,
+        "     arch_switch_to_idle_thread;"
+      ],
+      [
+        46,
+        "     modify (\\<lambda>s. s \\<lparr> cur_thread := thread \\<rparr>)"
+      ],
+      [
+        47,
+        "   od\""
+      ],
+      [
+        71,
+        "definition max_non_empty_queue :: \"(priority \\<Rightarrow> ready_queue) \\<Rightarrow> ready_queue\" where"
+      ],
+      [
+        72,
+        "  \"max_non_empty_queue queues \\<equiv> queues (Max {prio. queues prio \\<noteq> []})\""
+      ],
+      [
+        73,
+        ""
+      ],
+      [
+        74,
+        "definition choose_thread :: \"(unit, 'z::state_ext) s_monad\" where"
+      ],
+      [
+        75,
+        "  \"choose_thread \\<equiv> do"
+      ],
+      [
+        76,
+        "     d \\<leftarrow> gets cur_domain;"
+      ],
+      [
+        77,
+        "     queues \\<leftarrow> gets (\\<lambda>s. ready_queues s d);"
+      ],
+      [
+        78,
+        "     if \\<forall>prio. queues prio = []"
+      ],
+      [
+        79,
+        "     then switch_to_idle_thread"
+      ],
+      [
+        80,
+        "     else guarded_switch_to (hd (max_non_empty_queue queues))"
+      ],
+      [
+        81,
+        "   od\""
+      ]
+    ],
+    "sha256": "76736bbbd49c283403f07c7a3ba614e77d8b0802116b30c4192dfb2e8884b257",
+    "source": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/abstract/Schedule_A.thy"
+  },
+  "Thread.lhs": {
+    "lines": [
+      [
+        106,
+        "Note that the idle thread is not considered runnable; this is to prevent it being inserted in the scheduler queue."
+      ],
+      [
+        107,
+        ""
+      ],
+      [
+        108,
+        "> isRunnable :: PPtr TCB -> Kernel Bool"
+      ],
+      [
+        109,
+        "> isRunnable thread = do"
+      ],
+      [
+        110,
+        ">         state <- getThreadState thread"
+      ],
+      [
+        111,
+        ">         return $ case state of"
+      ],
+      [
+        112,
+        ">             Running -> True"
+      ],
+      [
+        113,
+        ">             Restart -> True"
+      ],
+      [
+        114,
+        ">             _ -> False"
+      ],
+      [
+        409,
+        "> chooseThread :: Kernel ()"
+      ],
+      [
+        410,
+        "> chooseThread = do"
+      ],
+      [
+        411,
+        ">     stateAssert ksReadyQueues_asrt \"\""
+      ],
+      [
+        412,
+        ">     stateAssert ready_qs_runnable \"threads in the ready queues are runnable'\""
+      ],
+      [
+        413,
+        ">     curdom <- if numDomains > 1 then curDomain else return 0"
+      ],
+      [
+        414,
+        ">     l1 <- getReadyQueuesL1Bitmap curdom"
+      ],
+      [
+        415,
+        ">     if l1 /= 0"
+      ],
+      [
+        416,
+        ">         then do"
+      ],
+      [
+        417,
+        ">             prio <- getHighestPrio curdom"
+      ],
+      [
+        418,
+        ">             queue <- getQueue curdom prio"
+      ],
+      [
+        419,
+        ">             let thread = fromJust $ tcbQueueHead queue"
+      ],
+      [
+        420,
+        ">             runnable <- isRunnable thread"
+      ],
+      [
+        421,
+        ">             assert runnable \"Scheduled a non-runnable thread\""
+      ],
+      [
+        422,
+        ">             switchToThread thread"
+      ],
+      [
+        423,
+        ">         else"
+      ],
+      [
+        424,
+        ">             switchToIdleThread"
+      ]
+    ],
+    "sha256": "d98ce446ec4c8f205cab95a2c4090b021e487a5c9f5011fb62eaa15800788157",
+    "source": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/haskell/src/SEL4/Kernel/Thread.lhs"
+  },
+  "thread.c": {
+    "lines": [
+      [
+        435,
+        "void chooseThread(void)"
+      ],
+      [
+        436,
+        "{"
+      ],
+      [
+        437,
+        "    word_t prio;"
+      ],
+      [
+        438,
+        "    word_t dom;"
+      ],
+      [
+        439,
+        "    tcb_t *thread;"
+      ],
+      [
+        440,
+        ""
+      ],
+      [
+        441,
+        "    if (numDomains > 1) {"
+      ],
+      [
+        442,
+        "        dom = ksCurDomain;"
+      ],
+      [
+        443,
+        "    } else {"
+      ],
+      [
+        444,
+        "        dom = 0;"
+      ],
+      [
+        445,
+        "    }"
+      ],
+      [
+        446,
+        ""
+      ],
+      [
+        447,
+        "    if (likely(NODE_STATE(ksReadyQueuesL1Bitmap[dom]))) {"
+      ],
+      [
+        448,
+        "        prio = getHighestPrio(dom);"
+      ],
+      [
+        449,
+        "        thread = NODE_STATE(ksReadyQueues)[ready_queues_index(dom, prio)].head;"
+      ],
+      [
+        450,
+        "        assert(thread);"
+      ],
+      [
+        451,
+        "        assert(isSchedulable(thread));"
+      ],
+      [
+        452,
+        "#ifdef CONFIG_KERNEL_MCS"
+      ],
+      [
+        453,
+        "        assert(refill_sufficient(thread->tcbSchedContext, 0));"
+      ],
+      [
+        454,
+        "        assert(refill_ready(thread->tcbSchedContext));"
+      ],
+      [
+        455,
+        "#endif"
+      ],
+      [
+        456,
+        "        switchToThread(thread);"
+      ],
+      [
+        457,
+        "    } else {"
+      ],
+      [
+        458,
+        "        switchToIdleThread();"
+      ],
+      [
+        459,
+        "    }"
+      ],
+      [
+        460,
+        "}"
+      ],
+      [
+        462,
+        "void switchToThread(tcb_t *thread)"
+      ],
+      [
+        463,
+        "{"
+      ],
+      [
+        464,
+        "#ifdef CONFIG_KERNEL_MCS"
+      ],
+      [
+        465,
+        "    assert(thread->tcbSchedContext != NULL);"
+      ],
+      [
+        466,
+        "    assert(!thread_state_get_tcbInReleaseQueue(thread->tcbState));"
+      ],
+      [
+        467,
+        "    assert(refill_sufficient(thread->tcbSchedContext, 0));"
+      ],
+      [
+        468,
+        "    assert(refill_ready(thread->tcbSchedContext));"
+      ],
+      [
+        469,
+        "#endif"
+      ],
+      [
+        470,
+        ""
+      ],
+      [
+        471,
+        "#ifdef CONFIG_BENCHMARK_TRACK_UTILISATION"
+      ],
+      [
+        472,
+        "    benchmark_utilisation_switch(NODE_STATE(ksCurThread), thread);"
+      ],
+      [
+        473,
+        "#endif"
+      ],
+      [
+        474,
+        "    Arch_switchToThread(thread);"
+      ],
+      [
+        475,
+        ""
+      ],
+      [
+        476,
+        "#ifdef CONFIG_HAVE_FPU"
+      ],
+      [
+        477,
+        "    lazyFPURestore(thread);"
+      ],
+      [
+        478,
+        "#endif /* CONFIG_HAVE_FPU */"
+      ],
+      [
+        479,
+        ""
+      ],
+      [
+        480,
+        "    tcbSchedDequeue(thread);"
+      ],
+      [
+        481,
+        "    NODE_STATE(ksCurThread) = thread;"
+      ],
+      [
+        482,
+        "}"
+      ],
+      [
+        483,
+        ""
+      ],
+      [
+        484,
+        "void switchToIdleThread(void)"
+      ],
+      [
+        485,
+        "{"
+      ],
+      [
+        486,
+        "#ifdef CONFIG_BENCHMARK_TRACK_UTILISATION"
+      ],
+      [
+        487,
+        "    benchmark_utilisation_switch(NODE_STATE(ksCurThread), NODE_STATE(ksIdleThread));"
+      ],
+      [
+        488,
+        "#endif"
+      ],
+      [
+        489,
+        "    Arch_switchToIdleThread();"
+      ],
+      [
+        490,
+        "    NODE_STATE(ksCurThread) = NODE_STATE(ksIdleThread);"
+      ],
+      [
+        491,
+        "}"
+      ]
+    ],
+    "sha256": "28175b3c9ca4ae6bc59649528fce429228ad3966bc38b42efa09f47d21c36bd9",
+    "source": "https://raw.githubusercontent.com/seL4/seL4/62e345c240a15671484530b4e6e069ce266c28d7/src/kernel/thread.c"
+  },
+  "thread.h": {
+    "lines": [
+      [
+        39,
+        "static inline bool_t PURE isRunnable(const tcb_t *thread)"
+      ],
+      [
+        40,
+        "{"
+      ],
+      [
+        41,
+        "    switch (thread_state_get_tsType(thread->tcbState)) {"
+      ],
+      [
+        42,
+        "    case ThreadState_Running:"
+      ],
+      [
+        43,
+        "    case ThreadState_Restart:"
+      ],
+      [
+        44,
+        "#ifdef CONFIG_VTX"
+      ],
+      [
+        45,
+        "    case ThreadState_RunningVM:"
+      ],
+      [
+        46,
+        "#endif"
+      ],
+      [
+        47,
+        "        return true;"
+      ],
+      [
+        48,
+        ""
+      ],
+      [
+        49,
+        "    default:"
+      ],
+      [
+        50,
+        "        return false;"
+      ],
+      [
+        51,
+        "    }"
+      ],
+      [
+        52,
+        "}"
+      ],
+      [
+        53,
+        ""
+      ],
+      [
+        151,
+        ""
+      ],
+      [
+        152,
+        "static inline bool_t PURE isSchedulable(const tcb_t *thread)"
+      ],
+      [
+        153,
+        "{"
+      ],
+      [
+        154,
+        "    return isRunnable(thread) &&"
+      ],
+      [
+        155,
+        "           thread->tcbSchedContext != NULL &&"
+      ],
+      [
+        156,
+        "           sc_active(thread->tcbSchedContext) &&"
+      ],
+      [
+        157,
+        "           !thread_state_get_tcbInReleaseQueue(thread->tcbState);"
+      ],
+      [
+        158,
+        "}"
+      ],
+      [
+        159,
+        "#else"
+      ],
+      [
+        160,
+        "#define isSchedulable isRunnable"
+      ],
+      [
+        161,
+        "#endif"
+      ]
+    ],
+    "sha256": "b4b473a23d41934b89044e925ca6fea044f77b9ef52460cefb3a27b3005dc221",
+    "source": "https://raw.githubusercontent.com/seL4/seL4/62e345c240a15671484530b4e6e069ce266c28d7/include/kernel/thread.h"
+  }
+}

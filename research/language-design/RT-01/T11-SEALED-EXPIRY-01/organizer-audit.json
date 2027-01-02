@@ -1,0 +1,36 @@
+{
+  "baseline": "526c21d5f04f326be34cda3009377d90fd5528e0",
+  "coverage": {
+    "command_observations": 74,
+    "distinguished_policy_omissions": 10,
+    "held_deadlines_beyond_configured_horizon": 2,
+    "invalid_ticks": 2,
+    "native_expiry_product_releases": 32,
+    "native_holds": 46,
+    "native_rebate_calls": 23,
+    "native_sales": 8,
+    "new_command_first": 5,
+    "ordered_basket_expiries": 16,
+    "replay_first": 5
+  },
+  "expiry_host_proof": "FINITE_EXECUTION_ONLY",
+  "inputs_sha256": {
+    "audit.py": "798fa7486bce10532d7506219659b40427a5ebbd255e5a1a6b0c52fd3a30450e",
+    "case_storage.py": "b4b80d1a78fcc5f4e6c759f17143be8a4c8806e877d770dac201cfcfc144ec7c",
+    "check.py": "8afa9db9376559258fefa9da9b219446961ebca3449ab62e1cec114a06586d21",
+    "drive.rs": "fc4aad362bae4e077df1da725968b7d5066b28ab6e6b9d2ea1ecb3cac1ff26f7",
+    "oracle.py": "fd2748dd4958277a2e540d37a282240e3d43e6acb84ef10d7b263ab86cc7c6de",
+    "protocol.json": "931a4bd85c6d2ef5abf5418253f1a879bde431ab32ba500816525c38c08df9b2"
+  },
+  "matched_native_and_host_optimizations": [
+    "O0",
+    "O3"
+  ],
+  "matching_hash_seed_executions": 2,
+  "participant_trials": 0,
+  "pricing_status": "VERIFIED",
+  "python": "3.12.14",
+  "reference_divergences": 0,
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

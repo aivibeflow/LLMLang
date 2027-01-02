@@ -1,0 +1,168 @@
+{
+  "first_run_listed_sessions": {
+    "Basics": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "lib/Basics/ROOT",
+      "would_build_pdf": false
+    },
+    "Eisbach_Tools": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "lib/Eisbach_Tools/ROOT",
+      "would_build_pdf": false
+    },
+    "ExecSpec": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "spec/ROOT",
+      "would_build_pdf": false
+    },
+    "FOL": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "src/FOL/ROOT",
+      "would_build_pdf": false
+    },
+    "HOL": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "src/HOL/ROOT",
+      "would_build_pdf": false
+    },
+    "HOL-Algebra": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "src/HOL/ROOT",
+      "would_build_pdf": false
+    },
+    "HOL-Analysis": {
+      "effective_document": "false",
+      "effective_variants": "document:manual=-proof,-ML,-unimportant",
+      "root": "src/HOL/ROOT",
+      "would_build_pdf": false
+    },
+    "HOL-Cardinals": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "src/HOL/ROOT",
+      "would_build_pdf": false
+    },
+    "HOL-Combinatorics": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "src/HOL/ROOT",
+      "would_build_pdf": false
+    },
+    "HOL-Computational_Algebra": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "src/HOL/ROOT",
+      "would_build_pdf": false
+    },
+    "HOL-Decision_Procs": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "src/HOL/ROOT",
+      "would_build_pdf": false
+    },
+    "HOL-Eisbach": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "src/HOL/ROOT",
+      "would_build_pdf": false
+    },
+    "HOL-Library": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "src/HOL/ROOT",
+      "would_build_pdf": false
+    },
+    "HOL-Real_Asymp": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "src/HOL/ROOT",
+      "would_build_pdf": false
+    },
+    "Lib": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "lib/ROOT",
+      "would_build_pdf": false
+    },
+    "ML_Utils": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "lib/ML_Utils/ROOT",
+      "would_build_pdf": false
+    },
+    "Monads": {
+      "effective_document": "pdf",
+      "effective_variants": "",
+      "root": "lib/Monads/ROOT",
+      "would_build_pdf": false
+    },
+    "Pure": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "src/Pure/ROOT",
+      "would_build_pdf": false
+    },
+    "Tools": {
+      "effective_document": "false",
+      "effective_variants": "",
+      "root": "src/Tools/ROOT",
+      "would_build_pdf": false
+    },
+    "Word_Lib": {
+      "effective_document": "pdf",
+      "effective_variants": "",
+      "root": "lib/Word_Lib/ROOT",
+      "would_build_pdf": false
+    }
+  },
+  "retry_sessions_executed_here": 0,
+  "source_evidence_lines": {
+    "actual_pdf_engine": {
+      "file": "document_build.scala",
+      "line": 474
+    },
+    "cli_accepts_equals": {
+      "file": "options.scala",
+      "line": 30
+    },
+    "documents_gate_is_after_proofs": {
+      "file": "build_job.scala",
+      "line": 504
+    },
+    "empty_iterator": {
+      "file": "library.scala",
+      "line": 119
+    },
+    "iterator_becomes_list": {
+      "file": "library.scala",
+      "line": 135
+    },
+    "option_is_a_string": {
+      "file": "options",
+      "line": 14
+    },
+    "root_overrides_cli": {
+      "file": "sessions.scala",
+      "line": 636
+    },
+    "suffix_may_be_empty": {
+      "file": "src_Pure_General_properties.scala",
+      "line": 22
+    },
+    "variants_are_split": {
+      "file": "sessions.scala",
+      "line": 758
+    },
+    "variants_control_documents": {
+      "file": "sessions.scala",
+      "line": 771
+    }
+  },
+  "static_predicted_pdf_sessions": 0
+}

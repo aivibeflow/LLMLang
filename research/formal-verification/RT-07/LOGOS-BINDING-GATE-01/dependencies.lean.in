@@ -1,0 +1,21 @@
+import Lean
+IMPORTS
+
+open Lean Elab Command
+
+run_cmd do
+  let env ← getEnv
+  let mut rows : Array Json := #[]
+  for (name, ci) in env.constants do
+    let some idx := env.getModuleIdxFor? name | continue
+    let owner := env.allImportedModuleNames[idx.toNat]!.toString
+    if !(MODULES : List String).contains owner then continue
+    let kind := match ci with
+      | .axiomInfo _ => "axiom"
+      | .thmInfo _ => "theorem"
+      | _ => "other"
+    if kind == "other" then continue
+    let deps ← Lean.collectAxioms name
+    rows := rows.push (Json.mkObj [("module", toJson owner), ("name", toJson name.toString), ("kind", toJson kind),
+      ("axioms", toJson (deps.toList.map Name.toString))])
+  logInfo (toJson rows).compress

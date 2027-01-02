@@ -1,0 +1,102 @@
+{
+  "heldout_operations": 0,
+  "maximum_replies_per_arm": 2,
+  "model_forward_calls": 0,
+  "model_loaded": false,
+  "ordinary_server_sha256": "54c44787f1867483036717251693a39d325849f6870aa89d5b8fac0329865d3a",
+  "public_model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+  "release_order": [
+    "balance-release-success-marker",
+    "balance-release-refusal-marker"
+  ],
+  "release_readbacks": [
+    {
+      "baseline_snapshot": "343eaf5b73a3612b3e0b17d9f4038e1925a90973664e66f7f47b23df69fbcef9",
+      "expanded_label_package_value": "balance-release-success-marker",
+      "expanded_package_label_matches": false,
+      "impl": "83b69bec82575d4588dbffff5ad04b40ec37b8740afb1d7d6959d9608c8e9423",
+      "model_forward_calls": 0,
+      "model_loaded": false,
+      "only_expanded_graph_inventory_sha256": "730cda3152fbcf4e1b7fab1d12e6836c5cde2c86bdee2910563920c25f460e6b",
+      "order": [
+        "focused",
+        "expanded"
+      ],
+      "ordinary_package_value": "0010-balance-transfer",
+      "prompts": {
+        "expanded": {
+          "ascii_bytes": 2621,
+          "sha256": "812e964bd1a2c8d391bb90fc92ded2b404d1855c72d359b62ea295fc0f5a83e7"
+        },
+        "focused": {
+          "ascii_bytes": 1988,
+          "sha256": "ba0f864391bfcd918b550b366f5e96d189037380e04deae4f49d82b9b3918cd6"
+        }
+      },
+      "public_contract": "51257cfb11776c67bdb9c34ae393ec5f60b2954f20c9cfdf3830e7e1b5c97536",
+      "release_id": "balance-release-success-marker",
+      "workspace_revision": 0
+    },
+    {
+      "baseline_snapshot": "343eaf5b73a3612b3e0b17d9f4038e1925a90973664e66f7f47b23df69fbcef9",
+      "expanded_label_package_value": "balance-release-refusal-marker",
+      "expanded_package_label_matches": false,
+      "impl": "83b69bec82575d4588dbffff5ad04b40ec37b8740afb1d7d6959d9608c8e9423",
+      "model_forward_calls": 0,
+      "model_loaded": false,
+      "only_expanded_graph_inventory_sha256": "fb269e4671449733ed2b92898a3653caa6b346c56c1ad7da263a60c5c26f2f73",
+      "order": [
+        "expanded",
+        "focused"
+      ],
+      "ordinary_package_value": "0010-balance-transfer",
+      "prompts": {
+        "expanded": {
+          "ascii_bytes": 2679,
+          "sha256": "8e21ae550c8af8be4a1f30b1876f42d41bb4008f2417dcdd27d796634e90849e"
+        },
+        "focused": {
+          "ascii_bytes": 2046,
+          "sha256": "77254a996c9172ace895eb9b31c684c96e860b175f8f554eb79f912fe669bb8a"
+        }
+      },
+      "public_contract": "51257cfb11776c67bdb9c34ae393ec5f60b2954f20c9cfdf3830e7e1b5c97536",
+      "release_id": "balance-release-refusal-marker",
+      "workspace_revision": 0
+    }
+  ],
+  "retry_instruction_sha256": "42cb0e72ebe29cfdfc62099a29509e4bccaaefdd8dfdf5f39974c0e5873112b5",
+  "runtime": {
+    "cap": 384,
+    "context": 6144,
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "seed": 42,
+    "threads": 4,
+    "tokenizer": {
+      "nonordinary": 526,
+      "piece_sha256": "4cc002014bb43cd1de0c05a4a2617ae1ec62e4b0676d88db2614c77a8605bae2",
+      "stops": [
+        128247,
+        151643,
+        151645,
+        151662,
+        151663,
+        151664
+      ],
+      "vocab_size": 151936
+    }
+  },
+  "runtime_file_digests": {
+    "audit_live.py": "1e5d39b25300095b4cc66a3a0d0dd0e975bc29204ab23c4a94ea45577e1dacee",
+    "baseline-cases.json": "19c9f096f420dae001c1461af9fea36a5fc39c6a570c62dee26467ef1d1a218a",
+    "gate.py": "7aaf2577758fa4147279b204f175b626d84df5c030dba1c95cbc3986dda19f23",
+    "grammar-controls.json": "8382cefe77bdcef953e818a1c38283e6d38ad5b1e5ea93ed94369e5a3102bb38",
+    "grammar_native.py": "8658c576a8315b160b81ad8969d0486def9bb67819f76caccc624d09b65787d2",
+    "live.py": "f3740888dd97f20efe48742e89203021db0ce6d63cd134e1cbf6d20fdab976f1",
+    "model-lock.json": "0784c5680f9b3fdd9a171b2f3e51e9a8825a1cb066510757e56ad2d99489968a",
+    "native_judge.py": "a21d5a5c150bcff7e7b04d2890806b7baaeb0c68f94c999cdffd6ae1f794bbc1",
+    "projects.json": "f3dfe7eafde9f40e69771dac3ebf08828ece344174024c2cb304b8e56ee44222",
+    "record.gbnf": "f85d5a7d8e4ef4373bf24413cfcc25cfb8480a0bb46b99e173c981869edc28ce"
+  },
+  "sampler_sha256": "138047e76ed7d6f0777146edb7ba73dd4d9b88af3bdc2024a44a016d724cd8ef"
+}

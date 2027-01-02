@@ -1,0 +1,17 @@
+{
+  "revision_base": "2a3720952fd8b85bb1027f64e72b0ab05c5c24f8",
+  "qualification": ["CQ-LEASE-01", "CQ-WAKE-01"],
+  "python": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+  "kernel": "6.18.64",
+  "arch": "x86_64",
+  "capacity": 128,
+  "start": 254,
+  "rows": [
+    ["burst", 100, 100, 1],
+    ["coalesce", 128, 128, 3],
+    ["before", 128, 0, 0],
+    ["one", 128, 1, 0],
+    ["split", 128, 65, 0],
+    ["all", 128, 128, 0]
+  ]
+}

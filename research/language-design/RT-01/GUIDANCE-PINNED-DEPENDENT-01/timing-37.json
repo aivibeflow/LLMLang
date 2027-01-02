@@ -1,0 +1,178 @@
+{
+  "affinity": [
+    0
+  ],
+  "clock": "perf_counter_ns",
+  "common_setup_ns": 864071617,
+  "host": "6.18.64",
+  "samples": [
+    {
+      "block": 0,
+      "case": "quill",
+      "native_forward_ns": 1913879650,
+      "route": "whole",
+      "whole_decode_ns": 1952799461
+    },
+    {
+      "block": 0,
+      "case": "quill",
+      "native_forward_ns": 1837762736,
+      "route": "staged",
+      "whole_decode_ns": 1955615704
+    },
+    {
+      "block": 1,
+      "case": "quill",
+      "native_forward_ns": 1859250458,
+      "route": "staged",
+      "whole_decode_ns": 1970054105
+    },
+    {
+      "block": 1,
+      "case": "quill",
+      "native_forward_ns": 2019411953,
+      "route": "whole",
+      "whole_decode_ns": 2057755617
+    },
+    {
+      "block": 2,
+      "case": "quill",
+      "native_forward_ns": 2109809759,
+      "route": "whole",
+      "whole_decode_ns": 2154161173
+    },
+    {
+      "block": 2,
+      "case": "quill",
+      "native_forward_ns": 2436920694,
+      "route": "staged",
+      "whole_decode_ns": 2660718263
+    },
+    {
+      "block": 0,
+      "case": "fern",
+      "native_forward_ns": 1877956049,
+      "route": "whole",
+      "whole_decode_ns": 1915754540
+    },
+    {
+      "block": 0,
+      "case": "fern",
+      "native_forward_ns": 1977262276,
+      "route": "staged",
+      "whole_decode_ns": 2128671297
+    },
+    {
+      "block": 1,
+      "case": "fern",
+      "native_forward_ns": 1801199336,
+      "route": "staged",
+      "whole_decode_ns": 1907345521
+    },
+    {
+      "block": 1,
+      "case": "fern",
+      "native_forward_ns": 1856196764,
+      "route": "whole",
+      "whole_decode_ns": 1893963682
+    },
+    {
+      "block": 2,
+      "case": "fern",
+      "native_forward_ns": 1941861318,
+      "route": "whole",
+      "whole_decode_ns": 1985645282
+    },
+    {
+      "block": 2,
+      "case": "fern",
+      "native_forward_ns": 1796141090,
+      "route": "staged",
+      "whole_decode_ns": 1896768614
+    },
+    {
+      "block": 0,
+      "case": "kite",
+      "native_forward_ns": 2185693557,
+      "route": "whole",
+      "whole_decode_ns": 2244186857
+    },
+    {
+      "block": 0,
+      "case": "kite",
+      "native_forward_ns": 2979072621,
+      "route": "staged",
+      "whole_decode_ns": 3237288566
+    },
+    {
+      "block": 1,
+      "case": "kite",
+      "native_forward_ns": 2613601244,
+      "route": "staged",
+      "whole_decode_ns": 2836531321
+    },
+    {
+      "block": 1,
+      "case": "kite",
+      "native_forward_ns": 2398458737,
+      "route": "whole",
+      "whole_decode_ns": 2455807408
+    },
+    {
+      "block": 2,
+      "case": "kite",
+      "native_forward_ns": 2270381004,
+      "route": "whole",
+      "whole_decode_ns": 2336910089
+    },
+    {
+      "block": 2,
+      "case": "kite",
+      "native_forward_ns": 2238116347,
+      "route": "staged",
+      "whole_decode_ns": 2396506069
+    },
+    {
+      "block": 0,
+      "case": "reed",
+      "native_forward_ns": 2218721283,
+      "route": "whole",
+      "whole_decode_ns": 2273634311
+    },
+    {
+      "block": 0,
+      "case": "reed",
+      "native_forward_ns": 2198748449,
+      "route": "staged",
+      "whole_decode_ns": 2397986161
+    },
+    {
+      "block": 1,
+      "case": "reed",
+      "native_forward_ns": 2189607867,
+      "route": "staged",
+      "whole_decode_ns": 2343426819
+    },
+    {
+      "block": 1,
+      "case": "reed",
+      "native_forward_ns": 2311829502,
+      "route": "whole",
+      "whole_decode_ns": 2373269462
+    },
+    {
+      "block": 2,
+      "case": "reed",
+      "native_forward_ns": 2380824608,
+      "route": "whole",
+      "whole_decode_ns": 2426626909
+    },
+    {
+      "block": 2,
+      "case": "reed",
+      "native_forward_ns": 2250331277,
+      "route": "staged",
+      "whole_decode_ns": 2401849673
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "archive_sha256": "1e030c8201527fb4c8442039c6766dc83ff84bb2da54fb9b6330285cb8fa12d0",
+  "baseline": "483a4ab718fda7327cca3f417e373c83caf65a1a",
+  "compiled_api": {
+    "module_source": "Cpc/ApiCorrect.lean",
+    "module_source_sha256": "00a5c9adf1be72448c38182a7ab2ca56a26d7b8546c8b44f15dddf4e7b07e3b7",
+    "olean_sha256": "84fa21a4ef5d956cfd9c15c6b7774e6074f75d1917744b75af7a0ca817243ff1",
+    "private_olean_sha256": "2366eb2f4943d7c17fb866a5c13baadf7503b9e0ade5d16e0d7a51316f96c5d3"
+  },
+  "largest_origin_modules": [
+    [
+      "Cpc.Proofs.Rules.Bool_not_ite_elim",
+      601
+    ],
+    [
+      "Cpc.Proofs.Closed.IsClosedRec",
+      169
+    ],
+    [
+      "Cpc.Proofs.Rules.String_length_pos",
+      49
+    ],
+    [
+      "Cpc.Proofs.RuleSupport.Evaluate.SoundBitVec",
+      39
+    ],
+    [
+      "Cpc.Proofs.Rules.Bv_smulo_elim",
+      35
+    ],
+    [
+      "Cpc.Proofs.Rules.String_reduction",
+      33
+    ],
+    [
+      "Cpc.Proofs.Rules.Bv_comp_eliminate",
+      31
+    ],
+    [
+      "Cpc.Proofs.RuleSupport.Evaluate.Prelude.BitVecSignExtend",
+      29
+    ],
+    [
+      "Cpc.Proofs.Rules.Bv_ite_equal_children",
+      26
+    ],
+    [
+      "Cpc.Proofs.Rules.Bv_ashr_by_const_0",
+      25
+    ]
+  ],
+  "lean_program_sha256": "73a4bfffac3ca3faf8cf8a530a6060fc37721d0c7afc77257db44417e5f5d331",
+  "lean_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+  "native_count": 2118,
+  "native_proposition_shapes": {
+    "Bool equality to true": 2118
+  },
+  "native_unsafe_count": 0,
+  "origin_count": 194,
+  "policies": {
+    "exact_archive_controls": {
+      "changed_api_digest": false,
+      "changed_attribution": false,
+      "withheld_native": false
+    },
+    "exact_archive_identity_match": true,
+    "selected_control_axiom": "_private.Cpc.Proofs.Canonical.Basic.0.Smtm.value_canonical_reglan_all._native.native_decide.ax_1_1",
+    "strict_standard_only": false
+  },
+  "protocol_sha256": "4c638bde98236b65661eb949fd6f3c152f11bc3249f7bc2e8f24a127876649e0",
+  "raw_sha256": "7de3f54bb8215ece728387e1d3e1ddff5e195d89fe93d4b79fad87f6b7652031",
+  "roots": [
+    "correct___logos_verdict",
+    "correct___logos_check_proof"
+  ],
+  "runner_sha256": "29cfaeed3f506adacf1654be0654b9f8660aa2720e80ddeec3bfe342fc50c3fd",
+  "standard": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ]
+}

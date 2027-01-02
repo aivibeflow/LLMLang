@@ -1,0 +1,41 @@
+{
+  "registry_study_id": "contract-corpus-routing",
+  "parent_status": "c3 remains open; process-cut correspondence only, no maintained proof routing result",
+  "local_experiment_id": "POB033-JOURNAL-RECOVERY-01",
+  "source_revision": "4e70cf996ef4598521c62f59b98af55f22967a6c",
+  "case_id": "POB-033",
+  "historical_inputs": {
+    "journal_available": [false, true],
+    "old_values": [0, 1, 2],
+    "fail_before_commit": [false, true],
+    "variants": ["reference", "mutation", "alternative"]
+  },
+  "local_fixture": {
+    "values": [0, 1, 2],
+    "operations": ["sync exact prior journal", "sync tentative state", "unlink journal as commit and sync containing directory"],
+    "normal_and_negative_paths": ["ordinary_success", "ordinary_failure", "missing_journal_admission", "ignore_undo_control", "return_only_control"],
+    "exit_cuts": ["before_prepare", "after_prepare", "after_tentative", "after_commit", "after_recovery_write"],
+    "independent_observation": "Read exact value and undo files in the parent after every child exit, before running a separate recovery process and after two sequential fresh recovery attempts.",
+    "labels": "Explicit process exits mean loss of subprocess state within the same running OS; journal-presence checks are not predictions about power loss."
+  },
+  "criteria": [
+    {
+      "id": "abstract",
+      "test": "Reconstruct all 36 historical (variant,input) outcomes and distinguish 18 admitted rows from the 18 outside-assumption probes.",
+      "falsifier": "The direct independent oracle disagrees with the pinned historical outputs or mistakes missing admission for a contract failure."
+    },
+    {
+      "id": "journal_and_recovery",
+      "test": "Exact undo contains the prior value before any tentative visible state. Fail, commit and lost-reply cuts recover the independently assigned value. Second recovery does not increment. A recovery cut after restoring the prior value can itself be recovered.",
+      "falsifier": "A normal admissible path reaches tentative bytes without exact prior journal, fails to restore precommit or keep postcommit, or changes the value on another recovery."
+    },
+    {
+      "id": "comparator",
+      "test": "A failed reply returning the old scalar without updating persistent state differs from completed rollback; ignoring undo and clearing the journal leaves the changed file even after recovery. The closed historical alternative is still a valid pure value projection.",
+      "falsifier": "Reading fresh persistent state and outstanding journal cannot distinguish either control from the scoped rollback."
+    }
+  ],
+  "excludes": ["Toolchain VIR/VCG or verification gate", "production package/workspace storage", "transaction concurrency and resource failures", "torn writes or host power failure", "deduplicating a replayed write request after lost reply", "foreign or remote effects", "network/security abuse"],
+  "hash_seeds": [37, 91],
+  "scratch_budget_mib": 2
+}

@@ -1,0 +1,5 @@
+[
+  {"order":"AB", "fault":true},
+  {"order":"BA", "fault":false},
+  {"order":"AB", "fault":false}
+]

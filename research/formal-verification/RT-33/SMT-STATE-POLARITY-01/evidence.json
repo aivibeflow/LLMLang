@@ -1,0 +1,540 @@
+{
+  "arms": {
+    "base": {
+      "compatibility": {
+        "contract_hash": "7785ad19a773b0446f1a4fa8c69b3ef9d456eac4ad96e55a653474b552005162",
+        "kind": "state_compatibility",
+        "mode": "static",
+        "rule_hashes": [
+          "c0b0460de7d22e91e80919781a0d6260638eb96fbcb42781c7012c6d58f11d0d"
+        ],
+        "status": "VERIFIED",
+        "witness": [
+          {
+            "path": [
+              "balance"
+            ],
+            "role": "self",
+            "value": "0"
+          },
+          {
+            "path": [
+              "floor"
+            ],
+            "role": "self",
+            "value": "0"
+          }
+        ]
+      },
+      "confirmed_compatibility_model": {
+        "balance": 0,
+        "floor": 0
+      },
+      "construction": {
+        "certificate_evidence": {
+          "query_digest": "ae4641a23f1ffc925450e05bf00ced5961c357cd6af3df4f12982d30eb74af46",
+          "source": "generated",
+          "tools": {
+            "checker_executable": "fc91048d46c02180b1622fe307b3c10dab5f33db18d64024fa3828ce4193629a",
+            "configured_producer_executable": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+            "format": "alethe/carcara-qf-lia-v1"
+          }
+        },
+        "certificate_query_digest": "ae4641a23f1ffc925450e05bf00ced5961c357cd6af3df4f12982d30eb74af46",
+        "check_boundary": "operation_exit",
+        "checked_certificate": {
+          "format": "alethe/carcara-qf-lia-v1",
+          "payload": "KGFzc3VtZSBhMCAoISAoPj0gYXJnXzAgMCkgOm5hbWVkIEBwXzEpKQooYXNzdW1lIGExICg8PSBhcmdfMCAxODQ0Njc0NDA3MzcwOTU1MTYxNSkpCihhc3N1bWUgYTIgKD49IGFyZ18xIDApKQooYXNzdW1lIGEzICg8PSBhcmdfMSAxODQ0Njc0NDA3MzcwOTU1MTYxNSkpCihhc3N1bWUgYTQgKCEgKG5vdCBAcF8xKSA6bmFtZWQgQHBfMikpCihzdGVwIHQwIChjbCkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKGEwIGE0KSA6YXJncyAoQHBfMSB0cnVlKSkK"
+        },
+        "contract_hash": "7785ad19a773b0446f1a4fa8c69b3ef9d456eac4ad96e55a653474b552005162",
+        "implementation_hash": "34152cbbeeaa2104378ee4b130ff62afc3f24877f3a69638cec05e7df46fc89a",
+        "kind": "structure_construction",
+        "rule_hash": "c0b0460de7d22e91e80919781a0d6260638eb96fbcb42781c7012c6d58f11d0d",
+        "solver_check": true,
+        "status": "VERIFIED",
+        "struct_impl_hash": "22cb0b7300034221c131418b5d94d4e3193fa15e7920c81e46e9a564283c5a46"
+      },
+      "detached_base_proof": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "valid\n"
+      },
+      "independent_z3": {
+        "arguments": null,
+        "source_model": null,
+        "stdout": "unsat\n"
+      },
+      "key": "ae4641a23f1ffc925450e05bf00ced5961c357cd6af3df4f12982d30eb74af46",
+      "ordinary_checker_calls": [
+        {
+          "exit": 0,
+          "payload_sha256": "863fad118b01894b9d971e95c3f04e723f692af54f5f26d54d9558a5657ee767",
+          "stdout": "valid",
+          "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 18446744073709551615))\n(declare-const arg_1 Int)\n(assert (>= arg_1 0))\n(assert (<= arg_1 18446744073709551615))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n"
+        },
+        {
+          "exit": 0,
+          "payload_sha256": "863fad118b01894b9d971e95c3f04e723f692af54f5f26d54d9558a5657ee767",
+          "stdout": "valid",
+          "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 18446744073709551615))\n(declare-const arg_1 Int)\n(assert (>= arg_1 0))\n(assert (<= arg_1 18446744073709551615))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n"
+        }
+      ],
+      "publication": {
+        "obligation": {
+          "callerImplHash": "34152cbbeeaa2104378ee4b130ff62afc3f24877f3a69638cec05e7df46fc89a",
+          "kind": "structure_contract_check",
+          "obligationHash": "012605f8a85307d1844560eecb87f181a5b31cedf8f72821f2e936844f7462a8",
+          "structImplHash": "22cb0b7300034221c131418b5d94d4e3193fa15e7920c81e46e9a564283c5a46",
+          "verificationContextHash": "de1304d0467717d294629091c5ac19abb7e21fbd3e76e5349ab4a11fb1b6075a"
+        },
+        "run": {
+          "certificate": {
+            "format": "alethe/carcara-qf-lia-v1",
+            "payload": "KGFzc3VtZSBhMCAoISAoPj0gYXJnXzAgMCkgOm5hbWVkIEBwXzEpKQooYXNzdW1lIGExICg8PSBhcmdfMCAxODQ0Njc0NDA3MzcwOTU1MTYxNSkpCihhc3N1bWUgYTIgKD49IGFyZ18xIDApKQooYXNzdW1lIGEzICg8PSBhcmdfMSAxODQ0Njc0NDA3MzcwOTU1MTYxNSkpCihhc3N1bWUgYTQgKCEgKG5vdCBAcF8xKSA6bmFtZWQgQHBfMikpCihzdGVwIHQwIChjbCkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKGEwIGE0KSA6YXJncyAoQHBfMSB0cnVlKSkK"
+          },
+          "checkedAt": "1797750704383983313",
+          "obligationHash": "012605f8a85307d1844560eecb87f181a5b31cedf8f72821f2e936844f7462a8",
+          "runId": "b840446413531a17e8d2a16470f961a063ce66734e3e8264625e8344f8665223",
+          "status": "VERIFIED",
+          "toolchainDigest": "c80cd9a3907e28aaa5ca7c079ebd1b78b92177b4233620a54c5121d13df4e423"
+        },
+        "status": "published"
+      },
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 18446744073709551615))\n(declare-const arg_1 Int)\n(assert (>= arg_1 0))\n(assert (<= arg_1 18446744073709551615))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+      "solver_assertions": [
+        "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 18446744073709551615))\n(declare-const arg_1 Int)\n(assert (>= arg_1 0))\n(assert (<= arg_1 18446744073709551615))\n(assert (not (>= arg_0 0)))\n",
+        "(declare-const field_0 Int)\n(assert (>= field_0 0))\n(assert (<= field_0 18446744073709551615))\n(declare-const field_1 Int)\n(assert (>= field_1 0))\n(assert (<= field_1 18446744073709551615))\n(assert (! (>= field_0 field_1) :named rule_0))\n"
+      ],
+      "subject": {
+        "bindings": {
+          "balance": "amount",
+          "floor": "0u64"
+        },
+        "body": "{ Record_22cb0b7300034221c131418b5d94d4e3193fa15e7920c81e46e9a564283c5a46 { balance : amount , floor : 0u64 } }",
+        "ids": {
+          "api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+          "invariant": "7785ad19a773b0446f1a4fa8c69b3ef9d456eac4ad96e55a653474b552005162",
+          "make": "34152cbbeeaa2104378ee4b130ff62afc3f24877f3a69638cec05e7df46fc89a",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "state": "22cb0b7300034221c131418b5d94d4e3193fa15e7920c81e46e9a564283c5a46"
+        },
+        "negated": false,
+        "profile": [
+          "2.5.8.1.1",
+          "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+        ],
+        "role": {
+          "name": "self",
+          "shape": {
+            "view": {
+              "fields": [
+                {
+                  "kind": {
+                    "scalar": "U64"
+                  },
+                  "path": [
+                    "balance"
+                  ]
+                },
+                {
+                  "kind": {
+                    "scalar": "U64"
+                  },
+                  "path": [
+                    "floor"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "rule": {
+          "checkBoundary": "operation_exit",
+          "contractHash": "7785ad19a773b0446f1a4fa8c69b3ef9d456eac4ad96e55a653474b552005162",
+          "kind": "invariant",
+          "predicate": {
+            "state": {
+              "binary": {
+                "left": {
+                  "field": {
+                    "path": [
+                      "balance"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  }
+                },
+                "operator": "ge",
+                "right": {
+                  "field": {
+                    "path": [
+                      "floor"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  }
+                }
+              }
+            }
+          },
+          "ruleHash": "c0b0460de7d22e91e80919781a0d6260638eb96fbcb42781c7012c6d58f11d0d"
+        },
+        "signature": "(amount: U64, threshold: U64) -> {\"struct_impl_hash\":\"22cb0b7300034221c131418b5d94d4e3193fa15e7920c81e46e9a564283c5a46\"}"
+      }
+    },
+    "changed_field": {
+      "compatibility": {
+        "contract_hash": "7785ad19a773b0446f1a4fa8c69b3ef9d456eac4ad96e55a653474b552005162",
+        "kind": "state_compatibility",
+        "mode": "static",
+        "rule_hashes": [
+          "c0b0460de7d22e91e80919781a0d6260638eb96fbcb42781c7012c6d58f11d0d"
+        ],
+        "status": "VERIFIED",
+        "witness": [
+          {
+            "path": [
+              "balance"
+            ],
+            "role": "self",
+            "value": "0"
+          },
+          {
+            "path": [
+              "floor"
+            ],
+            "role": "self",
+            "value": "0"
+          }
+        ]
+      },
+      "confirmed_compatibility_model": {
+        "balance": 0,
+        "floor": 0
+      },
+      "construction": {
+        "arguments": {
+          "amount": 0,
+          "threshold": 1
+        },
+        "certificate_query_digest": "ad076773d46beda2e7d4a19d05f6454e94bba5e829c53cfa40fa918191fe32f3",
+        "check_boundary": "operation_exit",
+        "contract_hash": "7785ad19a773b0446f1a4fa8c69b3ef9d456eac4ad96e55a653474b552005162",
+        "implementation_hash": "2005f248ec70f28936e0a3fdb5a70c3cd0a4d157e2372d30fc414c6235903a1f",
+        "kind": "structure_construction",
+        "rule_hash": "c0b0460de7d22e91e80919781a0d6260638eb96fbcb42781c7012c6d58f11d0d",
+        "solver_check": true,
+        "state": {
+          "balance": 0,
+          "floor": 1
+        },
+        "status": "REJECTED",
+        "struct_impl_hash": "22cb0b7300034221c131418b5d94d4e3193fa15e7920c81e46e9a564283c5a46"
+      },
+      "detached_base_proof": {
+        "exit": 1,
+        "stderr": "error: could not match term to any of the original problem premises: (not (>= arg_0 0))\n  --> in file <scratch>/base.alethe\n  note: checking failed on step a4 with rule assume\n\n",
+        "stdout": "invalid\n"
+      },
+      "independent_z3": {
+        "arguments": {
+          "amount": 0,
+          "threshold": 1
+        },
+        "source_model": {
+          "balance": 0,
+          "floor": 1
+        },
+        "stdout": "sat\n((arg_0 0)\n (arg_1 1))\n"
+      },
+      "key": "ad076773d46beda2e7d4a19d05f6454e94bba5e829c53cfa40fa918191fe32f3",
+      "ordinary_checker_calls": [],
+      "publication": {
+        "rejection": {
+          "arguments": {
+            "amount": 0,
+            "threshold": 1
+          },
+          "certificate_query_digest": "ad076773d46beda2e7d4a19d05f6454e94bba5e829c53cfa40fa918191fe32f3",
+          "check_boundary": "operation_exit",
+          "contract_hash": "7785ad19a773b0446f1a4fa8c69b3ef9d456eac4ad96e55a653474b552005162",
+          "implementation_hash": "2005f248ec70f28936e0a3fdb5a70c3cd0a4d157e2372d30fc414c6235903a1f",
+          "kind": "structure_construction",
+          "rule_hash": "c0b0460de7d22e91e80919781a0d6260638eb96fbcb42781c7012c6d58f11d0d",
+          "solver_check": true,
+          "state": {
+            "balance": 0,
+            "floor": 1
+          },
+          "status": "REJECTED",
+          "struct_impl_hash": "22cb0b7300034221c131418b5d94d4e3193fa15e7920c81e46e9a564283c5a46"
+        },
+        "status": "VerificationFailed"
+      },
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 18446744073709551615))\n(declare-const arg_1 Int)\n(assert (>= arg_1 0))\n(assert (<= arg_1 18446744073709551615))\n(assert (not (>= arg_0 arg_1)))\n(check-sat)\n(exit)\n",
+      "solver_assertions": [
+        "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 18446744073709551615))\n(declare-const arg_1 Int)\n(assert (>= arg_1 0))\n(assert (<= arg_1 18446744073709551615))\n(assert (not (>= arg_0 arg_1)))\n",
+        "(declare-const field_0 Int)\n(assert (>= field_0 0))\n(assert (<= field_0 18446744073709551615))\n(declare-const field_1 Int)\n(assert (>= field_1 0))\n(assert (<= field_1 18446744073709551615))\n(assert (! (>= field_0 field_1) :named rule_0))\n"
+      ],
+      "subject": {
+        "bindings": {
+          "balance": "amount",
+          "floor": "threshold"
+        },
+        "body": "{ Record_22cb0b7300034221c131418b5d94d4e3193fa15e7920c81e46e9a564283c5a46 { balance : amount , floor : threshold } }",
+        "ids": {
+          "api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+          "invariant": "7785ad19a773b0446f1a4fa8c69b3ef9d456eac4ad96e55a653474b552005162",
+          "make": "2005f248ec70f28936e0a3fdb5a70c3cd0a4d157e2372d30fc414c6235903a1f",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "state": "22cb0b7300034221c131418b5d94d4e3193fa15e7920c81e46e9a564283c5a46"
+        },
+        "negated": false,
+        "profile": [
+          "2.5.8.1.1",
+          "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+        ],
+        "role": {
+          "name": "self",
+          "shape": {
+            "view": {
+              "fields": [
+                {
+                  "kind": {
+                    "scalar": "U64"
+                  },
+                  "path": [
+                    "balance"
+                  ]
+                },
+                {
+                  "kind": {
+                    "scalar": "U64"
+                  },
+                  "path": [
+                    "floor"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "rule": {
+          "checkBoundary": "operation_exit",
+          "contractHash": "7785ad19a773b0446f1a4fa8c69b3ef9d456eac4ad96e55a653474b552005162",
+          "kind": "invariant",
+          "predicate": {
+            "state": {
+              "binary": {
+                "left": {
+                  "field": {
+                    "path": [
+                      "balance"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  }
+                },
+                "operator": "ge",
+                "right": {
+                  "field": {
+                    "path": [
+                      "floor"
+                    ],
+                    "role": "self",
+                    "state": "current"
+                  }
+                }
+              }
+            }
+          },
+          "ruleHash": "c0b0460de7d22e91e80919781a0d6260638eb96fbcb42781c7012c6d58f11d0d"
+        },
+        "signature": "(amount: U64, threshold: U64) -> {\"struct_impl_hash\":\"22cb0b7300034221c131418b5d94d4e3193fa15e7920c81e46e9a564283c5a46\"}"
+      }
+    },
+    "negated_rule": {
+      "compatibility": {
+        "contract_hash": "524049cc5cabb5a314a8e60a9b5328031ad0d7f1378fc71c11453e5749a9a8f8",
+        "kind": "state_compatibility",
+        "mode": "static",
+        "rule_hashes": [
+          "aba944ccbbe49b14c0bc6e37e0c53e268cebb9f940517122c54cce46715e4329"
+        ],
+        "status": "VERIFIED",
+        "witness": [
+          {
+            "path": [
+              "balance"
+            ],
+            "role": "self",
+            "value": "0"
+          },
+          {
+            "path": [
+              "floor"
+            ],
+            "role": "self",
+            "value": "1"
+          }
+        ]
+      },
+      "confirmed_compatibility_model": {
+        "balance": 0,
+        "floor": 1
+      },
+      "construction": {
+        "arguments": {
+          "amount": 0,
+          "threshold": 0
+        },
+        "certificate_query_digest": "e308f16f0b6185fd5c982b562fc997724be2a1ccd66d41d65b9174f35f995963",
+        "check_boundary": "operation_exit",
+        "contract_hash": "524049cc5cabb5a314a8e60a9b5328031ad0d7f1378fc71c11453e5749a9a8f8",
+        "implementation_hash": "61244268ff3a5261479845f7cb32a6110fc4c54bdaf6aa508c863e919ded147d",
+        "kind": "structure_construction",
+        "rule_hash": "aba944ccbbe49b14c0bc6e37e0c53e268cebb9f940517122c54cce46715e4329",
+        "solver_check": true,
+        "state": {
+          "balance": 0,
+          "floor": 0
+        },
+        "status": "REJECTED",
+        "struct_impl_hash": "a7d823f9c15ce2a27c5dc84290bfebd46b8c9564114671ad959606a110e663b7"
+      },
+      "detached_base_proof": {
+        "exit": 1,
+        "stderr": "error: could not match term to any of the original problem premises: (not (>= arg_0 0))\n  --> in file <scratch>/base.alethe\n  note: checking failed on step a4 with rule assume\n\n",
+        "stdout": "invalid\n"
+      },
+      "independent_z3": {
+        "arguments": {
+          "amount": 0,
+          "threshold": 0
+        },
+        "source_model": {
+          "balance": 0,
+          "floor": 0
+        },
+        "stdout": "sat\n((arg_0 0)\n (arg_1 0))\n"
+      },
+      "key": "e308f16f0b6185fd5c982b562fc997724be2a1ccd66d41d65b9174f35f995963",
+      "ordinary_checker_calls": [],
+      "publication": {
+        "rejection": {
+          "arguments": {
+            "amount": 0,
+            "threshold": 0
+          },
+          "certificate_query_digest": "e308f16f0b6185fd5c982b562fc997724be2a1ccd66d41d65b9174f35f995963",
+          "check_boundary": "operation_exit",
+          "contract_hash": "524049cc5cabb5a314a8e60a9b5328031ad0d7f1378fc71c11453e5749a9a8f8",
+          "implementation_hash": "61244268ff3a5261479845f7cb32a6110fc4c54bdaf6aa508c863e919ded147d",
+          "kind": "structure_construction",
+          "rule_hash": "aba944ccbbe49b14c0bc6e37e0c53e268cebb9f940517122c54cce46715e4329",
+          "solver_check": true,
+          "state": {
+            "balance": 0,
+            "floor": 0
+          },
+          "status": "REJECTED",
+          "struct_impl_hash": "a7d823f9c15ce2a27c5dc84290bfebd46b8c9564114671ad959606a110e663b7"
+        },
+        "status": "VerificationFailed"
+      },
+      "query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 18446744073709551615))\n(declare-const arg_1 Int)\n(assert (>= arg_1 0))\n(assert (<= arg_1 18446744073709551615))\n(assert (not (not (>= arg_0 0))))\n(check-sat)\n(exit)\n",
+      "solver_assertions": [
+        "(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 18446744073709551615))\n(declare-const arg_1 Int)\n(assert (>= arg_1 0))\n(assert (<= arg_1 18446744073709551615))\n(assert (not (not (>= arg_0 0))))\n",
+        "(declare-const field_0 Int)\n(assert (>= field_0 0))\n(assert (<= field_0 18446744073709551615))\n(declare-const field_1 Int)\n(assert (>= field_1 0))\n(assert (<= field_1 18446744073709551615))\n(assert (! (not (>= field_0 field_1)) :named rule_0))\n"
+      ],
+      "subject": {
+        "bindings": {
+          "balance": "amount",
+          "floor": "0u64"
+        },
+        "body": "{ Record_a7d823f9c15ce2a27c5dc84290bfebd46b8c9564114671ad959606a110e663b7 { balance : amount , floor : 0u64 } }",
+        "ids": {
+          "api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+          "invariant": "524049cc5cabb5a314a8e60a9b5328031ad0d7f1378fc71c11453e5749a9a8f8",
+          "make": "61244268ff3a5261479845f7cb32a6110fc4c54bdaf6aa508c863e919ded147d",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "state": "a7d823f9c15ce2a27c5dc84290bfebd46b8c9564114671ad959606a110e663b7"
+        },
+        "negated": true,
+        "profile": [
+          "2.5.8.1.1",
+          "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+        ],
+        "role": {
+          "name": "self",
+          "shape": {
+            "view": {
+              "fields": [
+                {
+                  "kind": {
+                    "scalar": "U64"
+                  },
+                  "path": [
+                    "balance"
+                  ]
+                },
+                {
+                  "kind": {
+                    "scalar": "U64"
+                  },
+                  "path": [
+                    "floor"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "rule": {
+          "checkBoundary": "operation_exit",
+          "contractHash": "524049cc5cabb5a314a8e60a9b5328031ad0d7f1378fc71c11453e5749a9a8f8",
+          "kind": "invariant",
+          "predicate": {
+            "state": {
+              "negate": {
+                "binary": {
+                  "left": {
+                    "field": {
+                      "path": [
+                        "balance"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  },
+                  "operator": "ge",
+                  "right": {
+                    "field": {
+                      "path": [
+                        "floor"
+                      ],
+                      "role": "self",
+                      "state": "current"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "ruleHash": "aba944ccbbe49b14c0bc6e37e0c53e268cebb9f940517122c54cce46715e4329"
+        },
+        "signature": "(amount: U64, threshold: U64) -> {\"struct_impl_hash\":\"a7d823f9c15ce2a27c5dc84290bfebd46b8c9564114671ad959606a110e663b7\"}"
+      }
+    }
+  },
+  "baseline": "abe59a4337b5f74b201cf258f281e918725f1fc1",
+  "id": "RT33-SMT12-STATE-POLARITY-01",
+  "python": "3.12.14",
+  "serverSource": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "tools_sha256": {
+    "carcara": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

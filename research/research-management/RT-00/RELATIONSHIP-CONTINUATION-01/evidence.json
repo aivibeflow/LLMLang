@@ -1,0 +1,1643 @@
+{
+  "base": "41e87eb8f8ab366b09fea096d0b6c0c76d731d23",
+  "delta": {
+    "added": [
+      {
+        "first": "research/README.md",
+        "second": "research/research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/README.md",
+              13
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/README.md",
+        "second": "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/README.md",
+              23
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+        "second": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+        "second": "research/research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+        "second": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+              43
+            ],
+            [
+              "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+              48
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+        "second": "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+        "second": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-LLMLANG-F64-ROUNDING.md",
+        "second": "research/research-management/RT-00/RT-00-NATIVE-COMPARATIVE-CLAIMS.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-NATIVE-COMPARATIVE-CLAIMS.md",
+              18
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md",
+        "second": "research/formal-verification/VERIFICATION-COVERAGE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              22
+            ],
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              31
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-LLVM-FP-FLAGS-2026-11-25.md",
+        "second": "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+              35
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md",
+        "second": "research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md",
+              22
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md",
+        "second": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+              52
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md",
+        "second": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              82
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md",
+        "second": "research/formal-verification/VERIFICATION-COVERAGE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              82
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md",
+        "second": "research/formal-verification/RT-33/RT-33-PROOF-BACKEND-SELECTION-AND-ORCHESTRATION.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              78
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md",
+        "second": "research/formal-verification/VERIFICATION-COVERAGE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              78
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/README.md",
+        "second": "research/formal-verification/RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/README.md",
+              61
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/README.md",
+        "second": "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/README.md",
+              61
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md",
+        "second": "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+              65
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md",
+        "second": "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md",
+        "sources": {
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+              35
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-07/RT-07-OBSERVABLE-REWRITE-CORRECTNESS.md",
+        "second": "research/formal-verification/VERIFICATION-COVERAGE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              31
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-32/RT-32-F64-EXTREMA-AGREEMENT-GUARD-2026-11-25.md",
+        "second": "research/formal-verification/VERIFICATION-COVERAGE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              22
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md",
+        "second": "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+              31
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md",
+        "second": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md",
+              29
+            ]
+          ],
+          "shared_citation": [
+            [
+              "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+              31
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+              31
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-32/RT-32-SIGNED-I64-BYTE-KERNEL-2026-11-25.md",
+        "second": "research/formal-verification/VERIFICATION-COVERAGE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              22
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-33/PROOF-OBLIGATION-BENCHMARK.md",
+        "second": "research/formal-verification/VERIFICATION-COVERAGE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              82
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md",
+        "second": "research/formal-verification/RT-33/RT-33-I64-CALL-ERROR.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+              19
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+              19
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md",
+        "second": "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/formal-verification/README.md",
+              61
+            ],
+            [
+              "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+              19
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/formal-verification/README.md",
+              61
+            ],
+            [
+              "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+              19
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md",
+        "second": "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+              19
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-33/RT-33-I64-CALL-ERROR.md",
+        "second": "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+              19
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+              19
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-33/RT-33-I64-CALL-ERROR.md",
+        "second": "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+              19
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-33/RT-33-PROOF-BACKEND-SELECTION-AND-ORCHESTRATION.md",
+        "second": "research/formal-verification/VERIFICATION-COVERAGE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              78
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+        "second": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+              31
+            ],
+            [
+              "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+        "second": "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+              19
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md",
+        "second": "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/RT-33/RT-33-SCALAR-SPELLING-PROOF-REUSE.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md",
+        "second": "research/formal-verification/VERIFICATION-COVERAGE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              82
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
+        "second": "research/research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
+        "second": "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
+        "second": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/VERIFICATION-COVERAGE.md",
+        "second": "research/formal-verification/VERIFICATION-COVERAGE.ru.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              7
+            ]
+          ],
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+              23
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+              23
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/VERIFICATION-COVERAGE.md",
+        "second": "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              7
+            ],
+            [
+              "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+              23
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/formal-verification/VERIFICATION-COVERAGE.ru.md",
+        "second": "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+              23
+            ]
+          ],
+          "shared_citation": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              7
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/formal-verification/VERIFICATION-COVERAGE.md",
+              7
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/README.md",
+        "second": "research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/language-design/README.md",
+              44
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-01/RT-01-FORMAL-PILOT-RECHECK.md",
+        "second": "research/language-design/RT-01/RT-01-T33-CANCELLATION-HISTORIES.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/language-design/RT-01/RT-01-FORMAL-PILOT-RECHECK.md",
+              19
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-01/RT-01-FORMAL-PILOT-RECHECK.md",
+        "second": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/language-design/RT-01/RT-01-FORMAL-PILOT-RECHECK.md",
+              19
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md",
+        "second": "research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md",
+              19
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md",
+        "second": "research/language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-01/RT-01-T33-CANCELLATION-HISTORIES.md",
+        "second": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/language-design/RT-01/RT-01-FORMAL-PILOT-RECHECK.md",
+              19
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/language-design/RT-01/RT-01-FORMAL-PILOT-RECHECK.md",
+              19
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md",
+        "second": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md",
+        "second": "research/language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md",
+              3
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md",
+        "second": "research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md",
+        "second": "research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md",
+              36
+            ],
+            [
+              "research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md",
+        "second": "research/research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md",
+              24
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md",
+        "second": "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              43
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md",
+        "second": "research/research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md",
+              31
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md",
+        "second": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+              70
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md",
+        "second": "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md",
+        "second": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/ACCEPTED-ADR-RESEARCH-BASELINE.md",
+        "second": "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+              70
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+              70
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md",
+        "second": "research/research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md",
+        "second": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERSISTENCE-TRANSACTION-BOUNDARY-RECHECK-2026-11-23.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md",
+              37
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md",
+        "second": "research/toolchain-and-collaboration/RT-27/GIT-BINARY-SPG-STORAGE-EFFICIENCY.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md",
+              37
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md",
+        "second": "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              39
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              39
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md",
+        "second": "research/research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              39
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              39
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md",
+        "second": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              39
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md",
+        "second": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+              35
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-B-CONCEPT-TRANSLATION-PROOF-BOUNDARY-2026-11-25.md",
+        "second": "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+              65
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+        "second": "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+        "second": "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+              53
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+              53
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+        "second": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+              3
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+        "second": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+              53
+            ]
+          ],
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+              3
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+        "second": "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+        "second": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+        "second": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-BRANCH-RECEIPT-PROVENANCE.md",
+        "second": "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md",
+        "second": "research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              21
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              21
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md",
+        "second": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              21
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md",
+        "second": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+              53
+            ]
+          ],
+          "shared_citation": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              20
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              20
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md",
+        "second": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              20
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "second": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+              3
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-CURRENT-CORPUS-RELATIONSHIPS-2026-11-25.md",
+        "second": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+              3
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-EVIDENCE-PROTOCOL-AND-AUTHORITY-2026-11-25.md",
+        "second": "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+              19
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md",
+        "second": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              21
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+        "second": "research/research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              39
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              39
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+        "second": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              39
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+        "second": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              20
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+        "second": "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+              34
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+        "second": "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+              34
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md",
+        "second": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+              39
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+        "second": "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+              72
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+        "second": "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+              70
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+        "second": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              45
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+        "second": "research/toolchain-and-collaboration/RT-24/RT-24-GIT-REPLAY-SOURCE-CLOSURE.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md",
+              41
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md",
+        "second": "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/identity.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md",
+              5
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md",
+        "second": "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/symmetric.md",
+        "sources": {
+          "direct_cue": [
+            [
+              "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md",
+              5
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/identity.md",
+        "second": "research/toolchain-and-collaboration/RT-15/UNISON-IDENTITY-01/symmetric.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md",
+              5
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md",
+              5
+            ]
+          ]
+        }
+      },
+      {
+        "first": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERSISTENCE-TRANSACTION-BOUNDARY-RECHECK-2026-11-23.md",
+        "second": "research/toolchain-and-collaboration/RT-27/GIT-BINARY-SPG-STORAGE-EFFICIENCY.md",
+        "sources": {
+          "shared_citation": [
+            [
+              "research/research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md",
+              37
+            ]
+          ],
+          "shared_literal_reference": [
+            [
+              "research/research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md",
+              37
+            ]
+          ]
+        }
+      }
+    ],
+    "added_by_signal": {
+      "direct_cue": 73,
+      "shared_citation": 28,
+      "shared_literal_reference": 27
+    },
+    "changed_signal_modes": [
+      {
+        "after_modes": [
+          "direct_cue",
+          "shared_citation"
+        ],
+        "before_modes": [
+          "direct_cue"
+        ],
+        "first": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md",
+        "second": "research/formal-verification/RT-33/PROOF-OBLIGATION-BENCHMARK.md"
+      },
+      {
+        "after_modes": [
+          "direct_cue",
+          "shared_citation",
+          "shared_literal_reference"
+        ],
+        "before_modes": [
+          "direct_cue"
+        ],
+        "first": "research/formal-verification/RT-33/PROOF-OBLIGATION-BENCHMARK.md",
+        "second": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md"
+      },
+      {
+        "after_modes": [
+          "direct_cue",
+          "shared_citation",
+          "shared_literal_reference"
+        ],
+        "before_modes": [
+          "direct_cue",
+          "shared_literal_reference"
+        ],
+        "first": "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md",
+        "second": "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md"
+      }
+    ],
+    "removed": []
+  },
+  "latest_candidate_count": 780,
+  "missed_controls": [
+    {
+      "line": 3,
+      "line_sha256": "1c756d13bfbb1960b82f5ad33ba6f1e4854ccd9edb2c937a1c43d52b110f9f29",
+      "scope": "exact caller premise and reuse",
+      "source": "research/formal-verification/RT-33/RT-33-I64-CALL-PREMISE-REUSE.md",
+      "source_blob": "b171ca30a7942c02b8e71263500dab0bf4455f99",
+      "target": "research/formal-verification/RT-33/RT-33-I64-CALL-ERROR.md",
+      "target_blob": "65e9a3858089304dca0b92c59ad32ebf034e5e40"
+    },
+    {
+      "line": 3,
+      "line_sha256": "3b8c8dad3e60ced5416ea95964568f16d7ebbc799e38294dd6cf4b4162b25da6",
+      "scope": "error outcomes extend success outcomes",
+      "source": "research/formal-verification/RT-33/RT-33-I64-ERROR-REFINEMENT.md",
+      "source_blob": "cc603f568556de44b9d778b1ce78105ca984bca3",
+      "target": "research/formal-verification/RT-33/RT-33-I64-PUBLIC-REFINEMENT.md",
+      "target_blob": "1396c26ce268b25e45341f1b0cdf07dc630ff0b8"
+    },
+    {
+      "line": 3,
+      "line_sha256": "712d41af0835d9487621c218ce33ac375d05792690746b55ff3b8c4b1547bf59",
+      "scope": "descriptor compilation extends snapshot inventory",
+      "source": "research/research-management/RT-00/RT-00-REAPI-IMPORT-CLOSURE.md",
+      "source_blob": "1a261f40442340f67d9f43cc84cefdb8cb631db3",
+      "target": "research/research-management/RT-00/RT-00-D-EXTERNAL-SNAPSHOT-PROVENANCE-AUDIT-2026-11-20.md",
+      "target_blob": "0727ebbcbbc9fba8af0b3e1249a8b6064a3b3423"
+    },
+    {
+      "line": 3,
+      "line_sha256": "2de8b5c5aa80f637a2913ad0fc18fb38253b4681f011ad2ba5afc5b3b8ca0079",
+      "scope": "meta-schema validation extends reference checks",
+      "source": "research/research-management/RT-00/RT-00-MCP-SCHEMA-PORTABILITY.md",
+      "source_blob": "9830e8edb5b49b872c14726a8d81e90f304946b9",
+      "target": "research/research-management/RT-00/RT-00-D-EXTERNAL-SNAPSHOT-PROVENANCE-AUDIT-2026-11-20.md",
+      "target_blob": "0727ebbcbbc9fba8af0b3e1249a8b6064a3b3423"
+    }
+  ],
+  "pin": "c1714d7f67d4ed910fe7c538db3ca0a54d557ccf",
+  "reviewed": [
+    {
+      "blobs": [
+        "7b2eaf580a3c8b4a4cce6ac123590479d38ee1aa",
+        "d8553aee961e15fccde0a5c1bc75efbea2c451d0"
+      ],
+      "cue": {
+        "direct_cue": [
+          [
+            "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+            31
+          ]
+        ]
+      },
+      "finding": "candidate Lean renderer and independent production Boogie checks",
+      "paths": [
+        "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md",
+        "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md"
+      ]
+    },
+    {
+      "blobs": [
+        "7b2eaf580a3c8b4a4cce6ac123590479d38ee1aa",
+        "6c9c4e91c812628d8c190de13415d036304ef16c"
+      ],
+      "cue": {
+        "direct_cue": [
+          [
+            "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md",
+            29
+          ]
+        ],
+        "shared_citation": [
+          [
+            "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+            31
+          ]
+        ],
+        "shared_literal_reference": [
+          [
+            "research/formal-verification/RT-33/RT-33-SCALAR-BACKEND-CORRESPONDENCE.md",
+            31
+          ]
+        ]
+      },
+      "finding": "candidate proof applicability and actual Toolchain verdict classification",
+      "paths": [
+        "research/formal-verification/RT-32/RT-32-PROOF-FIELD-REPLAY.md",
+        "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md"
+      ]
+    },
+    {
+      "blobs": [
+        "97288a2a440d6bba267d722637b67bc9e26c6d5e",
+        "65e9a3858089304dca0b92c59ad32ebf034e5e40"
+      ],
+      "cue": {
+        "shared_citation": [
+          [
+            "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+            19
+          ]
+        ],
+        "shared_literal_reference": [
+          [
+            "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+            19
+          ]
+        ]
+      },
+      "finding": "separate numeric backends and distinct bounded claims",
+      "paths": [
+        "research/formal-verification/RT-33/RT-33-F64-BACKEND-CORRESPONDENCE.md",
+        "research/formal-verification/RT-33/RT-33-I64-CALL-ERROR.md"
+      ]
+    },
+    {
+      "blobs": [
+        "8900d9120735f9c59ba236268134168eb3c20aa6",
+        "6c1a649b5d4560d5227cb470ca82190baa90ea37"
+      ],
+      "cue": {
+        "direct_cue": [
+          [
+            "research/formal-verification/VERIFICATION-COVERAGE.md",
+            7
+          ]
+        ],
+        "shared_citation": [
+          [
+            "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+            23
+          ]
+        ],
+        "shared_literal_reference": [
+          [
+            "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+            23
+          ]
+        ]
+      },
+      "finding": "language companions at the same historical evidence cutoff",
+      "paths": [
+        "research/formal-verification/VERIFICATION-COVERAGE.md",
+        "research/formal-verification/VERIFICATION-COVERAGE.ru.md"
+      ]
+    },
+    {
+      "blobs": [
+        "fad9e3621a356cf93949f857111b6656bf8b78ab",
+        "6a62313880d7a50e3393865b201dcbffd072f773"
+      ],
+      "cue": {
+        "direct_cue": [
+          [
+            "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md",
+            3
+          ]
+        ]
+      },
+      "finding": "physical worker handoff extends the one-worker fixture",
+      "paths": [
+        "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md",
+        "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md"
+      ]
+    },
+    {
+      "blobs": [
+        "f654dafb872c74c1ce4503ff7a82bb3a58f7b868",
+        "c67e3332516f09d3765ce3fbc3c12c22a5831731"
+      ],
+      "cue": {
+        "direct_cue": [
+          [
+            "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+            3
+          ]
+        ]
+      },
+      "finding": "producer scope and historical fields extend an earlier receipt audit",
+      "paths": [
+        "research/research-management/RT-00/RT-00-BRANCH-RECEIPT-PROVENANCE.md",
+        "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md"
+      ]
+    },
+    {
+      "blobs": [
+        "00b280eaa4116d9ae87f7d3c3c15a4fcd60cc006",
+        "14ce11aa4a1b1c26c92fbf3ca9bde49e4090c7d4"
+      ],
+      "cue": {
+        "direct_cue": [
+          [
+            "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+            34
+          ]
+        ]
+      },
+      "finding": "live and archival authority wording correction with its original boundary",
+      "paths": [
+        "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+        "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md"
+      ]
+    }
+  ],
+  "unreached_without_directory_navigation": [
+    "research/references/snapshots/MCP/LICENSE.md",
+    "research/references/snapshots/MCP/authorization.mdx",
+    "research/references/snapshots/MCP/basic-index.mdx",
+    "research/references/snapshots/MCP/transports.mdx",
+    "research/references/snapshots/OCI/descriptor.md",
+    "research/references/snapshots/OCI/image-layout.md",
+    "research/references/snapshots/OCI/manifest.md"
+  ]
+}

@@ -1,0 +1,16 @@
+import Std
+
+def Checked {n m : Nat} (claim : Fin n → Fin m → Bool) (witness : Fin n → Nat) : Prop :=
+  ∀ valuation, ∃ index, index.val = witness valuation ∧ claim valuation index = false
+
+theorem checkedExcludesModel {n m : Nat} {claim : Fin n → Fin m → Bool}
+    {witness : Fin n → Nat} (checked : Checked claim witness) :
+    ¬ ∃ valuation, ∀ index, claim valuation index = true := by
+  intro model
+  obtain ⟨valuation, holds⟩ := model
+  obtain ⟨index, _, falseHere⟩ := checked valuation
+  rw [holds index] at falseHere
+  contradiction
+
+-- EXACT FIXTURES --
+#print axioms checkedExcludesModel

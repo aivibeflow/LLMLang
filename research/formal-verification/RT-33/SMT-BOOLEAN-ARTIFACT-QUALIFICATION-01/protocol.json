@@ -1,0 +1,45 @@
+{
+  "baseline": "1a8ac7405b947119760204c0754011e14e1f59dd",
+  "c2_procedure": [
+    "Read the exact two checked stdlib payloads and join their digest and manifest to existing captured production wire. Cold-check the unchanged published package with the pinned ordinary server and match certificate recheck and actual solver streams for the selected obligations.",
+    "Extract the unchanged production Term, Query and key code behind two separate standalone Rust builds at O0 and O3 with pinned compiler, linked Rust dependencies, compiler outputs and loader. The standalone boundary excludes package decoding, admission dispatch and receipt writes. Leave full compiler correspondence open.",
+    "Use the two exact shipped certificates, actual prior ordinary faulty first-event and zip queries with regenerated key so the semantic check is reached, wrong key, one removed witness, one extra witness and out-of-range witness. Add exact versus one-past variable, assertion, ASCII byte and parse-depth limits plus unsupported sorts/operators and in-range true assertion. No solver benchmark or new solving algorithm.",
+    "Prove abstract complete finite witness soundness and admitted payload behavior for the exact shipped formulas by Lean kernel reduction. Independently evaluate all six valuations and compare native artifact decisions to explicit expected outcomes."
+  ],
+  "c3_procedure": "Audit every candidate theory/profile row SMT-20 through SMT-31 and all required family rows of SELF-HOSTED-SMT-RESEARCH. Record exact bounded evidence, missing mandatory profile or weaker status, existing external routes and required CI. No profile promotion.",
+  "criteria": [
+    "c2",
+    "c3"
+  ],
+  "experiment": "SMT-BOOLEAN-ARTIFACT-QUALIFICATION-01",
+  "falsifiers": [
+    "Subject or obligation mismatch, an independently true assertion certified, a boundary mishandled, accidental unsupported theory admission, distinct artifact disagreeing with the expected decisions, or broader coverage claimed without equivalent independent evidence"
+  ],
+  "pinned_files": {
+    ".github/workflows/llmlang-server.yml": "a3123f3d0303d8072f8c51683e374be6a87973b5ed0c77e87614fda84507d05c",
+    "draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md": "d3430837cbadc66bd769796ccc016f53fe965cce5a58137093e2ede24b2e0173",
+    "draft/build/server/tests/package_certificates_target.py": "f289bf780b590c079b457ce6d885d0c41085b35cd33f46be1831adcf6c275ffc",
+    "draft/packages/stdlib/verification_obligations.json": "d41618e62353a9f45a6e15832cbfef760b8629308df7645d536081c50e9eb2b7",
+    "draft/packages/stdlib/verification_runs.json": "862caea533054c455d08a02918ab014dc1fad17a9bff5515221dc2765fceff81",
+    "draft/src/library/verification_certificate.rs": "d01d9a6e023dff31ee890463ee62aa1dc587ca6206021fea3db7c5f71683a863",
+    "draft/src/server/boolean_certificates.rs": "4727c8640fbbd309aeb589b6636764ebe5ef3d1f905299d6381ea1f0072349dd",
+    "draft/src/server/proof_receipts.rs": "5211b3219813130e35a2e7bf7992de051e308a61a407d181a19b37fff9190026",
+    "draft/src/server/sequence_proof.rs": "634cbf034277d20bcf876dec9a1782157585583d64673cfa3191101038487439",
+    "plan-smt.md": "9bc973e3adae109597bc0b587b83108c6ab4b403279721969bf96e832847170e",
+    "research/formal-verification/RT-07/FIRST-EVENT-CERTIFICATE-01/evidence-37.json": "1f75c1b05cc575a5fb2bc7bd0cb434f889b658cdff250f71c4630d5cb07b8a78",
+    "research/formal-verification/RT-07/ZIP-BOOLEAN-CERTIFICATE-01/evidence.json": "58511f5d4e8efc36d118818bf417d8c8700216e585be2db3c0a6b71bf0e27b4c",
+    "research/formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md": "85b5774a4af541a8dfad8e8e1ab3c4618e4e6dc132c341cf41425c1bf3b1729e"
+  },
+  "published_subjects": [
+    "first_iterator_event",
+    "pairs_in_order"
+  ],
+  "question": "How far can the two published stdlib Boolean certificate subjects bind exact scope, independent proof semantics, compiled checker artifacts, and mandatory profile readiness?",
+  "seeds": [
+    37,
+    91
+  ],
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "study": "smt-38-40-bootstrap"
+}

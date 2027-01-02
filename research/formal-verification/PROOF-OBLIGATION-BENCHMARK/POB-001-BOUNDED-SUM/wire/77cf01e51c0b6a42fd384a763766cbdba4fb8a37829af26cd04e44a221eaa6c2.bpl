@@ -1,0 +1,53 @@
+function {:inline} magnitude(x: int): int { (if x < 0 then -x else x) }
+function {:inline} quotient(a: int, b: int): int {
+  (if b == 0 then 0 else
+    (if (a < 0) != (b < 0) then -(magnitude(a) div magnitude(b))
+     else magnitude(a) div magnitude(b)))
+}
+
+
+procedure body_function_f0a42909e43655837d546287124794db4130f194dc4a8bf100c610cebcb748de(arg_0: int, arg_1: int, arg_2: int, arg_3: int) returns (result_value: int, result_error: int)
+  requires ((-9223372036854775808 <= arg_0 && arg_0 <= 9223372036854775807) && (-9223372036854775808 <= arg_1 && arg_1 <= 9223372036854775807) && (-9223372036854775808 <= arg_2 && arg_2 <= 9223372036854775807) && (-9223372036854775808 <= arg_3 && arg_3 <= 9223372036854775807));
+  requires ((((-1) <= arg_1) && (arg_1 <= 1)) && (((-1) <= arg_2) && (arg_2 <= 1)) && (((-1) <= arg_3) && (arg_3 <= 1)) && ((0 <= arg_0) && (arg_0 <= 3)));
+  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);
+  ensures ((result_error == 0 && (((arg_0 != 0) || (result_value == 0)) && ((arg_0 != 1) || (result_value == arg_1)) && ((arg_0 != 2) || (result_value == (arg_1 + arg_2))) && ((arg_0 != 3) || (result_value == ((arg_1 + arg_2) + arg_3))))));
+{
+  var tmp_0: int;
+  result_value := 0;
+  result_error := 0;
+  if ((arg_0 <= 1)) {
+    result_value := 0;
+    return;
+  } else {
+  }
+  if ((arg_0 == 2)) {
+    result_value := arg_1;
+    return;
+  } else {
+  }
+  tmp_0 := (arg_1 + arg_2);
+  if (!(-9223372036854775808 <= tmp_0 && tmp_0 <= 9223372036854775807)) { result_error := 1; return; }
+  result_value := tmp_0;
+  return;
+  assert false;
+}
+
+procedure required_body_function_f0a42909e43655837d546287124794db4130f194dc4a8bf100c610cebcb748de(arg_0: int, arg_1: int, arg_2: int, arg_3: int) returns (result_value: int, result_error: int);
+  requires ((-9223372036854775808 <= arg_0 && arg_0 <= 9223372036854775807) && (-9223372036854775808 <= arg_1 && arg_1 <= 9223372036854775807) && (-9223372036854775808 <= arg_2 && arg_2 <= 9223372036854775807) && (-9223372036854775808 <= arg_3 && arg_3 <= 9223372036854775807));
+  requires ((((-1) <= arg_1) && (arg_1 <= 1)) && (((-1) <= arg_2) && (arg_2 <= 1)) && (((-1) <= arg_3) && (arg_3 <= 1)) && ((0 <= arg_0) && (arg_0 <= 3)));
+  ensures (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);
+  ensures ((result_error == 0 && (((arg_0 != 0) || (result_value == 0)) && ((arg_0 != 1) || (result_value == arg_1)) && ((arg_0 != 2) || (result_value == (arg_1 + arg_2))) && ((arg_0 != 3) || (result_value == ((arg_1 + arg_2) + arg_3))))));
+
+procedure refinement_function_f0a42909e43655837d546287124794db4130f194dc4a8bf100c610cebcb748de(arg_0: int, arg_1: int, arg_2: int, arg_3: int)
+  requires ((-9223372036854775808 <= arg_0 && arg_0 <= 9223372036854775807) && (-9223372036854775808 <= arg_1 && arg_1 <= 9223372036854775807) && (-9223372036854775808 <= arg_2 && arg_2 <= 9223372036854775807) && (-9223372036854775808 <= arg_3 && arg_3 <= 9223372036854775807));
+  requires ((((-1) <= arg_1) && (arg_1 <= 1)) && (((-1) <= arg_2) && (arg_2 <= 1)) && (((-1) <= arg_3) && (arg_3 <= 1)) && ((0 <= arg_0) && (arg_0 <= 3)));
+{
+  var result_value: int;
+  var result_error: int;
+  assert {:msg "provider strengthens public preconditions"} ((((-1) <= arg_1) && (arg_1 <= 1)) && (((-1) <= arg_2) && (arg_2 <= 1)) && (((-1) <= arg_3) && (arg_3 <= 1)) && ((0 <= arg_0) && (arg_0 <= 3)));
+  havoc result_value, result_error;
+  assume (-9223372036854775808 <= result_value && result_value <= 9223372036854775807);
+  assume ((result_error == 0 && (((arg_0 != 0) || (result_value == 0)) && ((arg_0 != 1) || (result_value == arg_1)) && ((arg_0 != 2) || (result_value == (arg_1 + arg_2))) && ((arg_0 != 3) || (result_value == ((arg_1 + arg_2) + arg_3))))));
+  assume {:captureState "refinement_outcome"} true;
+  assert {:msg "provider weakens public guarantees"} ((result_error == 0 && (((arg_0 != 0) || (result_value == 0)) && ((arg_0 != 1) || (result_value == arg_1)) && ((arg_0 != 2) || (result_value == (arg_1 + arg_2))) && ((arg_0 != 3) || (result_value == ((arg_1 + arg_2) + arg_3))))));
+}

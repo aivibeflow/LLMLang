@@ -1,0 +1,14 @@
+{
+  "computed": {
+    "canonicalBody": "{ record::cert_panel::Outer {\n        left: record::cert_part::Part { amount: 0i64 },\n        right: record::cert_part::Part { amount: 0i64 + 0i64 },\n    } }"
+  },
+  "part_marker": {
+    "canonicalBody": "{ return 0; }"
+  },
+  "reference": {
+    "canonicalBody": "{ record::cert_panel::Outer {\n        left: record::cert_part::Part { amount: 0i64 },\n        right: record::cert_part::Part { amount: 0i64 },\n    } }"
+  },
+  "right_fault": {
+    "canonicalBody": "{ record::cert_panel::Outer {\n        left: record::cert_part::Part { amount: 0i64 },\n        right: record::cert_part::Part { amount: -1i64 },\n    } }"
+  }
+}

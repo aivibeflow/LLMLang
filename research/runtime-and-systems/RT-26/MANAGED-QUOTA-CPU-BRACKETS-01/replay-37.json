@@ -1,0 +1,139 @@
+{
+  "compiler": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "compiler_sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+  "fixture_sha256": "fe2ca03d07aa128a9ed8a2f00c9ee6344ab3128afb3662f9895001a801157add",
+  "instrumentation_baseline": "51c6cc70fc15581d8652d68a9459fd76190bd47a",
+  "instrumentation_sha256": {
+    "check.py": "a69e253db365efdaaf7c6abbeb0607d1d7e8311b48be3c8eccaf1c920295349b",
+    "timing.rs": "5f1f7be75764f3df7228ad3d2a81b9d63715870dcf8e4983c74525a68687e34f"
+  },
+  "kernel": "6.18.64",
+  "optimization": {
+    "0": {
+      "clock_brackets": [
+        "CPU,movable,A_NATIVE,ThreadId(5),263764,291784",
+        "CPU,movable,A_CHECK,ThreadId(3),308366,310982",
+        "CPU,movable,B_NATIVE,ThreadId(4),183825,230810",
+        "CPU,movable,B_CHECK,ThreadId(3),397098,398346",
+        "CPU,scope,REFUSAL,ThreadId(8),66708,78334",
+        "CPU,pinned,ACK_CHECK,ThreadId(9),147902,149410",
+        "CPU,pinned,A_NATIVE,ThreadId(10),59928,80006",
+        "CPU,pinned,B_NATIVE,ThreadId(11),89601,119618",
+        "CPU,pinned,B_CHECK,ThreadId(9),224120,225544"
+      ],
+      "fixture_binary_sha256": "661677db9317293b4b2d2186beb4004859563cef3d7dfe59e317c5eef675f993",
+      "fixture_exit": 0,
+      "stdlib_artifact_sha256": "8549bf276eb465b15dcad850a8565c01e7e25434fde415cb1116c9b9e2091e82",
+      "trace": [
+        "RT26,movable,A_SOURCE,ThreadId(2),0,0,0,0,0",
+        "RT26,movable,A_DEST,ThreadId(3),0,0,0,0,0",
+        "WORKER,movable,A_BEGIN,ThreadId(5),0",
+        "RT26,movable,B_DENIED,ThreadId(2),3,0,0,0,1",
+        "WORKER,movable,A_END,ThreadId(5),2",
+        "RT26,movable,A_DELIVERY,ThreadId(3),0,2,2,1,1",
+        "RT26,movable,A_DUPLICATE,ThreadId(3),0,2,2,1,1",
+        "RT26,movable,A_SETTLED,ThreadId(2),0,2,2,1,1",
+        "RT26,movable,B_OLD_DENIAL,ThreadId(2),0,2,2,1,1",
+        "WORKER,movable,B_BEGIN,ThreadId(4),0",
+        "WORKER,movable,B_END,ThreadId(4),3",
+        "RT26,movable,B_DELIVERY,ThreadId(3),0,5,5,2,2",
+        "RT26,movable,FINAL,ThreadId(2),0,5,5,2,2",
+        "RT26,scope,A_SOURCE,ThreadId(7),0,0,0,0,0",
+        "RT26,scope,A_DEST,ThreadId(8),0,0,0,0,0",
+        "RT26,scope,OFFLOAD_UNAVAILABLE,ThreadId(8),0,0,0,0,0",
+        "RT26,scope,NEVER_STARTED,ThreadId(8),0,0,0,0,0",
+        "RT26,scope,FINAL,ThreadId(6),0,0,0,0,0",
+        "RT26,pinned,A_SOURCE,ThreadId(9),0,0,0,0,0",
+        "WORKER,pinned,A_BEGIN,ThreadId(10),0",
+        "RT26,pinned,B_DENIED,ThreadId(9),3,0,0,0,1",
+        "RT26,pinned,ACK,ThreadId(9),3,0,0,0,1",
+        "RT26,pinned,B_DENIED_AGAIN,ThreadId(9),3,0,0,0,1",
+        "WORKER,pinned,A_END,ThreadId(10),2",
+        "RT26,pinned,A_SETTLED,ThreadId(9),0,0,0,0,1",
+        "RT26,pinned,B_OLD_DENIAL,ThreadId(9),0,0,0,0,1",
+        "WORKER,pinned,B_BEGIN,ThreadId(11),0",
+        "WORKER,pinned,B_END,ThreadId(11),3",
+        "RT26,pinned,B_DELIVERY,ThreadId(9),0,3,3,1,2",
+        "RT26,pinned,FINAL,ThreadId(9),0,3,3,1,2"
+      ]
+    },
+    "3": {
+      "clock_brackets": [
+        "CPU,movable,A_NATIVE,ThreadId(4),172249,306811",
+        "CPU,movable,A_CHECK,ThreadId(3),273300,274345",
+        "CPU,movable,B_NATIVE,ThreadId(5),84142,100261",
+        "CPU,movable,B_CHECK,ThreadId(3),319926,320481",
+        "CPU,scope,REFUSAL,ThreadId(8),46708,48826",
+        "CPU,pinned,ACK_CHECK,ThreadId(9),170430,171058",
+        "CPU,pinned,A_NATIVE,ThreadId(10),65446,94143",
+        "CPU,pinned,B_NATIVE,ThreadId(11),47234,67118",
+        "CPU,pinned,B_CHECK,ThreadId(9),216809,217213"
+      ],
+      "fixture_binary_sha256": "4a734124ae02d6ba5f06205497913ce8537fa95a2a3724529b4051debb526ecb",
+      "fixture_exit": 0,
+      "stdlib_artifact_sha256": "d4b234bb1bbeef3a9b6bc00fbd5a5de702fac28b62fa29f684d197e684926f81",
+      "trace": [
+        "RT26,movable,A_SOURCE,ThreadId(2),0,0,0,0,0",
+        "RT26,movable,A_DEST,ThreadId(3),0,0,0,0,0",
+        "WORKER,movable,A_BEGIN,ThreadId(4),0",
+        "RT26,movable,B_DENIED,ThreadId(2),3,0,0,0,1",
+        "WORKER,movable,A_END,ThreadId(4),2",
+        "RT26,movable,A_DELIVERY,ThreadId(3),0,2,2,1,1",
+        "RT26,movable,A_DUPLICATE,ThreadId(3),0,2,2,1,1",
+        "RT26,movable,A_SETTLED,ThreadId(2),0,2,2,1,1",
+        "RT26,movable,B_OLD_DENIAL,ThreadId(2),0,2,2,1,1",
+        "WORKER,movable,B_BEGIN,ThreadId(5),0",
+        "WORKER,movable,B_END,ThreadId(5),3",
+        "RT26,movable,B_DELIVERY,ThreadId(3),0,5,5,2,2",
+        "RT26,movable,FINAL,ThreadId(2),0,5,5,2,2",
+        "RT26,scope,A_SOURCE,ThreadId(7),0,0,0,0,0",
+        "RT26,scope,A_DEST,ThreadId(8),0,0,0,0,0",
+        "RT26,scope,OFFLOAD_UNAVAILABLE,ThreadId(8),0,0,0,0,0",
+        "RT26,scope,NEVER_STARTED,ThreadId(8),0,0,0,0,0",
+        "RT26,scope,FINAL,ThreadId(6),0,0,0,0,0",
+        "RT26,pinned,A_SOURCE,ThreadId(9),0,0,0,0,0",
+        "WORKER,pinned,A_BEGIN,ThreadId(10),0",
+        "RT26,pinned,B_DENIED,ThreadId(9),3,0,0,0,1",
+        "RT26,pinned,ACK,ThreadId(9),3,0,0,0,1",
+        "RT26,pinned,B_DENIED_AGAIN,ThreadId(9),3,0,0,0,1",
+        "WORKER,pinned,A_END,ThreadId(10),2",
+        "RT26,pinned,A_SETTLED,ThreadId(9),0,0,0,0,1",
+        "RT26,pinned,B_OLD_DENIAL,ThreadId(9),0,0,0,0,1",
+        "WORKER,pinned,B_BEGIN,ThreadId(11),0",
+        "WORKER,pinned,B_END,ThreadId(11),3",
+        "RT26,pinned,B_DELIVERY,ThreadId(9),0,3,3,1,2",
+        "RT26,pinned,FINAL,ThreadId(9),0,3,3,1,2"
+      ]
+    }
+  },
+  "package_identities": {
+    "builtin": {
+      "manifest_sha256": "df12f2913278f955b6ccd9b615cb2d40deb1e70499c1ea58b56dbcf87ed5213a",
+      "snapshot_id": "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+      "version": "0.4.32"
+    },
+    "darwin_io": {
+      "manifest_sha256": "367368d3ed8dec49a4c087e6ee102803871515874483605f2f81121ffe61480e",
+      "snapshot_id": "ac4c18045c2193d6b5c91ae20c185424366a75f65809edc398011fcc0147e8a7",
+      "version": "0.3.0"
+    },
+    "stdlib": {
+      "manifest_sha256": "859b39b6e6eb542477b5f5d98dbba424b514afd87d422a42dbf3dba445bcef36",
+      "snapshot_id": "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f",
+      "version": "0.9.42"
+    },
+    "syscalls": {
+      "manifest_sha256": "54e941f29f4825511dc529e65f1545de2b4fa164062fc5b4fd76008e431ae5e8",
+      "snapshot_id": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661",
+      "version": "39"
+    }
+  },
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_baseline": "ad8b3581c1f4bf499921d878af320ab6bb0d26ca",
+  "source_sha256": {
+    "mediated_read.rs": "1139b1b81a0de22470ede9752e743ebec014dcc589de0b8ce7b152db604e6209",
+    "native_local_tasks.rs": "f33238f461361d2e1b5b9ca931591e9d34852d647c36546cbe88349671bd0eac",
+    "read_quota.rs": "9b8e54533a6a7bfae9bc1ea7a574e99ae7c6d74d925fa5e982448f02f93eba8d"
+  }
+}

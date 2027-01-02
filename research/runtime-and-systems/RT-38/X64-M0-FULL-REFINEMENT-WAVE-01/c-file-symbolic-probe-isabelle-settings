@@ -1,0 +1,2 @@
+export RT38_C_INPUT_DIR="/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec/cspec/c/build/X64"
+isabelle_directory '$RT38_C_INPUT_DIR'

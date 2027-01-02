@@ -1,0 +1,27 @@
+{
+  "id": "CONSUMED-STATE-BUILD-VERIFICATION-01",
+  "study": "compiler-invalidation",
+  "criterion": "c2",
+  "baseline": "49759f5d61aa5b67f3c2facf296bab3777e38148",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Does normal native build recheck a changed consumed provider-state premise, and which build-time proof work may be reused without reusing the emitted artifact?",
+  "source_fixture": "research/toolchain-and-collaboration/RT-20/PROJECTED-STATE-CALLER-MIGRATION-01",
+  "provider_scope": "Contracted projected leaf; selected dependency external to consumer. V1 upper≤2, V2 upper≤3; both exact leaf bodies write upper 2 then lower 1. Caller handoff, enclosing lower≤1, write sequence and nominal type stay fixed.",
+  "routes": [
+    {"name": "warm_baseline", "version": "1", "initial_catalog": true},
+    {"name": "warm_baseline_repeat", "version": "1", "incumbent": "exact baseline artifact"},
+    {"name": "warm_edited", "version": "2", "incumbent": "baseline proof history"},
+    {"name": "warm_edited_repeat", "version": "2", "incumbent": "exact edited artifact"},
+    {"name": "fresh_edited", "version": "2", "initial_catalog": true}
+  ],
+  "observables": [
+    "Create and verify genuine provider and consumer versions normally; read resolved exact state contract subjects and immutable dependency manifests.",
+    "Use ordinary native build in fresh and primed catalogs, with its existing build_verification journal, exact invoked rustc translation digest and arguments.",
+    "For the edited repeat, compare whole archives, each archive-member role and independently linked application under the same emitted ABI; expected native state remains (0,0,7)→(1,2,7).",
+    "Keep timings, local proof and verification-parameter reuse distinct from any actual native compiler skip."
+  ],
+  "falsifiers": ["Missing emitted-source correspondence or changed rule not selected", "Warm consumed-state verification bypasses its normal prerequisites", "Changed proof context behaves like an unqualified replay", "Fresh and matching warm source or native action outcome disagree", "Any cache hit claimed from elapsed time or without the normal journal"],
+  "exclude": ["new compiler/cache policy", "external remote cache", "changed generated C headers", "mechanically independent solver proof", "deployment or full transitive discovery"],
+  "hash_seeds": [37, 91]
+}

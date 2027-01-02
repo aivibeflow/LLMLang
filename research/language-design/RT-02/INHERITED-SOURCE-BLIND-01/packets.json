@@ -1,0 +1,106 @@
+{
+  "order": {
+    "T1": [
+      {
+        "id": "A",
+        "scope": "retail",
+        "condition": "succeeded",
+        "mode": "require",
+        "action": "confirmation",
+        "origin": "payment registration",
+        "deadline": 5
+      },
+      {
+        "id": "B",
+        "scope": "retail",
+        "condition": "failed",
+        "mode": "forbid",
+        "action": "confirmation",
+        "origin": null,
+        "deadline": null
+      }
+    ],
+    "T2": [
+      {
+        "id": "A",
+        "scope": "retail",
+        "condition": "succeeded",
+        "mode": "require",
+        "action": "confirmation",
+        "origin": "payment registration",
+        "deadline": 7
+      },
+      {
+        "id": "B",
+        "scope": "retail",
+        "condition": "failed",
+        "mode": "forbid",
+        "action": "confirmation",
+        "origin": null,
+        "deadline": null
+      }
+    ],
+    "T3": [
+      {
+        "id": "A",
+        "scope": "retail",
+        "condition": "succeeded",
+        "mode": "require",
+        "action": "confirmation",
+        "origin": "payment registration",
+        "deadline": 5
+      }
+    ]
+  },
+  "withdrawal": {
+    "T1": [
+      [
+        "success",
+        "iff",
+        "strict",
+        "inclusive"
+      ],
+      [
+        "post",
+        true,
+        "subtract"
+      ],
+      [
+        "post",
+        false,
+        "preserve"
+      ]
+    ],
+    "T2": [
+      [
+        "success",
+        "iff",
+        "inclusive",
+        "inclusive"
+      ],
+      [
+        "post",
+        true,
+        "subtract"
+      ],
+      [
+        "post",
+        false,
+        "preserve"
+      ]
+    ],
+    "T3": [
+      [
+        "success",
+        "iff",
+        "strict",
+        "inclusive"
+      ],
+      [
+        "post",
+        true,
+        "subtract"
+      ]
+    ]
+  }
+}

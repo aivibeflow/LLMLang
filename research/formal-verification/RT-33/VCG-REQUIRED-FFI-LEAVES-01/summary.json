@@ -1,0 +1,255 @@
+{
+  "cases": {
+    "borrowed_c_str": {
+      "managed": {
+        "artifact_statuses": [
+          "unchecked"
+        ],
+        "authoring_refusals": 0,
+        "build_refusals": 2,
+        "native_exits": [
+          0
+        ],
+        "preview_statuses": [],
+        "publishes": 3,
+        "traced_managed_exec_attempts": {
+          "boogie": 0,
+          "dotnet": 0,
+          "java": 0,
+          "why3": 0
+        }
+      },
+      "restricted": {
+        "artifact_statuses": [
+          "unchecked"
+        ],
+        "authoring_refusals": 0,
+        "build_refusals": 2,
+        "native_exits": [
+          0
+        ],
+        "preview_statuses": [],
+        "publishes": 3,
+        "traced_managed_exec_attempts": {
+          "boogie": 0,
+          "dotnet": 0,
+          "java": 0,
+          "why3": 0
+        }
+      }
+    },
+    "c_callbacks": {
+      "managed": {
+        "artifact_statuses": [
+          "unchecked",
+          "unchecked"
+        ],
+        "authoring_refusals": 7,
+        "build_refusals": 1,
+        "native_exits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "preview_statuses": [
+          "ASSUMPTIONS_RECORDED"
+        ],
+        "primitive_assumption_rows": {
+          "c_import": 2,
+          "unsafe_source": 7
+        },
+        "publishes": 2,
+        "traced_managed_exec_attempts": {
+          "boogie": 0,
+          "dotnet": 0,
+          "java": 0,
+          "why3": 0
+        }
+      },
+      "restricted": {
+        "artifact_statuses": [
+          "unchecked",
+          "unchecked"
+        ],
+        "authoring_refusals": 7,
+        "build_refusals": 1,
+        "native_exits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "preview_statuses": [
+          "ASSUMPTIONS_RECORDED"
+        ],
+        "primitive_assumption_rows": {
+          "c_import": 2,
+          "unsafe_source": 7
+        },
+        "publishes": 2,
+        "traced_managed_exec_attempts": {
+          "boogie": 0,
+          "dotnet": 0,
+          "java": 0,
+          "why3": 0
+        }
+      }
+    },
+    "owned_c_string": {
+      "managed": {
+        "artifact_statuses": [
+          "unchecked",
+          "unchecked"
+        ],
+        "authoring_refusals": 0,
+        "build_refusals": 0,
+        "guard_or_allocator_runtime_refusals": 8,
+        "native_exits": [
+          0,
+          101,
+          101,
+          -6,
+          -6,
+          0,
+          101,
+          101,
+          -6,
+          -6
+        ],
+        "preview_statuses": [
+          "PARTIALLY_VERIFIED"
+        ],
+        "provider_rules": {
+          "appends_bytes_within_capacity(output, input)": {
+            "implementation_hash": "b23280508fb94aa9e484831ecc5b76f51b1895066df417c0315121ff3dfb327b",
+            "rule_hash": "466e9296ed3adb4cb705da2d87276e5ee0bc6c61bd5fe66f933daf883c54f0f8"
+          },
+          "first_byte(bytes, needle)": {
+            "implementation_hash": "92393a1195a5c28ed2637f49e08fa837a85508c86706fd42ac58521af22d1e4a",
+            "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693"
+          }
+        },
+        "publishes": 1,
+        "refusal_statuses": {
+          "UNKNOWN": 8,
+          "UNSUPPORTED": 1
+        },
+        "traced_managed_exec_attempts": {
+          "boogie": 0,
+          "dotnet": 0,
+          "java": 0,
+          "why3": 0
+        },
+        "withheld_wrapper_roles_refused": 2,
+        "wrapper_roles_verified": 2
+      },
+      "restricted": {
+        "artifact_statuses": [
+          "unchecked",
+          "unchecked"
+        ],
+        "authoring_refusals": 0,
+        "build_refusals": 0,
+        "guard_or_allocator_runtime_refusals": 8,
+        "native_exits": [
+          0,
+          101,
+          101,
+          -6,
+          -6,
+          0,
+          101,
+          101,
+          -6,
+          -6
+        ],
+        "preview_statuses": [
+          "PARTIALLY_VERIFIED"
+        ],
+        "provider_rules": {
+          "appends_bytes_within_capacity(output, input)": {
+            "implementation_hash": "b23280508fb94aa9e484831ecc5b76f51b1895066df417c0315121ff3dfb327b",
+            "rule_hash": "466e9296ed3adb4cb705da2d87276e5ee0bc6c61bd5fe66f933daf883c54f0f8"
+          },
+          "first_byte(bytes, needle)": {
+            "implementation_hash": "92393a1195a5c28ed2637f49e08fa837a85508c86706fd42ac58521af22d1e4a",
+            "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693"
+          }
+        },
+        "publishes": 1,
+        "refusal_statuses": {
+          "UNKNOWN": 8,
+          "UNSUPPORTED": 1
+        },
+        "traced_managed_exec_attempts": {
+          "boogie": 0,
+          "dotnet": 0,
+          "java": 0,
+          "why3": 0
+        },
+        "withheld_wrapper_roles_refused": 2,
+        "wrapper_roles_verified": 2
+      }
+    }
+  },
+  "run_count": 12,
+  "source_oracle": {
+    "borrowed": [
+      {
+        "bytes": [],
+        "valid": false
+      },
+      {
+        "bytes": [
+          255,
+          120
+        ],
+        "valid": false
+      },
+      {
+        "bytes": [
+          255,
+          0,
+          120,
+          0
+        ],
+        "valid": false
+      },
+      {
+        "bytes": [
+          0
+        ],
+        "valid": true
+      },
+      {
+        "bytes": [
+          255,
+          120,
+          0
+        ],
+        "valid": true
+      }
+    ],
+    "callbacks": {
+      "bytes_after_call": "xZB!y",
+      "bytes_after_writing_through_return": "xZB?y",
+      "null_ordered_result": -77,
+      "ordered_arguments": [
+        1,
+        12
+      ],
+      "ordered_result": -11,
+      "relative_returned_address": 2,
+      "relay": 44,
+      "state_after_both_evaluations": 12,
+      "sysv_pick": 15
+    },
+    "owned": {
+      "controlled_refusal_request_bytes": 17391,
+      "first_nul_on_error": 33,
+      "first_nul_on_success": 1036,
+      "transfer_request_bytes": 1037
+    }
+  }
+}

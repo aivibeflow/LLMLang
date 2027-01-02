@@ -1,0 +1,13 @@
+{
+  "study": "smt-20-31-theory-combination",
+  "criteria": ["c3", "c4"],
+  "experiment": "SMT-EXACT-JOIN-01",
+  "baseline": "fc466d203ee400e5f3d482fa11819860e5d53777",
+  "question": "Can exact projection join decide mixed consistency and independently certify either polarity for every admitted pair?",
+  "scope": "Lean 4.36 reference. Arbitrary private model types, common typed key with decidable equality, reflected local predicates and finite candidate lists covering every satisfiable key on each side. Independent specification existentially quantifies unrestricted private models. No claim of source correspondence or automatic coverage inference.",
+  "method": "Constructive model search, separate checker of two local models and interface agreement or exhaustive per-left-row exclusion by local failure or no matching right. Prove soundness, completeness with sufficient budget and strict refusal. Test proof mutation independently of search.",
+  "profiles": "SMT-20..30 in order: Boolean implication, modular bit-vector addition, function congruence, rational comparison, integer interval, array update/read, binary floating signed zero classification, optional constructor, sequence append length, integer product, bounded universal. For each, use Bool input false,true and shared Bool result of operation (choose predicates yielding identity), require input true on left and compare to right true then false. Include unrestricted integer singleton projection with a proved finite cover.",
+  "controls": ["wrong key", "invalid local", "missing exclusion", "duplicate extra exclusion", "wrong exclusion reason", "changed required polarity", "unavailable profile", "insufficient budget", "stale subject"],
+  "budget": "Structural candidate product or equivalent deterministic work bound, below and at threshold. Lean default kernel, 180 seconds per file, no native_decide or sorry. No random selection.",
+  "decision": "Require kernel proofs against independent relational semantics, inspect axiom output, and check all expected SAT/UNSAT and refusal controls. Any counterexample, omitted cover premise or accepted unsupported, undecided or wrong evidence falsifies scope. Leave broader and native gaps open."
+}

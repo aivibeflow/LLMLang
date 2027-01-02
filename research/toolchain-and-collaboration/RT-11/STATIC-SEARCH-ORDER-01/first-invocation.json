@@ -1,0 +1,19 @@
+{
+  "args": [
+    "timeout",
+    "300",
+    "python3",
+    "-B",
+    "research/toolchain-and-collaboration/RT-11/STATIC-SEARCH-ORDER-01/run.py",
+    "/workspace/scratch/rt11-qualification-58a180fd/target-023c5904/debug/llmlang-server",
+    "/workspace/scratch/rt11-order-results-dae55f2e/first.json.gz"
+  ],
+  "root": "/tmp/llmlang-rt11",
+  "revision": "dae55f2eaec9114faa2873962883917feb05883e",
+  "status": "",
+  "elapsed_ns": 20458877991,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "receipt_sha256": "1b0e403358727286e14ea061424fbec616a02b6cf2a0f1918e650a3d2b5345f2"
+}

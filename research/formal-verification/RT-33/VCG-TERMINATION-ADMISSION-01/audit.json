@@ -1,0 +1,156 @@
+{
+  "admission": {
+    "bad_omitted": {
+      "body": "bf9cab125b98803db43302fc4be9f3324f47d757aeb401b478bd740043aafd1b",
+      "entry": "ordinary verification",
+      "gate": "VerificationFailed",
+      "removed": true,
+      "roles": [
+        [
+          "0b93100e02880679cd4dd13bdbf271cc0bd6805410029800d2e96c51e9e98172",
+          "body_conformance",
+          "REJECTED"
+        ],
+        [
+          "0b93100e02880679cd4dd13bdbf271cc0bd6805410029800d2e96c51e9e98172",
+          "public_refinement",
+          "VERIFIED"
+        ]
+      ],
+      "z3Queries": 5
+    },
+    "bad_stale": {
+      "entry": "dangling caller validation",
+      "gate": "ValidationFailed"
+    },
+    "delete_api": "InvalidArguments",
+    "reference_cold": {
+      "body": "ad99e729f2bcc582af265ca99ec08a7ac9ecf4f393a00b66982ece940f0d36b7",
+      "entry": "ordinary verification",
+      "gate": "published",
+      "removed": false,
+      "roles": [
+        [
+          "ade1442e07b7055849b39bea9073a8ef9a540196c01d866fd12ac6f27b0a101e",
+          "body_conformance",
+          "VERIFIED"
+        ],
+        [
+          "ade1442e07b7055849b39bea9073a8ef9a540196c01d866fd12ac6f27b0a101e",
+          "public_refinement",
+          "VERIFIED"
+        ]
+      ],
+      "z3Queries": 5
+    },
+    "reference_omitted": {
+      "body": "ad99e729f2bcc582af265ca99ec08a7ac9ecf4f393a00b66982ece940f0d36b7",
+      "entry": "ordinary verification",
+      "gate": "published",
+      "removed": true,
+      "roles": [
+        [
+          "ade1442e07b7055849b39bea9073a8ef9a540196c01d866fd12ac6f27b0a101e",
+          "body_conformance",
+          "VERIFIED"
+        ],
+        [
+          "ade1442e07b7055849b39bea9073a8ef9a540196c01d866fd12ac6f27b0a101e",
+          "public_refinement",
+          "VERIFIED"
+        ]
+      ],
+      "sameWireAs": "reference_cold",
+      "z3Queries": 5
+    },
+    "retained_bad_cold": {
+      "body": "3b618f40e7a6d001de720927deac0c474ca76908a668045799ec18c2e5a0313d",
+      "entry": "ordinary verification",
+      "gate": "VerificationFailed",
+      "removed": false,
+      "roles": [
+        [
+          "0b93100e02880679cd4dd13bdbf271cc0bd6805410029800d2e96c51e9e98172",
+          "body_conformance",
+          "REJECTED"
+        ],
+        [
+          "0b93100e02880679cd4dd13bdbf271cc0bd6805410029800d2e96c51e9e98172",
+          "public_refinement",
+          "VERIFIED"
+        ],
+        [
+          "ade1442e07b7055849b39bea9073a8ef9a540196c01d866fd12ac6f27b0a101e",
+          "body_conformance",
+          "VERIFIED"
+        ]
+      ],
+      "z3Queries": 7
+    },
+    "retained_bad_stale": {
+      "body": "3b618f40e7a6d001de720927deac0c474ca76908a668045799ec18c2e5a0313d",
+      "entry": "ordinary verification",
+      "gate": "VerificationFailed",
+      "removed": true,
+      "roles": [
+        [
+          "0b93100e02880679cd4dd13bdbf271cc0bd6805410029800d2e96c51e9e98172",
+          "body_conformance",
+          "REJECTED"
+        ],
+        [
+          "0b93100e02880679cd4dd13bdbf271cc0bd6805410029800d2e96c51e9e98172",
+          "public_refinement",
+          "VERIFIED"
+        ],
+        [
+          "ade1442e07b7055849b39bea9073a8ef9a540196c01d866fd12ac6f27b0a101e",
+          "body_conformance",
+          "VERIFIED"
+        ]
+      ],
+      "sameWireAs": "retained_bad_cold",
+      "z3Queries": 7
+    }
+  },
+  "loop": {
+    "explicit_rank": {
+      "author": "InvalidArguments",
+      "reason": "unknown variant `decreases`",
+      "revision": 0,
+      "roles": []
+    },
+    "reference": {
+      "author": "ValidationFailed",
+      "reason": "expected a plain immutable local name",
+      "revision": 0,
+      "roles": []
+    },
+    "straight": {
+      "author": "accepted",
+      "gate": "published",
+      "roles": [
+        "body_conformance",
+        "public_refinement"
+      ]
+    },
+    "stutter": {
+      "author": "ValidationFailed",
+      "reason": "expected a plain immutable local name",
+      "revision": 0,
+      "roles": []
+    },
+    "unrecognized_ensures": {
+      "author": "ValidationFailed",
+      "reason": "invalid scalar contract expression",
+      "revision": 0,
+      "roles": []
+    },
+    "wrong_exit": {
+      "author": "ValidationFailed",
+      "reason": "expected a plain immutable local name",
+      "revision": 0,
+      "roles": []
+    }
+  }
+}

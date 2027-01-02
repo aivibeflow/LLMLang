@@ -1,0 +1,550 @@
+{
+  "index": {
+    "entry": 25376,
+    "entry_sha256": "d8ff128b2225d6f1180a18726edf69a12186abf761fa1958ebf3c65f4f6f448a",
+    "instructions": {
+      "25376": {
+        "bytes": "48 85 f6",
+        "opcode": "test",
+        "operands": "%rsi,%rsi"
+      },
+      "25379": {
+        "bytes": "74 5e",
+        "opcode": "je",
+        "operands": "6383 <llmlang_c_index+0x63>"
+      },
+      "25381": {
+        "bytes": "48 b9 ff ff ff ff ff ff ff 7f",
+        "opcode": "movabs",
+        "operands": "$0x7fffffffffffffff,%rcx"
+      },
+      "25391": {
+        "bytes": "4c 8b 07",
+        "opcode": "mov",
+        "operands": "(%rdi),%r8"
+      },
+      "25394": {
+        "bytes": "48 ff ce",
+        "opcode": "dec",
+        "operands": "%rsi"
+      },
+      "25397": {
+        "bytes": "31 d2",
+        "opcode": "xor",
+        "operands": "%edx,%edx"
+      },
+      "25399": {
+        "bytes": "31 c0",
+        "opcode": "xor",
+        "operands": "%eax,%eax"
+      },
+      "25401": {
+        "bytes": "0f 1f 80 00 00 00 00",
+        "opcode": "nopl",
+        "operands": "0x0(%rax)"
+      },
+      "25408": {
+        "bytes": "4d 85 c0",
+        "opcode": "test",
+        "operands": "%r8,%r8"
+      },
+      "25411": {
+        "bytes": "79 0e",
+        "opcode": "jns",
+        "operands": "6353 <llmlang_c_index+0x33>"
+      },
+      "25413": {
+        "bytes": "49 89 c9",
+        "opcode": "mov",
+        "operands": "%rcx,%r9"
+      },
+      "25416": {
+        "bytes": "4d 29 c1",
+        "opcode": "sub",
+        "operands": "%r8,%r9"
+      },
+      "25419": {
+        "bytes": "49 ff c1",
+        "opcode": "inc",
+        "operands": "%r9"
+      },
+      "25422": {
+        "bytes": "4c 39 ca",
+        "opcode": "cmp",
+        "operands": "%r9,%rdx"
+      },
+      "25425": {
+        "bytes": "7c 2f",
+        "opcode": "jl",
+        "operands": "6382 <llmlang_c_index+0x62>"
+      },
+      "25427": {
+        "bytes": "4c 01 c2",
+        "opcode": "add",
+        "operands": "%r8,%rdx"
+      },
+      "25430": {
+        "bytes": "70 2e",
+        "opcode": "jo",
+        "operands": "6386 <llmlang_c_index+0x66>"
+      },
+      "25432": {
+        "bytes": "48 39 c6",
+        "opcode": "cmp",
+        "operands": "%rax,%rsi"
+      },
+      "25435": {
+        "bytes": "74 26",
+        "opcode": "je",
+        "operands": "6383 <llmlang_c_index+0x63>"
+      },
+      "25437": {
+        "bytes": "4c 8b 44 c7 08",
+        "opcode": "mov",
+        "operands": "0x8(%rdi,%rax,8),%r8"
+      },
+      "25442": {
+        "bytes": "48 ff c0",
+        "opcode": "inc",
+        "operands": "%rax"
+      },
+      "25445": {
+        "bytes": "4d 85 c0",
+        "opcode": "test",
+        "operands": "%r8,%r8"
+      },
+      "25448": {
+        "bytes": "41 0f 9f c1",
+        "opcode": "setg",
+        "operands": "%r9b"
+      },
+      "25452": {
+        "bytes": "49 89 ca",
+        "opcode": "mov",
+        "operands": "%rcx,%r10"
+      },
+      "25455": {
+        "bytes": "4d 29 c2",
+        "opcode": "sub",
+        "operands": "%r8,%r10"
+      },
+      "25458": {
+        "bytes": "4c 39 d2",
+        "opcode": "cmp",
+        "operands": "%r10,%rdx"
+      },
+      "25461": {
+        "bytes": "41 0f 9f c2",
+        "opcode": "setg",
+        "operands": "%r10b"
+      },
+      "25465": {
+        "bytes": "45 20 ca",
+        "opcode": "and",
+        "operands": "%r9b,%r10b"
+      },
+      "25468": {
+        "bytes": "41 80 fa 01",
+        "opcode": "cmp",
+        "operands": "$0x1,%r10b"
+      },
+      "25472": {
+        "bytes": "75 be",
+        "opcode": "jne",
+        "operands": "6340 <llmlang_c_index+0x20>"
+      },
+      "25474": {
+        "bytes": "c3",
+        "opcode": "ret",
+        "operands": ""
+      },
+      "25475": {
+        "bytes": "31 c0",
+        "opcode": "xor",
+        "operands": "%eax,%eax"
+      },
+      "25477": {
+        "bytes": "c3",
+        "opcode": "ret",
+        "operands": ""
+      },
+      "25478": {
+        "bytes": "50",
+        "opcode": "push",
+        "operands": "%rax"
+      },
+      "25479": {
+        "bytes": "48 8d 3d 12 92 04 00",
+        "opcode": "lea",
+        "operands": "0x49212(%rip),%rdi        # 4f5a0 <__do_global_dtors_aux_fini_array_entry+0x8>"
+      },
+      "25486": {
+        "bytes": "ff 15 24 ba 04 00",
+        "opcode": "call",
+        "operands": "*0x4ba24(%rip)        # 51db8 <_GLOBAL_OFFSET_TABLE_+0x528>"
+      }
+    }
+  },
+  "tag": {
+    "entry": 25504,
+    "entry_sha256": "3f9a04cd62f5a73d40696d84f5e7be81887ee52efe71efcbfb5804be592ad0f3",
+    "instructions": {
+      "25504": {
+        "bytes": "48 85 f6",
+        "opcode": "test",
+        "operands": "%rsi,%rsi"
+      },
+      "25507": {
+        "bytes": "74 5d",
+        "opcode": "je",
+        "operands": "6402 <llmlang_c_tag+0x62>"
+      },
+      "25509": {
+        "bytes": "48 b9 ff ff ff ff ff ff ff 7f",
+        "opcode": "movabs",
+        "operands": "$0x7fffffffffffffff,%rcx"
+      },
+      "25519": {
+        "bytes": "4c 8b 0f",
+        "opcode": "mov",
+        "operands": "(%rdi),%r9"
+      },
+      "25522": {
+        "bytes": "ba 01 00 00 00",
+        "opcode": "mov",
+        "operands": "$0x1,%edx"
+      },
+      "25527": {
+        "bytes": "45 31 c0",
+        "opcode": "xor",
+        "operands": "%r8d,%r8d"
+      },
+      "25530": {
+        "bytes": "b8 01 00 00 00",
+        "opcode": "mov",
+        "operands": "$0x1,%eax"
+      },
+      "25535": {
+        "bytes": "90",
+        "opcode": "nop",
+        "operands": ""
+      },
+      "25536": {
+        "bytes": "4d 85 c9",
+        "opcode": "test",
+        "operands": "%r9,%r9"
+      },
+      "25539": {
+        "bytes": "79 0e",
+        "opcode": "jns",
+        "operands": "63d3 <llmlang_c_tag+0x33>"
+      },
+      "25541": {
+        "bytes": "49 89 ca",
+        "opcode": "mov",
+        "operands": "%rcx,%r10"
+      },
+      "25544": {
+        "bytes": "4d 29 ca",
+        "opcode": "sub",
+        "operands": "%r9,%r10"
+      },
+      "25547": {
+        "bytes": "49 ff c2",
+        "opcode": "inc",
+        "operands": "%r10"
+      },
+      "25550": {
+        "bytes": "4d 39 d0",
+        "opcode": "cmp",
+        "operands": "%r10,%r8"
+      },
+      "25553": {
+        "bytes": "7c 2e",
+        "opcode": "jl",
+        "operands": "6401 <llmlang_c_tag+0x61>"
+      },
+      "25555": {
+        "bytes": "4d 01 c8",
+        "opcode": "add",
+        "operands": "%r9,%r8"
+      },
+      "25558": {
+        "bytes": "70 2d",
+        "opcode": "jo",
+        "operands": "6405 <llmlang_c_tag+0x65>"
+      },
+      "25560": {
+        "bytes": "48 39 d6",
+        "opcode": "cmp",
+        "operands": "%rdx,%rsi"
+      },
+      "25563": {
+        "bytes": "74 25",
+        "opcode": "je",
+        "operands": "6402 <llmlang_c_tag+0x62>"
+      },
+      "25565": {
+        "bytes": "4c 8b 0c d7",
+        "opcode": "mov",
+        "operands": "(%rdi,%rdx,8),%r9"
+      },
+      "25569": {
+        "bytes": "4d 85 c9",
+        "opcode": "test",
+        "operands": "%r9,%r9"
+      },
+      "25572": {
+        "bytes": "41 0f 9f c2",
+        "opcode": "setg",
+        "operands": "%r10b"
+      },
+      "25576": {
+        "bytes": "49 89 cb",
+        "opcode": "mov",
+        "operands": "%rcx,%r11"
+      },
+      "25579": {
+        "bytes": "4d 29 cb",
+        "opcode": "sub",
+        "operands": "%r9,%r11"
+      },
+      "25582": {
+        "bytes": "4d 39 d8",
+        "opcode": "cmp",
+        "operands": "%r11,%r8"
+      },
+      "25585": {
+        "bytes": "41 0f 9f c3",
+        "opcode": "setg",
+        "operands": "%r11b"
+      },
+      "25589": {
+        "bytes": "45 20 d3",
+        "opcode": "and",
+        "operands": "%r10b,%r11b"
+      },
+      "25592": {
+        "bytes": "48 ff c2",
+        "opcode": "inc",
+        "operands": "%rdx"
+      },
+      "25595": {
+        "bytes": "41 80 fb 01",
+        "opcode": "cmp",
+        "operands": "$0x1,%r11b"
+      },
+      "25599": {
+        "bytes": "75 bf",
+        "opcode": "jne",
+        "operands": "63c0 <llmlang_c_tag+0x20>"
+      },
+      "25601": {
+        "bytes": "c3",
+        "opcode": "ret",
+        "operands": ""
+      },
+      "25602": {
+        "bytes": "31 c0",
+        "opcode": "xor",
+        "operands": "%eax,%eax"
+      },
+      "25604": {
+        "bytes": "c3",
+        "opcode": "ret",
+        "operands": ""
+      },
+      "25605": {
+        "bytes": "50",
+        "opcode": "push",
+        "operands": "%rax"
+      },
+      "25606": {
+        "bytes": "48 8d 3d 93 91 04 00",
+        "opcode": "lea",
+        "operands": "0x49193(%rip),%rdi        # 4f5a0 <__do_global_dtors_aux_fini_array_entry+0x8>"
+      },
+      "25613": {
+        "bytes": "ff 15 a5 b9 04 00",
+        "opcode": "call",
+        "operands": "*0x4b9a5(%rip)        # 51db8 <_GLOBAL_OFFSET_TABLE_+0x528>"
+      }
+    }
+  },
+  "total": {
+    "entry": 25632,
+    "entry_sha256": "327337b3388f993571eea07bbafde7d26b241a85bbb921dc307e0161f16e94ff",
+    "instructions": {
+      "25632": {
+        "bytes": "48 85 f6",
+        "opcode": "test",
+        "operands": "%rsi,%rsi"
+      },
+      "25635": {
+        "bytes": "74 5c",
+        "opcode": "je",
+        "operands": "6481 <llmlang_c_total+0x61>"
+      },
+      "25637": {
+        "bytes": "48 b9 ff ff ff ff ff ff ff 7f",
+        "opcode": "movabs",
+        "operands": "$0x7fffffffffffffff,%rcx"
+      },
+      "25647": {
+        "bytes": "4c 8b 07",
+        "opcode": "mov",
+        "operands": "(%rdi),%r8"
+      },
+      "25650": {
+        "bytes": "ba 01 00 00 00",
+        "opcode": "mov",
+        "operands": "$0x1,%edx"
+      },
+      "25655": {
+        "bytes": "31 c0",
+        "opcode": "xor",
+        "operands": "%eax,%eax"
+      },
+      "25657": {
+        "bytes": "0f 1f 80 00 00 00 00",
+        "opcode": "nopl",
+        "operands": "0x0(%rax)"
+      },
+      "25664": {
+        "bytes": "4d 85 c0",
+        "opcode": "test",
+        "operands": "%r8,%r8"
+      },
+      "25667": {
+        "bytes": "79 0e",
+        "opcode": "jns",
+        "operands": "6453 <llmlang_c_total+0x33>"
+      },
+      "25669": {
+        "bytes": "49 89 c9",
+        "opcode": "mov",
+        "operands": "%rcx,%r9"
+      },
+      "25672": {
+        "bytes": "4d 29 c1",
+        "opcode": "sub",
+        "operands": "%r8,%r9"
+      },
+      "25675": {
+        "bytes": "49 ff c1",
+        "opcode": "inc",
+        "operands": "%r9"
+      },
+      "25678": {
+        "bytes": "4c 39 c8",
+        "opcode": "cmp",
+        "operands": "%r9,%rax"
+      },
+      "25681": {
+        "bytes": "7c 2e",
+        "opcode": "jl",
+        "operands": "6481 <llmlang_c_total+0x61>"
+      },
+      "25683": {
+        "bytes": "4c 01 c0",
+        "opcode": "add",
+        "operands": "%r8,%rax"
+      },
+      "25686": {
+        "bytes": "70 2c",
+        "opcode": "jo",
+        "operands": "6484 <llmlang_c_total+0x64>"
+      },
+      "25688": {
+        "bytes": "48 39 d6",
+        "opcode": "cmp",
+        "operands": "%rdx,%rsi"
+      },
+      "25691": {
+        "bytes": "74 26",
+        "opcode": "je",
+        "operands": "6483 <llmlang_c_total+0x63>"
+      },
+      "25693": {
+        "bytes": "4c 8b 04 d7",
+        "opcode": "mov",
+        "operands": "(%rdi,%rdx,8),%r8"
+      },
+      "25697": {
+        "bytes": "4d 85 c0",
+        "opcode": "test",
+        "operands": "%r8,%r8"
+      },
+      "25700": {
+        "bytes": "41 0f 9f c1",
+        "opcode": "setg",
+        "operands": "%r9b"
+      },
+      "25704": {
+        "bytes": "49 89 ca",
+        "opcode": "mov",
+        "operands": "%rcx,%r10"
+      },
+      "25707": {
+        "bytes": "4d 29 c2",
+        "opcode": "sub",
+        "operands": "%r8,%r10"
+      },
+      "25710": {
+        "bytes": "4c 39 d0",
+        "opcode": "cmp",
+        "operands": "%r10,%rax"
+      },
+      "25713": {
+        "bytes": "41 0f 9f c2",
+        "opcode": "setg",
+        "operands": "%r10b"
+      },
+      "25717": {
+        "bytes": "45 20 ca",
+        "opcode": "and",
+        "operands": "%r9b,%r10b"
+      },
+      "25720": {
+        "bytes": "48 ff c2",
+        "opcode": "inc",
+        "operands": "%rdx"
+      },
+      "25723": {
+        "bytes": "41 80 fa 01",
+        "opcode": "cmp",
+        "operands": "$0x1,%r10b"
+      },
+      "25727": {
+        "bytes": "75 bf",
+        "opcode": "jne",
+        "operands": "6440 <llmlang_c_total+0x20>"
+      },
+      "25729": {
+        "bytes": "31 c0",
+        "opcode": "xor",
+        "operands": "%eax,%eax"
+      },
+      "25731": {
+        "bytes": "c3",
+        "opcode": "ret",
+        "operands": ""
+      },
+      "25732": {
+        "bytes": "50",
+        "opcode": "push",
+        "operands": "%rax"
+      },
+      "25733": {
+        "bytes": "48 8d 3d 14 91 04 00",
+        "opcode": "lea",
+        "operands": "0x49114(%rip),%rdi        # 4f5a0 <__do_global_dtors_aux_fini_array_entry+0x8>"
+      },
+      "25740": {
+        "bytes": "ff 15 26 b9 04 00",
+        "opcode": "call",
+        "operands": "*0x4b926(%rip)        # 51db8 <_GLOBAL_OFFSET_TABLE_+0x528>"
+      }
+    }
+  }
+}

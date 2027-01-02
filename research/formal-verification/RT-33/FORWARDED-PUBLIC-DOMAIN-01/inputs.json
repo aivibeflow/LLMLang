@@ -1,0 +1,53 @@
+{
+  "provider": "domain_provider",
+  "consumer": "domain_consumer",
+  "language": "2.5.8.1.1",
+  "signature": "(value: I32) -> I32",
+  "call": {
+    "canonicalBody": "{ domain_provider::read(value) }"
+  },
+  "goal": "result >= value",
+  "requires": "value >= 0",
+  "implementations": {
+    "identity": {
+      "canonicalBody": "{ return value; }",
+      "post": "result == value"
+    },
+    "floor": {
+      "canonicalBody": "{ if value < 81i32 { return 81i32; } return value; }",
+      "post": "result >= value"
+    }
+  },
+  "versions": [
+    [
+      "1",
+      "identity",
+      "floor",
+      "value >= 0"
+    ],
+    [
+      "2",
+      "identity",
+      "floor",
+      "value >= 0"
+    ],
+    [
+      "3",
+      "floor",
+      "identity",
+      "value >= 0"
+    ],
+    [
+      "4",
+      "floor",
+      "identity",
+      "value > 0"
+    ],
+    [
+      "5",
+      "floor",
+      "identity",
+      "value >= 0"
+    ]
+  ]
+}

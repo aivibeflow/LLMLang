@@ -1,0 +1,597 @@
+{
+  "accepted_authority": {
+    "014-git-semantic-merge": "- **Status:** Accepted",
+    "016-compiler-bootstrap": "- **Status** \u2014 Accepted",
+    "020-immutable-objects-and-implhash-calls": "- **Status** \u2014 Accepted",
+    "024-package-directory-and-protobuf-dumps": "- **Status** \u2014 Accepted",
+    "030-per-table-package-dumps": "- **Status** \u2014 Accepted",
+    "063-structure-cleanup": "- **Status** \u2014 Accepted",
+    "070-scheduling-effect-contracts": "- **Status** \u2014 Accepted"
+  },
+  "base": "24ba4ca6322aafd5c279ce49121eb0be12edcd33",
+  "checkpoint": "6855a0a2b6f65a743541d377dd8e5e19d8ca4232",
+  "exact_inputs": {
+    "24ba4ca6322aafd5c279ce49121eb0be12edcd33:research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py": {
+      "blob": "a611c5c0ef8f5d435524387e328c928550f5cd9b",
+      "sha256": "78d838d4216ed21bf85f5d5610bf5167dba718a1296ee2c5b381fdb308d24356"
+    },
+    "24ba4ca6322aafd5c279ce49121eb0be12edcd33:research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/recursive_identity.py": {
+      "blob": "5c1bd90f0ae1a9f5afe256e3ecef808f8913380b",
+      "sha256": "9fbdf8dca6f3b15a7866ec1855cc9f8f94e52d64f78e056c11aea70440d2e556"
+    },
+    "24ba4ca6322aafd5c279ce49121eb0be12edcd33:research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py": {
+      "blob": "0e86564830d3668ee888ee7f7f5994be953a2598",
+      "sha256": "7bd76ce205ae9b569421856bb5379141103f0aa31d203cf41deecdac4fadf0ea"
+    },
+    "24ba4ca6322aafd5c279ce49121eb0be12edcd33:research/research-management/registry/model-assisted-authoring.json": {
+      "blob": "397792ad59b07662f8799d99bc9663a61eadab42",
+      "sha256": "90bfec76e9479025ad43c0cd0262f2818bc9f3593f5cc3de7f992078c2174900"
+    },
+    "24ba4ca6322aafd5c279ce49121eb0be12edcd33:research/research-management/registry/stage-0.json": {
+      "blob": "a26e5661437bdfee65f3ed6d1bd9e51e5f967b3d",
+      "sha256": "bc9fb3cc19165ae20e811d443522dc4dc88e4fee1f734a7661ac4c04aa637c27"
+    },
+    "24ba4ca6322aafd5c279ce49121eb0be12edcd33:research/research-management/registry/stage-1.json": {
+      "blob": "e69967ffaec37a3b31b1db9795aa5c1a16189199",
+      "sha256": "ba55ce4f4fabab18d6a8922db9102c125708c4ff0ea7dc35f561b3b70c18f11b"
+    },
+    "24ba4ca6322aafd5c279ce49121eb0be12edcd33:research/research-management/registry/stage-2.json": {
+      "blob": "e56e68a1c61b85134438ee632e4d6e4cff379322",
+      "sha256": "f9ab29560dd616aec241bba20513a14839ea9fb788e06a1a3e66491110f927d3"
+    },
+    "24ba4ca6322aafd5c279ce49121eb0be12edcd33:research/research-management/registry/stage-3.json": {
+      "blob": "c19208606988d23546b5a392870c33727ab49183",
+      "sha256": "bac4fbf48c7d3f2c069715a4398656669068bad925876cedf88066b1e6bc2583"
+    },
+    "24ba4ca6322aafd5c279ce49121eb0be12edcd33:research/research-management/registry/stage-4.json": {
+      "blob": "de5c45e20c3164e4742a22a9bd92d304f2f534c2",
+      "sha256": "08edff36d46a7a2b21e4eea383aad4b7a41e0e76740ba7f78b22d2692a86c22f"
+    },
+    "24ba4ca6322aafd5c279ce49121eb0be12edcd33:research/research-management/registry/stage-5.json": {
+      "blob": "d0def31065f1b73dd51f4ee4717b59a3fb801071",
+      "sha256": "0f75e4c35d576b1a2908932df1668ad64cb4a07defea19e69df246db374a7a2c"
+    },
+    "24ba4ca6322aafd5c279ce49121eb0be12edcd33:research/research-management/registry/stage-6.json": {
+      "blob": "50f97827b8ebf61a88adb40d9c5447ab54434edf",
+      "sha256": "c926311497c2ddca32f35009c7c7e86f062f315e303c876dfa69629933206f59"
+    },
+    "24ba4ca6322aafd5c279ce49121eb0be12edcd33:research/research-management/registry/stage-7.json": {
+      "blob": "e8fc4742c9856e6fc0613d83b43f63463a8f9b1c",
+      "sha256": "bace9bf52502b05384e4e155fb8e523c83637c9f1320e3734b9c97ec7249b782"
+    },
+    "24ba4ca6322aafd5c279ce49121eb0be12edcd33:research/research-management/registry/synthesis.json": {
+      "blob": "3e613cae85d6ad897704a957b5a35d8b7736d774",
+      "sha256": "85cae88b4709193a5340381a7de46252780d1b9b1a621bc93c997628c5189da7"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:.github/scripts/check_research_quality.py": {
+      "blob": "28e2969b99d9c155abda3cfb7fa126f9597e6fb4",
+      "sha256": "0b43d1a147912aa99347922c1c7ce9abbca2b9b1425c3c856a96f5caba129429"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:PLAN.md": {
+      "blob": "3ff978064e201564bbf12bf9156f85eed1fdb905",
+      "sha256": "0e9501cc66d934c220d5deafb3e2f06fdbf3b408bb6a498e7e3634787c7b9742"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:draft/adr/014-git-semantic-merge.md": {
+      "blob": "bfa39a8be0d5ec7f710c2574a55bfe2a1fed2a9c",
+      "sha256": "4530a402d0f3e2a56d7a634e8e446c64f47976c3b99fbf5c7f5aaf7fe50e3e50"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:draft/adr/016-compiler-bootstrap.md": {
+      "blob": "b15f0dd30578714b330be5d1c6d02747f88efb82",
+      "sha256": "0722f2b1c086fc142bb79cbf150f69f6f3403ed8a572e0a3bca1ad49e1b6bb04"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:draft/adr/020-immutable-objects-and-implhash-calls.md": {
+      "blob": "d23c5ef57913910bd64b61e815e79cae59921563",
+      "sha256": "82b6760eaf3ea40948781441165a4eced929b957ac1d5aae73dc4544a9e813bd"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:draft/adr/024-package-directory-and-protobuf-dumps.md": {
+      "blob": "6d1f17935cce7435cc7243cacc4361525e6ca7fe",
+      "sha256": "b012e7b843a7c391816248de4242178d47d45824953eeb3935732671927792e9"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:draft/adr/030-per-table-package-dumps.md": {
+      "blob": "49689466ffb2e4f61f49275800abc0d52ad5a1f6",
+      "sha256": "187825a03d31e6cb63b9a0c827040d08ac1f8368886ddad9e4f4ad67acfa0085"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:draft/adr/063-structure-cleanup.md": {
+      "blob": "c5b38e63f73c89da86640cf23365db99607ee98a",
+      "sha256": "1324fb2fcb200833c20580c8409b2f795251e34cab6bfbf567457b6f890cf224"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:draft/adr/070-scheduling-effect-contracts.md": {
+      "blob": "092cc07b380cd98d09cf9273fffa1e7aa4beb1ad",
+      "sha256": "5cbbfb8f9b1f857b85d611a5780f3d5ea0721ad576e25407107e1f23f0033335"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/compiler-and-translation/RT-13/REPOSITORY-LLVM-WORKLOADS-01/evidence.json": {
+      "blob": "dc91376538e1a0950a38c3be92e837af7ca50a37",
+      "sha256": "0a035f1e05cbded20ac9a1514641bc80b5a221e5475266b79e3569d443064d86"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/compiler-and-translation/RT-13/REPOSITORY-LLVM-WORKLOADS-01/process-cases.json": {
+      "blob": "7b6f181f886adc5d8c167491c07388fb330d37fa",
+      "sha256": "e9a06fab088169f03ac5c8ccbdb0ea607e3d2e65c4f38fe48ddfbbbd6e48e20e"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md": {
+      "blob": "4479cfeeae9616e4bf761bf06ed05b59cf34bc0a",
+      "sha256": "1a0750bcf68d04682eeb5b809ea5f4c60c78d4b35c05568c140699b40e28d28e"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/language-design/RT-04/RT-04-RUNTIME-MIGRATION-CLEANUP.md": {
+      "blob": "19a9964d787860bec7a30a80c867d6e1db4c2b10",
+      "sha256": "99b109eb34d2cb32e1c3128d55b070eb552ddf416477a5641afe4a38d4edcdcc"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/language-design/RT-04/RUNTIME-MIGRATION-CLEANUP-01/evidence.json": {
+      "blob": "fb6628fb903e29aa43f1baddbeab3d9731ba480f",
+      "sha256": "9503767d263b3aaed06abad84432335c5f79184276dc97dc57a9cdea582bf6b3"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/language-design/RT-04/RUNTIME-MIGRATION-CLEANUP-01/observer.c": {
+      "blob": "1cf302fc42bf72f9942654c2537e65ebbe6d98c4",
+      "sha256": "12f806e91bb30c6e6ee71526488c35d657c2fe2b0680b32a2fd2827279e33542"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/language-design/RT-04/RUNTIME-MIGRATION-CLEANUP-01/raw-37.json": {
+      "blob": "686b4a6fc6381b0898f6d962c9e4f39a4019bc0e",
+      "sha256": "dc41443c85ee1fb81ab0291956386740633baf3a5222da3e0b0c3924b954ae03"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/language-design/RT-04/RUNTIME-MIGRATION-CLEANUP-01/raw-91.json": {
+      "blob": "7c4544bfcdc552ce33bb951a398c400b91b23bcb",
+      "sha256": "8c33248e8a48f97d180c985f939620f23a9fc887e202e2c47271f051f38cb941"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/research-management/registry/model-assisted-authoring.json": {
+      "blob": "397792ad59b07662f8799d99bc9663a61eadab42",
+      "sha256": "90bfec76e9479025ad43c0cd0262f2818bc9f3593f5cc3de7f992078c2174900"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/research-management/registry/stage-0.json": {
+      "blob": "07443ae215b38455dd389472d447e2707a324c13",
+      "sha256": "c012b0693fd260054e71366ebee6989ba667477b8cc1ca841a88ed56c9fb916e"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/research-management/registry/stage-1.json": {
+      "blob": "7fcd531d686cf4ce400cece8a3de63e2e243ff34",
+      "sha256": "8076fd168f81c1d21db8a0cc6feaf172cfea798a89fddb9dc710a95c6c7fb569"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/research-management/registry/stage-2.json": {
+      "blob": "d39804cb017962d8e6c916ee5df09681cfb063ee",
+      "sha256": "0ad7479ac8fafb6ef8450f262cf1cecd4e5a44d43ac3ab5f71887323f38f93b0"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/research-management/registry/stage-3.json": {
+      "blob": "c19208606988d23546b5a392870c33727ab49183",
+      "sha256": "bac4fbf48c7d3f2c069715a4398656669068bad925876cedf88066b1e6bc2583"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/research-management/registry/stage-4.json": {
+      "blob": "121a302c9c0562890c7601f1725e90dd4dad6ae0",
+      "sha256": "59a330799b2a8bced270a3a4e983cbfcb25d6a07537d7e0c1a4edcf0de996260"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/research-management/registry/stage-5.json": {
+      "blob": "7b2449b50978ddd997e1d5f18ed93140bb130ab3",
+      "sha256": "deed2d1c5c90f060d1e06418f5376814d06b76f606579e2613db437feaf086fd"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/research-management/registry/stage-6.json": {
+      "blob": "07b9fe572232f23b1ef7f0521a32587f693f965d",
+      "sha256": "9a389495f7cb77254c10f9ac6beb98244ec041eea0d18adb969067933f7c9dba"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/research-management/registry/stage-7.json": {
+      "blob": "7f57d21b6157417e94a525af66365ff6055dd7c1",
+      "sha256": "1356820175c48ee9a367bef4860cb1c057074f6b73c77a2aeb7eb5ead57d48b5"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/research-management/registry/synthesis.json": {
+      "blob": "3e613cae85d6ad897704a957b5a35d8b7736d774",
+      "sha256": "85cae88b4709193a5340381a7de46252780d1b9b1a621bc93c997628c5189da7"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/semantic-representation/RT-05/PUBLIC-PROVIDER-LIFETIMES-01/check.py": {
+      "blob": "395ad19bec1a8b59cfdb9f3e015500e486948be1",
+      "sha256": "d8c43543520dfc6643c3f2baa61cd88c28efa5a64c58068365cbab4ef7b53d32"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/semantic-representation/RT-05/PUBLIC-PROVIDER-LIFETIMES-01/evidence.json": {
+      "blob": "20837670fcd0571da5a4aa5532181cc74b3d214b",
+      "sha256": "d2ec38074c12e9e0588fa5fda728060cfc8b0bf8b5780927548afc9ede98013b"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/semantic-representation/RT-05/PUBLIC-PROVIDER-LIFETIMES-01/provider.c": {
+      "blob": "a00c77420f8bc4f2a49883e7a3be6b2b109835db",
+      "sha256": "63380bc7650adf1fe37715b6a19b9790ee9626f9227240cee548eccae7908024"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/semantic-representation/RT-05/RECURSIVE-OPERATION-ENVELOPE-01/evidence.json": {
+      "blob": "09693842352e0aceb3aebdd2029474be9da0651b",
+      "sha256": "0490312ce6c17462562404662f059cbeeff0e7a2ae5b689048789f822196b644"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/semantic-representation/RT-05/RT-05-PUBLIC-PROVIDER-LIFETIMES.md": {
+      "blob": "f3eaf0e6ecb8eb7679d38a05d41482ff91636511",
+      "sha256": "ec4c5e8c575766b8b17d35458a77ad275ec37acff060e831e3cf5e25c94ea31f"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/semantic-representation/RT-05/RT-05-RECURSIVE-OPERATION-ENVELOPE.md": {
+      "blob": "90750165b01b293393333ebe2a4becd9b1228490",
+      "sha256": "6857c050896946100f94046ae32e25a86d628a6b57d2ca074485d29f5fb1aa75"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/toolchain-and-collaboration/RT-24/RT-24-LOCAL-UPSTREAM-PIN-MIGRATION.md": {
+      "blob": "6983070de2cd500ceaa7ffe1b77ebb99077ee92b",
+      "sha256": "96d28a92f8bdc0eddcebc10f8f92308737edd8ecd97d0e857333ec7f3ca1bb5c"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/toolchain-and-collaboration/RT-24/UPSTREAM-PIN-MIGRATION-01/evidence.json": {
+      "blob": "42bc7182034e411f0726f881039b34518b5c24d8",
+      "sha256": "3da5d7092583e8d42a0f576ae56c6157dae5b94dce2b23d171be37bd3b5b2150"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/toolchain-and-collaboration/RT-24/UPSTREAM-PIN-MIGRATION-01/fixture.json": {
+      "blob": "0d5c8a91f7d5c8292296dc225dab6bb0fa54dd33",
+      "sha256": "d06e6aa1e0ce1f8f7d0ced67ef96cf1a7ebd7d0e039cc4e47622ade3b4871287"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/toolchain-and-collaboration/RT-27/REPOSITORY-RANGE-LINEAGE-01/evidence.json": {
+      "blob": "745b5f0ed58dc5429058977cf44a06a9d46c2379",
+      "sha256": "57356cb43678ddc662ee03c810c74a2e52cb60e82d7628536dc1478bc881244e"
+    },
+    "6855a0a2b6f65a743541d377dd8e5e19d8ca4232:research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-LINEAGE.md": {
+      "blob": "d0378139e3d84f178aa95c8f6a1d44fae964afee",
+      "sha256": "3c8fbe70e85337bb1a7e7064858d855a40b2a3a0d5d9ede6534f3bd672c38a8c"
+    },
+    "e21fd5b8690515908a767a659b11231f942bf879:draft/build/server/atomic_builtins.py": {
+      "blob": "60b1e736fc01f6625baeb2fea0c0fd055f264262",
+      "sha256": "d7f5acb62a50123feba62081994fd10be06ee018d1fb166b8de5ca65e5f42917"
+    },
+    "e21fd5b8690515908a767a659b11231f942bf879:draft/build/server/mcp_client.py": {
+      "blob": "20ad926eba8c954516a2fbbe627df5b22d938dd0",
+      "sha256": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f"
+    },
+    "e21fd5b8690515908a767a659b11231f942bf879:draft/build/server/tests/associated_operations_target.py": {
+      "blob": "9644b057c7fbba822d51d6b7bcd2bc66c71c587d",
+      "sha256": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319"
+    },
+    "e21fd5b8690515908a767a659b11231f942bf879:draft/build/server/tests/c_import_target.py": {
+      "blob": "c0191dc5c20415ea085b560118b997880ab59932",
+      "sha256": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7"
+    },
+    "e21fd5b8690515908a767a659b11231f942bf879:draft/build/server/tests/mcp_e2e.py": {
+      "blob": "343ed76975d4a9851973dba00b0bc786d6c36e03",
+      "sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+    },
+    "e21fd5b8690515908a767a659b11231f942bf879:draft/build/server/tests/mcp_test_daemon.py": {
+      "blob": "4b68c2161753df86654d1ebef69f3af75edb7511",
+      "sha256": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d"
+    },
+    "e21fd5b8690515908a767a659b11231f942bf879:draft/build/server/tests/stackless_handoff_target.py": {
+      "blob": "205fc999574b8184ca68d4f1f5813b91479aa40b",
+      "sha256": "4a1ad7c9ce19a7c292a1117975fe1d32b451710a379ff6c6ab10927bf26cebd2"
+    }
+  },
+  "git": "git version 2.56.1",
+  "python": "3.12.14",
+  "results": {
+    "llvm-workload-coverage": {
+      "cells": {
+        "0001-hello-world/O0": {
+          "artifact_bytes": {
+            "artifact": [
+              17560
+            ],
+            "debug_artifact": [
+              598712
+            ]
+          },
+          "build_ns": [
+            1555762779,
+            1669459106,
+            1799038286
+          ],
+          "distinct_elf_digests": 3,
+          "process_ns": [
+            963559,
+            1038863,
+            1325070
+          ]
+        },
+        "0001-hello-world/O3": {
+          "artifact_bytes": {
+            "artifact": [
+              13232
+            ],
+            "debug_artifact": [
+              589328
+            ]
+          },
+          "build_ns": [
+            1530932305,
+            1584398648,
+            1927842529
+          ],
+          "distinct_elf_digests": 3,
+          "process_ns": [
+            884221,
+            1009746,
+            1172986
+          ]
+        },
+        "0003-calculator/O0": {
+          "artifact_bytes": {
+            "artifact": [
+              387872
+            ],
+            "debug_artifact": [
+              3800576
+            ]
+          },
+          "build_ns": [
+            2241189369,
+            2300942509,
+            2344616867
+          ],
+          "distinct_elf_digests": 3,
+          "process_ns": [
+            22406220,
+            24584155,
+            35216435
+          ]
+        },
+        "0003-calculator/O3": {
+          "artifact_bytes": {
+            "artifact": [
+              363304
+            ],
+            "debug_artifact": [
+              3763672
+            ]
+          },
+          "build_ns": [
+            2662300219,
+            2768947227,
+            4321986420
+          ],
+          "distinct_elf_digests": 3,
+          "process_ns": [
+            26989270,
+            31016065,
+            39031283
+          ]
+        },
+        "checked_sadd/O0": {
+          "artifact_bytes": {
+            "artifact": [
+              16576
+            ]
+          },
+          "build_ns": [
+            68102929,
+            72418039,
+            84595376
+          ],
+          "distinct_elf_digests": 1,
+          "process_ns": [
+            2122565,
+            2323061,
+            2324847
+          ]
+        },
+        "checked_sadd/O3": {
+          "artifact_bytes": {
+            "artifact": [
+              16576
+            ]
+          },
+          "build_ns": [
+            76011820,
+            78294719,
+            86870346
+          ],
+          "distinct_elf_digests": 1,
+          "process_ns": [
+            1823402,
+            1998382,
+            2255623
+          ]
+        },
+        "checked_sdiv/O0": {
+          "artifact_bytes": {
+            "artifact": [
+              16576
+            ]
+          },
+          "build_ns": [
+            70213055,
+            71053402,
+            94855896
+          ],
+          "distinct_elf_digests": 1,
+          "process_ns": [
+            1853810,
+            2413360,
+            2444270
+          ]
+        },
+        "checked_sdiv/O3": {
+          "artifact_bytes": {
+            "artifact": [
+              16576
+            ]
+          },
+          "build_ns": [
+            77338367,
+            83416680,
+            157809142
+          ],
+          "distinct_elf_digests": 1,
+          "process_ns": [
+            2035387,
+            2359680,
+            2935937
+          ]
+        }
+      },
+      "counts": {
+        "direct_aot_builds": 118464,
+        "toolchain_builds": 102
+      },
+      "exact_package_and_spec_paths": 298
+    },
+    "operation-implementation-identity": {
+      "independent_output_comparisons": 1920,
+      "observed_axis_pairs": 64,
+      "supplied_refusal_controls": 8
+    },
+    "public-provider-binding": {
+      "calls": 40,
+      "false_accepts": {
+        "eof_only_cleanup": 8,
+        "progress_only_cleanup": 16,
+        "value_only": 24
+      },
+      "profiles": {
+        "missing_commit": {
+          "cleanup": 8,
+          "progress": 0,
+          "value": 8
+        },
+        "retained_read_end": {
+          "cleanup": 0,
+          "progress": 8,
+          "value": 8
+        },
+        "retained_write_end": {
+          "cleanup": 0,
+          "progress": 8,
+          "value": 8
+        },
+        "single_write": {
+          "cleanup": 8,
+          "progress": 8,
+          "value": 8
+        },
+        "split_writes": {
+          "cleanup": 8,
+          "progress": 8,
+          "value": 8
+        }
+      }
+    },
+    "repository-index-round-trip": {
+      "alternate_parent_differs": true,
+      "genuine_frames": 20,
+      "per_version_frames": {
+        "1": 6,
+        "2": 7,
+        "3": 7
+      },
+      "version_2_same_content_repeat_frames": 7
+    },
+    "runtime-migration-cleanup": {
+      "matched_cases": 4,
+      "ordered_evidence": [
+        {
+          "cleanup_attempts": 1,
+          "final_balance": [
+            8,
+            3
+          ],
+          "gate_balance": [
+            8,
+            3
+          ],
+          "gate_owned": 1,
+          "moved": 1,
+          "outstanding": 0,
+          "trace": [
+            "acquire",
+            "debit",
+            "destination",
+            "request_cancel",
+            "fail_cleanup",
+            "drop_empty",
+            "take_cancelled"
+          ]
+        },
+        {
+          "cleanup_attempts": 1,
+          "final_balance": [
+            8,
+            5
+          ],
+          "gate_balance": [
+            8,
+            3
+          ],
+          "gate_owned": 1,
+          "moved": 1,
+          "outstanding": 0,
+          "trace": [
+            "acquire",
+            "debit",
+            "destination",
+            "proceed",
+            "credit",
+            "fail_cleanup",
+            "drop_empty",
+            "take_completed"
+          ]
+        }
+      ],
+      "saved_processes": 2
+    },
+    "upstream-migration": {
+      "abort": [
+        1,
+        0,
+        2,
+        false
+      ],
+      "resolve": [
+        1,
+        0,
+        4,
+        true
+      ],
+      "wrong-resolution": [
+        1,
+        1,
+        4,
+        false
+      ]
+    }
+  },
+  "schema": "llmlang.rt00.registry-completion-evidence.v1",
+  "selected_studies": {
+    "llvm-workload-coverage": {
+      "criterion": "c3",
+      "criterion_test": "Run actual LLMLang repository examples alongside the generated boundary cases. Pin their source and expected behavior, repeat the matched builds and executions and report variability, artifact sizes and unsupported paths.",
+      "from": "partial",
+      "plan_link_line": 741,
+      "registry_path": "research/research-management/registry/stage-6.json",
+      "report_path": "research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md",
+      "to": "completed"
+    },
+    "operation-implementation-identity": {
+      "criterion": "c3",
+      "criterion_test": "Check the proposed operation envelope on recursive provider changes where call pins, public names and interpretation profiles vary independently. Preserve exact implementation binding under ADR-020.",
+      "from": "partial",
+      "plan_link_line": 168,
+      "registry_path": "research/research-management/registry/stage-1.json",
+      "report_path": "research/semantic-representation/RT-05/RT-05-RECURSIVE-OPERATION-ENVELOPE.md",
+      "to": "completed"
+    },
+    "public-provider-binding": {
+      "criterion": "c3",
+      "criterion_test": "Extend the observation model to protocol progress and resource lifetimes. Test whether a provider can preserve the returned value while violating a promised progress or cleanup obligation.",
+      "from": "partial",
+      "plan_link_line": 181,
+      "registry_path": "research/research-management/registry/stage-1.json",
+      "report_path": "research/semantic-representation/RT-05/RT-05-PUBLIC-PROVIDER-LIFETIMES.md",
+      "to": "completed"
+    },
+    "repository-index-round-trip": {
+      "criterion": "c3",
+      "criterion_test": "Replay versioned transitions with known predecessor and successor selections through both index routes. Check lineage after reconstruction, export and range reads, including a same-content substitution with incorrect ancestry.",
+      "from": "partial",
+      "plan_link_line": 535,
+      "registry_path": "research/research-management/registry/stage-4.json",
+      "report_path": "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-LINEAGE.md",
+      "to": "completed"
+    },
+    "runtime-migration-cleanup": {
+      "criterion": "c2",
+      "criterion_test": "Combine migration, cancellation between writes and a failing cleanup on the same task. Compare ordered effects, outstanding ownership and final state with an independent reference, and list missing native paths.",
+      "from": "partial",
+      "plan_link_line": 608,
+      "registry_path": "research/research-management/registry/stage-5.json",
+      "report_path": "research/language-design/RT-04/RT-04-RUNTIME-MIGRATION-CLEANUP.md",
+      "to": "completed"
+    },
+    "upstream-migration": {
+      "criterion": "c2",
+      "criterion_test": "Define a migration with pinned starting and target states, carry outstanding edits across it and compare the final state with a declared history. Count detected conflicts, lost edits and recovery steps separately from submission.",
+      "from": "partial",
+      "plan_link_line": 902,
+      "registry_path": "research/research-management/registry/stage-7.json",
+      "report_path": "research/toolchain-and-collaboration/RT-24/RT-24-LOCAL-UPSTREAM-PIN-MIGRATION.md",
+      "to": "completed"
+    }
+  },
+  "structural_receipt_sha256": "9972948cb78a90a606badf1060716ab4346f40ada1cbe5b1db3c87e29df90e50"
+}

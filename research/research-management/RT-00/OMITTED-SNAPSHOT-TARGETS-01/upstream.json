@@ -1,0 +1,249 @@
+{
+  "capture_date_utc": "2026-12-20",
+  "method": "GitHub API GET commits/{revision}, then GET git/trees/{tree}?recursive=1, then GET git/blobs/{blob} for named OCI Markdown target bodies",
+  "projections": {
+    "alive": {
+      "commit": {
+        "sha": "3bdd4f5e1cefa47057e93110e707acd11cfe08e4",
+        "tree": "00afc2cc9bf27749415d1ab1ac48750d4818a2fe"
+      },
+      "repository": "AliveToolkit/alive2",
+      "tree": {
+        "entries": [
+          {
+            "mode": "100644",
+            "path": "BugList.md",
+            "sha": "9d0c618e1212c2af284c8610870735de3275c1e6",
+            "size": 11169
+          },
+          {
+            "mode": "100644",
+            "path": "CMakeLists.txt",
+            "sha": "64a341d8a9bb9d28bb808c658230df4af023f7b4",
+            "size": 8819
+          },
+          {
+            "mode": "100644",
+            "path": "LICENSE",
+            "sha": "82e50dda93fcfb77e6ba072106019c323d015681",
+            "size": 1084
+          },
+          {
+            "mode": "100644",
+            "path": "README.md",
+            "sha": "372a07fc19b0967be02217c01302a59820a7b7d6",
+            "size": 14995
+          },
+          {
+            "mode": "100644",
+            "path": "imgs/alive2-orig.png",
+            "sha": "bcb149a5a731e67522a1b90eb81d3ee05080752b",
+            "size": 574495
+          },
+          {
+            "mode": "100644",
+            "path": "imgs/alive2.png",
+            "sha": "24299c2fb0cdaaf41801be16cb057e43a2b9a2e8",
+            "size": 107520
+          },
+          {
+            "mode": "100644",
+            "path": "imgs/google.svg",
+            "sha": "32272e148bff1eadae21d99f6e7d1bba48c10ddc",
+            "size": 1653
+          },
+          {
+            "mode": "100644",
+            "path": "imgs/matterlabs.svg",
+            "sha": "9733ab62de782e4f5cf0daa185a4df1086ca37ea",
+            "size": 10237
+          },
+          {
+            "mode": "100644",
+            "path": "imgs/nlnet.svg",
+            "sha": "58cbb0f19c87ada45c64ae91b347a73a78a44530",
+            "size": 27931
+          },
+          {
+            "mode": "100644",
+            "path": "imgs/woven.svg",
+            "sha": "4af22917c19496276e5056559e5c348e3fce84f1",
+            "size": 4541
+          },
+          {
+            "mode": "100644",
+            "path": "tools/alive-tv.cpp",
+            "sha": "31e64387c1ee8c50dbbfb8511603847a0648e604",
+            "size": 8295
+          }
+        ],
+        "sha": "00afc2cc9bf27749415d1ab1ac48750d4818a2fe",
+        "truncated": false
+      }
+    },
+    "build": {
+      "commit": {
+        "sha": "84041960f183aec74d740ff881c95a4ce5234d3d",
+        "tree": "0f0463ec6043b082481174eba22ecf98445c0668"
+      },
+      "repository": "AliveToolkit/alive2",
+      "tree": {
+        "entries": [
+          {
+            "mode": "100644",
+            "path": "BugList.md",
+            "sha": "6fe8211f52608a5560df7692c5f58d1aa8196d92",
+            "size": 10638
+          },
+          {
+            "mode": "100644",
+            "path": "CMakeLists.txt",
+            "sha": "fa14353b847fd4f78d12e7a4fe070e5d74e6205a",
+            "size": 8259
+          },
+          {
+            "mode": "100644",
+            "path": "LICENSE",
+            "sha": "82e50dda93fcfb77e6ba072106019c323d015681",
+            "size": 1084
+          },
+          {
+            "mode": "100644",
+            "path": "README.md",
+            "sha": "101902f9d1228aa216f10eac37688dcd2a317525",
+            "size": 16153
+          },
+          {
+            "mode": "100644",
+            "path": "imgs/alive2-orig.png",
+            "sha": "bcb149a5a731e67522a1b90eb81d3ee05080752b",
+            "size": 574495
+          },
+          {
+            "mode": "100644",
+            "path": "imgs/alive2.png",
+            "sha": "24299c2fb0cdaaf41801be16cb057e43a2b9a2e8",
+            "size": 107520
+          },
+          {
+            "mode": "100644",
+            "path": "imgs/google.svg",
+            "sha": "32272e148bff1eadae21d99f6e7d1bba48c10ddc",
+            "size": 1653
+          },
+          {
+            "mode": "100644",
+            "path": "imgs/matterlabs.svg",
+            "sha": "9733ab62de782e4f5cf0daa185a4df1086ca37ea",
+            "size": 10237
+          },
+          {
+            "mode": "100644",
+            "path": "imgs/nlnet.svg",
+            "sha": "58cbb0f19c87ada45c64ae91b347a73a78a44530",
+            "size": 27931
+          },
+          {
+            "mode": "100644",
+            "path": "imgs/woven.svg",
+            "sha": "4af22917c19496276e5056559e5c348e3fce84f1",
+            "size": 4541
+          },
+          {
+            "mode": "100644",
+            "path": "tools/alive-tv.cpp",
+            "sha": "23e0e6cb44600c6f22e6d81f702123a8abfd7d6d",
+            "size": 7835
+          }
+        ],
+        "sha": "0f0463ec6043b082481174eba22ecf98445c0668",
+        "truncated": false
+      }
+    },
+    "oci": {
+      "commit": {
+        "sha": "4feed4a6674e59d301b9294f187ac46acb2de99f",
+        "tree": "db49a85ed9c7cf9ea73c3e686587e9d11de3d085"
+      },
+      "repository": "opencontainers/image-spec",
+      "tree": {
+        "entries": [
+          {
+            "mode": "100644",
+            "path": "LICENSE",
+            "sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+            "size": 11358
+          },
+          {
+            "mode": "100644",
+            "path": "README.md",
+            "sha": "abfeed59410aafff5633f87d459dfe8b489fc2c1",
+            "size": 7169
+          },
+          {
+            "mode": "100644",
+            "path": "annotations.md",
+            "sha": "96f5abfd87a63dde371a6fc1a528cea53c54e805",
+            "size": 6032
+          },
+          {
+            "mode": "100644",
+            "path": "config.md",
+            "sha": "4d1c26124c1bb29225afd9948233342830e932fc",
+            "size": 15582
+          },
+          {
+            "mode": "100644",
+            "path": "considerations.md",
+            "sha": "1e069ba0649b6bd3d0e7a7610eb0ce798e69f05f",
+            "size": 6288
+          },
+          {
+            "mode": "100644",
+            "path": "conversion.md",
+            "sha": "3c707c8948560f284b6ad84dfd72a6880554bfcf",
+            "size": 9623
+          },
+          {
+            "mode": "100644",
+            "path": "descriptor.md",
+            "sha": "56c76d6e4cd9f266f99c670ff29ccc6a4c313494",
+            "size": 12950
+          },
+          {
+            "mode": "100644",
+            "path": "image-index.md",
+            "sha": "7cd44ea2e3665482a20fe7e416e10d794f2f3412",
+            "size": 8287
+          },
+          {
+            "mode": "100644",
+            "path": "image-layout.md",
+            "sha": "026e71ecd03f780f635da0da9b2ed41da13d4fc5",
+            "size": 8790
+          },
+          {
+            "mode": "100644",
+            "path": "layer.md",
+            "sha": "ce7bd560cd05d76a704818d3fd8f0335f184c313",
+            "size": 15348
+          },
+          {
+            "mode": "100644",
+            "path": "manifest.md",
+            "sha": "7a0ef73406543b15c1253d7f0c961b89158dea79",
+            "size": 14008
+          },
+          {
+            "mode": "100644",
+            "path": "media-types.md",
+            "sha": "25a26fa2217c3451c8f57bfb8f8515c3605e72ac",
+            "size": 5435
+          }
+        ],
+        "sha": "db49a85ed9c7cf9ea73c3e686587e9d11de3d085",
+        "truncated": false
+      }
+    }
+  }
+}

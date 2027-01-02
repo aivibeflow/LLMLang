@@ -1,0 +1,199 @@
+{
+  "launch_checks": [
+    {
+      "elapsed_seconds": 73.41,
+      "exit_code": 1,
+      "label": "CKernel-preflight",
+      "log_sha256": "c6e462f3beecbe9a73e047295cfdc4599ce55c151945e64d00a510754195cbfc"
+    },
+    {
+      "elapsed_seconds": 10.03,
+      "exit_code": 0,
+      "label": "custody-inventory",
+      "log_sha256": "7dbb8f51ec1adcec1a2fc3908dbb4694cec320ca86a7b69ff3c39d91341eaf5a"
+    },
+    {
+      "elapsed_seconds": 14.78,
+      "exit_code": 0,
+      "label": "host-tools",
+      "log_sha256": "787bb48da0395a378d77a9285134c910b97eb8f849bbb46ebca7e60626116654"
+    },
+    {
+      "elapsed_seconds": 15.79,
+      "exit_code": 0,
+      "label": "l4v-commit",
+      "log_sha256": "f9ceb8aae0452cf156b878582a3d617d1c33bb161c2162c41d9db6f8ab8c555a"
+    },
+    {
+      "elapsed_seconds": 17.8,
+      "exit_code": 0,
+      "label": "l4v-tracked-clean",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "elapsed_seconds": 16.79,
+      "exit_code": 0,
+      "label": "l4v-tree",
+      "log_sha256": "44dbb4fbef60cd5bfc5174b11c5fd97fd9c959a4a3dc17d478d98e8a0689b5ee"
+    },
+    {
+      "elapsed_seconds": 29.68,
+      "exit_code": 0,
+      "label": "option-document_variants",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "elapsed_seconds": 33.82,
+      "exit_code": 0,
+      "label": "option-parallel_proofs",
+      "log_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "elapsed_seconds": 37.9,
+      "exit_code": 0,
+      "label": "option-quick_and_dirty",
+      "log_sha256": "2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0"
+    },
+    {
+      "elapsed_seconds": 40.92,
+      "exit_code": 0,
+      "label": "option-skip_proofs",
+      "log_sha256": "2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0"
+    },
+    {
+      "elapsed_seconds": 43.96,
+      "exit_code": 0,
+      "label": "option-system_heaps",
+      "log_sha256": "2ed27c1421e6928dbe13dbfdb5c59e1045b30341fe7ebe05700006bc5ac572c0"
+    },
+    {
+      "elapsed_seconds": 47.02,
+      "exit_code": 0,
+      "label": "option-threads",
+      "log_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "elapsed_seconds": 18.8,
+      "exit_code": 0,
+      "label": "seL4-commit",
+      "log_sha256": "25821a2cdf344b561aef02209e8fefa39869c12b9013693a7b44fc06c4912089"
+    },
+    {
+      "elapsed_seconds": 20.81,
+      "exit_code": 0,
+      "label": "seL4-tracked-clean",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "elapsed_seconds": 19.81,
+      "exit_code": 0,
+      "label": "seL4-tree",
+      "log_sha256": "b87204f5f4467de6e5f94d6ef19df14a57336b75919d67796bca5821bef9ffaa"
+    },
+    {
+      "elapsed_seconds": 53.18,
+      "exit_code": 0,
+      "label": "setting-ISABELLE_HEAPS",
+      "log_sha256": "f3177e4779a1101cbffe083a08658fca5ae2449521038caadada1333d32324ce"
+    },
+    {
+      "elapsed_seconds": 54.2,
+      "exit_code": 0,
+      "label": "setting-ISABELLE_HEAPS_SYSTEM",
+      "log_sha256": "4a9250e6dfcd20512f605579bc8bdee01f0ef296e9d75e321597c9df8962af02"
+    },
+    {
+      "elapsed_seconds": 52.15,
+      "exit_code": 0,
+      "label": "setting-ISABELLE_HOME_USER",
+      "log_sha256": "3ae4dc796b2cefbda024c6b2cad8b5152b8a83ac798fd76a0b2f85e12ee418be"
+    },
+    {
+      "elapsed_seconds": 55.21,
+      "exit_code": 0,
+      "label": "setting-ISABELLE_TOOL_JAVA_OPTIONS",
+      "log_sha256": "975529b6bc2439075a3b092a7dc8715b18d2a7f54ed5abcce2571d47884bc4c3"
+    },
+    {
+      "elapsed_seconds": 48.04,
+      "exit_code": 0,
+      "label": "setting-L4V_ARCH",
+      "log_sha256": "5c30e7f36d6f1f72f3fd0907787f5a49239a42c76518b63e72bf3d81efe3a48e"
+    },
+    {
+      "elapsed_seconds": 51.13,
+      "exit_code": 0,
+      "label": "setting-ML_OPTIONS",
+      "log_sha256": "3d47dd49d07aee10501088aabcad397c5dbad677eb8dc9f175d5c1f3e353195e"
+    },
+    {
+      "elapsed_seconds": 50.08,
+      "exit_code": 0,
+      "label": "setting-ML_SYSTEM",
+      "log_sha256": "4ffeef835facba14fca97f736a44540151909714d71c984275ef472e0138b363"
+    },
+    {
+      "elapsed_seconds": 49.06,
+      "exit_code": 0,
+      "label": "setting-RT38_C_INPUT_DIR",
+      "log_sha256": "792d25d02738b61334d111cdca8975f42d3f1f2c20febbffc2362da02e61b604"
+    },
+    {
+      "elapsed_seconds": 56.22,
+      "exit_code": 0,
+      "label": "settings-proof-flags",
+      "log_sha256": "6d0b4b5b2e80af440defa248dcbdd8b0d8abe38bd8b4cc10d5e60913195cd73f"
+    }
+  ],
+  "options": {
+    "document_variants": "",
+    "parallel_proofs": "0",
+    "quick_and_dirty": "false",
+    "skip_proofs": "false",
+    "system_heaps": "false",
+    "threads": "1"
+  },
+  "prerequisite_control": [
+    "Skipping CKernel ...",
+    "Unfinished session(s): CKernel"
+  ],
+  "protocol_commit": "c95c7046cab6dda2d4b927a540ce5d0419ff31b7",
+  "stage": "launch checkpoint",
+  "status": {
+    "detail": "checking CKernel",
+    "elapsed_seconds": 210.2,
+    "free_bytes": 26084974592,
+    "initial_memory_events": {
+      "high": 0,
+      "low": 0,
+      "max": 150522,
+      "oom": 2,
+      "oom_group_kill": 0,
+      "oom_kill": 2
+    },
+    "memory_events": {
+      "high": 0,
+      "low": 0,
+      "max": 150522,
+      "oom": 2,
+      "oom_group_kill": 0,
+      "oom_kill": 2
+    },
+    "sessions": {
+      "CBaseRefine": "unrun",
+      "CKernel": "started, verdict pending",
+      "CRefine": "unrun",
+      "CSpec": "unrun",
+      "RT38_Refinement_Witness": "unrun"
+    }
+  },
+  "target_start_marker": "Building CKernel ...",
+  "validated_inventory": {
+    "entries": 40719,
+    "files": 36118,
+    "local_heaps_bytes": 836487997,
+    "local_session_db_and_logs_bytes": 83927240,
+    "payload_bytes": 3464991134,
+    "symlinks": 495
+  }
+}

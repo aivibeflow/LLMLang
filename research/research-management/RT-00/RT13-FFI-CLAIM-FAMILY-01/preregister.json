@@ -1,0 +1,288 @@
+{
+  "research_tree": "3bb48096f92b959baf0c836b2cec00229b405648",
+  "baseline": "b31944dfe221f85eefe18a6ce8dd61af2c418c2f",
+  "id": "RT13-FFI-CLAIM-FAMILY-01",
+  "study": "corpus-claim-evidence",
+  "criteria": [
+    "c3",
+    "c4"
+  ],
+  "roster_rule": "All 24 direct research/compiler-and-translation/RT-13/RT-13-FFI-*.md files in the exact research tree; all originally uncredited and byte-identical. No report outside the natural prefix; no prior broader RT-13, proof-lane or RT-30/27 re-audit. Role-only and narrow safety limits respected if encountered.",
+  "cohort": [
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-AGGREGATE-CROSS-ABI-2026-11-25.md",
+      "blob": "d8c5a6b548ccac83283b37767197db2b9180cf98",
+      "lines": [
+        1,
+        45
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "d8c5a6b548ccac83283b37767197db2b9180cf98"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-ALLOCATOR-LEASES-2026-11-25.md",
+      "blob": "76083ecfafce1a77f0167c72f66c686467a8be1b",
+      "lines": [
+        1,
+        23
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "76083ecfafce1a77f0167c72f66c686467a8be1b"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md",
+      "blob": "5af156b9c32750636ad2c21993b4c8c774156922",
+      "lines": [
+        1,
+        33
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "5af156b9c32750636ad2c21993b4c8c774156922"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-CALLBACK-LIFETIME-2026-11-25.md",
+      "blob": "c31da8cf30f12d21fc7fef3fdbc61f091243e9c1",
+      "lines": [
+        1,
+        43
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "c31da8cf30f12d21fc7fef3fdbc61f091243e9c1"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-CONDITIONAL-RECEIPTS-2026-11-25.md",
+      "blob": "b24f00c43c9309b3138a64631cf29fb4e5de38b0",
+      "lines": [
+        1,
+        34
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "b24f00c43c9309b3138a64631cf29fb4e5de38b0"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-CROSS-BUILD-CACHE-2026-11-25.md",
+      "blob": "5db88bd54efab8133c1da2034c474158709820c6",
+      "lines": [
+        1,
+        51
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "5db88bd54efab8133c1da2034c474158709820c6"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-EMBEDDED-CPYTHON-2026-11-25.md",
+      "blob": "7f6020851a6ca79e173a59db53bd505a84e0a84e",
+      "lines": [
+        1,
+        24
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "7f6020851a6ca79e173a59db53bd505a84e0a84e"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-FREESTANDING-ARCHIVE-2026-11-25.md",
+      "blob": "bf19923a5ce1610eb73a1033723e295878b5d412",
+      "lines": [
+        1,
+        33
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "bf19923a5ce1610eb73a1033723e295878b5d412"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HEADER-IMPORT-2026-11-25.md",
+      "blob": "72193d7590da582d1d5eed2390d71a54075e3d05",
+      "lines": [
+        1,
+        46
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "72193d7590da582d1d5eed2390d71a54075e3d05"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+      "blob": "0045b318265c490cf0f563a6ae9831109adc083d",
+      "lines": [
+        1,
+        52
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "0045b318265c490cf0f563a6ae9831109adc083d"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-PROFILE-MATRIX-2026-11-25.md",
+      "blob": "776d9899d1f3c4e82f72758fa474d17907ca0e57",
+      "lines": [
+        1,
+        36
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "776d9899d1f3c4e82f72758fa474d17907ca0e57"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-LINK-LOAD-AND-SIGNATURE-BOUNDARIES-2026-11-25.md",
+      "blob": "bff9ac96507726c0d3e1a666d029ca1a8cb0dbd8",
+      "lines": [
+        1,
+        36
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "bff9ac96507726c0d3e1a666d029ca1a8cb0dbd8"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-LINUX-TRIPLE-REPLAY-2026-11-25.md",
+      "blob": "4afa97bda658eb8cf0dab818106f471b3d0eb3ad",
+      "lines": [
+        1,
+        32
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "4afa97bda658eb8cf0dab818106f471b3d0eb3ad"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-LOADED-CALLBACK-2026-11-25.md",
+      "blob": "7e770b57c9374bdf01e412445d379d5dffa1951d",
+      "lines": [
+        1,
+        27
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "7e770b57c9374bdf01e412445d379d5dffa1951d"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-LOADER-SCOPE-2026-11-25.md",
+      "blob": "61b50fefbc509926aadc3bac616e65b32d2f5255",
+      "lines": [
+        1,
+        55
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "61b50fefbc509926aadc3bac616e65b32d2f5255"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-MACHO-PROFILES-2026-11-25.md",
+      "blob": "b97384d279425720ee14292d8ddfdfd44ed0c696",
+      "lines": [
+        1,
+        29
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "b97384d279425720ee14292d8ddfdfd44ed0c696"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-MANAGED-CALLBACKS-2026-11-25.md",
+      "blob": "6712273aaaa86e691f701b29d7fe987738ce3580",
+      "lines": [
+        1,
+        44
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "6712273aaaa86e691f701b29d7fe987738ce3580"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-SIX-LANGUAGE-EXPORT-2026-11-25.md",
+      "blob": "e538b85dae2e27b7ffcb98cfa88e296ec8ff0b23",
+      "lines": [
+        1,
+        30
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "e538b85dae2e27b7ffcb98cfa88e296ec8ff0b23"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-TAGGED-SUM-AND-CALL-ABI-2026-11-25.md",
+      "blob": "e15f03b16b66546d660a147e3ac7ecdd9c90b7b5",
+      "lines": [
+        1,
+        28
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "e15f03b16b66546d660a147e3ac7ecdd9c90b7b5"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-TARGET-PACKAGE-CACHE-2026-11-25.md",
+      "blob": "7b1da9b15a887260cabaa3138035705e446d561d",
+      "lines": [
+        1,
+        32
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "7b1da9b15a887260cabaa3138035705e446d561d"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-TYPED-HEADER-IMPORT-2026-11-25.md",
+      "blob": "7893de4f2fc72fb702cd2bbe02ea99186f129b56",
+      "lines": [
+        1,
+        30
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "7893de4f2fc72fb702cd2bbe02ea99186f129b56"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-VARIADIC-ABI-2026-11-25.md",
+      "blob": "e8b71f04cd63cbb40a57814fa3bbec42c7fbcf84",
+      "lines": [
+        1,
+        45
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "e8b71f04cd63cbb40a57814fa3bbec42c7fbcf84"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-WIN32-HEADER-IMPORT-2026-11-25.md",
+      "blob": "167bd07bad1638a56067abbb5cabe7881c9f1cf7",
+      "lines": [
+        1,
+        36
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "167bd07bad1638a56067abbb5cabe7881c9f1cf7"
+    },
+    {
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-WINDOWS-COFF-PROFILES-2026-11-25.md",
+      "blob": "763ce17d3f0ad1203999b7fa5281a92b2cc7e662",
+      "lines": [
+        1,
+        34
+      ],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "763ce17d3f0ad1203999b7fa5281a92b2cc7e662"
+    }
+  ],
+  "subject": "Benign FFI interface correctness and reproducibility: header-derived typed binding, record layout and call ABI, typed returns, allocator/callback lifecycle and endpoint state, hosted vs freestanding and format distinctions, cache target/provenance scope. No exploitation, signatures/crypto investigation, protected inputs, seL4 or Sail. Reflection of ordinary fixture evidence only.",
+  "support_pins": {
+    "research/compiler-and-translation/RT-13/FFI-AGGREGATE-CROSS-ABI-01/observations.json": "640bd993034124e5d6720153c368f517ed25b7b6",
+    "research/compiler-and-translation/RT-13/FFI-ALLOCATOR-LEASE-01/evidence.json": "179d34e31f632e8ee5e446e69f49c55c7c10e4b0",
+    "research/compiler-and-translation/RT-13/FFI-BIDIRECTIONAL-HOSTED-01/evidence.json": "8bc22ac74f04cbc88c91a28ed9bf5aca361330f2",
+    "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/evidence.json": "76feb3fbd699e57a7138df4f33d6b40d3f879ab5",
+    "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/replays.json": "60176f19d8c2f5878f669d7f455bb7111ca550e7",
+    "research/compiler-and-translation/RT-13/FFI-CALLBACK-LIFETIME-01/observations.json": "46528d123a07d2181fdebe4a1c9d0df92fb17063",
+    "research/compiler-and-translation/RT-13/FFI-CONDITIONAL-RECEIPTS-01/evidence.json": "ed78b602de9476d3241d08b527a1a8e6aafb6ee5",
+    "research/compiler-and-translation/RT-13/FFI-CROSS-BUILD-CACHE-01/observations.json": "8862c37de6d6a57eed83cf103647eb82fad01f6f",
+    "research/compiler-and-translation/RT-13/FFI-EMBEDDED-CPYTHON-01/evidence.json": "c34312a6225ae911ec2568d5b35bc4abf81b6379",
+    "research/compiler-and-translation/RT-13/FFI-FREESTANDING-ARCHIVE-01/evidence.json": "757ced0d1f12cf1dd5e44ec1908805b5619310c3",
+    "research/compiler-and-translation/RT-13/FFI-HEADER-IMPORT-01/contracts.json": "17e64641449f4f3c8136c93a6f563ccd9f570c12",
+    "research/compiler-and-translation/RT-13/FFI-HEADER-IMPORT-01/observations.json": "cc39978f8ea018d5b075c53bb83b36192c5e0853",
+    "research/compiler-and-translation/RT-13/FFI-HOSTED-PROFILE-MATRIX-01/evidence.json": "14c23e745bddc8e3ea27a3e301c613f396e0a9c3",
+    "research/compiler-and-translation/RT-13/FFI-LINUX-TRIPLE-REPLAY-01/evidence.json": "a8885f7c22af924062af30c33d34493c72863d31",
+    "research/compiler-and-translation/RT-13/FFI-LOADED-CALLBACK-01/evidence.json": "9e489d46be75a222ae856087f6273bccd9dc87a1",
+    "research/compiler-and-translation/RT-13/FFI-LOADER-SCOPE-01/observations.json": "5fd277938c2ba38394c10170d1a89175f078f0ab",
+    "research/compiler-and-translation/RT-13/FFI-MACHO-PROFILES-01/evidence.json": "c88970b2405de7a80038f5f0d00b2f0949ca4316",
+    "research/compiler-and-translation/RT-13/FFI-MANAGED-CALLBACK-01/observations.json": "2ea08a8728e0b08ad631b40482a98b5e30610731",
+    "research/compiler-and-translation/RT-13/FFI-SIX-LANGUAGE-EXPORT-01/evidence.json": "fe9700d5cf261b783db4a8cedb352975607708b8",
+    "research/compiler-and-translation/RT-13/FFI-SIX-LANGUAGE-EXPORT-01/public.json": "8053ffddcc44ec5a495d23c20aa3b0bdeeeb9e6e",
+    "research/compiler-and-translation/RT-13/FFI-TAGGED-SUM-01/evidence.json": "9f4ebd29d99930f040efbcbf90a9bbdf1b909899",
+    "research/compiler-and-translation/RT-13/FFI-TARGET-PACKAGE-CACHE-01/evidence.json": "b270a25cbbece56c9a90b377ec2765ff0000dcc2",
+    "research/compiler-and-translation/RT-13/FFI-TYPED-HEADER-IMPORT-01/contracts.json": "f06e5ca453f6eb7464597ea27d4edb1fa963fb47",
+    "research/compiler-and-translation/RT-13/FFI-TYPED-HEADER-IMPORT-01/evidence.json": "b730d7a9dd05f95b112d770bb9d37517a2edb579",
+    "research/compiler-and-translation/RT-13/FFI-VARIADIC-ABI-01/observations.json": "ba11296cbd6b96e86022485b68666dc19d910a42",
+    "research/compiler-and-translation/RT-13/FFI-WIN32-HEADER-IMPORT-01/evidence.json": "acf69595da0491c6879a8bd8c61403c50ce01f0b",
+    "research/compiler-and-translation/RT-13/FFI-WINDOWS-COFF-PROFILES-01/evidence.json": "c884768c650ab28bae196f89ca0621396270d8e2"
+  },
+  "audit": "Enumerate exact claim/nonclaim intervals using analytical, exact archive recount, independently reconstructed concrete observation, recipe/reported-only and open-scope labels. Archive summary and digest-only subjects never promoted to retained raw results. Independently verify benign header type discrimination, ABI/layout or result/trace and resource lifecycle where retained concrete per-case outcomes permit; verify counts and portable/hosted labels elsewhere. Do not execute historical native providers, no private material. At least one exact evidence predicate and falsifier per registered checked family, and explicit remaining evidence where not tested.",
+  "controls": [
+    "A missing line/doc, duplicate claim interval, wrong source/evidence Git blob, changed concrete value and a projection incorrectly promoted to native or deployment evidence must fail or remain explicitly unresolved."
+  ],
+  "boundary": "Report-only branch; global c3/c4 not met unless corpus genuinely exhausted."
+}

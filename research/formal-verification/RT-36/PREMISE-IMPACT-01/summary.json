@@ -1,0 +1,23 @@
+{
+  "initialStates": 3125,
+  "transitions": 78125,
+  "changed": 62500,
+  "unchanged": 15625,
+  "recomputedSubjectDecisions": 87500,
+  "openAllCompared": 78125,
+  "strictClosedSubjectDecisions": 6875,
+  "conditionalDisplaySubjectDecisions": 234375,
+  "mismatches": 0,
+  "negatives": [
+    {
+      "id": "missing-shared-reverse-edge",
+      "defective": 6,
+      "correct": 4
+    },
+    {
+      "id": "collapse-exact-scopes",
+      "defective": 7,
+      "correct": 6
+    }
+  ]
+}

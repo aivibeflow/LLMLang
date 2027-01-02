@@ -1,0 +1,78 @@
+{
+  "artifacts_checked": 21,
+  "local_binaries_checked": {
+    "cadical": "2a0137451efde370d67b88aec26f1e902870f095b1204b07049a103bc6bbd647",
+    "carcara": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "lean_4_34": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+    "lean_4_36": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+    "leanexport": "8298d4412a1f8986b5dbfd1d9925211778d8d320fc47b72040c8fdfdd5b603d5",
+    "nanoda": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+    "z3_public_sample": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+    "z3_reference": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "manifest_sha256": "686c6b5e108324d745074ac801942d2602b151cd50447fa307a61ffce85660b1",
+  "measurement_state": "specified_not_measured",
+  "negative_controls": {
+    "promoted_conditional_cpc": "CPC scope or unresolved trust premise differs",
+    "same_version_other_binary": "engine bytes differ: scalar_cold",
+    "stale_roster": "sample membership differs: dimacs_cold"
+  },
+  "planned_physical_units_per_round": {
+    "frozen_reference": 78,
+    "separate_public_submission_sample": 6
+  },
+  "samples": {
+    "affine_cold": {
+      "logical_queries": 5,
+      "physical_units_per_engine": 5,
+      "planned_units_per_round_all_engines": 10,
+      "roster_sha256": "26b90d36a0bf4bade2c646660da709dd89027751b74d521700709037487ed5ba",
+      "split": "frozen_reference"
+    },
+    "array_cold": {
+      "logical_queries": 8,
+      "physical_units_per_engine": 8,
+      "planned_units_per_round_all_engines": 16,
+      "roster_sha256": "5167484b26e6bc53805f7e85143699fc781653306203311f9e7eeae4cb5d8234",
+      "split": "frozen_reference"
+    },
+    "bv_stream": {
+      "logical_queries": 256,
+      "physical_units_per_engine": 1,
+      "planned_units_per_round_all_engines": 2,
+      "roster_sha256": "2b2da5453d90493a61014b3e84074d885f8d9a0e9ad94d5d4a2878d880b9e462",
+      "split": "frozen_reference"
+    },
+    "dimacs_cold": {
+      "logical_queries": 4,
+      "physical_units_per_engine": 4,
+      "planned_units_per_round_all_engines": 4,
+      "roster_sha256": "730cbc5ebeaaad18f1c09ad8f38a7d7633d69a728561e0f833c7d6294763b7ba",
+      "split": "frozen_reference"
+    },
+    "public_submissions": {
+      "logical_queries": 3,
+      "physical_units_per_engine": 3,
+      "planned_units_per_round_all_engines": 6,
+      "roster_sha256": "71b792a1f686b00194667978af8600eb6f4447d618b631d19238f08a8962bca6",
+      "split": "separate_public_submission_sample"
+    },
+    "scalar_cold": {
+      "logical_queries": 23,
+      "physical_units_per_engine": 23,
+      "planned_units_per_round_all_engines": 46,
+      "roster_sha256": "798f7578f9c2a2f2370801ad427fe3043efb2a5faf2ad5966e412d48e45fb4f6",
+      "split": "frozen_reference"
+    }
+  },
+  "trust_routes_checked": [
+    "Alethe_Carcara",
+    "CPC_Logos",
+    "affine_certificate_with_external_kernel",
+    "checked_finite_and_scalar_oracles",
+    "ordered_LRAT",
+    "solver_observation"
+  ]
+}

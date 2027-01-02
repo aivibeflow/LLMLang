@@ -1,0 +1,378 @@
+{
+  "python": "3.12.14",
+  "proofs": [
+    "'LLMLang.Transfer.discardLower' depends on axioms: [propext, Quot.sound]",
+    "'LLMLang.Transfer.discardUpper' depends on axioms: [propext, Quot.sound]",
+    "'LLMLang.Transfer.midpointBounds' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LLMLang.Transfer.searchBranchesDecrease' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LLMLang.Transfer.oneElementNondecrease' does not depend on any axioms",
+    "'LLMLang.Transfer.swapOutside' depends on axioms: [propext, Quot.sound]",
+    "'LLMLang.Transfer.swapPreservesPair' depends on axioms: [propext]",
+    "'LLMLang.Transfer.sortedDuplicateFault' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LLMLang.Transfer.connectReciprocal' depends on axioms: [propext]",
+    "'LLMLang.Transfer.connectFrames' depends on axioms: [propext]",
+    "'LLMLang.Transfer.unilateralFault' does not depend on any axioms",
+    "'LLMLang.Transfer.countCorrespondence' depends on axioms: [propext, Quot.sound]",
+    "'LLMLang.Transfer.childRanks' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'LLMLang.Transfer.exactMachineCount' depends on axioms: [propext, Quot.sound]",
+    "'LLMLang.Transfer.asymmetryDetectsWrongChild' does not depend on any axioms"
+  ],
+  "tools": {
+    "lean": {
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00"
+    },
+    "cc": {
+      "version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0",
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+    }
+  },
+  "source_sha256": {
+    "run.py": "dd4274ae01b98d082e62e38b270506c5231c5bf83b9de87a2059d2c03a6d6f9d",
+    "Obligations.lean": "cee4b87d1940e3b80ef824b9aa0188e9708352067b1234efa48877d2e27b38c6",
+    "reference.c": "c65b0d6281a96554451d2bd9f2fc701ed2a1718a58f8ce447bc343e05c53a718",
+    "Cases.dfy": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb"
+  },
+  "native": [
+    {
+      "optimization": "-O0",
+      "mutation": false,
+      "native_sha256": "bef41ec4277a719ef317fe0bdc8d1cd43356d46aaccfb01312974e665f1b8777",
+      "cases": {
+        "P02": {
+          "cases": 280,
+          "failed": 0,
+          "first_failure": null,
+          "observations_sha256": "2b4cdb570f5ce7768242f25708cffa9d6442aad133cb8bf678dffbd7cfda212e"
+        },
+        "P03": {
+          "cases": 1549,
+          "failed": 0,
+          "first_failure": null,
+          "observations_sha256": "cefba78d83b773b2428293dc762ebbd3fb577d576ec01508dab4f222362d6aa7"
+        },
+        "P04": {
+          "cases": 24,
+          "failed": 0,
+          "first_failure": null,
+          "observations_sha256": "4e2726b4278fcaaf98a8dc9741b44d15fd50126f7450111427213a5ade11a10a"
+        },
+        "P05": {
+          "cases": 138,
+          "failed": 0,
+          "first_failure": null,
+          "observations_sha256": "d4cce52108af86b3e6b0142b88d9333d60baf35dcc9459dafff795e089bbbc92"
+        }
+      }
+    },
+    {
+      "optimization": "-O0",
+      "mutation": true,
+      "native_sha256": "c39e1e4208d405e69f99d2dd6c010e8d570ceb7ed5903d4d7347c3b82c41f5c8",
+      "cases": {
+        "P02": {
+          "cases": 280,
+          "failed": 90,
+          "first_failure": {
+            "array": [
+              -1
+            ],
+            "key": 0,
+            "result": -2,
+            "valid": [
+              -1
+            ],
+            "steps": 2,
+            "pass": false
+          },
+          "observations_sha256": "9b3dbd899ef351f7dc86dd71d649336124d26cd4def21c25eb9e8cd740c292ae"
+        },
+        "P03": {
+          "cases": 1549,
+          "failed": 287,
+          "first_failure": {
+            "array": [
+              0,
+              -1
+            ],
+            "window": [
+              0,
+              2
+            ],
+            "result": [
+              -1,
+              -1
+            ],
+            "expected": [
+              -1,
+              0
+            ],
+            "sorted_result": true,
+            "pass": false
+          },
+          "observations_sha256": "ac410d2ef53fbededa7b1138f869bc97b08f14c77748d6df5937ee8d17cca85e"
+        },
+        "P04": {
+          "cases": 24,
+          "failed": 24,
+          "first_failure": {
+            "input": [
+              [
+                -1,
+                -1
+              ],
+              [
+                -1,
+                -1
+              ],
+              [
+                -1,
+                3
+              ],
+              [
+                2,
+                -1
+              ]
+            ],
+            "endpoints": [
+              0,
+              1
+            ],
+            "result": [
+              [
+                -1,
+                1
+              ],
+              [
+                -1,
+                -1
+              ],
+              [
+                -1,
+                3
+              ],
+              [
+                2,
+                -1
+              ]
+            ],
+            "expected": [
+              [
+                -1,
+                1
+              ],
+              [
+                0,
+                -1
+              ],
+              [
+                -1,
+                3
+              ],
+              [
+                2,
+                -1
+              ]
+            ],
+            "pass": false
+          },
+          "observations_sha256": "fedb8570f48c7c70f263eab1f3c67abfc3b1381ae2b15d8dd6f948e2225ba475"
+        },
+        "P05": {
+          "cases": 138,
+          "failed": 70,
+          "first_failure": {
+            "tree": [
+              null,
+              [
+                null,
+                null
+              ]
+            ],
+            "limit": 1,
+            "result": [
+              1,
+              1
+            ],
+            "expected": [
+              0,
+              999
+            ],
+            "pass": false
+          },
+          "observations_sha256": "ee602205917623e16c9a2c39cc9f91348a236a95d37887cc2f69f1f3645162f8"
+        }
+      }
+    },
+    {
+      "optimization": "-O2",
+      "mutation": false,
+      "native_sha256": "48dfcadb40c1a867857f8416e9293b5da7ec5a4962c53db987f4d9abb7914fce",
+      "cases": {
+        "P02": {
+          "cases": 280,
+          "failed": 0,
+          "first_failure": null,
+          "observations_sha256": "2b4cdb570f5ce7768242f25708cffa9d6442aad133cb8bf678dffbd7cfda212e"
+        },
+        "P03": {
+          "cases": 1549,
+          "failed": 0,
+          "first_failure": null,
+          "observations_sha256": "cefba78d83b773b2428293dc762ebbd3fb577d576ec01508dab4f222362d6aa7"
+        },
+        "P04": {
+          "cases": 24,
+          "failed": 0,
+          "first_failure": null,
+          "observations_sha256": "4e2726b4278fcaaf98a8dc9741b44d15fd50126f7450111427213a5ade11a10a"
+        },
+        "P05": {
+          "cases": 138,
+          "failed": 0,
+          "first_failure": null,
+          "observations_sha256": "d4cce52108af86b3e6b0142b88d9333d60baf35dcc9459dafff795e089bbbc92"
+        }
+      }
+    },
+    {
+      "optimization": "-O2",
+      "mutation": true,
+      "native_sha256": "6187095fdd4cbe7fae3ef49d5466ef990eafa19a3478c38d625414ddec6a7904",
+      "cases": {
+        "P02": {
+          "cases": 280,
+          "failed": 90,
+          "first_failure": {
+            "array": [
+              -1
+            ],
+            "key": 0,
+            "result": -2,
+            "valid": [
+              -1
+            ],
+            "steps": 2,
+            "pass": false
+          },
+          "observations_sha256": "9b3dbd899ef351f7dc86dd71d649336124d26cd4def21c25eb9e8cd740c292ae"
+        },
+        "P03": {
+          "cases": 1549,
+          "failed": 287,
+          "first_failure": {
+            "array": [
+              0,
+              -1
+            ],
+            "window": [
+              0,
+              2
+            ],
+            "result": [
+              -1,
+              -1
+            ],
+            "expected": [
+              -1,
+              0
+            ],
+            "sorted_result": true,
+            "pass": false
+          },
+          "observations_sha256": "ac410d2ef53fbededa7b1138f869bc97b08f14c77748d6df5937ee8d17cca85e"
+        },
+        "P04": {
+          "cases": 24,
+          "failed": 24,
+          "first_failure": {
+            "input": [
+              [
+                -1,
+                -1
+              ],
+              [
+                -1,
+                -1
+              ],
+              [
+                -1,
+                3
+              ],
+              [
+                2,
+                -1
+              ]
+            ],
+            "endpoints": [
+              0,
+              1
+            ],
+            "result": [
+              [
+                -1,
+                1
+              ],
+              [
+                -1,
+                -1
+              ],
+              [
+                -1,
+                3
+              ],
+              [
+                2,
+                -1
+              ]
+            ],
+            "expected": [
+              [
+                -1,
+                1
+              ],
+              [
+                0,
+                -1
+              ],
+              [
+                -1,
+                3
+              ],
+              [
+                2,
+                -1
+              ]
+            ],
+            "pass": false
+          },
+          "observations_sha256": "fedb8570f48c7c70f263eab1f3c67abfc3b1381ae2b15d8dd6f948e2225ba475"
+        },
+        "P05": {
+          "cases": 138,
+          "failed": 70,
+          "first_failure": {
+            "tree": [
+              null,
+              [
+                null,
+                null
+              ]
+            ],
+            "limit": 1,
+            "result": [
+              1,
+              1
+            ],
+            "expected": [
+              0,
+              999
+            ],
+            "pass": false
+          },
+          "observations_sha256": "ee602205917623e16c9a2c39cc9f91348a236a95d37887cc2f69f1f3645162f8"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,4032 @@
+{
+  "archived_join": {
+    "historical_receipt": "POB033-JOURNAL-RECOVERY-01/evidence.json",
+    "matched": [
+      {
+        "after_recovery": 1,
+        "after_update": [
+          1,
+          null,
+          1
+        ],
+        "input": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "scenario": "ordinary_success",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 0,
+        "after_update": [
+          0,
+          null,
+          0
+        ],
+        "input": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "scenario": "ordinary_failure",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 0,
+        "after_update": [
+          0,
+          null,
+          0
+        ],
+        "input": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "scenario": "missing_journal_admission",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 1,
+        "after_update": [
+          1,
+          null,
+          1
+        ],
+        "input": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "scenario": "ignore_undo_control",
+        "used_recovery_checkpoint": false,
+        "variant": "ignore_undo"
+      },
+      {
+        "after_recovery": 0,
+        "after_update": [
+          1,
+          0,
+          0
+        ],
+        "input": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "scenario": "return_only_control",
+        "used_recovery_checkpoint": true,
+        "variant": "return_only"
+      },
+      {
+        "after_recovery": 0,
+        "after_update": [
+          0,
+          null,
+          null
+        ],
+        "input": [
+          1,
+          0,
+          1,
+          1
+        ],
+        "scenario": "before_prepare",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 0,
+        "after_update": [
+          0,
+          0,
+          null
+        ],
+        "input": [
+          1,
+          0,
+          1,
+          2
+        ],
+        "scenario": "after_prepare",
+        "used_recovery_checkpoint": true,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 0,
+        "after_update": [
+          1,
+          0,
+          null
+        ],
+        "input": [
+          1,
+          0,
+          1,
+          3
+        ],
+        "scenario": "after_tentative",
+        "used_recovery_checkpoint": true,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 1,
+        "after_update": [
+          1,
+          null,
+          null
+        ],
+        "input": [
+          1,
+          0,
+          0,
+          4
+        ],
+        "scenario": "after_commit",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 0,
+        "after_update": [
+          1,
+          0,
+          null
+        ],
+        "input": [
+          1,
+          0,
+          1,
+          3
+        ],
+        "scenario": "after_recovery_write",
+        "used_recovery_checkpoint": true,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 2,
+        "after_update": [
+          2,
+          null,
+          2
+        ],
+        "input": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "scenario": "ordinary_success",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 1,
+        "after_update": [
+          1,
+          null,
+          1
+        ],
+        "input": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "scenario": "ordinary_failure",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 1,
+        "after_update": [
+          1,
+          null,
+          1
+        ],
+        "input": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "scenario": "missing_journal_admission",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 2,
+        "after_update": [
+          2,
+          null,
+          2
+        ],
+        "input": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "scenario": "ignore_undo_control",
+        "used_recovery_checkpoint": false,
+        "variant": "ignore_undo"
+      },
+      {
+        "after_recovery": 1,
+        "after_update": [
+          2,
+          1,
+          1
+        ],
+        "input": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "scenario": "return_only_control",
+        "used_recovery_checkpoint": true,
+        "variant": "return_only"
+      },
+      {
+        "after_recovery": 1,
+        "after_update": [
+          1,
+          null,
+          null
+        ],
+        "input": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "scenario": "before_prepare",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 1,
+        "after_update": [
+          1,
+          1,
+          null
+        ],
+        "input": [
+          1,
+          1,
+          1,
+          2
+        ],
+        "scenario": "after_prepare",
+        "used_recovery_checkpoint": true,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 1,
+        "after_update": [
+          2,
+          1,
+          null
+        ],
+        "input": [
+          1,
+          1,
+          1,
+          3
+        ],
+        "scenario": "after_tentative",
+        "used_recovery_checkpoint": true,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 2,
+        "after_update": [
+          2,
+          null,
+          null
+        ],
+        "input": [
+          1,
+          1,
+          0,
+          4
+        ],
+        "scenario": "after_commit",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 1,
+        "after_update": [
+          2,
+          1,
+          null
+        ],
+        "input": [
+          1,
+          1,
+          1,
+          3
+        ],
+        "scenario": "after_recovery_write",
+        "used_recovery_checkpoint": true,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 3,
+        "after_update": [
+          3,
+          null,
+          3
+        ],
+        "input": [
+          1,
+          2,
+          0,
+          0
+        ],
+        "scenario": "ordinary_success",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 2,
+        "after_update": [
+          2,
+          null,
+          2
+        ],
+        "input": [
+          1,
+          2,
+          1,
+          0
+        ],
+        "scenario": "ordinary_failure",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 2,
+        "after_update": [
+          2,
+          null,
+          2
+        ],
+        "input": [
+          0,
+          2,
+          1,
+          0
+        ],
+        "scenario": "missing_journal_admission",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 3,
+        "after_update": [
+          3,
+          null,
+          3
+        ],
+        "input": [
+          1,
+          2,
+          1,
+          0
+        ],
+        "scenario": "ignore_undo_control",
+        "used_recovery_checkpoint": false,
+        "variant": "ignore_undo"
+      },
+      {
+        "after_recovery": 2,
+        "after_update": [
+          3,
+          2,
+          2
+        ],
+        "input": [
+          1,
+          2,
+          1,
+          0
+        ],
+        "scenario": "return_only_control",
+        "used_recovery_checkpoint": true,
+        "variant": "return_only"
+      },
+      {
+        "after_recovery": 2,
+        "after_update": [
+          2,
+          null,
+          null
+        ],
+        "input": [
+          1,
+          2,
+          1,
+          1
+        ],
+        "scenario": "before_prepare",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 2,
+        "after_update": [
+          2,
+          2,
+          null
+        ],
+        "input": [
+          1,
+          2,
+          1,
+          2
+        ],
+        "scenario": "after_prepare",
+        "used_recovery_checkpoint": true,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 2,
+        "after_update": [
+          3,
+          2,
+          null
+        ],
+        "input": [
+          1,
+          2,
+          1,
+          3
+        ],
+        "scenario": "after_tentative",
+        "used_recovery_checkpoint": true,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 3,
+        "after_update": [
+          3,
+          null,
+          null
+        ],
+        "input": [
+          1,
+          2,
+          0,
+          4
+        ],
+        "scenario": "after_commit",
+        "used_recovery_checkpoint": false,
+        "variant": "reference"
+      },
+      {
+        "after_recovery": 2,
+        "after_update": [
+          3,
+          2,
+          null
+        ],
+        "input": [
+          1,
+          2,
+          1,
+          3
+        ],
+        "scenario": "after_recovery_write",
+        "used_recovery_checkpoint": true,
+        "variant": "reference"
+      }
+    ],
+    "pending_histories": 12,
+    "receipt_sha256": "2895c67c618507ba0edb76fa5d0de2c641a8d96e624273fb3f9e00c4a84c3bdf"
+  },
+  "native_inputs_per_variant_per_mode": 39,
+  "native_variants": 3,
+  "proof": {
+    "accepted": {
+      "subjects": {
+        "ignore_undo": {
+          "body": "verified",
+          "counts": {
+            "O1": 0,
+            "O2": 3
+          },
+          "ledger": [
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                2
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                3
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                4
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "input": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                2
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                3
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                5
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                6
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                2,
+                2
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                2
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                3
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                4
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "input": [
+                1,
+                1,
+                1,
+                0
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                2,
+                2
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                2
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                3
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                5
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                6
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                0
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                3,
+                3
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                2
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                3
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                4
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "input": [
+                1,
+                2,
+                1,
+                0
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                3,
+                3
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                2
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                3
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                5
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                6
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                2,
+                null
+              ]
+            }
+          ],
+          "refinement": "verified"
+        },
+        "reference": {
+          "body": "verified",
+          "counts": {
+            "O1": 0,
+            "O2": 0
+          },
+          "ledger": [
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                2
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                3
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                4
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                2
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                3
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                5
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                6
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                2,
+                2
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                2
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                3
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                4
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                0
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                2
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                3
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                5
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                6
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                0
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                3,
+                3
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                2
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                3
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                4
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                0
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                2,
+                2
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                2
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                3
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                5
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                6
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                2,
+                null
+              ]
+            }
+          ],
+          "refinement": "verified"
+        },
+        "return_only": {
+          "body": "verified",
+          "counts": {
+            "O1": 0,
+            "O2": 3
+          },
+          "ledger": [
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                2
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                3
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                4
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "input": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                1,
+                0
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                2
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                3
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                5
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                6
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                2,
+                2
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                2
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                3
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                4
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "input": [
+                1,
+                1,
+                1,
+                0
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                2
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                3
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                5
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                6
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                0
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                3,
+                3
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                2
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                3
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                4
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "input": [
+                1,
+                2,
+                1,
+                0
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                3,
+                2
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                2
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                3
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                5
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                6
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                2,
+                null
+              ]
+            }
+          ],
+          "refinement": "verified"
+        }
+      },
+      "witness": null
+    },
+    "ignore_undo_full": {
+      "subjects": {
+        "ignore_undo": {
+          "body": "error",
+          "counts": {
+            "O1": 0,
+            "O2": 3
+          },
+          "ledger": [
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                2
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                3
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                4
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "input": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                2
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                3
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                5
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                6
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                2,
+                2
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                2
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                3
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                4
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "input": [
+                1,
+                1,
+                1,
+                0
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                2,
+                2
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                2
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                3
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                5
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                6
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                0
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                3,
+                3
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                2
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                3
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                4
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "input": [
+                1,
+                2,
+                1,
+                0
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                3,
+                3
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                2
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                3
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                5
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                6
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                2,
+                null
+              ]
+            }
+          ],
+          "refinement": "verified"
+        }
+      },
+      "witness": {
+        "expected": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "input": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "observed": [
+          0,
+          1,
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    "return_only_full": {
+      "subjects": {
+        "return_only": {
+          "body": "error",
+          "counts": {
+            "O1": 0,
+            "O2": 3
+          },
+          "ledger": [
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                2
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                3
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                4
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "input": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                1,
+                0
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                2
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                3
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                5
+              ],
+              "observed": [
+                0,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                6
+              ],
+              "observed": [
+                0,
+                1,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                2,
+                2
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                2
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                3
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                4
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "input": [
+                1,
+                1,
+                1,
+                0
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                2,
+                1
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                2
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                3
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                5
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                6
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                0
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                3,
+                3
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                2
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                3
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                4
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": false,
+              "input": [
+                1,
+                2,
+                1,
+                0
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                3,
+                2
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                2
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                3
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                5
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                6
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                2,
+                null
+              ]
+            }
+          ],
+          "refinement": "verified"
+        }
+      },
+      "witness": {
+        "expected": [
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "input": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "observed": [
+          0,
+          1,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    "wrong_prior_o1": {
+      "subjects": {
+        "wrong_prior": {
+          "body": "error",
+          "counts": {
+            "O1": 27,
+            "O2": 27
+          },
+          "ledger": [
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                0,
+                0,
+                2
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                0,
+                0,
+                3
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                0,
+                0,
+                4
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                1,
+                1
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                0,
+                1,
+                2
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                0,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                0,
+                1,
+                3
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                0,
+                1,
+                5
+              ],
+              "observed": [
+                1,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                0,
+                1,
+                6
+              ],
+              "observed": [
+                1,
+                1,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                2,
+                2
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                1,
+                0,
+                2
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                1,
+                0,
+                3
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                1,
+                0,
+                4
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                1,
+                1,
+                0
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                2,
+                2
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                1,
+                1,
+                2
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                1,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                1,
+                1,
+                3
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                1,
+                1,
+                5
+              ],
+              "observed": [
+                2,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                1,
+                1,
+                6
+              ],
+              "observed": [
+                2,
+                1,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                2,
+                0,
+                0
+              ],
+              "observed": [
+                3,
+                1,
+                0,
+                3,
+                3
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                0,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                2,
+                0,
+                2
+              ],
+              "observed": [
+                3,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                2,
+                0,
+                3
+              ],
+              "observed": [
+                3,
+                1,
+                1,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                2,
+                0,
+                4
+              ],
+              "observed": [
+                3,
+                1,
+                0,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                2,
+                1,
+                0
+              ],
+              "observed": [
+                3,
+                1,
+                0,
+                3,
+                3
+              ]
+            },
+            {
+              "O1": true,
+              "O2": true,
+              "input": [
+                1,
+                2,
+                1,
+                1
+              ],
+              "observed": [
+                0,
+                0,
+                0,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                2,
+                1,
+                2
+              ],
+              "observed": [
+                3,
+                1,
+                1,
+                2,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                2,
+                1,
+                3
+              ],
+              "observed": [
+                3,
+                1,
+                1,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                2,
+                1,
+                5
+              ],
+              "observed": [
+                3,
+                1,
+                1,
+                3,
+                null
+              ]
+            },
+            {
+              "O1": false,
+              "O2": false,
+              "input": [
+                1,
+                2,
+                1,
+                6
+              ],
+              "observed": [
+                3,
+                1,
+                0,
+                3,
+                null
+              ]
+            }
+          ],
+          "refinement": "verified"
+        }
+      },
+      "witness": {
+        "expected": [
+          0,
+          1,
+          1,
+          0,
+          null
+        ],
+        "input": [
+          1,
+          0,
+          0,
+          2
+        ],
+        "observed": [
+          1,
+          1,
+          1,
+          0,
+          null
+        ]
+      }
+    }
+  }
+}

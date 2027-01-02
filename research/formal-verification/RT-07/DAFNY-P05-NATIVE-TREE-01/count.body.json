@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    if root < 0i64 { return 0u64; }\n    unsafe {\n        let left = *c_offset(cells, root * 2i64);\n        let right = *c_offset(cells, root * 2i64 + 1i64);\n        1u64 + PACKAGE::count(cells, left) + PACKAGE::count(cells, right)\n    }\n}\n"
+}

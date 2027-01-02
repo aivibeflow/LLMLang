@@ -1,0 +1,559 @@
+{
+  "bazel": {
+    "distinct_input_roots": 4,
+    "outputs": {
+      "baseline": {
+        "host_paths": 14,
+        "native": [
+          14,
+          66,
+          67,
+          68,
+          128
+        ]
+      },
+      "header": {
+        "host_paths": 14,
+        "native": [
+          23,
+          75,
+          76,
+          77,
+          137
+        ]
+      },
+      "registry": {
+        "host_paths": 14,
+        "native": [
+          13,
+          65,
+          66,
+          67,
+          127
+        ]
+      },
+      "tool": {
+        "host_paths": 20,
+        "native": [
+          14,
+          66,
+          67,
+          68,
+          128
+        ]
+      }
+    },
+    "revoked_fallback": true
+  },
+  "census": {
+    "claim_classes": {
+      "conditional": 1,
+      "experiment": 27,
+      "model": 3,
+      "receipt": 12,
+      "unavailable": 7
+    },
+    "claims": [
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/RECORD-CLAIM-REUSE-01/evidence-37.json",
+        "evidence_git_blob": "0dd7dc41cd451ea3bb38aceb2abf0b8bb7c77c94",
+        "line": 51,
+        "line_sha256": "0ebc82a6b5098c5322549bf0dc0e0341d4632ba02fd47edb58c84dce52bb6de5",
+        "path": "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/RECORD-CLAIM-REUSE-01/evidence-37.json",
+        "evidence_git_blob": "0dd7dc41cd451ea3bb38aceb2abf0b8bb7c77c94",
+        "line": 52,
+        "line_sha256": "5699e96c5526e110a7ec4d70122ab20436518673d83d66e962a63023c657bdc8",
+        "path": "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md"
+      },
+      {
+        "class": "receipt",
+        "evidence": "research/formal-verification/RT-33/RECORD-CLAIM-REUSE-01/evidence-37.json",
+        "evidence_git_blob": "0dd7dc41cd451ea3bb38aceb2abf0b8bb7c77c94",
+        "line": 61,
+        "line_sha256": "8c7808d2ef3823678d7e98d008f6468520a209facfdfa6b045815672de5c46d8",
+        "path": "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/RECORD-CLAIM-REUSE-01/evidence-91.json",
+        "evidence_git_blob": "b13829a395ef225b89a3925bc717818e7db9719d",
+        "line": 55,
+        "line_sha256": "003ba60e67b07c14123f48d877766589c5cc5401c40c574f8e7c9e2b59f2b6a6",
+        "path": "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/SMT-PARALLEL-CACHE-REVISION-01/evidence.json",
+        "evidence_git_blob": "681185dc5989e887fc47b5662f7ff0a23f7bd70e",
+        "line": 31,
+        "line_sha256": "01037720ad2d49714acdd40bb66a8afabdf563044c5346da3b01e980b3c0da17",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/SMT-PARALLEL-CACHE-REVISION-01/evidence.json",
+        "evidence_git_blob": "681185dc5989e887fc47b5662f7ff0a23f7bd70e",
+        "line": 32,
+        "line_sha256": "c66aeab4d9a7f980d4f2c7fadee5c5e2fb069ab4fda791ef0b63aa3997c9094d",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/SMT-PARALLEL-CACHE-REVISION-01/evidence.json",
+        "evidence_git_blob": "681185dc5989e887fc47b5662f7ff0a23f7bd70e",
+        "line": 33,
+        "line_sha256": "4ff2d11319cd23dcad12719db17cc3ed45bcf8c14e2af1a27a6c32bcac18d513",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md"
+      },
+      {
+        "class": "receipt",
+        "evidence": "research/formal-verification/RT-33/SMT-PARALLEL-CACHE-REVISION-01/timing-37.json",
+        "evidence_git_blob": "008f8f74a4d148ae9a3f6cd2a411338e8c209ab6",
+        "line": 41,
+        "line_sha256": "537adb119a967dc72f2ec3fe40ad065db3b830f8b4737baa7b1308c339616df5",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-PARALLEL-CACHE-REVISION.md"
+      },
+      {
+        "class": "model",
+        "evidence": "research/formal-verification/RT-33/SMT-SHARED-FUNCTION-LIA-01/evidence.json",
+        "evidence_git_blob": "733328a667d8326ce27ddede0ac850ccee9e3c1d",
+        "line": 33,
+        "line_sha256": "778d4ce7d65b84daab695d72f5cea57fea06e05eb9ee67c9d51a8fcdefb886c0",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/SMT-SHARED-FUNCTION-LIA-01/raw.json",
+        "evidence_git_blob": "399a7f70c1f528fb7c1169493da06cc14a12ea88",
+        "line": 34,
+        "line_sha256": "45d375c77a4df59d6c9f90663bfb24c57301df6cf0d5c733e3308028ab0fb6bd",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/SMT-SHARED-FUNCTION-LIA-01/raw.json",
+        "evidence_git_blob": "399a7f70c1f528fb7c1169493da06cc14a12ea88",
+        "line": 49,
+        "line_sha256": "074148147429b85d42b2ba6bb7f6492d87e2e1836b7d586b1a8d1653667c2069",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/SMT-SHARED-FUNCTION-LIA-01/raw.json",
+        "evidence_git_blob": "399a7f70c1f528fb7c1169493da06cc14a12ea88",
+        "line": 50,
+        "line_sha256": "27c5b94cc177955727a00846937633c16a9eeb9e53ba326b3c980b6ad8ae1973",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md"
+      },
+      {
+        "class": "unavailable",
+        "evidence": "research/formal-verification/RT-33/SMT-SHARED-FUNCTION-LIA-01/evidence.json",
+        "evidence_git_blob": "733328a667d8326ce27ddede0ac850ccee9e3c1d",
+        "line": 52,
+        "line_sha256": "58e17af649794ef25d552a91a427bb5a825c48580132d850c0dcdf89750ece7a",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/SMT-TYPED-RESOURCE-01/evidence-37.json",
+        "evidence_git_blob": "0444d3e22e6f1265a4333495d96962b6182749c8",
+        "line": 51,
+        "line_sha256": "5a2e72bcc7b0cb8f51f8df30a5d11fecc5164c528c51340c7dd8aeb039d8a843",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/SMT-TYPED-RESOURCE-01/evidence-91.json",
+        "evidence_git_blob": "0444d3e22e6f1265a4333495d96962b6182749c8",
+        "line": 52,
+        "line_sha256": "17fa1e9e221926eb6023947c3a59fda7f822007a6d3a37e7dde5ad14b792e1f8",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md"
+      },
+      {
+        "class": "unavailable",
+        "evidence": "research/formal-verification/RT-33/SMT-TYPED-RESOURCE-01/direct-control-protocol.json",
+        "evidence_git_blob": "8cc79199d33623fb8d5efd1fef0da42c7364645d",
+        "line": 60,
+        "line_sha256": "dc3627f915b6f10460b297e389bfca0225e4b41e3c4e12886489a42ad804ffef",
+        "path": "research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/VCG-COMPOSITION-PHASE-01/timings-37.json",
+        "evidence_git_blob": "acd0553b2a5eb9778bd8357d40ace6cf66ced1ca",
+        "line": 56,
+        "line_sha256": "f6f1c7444ee8346e330808f886154fee381711d5b751ee77b7c9ad68e7fc3c00",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/VCG-COMPOSITION-PHASE-01/timings-37.json",
+        "evidence_git_blob": "acd0553b2a5eb9778bd8357d40ace6cf66ced1ca",
+        "line": 57,
+        "line_sha256": "679ca4955c5faa5183527e23ad4814d92604eee747ad866bac41686189bbbde8",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/VCG-COMPOSITION-PHASE-01/timings-91.json",
+        "evidence_git_blob": "269c1091f7ef5500517c264d5cbd18c4da76e513",
+        "line": 60,
+        "line_sha256": "26744dbad90d90636e58513427ced2d0e7432ec246173e718f65e315b37d67a4",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md"
+      },
+      {
+        "class": "unavailable",
+        "evidence": "research/formal-verification/RT-33/VCG-COMPOSITION-PHASE-01/timings-37.json",
+        "evidence_git_blob": "acd0553b2a5eb9778bd8357d40ace6cf66ced1ca",
+        "line": 75,
+        "line_sha256": "c7380c7350610b84f867e50521138153727522366a71a384f2aaaafc311ff36c",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/VCG-COMPOSITION-PHASE-01/certificates.json",
+        "evidence_git_blob": "cdc5f1fce1c8383d2d801a88e86dfd04987bf3c9",
+        "line": 86,
+        "line_sha256": "7762aa671fdd0b9640ac5e93c6ee020600d8a16911968622351e4c97430c4295",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/VCG-CROSS-PARENT-WRITES-01/raw-37.json",
+        "evidence_git_blob": "ee56c18c866f26756f59ace5fea378f70e261a29",
+        "line": 36,
+        "line_sha256": "29737f28f458b944d5263c4195a1f1761762f5634b016e9fa57519df2048a007",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md"
+      },
+      {
+        "class": "model",
+        "evidence": "research/formal-verification/RT-33/VCG-CROSS-PARENT-WRITES-01/audit-37.json",
+        "evidence_git_blob": "977bd3c438c94ceb52cdf0105eec5c7ff9817e4b",
+        "line": 37,
+        "line_sha256": "97fa2afbe48c5f7fa1aa2ac36678405c83b3b5ba6fa406d81959944bfd86ce1d",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md"
+      },
+      {
+        "class": "model",
+        "evidence": "research/formal-verification/RT-33/VCG-CROSS-PARENT-WRITES-01/audit-91.json",
+        "evidence_git_blob": "ced6e8840f28fa1b61e573c69003f4b66831a18a",
+        "line": 39,
+        "line_sha256": "74eeb2861c32c32cc34e07aaf669102fd83ba838470685e33505abd7a8e7b330",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-CROSS-PARENT-WRITES.md"
+      },
+      {
+        "class": "receipt",
+        "evidence": "research/formal-verification/RT-33/VCG-MIGRATION-EVIDENCE-REVIEW-01/coverage.json",
+        "evidence_git_blob": "0346d0ac23e2c30a590b28f4df9662aad22fe5cf",
+        "line": 16,
+        "line_sha256": "0e713cf1261b07fc0fb60fbe76f2ac0b56fb7e3d14a6b46da3d3dde1a11bb4d6",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md"
+      },
+      {
+        "class": "conditional",
+        "evidence": "research/formal-verification/RT-33/VCG-MIGRATION-EVIDENCE-REVIEW-01/live-37.json.gz",
+        "evidence_git_blob": "00fdee7e10cf64e55e47d4590d740ca2fbf006e2",
+        "line": 51,
+        "line_sha256": "24a249058d8cc0093462b670774d3478b71af8b95a2d93d1973807d96ae22fb1",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/formal-verification/RT-33/VCG-MIGRATION-EVIDENCE-REVIEW-01/live-37.json.gz",
+        "evidence_git_blob": "00fdee7e10cf64e55e47d4590d740ca2fbf006e2",
+        "line": 7,
+        "line_sha256": "9435831974d3ca6a5bc4ae8747d81bc65549e3f0123193fc02464278b3e8100c",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md"
+      },
+      {
+        "class": "unavailable",
+        "evidence": "research/formal-verification/RT-33/VCG-MIGRATION-EVIDENCE-REVIEW-01/coverage.json",
+        "evidence_git_blob": "0346d0ac23e2c30a590b28f4df9662aad22fe5cf",
+        "line": 12,
+        "line_sha256": "a41fba985e77d686b68d9669a4040bf64dfc7bfcb01f343943bfbb0b10f8b36b",
+        "path": "research/formal-verification/RT-33/RT-33-VCG-MIGRATION-EVIDENCE-REVIEW.md"
+      },
+      {
+        "class": "receipt",
+        "evidence": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/raw-observation.json",
+        "evidence_git_blob": "f715e32ca62c55c76eb1a337d3dc6fba82a97111",
+        "line": 68,
+        "line_sha256": "c4bf1e9ab2db4959449dbc219d21a8dc4f040fe79fa3455b807955da5f06058e",
+        "path": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/raw-observation.json",
+        "evidence_git_blob": "f715e32ca62c55c76eb1a337d3dc6fba82a97111",
+        "line": 84,
+        "line_sha256": "039fabe2ce25bdc7de83f40565c7cf5b6c053ac0115fbd12e501f942e1872550",
+        "path": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/raw-observation.json",
+        "evidence_git_blob": "f715e32ca62c55c76eb1a337d3dc6fba82a97111",
+        "line": 85,
+        "line_sha256": "2804dff10c089d647d433447ae737940051e521f49ae799ea76151ca280de73f",
+        "path": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/coarse-observation.json",
+        "evidence_git_blob": "642f8d5032b11a9cbececaf1dc671fadd616f9c4",
+        "line": 98,
+        "line_sha256": "a6afe5ea736773c05bc635b88c64f755718bcaebba44fdcdee0ac3125c26af6f",
+        "path": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md"
+      },
+      {
+        "class": "unavailable",
+        "evidence": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/evidence.json",
+        "evidence_git_blob": "855750b7a874da1e14ea1ad539086f96bb03375c",
+        "line": 87,
+        "line_sha256": "8ed3bac3476b9df360cdfac516fad690b3a44d02d9ce1d28332b64dfd519ba6f",
+        "path": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md"
+      },
+      {
+        "class": "receipt",
+        "evidence": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/raw-observation.json",
+        "evidence_git_blob": "9a61a57ba25fa82823456c99ce05010578408e4a",
+        "line": 58,
+        "line_sha256": "ffb5b034fd5cd5a8c7e10c88edaff9068e26a3e75f3e7906c2709cc99683273b",
+        "path": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/raw-observation.json",
+        "evidence_git_blob": "9a61a57ba25fa82823456c99ce05010578408e4a",
+        "line": 59,
+        "line_sha256": "28f13c6af56e64aadd8d50a66fa2378c6f817d9bff70a0ee78ca8f1ae4b36fe5",
+        "path": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/raw-observation.json",
+        "evidence_git_blob": "9a61a57ba25fa82823456c99ce05010578408e4a",
+        "line": 60,
+        "line_sha256": "e8337c4f87d55ec47bbc96e830787fd60cd4c96c11610406e68061033ea9126e",
+        "path": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md"
+      },
+      {
+        "class": "receipt",
+        "evidence": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/evidence.json",
+        "evidence_git_blob": "16919c98fa34027e03d4a29751f74ecaca96b548",
+        "line": 61,
+        "line_sha256": "83d68643b21c71d876b57ca4d2f170fb60b4343584581a9ef39f42a1f20a1a33",
+        "path": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md"
+      },
+      {
+        "class": "receipt",
+        "evidence": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/raw-observation.json",
+        "evidence_git_blob": "9a61a57ba25fa82823456c99ce05010578408e4a",
+        "line": 42,
+        "line_sha256": "13d8adea1c1267d19d1818743a388ca92d4d7298b6bbabe5c8de5ed60829060a",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md"
+      },
+      {
+        "class": "receipt",
+        "evidence": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/raw-observation.json",
+        "evidence_git_blob": "f715e32ca62c55c76eb1a337d3dc6fba82a97111",
+        "line": 127,
+        "line_sha256": "b2bbf3e13734409b752c16a65c44a757cc46c2330a5017583dd3d384fcc80ade",
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/toolchain-and-collaboration/RT-11/ACTION-BAZEL-CONSUMER-01/replay.json",
+        "evidence_git_blob": "cb05738b1660e7edeeb766ab62ead9536019cb64",
+        "line": 42,
+        "line_sha256": "fdaadf4a3566c586a04c723da5dbc35843fdc5c4a5887bb7a5f9321878b9cd82",
+        "path": "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-BAZEL-CONSUMER.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/toolchain-and-collaboration/RT-11/ACTION-BAZEL-CONSUMER-01/replay.json",
+        "evidence_git_blob": "cb05738b1660e7edeeb766ab62ead9536019cb64",
+        "line": 31,
+        "line_sha256": "59fb99164c5f58d11e06e1a35e669ae4db639ff04558abdb855db82bf359e8a3",
+        "path": "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-BAZEL-CONSUMER.md"
+      },
+      {
+        "class": "receipt",
+        "evidence": "research/toolchain-and-collaboration/RT-11/ACTION-BAZEL-CONSUMER-01/replay.json",
+        "evidence_git_blob": "cb05738b1660e7edeeb766ab62ead9536019cb64",
+        "line": 44,
+        "line_sha256": "7cfa8e73c1ae4dad1f834ca1c565ed6e61ddc0d4a52d6ec6aebed4ab21a66f95",
+        "path": "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-BAZEL-CONSUMER.md"
+      },
+      {
+        "class": "receipt",
+        "evidence": "research/toolchain-and-collaboration/RT-11/ACTION-BAZEL-CONSUMER-01/replay.json",
+        "evidence_git_blob": "cb05738b1660e7edeeb766ab62ead9536019cb64",
+        "line": 46,
+        "line_sha256": "ba44e3773f5a47f5bd78cfa2f4858a04dc538289da54be76feb6706f394dced7",
+        "path": "research/toolchain-and-collaboration/RT-11/RT-11-ACTION-BAZEL-CONSUMER.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/toolchain-and-collaboration/RT-11/ORDINARY-RUSTC-METADATA-CONSUMER-01/replay.json",
+        "evidence_git_blob": "a525c732d8cd644e282281f81df5f6dbc4b5bc47",
+        "line": 42,
+        "line_sha256": "5efd809842398531c008f31b89705009d6674235e9cd2ee8c842d26e6f7c8131",
+        "path": "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md"
+      },
+      {
+        "class": "receipt",
+        "evidence": "research/toolchain-and-collaboration/RT-11/ORDINARY-RUSTC-METADATA-CONSUMER-01/replay.json",
+        "evidence_git_blob": "a525c732d8cd644e282281f81df5f6dbc4b5bc47",
+        "line": 50,
+        "line_sha256": "502e1e23cf437921003ee289ab1fcf9d446b539c0dfd53963def496264d3e15a",
+        "path": "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md"
+      },
+      {
+        "class": "unavailable",
+        "evidence": "research/toolchain-and-collaboration/RT-11/ORDINARY-RUSTC-METADATA-CONSUMER-01/summary.json",
+        "evidence_git_blob": "191d81b27294f0f434fce1596908f60fd42efc27",
+        "line": 11,
+        "line_sha256": "2f710c4c17d9a2c956ec3058f38cf5c263387b0b32d594b8c2a26a73cad4c7eb",
+        "path": "research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/toolchain-and-collaboration/RT-19/TRACKED-IMPORT-RESTART-01/evidence-37.json",
+        "evidence_git_blob": "5f9862450ec3ce2623e0120f3f32fe3fa568764b",
+        "line": 56,
+        "line_sha256": "e71c6a9b4983ddf494cb3b3b5edb83fff8bcc11c2fd31db3e050b47d549d80d4",
+        "path": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md"
+      },
+      {
+        "class": "experiment",
+        "evidence": "research/toolchain-and-collaboration/RT-19/TRACKED-IMPORT-RESTART-01/evidence-91.json",
+        "evidence_git_blob": "d97122be78530d10c8cc96616c3f87922960e746",
+        "line": 58,
+        "line_sha256": "e5f35d9230149004f52675cd4b4f196bf9144946ae9dacce6f414b3e603cec46",
+        "path": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md"
+      },
+      {
+        "class": "receipt",
+        "evidence": "research/toolchain-and-collaboration/RT-19/TRACKED-IMPORT-RESTART-01/audit.json",
+        "evidence_git_blob": "6a94b684ebe364a1215b3e4c9aa1112cb8a35d60",
+        "line": 61,
+        "line_sha256": "3e5c946883d938b3e533ec8c122e3b2bdaef643195c623ed862c155666a38ce5",
+        "path": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md"
+      },
+      {
+        "class": "unavailable",
+        "evidence": "research/toolchain-and-collaboration/RT-19/TRACKED-IMPORT-RESTART-01/evidence-37.json",
+        "evidence_git_blob": "5f9862450ec3ce2623e0120f3f32fe3fa568764b",
+        "line": 21,
+        "line_sha256": "78bc966176fe3343c1678e4fee693552d793280d25bd2b4bc84cb01924e631f0",
+        "path": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md"
+      }
+    ],
+    "report_roster": 13,
+    "unflagged_claim_groups": 12,
+    "unflagged_reports": [
+      "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md",
+      "research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md",
+      "research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md"
+    ],
+    "warnings": 72
+  },
+  "kernel": {
+    "combined_observer": {
+      "combined": {
+        "coarse_endpoints": [],
+        "detailed_endpoints": [
+          "boot_node",
+          "user_probe"
+        ],
+        "init_sipi_tick_delta_coarse": 0,
+        "init_sipi_tick_delta_detailed": 5,
+        "vmxon_instruction_advances_by_cpu": {
+          "0": 6,
+          "1": 6
+        }
+      },
+      "verification-control": {
+        "coarse_endpoints": [
+          "boot_node",
+          "user_probe"
+        ],
+        "detailed_endpoints": [
+          "boot_node",
+          "user_probe"
+        ],
+        "init_sipi_tick_delta_coarse": 5,
+        "init_sipi_tick_delta_detailed": 5,
+        "vmxon_instruction_advances_by_cpu": {}
+      }
+    },
+    "fs_runs": 4
+  },
+  "metadata": {
+    "distinct_executable_groups": 2,
+    "executed": 6,
+    "refusals": {
+      "E0432": 1,
+      "E0460": 2
+    },
+    "rmeta_delta_bytes": 1792,
+    "root_offset_delta_bytes": 1791
+  },
+  "python": "3.12.14",
+  "restart": {
+    "git_spg_agreements": 16,
+    "sequences": 4,
+    "stale_refusals": 4,
+    "tracked_files": 752,
+    "workspaces": 8
+  },
+  "revision": "ee8451e2919dfa917ed6f3fb5e605456544cc9e3",
+  "verification": {
+    "bounded_checks": {
+      "37": {
+        "finite_max_violations": {
+          "negative_parent": 15,
+          "redirected": 3,
+          "reference": 0,
+          "reordered": 3
+        },
+        "repeat_solver_calls": [
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "91": {
+        "finite_max_violations": {
+          "negative_parent": 15,
+          "redirected": 3,
+          "reference": 0,
+          "reordered": 3
+        },
+        "repeat_solver_calls": [
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "managed_groups": 8,
+    "scalar_assumption_rows": {
+      "PROVED_UNDER_ASSUMPTION": 6
+    },
+    "scalar_direct_z3_checks": 21,
+    "selected_passes": 5,
+    "selected_scenarios": 6,
+    "whole_groups_qualified": 0
+  }
+}

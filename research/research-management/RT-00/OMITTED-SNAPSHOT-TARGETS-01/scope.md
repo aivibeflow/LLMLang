@@ -1,0 +1,6 @@
+# RT-00-OMITTED-SNAPSHOT-TARGETS-01 scope
+
+- Registry `corpus-reconciliation/c5`. Applicability pin `43719a62c5b5cff242d2fcdf4b929611cf0b4f87`.
+- Reconstruct the complete previously reported cohort of OCI and Alive2 dangling relative occurrences in the locally copied Markdown files. Compare exact source blob and line, normalized local absence, declared upstream repository/revision, and exact upstream path/blob or unresolved disposition. Exclude first-party links and upstream site-root/URL links, which are separate cohorts.
+- For each referenced Markdown fragment, verify against the exact target text at the declared upstream revision if available. Check this independently through another renderer or direct heading/explicit-anchor reading. An absent pinned target, conflicting blob, nonresolving fragment, or falsely reduced occurrence population falsifies a scope claim. Media acquire Git tree metadata only.
+- Inspect which LLMLang claims depend on the copied files and compare the actual shipped snapshot and historical Alive2 build inputs. Do not substitute later upstream contents, download resources into the project reference tree, infer license sufficiency for redistribution, or claim compiled/proof coverage from a documentation copy. Keep c5 open outside the named cohort.

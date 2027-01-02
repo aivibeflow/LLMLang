@@ -1,0 +1,1830 @@
+{
+  "schema": "llmlang.rt00.changed-role-queue-replay.v1",
+  "runtime": {
+    "git": "git version 2.56.1",
+    "python": "3.12.14"
+  },
+  "sources": {
+    "original_audit_tree": "548182a67afac67c0403c7bef5a7cd84cff821f0",
+    "manifest_in_audit_tree": {
+      "mode": "100644",
+      "blob": "e75fb8d1dddc339173386d08b7b88f787e8177e5",
+      "bytes": 512929
+    },
+    "manifest_source_label": "9135dfbe7724e12f2bbd664b53d860ec2f428d8b",
+    "different_manifest_at_source_label": "fe350e2edee90749716bf3a81459fa19857ef42d",
+    "original_reconciliation": "cd99cef56f51d4811b1b1b6010d7f3bfa768e08f",
+    "reconciled_manifest_blob": "991cd1fa44a09528a1b63fdce4aceb80cb006b00",
+    "mounted_manifest_and_thematic_baseline": "35078012d728f21b054bc90e4715fd7ffc1104f7",
+    "thematic_publication": "6ea8f0891190b9c3029a879fd1f7fa61fb84d7b8",
+    "current_checkpoint": "9681fe4440fd0113485a8b3e98f682af66f91681",
+    "current_manifest_label": "b347719bfcb27813b181e52af52e5474debcf65b",
+    "other_review_at_current_checkpoint": "567a57feee0a105e477ee0bc3e8b5211c04e3f4f"
+  },
+  "original_comparison": {
+    "entries": 785,
+    "records": 610,
+    "unlisted_entries": 175,
+    "entries_absent_from_tree": 0,
+    "stale_records": 24
+  },
+  "source_label_control_comparison": {
+    "entries": 785,
+    "records": 609,
+    "unlisted_entries": 176,
+    "entries_absent_from_tree": 0,
+    "stale_records": 24
+  },
+  "historical_non_authoritative_note": "17 existing paths changed since prior manifest; their exact Git metadata is current, while role metadata remains based on prior review. The 160 new path records have first-pass individual role and RT/stage mappings.",
+  "counts": {
+    "records": 24,
+    "move_edges": [
+      14,
+      14,
+      2
+    ],
+    "records_with_new_traceability": 3,
+    "later_changed": 12,
+    "later_identity_stale": 8,
+    "overlap_with_95_b11_rows": 5
+  },
+  "records": [
+    {
+      "original_path": "research/LLMLang-CONCEPT.md",
+      "prior_record_identity": {
+        "blob": "8b78b3ccbc0912c9e91b40618a7573f4b2c9f957",
+        "bytes": 66128
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "869f5dcc4b40d786ceab4c5fdcb33328a7c464d1",
+        "bytes": 41633
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "869f5dcc4b40d786ceab4c5fdcb33328a7c464d1",
+        "bytes": 41633
+      },
+      "move_edges": [
+        {
+          "parent": "d37245f80ade33b2d4d5d0186381beadb75620df",
+          "child": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "before_path": "research/LLMLang-CONCEPT.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "e2b602cc19aa45d0a754128acf8e2bdbf69e42fb",
+            "bytes": 43991
+          },
+          "after_path": "research/RT-01/LLMLang-CONCEPT.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "169878d674815bb351775caa11e973f62c779ddf",
+            "bytes": 44027
+          }
+        },
+        {
+          "parent": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "child": "1a5972480c22f534dd00b1c99fd57e0db089e4d5",
+          "before_path": "research/RT-01/LLMLang-CONCEPT.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "169878d674815bb351775caa11e973f62c779ddf",
+            "bytes": 44027
+          },
+          "after_path": "research/language-design/RT-01/LLMLang-CONCEPT.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "2f592de203f5ae38529b8e539f79bf9279b5f1dd",
+            "bytes": 44105
+          }
+        }
+      ],
+      "reviewed_path": "research/language-design/RT-01/LLMLang-CONCEPT.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "2f592de203f5ae38529b8e539f79bf9279b5f1dd",
+        "bytes": 44105
+      },
+      "thematic_category": "research-background-or-design-analysis",
+      "traceability_before": [
+        "RT-01",
+        "RT-03",
+        "RT-04",
+        "RT-05",
+        "RT-14"
+      ],
+      "traceability_after": [
+        "RT-01",
+        "RT-03",
+        "RT-04",
+        "RT-05",
+        "RT-14"
+      ],
+      "plan_stages_after": [
+        1,
+        5,
+        7
+      ],
+      "thematic_traceability_method": "first-pass content/heading/related-document review; see semantic traceability report",
+      "current_traceability_method": "first-pass content/heading/related-document review; see semantic traceability report",
+      "current_manifest_identity": {
+        "blob": "2f592de203f5ae38529b8e539f79bf9279b5f1dd",
+        "bytes": 44105
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "092fc8574c03d9c6aead43214df27c0e5034fecc",
+        "bytes": 45238
+      },
+      "current_manifest_metadata_matches_tree": false,
+      "changed_after_thematic_recheck": true,
+      "current_role_observation": {
+        "introduced_marker": "The accepted [native verification architecture]",
+        "line": 649,
+        "purpose_review": "Concept overview with added references to accepted verification architecture decisions."
+      },
+      "in_separate_b11_review": true
+    },
+    {
+      "original_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LLMLangLogosBinding.lean",
+      "prior_record_identity": {
+        "blob": "825b07fc8f4a7351765bf5d1693c9941a80a7a10",
+        "bytes": 19352
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "f077357f13353437589fb63bb3ff5563af1a2c4a",
+        "bytes": 20942
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "f077357f13353437589fb63bb3ff5563af1a2c4a",
+        "bytes": 20942
+      },
+      "move_edges": [],
+      "reviewed_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/LLMLangLogosBinding.lean",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "f077357f13353437589fb63bb3ff5563af1a2c4a",
+        "bytes": 20942
+      },
+      "thematic_category": "prototype-or-experiment-implementation",
+      "traceability_before": [
+        "RT-07",
+        "RT-08",
+        "RT-09"
+      ],
+      "traceability_after": [
+        "RT-07",
+        "RT-08",
+        "RT-09"
+      ],
+      "plan_stages_after": [
+        2,
+        6
+      ],
+      "thematic_traceability_method": "individual Lean module/build-file or task-audit content review",
+      "current_traceability_method": "individual Lean module/build-file or task-audit content review",
+      "current_manifest_identity": {
+        "blob": "f077357f13353437589fb63bb3ff5563af1a2c4a",
+        "bytes": 20942
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "f077357f13353437589fb63bb3ff5563af1a2c4a",
+        "bytes": 20942
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": false,
+      "current_role_observation": null,
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SourceQueryEnvelope.lean",
+      "prior_record_identity": {
+        "blob": "31e4df896207a254ae961abd6d870ea93424a5cd",
+        "bytes": 6453
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "b30337f32264a93939ff93e0d93b78fc961028c8",
+        "bytes": 9660
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "b30337f32264a93939ff93e0d93b78fc961028c8",
+        "bytes": 9660
+      },
+      "move_edges": [],
+      "reviewed_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SourceQueryEnvelope.lean",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "b30337f32264a93939ff93e0d93b78fc961028c8",
+        "bytes": 9660
+      },
+      "thematic_category": "prototype-or-experiment-implementation",
+      "traceability_before": [
+        "RT-07",
+        "Scenario 34"
+      ],
+      "traceability_after": [
+        "RT-07",
+        "Scenario 34"
+      ],
+      "plan_stages_after": [
+        2
+      ],
+      "thematic_traceability_method": "individual content review of source/test role, imports, paired report and explicit cross-references",
+      "current_traceability_method": "individual content review of source/test role, imports, paired report and explicit cross-references",
+      "current_manifest_identity": {
+        "blob": "c28ea87b53e7edcef9d096da425e6b89e1d9df87",
+        "bytes": 11728
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "c28ea87b53e7edcef9d096da425e6b89e1d9df87",
+        "bytes": 11728
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": true,
+      "current_role_observation": {
+        "introduced_marker": "theorem sourceTypedEnvelope_parts",
+        "line": 120,
+        "purpose_review": "Lean query-envelope module with added wire-name handling and a decomposition theorem."
+      },
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SourceQueryEnvelopeTests.lean",
+      "prior_record_identity": {
+        "blob": "0d33054aa9d73c3cc0f6ed56708e51e81ae90f6d",
+        "bytes": 3367
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "142909bf5d8ebe06d1b44cd858a42be0996dd496",
+        "bytes": 5100
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "142909bf5d8ebe06d1b44cd858a42be0996dd496",
+        "bytes": 5100
+      },
+      "move_edges": [],
+      "reviewed_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SourceQueryEnvelopeTests.lean",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "142909bf5d8ebe06d1b44cd858a42be0996dd496",
+        "bytes": 5100
+      },
+      "thematic_category": "prototype-test-evidence",
+      "traceability_before": [
+        "RT-07",
+        "Scenario 34"
+      ],
+      "traceability_after": [
+        "RT-07",
+        "Scenario 34"
+      ],
+      "plan_stages_after": [
+        2
+      ],
+      "thematic_traceability_method": "individual content review of source/test role, imports, paired report and explicit cross-references",
+      "current_traceability_method": "individual content review of source/test role, imports, paired report and explicit cross-references",
+      "current_manifest_identity": {
+        "blob": "142909bf5d8ebe06d1b44cd858a42be0996dd496",
+        "bytes": 5100
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "142909bf5d8ebe06d1b44cd858a42be0996dd496",
+        "bytes": 5100
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": false,
+      "current_role_observation": null,
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SourceWireRefutation.lean",
+      "prior_record_identity": {
+        "blob": "2f8570700ef03043033bdd68e35582465ab8989c",
+        "bytes": 1084
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "4fa95e5d8a1bbd4d497adcf33ee9553eb32e17be",
+        "bytes": 3674
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "4fa95e5d8a1bbd4d497adcf33ee9553eb32e17be",
+        "bytes": 3674
+      },
+      "move_edges": [],
+      "reviewed_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SourceWireRefutation.lean",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "4fa95e5d8a1bbd4d497adcf33ee9553eb32e17be",
+        "bytes": 3674
+      },
+      "thematic_category": "prototype-or-experiment-implementation",
+      "traceability_before": [
+        "RT-07"
+      ],
+      "traceability_after": [
+        "RT-07"
+      ],
+      "plan_stages_after": [
+        2
+      ],
+      "thematic_traceability_method": "individual content review of source/module role and paired tests or harness",
+      "current_traceability_method": "individual content review of source/module role and paired tests or harness",
+      "current_manifest_identity": {
+        "blob": "4fa95e5d8a1bbd4d497adcf33ee9553eb32e17be",
+        "bytes": 3674
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "4fa95e5d8a1bbd4d497adcf33ee9553eb32e17be",
+        "bytes": 3674
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": false,
+      "current_role_observation": null,
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SourceWireRefutationTests.lean",
+      "prior_record_identity": {
+        "blob": "89b1a300ed660b64856f5af36cbf7270bc05d6ce",
+        "bytes": 3028
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "a68a071b738c957b8cbc5e5b742a1524f295252c",
+        "bytes": 3726
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "a68a071b738c957b8cbc5e5b742a1524f295252c",
+        "bytes": 3726
+      },
+      "move_edges": [],
+      "reviewed_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SourceWireRefutationTests.lean",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "a68a071b738c957b8cbc5e5b742a1524f295252c",
+        "bytes": 3726
+      },
+      "thematic_category": "prototype-test-evidence",
+      "traceability_before": [
+        "RT-07"
+      ],
+      "traceability_after": [
+        "RT-07"
+      ],
+      "plan_stages_after": [
+        2
+      ],
+      "thematic_traceability_method": "individual content review of source/module role and paired tests or harness",
+      "current_traceability_method": "individual content review of source/module role and paired tests or harness",
+      "current_manifest_identity": {
+        "blob": "a68a071b738c957b8cbc5e5b742a1524f295252c",
+        "bytes": 3726
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "a68a071b738c957b8cbc5e5b742a1524f295252c",
+        "bytes": 3726
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": false,
+      "current_role_observation": null,
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/lakefile.lean",
+      "prior_record_identity": {
+        "blob": "0ae5c89d9dde4582603c75db37c5d32e3d56a89c",
+        "bytes": 1076
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "48abb165070030ea89764fbb50fd8bbfa1180e45",
+        "bytes": 1143
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "48abb165070030ea89764fbb50fd8bbfa1180e45",
+        "bytes": 1143
+      },
+      "move_edges": [],
+      "reviewed_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/lakefile.lean",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "ed9a3a13868a729a248d4bd39b9323129f17fd94",
+        "bytes": 1168
+      },
+      "thematic_category": "prototype-or-experiment-implementation",
+      "traceability_before": [
+        "RT-07",
+        "RT-09"
+      ],
+      "traceability_after": [
+        "RT-07",
+        "RT-09"
+      ],
+      "plan_stages_after": [
+        2,
+        6
+      ],
+      "thematic_traceability_method": "individual Lean module/build-file or task-audit content review",
+      "current_traceability_method": "individual Lean module/build-file or task-audit content review",
+      "current_manifest_identity": {
+        "blob": "f71bf73899b081750125fb4ca6076ecf5b68c023",
+        "bytes": 1312
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "f71bf73899b081750125fb4ca6076ecf5b68c023",
+        "bytes": 1312
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": true,
+      "current_role_observation": {
+        "introduced_marker": "LogosValuationBinding, `LogosProgramBridge",
+        "line": 20,
+        "purpose_review": "Lean package build configuration with additional library roots."
+      },
+      "in_separate_b11_review": true
+    },
+    {
+      "original_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/binding_build_benchmark.py",
+      "prior_record_identity": {
+        "blob": "cd63e4ec5c5f0d7ae7e215596a5febe74e28f37b",
+        "bytes": 9524
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "ef00765e37c31b8fa5449bb475cce3f8ff56304d",
+        "bytes": 16084
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "ef00765e37c31b8fa5449bb475cce3f8ff56304d",
+        "bytes": 16084
+      },
+      "move_edges": [],
+      "reviewed_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/binding_build_benchmark.py",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "ef00765e37c31b8fa5449bb475cce3f8ff56304d",
+        "bytes": 16084
+      },
+      "thematic_category": "prototype-or-experiment-implementation",
+      "traceability_before": [
+        "RT-11",
+        "RT-12"
+      ],
+      "traceability_after": [
+        "RT-11",
+        "RT-12"
+      ],
+      "plan_stages_after": [
+        3,
+        7
+      ],
+      "thematic_traceability_method": "individual prototype module/test/result role reviewed against prototype README, module description, and paired scenario",
+      "current_traceability_method": "individual prototype module/test/result role reviewed against prototype README, module description, and paired scenario",
+      "current_manifest_identity": {
+        "blob": "9190f78165777e8624662577eb1f08e1fab2cf8d",
+        "bytes": 15078
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "9190f78165777e8624662577eb1f08e1fab2cf8d",
+        "bytes": 15078
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": true,
+      "current_role_observation": {
+        "introduced_marker": "def _timed_process(",
+        "line": 39,
+        "purpose_review": "Prototype build benchmark driver with revised subprocess timing."
+      },
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/README.md",
+      "prior_record_identity": {
+        "blob": "b90276c558030a14ae2217369bef82322629d07e",
+        "bytes": 37391
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "b6949b2b8c332268547fe87e54dc4d932d1dc69a",
+        "bytes": 49121
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "d228a1689b9a364edf398aadc9924d8f5c944ce7",
+        "bytes": 49426
+      },
+      "move_edges": [],
+      "reviewed_path": "research/README.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "14f3e28985fad046d7a0d942b0e81a96a4a42860",
+        "bytes": 59174
+      },
+      "thematic_category": "index-or-research-management",
+      "traceability_before": [
+        "PLAN.md §0.1 — research corpus inventory"
+      ],
+      "traceability_after": [
+        "PLAN.md §0.1 — research corpus inventory"
+      ],
+      "plan_stages_after": [
+        0
+      ],
+      "thematic_traceability_method": "first-pass content/heading/related-document review; see semantic traceability report",
+      "current_traceability_method": "first-pass content/heading/related-document review; see semantic traceability report; changed lines rechecked",
+      "current_manifest_identity": {
+        "blob": "82908830c2c5f412473ec68eec1dc7dcda30a1be",
+        "bytes": 60369
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "f7a45ca5a554d51350997c96cf041ce31e053560",
+        "bytes": 66564
+      },
+      "current_manifest_metadata_matches_tree": false,
+      "changed_after_thematic_recheck": true,
+      "current_role_observation": {
+        "introduced_marker": "The [baseline pin audit]",
+        "line": 11,
+        "purpose_review": "Research entry index with additional audit and research navigation."
+      },
+      "in_separate_b11_review": true
+    },
+    {
+      "original_path": "research/RESEARCH-DEPENDENCY-MAP.md",
+      "prior_record_identity": {
+        "blob": "f5b401828fbf41734a344bb324f4c68dd3578613",
+        "bytes": 60956
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "509f59b78fca2b3cdbf6fc548395cbeaaf6717b4",
+        "bytes": 83773
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "509f59b78fca2b3cdbf6fc548395cbeaaf6717b4",
+        "bytes": 83773
+      },
+      "move_edges": [
+        {
+          "parent": "2552e7fe8c41348fcaf0165ce77ab1f30c8bf917",
+          "child": "074bd058fe53d580dcdc0f8432e6d727f4412484",
+          "before_path": "research/RESEARCH-DEPENDENCY-MAP.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "4476990f9c300371875472d6875b2e40629acaf6",
+            "bytes": 90987
+          },
+          "after_path": "research/research-management/RESEARCH-DEPENDENCY-MAP.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "97a158ed58ef17198bb0486d3185d15615e6dc65",
+            "bytes": 91023
+          }
+        }
+      ],
+      "reviewed_path": "research/research-management/RESEARCH-DEPENDENCY-MAP.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "97a158ed58ef17198bb0486d3185d15615e6dc65",
+        "bytes": 91023
+      },
+      "thematic_category": "index-or-research-management",
+      "traceability_before": [
+        "PLAN.md §0.1 — research corpus inventory"
+      ],
+      "traceability_after": [
+        "PLAN.md §0.1 — research corpus inventory"
+      ],
+      "plan_stages_after": [
+        0
+      ],
+      "thematic_traceability_method": "first-pass content/heading/related-document review; see semantic traceability report",
+      "current_traceability_method": "first-pass content/heading/related-document review; see semantic traceability report; current-main change rechecked",
+      "current_manifest_identity": {
+        "blob": "69172a25d409b4dad7b0b82b20200fa7f880a5ed",
+        "bytes": 98872
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "78d21376a7bf7ff3a732457739b06881b672c49b",
+        "bytes": 166909
+      },
+      "current_manifest_metadata_matches_tree": false,
+      "changed_after_thematic_recheck": true,
+      "current_role_observation": {
+        "introduced_marker": "### RT-38 X64 extension",
+        "line": 796,
+        "purpose_review": "Research dependency register with additional dependency and evidence links."
+      },
+      "in_separate_b11_review": true
+    },
+    {
+      "original_path": "research/RESEARCH-SCENARIO-103-REAL-SOLVER-TIMEOUT-ISOLATION.md",
+      "prior_record_identity": {
+        "blob": "3ecbeb0d879e61d4f18a9618834399b953fc63ee",
+        "bytes": 5162
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "c9900a4d0ee631dbd8447a28900ad024dd7a9c38",
+        "bytes": 7034
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "c9900a4d0ee631dbd8447a28900ad024dd7a9c38",
+        "bytes": 7034
+      },
+      "move_edges": [
+        {
+          "parent": "d37245f80ade33b2d4d5d0186381beadb75620df",
+          "child": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "before_path": "research/RESEARCH-SCENARIO-103-REAL-SOLVER-TIMEOUT-ISOLATION.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "c9900a4d0ee631dbd8447a28900ad024dd7a9c38",
+            "bytes": 7034
+          },
+          "after_path": "research/RT-06/RESEARCH-SCENARIO-103-REAL-SOLVER-TIMEOUT-ISOLATION.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "37fbed3c4b74991435b49f8228eae0998d803f83",
+            "bytes": 7052
+          }
+        },
+        {
+          "parent": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "child": "1a5972480c22f534dd00b1c99fd57e0db089e4d5",
+          "before_path": "research/RT-06/RESEARCH-SCENARIO-103-REAL-SOLVER-TIMEOUT-ISOLATION.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "37fbed3c4b74991435b49f8228eae0998d803f83",
+            "bytes": 7052
+          },
+          "after_path": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-103-REAL-SOLVER-TIMEOUT-ISOLATION.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "246ea70aeda84d6fccb567fdad7d66614aaba362",
+            "bytes": 7080
+          }
+        }
+      ],
+      "reviewed_path": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-103-REAL-SOLVER-TIMEOUT-ISOLATION.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "246ea70aeda84d6fccb567fdad7d66614aaba362",
+        "bytes": 7080
+      },
+      "thematic_category": "scenario-research-result",
+      "traceability_before": [
+        "Scenario 103",
+        "RT-06",
+        "RT-07"
+      ],
+      "traceability_after": [
+        "Scenario 103",
+        "RT-06",
+        "RT-07"
+      ],
+      "plan_stages_after": [
+        2,
+        3
+      ],
+      "thematic_traceability_method": "explicit Scenario ID in filename + candidate RT crosswalk from RESEARCH-TAXONOMY.md",
+      "current_traceability_method": "explicit Scenario ID in filename + candidate RT crosswalk from RESEARCH-TAXONOMY.md",
+      "current_manifest_identity": {
+        "blob": "246ea70aeda84d6fccb567fdad7d66614aaba362",
+        "bytes": 7080
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "c88c1c5c8b2dfc88884f1a3a09eef50e4139fde3",
+        "bytes": 7293
+      },
+      "current_manifest_metadata_matches_tree": false,
+      "changed_after_thematic_recheck": true,
+      "current_role_observation": {
+        "introduced_marker": "now tests startup timeout, abrupt crash",
+        "line": 55,
+        "purpose_review": "Scenario 103 evidence summary with an added bounded adversarial-worker recheck reference."
+      },
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md",
+      "prior_record_identity": {
+        "blob": "1da764213b3249e48d90d40fdf9864e02accb48c",
+        "bytes": 6061
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "af8655677e7310f88d2089b3022225faee6bde7e",
+        "bytes": 7576
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "af8655677e7310f88d2089b3022225faee6bde7e",
+        "bytes": 7576
+      },
+      "move_edges": [
+        {
+          "parent": "d37245f80ade33b2d4d5d0186381beadb75620df",
+          "child": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "before_path": "research/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "af8655677e7310f88d2089b3022225faee6bde7e",
+            "bytes": 7576
+          },
+          "after_path": "research/RT-04/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "c46698e9db7f91608683b054c282ae0d69137ba8",
+            "bytes": 7585
+          }
+        },
+        {
+          "parent": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "child": "1a5972480c22f534dd00b1c99fd57e0db089e4d5",
+          "before_path": "research/RT-04/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "c46698e9db7f91608683b054c282ae0d69137ba8",
+            "bytes": 7585
+          },
+          "after_path": "research/language-design/RT-04/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "f1788a55e99963db0aa06ce9c974434b30c213b1",
+            "bytes": 7594
+          }
+        }
+      ],
+      "reviewed_path": "research/language-design/RT-04/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "f1788a55e99963db0aa06ce9c974434b30c213b1",
+        "bytes": 7594
+      },
+      "thematic_category": "scenario-research-result",
+      "traceability_before": [
+        "Scenario 118",
+        "RT-04",
+        "RT-09",
+        "RT-10",
+        "RT-13"
+      ],
+      "traceability_after": [
+        "Scenario 118",
+        "RT-04",
+        "RT-09",
+        "RT-10",
+        "RT-13"
+      ],
+      "plan_stages_after": [
+        5,
+        6
+      ],
+      "thematic_traceability_method": "Scenario ID plus first-pass content/header crosswalk; see semantic traceability report",
+      "current_traceability_method": "Scenario ID plus first-pass content/header crosswalk; see semantic traceability report",
+      "current_manifest_identity": {
+        "blob": "f1788a55e99963db0aa06ce9c974434b30c213b1",
+        "bytes": 7594
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "a3556a3f148193475be477f9f3688d846cfac570",
+        "bytes": 7815
+      },
+      "current_manifest_metadata_matches_tree": false,
+      "changed_after_thematic_recheck": true,
+      "current_role_observation": {
+        "introduced_marker": "The [RMW and fence extension]",
+        "line": 56,
+        "purpose_review": "Scenario 118 evidence summary with an added read-modify-write and fence extension reference."
+      },
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+      "prior_record_identity": {
+        "blob": "b1d3b461cdc5ebd0e255e9a8df098ded30eb4652",
+        "bytes": 16946
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "7fb516c0d52647fc4671257600f1d503480da3cd",
+        "bytes": 17012
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "7fb516c0d52647fc4671257600f1d503480da3cd",
+        "bytes": 17012
+      },
+      "move_edges": [
+        {
+          "parent": "d37245f80ade33b2d4d5d0186381beadb75620df",
+          "child": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "before_path": "research/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "7fb516c0d52647fc4671257600f1d503480da3cd",
+            "bytes": 17012
+          },
+          "after_path": "research/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "7fb516c0d52647fc4671257600f1d503480da3cd",
+            "bytes": 17012
+          }
+        },
+        {
+          "parent": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "child": "1a5972480c22f534dd00b1c99fd57e0db089e4d5",
+          "before_path": "research/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "7fb516c0d52647fc4671257600f1d503480da3cd",
+            "bytes": 17012
+          },
+          "after_path": "research/language-design/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "7fb516c0d52647fc4671257600f1d503480da3cd",
+            "bytes": 17012
+          }
+        }
+      ],
+      "reviewed_path": "research/language-design/RT-02/RESEARCH-SCENARIO-17-TYPED-REQUIREMENT-IR.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "7fb516c0d52647fc4671257600f1d503480da3cd",
+        "bytes": 17012
+      },
+      "thematic_category": "scenario-research-result",
+      "traceability_before": [
+        "Scenario 17",
+        "RT-02",
+        "RT-08"
+      ],
+      "traceability_after": [
+        "Scenario 17",
+        "RT-02",
+        "RT-08"
+      ],
+      "plan_stages_after": [
+        1,
+        2
+      ],
+      "thematic_traceability_method": "explicit Scenario ID in filename + candidate RT crosswalk from RESEARCH-TAXONOMY.md",
+      "current_traceability_method": "explicit Scenario ID in filename + candidate RT crosswalk from RESEARCH-TAXONOMY.md",
+      "current_manifest_identity": {
+        "blob": "7fb516c0d52647fc4671257600f1d503480da3cd",
+        "bytes": 17012
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "7fb516c0d52647fc4671257600f1d503480da3cd",
+        "bytes": 17012
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": false,
+      "current_role_observation": null,
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/RESEARCH-SCENARIO-29-VERIFIED-PROOF-CHECKER-AND-ENCODER-VALIDATION.md",
+      "prior_record_identity": {
+        "blob": "b6553717a0a7b48b39fc913041ac0941b9435d29",
+        "bytes": 23598
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "3dcefe21919f993362d9224da4bbe8e7a93d9b7a",
+        "bytes": 25524
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "3dcefe21919f993362d9224da4bbe8e7a93d9b7a",
+        "bytes": 25524
+      },
+      "move_edges": [
+        {
+          "parent": "d37245f80ade33b2d4d5d0186381beadb75620df",
+          "child": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "before_path": "research/RESEARCH-SCENARIO-29-VERIFIED-PROOF-CHECKER-AND-ENCODER-VALIDATION.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "3dcefe21919f993362d9224da4bbe8e7a93d9b7a",
+            "bytes": 25524
+          },
+          "after_path": "research/RT-07/RESEARCH-SCENARIO-29-VERIFIED-PROOF-CHECKER-AND-ENCODER-VALIDATION.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "616e3c1778930ef55d021bf92e0e1b92d5d131cb",
+            "bytes": 25539
+          }
+        },
+        {
+          "parent": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "child": "1a5972480c22f534dd00b1c99fd57e0db089e4d5",
+          "before_path": "research/RT-07/RESEARCH-SCENARIO-29-VERIFIED-PROOF-CHECKER-AND-ENCODER-VALIDATION.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "616e3c1778930ef55d021bf92e0e1b92d5d131cb",
+            "bytes": 25539
+          },
+          "after_path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-29-VERIFIED-PROOF-CHECKER-AND-ENCODER-VALIDATION.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "580cb2a73939894291557b2597ae5432cdd90541",
+            "bytes": 25554
+          }
+        }
+      ],
+      "reviewed_path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-29-VERIFIED-PROOF-CHECKER-AND-ENCODER-VALIDATION.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "580cb2a73939894291557b2597ae5432cdd90541",
+        "bytes": 25554
+      },
+      "thematic_category": "scenario-research-result",
+      "traceability_before": [
+        "Scenario 29",
+        "RT-07",
+        "RT-08"
+      ],
+      "traceability_after": [
+        "Scenario 29",
+        "RT-07",
+        "RT-08"
+      ],
+      "plan_stages_after": [
+        2
+      ],
+      "thematic_traceability_method": "explicit Scenario ID in filename + candidate RT crosswalk from RESEARCH-TAXONOMY.md",
+      "current_traceability_method": "explicit Scenario ID in filename + candidate RT crosswalk from RESEARCH-TAXONOMY.md",
+      "current_manifest_identity": {
+        "blob": "580cb2a73939894291557b2597ae5432cdd90541",
+        "bytes": 25554
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "580cb2a73939894291557b2597ae5432cdd90541",
+        "bytes": 25554
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": false,
+      "current_role_observation": null,
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
+      "prior_record_identity": {
+        "blob": "379f9450afed5f5708713f0120e69377a95e4a49",
+        "bytes": 36077
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "55399fd1b7e40fe8232a91ed46b6a7f91f9d29c5",
+        "bytes": 35997
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "55399fd1b7e40fe8232a91ed46b6a7f91f9d29c5",
+        "bytes": 35997
+      },
+      "move_edges": [
+        {
+          "parent": "d37245f80ade33b2d4d5d0186381beadb75620df",
+          "child": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "before_path": "research/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "55399fd1b7e40fe8232a91ed46b6a7f91f9d29c5",
+            "bytes": 35997
+          },
+          "after_path": "research/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "d0caa94be819cf5ef0736fed94460a8a244bfd42",
+            "bytes": 36063
+          }
+        },
+        {
+          "parent": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "child": "1a5972480c22f534dd00b1c99fd57e0db089e4d5",
+          "before_path": "research/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "d0caa94be819cf5ef0736fed94460a8a244bfd42",
+            "bytes": 36063
+          },
+          "after_path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "d3bd01184131adc85c2888553af8bd839eb06a8e",
+            "bytes": 36129
+          }
+        }
+      ],
+      "reviewed_path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-34-SOURCE-TO-QUERY-SEMANTIC-CORRESPONDENCE.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "d3bd01184131adc85c2888553af8bd839eb06a8e",
+        "bytes": 36129
+      },
+      "thematic_category": "scenario-research-result",
+      "traceability_before": [
+        "Scenario 34",
+        "RT-03",
+        "RT-07",
+        "RT-08"
+      ],
+      "traceability_after": [
+        "Scenario 34",
+        "RT-03",
+        "RT-07",
+        "RT-08"
+      ],
+      "plan_stages_after": [
+        1,
+        2
+      ],
+      "thematic_traceability_method": "explicit Scenario ID in filename + candidate RT crosswalk from RESEARCH-TAXONOMY.md",
+      "current_traceability_method": "explicit Scenario ID in filename + candidate RT crosswalk from RESEARCH-TAXONOMY.md; current-main change rechecked",
+      "current_manifest_identity": {
+        "blob": "66ef0bace5a82589a67174fa2b4c479c4ceb6b83",
+        "bytes": 38086
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "66ef0bace5a82589a67174fa2b4c479c4ceb6b83",
+        "bytes": 38086
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": true,
+      "current_role_observation": {
+        "introduced_marker": "[x] **SCW-32",
+        "line": 267,
+        "purpose_review": "Scenario 34 correspondence report with a scoped checklist update and supporting evidence links."
+      },
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/RESEARCH-SCENARIO-98-FINITE-AST-PATH-COVERAGE.md",
+      "prior_record_identity": {
+        "blob": "5af8305b8838f11570892a818d8ae54de914c67b",
+        "bytes": 3917
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "f631add52bb93c4f5ded69b700bb3219ab6fe38c",
+        "bytes": 5805
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "f631add52bb93c4f5ded69b700bb3219ab6fe38c",
+        "bytes": 5805
+      },
+      "move_edges": [
+        {
+          "parent": "d37245f80ade33b2d4d5d0186381beadb75620df",
+          "child": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "before_path": "research/RESEARCH-SCENARIO-98-FINITE-AST-PATH-COVERAGE.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "f631add52bb93c4f5ded69b700bb3219ab6fe38c",
+            "bytes": 5805
+          },
+          "after_path": "research/RT-06/RESEARCH-SCENARIO-98-FINITE-AST-PATH-COVERAGE.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "8000458549d94d12534f8700e1e45cdd689f8b3a",
+            "bytes": 5820
+          }
+        },
+        {
+          "parent": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "child": "1a5972480c22f534dd00b1c99fd57e0db089e4d5",
+          "before_path": "research/RT-06/RESEARCH-SCENARIO-98-FINITE-AST-PATH-COVERAGE.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "8000458549d94d12534f8700e1e45cdd689f8b3a",
+            "bytes": 5820
+          },
+          "after_path": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-98-FINITE-AST-PATH-COVERAGE.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "0c5bafcfa4c2d5ee7b5c7db356c743093575caa0",
+            "bytes": 5845
+          }
+        }
+      ],
+      "reviewed_path": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-98-FINITE-AST-PATH-COVERAGE.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "0c5bafcfa4c2d5ee7b5c7db356c743093575caa0",
+        "bytes": 5845
+      },
+      "thematic_category": "scenario-research-result",
+      "traceability_before": [
+        "Scenario 98",
+        "RT-03",
+        "RT-04"
+      ],
+      "traceability_after": [
+        "Scenario 98",
+        "RT-03",
+        "RT-04"
+      ],
+      "plan_stages_after": [
+        1,
+        5
+      ],
+      "thematic_traceability_method": "Scenario ID plus first-pass content/header crosswalk; see semantic traceability report",
+      "current_traceability_method": "Scenario ID plus first-pass content/header crosswalk; see semantic traceability report",
+      "current_manifest_identity": {
+        "blob": "0c5bafcfa4c2d5ee7b5c7db356c743093575caa0",
+        "bytes": 5845
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "0c5bafcfa4c2d5ee7b5c7db356c743093575caa0",
+        "bytes": 5845
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": false,
+      "current_role_observation": null,
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/RESEARCH-TAXONOMY.md",
+      "prior_record_identity": {
+        "blob": "5139fbae8fa2a92650898f2e9d3ff5d912dd2cef",
+        "bytes": 49700
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "d28ada21b8b0a7e4deb8f258378de3ab3320155b",
+        "bytes": 54904
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "d28ada21b8b0a7e4deb8f258378de3ab3320155b",
+        "bytes": 54904
+      },
+      "move_edges": [
+        {
+          "parent": "2552e7fe8c41348fcaf0165ce77ab1f30c8bf917",
+          "child": "074bd058fe53d580dcdc0f8432e6d727f4412484",
+          "before_path": "research/RESEARCH-TAXONOMY.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "eafce8d8c10665db1be0588c68d5317806b07760",
+            "bytes": 61990
+          },
+          "after_path": "research/research-management/RESEARCH-TAXONOMY.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "adcdfcf42ba0f7cdd801e96f86b23e2e01ff8487",
+            "bytes": 62561
+          }
+        }
+      ],
+      "reviewed_path": "research/research-management/RESEARCH-TAXONOMY.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "adcdfcf42ba0f7cdd801e96f86b23e2e01ff8487",
+        "bytes": 62561
+      },
+      "thematic_category": "index-or-research-management",
+      "traceability_before": [
+        "PLAN.md §0.1 — research corpus inventory"
+      ],
+      "traceability_after": [
+        "PLAN.md §0.1 — research corpus inventory"
+      ],
+      "plan_stages_after": [
+        0
+      ],
+      "thematic_traceability_method": "first-pass content/heading/related-document review; see semantic traceability report",
+      "current_traceability_method": "first-pass content/heading/related-document review; see semantic traceability report; current-main change rechecked",
+      "current_manifest_identity": {
+        "blob": "4d090b6efec96179f211db78fd45d2b43feca6b8",
+        "bytes": 67928
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "64c3d1e96155fc646c29be05009d2ed05ad01142",
+        "bytes": 109656
+      },
+      "current_manifest_metadata_matches_tree": false,
+      "changed_after_thematic_recheck": true,
+      "current_role_observation": {
+        "introduced_marker": "## Evidence updates for the active research plan",
+        "line": 6,
+        "purpose_review": "Research taxonomy with additional routing to evidence for the active plan."
+      },
+      "in_separate_b11_review": true
+    },
+    {
+      "original_path": "research/RT-00-DEP-007-OBSERVATION-MODEL-RECHECK-2026-11-23.md",
+      "prior_record_identity": {
+        "blob": "17fab1f6bcdba1519752e2b9eb93adbee724f1ed",
+        "bytes": 4447
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "13f4359b8ad1e9c8ef702f3b88750cf7c99fe76f",
+        "bytes": 5783
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "13f4359b8ad1e9c8ef702f3b88750cf7c99fe76f",
+        "bytes": 5783
+      },
+      "move_edges": [
+        {
+          "parent": "d37245f80ade33b2d4d5d0186381beadb75620df",
+          "child": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "before_path": "research/RT-00-DEP-007-OBSERVATION-MODEL-RECHECK-2026-11-23.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "13f4359b8ad1e9c8ef702f3b88750cf7c99fe76f",
+            "bytes": 5783
+          },
+          "after_path": "research/RT-00/RT-00-DEP-007-OBSERVATION-MODEL-RECHECK-2026-11-23.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "13f4359b8ad1e9c8ef702f3b88750cf7c99fe76f",
+            "bytes": 5783
+          }
+        },
+        {
+          "parent": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "child": "1a5972480c22f534dd00b1c99fd57e0db089e4d5",
+          "before_path": "research/RT-00/RT-00-DEP-007-OBSERVATION-MODEL-RECHECK-2026-11-23.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "13f4359b8ad1e9c8ef702f3b88750cf7c99fe76f",
+            "bytes": 5783
+          },
+          "after_path": "research/research-management/RT-00/RT-00-DEP-007-OBSERVATION-MODEL-RECHECK-2026-11-23.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "13f4359b8ad1e9c8ef702f3b88750cf7c99fe76f",
+            "bytes": 5783
+          }
+        }
+      ],
+      "reviewed_path": "research/research-management/RT-00/RT-00-DEP-007-OBSERVATION-MODEL-RECHECK-2026-11-23.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "13f4359b8ad1e9c8ef702f3b88750cf7c99fe76f",
+        "bytes": 5783
+      },
+      "thematic_category": "audit-or-review-report",
+      "traceability_before": [
+        "PLAN.md §0.3",
+        "DEP-007"
+      ],
+      "traceability_after": [
+        "PLAN.md §0.3",
+        "DEP-007"
+      ],
+      "plan_stages_after": [
+        0
+      ],
+      "thematic_traceability_method": "Review of the exact Lean proof source plus current-main identity comparison and successful pinned Lean CI step",
+      "current_traceability_method": "Review of the exact Lean proof source plus current-main identity comparison and successful pinned Lean CI step",
+      "current_manifest_identity": {
+        "blob": "13f4359b8ad1e9c8ef702f3b88750cf7c99fe76f",
+        "bytes": 5783
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "13f4359b8ad1e9c8ef702f3b88750cf7c99fe76f",
+        "bytes": 5783
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": false,
+      "current_role_observation": null,
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/RT-00-G-CURRENT-STATUS-AND-EXIT-REPORT-2026-11-21.md",
+      "prior_record_identity": {
+        "blob": "aec8cf203c60ff1cfb161c7a1dc88f03e0141c29",
+        "bytes": 48115
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "064ef55c0acbcc68bedb048ea4c95ebe8dca4ff8",
+        "bytes": 48380
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "064ef55c0acbcc68bedb048ea4c95ebe8dca4ff8",
+        "bytes": 48380
+      },
+      "move_edges": [
+        {
+          "parent": "d37245f80ade33b2d4d5d0186381beadb75620df",
+          "child": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "before_path": "research/RT-00-G-CURRENT-STATUS-AND-EXIT-REPORT-2026-11-21.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "064ef55c0acbcc68bedb048ea4c95ebe8dca4ff8",
+            "bytes": 48380
+          },
+          "after_path": "research/RT-00/RT-00-G-CURRENT-STATUS-AND-EXIT-REPORT-2026-11-21.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "064ef55c0acbcc68bedb048ea4c95ebe8dca4ff8",
+            "bytes": 48380
+          }
+        },
+        {
+          "parent": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "child": "1a5972480c22f534dd00b1c99fd57e0db089e4d5",
+          "before_path": "research/RT-00/RT-00-G-CURRENT-STATUS-AND-EXIT-REPORT-2026-11-21.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "064ef55c0acbcc68bedb048ea4c95ebe8dca4ff8",
+            "bytes": 48380
+          },
+          "after_path": "research/research-management/RT-00/RT-00-G-CURRENT-STATUS-AND-EXIT-REPORT-2026-11-21.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "064ef55c0acbcc68bedb048ea4c95ebe8dca4ff8",
+            "bytes": 48380
+          }
+        }
+      ],
+      "reviewed_path": "research/research-management/RT-00/RT-00-G-CURRENT-STATUS-AND-EXIT-REPORT-2026-11-21.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "064ef55c0acbcc68bedb048ea4c95ebe8dca4ff8",
+        "bytes": 48380
+      },
+      "thematic_category": "audit-or-review-report",
+      "traceability_before": [],
+      "traceability_after": [
+        "PLAN.md §0.1"
+      ],
+      "plan_stages_after": [
+        0
+      ],
+      "thematic_traceability_method": "current title, purpose and direct research links",
+      "current_traceability_method": "current title, purpose and direct research links",
+      "current_manifest_identity": {
+        "blob": "064ef55c0acbcc68bedb048ea4c95ebe8dca4ff8",
+        "bytes": 48380
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "064ef55c0acbcc68bedb048ea4c95ebe8dca4ff8",
+        "bytes": 48380
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": false,
+      "current_role_observation": null,
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/RT-02-REQUIREMENT-RECONSTRUCTION-AND-HUMAN-VALIDATION.md",
+      "prior_record_identity": {
+        "blob": "e7cbeba67a10923df04355871472ea8b6d003ab2",
+        "bytes": 20928
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "d84e6d2e9f3715bf974b13e478a92f96d2774839",
+        "bytes": 20991
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "d84e6d2e9f3715bf974b13e478a92f96d2774839",
+        "bytes": 20991
+      },
+      "move_edges": [
+        {
+          "parent": "d37245f80ade33b2d4d5d0186381beadb75620df",
+          "child": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "before_path": "research/RT-02-REQUIREMENT-RECONSTRUCTION-AND-HUMAN-VALIDATION.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "d84e6d2e9f3715bf974b13e478a92f96d2774839",
+            "bytes": 20991
+          },
+          "after_path": "research/RT-02/RT-02-REQUIREMENT-RECONSTRUCTION-AND-HUMAN-VALIDATION.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "d84e6d2e9f3715bf974b13e478a92f96d2774839",
+            "bytes": 20991
+          }
+        },
+        {
+          "parent": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "child": "1a5972480c22f534dd00b1c99fd57e0db089e4d5",
+          "before_path": "research/RT-02/RT-02-REQUIREMENT-RECONSTRUCTION-AND-HUMAN-VALIDATION.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "d84e6d2e9f3715bf974b13e478a92f96d2774839",
+            "bytes": 20991
+          },
+          "after_path": "research/language-design/RT-02/RT-02-REQUIREMENT-RECONSTRUCTION-AND-HUMAN-VALIDATION.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "d84e6d2e9f3715bf974b13e478a92f96d2774839",
+            "bytes": 20991
+          }
+        }
+      ],
+      "reviewed_path": "research/language-design/RT-02/RT-02-REQUIREMENT-RECONSTRUCTION-AND-HUMAN-VALIDATION.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "d84e6d2e9f3715bf974b13e478a92f96d2774839",
+        "bytes": 20991
+      },
+      "thematic_category": "research-area-or-experiment-document",
+      "traceability_before": [
+        "RT-02"
+      ],
+      "traceability_after": [
+        "RT-02"
+      ],
+      "plan_stages_after": [
+        1
+      ],
+      "thematic_traceability_method": "explicit RT-02 declaration and content review of the worked requirement-reconstruction example",
+      "current_traceability_method": "explicit RT-02 declaration and content review of the worked requirement-reconstruction example",
+      "current_manifest_identity": {
+        "blob": "d84e6d2e9f3715bf974b13e478a92f96d2774839",
+        "bytes": 20991
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "d84e6d2e9f3715bf974b13e478a92f96d2774839",
+        "bytes": 20991
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": false,
+      "current_role_observation": null,
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/RT-07-SOURCE-OWNED-QUERY-ENVELOPE.md",
+      "prior_record_identity": {
+        "blob": "d0e5293651e8e4a8e3da2ec22328075a4f7a9ffc",
+        "bytes": 4297
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "a744f7f125b124836871d4c2eb8d8e7e9a8340d2",
+        "bytes": 4372
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "a744f7f125b124836871d4c2eb8d8e7e9a8340d2",
+        "bytes": 4372
+      },
+      "move_edges": [
+        {
+          "parent": "d37245f80ade33b2d4d5d0186381beadb75620df",
+          "child": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "before_path": "research/RT-07-SOURCE-OWNED-QUERY-ENVELOPE.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "a744f7f125b124836871d4c2eb8d8e7e9a8340d2",
+            "bytes": 4372
+          },
+          "after_path": "research/RT-07/RT-07-SOURCE-OWNED-QUERY-ENVELOPE.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "dfa983b5c4a216ebd94f2c35e0c74ea8a448370f",
+            "bytes": 4381
+          }
+        },
+        {
+          "parent": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "child": "1a5972480c22f534dd00b1c99fd57e0db089e4d5",
+          "before_path": "research/RT-07/RT-07-SOURCE-OWNED-QUERY-ENVELOPE.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "dfa983b5c4a216ebd94f2c35e0c74ea8a448370f",
+            "bytes": 4381
+          },
+          "after_path": "research/formal-verification/RT-07/RT-07-SOURCE-OWNED-QUERY-ENVELOPE.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "95783cd5424c94efc728edce401b872cb52e263f",
+            "bytes": 4390
+          }
+        }
+      ],
+      "reviewed_path": "research/formal-verification/RT-07/RT-07-SOURCE-OWNED-QUERY-ENVELOPE.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "95783cd5424c94efc728edce401b872cb52e263f",
+        "bytes": 4390
+      },
+      "thematic_category": "research-area-or-experiment-document",
+      "traceability_before": [],
+      "traceability_after": [
+        "RT-07",
+        "Scenario 34"
+      ],
+      "plan_stages_after": [
+        2
+      ],
+      "thematic_traceability_method": "current title, purpose and direct research links",
+      "current_traceability_method": "current title, purpose and direct research links",
+      "current_manifest_identity": {
+        "blob": "95783cd5424c94efc728edce401b872cb52e263f",
+        "bytes": 4390
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "95783cd5424c94efc728edce401b872cb52e263f",
+        "bytes": 4390
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": false,
+      "current_role_observation": null,
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/RT-24-GIT-REPLAY-SOURCE-CLOSURE.md",
+      "prior_record_identity": {
+        "blob": "0d7dc8dac836b95e4f4f282bfc642eb86588bab4",
+        "bytes": 2770
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "5e44df74cba37fdfc80e9a3fbcf97c46853640cf",
+        "bytes": 4518
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "5e44df74cba37fdfc80e9a3fbcf97c46853640cf",
+        "bytes": 4518
+      },
+      "move_edges": [
+        {
+          "parent": "d37245f80ade33b2d4d5d0186381beadb75620df",
+          "child": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "before_path": "research/RT-24-GIT-REPLAY-SOURCE-CLOSURE.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "5e44df74cba37fdfc80e9a3fbcf97c46853640cf",
+            "bytes": 4518
+          },
+          "after_path": "research/RT-24/RT-24-GIT-REPLAY-SOURCE-CLOSURE.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "73809752815a1f46c54268c80943e7209cb474e6",
+            "bytes": 4524
+          }
+        },
+        {
+          "parent": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "child": "1a5972480c22f534dd00b1c99fd57e0db089e4d5",
+          "before_path": "research/RT-24/RT-24-GIT-REPLAY-SOURCE-CLOSURE.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "73809752815a1f46c54268c80943e7209cb474e6",
+            "bytes": 4524
+          },
+          "after_path": "research/toolchain-and-collaboration/RT-24/RT-24-GIT-REPLAY-SOURCE-CLOSURE.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "61d05214a4d419d82dcb3da12712e9647d7107aa",
+            "bytes": 4530
+          }
+        }
+      ],
+      "reviewed_path": "research/toolchain-and-collaboration/RT-24/RT-24-GIT-REPLAY-SOURCE-CLOSURE.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "61d05214a4d419d82dcb3da12712e9647d7107aa",
+        "bytes": 4530
+      },
+      "thematic_category": "research-area-or-experiment-document",
+      "traceability_before": [],
+      "traceability_after": [
+        "RT-24"
+      ],
+      "plan_stages_after": [
+        4
+      ],
+      "thematic_traceability_method": "current title, purpose and direct research links",
+      "current_traceability_method": "current title, purpose and direct research links",
+      "current_manifest_identity": {
+        "blob": "61d05214a4d419d82dcb3da12712e9647d7107aa",
+        "bytes": 4530
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "61d05214a4d419d82dcb3da12712e9647d7107aa",
+        "bytes": 4530
+      },
+      "current_manifest_metadata_matches_tree": true,
+      "changed_after_thematic_recheck": false,
+      "current_role_observation": null,
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md",
+      "prior_record_identity": {
+        "blob": "f29041a11f1be8340b43cee4b58dbe96b83de565",
+        "bytes": 8202
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "5b7f568f6c2e11563ab7b2cee4b4b6759833722d",
+        "bytes": 8427
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "5b7f568f6c2e11563ab7b2cee4b4b6759833722d",
+        "bytes": 8427
+      },
+      "move_edges": [
+        {
+          "parent": "d37245f80ade33b2d4d5d0186381beadb75620df",
+          "child": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "before_path": "research/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "5b7f568f6c2e11563ab7b2cee4b4b6759833722d",
+            "bytes": 8427
+          },
+          "after_path": "research/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "5b7f568f6c2e11563ab7b2cee4b4b6759833722d",
+            "bytes": 8427
+          }
+        },
+        {
+          "parent": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "child": "1a5972480c22f534dd00b1c99fd57e0db089e4d5",
+          "before_path": "research/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "5b7f568f6c2e11563ab7b2cee4b4b6759833722d",
+            "bytes": 8427
+          },
+          "after_path": "research/runtime-and-systems/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "5b7f568f6c2e11563ab7b2cee4b4b6759833722d",
+            "bytes": 8427
+          }
+        }
+      ],
+      "reviewed_path": "research/runtime-and-systems/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "5b7f568f6c2e11563ab7b2cee4b4b6759833722d",
+        "bytes": 8427
+      },
+      "thematic_category": "research-area-or-experiment-document",
+      "traceability_before": [
+        "RT-25"
+      ],
+      "traceability_after": [
+        "RT-25"
+      ],
+      "plan_stages_after": [
+        5
+      ],
+      "thematic_traceability_method": "explicit RT identifier in path",
+      "current_traceability_method": "explicit RT identifier in path",
+      "current_manifest_identity": {
+        "blob": "5b7f568f6c2e11563ab7b2cee4b4b6759833722d",
+        "bytes": 8427
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "adeb133a6008802bfd723838cd201081ebcc7f5b",
+        "bytes": 8702
+      },
+      "current_manifest_metadata_matches_tree": false,
+      "changed_after_thematic_recheck": true,
+      "current_role_observation": {
+        "introduced_marker": "[The TCMalloc churn benchmark]",
+        "line": 82,
+        "purpose_review": "RT-25 research report with an added allocator workload and bounded evidence reference."
+      },
+      "in_separate_b11_review": false
+    },
+    {
+      "original_path": "research/RT-27-SPG-REPOSITORY-STORAGE-FORMAT-REQUIREMENTS.md",
+      "prior_record_identity": {
+        "blob": "5993eadc1638ce16003b2aabdfd42e4b36be083b",
+        "bytes": 14687
+      },
+      "original_audit_tree_identity": {
+        "mode": "100644",
+        "blob": "75c5062df58fd444995043e6afa71954e7f3e57b",
+        "bytes": 18190
+      },
+      "reconciliation_publication_tree_identity": {
+        "mode": "100644",
+        "blob": "75c5062df58fd444995043e6afa71954e7f3e57b",
+        "bytes": 18190
+      },
+      "move_edges": [
+        {
+          "parent": "d37245f80ade33b2d4d5d0186381beadb75620df",
+          "child": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "before_path": "research/RT-27-SPG-REPOSITORY-STORAGE-FORMAT-REQUIREMENTS.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "75c5062df58fd444995043e6afa71954e7f3e57b",
+            "bytes": 18190
+          },
+          "after_path": "research/RT-27/RT-27-SPG-REPOSITORY-STORAGE-FORMAT-REQUIREMENTS.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "592cad2b9e322c055334e4ef2842b9dcbf1129e0",
+            "bytes": 18211
+          }
+        },
+        {
+          "parent": "fe229c3215c42d8bded531d77bbef47761ac5770",
+          "child": "1a5972480c22f534dd00b1c99fd57e0db089e4d5",
+          "before_path": "research/RT-27/RT-27-SPG-REPOSITORY-STORAGE-FORMAT-REQUIREMENTS.md",
+          "before_identity": {
+            "mode": "100644",
+            "blob": "592cad2b9e322c055334e4ef2842b9dcbf1129e0",
+            "bytes": 18211
+          },
+          "after_path": "research/toolchain-and-collaboration/RT-27/RT-27-SPG-REPOSITORY-STORAGE-FORMAT-REQUIREMENTS.md",
+          "after_identity": {
+            "mode": "100644",
+            "blob": "8bd7ba3f9f33ef79f564c2694e7c375bb163613d",
+            "bytes": 18214
+          }
+        }
+      ],
+      "reviewed_path": "research/toolchain-and-collaboration/RT-27/RT-27-SPG-REPOSITORY-STORAGE-FORMAT-REQUIREMENTS.md",
+      "thematic_tree_identity": {
+        "mode": "100644",
+        "blob": "8bd7ba3f9f33ef79f564c2694e7c375bb163613d",
+        "bytes": 18214
+      },
+      "thematic_category": "research-area-or-experiment-document",
+      "traceability_before": [
+        "RT-27"
+      ],
+      "traceability_after": [
+        "RT-27"
+      ],
+      "plan_stages_after": [
+        4
+      ],
+      "thematic_traceability_method": "Explicit RT-27 identity in the document and content review against PLAN §4.2; taxonomy/dependency registration remains unresolved.",
+      "current_traceability_method": "Explicit RT-27 identity in the document and content review against PLAN §4.2; taxonomy/dependency registration remains unresolved.",
+      "current_manifest_identity": {
+        "blob": "8bd7ba3f9f33ef79f564c2694e7c375bb163613d",
+        "bytes": 18214
+      },
+      "current_tree_identity": {
+        "mode": "100644",
+        "blob": "1cb89effe35b9f3031694cc3a9a54ff3cf874b79",
+        "bytes": 19233
+      },
+      "current_manifest_metadata_matches_tree": false,
+      "changed_after_thematic_recheck": true,
+      "current_role_observation": {
+        "introduced_marker": "## Accepted decision baseline",
+        "line": 10,
+        "purpose_review": "RT-27 requirements report with an added accepted decision baseline and open evaluation scope."
+      },
+      "in_separate_b11_review": false
+    }
+  ]
+}

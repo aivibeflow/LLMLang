@@ -1,0 +1,58 @@
+{
+  "routes": {
+    "cli": {
+      "outcomes": {
+        "unsat": 2,
+        "invalid": 12,
+        "limit": 6,
+        "unsupported": 6,
+        "stale": 12,
+        "sat": 2
+      },
+      "exits": {
+        "0": 4,
+        "1": 36
+      },
+      "ns": 71794878951,
+      "mismatches": [
+        "first/exact",
+        "first/model",
+        "zip/exact",
+        "zip/model"
+      ],
+      "false_admissions": []
+    },
+    "typed": {
+      "outcomes": {
+        "unsat": 2,
+        "invalid": 12,
+        "limit": 6,
+        "unsupported": 6,
+        "stale": 12,
+        "sat": 2
+      },
+      "exits": {},
+      "ns": 97141232,
+      "mismatches": [],
+      "false_admissions": []
+    },
+    "interrupt": {
+      "outcomes": {
+        "cancelled": 2
+      },
+      "exits": {},
+      "ns": 38561773,
+      "mismatches": [],
+      "false_admissions": []
+    }
+  },
+  "probe_ns": 2126029120,
+  "total_ns": 74056611076
+}
+Post hoc field-order-only comparison passed
+Rejected omission
+Rejected duplication
+Rejected reordering
+Rejected changed verdict
+Rejected wrong subject
+Rejected stale revision

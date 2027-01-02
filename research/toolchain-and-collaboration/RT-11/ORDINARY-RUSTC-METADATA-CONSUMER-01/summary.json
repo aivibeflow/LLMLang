@@ -1,0 +1,60 @@
+{
+  "criterion_disposition": "partial",
+  "distinct_output_per_group": {
+    "bridge": {
+      "bytes": 29024,
+      "sha256": "8995463ee5a097d4048d7707c2d2cea0085318ac7a87496a54666ee7c4ef00d8"
+    },
+    "direct": {
+      "bytes": 3981064,
+      "sha256": "be94c6520484b2448dae6c292f970ef1a2cbc924610e37ed602983e626eb2c9f"
+    },
+    "transitive": {
+      "bytes": 3980632,
+      "sha256": "3bd1fd197c9d6282a3e3ab319287b5ddf4cead692516a805909e1490013627f9"
+    },
+    "type": {
+      "bytes": 4145,
+      "sha256": "3480b279e73ac324afbe28de6dc10b16f214d6a00fe40ddfd1cce7e5ad9ef9cc"
+    }
+  },
+  "five_state_tuples": [
+    [
+      0,
+      0,
+      7
+    ],
+    [
+      0,
+      0,
+      7
+    ],
+    [
+      1,
+      2,
+      7
+    ],
+    [
+      0,
+      0,
+      7
+    ],
+    [
+      1,
+      2,
+      7
+    ]
+  ],
+  "full_archive_equivalence": "refuted under byte comparison",
+  "metadata_delta_bytes": 1792,
+  "positive_cases": 11,
+  "refusals": {
+    "transitive_fresh_edited_with_v1": "E0460",
+    "transitive_warm_edited_with_v1": "E0460",
+    "type_v2_symbols_v1_archive": "E0432"
+  },
+  "root_offset_delta_bytes": 1791,
+  "untested_metadata_equivalence": "unknown",
+  "v1_hash": "4365dd2b7c31b7e79b155d8bf389816e",
+  "v2_hash": "dce8720a984d12fdebb2ac0faa908989"
+}

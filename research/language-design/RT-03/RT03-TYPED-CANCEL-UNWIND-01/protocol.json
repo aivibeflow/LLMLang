@@ -1,0 +1,9 @@
+{
+  "study":"source-paths-and-cleanup/c3",
+  "baseline":"e4e198e988302e2c3ad586bb58f5b5b3440362d4",
+  "question":"Can ordinary verification bound the cleanup of an owner returned by a retaining release, held over suspension and dropped by peer cancellation, including a nested failing call?",
+  "revisions":{"two":2,"three":3},
+  "controls":"Same source except cleanup count and package version. Inject use after transfer on two. Require native E0382. At both valid applied revisions request termination_budget 1 then ordinary verify. Preserve unknown if refused or no source-linked obligations.",
+  "oracle":"Each process must acquire 10, validate borrowed 7 (37), see injected -7 (40), still open 42, returned descriptor live 71, worker ready 20, peer request 30, enter disposal 60, then 61 once per revision step. Mode 0 requires close 50/51, caller witness 69, readiness 80 and pair cancellation 90, exit 0. Mode 1 requires overflow marker 62 and caller unwind 69, overflow diagnostic and nonzero process, no close. Mode 2 requires 63 then timeout without later events. No timeout proves divergence. A mismatch falsifies that prediction. Leave c3 open without maintained termination exhaustion for this exact workload and independent agreement.",
+  "limits":"One run per arm, Linux x86-64 debug, PYTHONHASHSEED=37, 90s per RPC, 3s per process. Retain failed gates. Publish repairs before measuring."
+}

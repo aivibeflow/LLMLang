@@ -1,0 +1,231 @@
+{
+  "0001-hello-world": [
+    {
+      "args": [],
+      "exit": 0,
+      "id": "T-0001-01",
+      "requirements": [
+        "R-0001-01",
+        "R-0001-02",
+        "R-0001-03",
+        "R-0001-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "48656c6c6f2c20776f726c64210a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "69676e6f726564",
+        ""
+      ],
+      "exit": 0,
+      "id": "T-0001-02",
+      "requirements": [
+        "R-0001-01",
+        "R-0001-02",
+        "R-0001-03",
+        "R-0001-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "48656c6c6f2c20776f726c64210a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [],
+      "exit": "nonzero",
+      "id": "T-0001-03",
+      "requirements": [
+        "R-0001-04"
+      ],
+      "stdin": "",
+      "stdout_sink": "broken_pipe"
+    },
+    {
+      "args": [],
+      "exit": "nonzero",
+      "id": "hello-full-stdout",
+      "requirements": [
+        "R-0001-04"
+      ],
+      "stdin": "",
+      "stdout_sink": "full"
+    },
+    {
+      "args": [
+        "69676e6f726564"
+      ],
+      "exit": 0,
+      "id": "hello-ignored-input",
+      "requirements": [
+        "R-0001-01",
+        "R-0001-02",
+        "R-0001-03",
+        "R-0001-05"
+      ],
+      "stderr": "",
+      "stdin": "69676e6f72656400",
+      "stdout": "48656c6c6f2c20776f726c64210a",
+      "stdout_sink": "capture"
+    }
+  ],
+  "0002-echo": [
+    {
+      "args": [
+        "",
+        "cebb09ceb2",
+        ""
+      ],
+      "exit": 0,
+      "id": "RT-01-echo-utf8",
+      "requirements": [
+        "R-0002-02",
+        "R-0002-03",
+        "R-0002-04",
+        "R-0002-05",
+        "R-0002-07"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "20cebb09ceb2200a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [],
+      "exit": 0,
+      "id": "T-0002-01",
+      "requirements": [
+        "R-0002-01",
+        "R-0002-04",
+        "R-0002-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "0a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "68656c6c6f"
+      ],
+      "exit": 0,
+      "id": "T-0002-02",
+      "requirements": [
+        "R-0002-01",
+        "R-0002-02",
+        "R-0002-04",
+        "R-0002-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "68656c6c6f0a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "616c706861",
+        "62657461",
+        "67616d6d61"
+      ],
+      "exit": 0,
+      "id": "T-0002-03",
+      "requirements": [
+        "R-0002-01",
+        "R-0002-02",
+        "R-0002-03",
+        "R-0002-04",
+        "R-0002-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "616c70686120626574612067616d6d610a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "74776f20776f726473",
+        "78"
+      ],
+      "exit": 0,
+      "id": "T-0002-04",
+      "requirements": [
+        "R-0002-02",
+        "R-0002-03",
+        "R-0002-04",
+        "R-0002-05",
+        "R-0002-07"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "74776f20776f72647320780a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "",
+        ""
+      ],
+      "exit": 0,
+      "id": "T-0002-05",
+      "requirements": [
+        "R-0002-02",
+        "R-0002-03",
+        "R-0002-04",
+        "R-0002-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "200a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "68656c6c6f"
+      ],
+      "exit": "nonzero",
+      "id": "T-0002-06",
+      "requirements": [
+        "R-0002-06"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout_sink": "broken_pipe"
+    },
+    {
+      "args": [
+        "68656c6c6f"
+      ],
+      "exit": "nonzero",
+      "id": "echo-full-stdout",
+      "requirements": [
+        "R-0002-06"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout_sink": "full"
+    },
+    {
+      "args": [
+        "ff090a20",
+        "",
+        "fe"
+      ],
+      "exit": 0,
+      "id": "echo-opaque-bytes",
+      "requirements": [
+        "R-0002-01",
+        "R-0002-02",
+        "R-0002-03",
+        "R-0002-04",
+        "R-0002-05",
+        "R-0002-07"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "ff090a202020fe0a",
+      "stdout_sink": "capture"
+    }
+  ]
+}

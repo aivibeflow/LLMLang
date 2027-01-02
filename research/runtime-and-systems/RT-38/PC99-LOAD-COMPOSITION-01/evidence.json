@@ -1,0 +1,56 @@
+{
+  "fixture_sha256": "35bd4cb81d14a8d2f8a9eb7546b64d1af3bd2ab075b1e9816c2e19024f47fc49",
+  "inputs": {
+    "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b",
+    "research/runtime-and-systems/RT-38/SEL4-X64-LOADER-MATERIAL-01/evidence.json": "d96b651426ae2339d2e8e324d321193c134517084dc5adf87c8e548b89dd4d8f",
+    "research/runtime-and-systems/RT-38/X64-ELF-CLOSURE-01/Layout.lean": "824c808e7cb0b63e0dc3f11015a4c30d6e9c4c306cce873b70ddaad9cdc26995"
+  },
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "model_sha256": "1e1c282ef5163f7552b2e9510e809aa51fccba8449b286fea72c74031e61caaf",
+  "pin": "c85c8a892d035670601ee456259013083dc5a555",
+  "theorem_audits": {
+    "Fixture": [
+      "'fastpath_disabled_ordered' does not depend on any axioms",
+      "'fastpath_disabled_0_file_bound' does not depend on any axioms",
+      "'fastpath_disabled_0_prefix' does not depend on any axioms",
+      "'fastpath_disabled_0_tail' does not depend on any axioms",
+      "'fastpath_disabled_1_file_bound' does not depend on any axioms",
+      "'fastpath_disabled_1_prefix' does not depend on any axioms",
+      "'fastpath_disabled_1_tail' does not depend on any axioms",
+      "'fastpath_disabled_2_file_bound' does not depend on any axioms",
+      "'fastpath_disabled_2_prefix' does not depend on any axioms",
+      "'fastpath_disabled_2_tail' does not depend on any axioms",
+      "'fastpath_disabled_gap' does not depend on any axioms",
+      "'fastpath_disabled_end_excluded' does not depend on any axioms",
+      "'fastpath_disabled_swapped_refused' does not depend on any axioms",
+      "'fastpath_disabled_overlap_refused' does not depend on any axioms",
+      "'fastpath_disabled_extent_refused' does not depend on any axioms",
+      "'upstream_default_ordered' does not depend on any axioms",
+      "'upstream_default_0_file_bound' does not depend on any axioms",
+      "'upstream_default_0_prefix' does not depend on any axioms",
+      "'upstream_default_0_tail' does not depend on any axioms",
+      "'upstream_default_1_file_bound' does not depend on any axioms",
+      "'upstream_default_1_prefix' does not depend on any axioms",
+      "'upstream_default_1_tail' does not depend on any axioms",
+      "'upstream_default_2_file_bound' does not depend on any axioms",
+      "'upstream_default_2_prefix' does not depend on any axioms",
+      "'upstream_default_2_tail' does not depend on any axioms",
+      "'upstream_default_gap' does not depend on any axioms",
+      "'upstream_default_end_excluded' does not depend on any axioms",
+      "'upstream_default_swapped_refused' does not depend on any axioms",
+      "'upstream_default_overlap_refused' does not depend on any axioms",
+      "'upstream_default_extent_refused' does not depend on any axioms"
+    ],
+    "Layout": [
+      "'X64Image.file_in_image' depends on axioms: [propext, Quot.sound]",
+      "'X64Image.tail_is_zero' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'X64Image.no_shared_virtual_byte' depends on axioms: [propext, Quot.sound]"
+    ],
+    "Load": [
+      "'PC99Load.phys_file_bound' depends on axioms: [propext, Quot.sound]",
+      "'PC99Load.combined_agrees' does not depend on any axioms",
+      "'PC99Load.unique_origin' depends on axioms: [propext, Quot.sound]"
+    ]
+  }
+}

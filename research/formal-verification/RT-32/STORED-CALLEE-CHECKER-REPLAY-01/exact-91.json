@@ -1,0 +1,341 @@
+{
+  "binding_rows": {
+    "candidate": {
+      "8ec56a985fb44fa8ebae56c5c7eb2b601f2e1ef29f98f8faaba144f85ff9df9b:ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812::": {
+        "arch": "",
+        "implHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+        "interfaceHash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+        "os": "",
+        "versionHash": "8ec56a985fb44fa8ebae56c5c7eb2b601f2e1ef29f98f8faaba144f85ff9df9b"
+      }
+    },
+    "origin": {
+      "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f:ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812::": {
+        "arch": "",
+        "implHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+        "interfaceHash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+        "os": "",
+        "versionHash": "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f"
+      }
+    },
+    "published": {
+      "8ec56a985fb44fa8ebae56c5c7eb2b601f2e1ef29f98f8faaba144f85ff9df9b:ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812::": {
+        "arch": "",
+        "implHash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+        "interfaceHash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+        "os": "",
+        "versionHash": "8ec56a985fb44fa8ebae56c5c7eb2b601f2e1ef29f98f8faaba144f85ff9df9b"
+      }
+    }
+  },
+  "candidate_revision": 1,
+  "checks": {
+    "cold_missing": {
+      "new": [
+        {
+          "checkedAt": "1797738504788465144",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "f96d80f16bcf5e615e34456761d71324f31dd6e22eebcd5703669df89762395c",
+          "status": "ERROR",
+          "toolchainDigest": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        }
+      ],
+      "retained": [
+        {
+          "checkedAt": "1797738503464322093",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "b71ef73a31802705587ac47c61cc551e5170b0ce981ca98ae5b8c833279690c8",
+          "status": "VERIFIED",
+          "toolchainDigest": "a41c68ca687df49856f65a514ea6e5f11803ac51f32548b49ef6e89319c4278b"
+        },
+        {
+          "checkedAt": "1797738504403320496",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "c68da66425963e1871fa817afdb52e70df0e707c1e83ac7ec26a3039b9defcbb",
+          "status": "VERIFIED",
+          "toolchainDigest": "a41c68ca687df49856f65a514ea6e5f11803ac51f32548b49ef6e89319c4278b"
+        },
+        {
+          "checkedAt": "1797738504788465144",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "f96d80f16bcf5e615e34456761d71324f31dd6e22eebcd5703669df89762395c",
+          "status": "ERROR",
+          "toolchainDigest": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        }
+      ]
+    },
+    "first_B": {
+      "new": [
+        {
+          "checkedAt": "1797738505587880761",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "78cabea1334cedec2ff64e2143ef16a05f35be94c9d2a3b86669965da66b8a29",
+          "status": "VERIFIED",
+          "toolchainDigest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        }
+      ],
+      "retained": [
+        {
+          "checkedAt": "1797738505587880761",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "78cabea1334cedec2ff64e2143ef16a05f35be94c9d2a3b86669965da66b8a29",
+          "status": "VERIFIED",
+          "toolchainDigest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "checkedAt": "1797738503464322093",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "b71ef73a31802705587ac47c61cc551e5170b0ce981ca98ae5b8c833279690c8",
+          "status": "VERIFIED",
+          "toolchainDigest": "a41c68ca687df49856f65a514ea6e5f11803ac51f32548b49ef6e89319c4278b"
+        },
+        {
+          "checkedAt": "1797738504403320496",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "c68da66425963e1871fa817afdb52e70df0e707c1e83ac7ec26a3039b9defcbb",
+          "status": "VERIFIED",
+          "toolchainDigest": "a41c68ca687df49856f65a514ea6e5f11803ac51f32548b49ef6e89319c4278b"
+        },
+        {
+          "checkedAt": "1797738504788465144",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "f96d80f16bcf5e615e34456761d71324f31dd6e22eebcd5703669df89762395c",
+          "status": "ERROR",
+          "toolchainDigest": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        }
+      ]
+    },
+    "repeat_B": {
+      "new": [
+        {
+          "checkedAt": "1797738506333613422",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "26bc09c8a394b8438b85c51e2653537b9afa6be8076aec9f5cd43081abc6ecb4",
+          "status": "VERIFIED",
+          "toolchainDigest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        }
+      ],
+      "retained": [
+        {
+          "checkedAt": "1797738506333613422",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "26bc09c8a394b8438b85c51e2653537b9afa6be8076aec9f5cd43081abc6ecb4",
+          "status": "VERIFIED",
+          "toolchainDigest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "checkedAt": "1797738505587880761",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "78cabea1334cedec2ff64e2143ef16a05f35be94c9d2a3b86669965da66b8a29",
+          "status": "VERIFIED",
+          "toolchainDigest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "checkedAt": "1797738503464322093",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "b71ef73a31802705587ac47c61cc551e5170b0ce981ca98ae5b8c833279690c8",
+          "status": "VERIFIED",
+          "toolchainDigest": "a41c68ca687df49856f65a514ea6e5f11803ac51f32548b49ef6e89319c4278b"
+        },
+        {
+          "checkedAt": "1797738504403320496",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "c68da66425963e1871fa817afdb52e70df0e707c1e83ac7ec26a3039b9defcbb",
+          "status": "VERIFIED",
+          "toolchainDigest": "a41c68ca687df49856f65a514ea6e5f11803ac51f32548b49ef6e89319c4278b"
+        },
+        {
+          "checkedAt": "1797738504788465144",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "f96d80f16bcf5e615e34456761d71324f31dd6e22eebcd5703669df89762395c",
+          "status": "ERROR",
+          "toolchainDigest": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        }
+      ]
+    },
+    "restored_B": {
+      "new": [
+        {
+          "checkedAt": "1797738507121675328",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "193eb3c975171071dc7c494e5dd5d72c56ee3622ad758b46e6a423e20efab073",
+          "status": "VERIFIED",
+          "toolchainDigest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        }
+      ],
+      "retained": [
+        {
+          "checkedAt": "1797738507121675328",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "193eb3c975171071dc7c494e5dd5d72c56ee3622ad758b46e6a423e20efab073",
+          "status": "VERIFIED",
+          "toolchainDigest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "checkedAt": "1797738506333613422",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "26bc09c8a394b8438b85c51e2653537b9afa6be8076aec9f5cd43081abc6ecb4",
+          "status": "VERIFIED",
+          "toolchainDigest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "checkedAt": "1797738505587880761",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "78cabea1334cedec2ff64e2143ef16a05f35be94c9d2a3b86669965da66b8a29",
+          "status": "VERIFIED",
+          "toolchainDigest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "checkedAt": "1797738506345395558",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "b29a01e1b10a58e32188ef975ecd783a673d7239fb2672da24f944793305ced2",
+          "status": "ERROR",
+          "toolchainDigest": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        },
+        {
+          "checkedAt": "1797738503464322093",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "b71ef73a31802705587ac47c61cc551e5170b0ce981ca98ae5b8c833279690c8",
+          "status": "VERIFIED",
+          "toolchainDigest": "a41c68ca687df49856f65a514ea6e5f11803ac51f32548b49ef6e89319c4278b"
+        },
+        {
+          "checkedAt": "1797738504403320496",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "c68da66425963e1871fa817afdb52e70df0e707c1e83ac7ec26a3039b9defcbb",
+          "status": "VERIFIED",
+          "toolchainDigest": "a41c68ca687df49856f65a514ea6e5f11803ac51f32548b49ef6e89319c4278b"
+        },
+        {
+          "checkedAt": "1797738504788465144",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "f96d80f16bcf5e615e34456761d71324f31dd6e22eebcd5703669df89762395c",
+          "status": "ERROR",
+          "toolchainDigest": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        }
+      ]
+    },
+    "restored_commit": {
+      "new": [
+        {
+          "checkedAt": "1797738508047092547",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "c9e147654b7a25604391bf719bd11b92bcaf4239f87b8a137e2cb619138f9f58",
+          "status": "VERIFIED",
+          "toolchainDigest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        }
+      ],
+      "retained": [
+        {
+          "checkedAt": "1797738507179560385",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "334d3fa68d2ec05443e866c8d235af9756e2f1e5fa032b8ea71a6a087222f6b2",
+          "status": "ERROR",
+          "toolchainDigest": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        },
+        {
+          "checkedAt": "1797738508047092547",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "c9e147654b7a25604391bf719bd11b92bcaf4239f87b8a137e2cb619138f9f58",
+          "status": "VERIFIED",
+          "toolchainDigest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        }
+      ]
+    },
+    "version_missing_commit": {
+      "new": [
+        {
+          "checkedAt": "1797738507179560385",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "334d3fa68d2ec05443e866c8d235af9756e2f1e5fa032b8ea71a6a087222f6b2",
+          "status": "ERROR",
+          "toolchainDigest": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        }
+      ],
+      "retained": [
+        {
+          "checkedAt": "1797738507179560385",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "334d3fa68d2ec05443e866c8d235af9756e2f1e5fa032b8ea71a6a087222f6b2",
+          "status": "ERROR",
+          "toolchainDigest": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        }
+      ]
+    },
+    "warm_missing": {
+      "new": [
+        {
+          "checkedAt": "1797738506345395558",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "b29a01e1b10a58e32188ef975ecd783a673d7239fb2672da24f944793305ced2",
+          "status": "ERROR",
+          "toolchainDigest": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        }
+      ],
+      "retained": [
+        {
+          "checkedAt": "1797738506333613422",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "26bc09c8a394b8438b85c51e2653537b9afa6be8076aec9f5cd43081abc6ecb4",
+          "status": "VERIFIED",
+          "toolchainDigest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "checkedAt": "1797738505587880761",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "78cabea1334cedec2ff64e2143ef16a05f35be94c9d2a3b86669965da66b8a29",
+          "status": "VERIFIED",
+          "toolchainDigest": "cb3b2f150ef643498a7c04d215eb504b2264b4eb838ce3ca77a43c1e42cf3d8d"
+        },
+        {
+          "checkedAt": "1797738506345395558",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "b29a01e1b10a58e32188ef975ecd783a673d7239fb2672da24f944793305ced2",
+          "status": "ERROR",
+          "toolchainDigest": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        },
+        {
+          "checkedAt": "1797738503464322093",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "b71ef73a31802705587ac47c61cc551e5170b0ce981ca98ae5b8c833279690c8",
+          "status": "VERIFIED",
+          "toolchainDigest": "a41c68ca687df49856f65a514ea6e5f11803ac51f32548b49ef6e89319c4278b"
+        },
+        {
+          "checkedAt": "1797738504403320496",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "c68da66425963e1871fa817afdb52e70df0e707c1e83ac7ec26a3039b9defcbb",
+          "status": "VERIFIED",
+          "toolchainDigest": "a41c68ca687df49856f65a514ea6e5f11803ac51f32548b49ef6e89319c4278b"
+        },
+        {
+          "checkedAt": "1797738504788465144",
+          "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+          "runId": "f96d80f16bcf5e615e34456761d71324f31dd6e22eebcd5703669df89762395c",
+          "status": "ERROR",
+          "toolchainDigest": "41db673b13961c50dd50820ae21625e5a7930a9f8afc6f50725c99a7a055e159"
+        }
+      ]
+    }
+  },
+  "origin_archive": [
+    {
+      "checkedAt": "1797738503464322093",
+      "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+      "runId": "b71ef73a31802705587ac47c61cc551e5170b0ce981ca98ae5b8c833279690c8",
+      "status": "VERIFIED",
+      "toolchainDigest": "a41c68ca687df49856f65a514ea6e5f11803ac51f32548b49ef6e89319c4278b"
+    },
+    {
+      "checkedAt": "1797738504403320496",
+      "obligationHash": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+      "runId": "c68da66425963e1871fa817afdb52e70df0e707c1e83ac7ec26a3039b9defcbb",
+      "status": "VERIFIED",
+      "toolchainDigest": "a41c68ca687df49856f65a514ea6e5f11803ac51f32548b49ef6e89319c4278b"
+    }
+  ],
+  "origin_snapshot": "9cd55c4f2f663aac0624b4045fcb6a890f31383faba7a754314e5151e2c033cb",
+  "published_snapshot": "4d52a7563c7c6fe0ca4cd38d7fcf3abd4f0a58f99d6a2b4470ec2fbfb6e519e7",
+  "rows_after_version_edit": 0,
+  "unchanged_revision": 0
+}

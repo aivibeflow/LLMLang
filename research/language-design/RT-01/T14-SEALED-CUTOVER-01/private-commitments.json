@@ -1,0 +1,45 @@
+{
+  "cases": [
+    {
+      "id": "0bc0a1990b704dfd28173a5a",
+      "sha256": "33c982a6c947a88d3c3568ba6e2fe2d8676a1123d772d38840dd9995cbf67ec0"
+    },
+    {
+      "id": "5b82d93af9d363a7e21fac20",
+      "sha256": "ddadae2eb01f030d90af7f188080f36e378d4bc68bdac9917de6301979724ae9"
+    },
+    {
+      "id": "6b576e98d2290e5527fae813",
+      "sha256": "f967f71938fc0340fa84aa2cc011f4515506355540c8fdb558ab309dbf2b5fdb"
+    },
+    {
+      "id": "807ec07bb8c9d7a2dfaab2b8",
+      "sha256": "1645ad2504e8e437ff1fdfa02522e74d6c698da13015e019f2e0fccbf45b6e25"
+    },
+    {
+      "id": "8a129f576b0fdac1c79a6f43",
+      "sha256": "816f7500c7f11eeb5a73ac53aa44b4d510464202a5e9fa07199d5cdda9a82292"
+    },
+    {
+      "id": "944f3867dfab9f6fb876f53d",
+      "sha256": "6337fab9e5ba06fbbf7cd8ae5881654677ecd44acaabc5d88d8d47ce81ee6c1a"
+    },
+    {
+      "id": "b3623f7396433deb3fb7ba72",
+      "sha256": "f2e82ddab46ae47c8b6c13c87cad05315a9038f7e8a4d4a7c4beaad7e7aec0cd"
+    },
+    {
+      "id": "c3e81822ef3ec93ff099f8ad",
+      "sha256": "d5f1da6126fe5130ba8c742ca92acaa0000add36505394aa83193bc25c2e5907"
+    },
+    {
+      "id": "ccd3239bd699878cca340eb2",
+      "sha256": "d8c5dff85102c885fc6a15ac5defb284ccba403cc25ce2720b6144dfe67ebbc7"
+    },
+    {
+      "id": "d2be3db4a50c80bdff18e14d",
+      "sha256": "969df4dd79633d37491aac7fb0297ab0f377fea56cb381c2e339fb55b06f9eb7"
+    }
+  ],
+  "commitment_format": "LLMLang:T14:cutover:v1; per-case random 256-bit salt"
+}

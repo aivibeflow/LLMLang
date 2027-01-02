@@ -1,0 +1,42 @@
+{
+  "tile": {
+    "1": {
+      "tile": "stripe",
+      "margin": "medium"
+    },
+    "2": {
+      "tile": "dot",
+      "margin": "medium"
+    }
+  },
+  "tempo": {
+    "1": {
+      "tempo": "steady",
+      "title": "intro"
+    },
+    "2": {
+      "tempo": "quick",
+      "title": "intro"
+    }
+  },
+  "frame": {
+    "1": {
+      "frame": "silver",
+      "depth": "shallow"
+    },
+    "2": {
+      "frame": "bronze",
+      "depth": "shallow"
+    }
+  },
+  "paper": {
+    "1": {
+      "paper": "matte",
+      "cover": "soft"
+    },
+    "2": {
+      "paper": "linen",
+      "cover": "soft"
+    }
+  }
+}

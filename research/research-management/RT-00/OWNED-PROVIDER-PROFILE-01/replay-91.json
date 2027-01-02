@@ -1,0 +1,3493 @@
+{
+  "baseline": "341e984f3976185cbcd00f98bedc462025aeb7d9",
+  "layouts": {
+    "embedded": {
+      "author": {
+        "authored_owned_transition": {
+          "code": "VerificationFailed",
+          "failures": [
+            {
+              "contract": {
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "contract_kind": "structure",
+                "review_records": [],
+                "rules": [
+                  {
+                    "check_boundary": "write",
+                    "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                    "kind": "invariant",
+                    "predicate": {
+                      "left": {
+                        "left": {
+                          "op": "int",
+                          "value": 0
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "op": "binary",
+                      "operator": "and",
+                      "right": {
+                        "left": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 2
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "lower"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        }
+                      }
+                    },
+                    "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487"
+                  },
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                    "kind": "invariant",
+                    "predicate": {
+                      "left": {
+                        "left": {
+                          "op": "int",
+                          "value": 0
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "op": "binary",
+                      "operator": "and",
+                      "right": {
+                        "left": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 2
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "lower"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        }
+                      }
+                    },
+                    "rule_hash": "c497a1e77eca0ea1f8ed8ef154e109e94f1fb654d31746f83a5dcccee9eaa7de"
+                  }
+                ],
+                "state_signature": {
+                  "compatibility": "static",
+                  "roles": [
+                    {
+                      "name": "self",
+                      "shape": {
+                        "fields": [
+                          {
+                            "path": [
+                              "cell",
+                              "lower"
+                            ],
+                            "type": "I64"
+                          },
+                          {
+                            "path": [
+                              "cell",
+                              "upper"
+                            ],
+                            "type": "I64"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "user_request_texts": []
+              },
+              "evidence": {
+                "check_boundary": "write",
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "implementation_hash": "36f5c93305065ca3e1e7dd4ecc446ed1d9c371544fbb44aafdbb7b0d66d0bd02",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+                "structure_name": "static_owned_embedded.Open"
+              },
+              "function": {
+                "arch": "",
+                "canonical_body": "{ Record_ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a { cell : Record_34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e { lower : owner . cell . lower , upper : owner . cell . upper } } }",
+                "function_signature": {
+                  "function_signature_content": "(owner: {\"struct_impl_hash\":\"7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff\"}) -> {\"struct_impl_hash\":\"ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a\"}",
+                  "function_signature_hash": "e4dbb15e85349d9f51f71c65588265f4ae64fe8f412522a43965b9c6f2366508",
+                  "typed_signature": {
+                    "parameters": [
+                      {
+                        "name": "owner",
+                        "type": {
+                          "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff"
+                        }
+                      }
+                    ],
+                    "result": {
+                      "struct_impl_hash": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a"
+                    }
+                  }
+                },
+                "function_signature_hash": "e4dbb15e85349d9f51f71c65588265f4ae64fe8f412522a43965b9c6f2366508",
+                "impl_hash": "36f5c93305065ca3e1e7dd4ecc446ed1d9c371544fbb44aafdbb7b0d66d0bd02",
+                "os": "",
+                "provided_contract": {
+                  "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "contract_kind": "function",
+                  "review_records": [],
+                  "rules": [],
+                  "user_request_texts": []
+                },
+                "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              },
+              "kind": "unsupported-state-contract",
+              "structure": {
+                "canonical_declaration": {
+                  "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                  "copy_policy": "copyable",
+                  "fields": [
+                    {
+                      "name": "cell",
+                      "type": {
+                        "struct_impl_hash": "34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e"
+                      }
+                    }
+                  ],
+                  "name": "static_owned_embedded.Open",
+                  "parents": []
+                },
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+                "type_hash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+              }
+            },
+            {
+              "contract": {
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "contract_kind": "structure",
+                "review_records": [],
+                "rules": [
+                  {
+                    "check_boundary": "write",
+                    "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                    "kind": "invariant",
+                    "predicate": {
+                      "left": {
+                        "left": {
+                          "op": "int",
+                          "value": 0
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "op": "binary",
+                      "operator": "and",
+                      "right": {
+                        "left": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 2
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "lower"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        }
+                      }
+                    },
+                    "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487"
+                  },
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                    "kind": "invariant",
+                    "predicate": {
+                      "left": {
+                        "left": {
+                          "op": "int",
+                          "value": 0
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "op": "binary",
+                      "operator": "and",
+                      "right": {
+                        "left": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 2
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "lower"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        }
+                      }
+                    },
+                    "rule_hash": "c497a1e77eca0ea1f8ed8ef154e109e94f1fb654d31746f83a5dcccee9eaa7de"
+                  }
+                ],
+                "state_signature": {
+                  "compatibility": "static",
+                  "roles": [
+                    {
+                      "name": "self",
+                      "shape": {
+                        "fields": [
+                          {
+                            "path": [
+                              "cell",
+                              "lower"
+                            ],
+                            "type": "I64"
+                          },
+                          {
+                            "path": [
+                              "cell",
+                              "upper"
+                            ],
+                            "type": "I64"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "user_request_texts": []
+              },
+              "evidence": {
+                "check_boundary": "operation_exit",
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "implementation_hash": "36f5c93305065ca3e1e7dd4ecc446ed1d9c371544fbb44aafdbb7b0d66d0bd02",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "c497a1e77eca0ea1f8ed8ef154e109e94f1fb654d31746f83a5dcccee9eaa7de",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+                "structure_name": "static_owned_embedded.Open"
+              },
+              "function": {
+                "arch": "",
+                "canonical_body": "{ Record_ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a { cell : Record_34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e { lower : owner . cell . lower , upper : owner . cell . upper } } }",
+                "function_signature": {
+                  "function_signature_content": "(owner: {\"struct_impl_hash\":\"7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff\"}) -> {\"struct_impl_hash\":\"ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a\"}",
+                  "function_signature_hash": "e4dbb15e85349d9f51f71c65588265f4ae64fe8f412522a43965b9c6f2366508",
+                  "typed_signature": {
+                    "parameters": [
+                      {
+                        "name": "owner",
+                        "type": {
+                          "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff"
+                        }
+                      }
+                    ],
+                    "result": {
+                      "struct_impl_hash": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a"
+                    }
+                  }
+                },
+                "function_signature_hash": "e4dbb15e85349d9f51f71c65588265f4ae64fe8f412522a43965b9c6f2366508",
+                "impl_hash": "36f5c93305065ca3e1e7dd4ecc446ed1d9c371544fbb44aafdbb7b0d66d0bd02",
+                "os": "",
+                "provided_contract": {
+                  "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "contract_kind": "function",
+                  "review_records": [],
+                  "rules": [],
+                  "user_request_texts": []
+                },
+                "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              },
+              "kind": "unsupported-state-contract",
+              "structure": {
+                "canonical_declaration": {
+                  "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                  "copy_policy": "copyable",
+                  "fields": [
+                    {
+                      "name": "cell",
+                      "type": {
+                        "struct_impl_hash": "34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e"
+                      }
+                    }
+                  ],
+                  "name": "static_owned_embedded.Open",
+                  "parents": []
+                },
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+                "type_hash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+              }
+            },
+            {
+              "contract": {
+                "contract_hash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                "contract_kind": "structure",
+                "review_records": [],
+                "rules": [
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                    "kind": "invariant",
+                    "predicate": {
+                      "left": {
+                        "left": {
+                          "op": "int",
+                          "value": 0
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "cell",
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "op": "binary",
+                      "operator": "and",
+                      "right": {
+                        "left": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 2
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "lower"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "eq",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "cell",
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        }
+                      }
+                    },
+                    "rule_hash": "4e8c21d0a9fe43d72f69665fb938fdcc54f9638c8fa007036233553aa478d058"
+                  }
+                ],
+                "state_signature": {
+                  "compatibility": "static",
+                  "roles": [
+                    {
+                      "name": "self",
+                      "shape": {
+                        "fields": [
+                          {
+                            "path": [
+                              "cell",
+                              "lower"
+                            ],
+                            "type": "I64"
+                          },
+                          {
+                            "path": [
+                              "cell",
+                              "upper"
+                            ],
+                            "type": "I64"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "user_request_texts": []
+              },
+              "evidence": {
+                "check_boundary": "operation_exit",
+                "contract_hash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                "implementation_hash": "36f5c93305065ca3e1e7dd4ecc446ed1d9c371544fbb44aafdbb7b0d66d0bd02",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "4e8c21d0a9fe43d72f69665fb938fdcc54f9638c8fa007036233553aa478d058",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a",
+                "structure_name": "static_owned_embedded.Settled"
+              },
+              "function": {
+                "arch": "",
+                "canonical_body": "{ Record_ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a { cell : Record_34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e { lower : owner . cell . lower , upper : owner . cell . upper } } }",
+                "function_signature": {
+                  "function_signature_content": "(owner: {\"struct_impl_hash\":\"7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff\"}) -> {\"struct_impl_hash\":\"ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a\"}",
+                  "function_signature_hash": "e4dbb15e85349d9f51f71c65588265f4ae64fe8f412522a43965b9c6f2366508",
+                  "typed_signature": {
+                    "parameters": [
+                      {
+                        "name": "owner",
+                        "type": {
+                          "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff"
+                        }
+                      }
+                    ],
+                    "result": {
+                      "struct_impl_hash": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a"
+                    }
+                  }
+                },
+                "function_signature_hash": "e4dbb15e85349d9f51f71c65588265f4ae64fe8f412522a43965b9c6f2366508",
+                "impl_hash": "36f5c93305065ca3e1e7dd4ecc446ed1d9c371544fbb44aafdbb7b0d66d0bd02",
+                "os": "",
+                "provided_contract": {
+                  "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "contract_kind": "function",
+                  "review_records": [],
+                  "rules": [],
+                  "user_request_texts": []
+                },
+                "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              },
+              "kind": "unsupported-state-contract",
+              "structure": {
+                "canonical_declaration": {
+                  "contract_hash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                  "copy_policy": "copyable",
+                  "fields": [
+                    {
+                      "name": "cell",
+                      "type": {
+                        "struct_impl_hash": "34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e"
+                      }
+                    }
+                  ],
+                  "name": "static_owned_embedded.Settled",
+                  "parents": []
+                },
+                "contract_hash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                "struct_impl_hash": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a",
+                "type_hash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+              }
+            }
+          ],
+          "implementation": "36f5c93305065ca3e1e7dd4ecc446ed1d9c371544fbb44aafdbb7b0d66d0bd02",
+          "proof": [
+            {
+              "check_boundary": "write",
+              "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+              "implementation_hash": "36f5c93305065ca3e1e7dd4ecc446ed1d9c371544fbb44aafdbb7b0d66d0bd02",
+              "kind": "state_contract",
+              "reason": "the verifier has no model for the required structure state checks",
+              "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+              "rule_kind": "invariant",
+              "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "structure_name": "static_owned_embedded.Open"
+            },
+            {
+              "check_boundary": "operation_exit",
+              "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+              "implementation_hash": "36f5c93305065ca3e1e7dd4ecc446ed1d9c371544fbb44aafdbb7b0d66d0bd02",
+              "kind": "state_contract",
+              "reason": "the verifier has no model for the required structure state checks",
+              "rule_hash": "c497a1e77eca0ea1f8ed8ef154e109e94f1fb654d31746f83a5dcccee9eaa7de",
+              "rule_kind": "invariant",
+              "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "structure_name": "static_owned_embedded.Open"
+            },
+            {
+              "check_boundary": "operation_exit",
+              "contract_hash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+              "implementation_hash": "36f5c93305065ca3e1e7dd4ecc446ed1d9c371544fbb44aafdbb7b0d66d0bd02",
+              "kind": "state_contract",
+              "reason": "the verifier has no model for the required structure state checks",
+              "rule_hash": "4e8c21d0a9fe43d72f69665fb938fdcc54f9638c8fa007036233553aa478d058",
+              "rule_kind": "invariant",
+              "struct_impl_hash": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a",
+              "structure_name": "static_owned_embedded.Settled"
+            }
+          ],
+          "status": "UNSUPPORTED"
+        },
+        "construction_proofs": [
+          [
+            {
+              "check_boundary": "write",
+              "component_path": [],
+              "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+              "implementation_hash": "c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f",
+              "kind": "structure_construction",
+              "root_struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+              "state": {
+                "cell.lower": 0,
+                "cell.upper": 0
+              },
+              "status": "VERIFIED",
+              "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff"
+            },
+            {
+              "check_boundary": "operation_exit",
+              "component_path": [],
+              "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+              "implementation_hash": "c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f",
+              "kind": "structure_construction",
+              "root_struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "rule_hash": "c497a1e77eca0ea1f8ed8ef154e109e94f1fb654d31746f83a5dcccee9eaa7de",
+              "state": {
+                "cell.lower": 0,
+                "cell.upper": 0
+              },
+              "status": "VERIFIED",
+              "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff"
+            },
+            {
+              "check_boundary": "operation_exit",
+              "component_path": [],
+              "contract_hash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+              "implementation_hash": "f4e241f5be181951f741da322be40a46b83cf5c332f2c1fcd472f3ef4f0a6c3a",
+              "kind": "structure_construction",
+              "root_struct_impl_hash": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a",
+              "rule_hash": "4e8c21d0a9fe43d72f69665fb938fdcc54f9638c8fa007036233553aa478d058",
+              "state": {
+                "cell.lower": 2,
+                "cell.upper": 2
+              },
+              "status": "VERIFIED",
+              "struct_impl_hash": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a"
+            }
+          ],
+          [
+            {
+              "check_boundary": "write",
+              "component_path": [],
+              "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+              "implementation_hash": "c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f",
+              "kind": "structure_construction",
+              "root_struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+              "state": {
+                "cell.lower": 0,
+                "cell.upper": 0
+              },
+              "status": "VERIFIED",
+              "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff"
+            },
+            {
+              "check_boundary": "operation_exit",
+              "component_path": [],
+              "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+              "implementation_hash": "c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f",
+              "kind": "structure_construction",
+              "root_struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "rule_hash": "c497a1e77eca0ea1f8ed8ef154e109e94f1fb654d31746f83a5dcccee9eaa7de",
+              "state": {
+                "cell.lower": 0,
+                "cell.upper": 0
+              },
+              "status": "VERIFIED",
+              "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff"
+            },
+            {
+              "check_boundary": "operation_exit",
+              "component_path": [],
+              "contract_hash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+              "implementation_hash": "f4e241f5be181951f741da322be40a46b83cf5c332f2c1fcd472f3ef4f0a6c3a",
+              "kind": "structure_construction",
+              "root_struct_impl_hash": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a",
+              "rule_hash": "4e8c21d0a9fe43d72f69665fb938fdcc54f9638c8fa007036233553aa478d058",
+              "state": {
+                "cell.lower": 2,
+                "cell.upper": 2
+              },
+              "status": "VERIFIED",
+              "struct_impl_hash": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a"
+            }
+          ]
+        ],
+        "embedded_move_only_refusals": [
+          {
+            "body": "pilot_v1",
+            "ids": {
+              "advance": "5377ce4691e7e39f29b48b05fdd657824c1140e64640f1ccb7eef486030490fa",
+              "advance_api": "f4ac603341fe7c7a59e2c2482e20fa1d590763fa78d43f5e3d28fc68d69d1254",
+              "cell": "34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e",
+              "make_open": "6a84aa32641ae10397851db1e3f507a81bf6f42f1bd26aded47e99fc993f854d",
+              "make_open_api": "5565db9b3121c8638bb72b50afc2e077177f70c2411e6e5fa9a4d77667f3db09",
+              "make_settled": "8584fe862ec3ab8caa6c8acde911b4f2e1a3201034682a4adbf1fd4663c48894",
+              "make_settled_api": "47ef2acbc722bb78146bbda56c95c6b464fae13355039a7ecb88dddf040d11d8",
+              "open": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+              "open_rules": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+              "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "settled": "85ae607ee9ae1fb0ccd6c2ecfe065ba47afa4fd52b7bb620dda051910a168001",
+              "settled_rules": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d"
+            },
+            "rows": [
+              {
+                "check_boundary": "write",
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "implementation_hash": "5377ce4691e7e39f29b48b05fdd657824c1140e64640f1ccb7eef486030490fa",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+                "structure_name": "static_owned_embedded.Open"
+              },
+              {
+                "check_boundary": "operation_exit",
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "implementation_hash": "5377ce4691e7e39f29b48b05fdd657824c1140e64640f1ccb7eef486030490fa",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "c497a1e77eca0ea1f8ed8ef154e109e94f1fb654d31746f83a5dcccee9eaa7de",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+                "structure_name": "static_owned_embedded.Open"
+              },
+              {
+                "check_boundary": "write",
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "implementation_hash": "6a84aa32641ae10397851db1e3f507a81bf6f42f1bd26aded47e99fc993f854d",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+                "structure_name": "static_owned_embedded.Open"
+              },
+              {
+                "check_boundary": "operation_exit",
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "implementation_hash": "6a84aa32641ae10397851db1e3f507a81bf6f42f1bd26aded47e99fc993f854d",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "c497a1e77eca0ea1f8ed8ef154e109e94f1fb654d31746f83a5dcccee9eaa7de",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+                "structure_name": "static_owned_embedded.Open"
+              },
+              {
+                "check_boundary": "operation_exit",
+                "contract_hash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                "implementation_hash": "8584fe862ec3ab8caa6c8acde911b4f2e1a3201034682a4adbf1fd4663c48894",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "4e8c21d0a9fe43d72f69665fb938fdcc54f9638c8fa007036233553aa478d058",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "85ae607ee9ae1fb0ccd6c2ecfe065ba47afa4fd52b7bb620dda051910a168001",
+                "structure_name": "static_owned_embedded.Settled"
+              }
+            ],
+            "status": "UNSUPPORTED"
+          },
+          {
+            "body": "v1",
+            "ids": {
+              "advance": "d33347d6834bde1552aef395badc2011bad857a00a0ee33dd26d887ffb72f7b4",
+              "advance_api": "f4ac603341fe7c7a59e2c2482e20fa1d590763fa78d43f5e3d28fc68d69d1254",
+              "cell": "34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e",
+              "make_open": "6a84aa32641ae10397851db1e3f507a81bf6f42f1bd26aded47e99fc993f854d",
+              "make_open_api": "5565db9b3121c8638bb72b50afc2e077177f70c2411e6e5fa9a4d77667f3db09",
+              "make_settled": "8584fe862ec3ab8caa6c8acde911b4f2e1a3201034682a4adbf1fd4663c48894",
+              "make_settled_api": "47ef2acbc722bb78146bbda56c95c6b464fae13355039a7ecb88dddf040d11d8",
+              "open": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+              "open_rules": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+              "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "settled": "85ae607ee9ae1fb0ccd6c2ecfe065ba47afa4fd52b7bb620dda051910a168001",
+              "settled_rules": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d"
+            },
+            "rows": [
+              {
+                "check_boundary": "write",
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "implementation_hash": "6a84aa32641ae10397851db1e3f507a81bf6f42f1bd26aded47e99fc993f854d",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+                "structure_name": "static_owned_embedded.Open"
+              },
+              {
+                "check_boundary": "operation_exit",
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "implementation_hash": "6a84aa32641ae10397851db1e3f507a81bf6f42f1bd26aded47e99fc993f854d",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "c497a1e77eca0ea1f8ed8ef154e109e94f1fb654d31746f83a5dcccee9eaa7de",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+                "structure_name": "static_owned_embedded.Open"
+              },
+              {
+                "check_boundary": "operation_exit",
+                "contract_hash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                "implementation_hash": "8584fe862ec3ab8caa6c8acde911b4f2e1a3201034682a4adbf1fd4663c48894",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "4e8c21d0a9fe43d72f69665fb938fdcc54f9638c8fa007036233553aa478d058",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "85ae607ee9ae1fb0ccd6c2ecfe065ba47afa4fd52b7bb620dda051910a168001",
+                "structure_name": "static_owned_embedded.Settled"
+              },
+              {
+                "check_boundary": "write",
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "implementation_hash": "d33347d6834bde1552aef395badc2011bad857a00a0ee33dd26d887ffb72f7b4",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+                "structure_name": "static_owned_embedded.Open"
+              },
+              {
+                "check_boundary": "operation_exit",
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "implementation_hash": "d33347d6834bde1552aef395badc2011bad857a00a0ee33dd26d887ffb72f7b4",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "c497a1e77eca0ea1f8ed8ef154e109e94f1fb654d31746f83a5dcccee9eaa7de",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+                "structure_name": "static_owned_embedded.Open"
+              }
+            ],
+            "status": "UNSUPPORTED"
+          },
+          {
+            "body": "v2",
+            "ids": {
+              "advance": "ed28aee4317fb2d158b0b6b4e4915ac086aefba0322c7c5feb0886372206b7fb",
+              "advance_api": "f4ac603341fe7c7a59e2c2482e20fa1d590763fa78d43f5e3d28fc68d69d1254",
+              "cell": "34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e",
+              "make_open": "6a84aa32641ae10397851db1e3f507a81bf6f42f1bd26aded47e99fc993f854d",
+              "make_open_api": "5565db9b3121c8638bb72b50afc2e077177f70c2411e6e5fa9a4d77667f3db09",
+              "make_settled": "8584fe862ec3ab8caa6c8acde911b4f2e1a3201034682a4adbf1fd4663c48894",
+              "make_settled_api": "47ef2acbc722bb78146bbda56c95c6b464fae13355039a7ecb88dddf040d11d8",
+              "open": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+              "open_rules": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+              "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "settled": "85ae607ee9ae1fb0ccd6c2ecfe065ba47afa4fd52b7bb620dda051910a168001",
+              "settled_rules": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d"
+            },
+            "rows": [
+              {
+                "check_boundary": "write",
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "implementation_hash": "6a84aa32641ae10397851db1e3f507a81bf6f42f1bd26aded47e99fc993f854d",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+                "structure_name": "static_owned_embedded.Open"
+              },
+              {
+                "check_boundary": "operation_exit",
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "implementation_hash": "6a84aa32641ae10397851db1e3f507a81bf6f42f1bd26aded47e99fc993f854d",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "c497a1e77eca0ea1f8ed8ef154e109e94f1fb654d31746f83a5dcccee9eaa7de",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+                "structure_name": "static_owned_embedded.Open"
+              },
+              {
+                "check_boundary": "operation_exit",
+                "contract_hash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                "implementation_hash": "8584fe862ec3ab8caa6c8acde911b4f2e1a3201034682a4adbf1fd4663c48894",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "4e8c21d0a9fe43d72f69665fb938fdcc54f9638c8fa007036233553aa478d058",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "85ae607ee9ae1fb0ccd6c2ecfe065ba47afa4fd52b7bb620dda051910a168001",
+                "structure_name": "static_owned_embedded.Settled"
+              },
+              {
+                "check_boundary": "write",
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "implementation_hash": "ed28aee4317fb2d158b0b6b4e4915ac086aefba0322c7c5feb0886372206b7fb",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+                "structure_name": "static_owned_embedded.Open"
+              },
+              {
+                "check_boundary": "operation_exit",
+                "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "implementation_hash": "ed28aee4317fb2d158b0b6b4e4915ac086aefba0322c7c5feb0886372206b7fb",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "c497a1e77eca0ea1f8ed8ef154e109e94f1fb654d31746f83a5dcccee9eaa7de",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "e88489a0d7cd6aa622a031557d95ddf081aa614458b815b29d28eea1ffe5e616",
+                "structure_name": "static_owned_embedded.Open"
+              }
+            ],
+            "status": "UNSUPPORTED"
+          }
+        ],
+        "interface": "f4ac603341fe7c7a59e2c2482e20fa1d590763fa78d43f5e3d28fc68d69d1254",
+        "invalid_order": {
+          "code": "VerificationFailed",
+          "evidence": {
+            "after": {
+              "cell.lower": 2,
+              "cell.upper": 0
+            },
+            "before": {
+              "cell.lower": 0,
+              "cell.upper": 0
+            },
+            "check_boundary": "write",
+            "component_path": [],
+            "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+            "implementation_hash": "cab7658dfcb906beec4d10edbf344621c071c5d9dd5f13a0c9d318a339047a85",
+            "kind": "structure_mutation",
+            "reads": [],
+            "root_struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+            "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+            "rule_kind": "invariant",
+            "status": "REJECTED",
+            "step": 1,
+            "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+            "write": [
+              "cell",
+              "lower"
+            ],
+            "writes": [
+              [
+                "cell",
+                "lower"
+              ]
+            ]
+          },
+          "provider": "78ff36501f76ae256c3895438e0dc27f619de78ca5bd2b60ae16efa47047604f",
+          "published_files_unchanged": true,
+          "still_openable": "a9fdde89def9b8b001a6f61139ed5803a3fccc633893aa0ecd97d7a23da21983"
+        },
+        "mutation_proofs": [
+          [
+            {
+              "check_boundary": "write",
+              "component_path": [],
+              "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+              "implementation_hash": "22926b82ad3e59cf93fbee7a79ce634d06a00928719677d14c577cf09a700b91",
+              "kind": "structure_mutation",
+              "reads": [],
+              "root_struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+              "rule_kind": "invariant",
+              "status": "VERIFIED",
+              "step": 1,
+              "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "write": [
+                "cell",
+                "upper"
+              ],
+              "writes": [
+                [
+                  "cell",
+                  "upper"
+                ]
+              ]
+            },
+            {
+              "check_boundary": "operation_exit",
+              "component_path": [],
+              "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+              "implementation_hash": "22926b82ad3e59cf93fbee7a79ce634d06a00928719677d14c577cf09a700b91",
+              "kind": "structure_mutation",
+              "reads": [],
+              "root_struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "rule_hash": "c497a1e77eca0ea1f8ed8ef154e109e94f1fb654d31746f83a5dcccee9eaa7de",
+              "rule_kind": "invariant",
+              "status": "VERIFIED",
+              "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "write": [
+                "cell",
+                "upper"
+              ],
+              "writes": [
+                [
+                  "cell",
+                  "upper"
+                ]
+              ]
+            }
+          ],
+          [
+            {
+              "check_boundary": "write",
+              "component_path": [],
+              "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+              "implementation_hash": "78ff36501f76ae256c3895438e0dc27f619de78ca5bd2b60ae16efa47047604f",
+              "kind": "structure_mutation",
+              "reads": [],
+              "root_struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+              "rule_kind": "invariant",
+              "status": "VERIFIED",
+              "step": 1,
+              "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "write": [
+                "cell",
+                "upper"
+              ],
+              "writes": [
+                [
+                  "cell",
+                  "upper"
+                ]
+              ]
+            },
+            {
+              "check_boundary": "write",
+              "component_path": [],
+              "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+              "implementation_hash": "78ff36501f76ae256c3895438e0dc27f619de78ca5bd2b60ae16efa47047604f",
+              "kind": "structure_mutation",
+              "reads": [],
+              "root_struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+              "rule_kind": "invariant",
+              "status": "VERIFIED",
+              "step": 2,
+              "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "write": [
+                "cell",
+                "lower"
+              ],
+              "writes": [
+                [
+                  "cell",
+                  "lower"
+                ]
+              ]
+            },
+            {
+              "check_boundary": "operation_exit",
+              "component_path": [],
+              "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+              "implementation_hash": "78ff36501f76ae256c3895438e0dc27f619de78ca5bd2b60ae16efa47047604f",
+              "kind": "structure_mutation",
+              "reads": [],
+              "root_struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "rule_hash": "c497a1e77eca0ea1f8ed8ef154e109e94f1fb654d31746f83a5dcccee9eaa7de",
+              "rule_kind": "invariant",
+              "status": "VERIFIED",
+              "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+              "write": null,
+              "writes": [
+                [
+                  "cell",
+                  "upper"
+                ],
+                [
+                  "cell",
+                  "lower"
+                ]
+              ]
+            }
+          ]
+        ],
+        "pilot_failure": {
+          "after": {
+            "cell.lower": 2,
+            "cell.upper": 1
+          },
+          "before": {
+            "cell.lower": 2,
+            "cell.upper": 2
+          },
+          "check_boundary": "write",
+          "component_path": [],
+          "contract_hash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+          "implementation_hash": "7269f6b15408566f0b1271babb24974dd9caf37ae3911d343fedf32d4b5b52f5",
+          "kind": "structure_mutation",
+          "reads": [],
+          "root_struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+          "rule_hash": "718b38e7e285ad673170e1e7beb63ab1f167d8113d3ebf2f0d64c8f99d179487",
+          "rule_kind": "invariant",
+          "status": "REJECTED",
+          "step": 1,
+          "struct_impl_hash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+          "write": [
+            "cell",
+            "upper"
+          ],
+          "writes": [
+            [
+              "cell",
+              "upper"
+            ]
+          ]
+        },
+        "providers": [
+          "22926b82ad3e59cf93fbee7a79ce634d06a00928719677d14c577cf09a700b91",
+          "78ff36501f76ae256c3895438e0dc27f619de78ca5bd2b60ae16efa47047604f"
+        ],
+        "published_copy_policy": "copyable",
+        "signature": "(self: {\"borrow\":\"exclusive\",\"type\":\"Structure<static_owned_embedded.Open>\"}) -> Unit",
+        "signature_hash": "aa2d66cc8c1da33545a8f494b0bf3fbf6fe35a4f952b09f1807b491f5094b160",
+        "snapshots": [
+          "56681397dc55832c5aa4d7550ea5128d14053a5186a0358467ef0ff4715ca6c2",
+          "a9fdde89def9b8b001a6f61139ed5803a3fccc633893aa0ecd97d7a23da21983"
+        ],
+        "structures": {
+          "open": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+          "open_rules": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+          "settled": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a",
+          "settled_rules": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d"
+        }
+      },
+      "native": [
+        {
+          "archive": {
+            "bytes": 586434,
+            "sha256": "2aca8d91c66497b6c98ec4386290f61374edfe07d2310426c0462c81af45928e"
+          },
+          "build_optimization_requested": false,
+          "compiler": {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "rlib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 29070,
+            "source_sha256": "263fd73ecc0df098ea69e4852cb692b806e88e358f7482e071cb8928e9e56ebe"
+          },
+          "consumer": {
+            "bytes": 3976152,
+            "sha256": "9b5775e37c02cd01691c3ab0bd09260208f77282d51f1d56c6c6bdc839d8ee5b"
+          },
+          "controls": {
+            "copy_bound": {
+              "codes": [],
+              "exit": 0,
+              "source": "fn requires_copy<T: Copy>(_: &T) {}\nfn main() { requires_copy(&llmlang_native::llmlang_source_c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f()); }"
+            },
+            "read_after_assignment": {
+              "codes": [],
+              "exit": 0,
+              "source": "fn main() { let old = llmlang_native::llmlang_source_c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f(); let new = old; println!(\"{} {}\", new.cell.lower, old.cell.lower); }"
+            }
+          },
+          "exit": 0,
+          "export": {
+            "binding": {
+              "arch": "",
+              "implHash": "22926b82ad3e59cf93fbee7a79ce634d06a00928719677d14c577cf09a700b91",
+              "interfaceHash": "f4ac603341fe7c7a59e2c2482e20fa1d590763fa78d43f5e3d28fc68d69d1254",
+              "os": "",
+              "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+            },
+            "function": {
+              "arch": "",
+              "canonicalBody": "{ self.cell.upper = 2i64; }",
+              "functionSignatureHash": "aa2d66cc8c1da33545a8f494b0bf3fbf6fe35a4f952b09f1807b491f5094b160",
+              "implHash": "22926b82ad3e59cf93fbee7a79ce634d06a00928719677d14c577cf09a700b91",
+              "os": "",
+              "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "import_status": "unchecked",
+            "snapshot": "56681397dc55832c5aa4d7550ea5128d14053a5186a0358467ef0ff4715ca6c2",
+            "structures": {
+              "open": {
+                "canonicalDeclaration": {
+                  "contractHash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                  "copyPolicy": "copyable",
+                  "fields": [
+                    {
+                      "kind": {
+                        "structImplHash": "34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e"
+                      },
+                      "name": "cell"
+                    }
+                  ],
+                  "name": "static_owned_embedded.Open"
+                },
+                "contractHash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "declared_copy_policy": "copyable",
+                "structImplHash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+                "typeHash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+              },
+              "settled": {
+                "canonicalDeclaration": {
+                  "contractHash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                  "copyPolicy": "copyable",
+                  "fields": [
+                    {
+                      "kind": {
+                        "structImplHash": "34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e"
+                      },
+                      "name": "cell"
+                    }
+                  ],
+                  "name": "static_owned_embedded.Settled"
+                },
+                "contractHash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                "declared_copy_policy": "copyable",
+                "structImplHash": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a",
+                "typeHash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+              }
+            }
+          },
+          "observation": [
+            [
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              1,
+              0,
+              2
+            ],
+            [
+              0,
+              2,
+              0,
+              2
+            ],
+            [
+              1,
+              1,
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              1,
+              2
+            ],
+            [
+              2,
+              2,
+              2,
+              2
+            ]
+          ],
+          "program": "fn main() {\n    for lower in 0..=2 {\n        for upper in 0..=2 {\n            if lower > upper { continue; }\n            let mut value = llmlang_native::llmlang_source_c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f();\n            value.cell.upper = upper;\n            value.cell.lower = lower;\n            let initial = (value.cell.lower, value.cell.upper);\n            llmlang_native::llmlang_source_22926b82ad3e59cf93fbee7a79ce634d06a00928719677d14c577cf09a700b91(&mut value);\n            println!(\"{} {} {} {}\", initial.0, initial.1, value.cell.lower, value.cell.upper);\n        }\n    }\n}\n",
+          "stderr": "",
+          "version": "1"
+        },
+        {
+          "archive": {
+            "bytes": 480586,
+            "sha256": "6b4bcaa1d192efd0d80fce6440df880ee6f7bf4b1ebc91c8f4380fae8871daa8"
+          },
+          "build_optimization_requested": true,
+          "compiler": {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "rlib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-C",
+              "opt-level=3",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 29070,
+            "source_sha256": "263fd73ecc0df098ea69e4852cb692b806e88e358f7482e071cb8928e9e56ebe"
+          },
+          "consumer": {
+            "bytes": 3976088,
+            "sha256": "466531b8c1a034cb6fe4527735e423dc7b4ac69604d325e1f99e3e8280078a60"
+          },
+          "controls": {
+            "copy_bound": {
+              "codes": [],
+              "exit": 0,
+              "source": "fn requires_copy<T: Copy>(_: &T) {}\nfn main() { requires_copy(&llmlang_native::llmlang_source_c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f()); }"
+            },
+            "read_after_assignment": {
+              "codes": [],
+              "exit": 0,
+              "source": "fn main() { let old = llmlang_native::llmlang_source_c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f(); let new = old; println!(\"{} {}\", new.cell.lower, old.cell.lower); }"
+            }
+          },
+          "exit": 0,
+          "export": {
+            "binding": {
+              "arch": "",
+              "implHash": "22926b82ad3e59cf93fbee7a79ce634d06a00928719677d14c577cf09a700b91",
+              "interfaceHash": "f4ac603341fe7c7a59e2c2482e20fa1d590763fa78d43f5e3d28fc68d69d1254",
+              "os": "",
+              "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+            },
+            "function": {
+              "arch": "",
+              "canonicalBody": "{ self.cell.upper = 2i64; }",
+              "functionSignatureHash": "aa2d66cc8c1da33545a8f494b0bf3fbf6fe35a4f952b09f1807b491f5094b160",
+              "implHash": "22926b82ad3e59cf93fbee7a79ce634d06a00928719677d14c577cf09a700b91",
+              "os": "",
+              "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "import_status": "unchecked",
+            "snapshot": "56681397dc55832c5aa4d7550ea5128d14053a5186a0358467ef0ff4715ca6c2",
+            "structures": {
+              "open": {
+                "canonicalDeclaration": {
+                  "contractHash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                  "copyPolicy": "copyable",
+                  "fields": [
+                    {
+                      "kind": {
+                        "structImplHash": "34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e"
+                      },
+                      "name": "cell"
+                    }
+                  ],
+                  "name": "static_owned_embedded.Open"
+                },
+                "contractHash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "declared_copy_policy": "copyable",
+                "structImplHash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+                "typeHash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+              },
+              "settled": {
+                "canonicalDeclaration": {
+                  "contractHash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                  "copyPolicy": "copyable",
+                  "fields": [
+                    {
+                      "kind": {
+                        "structImplHash": "34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e"
+                      },
+                      "name": "cell"
+                    }
+                  ],
+                  "name": "static_owned_embedded.Settled"
+                },
+                "contractHash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                "declared_copy_policy": "copyable",
+                "structImplHash": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a",
+                "typeHash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+              }
+            }
+          },
+          "observation": [
+            [
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              1,
+              0,
+              2
+            ],
+            [
+              0,
+              2,
+              0,
+              2
+            ],
+            [
+              1,
+              1,
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              1,
+              2
+            ],
+            [
+              2,
+              2,
+              2,
+              2
+            ]
+          ],
+          "program": "fn main() {\n    for lower in 0..=2 {\n        for upper in 0..=2 {\n            if lower > upper { continue; }\n            let mut value = llmlang_native::llmlang_source_c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f();\n            value.cell.upper = upper;\n            value.cell.lower = lower;\n            let initial = (value.cell.lower, value.cell.upper);\n            llmlang_native::llmlang_source_22926b82ad3e59cf93fbee7a79ce634d06a00928719677d14c577cf09a700b91(&mut value);\n            println!(\"{} {} {} {}\", initial.0, initial.1, value.cell.lower, value.cell.upper);\n        }\n    }\n}\n",
+          "stderr": "",
+          "version": "1"
+        },
+        {
+          "archive": {
+            "bytes": 586450,
+            "sha256": "2fcbf0203e656c887ee3b30a2c7c7c69212685a07bfc6d3143500c81d78246ae"
+          },
+          "build_optimization_requested": false,
+          "compiler": {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "rlib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 29109,
+            "source_sha256": "d53d20e62b36c98b96d5d8a68111a588cc7edd8e5a1754ecb109d0f2dd4a1504"
+          },
+          "consumer": {
+            "bytes": 3976152,
+            "sha256": "f259e5be12e8802647b38210b3775e5d41a239541a9248c9ec2c821f9e8fe6a2"
+          },
+          "controls": {
+            "copy_bound": {
+              "codes": [],
+              "exit": 0,
+              "source": "fn requires_copy<T: Copy>(_: &T) {}\nfn main() { requires_copy(&llmlang_native::llmlang_source_c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f()); }"
+            },
+            "read_after_assignment": {
+              "codes": [],
+              "exit": 0,
+              "source": "fn main() { let old = llmlang_native::llmlang_source_c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f(); let new = old; println!(\"{} {}\", new.cell.lower, old.cell.lower); }"
+            }
+          },
+          "exit": 0,
+          "export": {
+            "binding": {
+              "arch": "",
+              "implHash": "78ff36501f76ae256c3895438e0dc27f619de78ca5bd2b60ae16efa47047604f",
+              "interfaceHash": "f4ac603341fe7c7a59e2c2482e20fa1d590763fa78d43f5e3d28fc68d69d1254",
+              "os": "",
+              "versionHash": "959b7fa6ad9fd561c5ac4acdd8c85939cfb01f5c56ae64fbb451faa01d535b93"
+            },
+            "function": {
+              "arch": "",
+              "canonicalBody": "{ self.cell.upper = 2i64; self.cell.lower = 2i64; }",
+              "functionSignatureHash": "aa2d66cc8c1da33545a8f494b0bf3fbf6fe35a4f952b09f1807b491f5094b160",
+              "implHash": "78ff36501f76ae256c3895438e0dc27f619de78ca5bd2b60ae16efa47047604f",
+              "os": "",
+              "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "import_status": "unchecked",
+            "snapshot": "a9fdde89def9b8b001a6f61139ed5803a3fccc633893aa0ecd97d7a23da21983",
+            "structures": {
+              "open": {
+                "canonicalDeclaration": {
+                  "contractHash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                  "copyPolicy": "copyable",
+                  "fields": [
+                    {
+                      "kind": {
+                        "structImplHash": "34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e"
+                      },
+                      "name": "cell"
+                    }
+                  ],
+                  "name": "static_owned_embedded.Open"
+                },
+                "contractHash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "declared_copy_policy": "copyable",
+                "structImplHash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+                "typeHash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+              },
+              "settled": {
+                "canonicalDeclaration": {
+                  "contractHash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                  "copyPolicy": "copyable",
+                  "fields": [
+                    {
+                      "kind": {
+                        "structImplHash": "34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e"
+                      },
+                      "name": "cell"
+                    }
+                  ],
+                  "name": "static_owned_embedded.Settled"
+                },
+                "contractHash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                "declared_copy_policy": "copyable",
+                "structImplHash": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a",
+                "typeHash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+              }
+            }
+          },
+          "observation": [
+            [
+              0,
+              0,
+              2,
+              2
+            ],
+            [
+              0,
+              1,
+              2,
+              2
+            ],
+            [
+              0,
+              2,
+              2,
+              2
+            ],
+            [
+              1,
+              1,
+              2,
+              2
+            ],
+            [
+              1,
+              2,
+              2,
+              2
+            ],
+            [
+              2,
+              2,
+              2,
+              2
+            ]
+          ],
+          "program": "fn main() {\n    for lower in 0..=2 {\n        for upper in 0..=2 {\n            if lower > upper { continue; }\n            let mut value = llmlang_native::llmlang_source_c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f();\n            value.cell.upper = upper;\n            value.cell.lower = lower;\n            let initial = (value.cell.lower, value.cell.upper);\n            llmlang_native::llmlang_source_78ff36501f76ae256c3895438e0dc27f619de78ca5bd2b60ae16efa47047604f(&mut value);\n            println!(\"{} {} {} {}\", initial.0, initial.1, value.cell.lower, value.cell.upper);\n        }\n    }\n}\n",
+          "stderr": "",
+          "version": "2"
+        },
+        {
+          "archive": {
+            "bytes": 480626,
+            "sha256": "0d124204eeaf2deb5c0e1c7c8f534b479a4a94a1a5b54c6f04d89ba42ce445ab"
+          },
+          "build_optimization_requested": true,
+          "compiler": {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "rlib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-C",
+              "opt-level=3",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 29109,
+            "source_sha256": "d53d20e62b36c98b96d5d8a68111a588cc7edd8e5a1754ecb109d0f2dd4a1504"
+          },
+          "consumer": {
+            "bytes": 3976088,
+            "sha256": "0a14b440d2b97ca41db42406b1502cc1c151f963fb86d1dc75ae92dbd21c614c"
+          },
+          "controls": {
+            "copy_bound": {
+              "codes": [],
+              "exit": 0,
+              "source": "fn requires_copy<T: Copy>(_: &T) {}\nfn main() { requires_copy(&llmlang_native::llmlang_source_c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f()); }"
+            },
+            "read_after_assignment": {
+              "codes": [],
+              "exit": 0,
+              "source": "fn main() { let old = llmlang_native::llmlang_source_c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f(); let new = old; println!(\"{} {}\", new.cell.lower, old.cell.lower); }"
+            }
+          },
+          "exit": 0,
+          "export": {
+            "binding": {
+              "arch": "",
+              "implHash": "78ff36501f76ae256c3895438e0dc27f619de78ca5bd2b60ae16efa47047604f",
+              "interfaceHash": "f4ac603341fe7c7a59e2c2482e20fa1d590763fa78d43f5e3d28fc68d69d1254",
+              "os": "",
+              "versionHash": "959b7fa6ad9fd561c5ac4acdd8c85939cfb01f5c56ae64fbb451faa01d535b93"
+            },
+            "function": {
+              "arch": "",
+              "canonicalBody": "{ self.cell.upper = 2i64; self.cell.lower = 2i64; }",
+              "functionSignatureHash": "aa2d66cc8c1da33545a8f494b0bf3fbf6fe35a4f952b09f1807b491f5094b160",
+              "implHash": "78ff36501f76ae256c3895438e0dc27f619de78ca5bd2b60ae16efa47047604f",
+              "os": "",
+              "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "import_status": "unchecked",
+            "snapshot": "a9fdde89def9b8b001a6f61139ed5803a3fccc633893aa0ecd97d7a23da21983",
+            "structures": {
+              "open": {
+                "canonicalDeclaration": {
+                  "contractHash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                  "copyPolicy": "copyable",
+                  "fields": [
+                    {
+                      "kind": {
+                        "structImplHash": "34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e"
+                      },
+                      "name": "cell"
+                    }
+                  ],
+                  "name": "static_owned_embedded.Open"
+                },
+                "contractHash": "b4a68584daf30b3e0a6b6adef64c334b52af824444941531ed30c12dcf6e41c9",
+                "declared_copy_policy": "copyable",
+                "structImplHash": "7bb6633b02d66fccc0721d7c9fa843cb283c3e2ee025e9618ae17138fc5a5fff",
+                "typeHash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+              },
+              "settled": {
+                "canonicalDeclaration": {
+                  "contractHash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                  "copyPolicy": "copyable",
+                  "fields": [
+                    {
+                      "kind": {
+                        "structImplHash": "34b00cb54a50445ccf44e762c1b274fc8bc20b5078a9a9dfcaa023fe88ad0a9e"
+                      },
+                      "name": "cell"
+                    }
+                  ],
+                  "name": "static_owned_embedded.Settled"
+                },
+                "contractHash": "d8060f4f7fb0ab95c264fb1e2adf61a8baf9a7f3f2a5035e6a3b6f5c93ab7e3d",
+                "declared_copy_policy": "copyable",
+                "structImplHash": "ad8e2f25c25dd719e5d3fc8e2a1887dbf4d39ddc64308258be92da08d3beac5a",
+                "typeHash": "b945db73e8e618c3564178cbaf5bd3b73cbf6aca68fe085b7a3a376074942889"
+              }
+            }
+          },
+          "observation": [
+            [
+              0,
+              0,
+              2,
+              2
+            ],
+            [
+              0,
+              1,
+              2,
+              2
+            ],
+            [
+              0,
+              2,
+              2,
+              2
+            ],
+            [
+              1,
+              1,
+              2,
+              2
+            ],
+            [
+              1,
+              2,
+              2,
+              2
+            ],
+            [
+              2,
+              2,
+              2,
+              2
+            ]
+          ],
+          "program": "fn main() {\n    for lower in 0..=2 {\n        for upper in 0..=2 {\n            if lower > upper { continue; }\n            let mut value = llmlang_native::llmlang_source_c6dd6dca4becd782a9be2a6582c1877719e46d514e7af9a94892c6be7825080f();\n            value.cell.upper = upper;\n            value.cell.lower = lower;\n            let initial = (value.cell.lower, value.cell.upper);\n            llmlang_native::llmlang_source_78ff36501f76ae256c3895438e0dc27f619de78ca5bd2b60ae16efa47047604f(&mut value);\n            println!(\"{} {} {} {}\", initial.0, initial.1, value.cell.lower, value.cell.upper);\n        }\n    }\n}\n",
+          "stderr": "",
+          "version": "2"
+        }
+      ]
+    },
+    "flat": {
+      "author": {
+        "authored_owned_transition": {
+          "code": "VerificationFailed",
+          "failures": [
+            {
+              "contract": {
+                "contract_hash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+                "contract_kind": "structure",
+                "review_records": [],
+                "rules": [
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+                    "kind": "invariant",
+                    "predicate": {
+                      "left": {
+                        "left": {
+                          "op": "int",
+                          "value": 0
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "op": "binary",
+                      "operator": "and",
+                      "right": {
+                        "left": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 2
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "lower"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "eq",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        }
+                      }
+                    },
+                    "rule_hash": "da56bcf8d4a553e2f4e269f40d46e98203077fe04eb2385bfc6d5ccebdb33f67"
+                  }
+                ],
+                "state_signature": {
+                  "compatibility": "static",
+                  "roles": [
+                    {
+                      "name": "self",
+                      "shape": {
+                        "fields": [
+                          {
+                            "path": [
+                              "lower"
+                            ],
+                            "type": "I64"
+                          },
+                          {
+                            "path": [
+                              "upper"
+                            ],
+                            "type": "I64"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "user_request_texts": []
+              },
+              "evidence": {
+                "check_boundary": "operation_exit",
+                "contract_hash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+                "implementation_hash": "1576a33520b7c25ab417613e5e5089f38161850c5a1ab3a6e3df160348908299",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "da56bcf8d4a553e2f4e269f40d46e98203077fe04eb2385bfc6d5ccebdb33f67",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912",
+                "structure_name": "static_owned_flat.Settled"
+              },
+              "function": {
+                "arch": "",
+                "canonical_body": "{ Record_83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912 { lower : owner . lower , upper : owner . upper } }",
+                "function_signature": {
+                  "function_signature_content": "(owner: {\"struct_impl_hash\":\"d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844\"}) -> {\"struct_impl_hash\":\"83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912\"}",
+                  "function_signature_hash": "c5308dc50f6a27ba188be889c525344781f77a0f9f074f18cec592c1c4b6f0f7",
+                  "typed_signature": {
+                    "parameters": [
+                      {
+                        "name": "owner",
+                        "type": {
+                          "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844"
+                        }
+                      }
+                    ],
+                    "result": {
+                      "struct_impl_hash": "83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912"
+                    }
+                  }
+                },
+                "function_signature_hash": "c5308dc50f6a27ba188be889c525344781f77a0f9f074f18cec592c1c4b6f0f7",
+                "impl_hash": "1576a33520b7c25ab417613e5e5089f38161850c5a1ab3a6e3df160348908299",
+                "os": "",
+                "provided_contract": {
+                  "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "contract_kind": "function",
+                  "review_records": [],
+                  "rules": [],
+                  "user_request_texts": []
+                },
+                "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              },
+              "kind": "unsupported-state-contract",
+              "structure": {
+                "canonical_declaration": {
+                  "contract_hash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+                  "copy_policy": "forbidden",
+                  "fields": [
+                    {
+                      "name": "lower",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "upper",
+                      "type": "I64"
+                    }
+                  ],
+                  "name": "static_owned_flat.Settled",
+                  "parents": []
+                },
+                "contract_hash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+                "struct_impl_hash": "83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912",
+                "type_hash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+              }
+            },
+            {
+              "contract": {
+                "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                "contract_kind": "structure",
+                "review_records": [],
+                "rules": [
+                  {
+                    "check_boundary": "write",
+                    "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                    "kind": "invariant",
+                    "predicate": {
+                      "left": {
+                        "left": {
+                          "op": "int",
+                          "value": 0
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "op": "binary",
+                      "operator": "and",
+                      "right": {
+                        "left": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 2
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "lower"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        }
+                      }
+                    },
+                    "rule_hash": "d2e9199b9ebe34c0c7e46ac89165a51b92865cc532b47750c08f49f6c9de1fc9"
+                  },
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                    "kind": "invariant",
+                    "predicate": {
+                      "left": {
+                        "left": {
+                          "op": "int",
+                          "value": 0
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "op": "binary",
+                      "operator": "and",
+                      "right": {
+                        "left": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 2
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "lower"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        }
+                      }
+                    },
+                    "rule_hash": "e4373a2356263d1f8bd1e83541cb602d8a3759859cf96a332ea30606aaed565a"
+                  }
+                ],
+                "state_signature": {
+                  "compatibility": "static",
+                  "roles": [
+                    {
+                      "name": "self",
+                      "shape": {
+                        "fields": [
+                          {
+                            "path": [
+                              "lower"
+                            ],
+                            "type": "I64"
+                          },
+                          {
+                            "path": [
+                              "upper"
+                            ],
+                            "type": "I64"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "user_request_texts": []
+              },
+              "evidence": {
+                "check_boundary": "write",
+                "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                "implementation_hash": "1576a33520b7c25ab417613e5e5089f38161850c5a1ab3a6e3df160348908299",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "d2e9199b9ebe34c0c7e46ac89165a51b92865cc532b47750c08f49f6c9de1fc9",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+                "structure_name": "static_owned_flat.Open"
+              },
+              "function": {
+                "arch": "",
+                "canonical_body": "{ Record_83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912 { lower : owner . lower , upper : owner . upper } }",
+                "function_signature": {
+                  "function_signature_content": "(owner: {\"struct_impl_hash\":\"d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844\"}) -> {\"struct_impl_hash\":\"83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912\"}",
+                  "function_signature_hash": "c5308dc50f6a27ba188be889c525344781f77a0f9f074f18cec592c1c4b6f0f7",
+                  "typed_signature": {
+                    "parameters": [
+                      {
+                        "name": "owner",
+                        "type": {
+                          "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844"
+                        }
+                      }
+                    ],
+                    "result": {
+                      "struct_impl_hash": "83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912"
+                    }
+                  }
+                },
+                "function_signature_hash": "c5308dc50f6a27ba188be889c525344781f77a0f9f074f18cec592c1c4b6f0f7",
+                "impl_hash": "1576a33520b7c25ab417613e5e5089f38161850c5a1ab3a6e3df160348908299",
+                "os": "",
+                "provided_contract": {
+                  "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "contract_kind": "function",
+                  "review_records": [],
+                  "rules": [],
+                  "user_request_texts": []
+                },
+                "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              },
+              "kind": "unsupported-state-contract",
+              "structure": {
+                "canonical_declaration": {
+                  "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                  "copy_policy": "forbidden",
+                  "fields": [
+                    {
+                      "name": "lower",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "upper",
+                      "type": "I64"
+                    }
+                  ],
+                  "name": "static_owned_flat.Open",
+                  "parents": []
+                },
+                "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+                "type_hash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+              }
+            },
+            {
+              "contract": {
+                "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                "contract_kind": "structure",
+                "review_records": [],
+                "rules": [
+                  {
+                    "check_boundary": "write",
+                    "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                    "kind": "invariant",
+                    "predicate": {
+                      "left": {
+                        "left": {
+                          "op": "int",
+                          "value": 0
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "op": "binary",
+                      "operator": "and",
+                      "right": {
+                        "left": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 2
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "lower"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        }
+                      }
+                    },
+                    "rule_hash": "d2e9199b9ebe34c0c7e46ac89165a51b92865cc532b47750c08f49f6c9de1fc9"
+                  },
+                  {
+                    "check_boundary": "operation_exit",
+                    "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                    "kind": "invariant",
+                    "predicate": {
+                      "left": {
+                        "left": {
+                          "op": "int",
+                          "value": 0
+                        },
+                        "op": "binary",
+                        "operator": "le",
+                        "right": {
+                          "op": "field",
+                          "path": [
+                            "lower"
+                          ],
+                          "role": "self",
+                          "state": "current"
+                        }
+                      },
+                      "op": "binary",
+                      "operator": "and",
+                      "right": {
+                        "left": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "int",
+                            "value": 2
+                          }
+                        },
+                        "op": "binary",
+                        "operator": "and",
+                        "right": {
+                          "left": {
+                            "op": "field",
+                            "path": [
+                              "lower"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          },
+                          "op": "binary",
+                          "operator": "le",
+                          "right": {
+                            "op": "field",
+                            "path": [
+                              "upper"
+                            ],
+                            "role": "self",
+                            "state": "current"
+                          }
+                        }
+                      }
+                    },
+                    "rule_hash": "e4373a2356263d1f8bd1e83541cb602d8a3759859cf96a332ea30606aaed565a"
+                  }
+                ],
+                "state_signature": {
+                  "compatibility": "static",
+                  "roles": [
+                    {
+                      "name": "self",
+                      "shape": {
+                        "fields": [
+                          {
+                            "path": [
+                              "lower"
+                            ],
+                            "type": "I64"
+                          },
+                          {
+                            "path": [
+                              "upper"
+                            ],
+                            "type": "I64"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "user_request_texts": []
+              },
+              "evidence": {
+                "check_boundary": "operation_exit",
+                "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                "implementation_hash": "1576a33520b7c25ab417613e5e5089f38161850c5a1ab3a6e3df160348908299",
+                "kind": "state_contract",
+                "reason": "the verifier has no model for the required structure state checks",
+                "rule_hash": "e4373a2356263d1f8bd1e83541cb602d8a3759859cf96a332ea30606aaed565a",
+                "rule_kind": "invariant",
+                "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+                "structure_name": "static_owned_flat.Open"
+              },
+              "function": {
+                "arch": "",
+                "canonical_body": "{ Record_83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912 { lower : owner . lower , upper : owner . upper } }",
+                "function_signature": {
+                  "function_signature_content": "(owner: {\"struct_impl_hash\":\"d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844\"}) -> {\"struct_impl_hash\":\"83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912\"}",
+                  "function_signature_hash": "c5308dc50f6a27ba188be889c525344781f77a0f9f074f18cec592c1c4b6f0f7",
+                  "typed_signature": {
+                    "parameters": [
+                      {
+                        "name": "owner",
+                        "type": {
+                          "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844"
+                        }
+                      }
+                    ],
+                    "result": {
+                      "struct_impl_hash": "83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912"
+                    }
+                  }
+                },
+                "function_signature_hash": "c5308dc50f6a27ba188be889c525344781f77a0f9f074f18cec592c1c4b6f0f7",
+                "impl_hash": "1576a33520b7c25ab417613e5e5089f38161850c5a1ab3a6e3df160348908299",
+                "os": "",
+                "provided_contract": {
+                  "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                  "contract_kind": "function",
+                  "review_records": [],
+                  "rules": [],
+                  "user_request_texts": []
+                },
+                "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+              },
+              "kind": "unsupported-state-contract",
+              "structure": {
+                "canonical_declaration": {
+                  "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                  "copy_policy": "forbidden",
+                  "fields": [
+                    {
+                      "name": "lower",
+                      "type": "I64"
+                    },
+                    {
+                      "name": "upper",
+                      "type": "I64"
+                    }
+                  ],
+                  "name": "static_owned_flat.Open",
+                  "parents": []
+                },
+                "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+                "type_hash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+              }
+            }
+          ],
+          "implementation": "1576a33520b7c25ab417613e5e5089f38161850c5a1ab3a6e3df160348908299",
+          "proof": [
+            {
+              "check_boundary": "operation_exit",
+              "contract_hash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+              "implementation_hash": "1576a33520b7c25ab417613e5e5089f38161850c5a1ab3a6e3df160348908299",
+              "kind": "state_contract",
+              "reason": "the verifier has no model for the required structure state checks",
+              "rule_hash": "da56bcf8d4a553e2f4e269f40d46e98203077fe04eb2385bfc6d5ccebdb33f67",
+              "rule_kind": "invariant",
+              "struct_impl_hash": "83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912",
+              "structure_name": "static_owned_flat.Settled"
+            },
+            {
+              "check_boundary": "write",
+              "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+              "implementation_hash": "1576a33520b7c25ab417613e5e5089f38161850c5a1ab3a6e3df160348908299",
+              "kind": "state_contract",
+              "reason": "the verifier has no model for the required structure state checks",
+              "rule_hash": "d2e9199b9ebe34c0c7e46ac89165a51b92865cc532b47750c08f49f6c9de1fc9",
+              "rule_kind": "invariant",
+              "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+              "structure_name": "static_owned_flat.Open"
+            },
+            {
+              "check_boundary": "operation_exit",
+              "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+              "implementation_hash": "1576a33520b7c25ab417613e5e5089f38161850c5a1ab3a6e3df160348908299",
+              "kind": "state_contract",
+              "reason": "the verifier has no model for the required structure state checks",
+              "rule_hash": "e4373a2356263d1f8bd1e83541cb602d8a3759859cf96a332ea30606aaed565a",
+              "rule_kind": "invariant",
+              "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+              "structure_name": "static_owned_flat.Open"
+            }
+          ],
+          "status": "UNSUPPORTED"
+        },
+        "construction_proofs": [
+          [
+            {
+              "check_boundary": "operation_exit",
+              "contract_hash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+              "implementation_hash": "8cd10eb5567157bbb7d09351f14d8fc681d9d03bbd13073fbe344312e29a15a8",
+              "kind": "structure_construction",
+              "rule_hash": "da56bcf8d4a553e2f4e269f40d46e98203077fe04eb2385bfc6d5ccebdb33f67",
+              "state": {
+                "lower": 2,
+                "upper": 2
+              },
+              "status": "VERIFIED",
+              "struct_impl_hash": "83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912"
+            },
+            {
+              "check_boundary": "write",
+              "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+              "implementation_hash": "aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64",
+              "kind": "structure_construction",
+              "rule_hash": "d2e9199b9ebe34c0c7e46ac89165a51b92865cc532b47750c08f49f6c9de1fc9",
+              "state": {
+                "lower": 0,
+                "upper": 0
+              },
+              "status": "VERIFIED",
+              "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844"
+            },
+            {
+              "check_boundary": "operation_exit",
+              "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+              "implementation_hash": "aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64",
+              "kind": "structure_construction",
+              "rule_hash": "e4373a2356263d1f8bd1e83541cb602d8a3759859cf96a332ea30606aaed565a",
+              "state": {
+                "lower": 0,
+                "upper": 0
+              },
+              "status": "VERIFIED",
+              "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844"
+            }
+          ],
+          [
+            {
+              "check_boundary": "operation_exit",
+              "contract_hash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+              "implementation_hash": "8cd10eb5567157bbb7d09351f14d8fc681d9d03bbd13073fbe344312e29a15a8",
+              "kind": "structure_construction",
+              "rule_hash": "da56bcf8d4a553e2f4e269f40d46e98203077fe04eb2385bfc6d5ccebdb33f67",
+              "state": {
+                "lower": 2,
+                "upper": 2
+              },
+              "status": "VERIFIED",
+              "struct_impl_hash": "83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912"
+            },
+            {
+              "check_boundary": "write",
+              "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+              "implementation_hash": "aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64",
+              "kind": "structure_construction",
+              "rule_hash": "d2e9199b9ebe34c0c7e46ac89165a51b92865cc532b47750c08f49f6c9de1fc9",
+              "state": {
+                "lower": 0,
+                "upper": 0
+              },
+              "status": "VERIFIED",
+              "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844"
+            },
+            {
+              "check_boundary": "operation_exit",
+              "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+              "implementation_hash": "aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64",
+              "kind": "structure_construction",
+              "rule_hash": "e4373a2356263d1f8bd1e83541cb602d8a3759859cf96a332ea30606aaed565a",
+              "state": {
+                "lower": 0,
+                "upper": 0
+              },
+              "status": "VERIFIED",
+              "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844"
+            }
+          ]
+        ],
+        "embedded_move_only_refusals": [],
+        "interface": "6ed2b3b3ef2a19ea4b1eefc7b71fd38ea8dd056e37d1f99fd4072aefa2044c57",
+        "invalid_order": {
+          "code": "VerificationFailed",
+          "evidence": {
+            "after": {
+              "lower": 2,
+              "upper": 0
+            },
+            "arguments": {},
+            "before": {
+              "lower": 0,
+              "upper": 0
+            },
+            "check_boundary": "write",
+            "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+            "implementation_hash": "87be1267dd245a97447219a5a5fb42e4b8b7693da94b6e88d677887f2f29dd8e",
+            "kind": "structure_mutation",
+            "reads": [],
+            "rule_hash": "d2e9199b9ebe34c0c7e46ac89165a51b92865cc532b47750c08f49f6c9de1fc9",
+            "rule_kind": "invariant",
+            "status": "REJECTED",
+            "step": 1,
+            "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+            "write": [
+              "lower"
+            ],
+            "writes": [
+              [
+                "lower"
+              ]
+            ]
+          },
+          "provider": "663775c20d6f5e23a513f57a886d0d57e3c5369fb0c711682957abb1efd5ba5c",
+          "published_files_unchanged": true,
+          "still_openable": "d0e2bfcb4685b2277e19a119622e8e03ef785c42d0d998d35c55e3f147b0a3b7"
+        },
+        "mutation_proofs": [
+          [
+            {
+              "check_boundary": "write",
+              "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+              "implementation_hash": "27b1ef8e92120a88986277f8561084653d61e5b4f8119fe451d3c313dd051194",
+              "kind": "structure_mutation",
+              "reads": [],
+              "rule_hash": "d2e9199b9ebe34c0c7e46ac89165a51b92865cc532b47750c08f49f6c9de1fc9",
+              "rule_kind": "invariant",
+              "status": "VERIFIED",
+              "step": 1,
+              "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+              "write": [
+                "upper"
+              ],
+              "writes": [
+                [
+                  "upper"
+                ]
+              ]
+            },
+            {
+              "check_boundary": "operation_exit",
+              "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+              "implementation_hash": "27b1ef8e92120a88986277f8561084653d61e5b4f8119fe451d3c313dd051194",
+              "kind": "structure_mutation",
+              "reads": [],
+              "rule_hash": "e4373a2356263d1f8bd1e83541cb602d8a3759859cf96a332ea30606aaed565a",
+              "rule_kind": "invariant",
+              "status": "VERIFIED",
+              "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+              "write": [
+                "upper"
+              ],
+              "writes": [
+                [
+                  "upper"
+                ]
+              ]
+            }
+          ],
+          [
+            {
+              "check_boundary": "write",
+              "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+              "implementation_hash": "663775c20d6f5e23a513f57a886d0d57e3c5369fb0c711682957abb1efd5ba5c",
+              "kind": "structure_mutation",
+              "reads": [],
+              "rule_hash": "d2e9199b9ebe34c0c7e46ac89165a51b92865cc532b47750c08f49f6c9de1fc9",
+              "rule_kind": "invariant",
+              "status": "VERIFIED",
+              "step": 1,
+              "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+              "write": [
+                "upper"
+              ],
+              "writes": [
+                [
+                  "upper"
+                ]
+              ]
+            },
+            {
+              "check_boundary": "write",
+              "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+              "implementation_hash": "663775c20d6f5e23a513f57a886d0d57e3c5369fb0c711682957abb1efd5ba5c",
+              "kind": "structure_mutation",
+              "reads": [],
+              "rule_hash": "d2e9199b9ebe34c0c7e46ac89165a51b92865cc532b47750c08f49f6c9de1fc9",
+              "rule_kind": "invariant",
+              "status": "VERIFIED",
+              "step": 2,
+              "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+              "write": [
+                "lower"
+              ],
+              "writes": [
+                [
+                  "lower"
+                ]
+              ]
+            },
+            {
+              "check_boundary": "operation_exit",
+              "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+              "implementation_hash": "663775c20d6f5e23a513f57a886d0d57e3c5369fb0c711682957abb1efd5ba5c",
+              "kind": "structure_mutation",
+              "reads": [],
+              "rule_hash": "e4373a2356263d1f8bd1e83541cb602d8a3759859cf96a332ea30606aaed565a",
+              "rule_kind": "invariant",
+              "status": "VERIFIED",
+              "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+              "write": null,
+              "writes": [
+                [
+                  "upper"
+                ],
+                [
+                  "lower"
+                ]
+              ]
+            }
+          ]
+        ],
+        "pilot_failure": {
+          "after": {
+            "lower": 2,
+            "upper": 1
+          },
+          "arguments": {},
+          "before": {
+            "lower": 2,
+            "upper": 2
+          },
+          "check_boundary": "write",
+          "contract_hash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+          "implementation_hash": "d1d179be6e1867eac44983934bb8d7a473749f5cdb3e1399514c834f973ab9f1",
+          "kind": "structure_mutation",
+          "reads": [],
+          "rule_hash": "d2e9199b9ebe34c0c7e46ac89165a51b92865cc532b47750c08f49f6c9de1fc9",
+          "rule_kind": "invariant",
+          "status": "REJECTED",
+          "step": 1,
+          "struct_impl_hash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+          "write": [
+            "upper"
+          ],
+          "writes": [
+            [
+              "upper"
+            ]
+          ]
+        },
+        "providers": [
+          "27b1ef8e92120a88986277f8561084653d61e5b4f8119fe451d3c313dd051194",
+          "663775c20d6f5e23a513f57a886d0d57e3c5369fb0c711682957abb1efd5ba5c"
+        ],
+        "published_copy_policy": "forbidden",
+        "signature": "(self: {\"borrow\":\"exclusive\",\"type\":\"Structure<static_owned_flat.Open>\"}) -> Unit",
+        "signature_hash": "29c6fc898c4ea6cd8c732ea44c80e52fb93f9ffd6146233db0d10faa5ea13d08",
+        "snapshots": [
+          "838b7c0090813eeb2c5e792b774ef409445da6e17404c77e021782c9164c995a",
+          "d0e2bfcb4685b2277e19a119622e8e03ef785c42d0d998d35c55e3f147b0a3b7"
+        ],
+        "structures": {
+          "open": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+          "open_rules": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+          "settled": "83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912",
+          "settled_rules": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900"
+        }
+      },
+      "native": [
+        {
+          "archive": {
+            "bytes": 582306,
+            "sha256": "3d3ea9195eb5ff66ebfac0adbcd7af32212d2d331df84d42569dd1aa09bcb0ef"
+          },
+          "build_optimization_requested": false,
+          "compiler": {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "rlib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 28210,
+            "source_sha256": "4e4291c81bccfdae78a6d7c37721b0779bb4c29e25dc13a19cfbbb505fd306f7"
+          },
+          "consumer": {
+            "bytes": 3976152,
+            "sha256": "5f44cf99e9b955c4aa4186d7e306a1e74e99126e607e4c27c688acdc60c55101"
+          },
+          "controls": {
+            "copy_bound": {
+              "codes": [
+                "E0277"
+              ],
+              "exit": 1,
+              "source": "fn requires_copy<T: Copy>(_: &T) {}\nfn main() { requires_copy(&llmlang_native::llmlang_source_aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64()); }"
+            },
+            "read_after_assignment": {
+              "codes": [
+                "E0382"
+              ],
+              "exit": 1,
+              "source": "fn main() { let old = llmlang_native::llmlang_source_aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64(); let new = old; println!(\"{} {}\", new.lower, old.lower); }"
+            }
+          },
+          "exit": 0,
+          "export": {
+            "binding": {
+              "arch": "",
+              "implHash": "27b1ef8e92120a88986277f8561084653d61e5b4f8119fe451d3c313dd051194",
+              "interfaceHash": "6ed2b3b3ef2a19ea4b1eefc7b71fd38ea8dd056e37d1f99fd4072aefa2044c57",
+              "os": "",
+              "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+            },
+            "function": {
+              "arch": "",
+              "canonicalBody": "{ self.upper = 2i64; }",
+              "functionSignatureHash": "29c6fc898c4ea6cd8c732ea44c80e52fb93f9ffd6146233db0d10faa5ea13d08",
+              "implHash": "27b1ef8e92120a88986277f8561084653d61e5b4f8119fe451d3c313dd051194",
+              "os": "",
+              "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "import_status": "unchecked",
+            "snapshot": "838b7c0090813eeb2c5e792b774ef409445da6e17404c77e021782c9164c995a",
+            "structures": {
+              "open": {
+                "canonicalDeclaration": {
+                  "contractHash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                  "copyPolicy": "forbidden",
+                  "fields": [
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "lower"
+                    },
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "upper"
+                    }
+                  ],
+                  "name": "static_owned_flat.Open"
+                },
+                "contractHash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                "declared_copy_policy": "forbidden",
+                "structImplHash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+                "typeHash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+              },
+              "settled": {
+                "canonicalDeclaration": {
+                  "contractHash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+                  "copyPolicy": "forbidden",
+                  "fields": [
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "lower"
+                    },
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "upper"
+                    }
+                  ],
+                  "name": "static_owned_flat.Settled"
+                },
+                "contractHash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+                "declared_copy_policy": "forbidden",
+                "structImplHash": "83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912",
+                "typeHash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+              }
+            }
+          },
+          "observation": [
+            [
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              1,
+              0,
+              2
+            ],
+            [
+              0,
+              2,
+              0,
+              2
+            ],
+            [
+              1,
+              1,
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              1,
+              2
+            ],
+            [
+              2,
+              2,
+              2,
+              2
+            ]
+          ],
+          "program": "fn main() {\n    for lower in 0..=2 {\n        for upper in 0..=2 {\n            if lower > upper { continue; }\n            let mut value = llmlang_native::llmlang_source_aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64();\n            value.upper = upper;\n            value.lower = lower;\n            let initial = (value.lower, value.upper);\n            llmlang_native::llmlang_source_27b1ef8e92120a88986277f8561084653d61e5b4f8119fe451d3c313dd051194(&mut value);\n            println!(\"{} {} {} {}\", initial.0, initial.1, value.lower, value.upper);\n        }\n    }\n}\n",
+          "stderr": "",
+          "version": "1"
+        },
+        {
+          "archive": {
+            "bytes": 476418,
+            "sha256": "a88674bf947e6e77497696592dcc344b8e3c4db1a4693b31b2914c80cec518d5"
+          },
+          "build_optimization_requested": true,
+          "compiler": {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "rlib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-C",
+              "opt-level=3",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 28210,
+            "source_sha256": "4e4291c81bccfdae78a6d7c37721b0779bb4c29e25dc13a19cfbbb505fd306f7"
+          },
+          "consumer": {
+            "bytes": 3976088,
+            "sha256": "c53bcf0a614883d7b5079f4a193a8cafc0e4852232ab39b3de7c715932e01701"
+          },
+          "controls": {
+            "copy_bound": {
+              "codes": [
+                "E0277"
+              ],
+              "exit": 1,
+              "source": "fn requires_copy<T: Copy>(_: &T) {}\nfn main() { requires_copy(&llmlang_native::llmlang_source_aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64()); }"
+            },
+            "read_after_assignment": {
+              "codes": [
+                "E0382"
+              ],
+              "exit": 1,
+              "source": "fn main() { let old = llmlang_native::llmlang_source_aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64(); let new = old; println!(\"{} {}\", new.lower, old.lower); }"
+            }
+          },
+          "exit": 0,
+          "export": {
+            "binding": {
+              "arch": "",
+              "implHash": "27b1ef8e92120a88986277f8561084653d61e5b4f8119fe451d3c313dd051194",
+              "interfaceHash": "6ed2b3b3ef2a19ea4b1eefc7b71fd38ea8dd056e37d1f99fd4072aefa2044c57",
+              "os": "",
+              "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+            },
+            "function": {
+              "arch": "",
+              "canonicalBody": "{ self.upper = 2i64; }",
+              "functionSignatureHash": "29c6fc898c4ea6cd8c732ea44c80e52fb93f9ffd6146233db0d10faa5ea13d08",
+              "implHash": "27b1ef8e92120a88986277f8561084653d61e5b4f8119fe451d3c313dd051194",
+              "os": "",
+              "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "import_status": "unchecked",
+            "snapshot": "838b7c0090813eeb2c5e792b774ef409445da6e17404c77e021782c9164c995a",
+            "structures": {
+              "open": {
+                "canonicalDeclaration": {
+                  "contractHash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                  "copyPolicy": "forbidden",
+                  "fields": [
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "lower"
+                    },
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "upper"
+                    }
+                  ],
+                  "name": "static_owned_flat.Open"
+                },
+                "contractHash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                "declared_copy_policy": "forbidden",
+                "structImplHash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+                "typeHash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+              },
+              "settled": {
+                "canonicalDeclaration": {
+                  "contractHash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+                  "copyPolicy": "forbidden",
+                  "fields": [
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "lower"
+                    },
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "upper"
+                    }
+                  ],
+                  "name": "static_owned_flat.Settled"
+                },
+                "contractHash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+                "declared_copy_policy": "forbidden",
+                "structImplHash": "83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912",
+                "typeHash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+              }
+            }
+          },
+          "observation": [
+            [
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              1,
+              0,
+              2
+            ],
+            [
+              0,
+              2,
+              0,
+              2
+            ],
+            [
+              1,
+              1,
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              1,
+              2
+            ],
+            [
+              2,
+              2,
+              2,
+              2
+            ]
+          ],
+          "program": "fn main() {\n    for lower in 0..=2 {\n        for upper in 0..=2 {\n            if lower > upper { continue; }\n            let mut value = llmlang_native::llmlang_source_aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64();\n            value.upper = upper;\n            value.lower = lower;\n            let initial = (value.lower, value.upper);\n            llmlang_native::llmlang_source_27b1ef8e92120a88986277f8561084653d61e5b4f8119fe451d3c313dd051194(&mut value);\n            println!(\"{} {} {} {}\", initial.0, initial.1, value.lower, value.upper);\n        }\n    }\n}\n",
+          "stderr": "",
+          "version": "1"
+        },
+        {
+          "archive": {
+            "bytes": 582322,
+            "sha256": "ee2f2a373b217f09c68ddb73dcd4f02bd4eeed145279b756b2f20d0b0c65e543"
+          },
+          "build_optimization_requested": false,
+          "compiler": {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "rlib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 28242,
+            "source_sha256": "8785b13d2420a9a34cfc0f04cbe945ad65e79a4e798d4dbf473d9123d20dcd8d"
+          },
+          "consumer": {
+            "bytes": 3976152,
+            "sha256": "de16e5c69c8c055b4524048d44ea47f4fd6bf245278ad2420425ec9f60a0f74d"
+          },
+          "controls": {
+            "copy_bound": {
+              "codes": [
+                "E0277"
+              ],
+              "exit": 1,
+              "source": "fn requires_copy<T: Copy>(_: &T) {}\nfn main() { requires_copy(&llmlang_native::llmlang_source_aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64()); }"
+            },
+            "read_after_assignment": {
+              "codes": [
+                "E0382"
+              ],
+              "exit": 1,
+              "source": "fn main() { let old = llmlang_native::llmlang_source_aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64(); let new = old; println!(\"{} {}\", new.lower, old.lower); }"
+            }
+          },
+          "exit": 0,
+          "export": {
+            "binding": {
+              "arch": "",
+              "implHash": "663775c20d6f5e23a513f57a886d0d57e3c5369fb0c711682957abb1efd5ba5c",
+              "interfaceHash": "6ed2b3b3ef2a19ea4b1eefc7b71fd38ea8dd056e37d1f99fd4072aefa2044c57",
+              "os": "",
+              "versionHash": "959b7fa6ad9fd561c5ac4acdd8c85939cfb01f5c56ae64fbb451faa01d535b93"
+            },
+            "function": {
+              "arch": "",
+              "canonicalBody": "{ self.upper = 2i64; self.lower = 2i64; }",
+              "functionSignatureHash": "29c6fc898c4ea6cd8c732ea44c80e52fb93f9ffd6146233db0d10faa5ea13d08",
+              "implHash": "663775c20d6f5e23a513f57a886d0d57e3c5369fb0c711682957abb1efd5ba5c",
+              "os": "",
+              "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "import_status": "unchecked",
+            "snapshot": "d0e2bfcb4685b2277e19a119622e8e03ef785c42d0d998d35c55e3f147b0a3b7",
+            "structures": {
+              "open": {
+                "canonicalDeclaration": {
+                  "contractHash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                  "copyPolicy": "forbidden",
+                  "fields": [
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "lower"
+                    },
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "upper"
+                    }
+                  ],
+                  "name": "static_owned_flat.Open"
+                },
+                "contractHash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                "declared_copy_policy": "forbidden",
+                "structImplHash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+                "typeHash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+              },
+              "settled": {
+                "canonicalDeclaration": {
+                  "contractHash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+                  "copyPolicy": "forbidden",
+                  "fields": [
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "lower"
+                    },
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "upper"
+                    }
+                  ],
+                  "name": "static_owned_flat.Settled"
+                },
+                "contractHash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+                "declared_copy_policy": "forbidden",
+                "structImplHash": "83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912",
+                "typeHash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+              }
+            }
+          },
+          "observation": [
+            [
+              0,
+              0,
+              2,
+              2
+            ],
+            [
+              0,
+              1,
+              2,
+              2
+            ],
+            [
+              0,
+              2,
+              2,
+              2
+            ],
+            [
+              1,
+              1,
+              2,
+              2
+            ],
+            [
+              1,
+              2,
+              2,
+              2
+            ],
+            [
+              2,
+              2,
+              2,
+              2
+            ]
+          ],
+          "program": "fn main() {\n    for lower in 0..=2 {\n        for upper in 0..=2 {\n            if lower > upper { continue; }\n            let mut value = llmlang_native::llmlang_source_aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64();\n            value.upper = upper;\n            value.lower = lower;\n            let initial = (value.lower, value.upper);\n            llmlang_native::llmlang_source_663775c20d6f5e23a513f57a886d0d57e3c5369fb0c711682957abb1efd5ba5c(&mut value);\n            println!(\"{} {} {} {}\", initial.0, initial.1, value.lower, value.upper);\n        }\n    }\n}\n",
+          "stderr": "",
+          "version": "2"
+        },
+        {
+          "archive": {
+            "bytes": 476458,
+            "sha256": "ccf2eade5ad80e0bf3247028f4ddf14a6a527785b4b5fe203c8d9044c4aa0d25"
+          },
+          "build_optimization_requested": true,
+          "compiler": {
+            "arguments": [
+              "--edition=2021",
+              "--target",
+              "x86_64-unknown-linux-gnu",
+              "--crate-name",
+              "llmlang_native",
+              "--crate-type",
+              "rlib",
+              "-C",
+              "overflow-checks=yes",
+              "-C",
+              "target-cpu=x86-64",
+              "-C",
+              "opt-level=3",
+              "-o",
+              "$OUTPUT/program",
+              "$SOURCE/package.rs"
+            ],
+            "source": "package.rs",
+            "source_bytes": 28242,
+            "source_sha256": "8785b13d2420a9a34cfc0f04cbe945ad65e79a4e798d4dbf473d9123d20dcd8d"
+          },
+          "consumer": {
+            "bytes": 3976088,
+            "sha256": "10fb4791deffbd7c0dea7467922fa25eada5e7e21ccbd86f91e44a060be359ea"
+          },
+          "controls": {
+            "copy_bound": {
+              "codes": [
+                "E0277"
+              ],
+              "exit": 1,
+              "source": "fn requires_copy<T: Copy>(_: &T) {}\nfn main() { requires_copy(&llmlang_native::llmlang_source_aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64()); }"
+            },
+            "read_after_assignment": {
+              "codes": [
+                "E0382"
+              ],
+              "exit": 1,
+              "source": "fn main() { let old = llmlang_native::llmlang_source_aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64(); let new = old; println!(\"{} {}\", new.lower, old.lower); }"
+            }
+          },
+          "exit": 0,
+          "export": {
+            "binding": {
+              "arch": "",
+              "implHash": "663775c20d6f5e23a513f57a886d0d57e3c5369fb0c711682957abb1efd5ba5c",
+              "interfaceHash": "6ed2b3b3ef2a19ea4b1eefc7b71fd38ea8dd056e37d1f99fd4072aefa2044c57",
+              "os": "",
+              "versionHash": "959b7fa6ad9fd561c5ac4acdd8c85939cfb01f5c56ae64fbb451faa01d535b93"
+            },
+            "function": {
+              "arch": "",
+              "canonicalBody": "{ self.upper = 2i64; self.lower = 2i64; }",
+              "functionSignatureHash": "29c6fc898c4ea6cd8c732ea44c80e52fb93f9ffd6146233db0d10faa5ea13d08",
+              "implHash": "663775c20d6f5e23a513f57a886d0d57e3c5369fb0c711682957abb1efd5ba5c",
+              "os": "",
+              "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            "import_status": "unchecked",
+            "snapshot": "d0e2bfcb4685b2277e19a119622e8e03ef785c42d0d998d35c55e3f147b0a3b7",
+            "structures": {
+              "open": {
+                "canonicalDeclaration": {
+                  "contractHash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                  "copyPolicy": "forbidden",
+                  "fields": [
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "lower"
+                    },
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "upper"
+                    }
+                  ],
+                  "name": "static_owned_flat.Open"
+                },
+                "contractHash": "6a9bf4964aa0fd03eb3edf2378a35d3982281a3fa6e736a2c18cdfdcf169d85b",
+                "declared_copy_policy": "forbidden",
+                "structImplHash": "d61c76626ebe70704a40cb4d133968343b1081b2f6a08e2ce32fe8fa049f2844",
+                "typeHash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+              },
+              "settled": {
+                "canonicalDeclaration": {
+                  "contractHash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+                  "copyPolicy": "forbidden",
+                  "fields": [
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "lower"
+                    },
+                    {
+                      "kind": {
+                        "scalar": "I64"
+                      },
+                      "name": "upper"
+                    }
+                  ],
+                  "name": "static_owned_flat.Settled"
+                },
+                "contractHash": "40ece24b7e044d44edecff043fa0671f3dd0ed20ab1f1c467a5152fd4f4fe900",
+                "declared_copy_policy": "forbidden",
+                "structImplHash": "83fa69526ebe41b9f3108b2693e57620344c434ce33e243b17b6eed7aa14a912",
+                "typeHash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32"
+              }
+            }
+          },
+          "observation": [
+            [
+              0,
+              0,
+              2,
+              2
+            ],
+            [
+              0,
+              1,
+              2,
+              2
+            ],
+            [
+              0,
+              2,
+              2,
+              2
+            ],
+            [
+              1,
+              1,
+              2,
+              2
+            ],
+            [
+              1,
+              2,
+              2,
+              2
+            ],
+            [
+              2,
+              2,
+              2,
+              2
+            ]
+          ],
+          "program": "fn main() {\n    for lower in 0..=2 {\n        for upper in 0..=2 {\n            if lower > upper { continue; }\n            let mut value = llmlang_native::llmlang_source_aebb4d129ae1249457e57046ab95e40daad14b16ac87efe6408e584b863b9a64();\n            value.upper = upper;\n            value.lower = lower;\n            let initial = (value.lower, value.upper);\n            llmlang_native::llmlang_source_663775c20d6f5e23a513f57a886d0d57e3c5369fb0c711682957abb1efd5ba5c(&mut value);\n            println!(\"{} {} {} {}\", initial.0, initial.1, value.lower, value.upper);\n        }\n    }\n}\n",
+          "stderr": "",
+          "version": "2"
+        }
+      ]
+    }
+  },
+  "native_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "python": "3.12.14",
+  "rustc": [
+    "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "binary: rustc",
+    "commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181",
+    "commit-date: 2025-03-15",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.85.1",
+    "LLVM version: 19.1.7"
+  ],
+  "seed": "91",
+  "server": {
+    "bytes": 212418440,
+    "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  },
+  "sources": {
+    "draft/adr/026-structure-contracts-and-invariant-verification.md": {
+      "git_blob": "39e61dd8101a2420e15bf05cb5e28cbb7d61f20b",
+      "sha256": "b36efca0b28326eef6c9e4cd94e56fed535ee285d78d30c662db7451dd1b266e"
+    },
+    "draft/adr/052-ownership-and-memory-model.md": {
+      "git_blob": "1ba1089707c30350df9449409e085269eeb7717a",
+      "sha256": "63faa948ea80a078b2b04f5ae7fc8d25f637273f575fe10fffcde3fcf63d9ebd"
+    },
+    "draft/build/server/mcp_client.py": {
+      "git_blob": "20ad926eba8c954516a2fbbe627df5b22d938dd0",
+      "sha256": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f"
+    },
+    "draft/build/server/tests/associated_operations_target.py": {
+      "git_blob": "9644b057c7fbba822d51d6b7bcd2bc66c71c587d",
+      "sha256": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319"
+    },
+    "draft/build/server/tests/mcp_e2e.py": {
+      "git_blob": "343ed76975d4a9851973dba00b0bc786d6c36e03",
+      "sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+    },
+    "draft/build/server/tests/mcp_test_daemon.py": {
+      "git_blob": "4b68c2161753df86654d1ebef69f3af75edb7511",
+      "sha256": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d"
+    },
+    "draft/src/server/native.rs": {
+      "git_blob": "f697b28fae700270abad97aa16195ec58df9c82e",
+      "sha256": "7d242999092766c1c88e2270b6b981685ff9b477a619a246473491263c4de579"
+    },
+    "draft/src/server/state_verification.rs": {
+      "git_blob": "9e32607a1d09b0045eb846982c979fc9f586e16e",
+      "sha256": "b7d4df86735cb199729598140f4bf3cfb2a6f3ea2ae0ebd615353405a1a1ba7c"
+    },
+    "research/language-design/RT-04/RT-04-STATIC-OWNED-PROVIDERS.md": {
+      "git_blob": "43ca669f2dc131bb0bb692198553b944482ed162",
+      "sha256": "60bb6dd3c6c82e1ab139adaa98981bcdb52f7131744caba0e838634eecbc4c8d"
+    },
+    "research/language-design/RT-04/STATIC-OWNED-PROVIDERS-01/bodies.json": {
+      "git_blob": "06919961f40b251f3a72fedc2435709e48649b96",
+      "sha256": "3145c7f78bd1847b8d0d66aa8baf1a0f343be3c3a57b168c3bc1d575e6e93f82"
+    },
+    "research/language-design/RT-04/STATIC-OWNED-PROVIDERS-01/protocol.json": {
+      "git_blob": "da339b7b427ed3a8801b01b2b553f0113f13175c",
+      "sha256": "29950406af5d851d24254d34eada1b6be5995ad129fdc558429f258dc0b7f737"
+    },
+    "research/language-design/RT-04/STATIC-OWNED-PROVIDERS-01/replay-37.json": {
+      "git_blob": "9ca07ff7de7eee0e163101526d814d89240f9501",
+      "sha256": "cb9aa10174cf0c16b7cf577a24665dfaef34bddcf9e7c049c968c9fab6f4a43c"
+    },
+    "research/language-design/RT-04/STATIC-OWNED-PROVIDERS-01/replay-91.json": {
+      "git_blob": "4332102cb2fef5c0558b9eaa653eea2bc0fd23a1",
+      "sha256": "600d7ef89472657ec2b0758792c5427d5a001da51338ea29964d18a9112a40ef"
+    },
+    "research/language-design/RT-04/STATIC-OWNED-PROVIDERS-01/replay.py": {
+      "git_blob": "c5ce3052b2984fd47749be6bfeae35aafa545637",
+      "sha256": "8088178bbaa77159046b047844a7c9952ef56ac1f013c903d38f823d67371cb0"
+    },
+    "research/toolchain-and-collaboration/RT-11/CONSUMED-CONTRACT-SHARED-LIBRARY-01/trace_rustc.py": {
+      "git_blob": "07ef13b7e25f05a20ca46069d918ce70a1fc48be",
+      "sha256": "2b5e88203634e3287b4f9145160f831464f866792028cdad8bc6c43934183883"
+    }
+  }
+}

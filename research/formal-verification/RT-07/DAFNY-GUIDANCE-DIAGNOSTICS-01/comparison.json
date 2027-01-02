@@ -1,0 +1,979 @@
+{
+  "classification": {
+    "profiles-differ": 3,
+    "unproved-obligation": 10,
+    "verified": 11
+  },
+  "counts_by_case": {
+    "P01": {
+      "unproved-obligation": 3,
+      "verified": 1
+    },
+    "P02": {
+      "unproved-obligation": 2,
+      "verified": 4
+    },
+    "P03": {
+      "profiles-differ": 3,
+      "unproved-obligation": 5,
+      "verified": 5
+    },
+    "P04": {},
+    "P05": {
+      "verified": 1
+    }
+  },
+  "dafny_receipt_sha256": "5b2ca28a4738cec9f996bcb34db8b081d322754b235166f64065d79ec9afc4f8",
+  "routes": {
+    "P01": {
+      "dafny": {
+        "4.12.1": {
+          "fault_issues": [
+            {
+              "column": 30,
+              "line": 13,
+              "message": "this invariant could not be proved to be maintained by the loop"
+            },
+            {
+              "column": 58,
+              "line": 14,
+              "message": "this invariant could not be proved to be maintained by the loop"
+            },
+            {
+              "column": 5,
+              "line": 17,
+              "message": "index out of range"
+            }
+          ],
+          "reference_verified_units": 2
+        },
+        "4.14.1": {
+          "fault_issues": [
+            {
+              "column": 30,
+              "line": 13,
+              "message": "this invariant could not be proved to be maintained by the loop"
+            },
+            {
+              "column": 58,
+              "line": 14,
+              "message": "this invariant could not be proved to be maintained by the loop"
+            },
+            {
+              "column": 5,
+              "line": 17,
+              "message": "index out of range"
+            }
+          ],
+          "reference_verified_units": 2
+        }
+      },
+      "toolchain": {
+        "reference": {
+          "behavioral_checks": 0,
+          "boundary": "unsafe_source",
+          "boundary_status": "ASSUMED",
+          "implementation": "4817228db33a6f7997bad5288287ec4bc1ed828fa3d957178323e2cae73564cb",
+          "status": "ASSUMPTIONS_RECORDED"
+        },
+        "shifted": {
+          "behavioral_checks": 0,
+          "boundary": "unsafe_source",
+          "boundary_status": "ASSUMED",
+          "implementation": "4eb405e83465e4547163d5978a0842bf9760b43873dfb0c5aeaa51fa3e9cd2a8",
+          "status": "ASSUMPTIONS_RECORDED"
+        }
+      }
+    },
+    "P02": {
+      "dafny": {
+        "4.12.1": {
+          "fault_issues": [
+            {
+              "column": 2,
+              "line": 34,
+              "message": "decreases expression might not decrease"
+            }
+          ],
+          "reference_verified_units": 2
+        },
+        "4.14.1": {
+          "fault_issues": [
+            {
+              "column": 2,
+              "line": 34,
+              "message": "decreases expression might not decrease"
+            }
+          ],
+          "reference_verified_units": 2
+        }
+      },
+      "toolchain": {
+        "reference": {
+          "behavioral_checks": 0,
+          "boundary": "unsafe_source",
+          "boundary_status": "ASSUMED",
+          "implementation": "2f43a2dadf10e2dbe303a921ce5b22fa4f839a65b84ce3ce21d597f35ff1ee6a",
+          "status": "ASSUMPTIONS_RECORDED"
+        },
+        "stalled_lower": {
+          "behavioral_checks": 0,
+          "boundary": "unsafe_source",
+          "boundary_status": "ASSUMED",
+          "implementation": "6b6b04cd8ae2300653b963ca64bc4352c146d498776f7b4851c5f0e63a497b41",
+          "status": "ASSUMPTIONS_RECORDED"
+        }
+      }
+    },
+    "P03": {
+      "dafny": {
+        "4.12.1": {
+          "fault_issues": [
+            {
+              "column": 6,
+              "line": 90,
+              "message": "assertion might not hold"
+            }
+          ],
+          "reference_verified_units": 138
+        },
+        "4.14.1": {
+          "fault_issues": [
+            {
+              "column": 6,
+              "line": 90,
+              "message": "assertion might not hold"
+            }
+          ],
+          "reference_verified_units": 138
+        }
+      },
+      "toolchain": {
+        "duplicate_write": {
+          "behavioral_checks": 0,
+          "boundary": "unsafe_source",
+          "boundary_status": "ASSUMED",
+          "implementation": "1e953e8b66a67990f0545607cd044c8803e6a372d8ff4add89e548b345c2aa4f",
+          "status": "ASSUMPTIONS_RECORDED"
+        },
+        "reference": {
+          "behavioral_checks": 0,
+          "boundary": "unsafe_source",
+          "boundary_status": "ASSUMED",
+          "implementation": "2c214daf6d4fbcc562f56bf2f496bb68292ef15af6c039dfe7d951496cca371e",
+          "status": "ASSUMPTIONS_RECORDED"
+        }
+      }
+    },
+    "P04": {
+      "dafny": {
+        "4.12.1": {
+          "fault_issues": [
+            {
+              "column": 0,
+              "line": 118,
+              "message": "a postcondition could not be proved on this return path"
+            }
+          ],
+          "reference_verified_units": 2
+        },
+        "4.14.1": {
+          "fault_issues": [
+            {
+              "column": 0,
+              "line": 118,
+              "message": "a postcondition could not be proved on this return path"
+            }
+          ],
+          "reference_verified_units": 2
+        }
+      },
+      "toolchain": {
+        "reference": {
+          "behavioral_checks": 0,
+          "boundary": "unsafe_source",
+          "boundary_status": "ASSUMED",
+          "implementation": "21156a52248e00139c9204def9b4c90b30eddfea974516cc2d8367fa648123b0",
+          "status": "ASSUMPTIONS_RECORDED"
+        },
+        "unilateral": {
+          "behavioral_checks": 0,
+          "boundary": "unsafe_source",
+          "boundary_status": "ASSUMED",
+          "implementation": "03bc2206e0e6078c83c191625eaffaf484ea43a6c75ab413b8cf1d9f207e4b32",
+          "status": "ASSUMPTIONS_RECORDED"
+        }
+      }
+    },
+    "P05": {
+      "dafny": {
+        "4.12.1": {
+          "fault_issues": [
+            {
+              "column": 0,
+              "line": 138,
+              "message": "a postcondition could not be proved on this return path"
+            },
+            {
+              "column": 43,
+              "line": 145,
+              "message": "result of operation might violate newtype constraint for 'Count'"
+            }
+          ],
+          "reference_verified_units": 1
+        },
+        "4.14.1": {
+          "fault_issues": [
+            {
+              "column": 0,
+              "line": 138,
+              "message": "a postcondition could not be proved on this return path"
+            },
+            {
+              "column": 43,
+              "line": 145,
+              "message": "result of operation might violate newtype constraint for 'Count'"
+            }
+          ],
+          "reference_verified_units": 1
+        }
+      },
+      "toolchain": {
+        "reference": {
+          "behavioral_checks": 0,
+          "boundary": "unsafe_source",
+          "boundary_status": "ASSUMED",
+          "implementation": "c0cbae860aec78c7c1a764d9a8b5a1df2a725264fe2e9596b14a1c9c632444a2",
+          "status": "ASSUMPTIONS_RECORDED"
+        },
+        "wrong_child": {
+          "behavioral_checks": 0,
+          "boundary": "unsafe_source",
+          "boundary_status": "ASSUMED",
+          "implementation": "776e2d5fbb10d2bdba7dfb508b1602ed67ef36b9ea9c9a33c8f5559906794307",
+          "status": "ASSUMPTIONS_RECORDED"
+        }
+      }
+    }
+  },
+  "single_deletions": {
+    "P01:12": {
+      "case": "P01",
+      "kind": "invariant",
+      "line": 12,
+      "profiles": {
+        "4.12.1": {
+          "errors": 3,
+          "issues": [
+            {
+              "column": 2,
+              "line": 11,
+              "message": "a postcondition could not be proved on this return path"
+            },
+            {
+              "column": 15,
+              "line": 13,
+              "message": "upper bound below lower bound or above length of array"
+            },
+            {
+              "column": 38,
+              "line": 13,
+              "message": "upper bound below lower bound or above length of sequence"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        },
+        "4.14.1": {
+          "errors": 3,
+          "issues": [
+            {
+              "column": 2,
+              "line": 11,
+              "message": "a postcondition could not be proved on this return path"
+            },
+            {
+              "column": 15,
+              "line": 13,
+              "message": "upper bound below lower bound or above length of array"
+            },
+            {
+              "column": 38,
+              "line": 13,
+              "message": "upper bound below lower bound or above length of sequence"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        }
+      },
+      "source_sha256": "c7909be1199755bdcd0c1abf63c61663057595c1873dfdc0158005c7e67dfa68"
+    },
+    "P01:13": {
+      "case": "P01",
+      "kind": "invariant",
+      "line": 13,
+      "profiles": {
+        "4.12.1": {
+          "errors": 1,
+          "issues": [
+            {
+              "column": 2,
+              "line": 11,
+              "message": "a postcondition could not be proved on this return path"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        },
+        "4.14.1": {
+          "errors": 1,
+          "issues": [
+            {
+              "column": 2,
+              "line": 11,
+              "message": "a postcondition could not be proved on this return path"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        }
+      },
+      "source_sha256": "e4a4420d30fdcf7d62632ddf6a28a3852c856b58e86567f7fb94a2e7b97da086"
+    },
+    "P01:14": {
+      "case": "P01",
+      "kind": "invariant",
+      "line": 14,
+      "profiles": {
+        "4.12.1": {
+          "errors": 2,
+          "issues": [
+            {
+              "column": 2,
+              "line": 11,
+              "message": "a postcondition could not be proved on this return path"
+            },
+            {
+              "column": 2,
+              "line": 11,
+              "message": "a postcondition could not be proved on this return path"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        },
+        "4.14.1": {
+          "errors": 2,
+          "issues": [
+            {
+              "column": 2,
+              "line": 11,
+              "message": "a postcondition could not be proved on this return path"
+            },
+            {
+              "column": 2,
+              "line": 11,
+              "message": "a postcondition could not be proved on this return path"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        }
+      },
+      "source_sha256": "7c15530b52bb693016261dcb9249d5a7e9c2712a0f02efd9dbd237245cbaa634"
+    },
+    "P01:15": {
+      "case": "P01",
+      "kind": "decreases",
+      "line": 15,
+      "profiles": {
+        "4.12.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        },
+        "4.14.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        }
+      },
+      "source_sha256": "b0d44f9b6d41172632aaa676e46c9b2e3bb42aa091875dfdab812f21353c9ef9"
+    },
+    "P02:35": {
+      "case": "P02",
+      "kind": "invariant",
+      "line": 35,
+      "profiles": {
+        "4.12.1": {
+          "errors": 3,
+          "issues": [
+            {
+              "column": 8,
+              "line": 40,
+              "message": "index out of range"
+            },
+            {
+              "column": 6,
+              "line": 44,
+              "message": "assertion might not hold"
+            },
+            {
+              "column": 54,
+              "line": 44,
+              "message": "index out of range"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        },
+        "4.14.1": {
+          "errors": 3,
+          "issues": [
+            {
+              "column": 8,
+              "line": 40,
+              "message": "index out of range"
+            },
+            {
+              "column": 6,
+              "line": 44,
+              "message": "assertion might not hold"
+            },
+            {
+              "column": 54,
+              "line": 44,
+              "message": "index out of range"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        }
+      },
+      "source_sha256": "02a52f057362529ea2c67579d589202a2976880e52a2dfbf9295adb814c694c9"
+    },
+    "P02:36": {
+      "case": "P02",
+      "kind": "invariant",
+      "line": 36,
+      "profiles": {
+        "4.12.1": {
+          "errors": 1,
+          "issues": [
+            {
+              "column": 2,
+              "line": 50,
+              "message": "assertion might not hold"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        },
+        "4.14.1": {
+          "errors": 1,
+          "issues": [
+            {
+              "column": 2,
+              "line": 50,
+              "message": "assertion might not hold"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        }
+      },
+      "source_sha256": "c97200156115791e32ab98f0959ff5d2c263646dca2bba0e1a3a5e02946ea913"
+    },
+    "P02:37": {
+      "case": "P02",
+      "kind": "decreases",
+      "line": 37,
+      "profiles": {
+        "4.12.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        },
+        "4.14.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        }
+      },
+      "source_sha256": "5992296926a34bfa9bb2fa60c20c32b5cf83c47d9c544fa3f9a01d02ff521ab6"
+    },
+    "P02:41": {
+      "case": "P02",
+      "kind": "assert",
+      "line": 41,
+      "profiles": {
+        "4.12.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        },
+        "4.14.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        }
+      },
+      "source_sha256": "2fd7fa4ed0d9a998618ef012e69c4d7a58b73224e3fb42b55dc7a863bb57dc0c"
+    },
+    "P02:44": {
+      "case": "P02",
+      "kind": "assert",
+      "line": 44,
+      "profiles": {
+        "4.12.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        },
+        "4.14.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        }
+      },
+      "source_sha256": "2874fce71c022324c5292cbf576c409502b18a033297be56653be59cb088653d"
+    },
+    "P02:50": {
+      "case": "P02",
+      "kind": "assert",
+      "line": 50,
+      "profiles": {
+        "4.12.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        },
+        "4.14.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        }
+      },
+      "source_sha256": "b64e599d75529dee9bc4848d11d7ec6fabe0492feb6b9007c46612ba14132e4f"
+    },
+    "P03:65": {
+      "case": "P03",
+      "kind": "invariant",
+      "line": 65,
+      "profiles": {
+        "4.12.1": {
+          "errors": 2,
+          "issues": [
+            {
+              "column": 57,
+              "line": 66,
+              "message": "index out of range"
+            },
+            {
+              "column": 65,
+              "line": 66,
+              "message": "index out of range"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        },
+        "4.14.1": {
+          "errors": 2,
+          "issues": [
+            {
+              "column": 57,
+              "line": 66,
+              "message": "index out of range"
+            },
+            {
+              "column": 65,
+              "line": 66,
+              "message": "index out of range"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        }
+      },
+      "source_sha256": "f33b7e6e7b52ad6fd09a90a383901a72deaec17a137acef5bd8b568ae85724f4"
+    },
+    "P03:66": {
+      "case": "P03",
+      "kind": "invariant",
+      "line": 66,
+      "profiles": {
+        "4.12.1": {
+          "errors": 1,
+          "issues": [
+            {
+              "column": 2,
+              "line": 94,
+              "message": "assertion might not hold"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        },
+        "4.14.1": {
+          "errors": 1,
+          "issues": [
+            {
+              "column": 2,
+              "line": 94,
+              "message": "assertion might not hold"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        }
+      },
+      "source_sha256": "860d54fe712400689b7616fa76343cbbd3f825e3a2de5e2b227ac92ffd5d5d5c"
+    },
+    "P03:67": {
+      "case": "P03",
+      "kind": "invariant",
+      "line": 67,
+      "profiles": {
+        "4.12.1": {
+          "errors": 2,
+          "issues": [
+            {
+              "column": 14,
+              "line": 66,
+              "message": "this invariant could not be proved to be maintained by the loop"
+            },
+            {
+              "column": 6,
+              "line": 86,
+              "message": "assertion might not hold"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        },
+        "4.14.1": {
+          "errors": 0,
+          "issues": [
+            {
+              "column": 14,
+              "line": 66,
+              "message": "Verification of 'Sort' timed out after 20 seconds. (the limit can be increased using --verification-time-limit)"
+            }
+          ],
+          "verdict": "incomplete-verifier"
+        }
+      },
+      "source_sha256": "f61c5ba3623c9606b17dec138c3d0c596d122d2dba003a30f6c1dcc9dc769582"
+    },
+    "P03:68": {
+      "case": "P03",
+      "kind": "invariant",
+      "line": 68,
+      "profiles": {
+        "4.12.1": {
+          "errors": 1,
+          "issues": [
+            {
+              "column": 0,
+              "line": 61,
+              "message": "a postcondition could not be proved on this return path"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        },
+        "4.14.1": {
+          "errors": 1,
+          "issues": [
+            {
+              "column": 0,
+              "line": 61,
+              "message": "a postcondition could not be proved on this return path"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        }
+      },
+      "source_sha256": "2396e0353c8d060c46496d7b4cf916d352972353f230f7ed11107aa951668e63"
+    },
+    "P03:69": {
+      "case": "P03",
+      "kind": "invariant",
+      "line": 69,
+      "profiles": {
+        "4.12.1": {
+          "errors": 2,
+          "issues": [
+            {
+              "column": 0,
+              "line": 61,
+              "message": "a postcondition could not be proved on this return path"
+            },
+            {
+              "column": 0,
+              "line": 61,
+              "message": "a postcondition could not be proved on this return path"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        },
+        "4.14.1": {
+          "errors": 2,
+          "issues": [
+            {
+              "column": 0,
+              "line": 61,
+              "message": "a postcondition could not be proved on this return path"
+            },
+            {
+              "column": 0,
+              "line": 61,
+              "message": "a postcondition could not be proved on this return path"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        }
+      },
+      "source_sha256": "0d0b9ccaf465fa3908c5e75e4f9a69edd80d2aaebb60d4d6f62ad0503b370328"
+    },
+    "P03:70": {
+      "case": "P03",
+      "kind": "decreases",
+      "line": 70,
+      "profiles": {
+        "4.12.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        },
+        "4.14.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        }
+      },
+      "source_sha256": "2a1f3a284b32d9d9397e0d09cd4defb9b033273ee8e504db60b27d5f6b588d89"
+    },
+    "P03:74": {
+      "case": "P03",
+      "kind": "invariant",
+      "line": 74,
+      "profiles": {
+        "4.12.1": {
+          "errors": 7,
+          "issues": [
+            {
+              "column": 50,
+              "line": 75,
+              "message": "index out of range"
+            },
+            {
+              "column": 61,
+              "line": 75,
+              "message": "index out of range"
+            },
+            {
+              "column": 20,
+              "line": 78,
+              "message": "index out of range"
+            },
+            {
+              "column": 35,
+              "line": 85,
+              "message": "index out of range"
+            },
+            {
+              "column": 6,
+              "line": 86,
+              "message": "assertion might not hold"
+            },
+            {
+              "column": 57,
+              "line": 86,
+              "message": "upper bound below lower bound or above length of array"
+            },
+            {
+              "column": 87,
+              "line": 86,
+              "message": "upper bound below lower bound or above length of array"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        },
+        "4.14.1": {
+          "errors": 7,
+          "issues": [
+            {
+              "column": 50,
+              "line": 75,
+              "message": "index out of range"
+            },
+            {
+              "column": 61,
+              "line": 75,
+              "message": "index out of range"
+            },
+            {
+              "column": 20,
+              "line": 78,
+              "message": "index out of range"
+            },
+            {
+              "column": 35,
+              "line": 85,
+              "message": "index out of range"
+            },
+            {
+              "column": 6,
+              "line": 86,
+              "message": "assertion might not hold"
+            },
+            {
+              "column": 57,
+              "line": 86,
+              "message": "upper bound below lower bound or above length of array"
+            },
+            {
+              "column": 87,
+              "line": 86,
+              "message": "upper bound below lower bound or above length of array"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        }
+      },
+      "source_sha256": "ad11a14245a2c0894ad6c6a3bfc6c614bac7a7b2666ab7a09c2ad0deeb891ac5"
+    },
+    "P03:75": {
+      "case": "P03",
+      "kind": "invariant",
+      "line": 75,
+      "profiles": {
+        "4.12.1": {
+          "errors": 1,
+          "issues": [
+            {
+              "column": 14,
+              "line": 67,
+              "message": "this invariant could not be proved to be maintained by the loop"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        },
+        "4.14.1": {
+          "errors": 0,
+          "issues": [
+            {
+              "column": 14,
+              "line": 67,
+              "message": "Verification of 'Sort' timed out after 20 seconds. (the limit can be increased using --verification-time-limit)"
+            }
+          ],
+          "verdict": "incomplete-verifier"
+        }
+      },
+      "source_sha256": "f708cf42823a90fdd1501310009499316c828d517b1822055f35a0cdfe5033f3"
+    },
+    "P03:76": {
+      "case": "P03",
+      "kind": "decreases",
+      "line": 76,
+      "profiles": {
+        "4.12.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        },
+        "4.14.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        }
+      },
+      "source_sha256": "c276d1e02d4bf5c14bce3ba1f40dcd2d66f73f0780998058d0809c8ddb361ee6"
+    },
+    "P03:86": {
+      "case": "P03",
+      "kind": "assert",
+      "line": 86,
+      "profiles": {
+        "4.12.1": {
+          "errors": 1,
+          "issues": [
+            {
+              "column": 6,
+              "line": 88,
+              "message": "assertion might not hold"
+            }
+          ],
+          "verdict": "unproved-obligation"
+        },
+        "4.14.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        }
+      },
+      "source_sha256": "43c945b03500f86a18f39185b2c5a0736b774b4dd77759f1280c7939bdd24ada"
+    },
+    "P03:88": {
+      "case": "P03",
+      "kind": "assert",
+      "line": 88,
+      "profiles": {
+        "4.12.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        },
+        "4.14.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        }
+      },
+      "source_sha256": "935f0c39dac0f62eda568b4e8c3414ea24a67a32f2d3eff5db832d103965747a"
+    },
+    "P03:90": {
+      "case": "P03",
+      "kind": "assert",
+      "line": 90,
+      "profiles": {
+        "4.12.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        },
+        "4.14.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        }
+      },
+      "source_sha256": "d9c5697e3de2b377b908a8590ae8eab9687057efdf22c92a0ec3ad40669fdfd1"
+    },
+    "P03:94": {
+      "case": "P03",
+      "kind": "assert",
+      "line": 94,
+      "profiles": {
+        "4.12.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        },
+        "4.14.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        }
+      },
+      "source_sha256": "ca2bf73353b7720061662c3a28a21726fdf295f574eccbe76e43c6c0eba59cb9"
+    },
+    "P05:137": {
+      "case": "P05",
+      "kind": "decreases",
+      "line": 137,
+      "profiles": {
+        "4.12.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        },
+        "4.14.1": {
+          "errors": 0,
+          "issues": [],
+          "verdict": "verified"
+        }
+      },
+      "source_sha256": "c062cad8ed263e75e6281c4127644bbb8c7a69414566bf03c47e9f2e79526e9a"
+    }
+  },
+  "toolchain_receipt_sha256": "8afc53e7665f5d59bd3eaad8b072c4d46d293fdb5e9f10ac2950339c5131d740"
+}

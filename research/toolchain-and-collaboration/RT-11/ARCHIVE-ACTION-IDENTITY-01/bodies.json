@@ -1,0 +1,5 @@
+{
+  "observer": {
+    "canonicalBody": "{ archive_identity_provider::classify(value) }"
+  }
+}

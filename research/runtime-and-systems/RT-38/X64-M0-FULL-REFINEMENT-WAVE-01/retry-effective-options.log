@@ -1,0 +1,14 @@
+skip_proofs=false
+
+quick_and_dirty=false
+
+system_heaps=false
+
+document_variants=
+threads=1
+
+parallel_proofs=0
+
+ISABELLE_TOOL_JAVA_OPTIONS=-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m
+ISABELLE_HEAPS=/workspace/scratch/x64-m0-full-refinement-wave/replay-home/.isabelle/heaps
+ISABELLE_HEAPS_SYSTEM=/workspace/scratch/x64-m0-full-refinement-wave/Isabelle/heaps

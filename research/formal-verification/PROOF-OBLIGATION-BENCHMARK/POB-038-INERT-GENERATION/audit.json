@@ -1,0 +1,3082 @@
+{
+  "audited_native": {
+    "live_only": [
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          2,
+          1
+        ],
+        "observed": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          2,
+          1
+        ],
+        "observed": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          2,
+          1
+        ],
+        "observed": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          2,
+          1
+        ],
+        "observed": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "observed": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          2,
+          1
+        ],
+        "observed": 2
+      }
+    ],
+    "paired": [
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          2,
+          1
+        ],
+        "observed": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          2,
+          1
+        ],
+        "observed": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          2,
+          1
+        ],
+        "observed": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          1,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          2,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          1,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          2,
+          1
+        ],
+        "observed": 2
+      }
+    ],
+    "reference": [
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          2,
+          1
+        ],
+        "observed": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          2,
+          1
+        ],
+        "observed": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          2,
+          1
+        ],
+        "observed": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          1,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          2,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          1,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          2,
+          1
+        ],
+        "observed": 2
+      }
+    ],
+    "zero_present": [
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          0,
+          2,
+          1
+        ],
+        "observed": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          1,
+          2,
+          1
+        ],
+        "observed": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": false,
+        "O2": false,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          1,
+          1
+        ],
+        "observed": 1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "input": [
+          0,
+          2,
+          2,
+          1
+        ],
+        "observed": 2
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          1,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          0,
+          2,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "observed": 0
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          0,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          1,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          1,
+          1
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          2,
+          0
+        ],
+        "observed": -1
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": true,
+        "input": [
+          1,
+          2,
+          2,
+          1
+        ],
+        "observed": 0
+      }
+    ]
+  },
+  "benchmark": [
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        2,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        0,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        1,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        1,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        2,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        2,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        2,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        0,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        1,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        2,
+        0
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "variant": "reference"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        2,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        0,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        1,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        1,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        2,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        2,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        2,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        0,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        1,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        2,
+        0
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "variant": "paired"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        2,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        0,
+        2,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        2,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        1,
+        2,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        0,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        1,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        1,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        2,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": false,
+      "input": [
+        0,
+        2,
+        2,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        2,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        0,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        1,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": false,
+      "O2": false,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        2,
+        0
+      ],
+      "variant": "live_only"
+    },
+    {
+      "O1": true,
+      "O2": true,
+      "admitted": true,
+      "input": [
+        1,
+        2,
+        2,
+        1
+      ],
+      "variant": "live_only"
+    }
+  ],
+  "wires": {
+    "admitted": {
+      "live_only": {
+        "admitted": 18,
+        "outside": 18,
+        "refuted_O1": 6,
+        "refuted_O2": 6
+      },
+      "paired": {
+        "admitted": 18,
+        "outside": 18,
+        "refuted_O1": 0,
+        "refuted_O2": 0
+      },
+      "reference": {
+        "admitted": 18,
+        "outside": 18,
+        "refuted_O1": 0,
+        "refuted_O2": 0
+      },
+      "zero_present": {
+        "admitted": 18,
+        "outside": 18,
+        "refuted_O1": 0,
+        "refuted_O2": 2
+      }
+    },
+    "refuse_phase": {
+      "live_only": {
+        "admitted": 18,
+        "outside": 18,
+        "refuted_O1": 6,
+        "refuted_O2": 6
+      }
+    },
+    "refuse_value": {
+      "zero_present": {
+        "admitted": 18,
+        "outside": 18,
+        "refuted_O1": 0,
+        "refuted_O2": 2
+      }
+    }
+  }
+}

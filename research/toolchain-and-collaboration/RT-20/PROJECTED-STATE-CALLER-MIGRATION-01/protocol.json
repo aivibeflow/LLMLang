@@ -1,0 +1,28 @@
+{
+  "id": "PROJECTED-STATE-CALLER-MIGRATION-01",
+  "study": "verified-caller-migration",
+  "criterion": "c3",
+  "baseline": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can an ordinary exact exclusive projected call be migrated when the provider's selected state contract and ordered writes change while the nominal type and field shape hold?",
+  "profile": "Ordinary MCP package authoring and publication, callable profile 2.5.8.1.1, same scalar caller-required contract, finite literal composed mutation with exact field projection. Cold import and native output on Linux x86-64 for accepted versions.",
+  "provider_versions": [
+    {"version": "1", "maximum_upper": 2, "writes": [2, 1]},
+    {"version": "2", "maximum_upper": 3, "writes": [3, 2]}
+  ],
+  "cases": [
+    {"name": "prior", "provider": "1", "consumer": "1", "owner_lower_limit": 1, "expected": "VERIFIED"},
+    {"name": "retained_enclosing_contract", "provider": "2", "consumer": "2", "owner_lower_limit": 1, "expected": "REJECTED"},
+    {"name": "explicitly_migrated_enclosing_contract", "provider": "2", "consumer": "2", "owner_lower_limit": 2, "expected": "VERIFIED"}
+  ],
+  "independent_expectations": [
+    "The exact caller passes an exclusive reference to left.base. The callee writes upper then lower. Determine per-scope rule identities from stored structure and rule records.",
+    "Three observation checks at call entry, two write-boundary predicates evaluated at each of two callee writes, and three operation exit checks: count ten independent state obligation subjects per accepted caller.",
+    "With the original enclosing lower bound, the new provider's second write fails at the enclosing scope while the compatible provider scope stays valid. The explicit owner bound change admits the updated caller.",
+    "Use exact immutable dependency version, callable body and published per-role records to derive expected context and obligation sets. Compare verified caller effects and clean imported outputs at entry (0,0,7) and exit (1,2,7) or (2,3,7)."
+  ],
+  "falsifiers": ["Unexpected result, write order, lost scope, stale obligation admitted", "Old selected State Contract silently substituted", "Unsupported dynamic call or missing complete migration plan treated as accepted"],
+  "exclusions": ["runtime-width changes", "dynamic caller discovery", "physical targets", "complete Change Impact Plan integration", "Git publication and coordinated commit", "mutating accepted prior snapshots"],
+  "hash_seeds": [37, 91]
+}

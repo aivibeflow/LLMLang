@@ -1,0 +1,219 @@
+{
+  "binary_sha256": {
+    "carcara": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "cold_first_commit": {
+    "checked_changed_binding_version": {
+      "binding_version": "2",
+      "checker": "available",
+      "commit_error_code": "VerificationFailed",
+      "compatibility_query_observed": true,
+      "diagnostic": "verification time limit",
+      "evidence_counts": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      },
+      "evidence_origin": "checked",
+      "exact_fallback_query_observed": true,
+      "hold_enabled": true,
+      "import_status": "unchecked",
+      "new_obligation_after_binding_version_change": "f5b82f3c52d37c54525ed0fd8aaeb15d5dfc879dcf301a01a1ad1318878af77b",
+      "original_run_in_draft_before_commit": false,
+      "package_published": false,
+      "producer": "absent",
+      "published_obligation_attempts": null,
+      "stall_observed": true,
+      "state_construction_outcome": "UNKNOWN"
+    },
+    "checked_missing_checker": {
+      "binding_version": "1",
+      "checker": "missing",
+      "commit_error_code": "VerificationFailed",
+      "compatibility_query_observed": true,
+      "diagnostic": "verification time limit",
+      "evidence_counts": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      },
+      "evidence_origin": "checked",
+      "exact_fallback_query_observed": true,
+      "hold_enabled": true,
+      "import_status": "unchecked",
+      "new_obligation_after_binding_version_change": null,
+      "original_run_in_draft_before_commit": true,
+      "package_published": false,
+      "producer": "absent",
+      "published_obligation_attempts": null,
+      "stall_observed": true,
+      "state_construction_outcome": "UNKNOWN"
+    },
+    "checked_refusing_checker": {
+      "binding_version": "1",
+      "checker": "refuse",
+      "commit_error_code": "VerificationFailed",
+      "compatibility_query_observed": true,
+      "diagnostic": "verification time limit",
+      "evidence_counts": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      },
+      "evidence_origin": "checked",
+      "exact_fallback_query_observed": true,
+      "hold_enabled": true,
+      "import_status": "unchecked",
+      "new_obligation_after_binding_version_change": null,
+      "original_run_in_draft_before_commit": true,
+      "package_published": false,
+      "producer": "absent",
+      "published_obligation_attempts": null,
+      "stall_observed": true,
+      "state_construction_outcome": "UNKNOWN"
+    },
+    "checked_with_held_fallback": {
+      "binding_version": "1",
+      "checker": "available",
+      "commit_error_code": null,
+      "compatibility_query_observed": true,
+      "diagnostic": null,
+      "evidence_counts": {
+        "certificates_rechecked": 1,
+        "local_rows": 0,
+        "package_rows": 1,
+        "package_solver_checks_avoided": 1,
+        "solver_checks_avoided": 1
+      },
+      "evidence_origin": "checked",
+      "exact_fallback_query_observed": false,
+      "hold_enabled": true,
+      "import_status": "unchecked",
+      "new_obligation_after_binding_version_change": null,
+      "original_run_in_draft_before_commit": true,
+      "package_published": true,
+      "producer": "absent",
+      "published_obligation_attempts": 1,
+      "stall_observed": false,
+      "state_construction_outcome": "VERIFIED"
+    },
+    "solver_only_same_binding_version": {
+      "binding_version": "1",
+      "checker": "available",
+      "commit_error_code": "Conflict",
+      "compatibility_query_observed": true,
+      "diagnostic": "binding version already identifies another snapshot for this package",
+      "evidence_counts": null,
+      "evidence_origin": "solver_only",
+      "exact_fallback_query_observed": true,
+      "hold_enabled": false,
+      "import_status": "unchecked",
+      "new_obligation_after_binding_version_change": null,
+      "original_run_in_draft_before_commit": true,
+      "package_published": false,
+      "producer": "absent",
+      "published_obligation_attempts": null,
+      "stall_observed": false,
+      "state_construction_outcome": null
+    },
+    "solver_only_with_held_fallback": {
+      "binding_version": "1",
+      "checker": "available",
+      "commit_error_code": "VerificationFailed",
+      "compatibility_query_observed": true,
+      "diagnostic": "verification time limit",
+      "evidence_counts": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      },
+      "evidence_origin": "solver_only",
+      "exact_fallback_query_observed": true,
+      "hold_enabled": true,
+      "import_status": "unchecked",
+      "new_obligation_after_binding_version_change": null,
+      "original_run_in_draft_before_commit": true,
+      "package_published": false,
+      "producer": "absent",
+      "published_obligation_attempts": null,
+      "stall_observed": true,
+      "state_construction_outcome": "UNKNOWN"
+    },
+    "solver_only_with_live_fallback": {
+      "binding_version": "2",
+      "checker": "available",
+      "commit_error_code": null,
+      "compatibility_query_observed": true,
+      "diagnostic": null,
+      "evidence_counts": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "package_rows": 0,
+        "package_solver_checks_avoided": 0,
+        "solver_checks_avoided": 0
+      },
+      "evidence_origin": "solver_only",
+      "exact_fallback_query_observed": true,
+      "hold_enabled": false,
+      "import_status": "unchecked",
+      "new_obligation_after_binding_version_change": "f5b82f3c52d37c54525ed0fd8aaeb15d5dfc879dcf301a01a1ad1318878af77b",
+      "original_run_in_draft_before_commit": false,
+      "package_published": true,
+      "producer": "absent",
+      "published_obligation_attempts": 1,
+      "stall_observed": false,
+      "state_construction_outcome": "VERIFIED"
+    }
+  },
+  "independent_controls": {
+    "certificate": {
+      "format": "alethe/carcara-qf-lia-v1",
+      "payload": "KGFzc3VtZSBhMCAoISAoPj0gYXJnXzAgMCkgOm5hbWVkIEBwXzEpKQooYXNzdW1lIGExICg8PSBhcmdfMCAxODQ0Njc0NDA3MzcwOTU1MTYxNSkpCihhc3N1bWUgYTIgKCEgKG5vdCBAcF8xKSA6bmFtZWQgQHBfMikpCihzdGVwIHQwIChjbCkgOnJ1bGUgcmVzb2x1dGlvbiA6cHJlbWlzZXMgKGEwIGEyKSA6YXJncyAoQHBfMSB0cnVlKSkK"
+    },
+    "certificate_sha256": "20f2522ac2f38da4cbde1edf398cebac627fd1c39cfb6c5a34c6999b3a133a7d",
+    "changed_range_checker_output": "invalid",
+    "direct_checker_output": "valid",
+    "exact_current_proof_query_and_digest": [
+      "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 18446744073709551615))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n",
+      "673cf8ffdd65a464ac0ffac6f6440bc0231936e314f033ffeecde7ba4c5c2617"
+    ],
+    "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+    "language_version": "2.5.8.1.1",
+    "signed_counterexample": -1,
+    "signed_counterexample_query": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 -9223372036854775808))\n(assert (<= arg_0 9223372036854775807))\n(assert (not (>= arg_0 0)))\n(assert (= arg_0 (- 1)))\n(check-sat)\n(get-value (arg_0))\n(exit)\n",
+    "unsigned_range": [
+      0,
+      18446744073709551615
+    ]
+  },
+  "instrumented_proxy_source_sha256": "eabe140cc2adbff7e705ef76db8861c24851924e69dd6a848aaaf1ba6d31ca4f",
+  "maintained_source_sha256": {
+    "draft/build/server/tests/fixtures/stalled_z3.rs": "b9624468b081ffb538890504d27d7e397cb2d31a7d8fc89b5b17f81ace88ab18",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/state_mutation_target.py": "65b1a1020d3b122f54f01280f989e75a04272e0e251d979c5a5624ec5099a188",
+    "draft/build/server/tests/verification_certificate_target.py": "8fb89817301340a5b496677b23b4ee5bb173615075365c05c4ec8338cd88bf0f"
+  },
+  "platform": "x86_64",
+  "python": "3.12.14",
+  "server_build_source_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "shared_package_obligation": {
+    "callerImplHash": "75e194a51e29ba65131ad42fb5c060dedbaaf3c450eb7272614b5819806e4f35",
+    "kind": "structure_contract_check",
+    "obligationHash": "29b1334efe75c624934ae4e843ac37b09c034e16e378e900d7eb311bda5fcf71",
+    "structImplHash": "2143d9b1f01e7ef9a5bacd9bc71b95192c9f3c28210079b752adc2ee34165fac",
+    "verificationContextHash": "14ce19b2a6b0bbffd897f37c14dc81ce31197da65b5f108ec63d740db4de5091"
+  },
+  "source_revision": "f7848a551848d90c0a0545075fd34c8a88347fbc"
+}

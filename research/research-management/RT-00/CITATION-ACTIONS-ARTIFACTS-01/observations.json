@@ -1,0 +1,986 @@
+{
+  "gh": "gh version 2.46.0 (2025-01-13 Debian 2.46.0-3)",
+  "results": [
+    {
+      "http_status": 200,
+      "id": 14647056715,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:80f86c7d9de6117b2c75f4b0c282bc0e55d3b86cbcaf1215b9dbb3770994586a",
+        "expired": false,
+        "expires_at": "2026-12-20T16:10:47Z",
+        "id": 14647056715,
+        "name": "rt04-native-reproduction-44770566744-1",
+        "size_in_bytes": 6902,
+        "workflow_run": {
+          "head_sha": "a4914f72bf9aaa03ffb33652c27e9ffa60bd152f",
+          "id": 44770566744
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14647107612,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:11f55e5bff1a4e0b5ff5986e3f73761c7f9c247d6cbeb49b6603c9841c70752a",
+        "expired": false,
+        "expires_at": "2026-12-20T16:15:21Z",
+        "id": 14647107612,
+        "name": "rt04-native-reproduction-44771268838-1",
+        "size_in_bytes": 7003,
+        "workflow_run": {
+          "head_sha": "0b52721c21d7da3c8dd1e42d6da71760dccc9da1",
+          "id": 44771268838
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14647744441,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:835c1258a6d884dc96d756756809a19a791d7a998031e9be340e6f8b3c3aaf70",
+        "expired": false,
+        "expires_at": "2026-12-20T16:28:39Z",
+        "id": 14647744441,
+        "name": "llvm-preservation-reproduction-44773422416-1",
+        "size_in_bytes": 3241,
+        "workflow_run": {
+          "head_sha": "27cd792fcb201855cb17484ab422ea99f2eaeb49",
+          "id": 44773422416
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14648440097,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:586a4b6c63a5da00dbc5a780acf6de9028762af25bf0606f8b37e85fba440050",
+        "expired": false,
+        "expires_at": "2026-12-20T16:12:29Z",
+        "id": 14648440097,
+        "name": "rt04-native-reproduction-44770910183-1",
+        "size_in_bytes": 6903,
+        "workflow_run": {
+          "head_sha": "aaf433f417811e15349c46c7af8659b5ccd61b41",
+          "id": 44770910183
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14650040345,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:e36739481ea3b57ec7e58265f1e4b378ac4248a9b74d03e4711900a9d775eced",
+        "expired": false,
+        "expires_at": "2026-12-20T16:34:00Z",
+        "id": 14650040345,
+        "name": "llvm-preservation-reproduction-44774296240-1",
+        "size_in_bytes": 3245,
+        "workflow_run": {
+          "head_sha": "0496ad43783bc86105dd617fdc4d679cdf4637b8",
+          "id": 44774296240
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14650095720,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:c6c042c2458b0b98fa0d1ed07eb476d75fa59d6192997215080941237a8f4d8b",
+        "expired": false,
+        "expires_at": "2026-12-20T16:35:44Z",
+        "id": 14650095720,
+        "name": "rt04-native-reproduction-44774296240-1",
+        "size_in_bytes": 6975,
+        "workflow_run": {
+          "head_sha": "0496ad43783bc86105dd617fdc4d679cdf4637b8",
+          "id": 44774296240
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14720410382,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:3c116f61342d2669fa0fe6764d2c02a8af6bd4cfa488ec7bc4afb72663feb885",
+        "expired": false,
+        "expires_at": "2026-12-21T18:44:51Z",
+        "id": 14720410382,
+        "name": "research-reproducibility-44937172020-1",
+        "size_in_bytes": 2013,
+        "workflow_run": {
+          "head_sha": "ef928af8f72fc77142cb50986c4101962d945df6",
+          "id": 44937172020
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14720512241,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:e65f79a025a7eb2a771456ab9409ecf520fbb2cab5e163a8bf78ae7361e0334c",
+        "expired": false,
+        "expires_at": "2026-12-21T18:57:32Z",
+        "id": 14720512241,
+        "name": "research-inventory-freshness-44938305811-1",
+        "size_in_bytes": 1769,
+        "workflow_run": {
+          "head_sha": "fcef2e1ff7b54cb20da58bdf0cfe92bca12563a0",
+          "id": 44938305811
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14721739745,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:4b71da045fb1d0b31d53d287b35ce07c8a4cd81ae8d952e4c82e6be278f5704a",
+        "expired": false,
+        "expires_at": "2026-12-21T19:46:30Z",
+        "id": 14721739745,
+        "name": "research-link-anchor-audit-44942704138-1",
+        "size_in_bytes": 20678,
+        "workflow_run": {
+          "head_sha": "aac0c06672713858f5e756c5d8586802b282664b",
+          "id": 44942704138
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14721893351,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:36db81442be9723ccb9ee33b6d46672409d13b459f88a2b3ed3040b7223802ed",
+        "expired": false,
+        "expires_at": "2026-12-21T19:40:24Z",
+        "id": 14721893351,
+        "name": "research-inventory-freshness-44942162064-1",
+        "size_in_bytes": 1191,
+        "workflow_run": {
+          "head_sha": "db667e8b53e74933e2a9164dada4b1b45e9d5510",
+          "id": 44942162064
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14721939022,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:a7b505492b4d54e786bb7cf6bc08725f6c4eaef7a3b0c88fcba07feb91de0804",
+        "expired": false,
+        "expires_at": "2026-12-21T19:45:36Z",
+        "id": 14721939022,
+        "name": "research-link-anchor-audit-44942627405-1",
+        "size_in_bytes": 21303,
+        "workflow_run": {
+          "head_sha": "93260d37252f6a69690b2dbcee01f29433af9ea9",
+          "id": 44942627405
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14722122244,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:ff8cf1bcc7bf343e80c545a2be5d6ac98ab459f00ef7fb650b97c69812858101",
+        "expired": false,
+        "expires_at": "2026-12-21T19:47:38Z",
+        "id": 14722122244,
+        "name": "llvm-preservation-reproduction-44942585953-1",
+        "size_in_bytes": 3241,
+        "workflow_run": {
+          "head_sha": "35d53b88db5a91276882467c66818a9570b5475e",
+          "id": 44942585953
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14722227550,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:42f04aacf7ef5010c470ece5e549ae39ba4d44103cabc20fb18659a11e1bc622",
+        "expired": false,
+        "expires_at": "2026-12-21T19:51:33Z",
+        "id": 14722227550,
+        "name": "llvm-preservation-reproduction-44942995286-1",
+        "size_in_bytes": 3243,
+        "workflow_run": {
+          "head_sha": "8a2fcd028bb1e9014e0a0da1abaeb308152982a9",
+          "id": 44942995286
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14722417949,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:0a85ad2204e3c4a24f8b8de3d6c40a6a484453cc301d60c667bf8e788b9ff04a",
+        "expired": false,
+        "expires_at": "2026-12-21T19:52:56Z",
+        "id": 14722417949,
+        "name": "rt04-native-reproduction-44942995286-1",
+        "size_in_bytes": 6973,
+        "workflow_run": {
+          "head_sha": "8a2fcd028bb1e9014e0a0da1abaeb308152982a9",
+          "id": 44942995286
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14722660960,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:ebf1339af3014608674bdad3f433954b6ff119dd4501dc28cadba93845af86fa",
+        "expired": false,
+        "expires_at": "2026-12-21T19:49:11Z",
+        "id": 14722660960,
+        "name": "rt04-native-reproduction-44942585953-1",
+        "size_in_bytes": 6985,
+        "workflow_run": {
+          "head_sha": "35d53b88db5a91276882467c66818a9570b5475e",
+          "id": 44942585953
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14724622101,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:a7c9d8e75c857b59d4827c3cad2aaabe40e0820d13f4f2982fa3db832964b12b",
+        "expired": false,
+        "expires_at": "2027-02-19T21:04:01Z",
+        "id": 14724622101,
+        "name": "rt00-rt26-cancellation-reproduction-3e34af44068af96bab2df68bbcb33763b77c7930",
+        "size_in_bytes": 1509,
+        "workflow_run": {
+          "head_sha": "00857e7dee48d0026e6d47c776c8792f6f1f245d",
+          "id": 44949563913
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14724657613,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:9992b378a2dc02af32adc46dff8c130fd1b3c27d929bf3c9fd3e43c00beadfd1",
+        "expired": false,
+        "expires_at": "2026-12-21T20:59:11Z",
+        "id": 14724657613,
+        "name": "research-inventory-freshness-44949110891-1",
+        "size_in_bytes": 4872,
+        "workflow_run": {
+          "head_sha": "853a52c61f35f9022a1e6075e9b7079273eb7d9f",
+          "id": 44949110891
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14724810775,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:9e40d615d60bccad968b4fb4dadac15549d20b1322bf38e3c02c4b7a7b3ac1b2",
+        "expired": false,
+        "expires_at": "2027-02-19T20:55:06Z",
+        "id": 14724810775,
+        "name": "rt00-rt06-rt09-reproduction-8f79ed1632a113002c41547a960a80b6f44b8ff3",
+        "size_in_bytes": 2390,
+        "workflow_run": {
+          "head_sha": "8d2c085f31685457a66669a6d4db604ab7b1c80a",
+          "id": 44948779526
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14725405742,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:65c2a0b4d0b60504c098d0f53bf95e23a2f06becd1a56983af31022d873c21db",
+        "expired": false,
+        "expires_at": "2026-12-21T21:05:31Z",
+        "id": 14725405742,
+        "name": "research-inventory-freshness-44949694311-1",
+        "size_in_bytes": 5081,
+        "workflow_run": {
+          "head_sha": "0bffdf1ee7e4db1b2c78394257b3530fc8f2cddd",
+          "id": 44949694311
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14725497257,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:c3eaa19d783f17e2e977e9e2563b17c2ef7f791ebc609b4477a689c5418af35f",
+        "expired": false,
+        "expires_at": "2026-12-21T21:13:20Z",
+        "id": 14725497257,
+        "name": "research-inventory-freshness-44950395839-1",
+        "size_in_bytes": 6832,
+        "workflow_run": {
+          "head_sha": "405b2463299f4c01657a775576a8497a4dc800a7",
+          "id": 44950395839
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14725633019,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:4f2befdef769bb760eb427dd8be7cc5ef8d7c7ef4e479af95d2cee7faf1b63a8",
+        "expired": false,
+        "expires_at": "2026-12-21T21:25:51Z",
+        "id": 14725633019,
+        "name": "research-inventory-freshness-44951486838-1",
+        "size_in_bytes": 6924,
+        "workflow_run": {
+          "head_sha": "7f962bb4ffe921891d6c817ddef692fad7421590",
+          "id": 44951486838
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14725687794,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:e052d0286b982d19e6bac64ddf8f77b4f9d39146f4710d2f75035601215917c1",
+        "expired": false,
+        "expires_at": "2026-12-21T21:26:50Z",
+        "id": 14725687794,
+        "name": "research-link-anchor-audit-44951564661-1",
+        "size_in_bytes": 22580,
+        "workflow_run": {
+          "head_sha": "411de0fdd4ba6e088825d9b72230672806d5f9b1",
+          "id": 44951564661
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14725820800,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:d5085926c0fe1dfe0a81b4ba1619df422bbecc9b3e9590668e4381ecab78ecf1",
+        "expired": false,
+        "expires_at": "2027-02-19T21:19:16Z",
+        "id": 14725820800,
+        "name": "rt00-rt24-call-target-reproduction-eda4d0b8653991a792def051b830061fba4e5ff4",
+        "size_in_bytes": 1758,
+        "workflow_run": {
+          "head_sha": "fa98a20c8ab5d3f28980b609c04aaec135dddde5",
+          "id": 44950912463
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14773613986,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:6930c29a9b555e43c1f6afde26d4dc1a2120dc03c81685131b4ee4d7c1ed7c0b",
+        "expired": false,
+        "expires_at": "2027-02-20T21:29:52Z",
+        "id": 14773613986,
+        "name": "rt00-rt24-git-replay-reproduction-4e2c005c67ea7b2f4d1eed633914a8dc9d71aae3",
+        "size_in_bytes": 1615,
+        "workflow_run": {
+          "head_sha": "2fd35b54a8d7101ee59bc2aff31b16b98e2be9ed",
+          "id": 45072410771
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14774146651,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:8b0aaf330efa4f1dc6ff75db34ed6d320ff6ceafc22488acb984fff0b31e6e08",
+        "expired": false,
+        "expires_at": "2027-02-20T21:36:25Z",
+        "id": 14774146651,
+        "name": "rt00-rt24-git-replay-reproduction-c36002981ef90bb21cc4534813d835b475d3d4b0",
+        "size_in_bytes": 1612,
+        "workflow_run": {
+          "head_sha": "3d9f0cb21d5f8ec110a40b0e3aed8b3cacec1a07",
+          "id": 45073046189
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14858284758,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:184685c1070ca5e2393b69ace9b991116e29d1cb786c67a7b09389d51309045d",
+        "expired": false,
+        "expires_at": "2026-12-23T20:25:26Z",
+        "id": 14858284758,
+        "name": "cohort2-source-tree-rt24",
+        "size_in_bytes": 897,
+        "workflow_run": {
+          "head_sha": "bd4637ae80678c4039222fbcf8a48243de784404",
+          "id": 45259153864
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14858779039,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:f3983e2f78e04511dcafd6790f31af9189dfe159dc248fdb4b5c6d2c8e81ebb1",
+        "expired": false,
+        "expires_at": "2026-12-23T20:25:20Z",
+        "id": 14858779039,
+        "name": "cohort2-fairness-112",
+        "size_in_bytes": 720,
+        "workflow_run": {
+          "head_sha": "bd4637ae80678c4039222fbcf8a48243de784404",
+          "id": 45259153864
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14858974727,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:43fa8087094c9a7973c32e29db1c70db41f5a46a9ae8e515dec2e015e4c694b9",
+        "expired": false,
+        "expires_at": "2026-12-23T20:25:24Z",
+        "id": 14858974727,
+        "name": "cohort2-schema-110",
+        "size_in_bytes": 760,
+        "workflow_run": {
+          "head_sha": "bd4637ae80678c4039222fbcf8a48243de784404",
+          "id": 45259153864
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14860068849,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:d74ea12361ea511d9d5e059e376541cc427912114842a44f646981b000b938d0",
+        "expired": false,
+        "expires_at": "2026-12-23T20:39:14Z",
+        "id": 14860068849,
+        "name": "orthogonal-finite-model-oracles",
+        "size_in_bytes": 990,
+        "workflow_run": {
+          "head_sha": "c295c67ff9c0e4eebbe2d93529314559a7c5cc15",
+          "id": 45261537559
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14862435235,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:51b417031b0ae4990c3ec5f38441b2670e8b1a02a78bc925c94eb3fd8cc39f51",
+        "expired": false,
+        "expires_at": "2026-12-23T20:48:53Z",
+        "id": 14862435235,
+        "name": "research-root-census-2026-11-23",
+        "size_in_bytes": 21067,
+        "workflow_run": {
+          "head_sha": "0a1ff65798436d934d82176e505e2ebd5a89ebcd",
+          "id": 45263179285
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 14862606439,
+      "kind": "artifacts",
+      "metadata": {
+        "digest": "sha256:86f4769cbd36e93981bd67b35aae93351c9b81d788ed6af6f328e4777b9e9995",
+        "expired": false,
+        "expires_at": "2026-12-23T20:54:46Z",
+        "id": 14862606439,
+        "name": "quality-pinned-lean-rewrite-proof",
+        "size_in_bytes": 682,
+        "workflow_run": {
+          "head_sha": "c31f217a0362b3ca651a84dac9cce6a19329cc12",
+          "id": 45264153180
+        }
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44770566744,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "a4914f72bf9aaa03ffb33652c27e9ffa60bd152f",
+        "id": 44770566744,
+        "name": "RT-04 Native Reproduction",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44770910183,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "aaf433f417811e15349c46c7af8659b5ccd61b41",
+        "id": 44770910183,
+        "name": "RT-04 Native Reproduction",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44771268838,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "0b52721c21d7da3c8dd1e42d6da71760dccc9da1",
+        "id": 44771268838,
+        "name": "RT-04 Native Reproduction",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44773422416,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "27cd792fcb201855cb17484ab422ea99f2eaeb49",
+        "id": 44773422416,
+        "name": "Research Native Reproduction",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44774296240,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "0496ad43783bc86105dd617fdc4d679cdf4637b8",
+        "id": 44774296240,
+        "name": "Research Native Reproduction",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44937172020,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "ef928af8f72fc77142cb50986c4101962d945df6",
+        "id": 44937172020,
+        "name": "Research Reproducibility Smoke",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44938305811,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "fcef2e1ff7b54cb20da58bdf0cfe92bca12563a0",
+        "id": 44938305811,
+        "name": "Research Inventory Freshness Audit",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44942162064,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "db667e8b53e74933e2a9164dada4b1b45e9d5510",
+        "id": 44942162064,
+        "name": "Research Inventory Freshness Audit",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44942585953,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "35d53b88db5a91276882467c66818a9570b5475e",
+        "id": 44942585953,
+        "name": "Research Native Reproduction",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44942627405,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "93260d37252f6a69690b2dbcee01f29433af9ea9",
+        "id": 44942627405,
+        "name": "Research Link and Anchor Audit",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44942704138,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "aac0c06672713858f5e756c5d8586802b282664b",
+        "id": 44942704138,
+        "name": "Research Link and Anchor Audit",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44942995286,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "8a2fcd028bb1e9014e0a0da1abaeb308152982a9",
+        "id": 44942995286,
+        "name": "Research Native Reproduction",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44948779526,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "8d2c085f31685457a66669a6d4db604ab7b1c80a",
+        "id": 44948779526,
+        "name": "RT-00 RT-06 and RT-09 Exact Reproduction",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44949110891,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "853a52c61f35f9022a1e6075e9b7079273eb7d9f",
+        "id": 44949110891,
+        "name": "Research Inventory Freshness Audit",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44949563913,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "00857e7dee48d0026e6d47c776c8792f6f1f245d",
+        "id": 44949563913,
+        "name": "RT-00 RT-26 Cancellation and Reservation Reproduction",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44949694311,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "0bffdf1ee7e4db1b2c78394257b3530fc8f2cddd",
+        "id": 44949694311,
+        "name": "Research Inventory Freshness Audit",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44950395839,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "405b2463299f4c01657a775576a8497a4dc800a7",
+        "id": 44950395839,
+        "name": "Research Inventory Freshness Audit",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44950912463,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "fa98a20c8ab5d3f28980b609c04aaec135dddde5",
+        "id": 44950912463,
+        "name": "RT-00 RT-24 Call-Target Merge Reproduction",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44951486838,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "7f962bb4ffe921891d6c817ddef692fad7421590",
+        "id": 44951486838,
+        "name": "Research Inventory Freshness Audit",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 44951564661,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "411de0fdd4ba6e088825d9b72230672806d5f9b1",
+        "id": 44951564661,
+        "name": "Research Link and Anchor Audit",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 45072410771,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "2fd35b54a8d7101ee59bc2aff31b16b98e2be9ed",
+        "id": 45072410771,
+        "name": "RT-24 Git replay exact reproduction (236)",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 45073046189,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "3d9f0cb21d5f8ec110a40b0e3aed8b3cacec1a07",
+        "id": 45073046189,
+        "name": "RT-24 Git replay exact reproduction (236)",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 45259153864,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "bd4637ae80678c4039222fbcf8a48243de784404",
+        "id": 45259153864,
+        "name": "Research Claim Cohort 2 Bounded Source Reruns",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 45261537559,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "c295c67ff9c0e4eebbe2d93529314559a7c5cc15",
+        "id": 45261537559,
+        "name": "Research Quality Orthogonal Finite Oracles",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 45263179285,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "0a1ff65798436d934d82176e505e2ebd5a89ebcd",
+        "id": 45263179285,
+        "name": "Research Quality Root Corpus Census",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    },
+    {
+      "http_status": 200,
+      "id": 45264153180,
+      "kind": "runs",
+      "metadata": {
+        "conclusion": "success",
+        "head_sha": "c31f217a0362b3ca651a84dac9cce6a19329cc12",
+        "id": 45264153180,
+        "name": "Research Quality Pinned Lean Rewrite Proof",
+        "run_attempt": 1,
+        "status": "completed"
+      },
+      "process_exit": 0,
+      "repo": "aivibeflow/LLMLang"
+    }
+  ],
+  "utc_end": "2026-12-20T02:36:24+00:00",
+  "utc_start": "2026-12-20T02:36:18+00:00"
+}

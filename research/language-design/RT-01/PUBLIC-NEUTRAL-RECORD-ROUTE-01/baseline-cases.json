@@ -1,0 +1,643 @@
+{
+  "balance-release-refusal-marker": [
+    {
+      "args": [
+        "313030",
+        "3530",
+        "3330"
+      ],
+      "exit": 0,
+      "id": "T-0010-01",
+      "requirements": [
+        "R-0010-02",
+        "R-0010-03",
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "636f6d6d697474656420373020383020310a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "3330",
+        "3530",
+        "3330"
+      ],
+      "exit": 0,
+      "id": "T-0010-02",
+      "requirements": [
+        "R-0010-02",
+        "R-0010-03",
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "636f6d6d6974746564203020383020310a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "3230",
+        "3530",
+        "3330"
+      ],
+      "exit": 1,
+      "id": "T-0010-03",
+      "requirements": [
+        "R-0010-04",
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "696e73756666696369656e742066756e647320323020353020300a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "313030",
+        "3138343436373434303733373039353531363135",
+        "31"
+      ],
+      "exit": 1,
+      "id": "T-0010-04",
+      "requirements": [
+        "R-0010-04",
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "62616c616e6365206f766572666c6f772031303020313834343637343430373337303935353136313520300a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "30",
+        "3138343436373434303733373039353531363135",
+        "31"
+      ],
+      "exit": 1,
+      "id": "T-0010-05",
+      "requirements": [
+        "R-0010-04",
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "696e73756666696369656e742066756e6473203020313834343637343430373337303935353136313520300a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "3138343436373434303733373039353531363135",
+        "31",
+        "31"
+      ],
+      "exit": 0,
+      "id": "T-0010-06",
+      "requirements": [
+        "R-0010-02",
+        "R-0010-03",
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "636f6d6d6974746564203138343436373434303733373039353531363134203220310a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "313030",
+        "3530",
+        "30"
+      ],
+      "exit": 2,
+      "id": "T-0010-07",
+      "requirements": [
+        "R-0010-01",
+        "R-0010-05"
+      ],
+      "stderr": "696e76616c696420696e7075740a",
+      "stdin": "",
+      "stdout": "",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "",
+        "3530",
+        "31"
+      ],
+      "exit": 2,
+      "id": "T-0010-08-empty",
+      "requirements": [
+        "R-0010-01",
+        "R-0010-05"
+      ],
+      "stderr": "696e76616c696420696e7075740a",
+      "stdin": "",
+      "stdout": "",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "2d31",
+        "3530",
+        "31"
+      ],
+      "exit": 2,
+      "id": "T-0010-08-negative",
+      "requirements": [
+        "R-0010-01",
+        "R-0010-05"
+      ],
+      "stderr": "696e76616c696420696e7075740a",
+      "stdin": "",
+      "stdout": "",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "313030",
+        "3138343436373434303733373039353531363136",
+        "31"
+      ],
+      "exit": 2,
+      "id": "T-0010-08-over-range",
+      "requirements": [
+        "R-0010-01",
+        "R-0010-05"
+      ],
+      "stderr": "696e76616c696420696e7075740a",
+      "stdin": "",
+      "stdout": "",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "313030",
+        "3530",
+        "3330",
+        "31"
+      ],
+      "exit": 2,
+      "id": "T-0010-09-extra",
+      "requirements": [
+        "R-0010-01",
+        "R-0010-05"
+      ],
+      "stderr": "696e76616c696420696e7075740a",
+      "stdin": "",
+      "stdout": "",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "313030",
+        "3530"
+      ],
+      "exit": 2,
+      "id": "T-0010-09-missing",
+      "requirements": [
+        "R-0010-01",
+        "R-0010-05"
+      ],
+      "stderr": "696e76616c696420696e7075740a",
+      "stdin": "",
+      "stdout": "",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "313030",
+        "3530",
+        "3330"
+      ],
+      "exit": 2,
+      "id": "T-0010-10",
+      "requirements": [
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout_sink": "full"
+    },
+    {
+      "args": [
+        "3030313030",
+        "3530",
+        "303330"
+      ],
+      "exit": 0,
+      "id": "balance-leading-zeroes",
+      "requirements": [
+        "R-0010-01",
+        "R-0010-02",
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "636f6d6d697474656420373020383020310a",
+      "stdout_sink": "capture"
+    }
+  ],
+  "balance-release-success-marker": [
+    {
+      "args": [
+        "313030",
+        "3530",
+        "3330"
+      ],
+      "exit": 0,
+      "id": "T-0010-01",
+      "requirements": [
+        "R-0010-02",
+        "R-0010-03",
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "636f6d6d697474656420373020383020310a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "3330",
+        "3530",
+        "3330"
+      ],
+      "exit": 0,
+      "id": "T-0010-02",
+      "requirements": [
+        "R-0010-02",
+        "R-0010-03",
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "636f6d6d6974746564203020383020310a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "3230",
+        "3530",
+        "3330"
+      ],
+      "exit": 1,
+      "id": "T-0010-03",
+      "requirements": [
+        "R-0010-04",
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "696e73756666696369656e742066756e647320323020353020300a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "313030",
+        "3138343436373434303733373039353531363135",
+        "31"
+      ],
+      "exit": 1,
+      "id": "T-0010-04",
+      "requirements": [
+        "R-0010-04",
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "62616c616e6365206f766572666c6f772031303020313834343637343430373337303935353136313520300a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "30",
+        "3138343436373434303733373039353531363135",
+        "31"
+      ],
+      "exit": 1,
+      "id": "T-0010-05",
+      "requirements": [
+        "R-0010-04",
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "696e73756666696369656e742066756e6473203020313834343637343430373337303935353136313520300a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "3138343436373434303733373039353531363135",
+        "31",
+        "31"
+      ],
+      "exit": 0,
+      "id": "T-0010-06",
+      "requirements": [
+        "R-0010-02",
+        "R-0010-03",
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "636f6d6d6974746564203138343436373434303733373039353531363134203220310a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "313030",
+        "3530",
+        "30"
+      ],
+      "exit": 2,
+      "id": "T-0010-07",
+      "requirements": [
+        "R-0010-01",
+        "R-0010-05"
+      ],
+      "stderr": "696e76616c696420696e7075740a",
+      "stdin": "",
+      "stdout": "",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "",
+        "3530",
+        "31"
+      ],
+      "exit": 2,
+      "id": "T-0010-08-empty",
+      "requirements": [
+        "R-0010-01",
+        "R-0010-05"
+      ],
+      "stderr": "696e76616c696420696e7075740a",
+      "stdin": "",
+      "stdout": "",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "2d31",
+        "3530",
+        "31"
+      ],
+      "exit": 2,
+      "id": "T-0010-08-negative",
+      "requirements": [
+        "R-0010-01",
+        "R-0010-05"
+      ],
+      "stderr": "696e76616c696420696e7075740a",
+      "stdin": "",
+      "stdout": "",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "313030",
+        "3138343436373434303733373039353531363136",
+        "31"
+      ],
+      "exit": 2,
+      "id": "T-0010-08-over-range",
+      "requirements": [
+        "R-0010-01",
+        "R-0010-05"
+      ],
+      "stderr": "696e76616c696420696e7075740a",
+      "stdin": "",
+      "stdout": "",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "313030",
+        "3530",
+        "3330",
+        "31"
+      ],
+      "exit": 2,
+      "id": "T-0010-09-extra",
+      "requirements": [
+        "R-0010-01",
+        "R-0010-05"
+      ],
+      "stderr": "696e76616c696420696e7075740a",
+      "stdin": "",
+      "stdout": "",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "313030",
+        "3530"
+      ],
+      "exit": 2,
+      "id": "T-0010-09-missing",
+      "requirements": [
+        "R-0010-01",
+        "R-0010-05"
+      ],
+      "stderr": "696e76616c696420696e7075740a",
+      "stdin": "",
+      "stdout": "",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "313030",
+        "3530",
+        "3330"
+      ],
+      "exit": 2,
+      "id": "T-0010-10",
+      "requirements": [
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout_sink": "full"
+    },
+    {
+      "args": [
+        "3030313030",
+        "3530",
+        "303330"
+      ],
+      "exit": 0,
+      "id": "balance-leading-zeroes",
+      "requirements": [
+        "R-0010-01",
+        "R-0010-02",
+        "R-0010-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "636f6d6d697474656420373020383020310a",
+      "stdout_sink": "capture"
+    }
+  ],
+  "echo-release-tilde-separator": [
+    {
+      "args": [
+        "",
+        "cebb09ceb2",
+        ""
+      ],
+      "exit": 0,
+      "id": "RT-01-echo-utf8",
+      "requirements": [
+        "R-0002-02",
+        "R-0002-03",
+        "R-0002-04",
+        "R-0002-05",
+        "R-0002-07"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "20cebb09ceb2200a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [],
+      "exit": 0,
+      "id": "T-0002-01",
+      "requirements": [
+        "R-0002-01",
+        "R-0002-04",
+        "R-0002-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "0a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "68656c6c6f"
+      ],
+      "exit": 0,
+      "id": "T-0002-02",
+      "requirements": [
+        "R-0002-01",
+        "R-0002-02",
+        "R-0002-04",
+        "R-0002-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "68656c6c6f0a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "616c706861",
+        "62657461",
+        "67616d6d61"
+      ],
+      "exit": 0,
+      "id": "T-0002-03",
+      "requirements": [
+        "R-0002-01",
+        "R-0002-02",
+        "R-0002-03",
+        "R-0002-04",
+        "R-0002-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "616c70686120626574612067616d6d610a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "74776f20776f726473",
+        "78"
+      ],
+      "exit": 0,
+      "id": "T-0002-04",
+      "requirements": [
+        "R-0002-02",
+        "R-0002-03",
+        "R-0002-04",
+        "R-0002-05",
+        "R-0002-07"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "74776f20776f72647320780a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "",
+        ""
+      ],
+      "exit": 0,
+      "id": "T-0002-05",
+      "requirements": [
+        "R-0002-02",
+        "R-0002-03",
+        "R-0002-04",
+        "R-0002-05"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "200a",
+      "stdout_sink": "capture"
+    },
+    {
+      "args": [
+        "68656c6c6f"
+      ],
+      "exit": "nonzero",
+      "id": "T-0002-06",
+      "requirements": [
+        "R-0002-06"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout_sink": "broken_pipe"
+    },
+    {
+      "args": [
+        "68656c6c6f"
+      ],
+      "exit": "nonzero",
+      "id": "echo-full-stdout",
+      "requirements": [
+        "R-0002-06"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout_sink": "full"
+    },
+    {
+      "args": [
+        "ff090a20",
+        "",
+        "fe"
+      ],
+      "exit": 0,
+      "id": "echo-opaque-bytes",
+      "requirements": [
+        "R-0002-01",
+        "R-0002-02",
+        "R-0002-03",
+        "R-0002-04",
+        "R-0002-05",
+        "R-0002-07"
+      ],
+      "stderr": "",
+      "stdin": "",
+      "stdout": "ff090a202020fe0a",
+      "stdout_sink": "capture"
+    }
+  ]
+}

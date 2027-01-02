@@ -1,0 +1,2368 @@
+{
+  "cases": {
+    "T51.01": {
+      "transactions": [
+        {
+          "actor": "X",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 2,
+            "b": 4,
+            "commands": [
+              3,
+              -2
+            ],
+            "initial": [
+              2,
+              4
+            ],
+            "ledger": [],
+            "phase": [
+              "ready",
+              "pending"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                2,
+                4,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Insufficient",
+          "snapshot": {
+            "a": 2,
+            "b": 4,
+            "commands": [
+              3,
+              -2
+            ],
+            "initial": [
+              2,
+              4
+            ],
+            "ledger": [
+              [
+                "X",
+                "Insufficient",
+                2,
+                4,
+                1
+              ]
+            ],
+            "phase": [
+              "done",
+              "pending"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 2,
+            "b": 4,
+            "commands": [
+              3,
+              -2
+            ],
+            "initial": [
+              2,
+              4
+            ],
+            "ledger": [
+              [
+                "X",
+                "Insufficient",
+                2,
+                4,
+                1
+              ]
+            ],
+            "phase": [
+              "done",
+              "ready"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                2,
+                4,
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Posted",
+          "snapshot": {
+            "a": 4,
+            "b": 2,
+            "commands": [
+              3,
+              -2
+            ],
+            "initial": [
+              2,
+              4
+            ],
+            "ledger": [
+              [
+                "X",
+                "Insufficient",
+                2,
+                4,
+                1
+              ],
+              [
+                "Y",
+                "Posted",
+                4,
+                2,
+                2
+              ]
+            ],
+            "phase": [
+              "done",
+              "done"
+            ],
+            "rev": 2,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "T51.02": {
+      "retry_saved_and_current": [
+        [
+          4,
+          4,
+          0
+        ],
+        [
+          4,
+          4,
+          1
+        ]
+      ],
+      "transactions": [
+        {
+          "actor": "X",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 4,
+            "b": 4,
+            "commands": [
+              2,
+              -1
+            ],
+            "initial": [
+              4,
+              4
+            ],
+            "ledger": [],
+            "phase": [
+              "ready",
+              "pending"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                4,
+                4,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 4,
+            "b": 4,
+            "commands": [
+              2,
+              -1
+            ],
+            "initial": [
+              4,
+              4
+            ],
+            "ledger": [],
+            "phase": [
+              "ready",
+              "ready"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                4,
+                4,
+                0
+              ],
+              [
+                4,
+                4,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Full",
+          "snapshot": {
+            "a": 4,
+            "b": 4,
+            "commands": [
+              2,
+              -1
+            ],
+            "initial": [
+              4,
+              4
+            ],
+            "ledger": [
+              [
+                "X",
+                "Full",
+                4,
+                4,
+                1
+              ]
+            ],
+            "phase": [
+              "done",
+              "ready"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                4,
+                4,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Retry",
+          "snapshot": {
+            "a": 4,
+            "b": 4,
+            "commands": [
+              2,
+              -1
+            ],
+            "initial": [
+              4,
+              4
+            ],
+            "ledger": [
+              [
+                "X",
+                "Full",
+                4,
+                4,
+                1
+              ]
+            ],
+            "phase": [
+              "done",
+              "pending"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 4,
+            "b": 4,
+            "commands": [
+              2,
+              -1
+            ],
+            "initial": [
+              4,
+              4
+            ],
+            "ledger": [
+              [
+                "X",
+                "Full",
+                4,
+                4,
+                1
+              ]
+            ],
+            "phase": [
+              "done",
+              "ready"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                4,
+                4,
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Posted",
+          "snapshot": {
+            "a": 5,
+            "b": 3,
+            "commands": [
+              2,
+              -1
+            ],
+            "initial": [
+              4,
+              4
+            ],
+            "ledger": [
+              [
+                "X",
+                "Full",
+                4,
+                4,
+                1
+              ],
+              [
+                "Y",
+                "Posted",
+                5,
+                3,
+                2
+              ]
+            ],
+            "phase": [
+              "done",
+              "done"
+            ],
+            "rev": 2,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "T51.03": {
+      "transactions": [
+        {
+          "actor": "X",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 1,
+            "b": 4,
+            "commands": [
+              3,
+              -3
+            ],
+            "initial": [
+              1,
+              4
+            ],
+            "ledger": [],
+            "phase": [
+              "ready",
+              "pending"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                1,
+                4,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 1,
+            "b": 4,
+            "commands": [
+              3,
+              -3
+            ],
+            "initial": [
+              1,
+              4
+            ],
+            "ledger": [],
+            "phase": [
+              "ready",
+              "ready"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                1,
+                4,
+                0
+              ],
+              [
+                1,
+                4,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Posted",
+          "snapshot": {
+            "a": 4,
+            "b": 1,
+            "commands": [
+              3,
+              -3
+            ],
+            "initial": [
+              1,
+              4
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                4,
+                1,
+                1
+              ]
+            ],
+            "phase": [
+              "ready",
+              "done"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                1,
+                4,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Retry",
+          "snapshot": {
+            "a": 4,
+            "b": 1,
+            "commands": [
+              3,
+              -3
+            ],
+            "initial": [
+              1,
+              4
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                4,
+                1,
+                1
+              ]
+            ],
+            "phase": [
+              "pending",
+              "done"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 4,
+            "b": 1,
+            "commands": [
+              3,
+              -3
+            ],
+            "initial": [
+              1,
+              4
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                4,
+                1,
+                1
+              ]
+            ],
+            "phase": [
+              "ready",
+              "done"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                4,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Posted",
+          "snapshot": {
+            "a": 1,
+            "b": 4,
+            "commands": [
+              3,
+              -3
+            ],
+            "initial": [
+              1,
+              4
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                4,
+                1,
+                1
+              ],
+              [
+                "X",
+                "Posted",
+                1,
+                4,
+                2
+              ]
+            ],
+            "phase": [
+              "done",
+              "done"
+            ],
+            "rev": 2,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "T51.04": {
+      "queried_receipt": [
+        "Y",
+        "Posted",
+        3,
+        2,
+        1
+      ],
+      "transactions": [
+        {
+          "actor": "X",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 5,
+            "b": 0,
+            "commands": [
+              4,
+              2
+            ],
+            "initial": [
+              5,
+              0
+            ],
+            "ledger": [],
+            "phase": [
+              "ready",
+              "pending"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                5,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 5,
+            "b": 0,
+            "commands": [
+              4,
+              2
+            ],
+            "initial": [
+              5,
+              0
+            ],
+            "ledger": [],
+            "phase": [
+              "ready",
+              "ready"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                5,
+                0,
+                0
+              ],
+              [
+                5,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Posted",
+          "snapshot": {
+            "a": 3,
+            "b": 2,
+            "commands": [
+              4,
+              2
+            ],
+            "initial": [
+              5,
+              0
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                3,
+                2,
+                1
+              ]
+            ],
+            "phase": [
+              "ready",
+              "done"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                5,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Retry",
+          "snapshot": {
+            "a": 3,
+            "b": 2,
+            "commands": [
+              4,
+              2
+            ],
+            "initial": [
+              5,
+              0
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                3,
+                2,
+                1
+              ]
+            ],
+            "phase": [
+              "pending",
+              "done"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 3,
+            "b": 2,
+            "commands": [
+              4,
+              2
+            ],
+            "initial": [
+              5,
+              0
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                3,
+                2,
+                1
+              ]
+            ],
+            "phase": [
+              "ready",
+              "done"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                3,
+                2,
+                1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Insufficient",
+          "snapshot": {
+            "a": 3,
+            "b": 2,
+            "commands": [
+              4,
+              2
+            ],
+            "initial": [
+              5,
+              0
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                3,
+                2,
+                1
+              ],
+              [
+                "X",
+                "Insufficient",
+                3,
+                2,
+                2
+              ]
+            ],
+            "phase": [
+              "done",
+              "done"
+            ],
+            "rev": 2,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "T51.05": {
+      "reversed_publication_order": [
+        {
+          "actor": "Y",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 3,
+            "b": 3,
+            "commands": [
+              2,
+              -2
+            ],
+            "initial": [
+              3,
+              3
+            ],
+            "ledger": [],
+            "phase": [
+              "pending",
+              "ready"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                3,
+                3,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 3,
+            "b": 3,
+            "commands": [
+              2,
+              -2
+            ],
+            "initial": [
+              3,
+              3
+            ],
+            "ledger": [],
+            "phase": [
+              "ready",
+              "ready"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                3,
+                3,
+                0
+              ],
+              [
+                3,
+                3,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Posted",
+          "snapshot": {
+            "a": 5,
+            "b": 1,
+            "commands": [
+              2,
+              -2
+            ],
+            "initial": [
+              3,
+              3
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                5,
+                1,
+                1
+              ]
+            ],
+            "phase": [
+              "ready",
+              "done"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                3,
+                3,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Retry",
+          "snapshot": {
+            "a": 5,
+            "b": 1,
+            "commands": [
+              2,
+              -2
+            ],
+            "initial": [
+              3,
+              3
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                5,
+                1,
+                1
+              ]
+            ],
+            "phase": [
+              "pending",
+              "done"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 5,
+            "b": 1,
+            "commands": [
+              2,
+              -2
+            ],
+            "initial": [
+              3,
+              3
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                5,
+                1,
+                1
+              ]
+            ],
+            "phase": [
+              "ready",
+              "done"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                5,
+                1,
+                1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Posted",
+          "snapshot": {
+            "a": 3,
+            "b": 3,
+            "commands": [
+              2,
+              -2
+            ],
+            "initial": [
+              3,
+              3
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                5,
+                1,
+                1
+              ],
+              [
+                "X",
+                "Posted",
+                3,
+                3,
+                2
+              ]
+            ],
+            "phase": [
+              "done",
+              "done"
+            ],
+            "rev": 2,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        }
+      ],
+      "transactions": [
+        {
+          "actor": "X",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 3,
+            "b": 3,
+            "commands": [
+              2,
+              -2
+            ],
+            "initial": [
+              3,
+              3
+            ],
+            "ledger": [],
+            "phase": [
+              "ready",
+              "pending"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                3,
+                3,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 3,
+            "b": 3,
+            "commands": [
+              2,
+              -2
+            ],
+            "initial": [
+              3,
+              3
+            ],
+            "ledger": [],
+            "phase": [
+              "ready",
+              "ready"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                3,
+                3,
+                0
+              ],
+              [
+                3,
+                3,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Posted",
+          "snapshot": {
+            "a": 1,
+            "b": 5,
+            "commands": [
+              2,
+              -2
+            ],
+            "initial": [
+              3,
+              3
+            ],
+            "ledger": [
+              [
+                "X",
+                "Posted",
+                1,
+                5,
+                1
+              ]
+            ],
+            "phase": [
+              "done",
+              "ready"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                3,
+                3,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Retry",
+          "snapshot": {
+            "a": 1,
+            "b": 5,
+            "commands": [
+              2,
+              -2
+            ],
+            "initial": [
+              3,
+              3
+            ],
+            "ledger": [
+              [
+                "X",
+                "Posted",
+                1,
+                5,
+                1
+              ]
+            ],
+            "phase": [
+              "done",
+              "pending"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 1,
+            "b": 5,
+            "commands": [
+              2,
+              -2
+            ],
+            "initial": [
+              3,
+              3
+            ],
+            "ledger": [
+              [
+                "X",
+                "Posted",
+                1,
+                5,
+                1
+              ]
+            ],
+            "phase": [
+              "done",
+              "ready"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                1,
+                5,
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Posted",
+          "snapshot": {
+            "a": 3,
+            "b": 3,
+            "commands": [
+              2,
+              -2
+            ],
+            "initial": [
+              3,
+              3
+            ],
+            "ledger": [
+              [
+                "X",
+                "Posted",
+                1,
+                5,
+                1
+              ],
+              [
+                "Y",
+                "Posted",
+                3,
+                3,
+                2
+              ]
+            ],
+            "phase": [
+              "done",
+              "done"
+            ],
+            "rev": 2,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "T51.06": {
+      "transactions": [
+        {
+          "actor": "Y",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 0,
+            "b": 0,
+            "commands": [
+              4,
+              -4
+            ],
+            "initial": [
+              0,
+              0
+            ],
+            "ledger": [],
+            "phase": [
+              "pending",
+              "ready"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 0,
+            "b": 0,
+            "commands": [
+              4,
+              -4
+            ],
+            "initial": [
+              0,
+              0
+            ],
+            "ledger": [],
+            "phase": [
+              "ready",
+              "ready"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Insufficient",
+          "snapshot": {
+            "a": 0,
+            "b": 0,
+            "commands": [
+              4,
+              -4
+            ],
+            "initial": [
+              0,
+              0
+            ],
+            "ledger": [
+              [
+                "X",
+                "Insufficient",
+                0,
+                0,
+                1
+              ]
+            ],
+            "phase": [
+              "done",
+              "ready"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Retry",
+          "snapshot": {
+            "a": 0,
+            "b": 0,
+            "commands": [
+              4,
+              -4
+            ],
+            "initial": [
+              0,
+              0
+            ],
+            "ledger": [
+              [
+                "X",
+                "Insufficient",
+                0,
+                0,
+                1
+              ]
+            ],
+            "phase": [
+              "done",
+              "pending"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "T51.07": {
+      "suppress_refusal_revision": {
+        "current": [
+          5,
+          5,
+          0
+        ],
+        "receipts": [
+          [
+            "Y",
+            "Full",
+            5,
+            5,
+            1
+          ]
+        ],
+        "revision_matches_receipt_count": false
+      },
+      "transactions": [
+        {
+          "actor": "Y",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 5,
+            "b": 5,
+            "commands": [
+              -1,
+              1
+            ],
+            "initial": [
+              5,
+              5
+            ],
+            "ledger": [],
+            "phase": [
+              "pending",
+              "ready"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                5,
+                5,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Full",
+          "snapshot": {
+            "a": 5,
+            "b": 5,
+            "commands": [
+              -1,
+              1
+            ],
+            "initial": [
+              5,
+              5
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Full",
+                5,
+                5,
+                1
+              ]
+            ],
+            "phase": [
+              "pending",
+              "done"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 5,
+            "b": 5,
+            "commands": [
+              -1,
+              1
+            ],
+            "initial": [
+              5,
+              5
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Full",
+                5,
+                5,
+                1
+              ]
+            ],
+            "phase": [
+              "ready",
+              "done"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                5,
+                5,
+                1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Full",
+          "snapshot": {
+            "a": 5,
+            "b": 5,
+            "commands": [
+              -1,
+              1
+            ],
+            "initial": [
+              5,
+              5
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Full",
+                5,
+                5,
+                1
+              ],
+              [
+                "X",
+                "Full",
+                5,
+                5,
+                2
+              ]
+            ],
+            "phase": [
+              "done",
+              "done"
+            ],
+            "rev": 2,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "T51.08": {
+      "stale_gate_disabled": {
+        "a": 1,
+        "b": 3,
+        "commands": [
+          4,
+          3
+        ],
+        "initial": [
+          4,
+          0
+        ],
+        "ledger": [
+          [
+            "X",
+            "Posted",
+            0,
+            4,
+            1
+          ],
+          [
+            "Y",
+            "Posted",
+            1,
+            3,
+            2
+          ]
+        ],
+        "phase": [
+          "done",
+          "done"
+        ],
+        "rev": 2,
+        "saved": [
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      "transactions": [
+        {
+          "actor": "Y",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 4,
+            "b": 0,
+            "commands": [
+              4,
+              3
+            ],
+            "initial": [
+              4,
+              0
+            ],
+            "ledger": [],
+            "phase": [
+              "pending",
+              "ready"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                4,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 4,
+            "b": 0,
+            "commands": [
+              4,
+              3
+            ],
+            "initial": [
+              4,
+              0
+            ],
+            "ledger": [],
+            "phase": [
+              "ready",
+              "ready"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                4,
+                0,
+                0
+              ],
+              [
+                4,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Posted",
+          "snapshot": {
+            "a": 0,
+            "b": 4,
+            "commands": [
+              4,
+              3
+            ],
+            "initial": [
+              4,
+              0
+            ],
+            "ledger": [
+              [
+                "X",
+                "Posted",
+                0,
+                4,
+                1
+              ]
+            ],
+            "phase": [
+              "done",
+              "ready"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                4,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Retry",
+          "snapshot": {
+            "a": 0,
+            "b": 4,
+            "commands": [
+              4,
+              3
+            ],
+            "initial": [
+              4,
+              0
+            ],
+            "ledger": [
+              [
+                "X",
+                "Posted",
+                0,
+                4,
+                1
+              ]
+            ],
+            "phase": [
+              "done",
+              "pending"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "T51.09": {
+      "queries": {
+        "query_text_changed": true,
+        "stored_lanes": [
+          "X",
+          "Posted",
+          1,
+          3,
+          1
+        ],
+        "substituted_current_lanes": [
+          "X",
+          "Posted",
+          2,
+          2,
+          1
+        ]
+      },
+      "transactions": [
+        {
+          "actor": "X",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 2,
+            "b": 2,
+            "commands": [
+              1,
+              -1
+            ],
+            "initial": [
+              2,
+              2
+            ],
+            "ledger": [],
+            "phase": [
+              "ready",
+              "pending"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                2,
+                2,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Posted",
+          "snapshot": {
+            "a": 1,
+            "b": 3,
+            "commands": [
+              1,
+              -1
+            ],
+            "initial": [
+              2,
+              2
+            ],
+            "ledger": [
+              [
+                "X",
+                "Posted",
+                1,
+                3,
+                1
+              ]
+            ],
+            "phase": [
+              "done",
+              "pending"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 1,
+            "b": 3,
+            "commands": [
+              1,
+              -1
+            ],
+            "initial": [
+              2,
+              2
+            ],
+            "ledger": [
+              [
+                "X",
+                "Posted",
+                1,
+                3,
+                1
+              ]
+            ],
+            "phase": [
+              "done",
+              "ready"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                1,
+                3,
+                1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Posted",
+          "snapshot": {
+            "a": 2,
+            "b": 2,
+            "commands": [
+              1,
+              -1
+            ],
+            "initial": [
+              2,
+              2
+            ],
+            "ledger": [
+              [
+                "X",
+                "Posted",
+                1,
+                3,
+                1
+              ],
+              [
+                "Y",
+                "Posted",
+                2,
+                2,
+                2
+              ]
+            ],
+            "phase": [
+              "done",
+              "done"
+            ],
+            "rev": 2,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "T51.10": {
+      "tlc": {
+        "SelectedFair": {
+          "exit": 0,
+          "result": "No error has been found",
+          "states": [
+            15,
+            12,
+            0
+          ]
+        },
+        "SelectedWithoutXPublish": {
+          "exit": 13,
+          "result": "Temporal properties were violated",
+          "states": [
+            15,
+            12,
+            0
+          ],
+          "stutter_state": {
+            "a": 2,
+            "b": 2,
+            "commands": [
+              -1,
+              1
+            ],
+            "initial": [
+              3,
+              1
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                2,
+                2,
+                1
+              ]
+            ],
+            "phase": [
+              "ready",
+              "done"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                2,
+                2,
+                1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        }
+      },
+      "transactions": [
+        {
+          "actor": "Y",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 3,
+            "b": 1,
+            "commands": [
+              -1,
+              1
+            ],
+            "initial": [
+              3,
+              1
+            ],
+            "ledger": [],
+            "phase": [
+              "pending",
+              "ready"
+            ],
+            "rev": 0,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                3,
+                1,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "Y",
+          "outcome": "Posted",
+          "snapshot": {
+            "a": 2,
+            "b": 2,
+            "commands": [
+              -1,
+              1
+            ],
+            "initial": [
+              3,
+              1
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                2,
+                2,
+                1
+              ]
+            ],
+            "phase": [
+              "pending",
+              "done"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "actor": "X",
+          "outcome": "Read",
+          "snapshot": {
+            "a": 2,
+            "b": 2,
+            "commands": [
+              -1,
+              1
+            ],
+            "initial": [
+              3,
+              1
+            ],
+            "ledger": [
+              [
+                "Y",
+                "Posted",
+                2,
+                2,
+                1
+              ]
+            ],
+            "phase": [
+              "ready",
+              "done"
+            ],
+            "rev": 1,
+            "saved": [
+              [
+                2,
+                2,
+                1
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "java": "openjdk version \"21.0.13\" 2026-10-20",
+  "original_receipt_sha256": "d1dc0624325e34f542ff47e9271c0273a9082745bff5f80889643d93aa975f3b",
+  "public_rows_sha256": {
+    "T51.01": "a56493c7ca3149b0fa856df844f6a8c53e26649d8f75b0793c1ab2e583bf7433",
+    "T51.02": "471c24c2e44e30ea6c683cf79c794964b825bc4233503eaa10db025b16fa1cff",
+    "T51.03": "9bce494385b5cf22a8a681e820cb667a5f240c9b20dc4fa37f4018a00a1a94e2",
+    "T51.04": "21c2c512ba9b64252503e6c20d1966571fab9177c8587a14de88bbb5886f06c3",
+    "T51.05": "0919acd70b7b1c9c6b1a19999ab5b9c7a6e6196b864f2594c93533619a3daa05",
+    "T51.06": "d4f4905a5cc0cd46f570fe7e46338004b9c0a4ae5764b4e56cf7bb92ef0354d6",
+    "T51.07": "c0f8f1df9c798f441ba671fb8ad3813522fce79285f67f038cd85607cde67d46",
+    "T51.08": "3b228d973bbf762d81483d66eb7498fd33ca7082fc9a66bee7028c837c1c0a0e",
+    "T51.09": "6ca406719d89afb5522174616b2268d8fddc014860cd0549f449cd1d00dd8003",
+    "T51.10": "f2a04d29d81338bc641ac49f2d087c83ed96587048ebe76b724c1330e3234966"
+  },
+  "python": "3.12.14",
+  "scope": "public development controls using native decisions and SQLite transactions",
+  "selected_tla_sha256": "e02359ed74a1223e05e975afc2c446e50c65381d5fbf76a60c9629edd6dbf2c3",
+  "source_revision": "a0361d7e65eea50854cb29fe4348a030b884f22c",
+  "sqlite": "3.53.1",
+  "tools_sha256": {
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "tlc": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+  },
+  "typed_subject": {
+    "api": "92c2cec1f8d6cc8fad1a8fef2a5368465dbe11b59e1e6d0e08ebf22e40a55941",
+    "decide": "e1f44cda55d0ca635bd4a760dc04fb82229d3728593d65e04c70ed78b3dfad38",
+    "goal": "5e582fb7956b6d6a3d4687e9b73ef02e2c25aa042c7f4a370f22d3277f574c92"
+  }
+}

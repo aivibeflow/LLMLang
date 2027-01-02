@@ -1,0 +1,48 @@
+{
+  "keep": {
+    "affinity_store": false,
+    "after_store_affinity": null,
+    "carried_stack": "0x406000",
+    "child_marker": "0x534d50535553504e",
+    "destination_argument": 1,
+    "end_cpu": 1,
+    "observer_startup": {
+      "init_tick": 499377628,
+      "reset_tick": 499377628,
+      "sipi_tick": 499377632
+    },
+    "old_affinity": 1,
+    "refusals": [
+      "wrong-argument",
+      "wrong-original-affinity",
+      "wrong-endpoint-core",
+      "wrong-inherited-register",
+      "unexpected-store"
+    ],
+    "source_cpu": 1,
+    "tcb": "0xffffff8000100400"
+  },
+  "migrate": {
+    "affinity_store": true,
+    "after_store_affinity": 0,
+    "carried_stack": "0x406000",
+    "child_marker": "0x534d50535553504e",
+    "destination_argument": 0,
+    "end_cpu": 0,
+    "observer_startup": {
+      "init_tick": 499377628,
+      "reset_tick": 499377628,
+      "sipi_tick": 499377632
+    },
+    "old_affinity": 1,
+    "refusals": [
+      "wrong-argument",
+      "wrong-original-affinity",
+      "wrong-endpoint-core",
+      "wrong-inherited-register",
+      "wrong-store-target"
+    ],
+    "source_cpu": 1,
+    "tcb": "0xffffff8000100400"
+  }
+}

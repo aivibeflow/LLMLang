@@ -1,0 +1,19 @@
+{
+  "id": "RT38-PC99-SMP-HANDOFF-01",
+  "study": "x64-m5-smp-refinement",
+  "criteria": ["c2","c3"],
+  "baseline": "7f6d0362835251c33394d31409536511716800a8",
+  "question": "Does repeated guarded dispatch or joint affinity and mapping change refine serialized scheduler observations and quiesce the old translation despite buffered writes and asynchronous service?",
+  "fixture": "Two symmetric cores, one initially free atomic lock, coherent affinity and PTE bits initially zero, initially cached zero translations, no outstanding reads. Either core may request the lock and spin. Successful locked acquire requires empty FIFO. Owner can sample affinity for dispatch or toggle both bits via FIFO stores, check own forwarded affinity, drain at fence, invalidate locally, request peer service, wait for locked reply, then unlock. Peer may fill, start and finish one translated read outside critical section, service even during contention, invalidate only after outstanding completion and reply before continuing. Permit repeated rounds and asynchronous FIFO drain. Observe dispatch and change at release. Treat PTE reads and aligned updates as atomic. Only affinity is ordinary protected data.",
+  "controls": {
+    "normal": "full closure, both directions and repeated changes, remote service while spinning and while read pending, forwarding",
+    "unfenced": "allow fence with pending writes, seek stale translation at release",
+    "no_invalidate": "retain peer cache on service, seek stale translation at release",
+    "split_lock": "allow second owner via nonexclusive acquisition, seek conflicting affinity accesses",
+    "masked": "disable service while spinning, seek stuck wait",
+    "store_buffering": "two initially zero locations, each core writes its own one then reads other, both-zero possible plain and excluded with both full fences or both locked exchanges"
+  },
+  "decision": "BFS to closure in normal case. Independently reconstruct successor sets, check initial inclusion, inductive closure, no stuck state, forward simulation against separate abstract state, no overlapping conflicting ordinary accesses and no prior translation at commit. Require replayed negative traces and exact litmus sets against independent order oracle. Any mismatch, missing witness, timeout or incomplete graph is inconclusive or falsifies scoped prediction. Reject omitted, duplicate, altered and stale records.",
+  "budget": "CPython standard library, 200000 states per variant, 120 seconds each producer and checker, PYTHONHASHSEED 37 and 91. No external evaluation.",
+  "limits": "Model only. No hardware, seL4 implementation correspondence, full security or unconditional progress verdict."
+}

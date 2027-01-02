@@ -1,0 +1,4 @@
+{
+  "reference": {"canonicalBody":"{ let q = n / 2; let remainder = n - (q + q); if remainder == 0 { return q; } let h = q / 2; if q - (h + h) == 0 { return q; } if n < 0 { return q - 1; } else { return q + 1; } }"},
+  "mutant": {"canonicalBody":"{ let q = n / 2; let remainder = n - (q + q); if remainder == 0 { return q; } if n < 0 { return q - 1; } else { return q + 1; } }"}
+}

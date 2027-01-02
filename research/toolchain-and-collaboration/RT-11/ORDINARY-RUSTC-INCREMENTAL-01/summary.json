@@ -1,0 +1,95 @@
+{
+  "criterion_disposition": "partial",
+  "diagnostic_seed": "113",
+  "identical_per_route_across_all_seeds": true,
+  "primary_seeds": {
+    "37": {
+      "changed_work_products": [
+        "7f279wvw5uk6fvnhzfnhyxbyr.o",
+        "7f279wvw5uk6fvnhzfnhyxbyr.pre-lto.bc"
+      ],
+      "edited_bytes_match_fresh": {
+        "all_cache_product_payloads": true,
+        "all_native_members": true,
+        "full_archive": false,
+        "linked_probe": true
+      },
+      "routes": {
+        "fresh_edited": {
+          "compiler_ns": 265796870,
+          "objects_reused": 0,
+          "pre_lto_reused": 0,
+          "request_ns": 746890471
+        },
+        "warm_base": {
+          "compiler_ns": 367244291,
+          "objects_reused": 0,
+          "pre_lto_reused": 0,
+          "request_ns": 915237775
+        },
+        "warm_base_repeat": {
+          "compiler_ns": 164524807,
+          "objects_reused": 4,
+          "pre_lto_reused": 4,
+          "request_ns": 267381964
+        },
+        "warm_edited": {
+          "compiler_ns": 219097686,
+          "objects_reused": 3,
+          "pre_lto_reused": 3,
+          "request_ns": 422404698
+        },
+        "warm_edited_repeat": {
+          "compiler_ns": 114767448,
+          "objects_reused": 4,
+          "pre_lto_reused": 4,
+          "request_ns": 218158830
+        }
+      }
+    },
+    "91": {
+      "changed_work_products": [
+        "7f279wvw5uk6fvnhzfnhyxbyr.o",
+        "7f279wvw5uk6fvnhzfnhyxbyr.pre-lto.bc"
+      ],
+      "edited_bytes_match_fresh": {
+        "all_cache_product_payloads": true,
+        "all_native_members": true,
+        "full_archive": false,
+        "linked_probe": true
+      },
+      "routes": {
+        "fresh_edited": {
+          "compiler_ns": 315269233,
+          "objects_reused": 0,
+          "pre_lto_reused": 0,
+          "request_ns": 838105622
+        },
+        "warm_base": {
+          "compiler_ns": 318090482,
+          "objects_reused": 0,
+          "pre_lto_reused": 0,
+          "request_ns": 912479674
+        },
+        "warm_base_repeat": {
+          "compiler_ns": 116120237,
+          "objects_reused": 4,
+          "pre_lto_reused": 4,
+          "request_ns": 208114767
+        },
+        "warm_edited": {
+          "compiler_ns": 164769259,
+          "objects_reused": 3,
+          "pre_lto_reused": 3,
+          "request_ns": 358807997
+        },
+        "warm_edited_repeat": {
+          "compiler_ns": 114870446,
+          "objects_reused": 4,
+          "pre_lto_reused": 4,
+          "request_ns": 276587961
+        }
+      }
+    }
+  }
+}

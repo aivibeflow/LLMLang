@@ -1,0 +1,40 @@
+import Closure
+open NativeVCGPaths NativeVCGSymbolic VCGArtifactClosure
+set_option maxRecDepth 2500
+
+def body := (NativeVIRDecoder.decode @signature@ @source@).getD (.direct .unchanged)
+theorem decoded : NativeVIRDecoder.decode @signature@ @source@ = some body := by rfl
+def routes : List SymbolicPath := @paths@
+theorem bound : routes = symbolicPaths (NativeVIRDecoder.lowerBody body) .entryCell := by rfl
+
+def expected (s : State) : Observation :=
+  if s.input = 9223372036854775807 then ⟨.overflow, s.cell⟩
+  else ⟨.returned (s.input + 1), s.input + 1⟩
+
+theorem success (s : State) (lo : -9223372036854775808 ≤ s.input)
+    (hi : s.input < 9223372036854775807) :
+    choose routes s = [expected s] := by
+  have h : fits (s.input + 1) = true := by
+    unfold fits
+    apply decide_eq_true
+    change -9223372036854775808 ≤ s.input + 1 ∧ s.input + 1 ≤ 9223372036854775807
+    omega
+  simp [choose, routes, truth, termValue, h, observe, expected, show s.input ≠ 9223372036854775807 by omega]
+
+theorem overflow (s : State) (hi : s.input = 9223372036854775807) :
+    choose routes s = [expected s] := by
+  simp [choose, routes, truth, termValue, fits, lower, upper, observe, expected, hi]
+
+theorem complete (s : State) (lo : -9223372036854775808 ≤ s.input)
+    (hi : s.input ≤ 9223372036854775807) :
+    NativeVIRDecoder.meaning body s = expected s := by
+  apply (artifact_sound _ _ body decoded routes bound s (· = expected s)).mp
+  by_cases h : s.input < 9223372036854775807
+  · simp [success s lo h]
+  · simp [overflow s (by omega)]
+
+#print axioms decoded
+#print axioms bound
+#print axioms success
+#print axioms overflow
+#print axioms complete

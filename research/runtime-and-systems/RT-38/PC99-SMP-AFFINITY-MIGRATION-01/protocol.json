@@ -1,0 +1,40 @@
+{
+  "baseline": "7e6b6ab99bede36c710ffb13c01a624be11db7b1",
+  "cases": {
+    "keep": 1,
+    "migrate": 0
+  },
+  "checks": {
+    "continuation": "The root uses ordinary cap/API setup to run the child on CPU1, calls TCB_SetAffinity with target 0 or 1, then signals continuation and lowers only its own priority below the child. The same marker and stack must appear at the child continuation on the selected CPU. Never deliberately touch FPU or operate on another root/task.",
+    "exact": "Same previous capacity-128 two-vCPU kernel, same libsel4 generated settings and user ELF load bytes except one declared data word.",
+    "linked": "Bind the migrateTCB entry and distinct affinity store to linked source and instructions; read the concrete TCB field before/after if the write occurs. Require the unchanged-target branch to skip the linked store under the observer, without inferring no other kernel activity.",
+    "refusals": "Reject wrong target TCB, incorrect affinity, store in the unchanged-target run, child reinitialization indicators and a mismatched executing CPU."
+  },
+  "criterion": "c2",
+  "id": "RT38-PC99-SMP-AFFINITY-MIGRATION-01",
+  "inputs": {
+    "PC99-M1-TRANSITION-CENSUS-01/elf.py": "aa54aa49c7741fd50728341f7b0069aaf1266d10eaff2a5668d6baa2845c53e5",
+    "PC99-SMP-RESCHEDULE-01/raw-observation.json": "ca2fe8a217a021622158c1f6179f7d8b3d980eb1705d4a2d8bbe6883369992ba",
+    "PC99-SMP-STALL-01/check.py": "8d1ae8a16054044a59e46bbeefc4c0e28cc813b050c565331146c9dcadb54fcb",
+    "PC99-SMP-STALL-01/probe.ld": "aa920e595023c504e9001951889006c404af335d61cb1b2302123b160bfcef7c",
+    "PC99-SMP-STARTUP-01/check.py": "528e617253088473260a7faca9383427b3112391d9d80bee521173f9a6871963",
+    "PC99-SMP-STARTUP-01/evidence.json": "b0f7459df41ea6fc245a735dfc91f7b2db3d259e5085be9b7f0703d9452213e0",
+    "PC99-SMP-STARTUP-01/protocol.json": "d14223a9b1d1288a0b79a2fb6b35d2be1e55b9462f22963bbaa27380c770385b",
+    "PC99-SMP-TWO-ROUNDS-01/REPORT.md": "57540e81683f1f5039ea0813ed68f29a03101d6e8b3e99f26d516358ee4439f4",
+    "PC99-TWO-READY-QUEUE-01/check.py": "8bdb82346fd39c7bbc53a813ec1e0628a9176890df8ca308e421f0fd1c141896",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-YIELD-01/check.py": "ac5d30fdd47a460047763c73bf58cffa7688c3791d8bcf1840dd9d413aad42f2",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+    "SEL4-X64-YIELD-DISPATCH-01/check.py": "664ac8a0c179b7d2374199a9ed23898913f8b43f6eb3c3c6be4b114c51a98bec"
+  },
+  "kernel_sha256": "2cae6ab55a9951860c28317e9c76de60ded3d6095d4595aaa68875d4b4cfbbba",
+  "limits": "Benign two-core hosted scheduling, one child and one shared address space, no FPU-use transfer, TLB isolation/proof, hardware conformance, destructive operation or guest mutation by debugger.",
+  "question": "Does the ordinary live change of a root-owned child's affinity from CPU1 to CPU0 update that target field and preserve its user execution to a CPU0 continuation, while the matched same-affinity call preserves the CPU1 continuation?",
+  "source_blobs": {
+    "src/model/smp.c": "07d95f92167537afbf274992efbe4e156a31f24f",
+    "src/object/tcb.c": "6bfcdd7fa1d08ed1d67ca2ede3265fa281f88170"
+  },
+  "study": "x64-m5-smp-refinement",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

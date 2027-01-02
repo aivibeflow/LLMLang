@@ -1,0 +1,49 @@
+{
+  "audit_sha256": "6ab2cc4a4f50d4fd1eeed0a87a9d5e474df2920ce1ee944b449f4db6f8076c24",
+  "distinct_replayed_wires": {
+    "sat": 11,
+    "unsat": 80
+  },
+  "half_midpoint_ties": 0,
+  "native": [
+    {
+      "optimization": 0,
+      "outputs": 65536,
+      "sha256": "72fc6043a8d21ea91d728e1627b582f14dcba8d0ffbbe50889e02898d9947836"
+    },
+    {
+      "optimization": 3,
+      "outputs": 65536,
+      "sha256": "72fc6043a8d21ea91d728e1627b582f14dcba8d0ffbbe50889e02898d9947836"
+    }
+  ],
+  "phase_verdict_counts": [
+    {
+      "sat": 2,
+      "unsat": 27
+    },
+    {},
+    {
+      "sat": 9,
+      "unsat": 54
+    }
+  ],
+  "raw_sha256": "0b4cfed5fd03289e222c63a8b292be4b2b3c592ed4755fc700d42a46085ee633",
+  "signed_rounding_controls": {
+    "0x0000": {
+      "actual": null,
+      "oracle": "0x0000",
+      "reason": "word-definedness"
+    },
+    "0x2bff": {
+      "actual": "0x3400",
+      "oracle": "0x33ff",
+      "reason": "body-postcondition"
+    },
+    "0x8000": {
+      "actual": "0x0000",
+      "oracle": "0x8000",
+      "reason": "body-postcondition"
+    }
+  }
+}

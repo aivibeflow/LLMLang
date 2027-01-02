@@ -1,0 +1,22 @@
+{
+  "criterion": "type-provider-composition/c2",
+  "repository_revision": "1f80e0fbeb075862c82a6f887099b363ade56b95",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "target": "linux-x86_64",
+  "optimize": [false, true],
+  "representations": {
+    "compact": {"source": "left", "destination": "right", "spare": false},
+    "padded": {"source": "incoming", "destination": "outgoing", "spare": true}
+  },
+  "provider_versions": {"1": 3, "2": 4},
+  "domain": "The published source and destination balances sum to 13.",
+  "observations": "Admit (9,4). Observe through explicit shared receiver, then try an invalid staged debit-only edit and retain (9,4). Apply revised policy amount 3 or 4 with matching credit. Before and after exact typed forwarding, observe the same revised balances. Consume the returned owner and compare its terminal scalar. Test malformed initial balance separately.",
+  "refusals": [
+    "Reuse the original handle after exact owned forwarding.",
+    "Reuse the returned handle after consuming it.",
+    "Change the role map without changing the exact owner's managed descriptor.",
+    "Attempt a write inside an exported managed typed shared observer."
+  ],
+  "limits": "The uniqueness applies to the opaque managed owner, whose backing record is copyable for staged snapshots. Scope uses runtime domain checking, explicit receiver queries, an identity typed forwarder and terminal scalar consumption; nominal typestate transitions and general effect inference remain separate."
+}

@@ -1,0 +1,84 @@
+ordinal	disposition	scope
+121	provenance	The README names a parser-state bridge CI run for Scenario 33. That run's checked source/query binding has a different role from semantic preservation and current checker verdict admission.
+122	provenance	The same dated CI citation reaches Scenario 34's scoped semantic correspondence test. Parser-state build success does not discharge the semantic equivalence or checker-trust prerequisites.
+131	provenance	The prototype README's 128 concrete valuations and eight branch witnesses refer to the fixed Scenario 98 AST fixture. Seven independent Boolean markers at depth three are bounded evidence rather than arbitrary compiler coverage.
+132	provenance	The prototype README reproduces the two feasible vectors for one reused test marker. Scenario 99 keeps relationships between distinct predicates, mutable conditions and source extraction unresolved.
+139	navigation	The index groups the studies but source fuel has a separate cost unit from evaluation steps, runtime quotas or verification timeouts.
+141	navigation	The index groups the studies but an effect-row bound, handler policy and order-sensitive observations carry separate evidence.
+142	navigation	The index groups the studies but annotated effect, possessed authority and execution-time capability can diverge.
+169	complement	Scenario 116 describes conditions for LLVM atomic lowering. The RMW/fence study supplies finite model outcomes under explicit read-from and fence choices. It does not check emitted LLVM or linked targets.
+170	synthesis	The matrix uses LLVM atomic-lowering constraints to define backend comparison criteria. Scenario 116 does not choose LLMLang widths, fallback locking or an atomic profile.
+172	synthesis	The matrix's backend comparison needs internal versus public layout profiles. Scenario 72 compares discriminants, niche encodings and ABI boundaries without adopting a public layout.
+174	synthesis	The matrix cites the backend poison risk as a preservation constraint. Scenario 96's source-versus-IR question still needs separate source policy and correspondence.
+176	refinement	The narrower later checked-add model covers all inputs for the specified signed-add artifacts and adds observation-order controls. It does not extend the earlier bounded operation mix to whole-domain coverage.
+177	synthesis	The matrix uses Scenario 96A's bounded integer lowering observations as one backend discriminator. The finite x86-64 artifact experiment supplies no general LLVM preservation theorem.
+244	refinement	The scalar Logos theorem extends expression-level coverage under related valuations for its listed evaluator fragment. Scenario 34's end-to-end trust and route obligations remain independent.
+392	complement	Scenario 13 concerns business-rule composition and binding levels. Public-interface refinement supplies candidate compatibility criteria between consumer obligation and provider evidence.
+393	complement	Scenario 14 compares refinement semantics. The public-interface study applies prospective refinement checks to a particular provider-selection and authority boundary.
+400	complement	Scenario 43 separates imports, module initialization and ordering. Public-interface refinement concerns selected contract/binding identity, with no module initialization semantics.
+401	navigation	The dated relationship review places newline and statement-boundary work in its broader syntax family. It does not substitute execution or adoption evidence for the language comparisons in Scenario 53.
+402	synthesis	The matrix cites statement-only and expression-valued loop alternatives. Scenario 55's label target, result type and cleanup distinctions remain orthogonal to that grouping.
+404	complement	COR-09 gives bounded observations over typed calls with private local state. Scenario 92 uses it as an example for comparing operation identity with selected implementation binding.
+411	provenance	Scenario 98 explicitly identifies COR-06 as its branch-forking precursor and supplies exact depth-three coverage witnesses. The inventory by itself does not establish witness coverage.
+415	complement	COR-13 checks synchronous typed ownership transfers. Scenario 40 adds cancellation and cleanup phases where resource release can outlive an acknowledgment or request.
+418	synthesis	Store buffering is one fixed outcome comparison in the matrix. Scenario 113 supplies an abstract fixture and concedes that native mapping and architecture consistency are still open.
+419	synthesis	The matrix's release/acquire evidence cites Scenario 114's version-specific release sequence. Numeric equality cannot substitute for read-from identity in that fixture.
+420	provenance	The dated state summary retains the same-thread prior-C++20 exception and the C++20 distinction used by Scenario 114; both leave the full model and backend open.
+421	synthesis	The fence and sequential-consistency comparison constrains one backend vector. Scenario 115 distinguishes the fence placement and global SC constraints in finite fixtures.
+422	synthesis	The matrix cites Scenario 117 for coherence constraints. Its finite write-read observations do not set a full LLMLang memory contract.
+425	synthesis	Scenario 118's explicit reads-from and modification-order relations refine the matrix's execution-model comparison. A finite candidate checker still leaves source and target extraction open.
+427	refinement	Scenario 121 compares local recovery assuming a complete statement set. Scenario 122 tests what can establish completeness and freshness after effects change that set.
+428	refinement	The parsed effect-row fixture checks one typed candidate grammar with one lexical handler and recursive call boundary. Scenario 37's alternatives and general trace semantics remain open.
+429	synthesis	The matrix's execution/authority boundary uses Scenario 38's separation of effects and capabilities. Candidate vector scoring cannot by itself grant authority to an implementation.
+430	complement	Scenario 41 studies typed error-set evolution and handling precision. Contract refinement adds a provider evidence rule without selecting an error representation or changing admitted variants.
+431	refinement	The native Rust proof-of-concept distinguishes provider-determined, caller-selected and input-indexed result types. It instantiates one branch of Scenario 42's language comparison and adopts no LLMLang mechanism.
+432	complement	Scenario 51 compares source/API access boundaries. The candidate provider-refinement route requires explicit authority and does not turn type compatibility into permission.
+433	synthesis	The matrix normalizes capture, escape and lifetime options. Scenario 56 explains why capture permissions and callable cardinality need distinct comparison axes.
+434	synthesis	Scenario 61 distinguishes data races from protocol races at the design level. The option matrix incorporates concurrency alternatives but does not derive language memory-order guarantees.
+435	refinement	Scenario 109 probes omitted, null, present and failed decode at a JSON boundary. Scenario 62 asks the broader optional and nullability semantics question; wire behavior adds no source policy.
+436	synthesis	The matrix compares ownership, copy and move choices. Scenario 66's aliasing and value/reference distinctions survive in scope even where integrated options look similar.
+437	synthesis	Scenario 67 examines shallow and deep mutability. The matrix uses this candidate dimension independently of uniqueness and effect assumptions.
+438	synthesis	Scenario 68 covers construction and initialization, including incomplete states. The matrix preserves a design dimension without selecting an initialization rule.
+439	synthesis	Scenario 69 distinguishes safe subtyping/variance by position and mutability. The matrix neither adopts structural subtyping nor inherits unrestricted covariance.
+440	synthesis	Scenario 70 distinguishes transparent aliases, nominal wrappers and opaque representations. The matrix cannot infer public identity or ABI behavior from a syntactic alias.
+441	complement	Scenario 71 compares implementation ownership and coherence rules. Contract refinement evaluates a proposed selected implementation and cannot resolve overlapping implementation authority.
+452	complement	Scenario 81 tackles lexical import names and collisions. Public-interface refinement and implementation binding act after the name-resolution boundary.
+453	complement	Scenario 84 studies call surfaces and signature identity. The contract-refinement candidate adds typed compatibility evidence but does not freeze call syntax or name binding.
+454	navigation	The corpus review positions Scenario 86 as syntax/category evidence. It keeps actual parse tests and runtime scheduling behavior in separate studies.
+455	synthesis	The matrix's async choice cites Scenario 86's syntactic contexts. Syntax alone neither sets polling behavior nor authorizes a scheduler strategy.
+456	navigation	The dated corpus review gives Scenario 87 the parser-diagnostic role. Finite syntax discriminators do not replace the broader execution/diagnostic contract work.
+457	synthesis	The option matrix uses the bounded Scenario 87 parser diagnostics as evidence for comparing an async surface, with no adopted grammar or runtime rule.
+458	navigation	The dated corpus review uses Scenario 89 as a focused ECMAScript comparison. It is not a rule for all LLMLang newline and statement termination policies.
+465	complement	Scenario 10 compares binding alternatives. The candidate public interface clarifies compatible providers and proof, while exact implementation binding stays a separate decision axis.
+468	refinement	The JSON matrix adds old/new producer and consumer variants and absent-field defaults. Scenario 47's source and ABI evolution comparison is a different compatibility claim.
+471	complement	Scenario 88 treats default evaluation and changes visible to callers. A provider-refinement proof must preserve the relevant binding contract and does not itself select timing or default identity.
+482	navigation	The corpus review cites Scenario 112 as the finite abstract successor probe, distinct from inherited scheduler guarantees or general liveness.
+483	navigation	The corpus review cites Scenario 94 for prior art and candidate question boundaries. It does not reclassify the comparison as executable proof.
+484	navigation	The corpus review cites Scenario 95's diagnostics comparison as a design input. An index citation gives no ABI or diagnostic protocol authority.
+485	navigation	The corpus review cites the Scenario 95 execution report for comparative validation and protocol design. The word execution does not denote a completed user evaluation or production implementation.
+494	synthesis	Scenario 112 adds a finite witness separating weak from strong fairness. The matrix's runtime profiles do not inherit this as a general guarantee.
+495	synthesis	Scenario 57 observes that child scope/join obligations differ from propagated cancellation and failure. The matrix bundles candidate profiles without choosing a lifetime policy.
+496	synthesis	Scenario 58 separates async function typing from the scheduling/eagerness policy. Matrix alternatives remain candidate cross-products and independent premises.
+497	synthesis	The matrix cites Scenario 94 to handle conditional scheduler fairness separately from protocol progress and task exit. It adds no runtime coverage.
+501	synthesis	Scenario 92 explains why operation identity differs from exact compiled behavior and selected binding. The matrix uses this vocabulary without choosing an operation envelope.
+506	synthesis	The matrix requires distinct SAT/UNSAT/UNKNOWN evidence handling. Scenario 102's finite policy tests do not justify pruning from a raw unchecked solver verdict.
+507	synthesis	Scenario 103 tests worker timeout/termination effects separately from the logical meaning of UNKNOWN. The matrix should retain this distinction when scoring solver policies.
+508	synthesis	Scenario 104 models mutation-sensitive condition identity. The matrix cannot generalize its fixture to repeated predicates with aliasing, cross-call effects or unknown epochs.
+509	synthesis	Scenario 105 covers finite call-mutation summaries. The matrix's wider alias-dependence evidence still needs completeness for real indirect effects.
+510	synthesis	Scenario 106 compares field-sensitive alias sets for fixed paths. Candidate scope matching does not establish complete points-to analysis or source extraction.
+511	synthesis	Scenario 107 derives aliases from a bounded set of source forms. The matrix's dependency vector requires broader source-to-summary support.
+512	synthesis	Scenario 108 tests path-aware precision against a merged state. The matrix does not make either conservative union or witness retention sufficient for every consumer.
+513	synthesis	Scenario 98's evaluator and path enumeration agree on a fixed AST fixture. The matrix requires additional assumptions to use it as general coverage evidence.
+514	synthesis	Scenario 93 distinguishes exact cached proof-result envelopes and their trust scopes. Matrix alternatives do not make a matching envelope proof of query truth.
+516	synthesis	Scenario 95's candidate diagnostic fields and discriminators inform comparison axes. A schema/design citation supplies no human/agent outcome evidence.
+517	provenance	The dated state report mirrors Scenario 94's distinction between scheduler fairness and progress/lifetime claims with different premises.
+521	provenance	The dated state report summarizes Scenario 95's diagnostics envelope and limits. It does not report the planned controlled user evaluation as completed.
+593	refinement	Scenario 112 instantiates Scenario 94's question with three abstract comparison cases. It adds distinguishing traces but leaves general scheduler liveness and concrete runtimes open.
+595	refinement	The transitive native call fixture keeps wrapper bytes fixed and varies the selected linked helper. It tests one exact binding boundary from Scenario 92 without establishing a universal cache key.
+618	complement	Scenario 11 studies persistence and atomic project binding changes. Verified refinement supplies a different question about required and provided contract evidence.
+619	complement	Scenario 92 separates operation identity and exact provider binding. Public-interface refinement proposes the narrower guarded compatibility route without making operation identity an execution receipt.
+637	refinement	Scenario 91 explicitly links the later closed migration fixture. The publication link records an identity migration precedent, leaving the general migration policy open. This review checks only that relationship and decision status.
+638	complement	The call-site refactoring fixture checks one declaration graph against finite edit patterns. Scenario 92 uses those cases to motivate exact binding checkpoints without claiming complete OpHash validation.
+644	complement	Scenario 98 enumerates feasible paths of a fixed finite AST; Scenario 102 decides evidence treatment for solver replies. Coverage of one template does not establish sound pruning.
+645	complement	Scenario 108 needs path-sensitive alias distinctions. The diamond study coalesces histories only for terminal outcome queries with equivalent residual state, which does not authorize removing path witnesses.
+658	refinement	The Scenario 95 execution follow-up adds checked prior-art references and a candidate evaluation design. The original question and production/participant gates remain open.

@@ -1,0 +1,8 @@
+{
+  "falsifier": "Wrong instruction encoding, fall-through, destination RAX or retained translation or mode state. Add an offline change to the after-step RAX.",
+  "id": "RT38-PC99-LONG-MODE-01/first-retirement",
+  "original_protocol_sha256": "3138d275bd1f84ef27c1c82283955abdc110e8418e7d7b0d01425b91b5c7771a",
+  "phase": "Registered after the initial first-entry run and before testing one-step retirement",
+  "prior_entry_observation_sha256": "177fe6d5f23911f3a8482a9957f3a5b4782d8a74a9fe8c863379a3827dcd5d79",
+  "test": "From the linked high entry with raw page-table and code bytes preserved, take one debugger step. Require the next RIP to equal entry plus the encoded instruction length, the destination RAX to equal sign-extension of the MOV immediate, and the same CR3, IA-32e and CS.L state."
+}

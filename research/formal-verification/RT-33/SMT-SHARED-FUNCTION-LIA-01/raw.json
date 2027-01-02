@@ -1,0 +1,589 @@
+{
+  "baseline": "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+  "capability": {
+    "manifest_path": "research/formal-verification/RT-33/SMT-INITIAL-CAPABILITIES-01/capabilities.json",
+    "manifest_sha256": "9bc3057a9f0ac982cf4fcaf3cec104ce85890dc03fe04ec433ef6444e9cad98c",
+    "production_probe": "unexercised",
+    "status": "unsupported_by_frozen_research_profile",
+    "unsupported": [
+      "uninterpreted_function_application",
+      "unlisted_theory_combinations"
+    ]
+  },
+  "comparative": {
+    "lia_only": {
+      "scope": [
+        "SMT-SHARED-FUNCTION-LIA-01",
+        "lia_only",
+        "satisfiability_of_assertions",
+        "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+        "QF_LIA",
+        "7c334f84c6ed9016ffab9637ad5fe7fc3573ed4ffd8f418603b8b6417ae7c7ad",
+        [
+          "x",
+          "y",
+          "p",
+          "q"
+        ]
+      ],
+      "scope_sha256": "99e87077201f72392d121287e11498372b2b9b12390e46c9c80dc0ad66b1b04f",
+      "solvers": {
+        "cvc5": {
+          "decision": {
+            "command_options": [
+              "--lang=smt2"
+            ],
+            "exit": 0,
+            "sha256": "ed651e69db205272fd183c554d61cdaa739ba6c9b367877688600512c3a39afd",
+            "stderr": "",
+            "stdout": "sat\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(check-sat)\n"
+          },
+          "model": {
+            "command_options": [
+              "--lang=smt2"
+            ],
+            "exit": 0,
+            "sha256": "b417ca6b9e3b12bf0bd7bc57974d159104b133655ebb09c7904a48d5c61d5146",
+            "stderr": "",
+            "stdout": "sat\n((x 0) (y 0) (p 0) (q 1))\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(check-sat)\n(get-value (x y p q))\n(exit)\n"
+          }
+        },
+        "z3": {
+          "decision": {
+            "command_options": [
+              "-in",
+              "-smt2"
+            ],
+            "exit": 0,
+            "sha256": "ed651e69db205272fd183c554d61cdaa739ba6c9b367877688600512c3a39afd",
+            "stderr": "",
+            "stdout": "sat\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(check-sat)\n"
+          },
+          "model": {
+            "command_options": [
+              "-in",
+              "-smt2"
+            ],
+            "exit": 0,
+            "sha256": "b417ca6b9e3b12bf0bd7bc57974d159104b133655ebb09c7904a48d5c61d5146",
+            "stderr": "",
+            "stdout": "sat\n((x 0)\n (y 0)\n (p 0)\n (q 1))\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_LIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(check-sat)\n(get-value (x y p q))\n(exit)\n"
+          }
+        }
+      },
+      "wire": "(set-logic QF_LIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n"
+    },
+    "mixed_conflict": {
+      "scope": [
+        "SMT-SHARED-FUNCTION-LIA-01",
+        "mixed_conflict",
+        "satisfiability_of_assertions",
+        "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+        "QF_UFLIA",
+        "86d8e105571cd03ce331a4f241da4f9c6ee09d5945a56324745768ee574d00b6",
+        [
+          "x",
+          "y",
+          "p",
+          "q",
+          "(read 0)",
+          "(read 1)",
+          "(read 2)",
+          "(read x)",
+          "(read y)"
+        ]
+      ],
+      "scope_sha256": "432aee0a573613ccf0d726b3f35cde71ff89bafbe542132b25afbacd091dfc38",
+      "solvers": {
+        "cvc5": {
+          "decision": {
+            "command_options": [
+              "--lang=smt2"
+            ],
+            "exit": 0,
+            "sha256": "1bdb9014600855fef198ffed9de9e67d73f32c1efb20db9ae56169931ec36f88",
+            "stderr": "",
+            "stdout": "unsat\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n"
+          }
+        },
+        "z3": {
+          "decision": {
+            "command_options": [
+              "-in",
+              "-smt2"
+            ],
+            "exit": 0,
+            "sha256": "1bdb9014600855fef198ffed9de9e67d73f32c1efb20db9ae56169931ec36f88",
+            "stderr": "",
+            "stdout": "unsat\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n"
+          }
+        }
+      },
+      "wire": "(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n"
+    },
+    "same_reply_distinct_points": {
+      "scope": [
+        "SMT-SHARED-FUNCTION-LIA-01",
+        "same_reply_distinct_points",
+        "satisfiability_of_assertions",
+        "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+        "QF_UFLIA",
+        "b7e5afdfd80595f712645c23213592999499cb7242549a6905de404033b0bfaa",
+        [
+          "x",
+          "y",
+          "p",
+          "q",
+          "(read 0)",
+          "(read 1)",
+          "(read 2)",
+          "(read x)",
+          "(read y)"
+        ]
+      ],
+      "scope_sha256": "0825f303e1fd67de22e703cbf7eda2bb588f75e5f6491e75035dce2f66bba1c4",
+      "solvers": {
+        "cvc5": {
+          "decision": {
+            "command_options": [
+              "--lang=smt2"
+            ],
+            "exit": 0,
+            "sha256": "9e05da1e91ec1394fed12d76a66f30a933a5e0859dacf330f4c13dd271c4683a",
+            "stderr": "",
+            "stdout": "sat\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (< x y))\n(assert (= p q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n"
+          },
+          "model": {
+            "command_options": [
+              "--lang=smt2"
+            ],
+            "exit": 0,
+            "sha256": "d7f650123971c2e1c1e78e9763ef5cf11e3d9af2ee44e9c2aaba9ded0fbe32e8",
+            "stderr": "",
+            "stdout": "sat\n((x 0) (y 1) (p 0) (q 0) ((read 0) 0) ((read 1) 0) ((read 2) 0) ((read x) 0) ((read y) 0))\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (< x y))\n(assert (= p q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n(get-value (x y p q (read 0) (read 1) (read 2) (read x) (read y)))\n(exit)\n"
+          }
+        },
+        "z3": {
+          "decision": {
+            "command_options": [
+              "-in",
+              "-smt2"
+            ],
+            "exit": 0,
+            "sha256": "9e05da1e91ec1394fed12d76a66f30a933a5e0859dacf330f4c13dd271c4683a",
+            "stderr": "",
+            "stdout": "sat\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (< x y))\n(assert (= p q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n"
+          },
+          "model": {
+            "command_options": [
+              "-in",
+              "-smt2"
+            ],
+            "exit": 0,
+            "sha256": "d7f650123971c2e1c1e78e9763ef5cf11e3d9af2ee44e9c2aaba9ded0fbe32e8",
+            "stderr": "",
+            "stdout": "sat\n((x 0)\n (y 1)\n (p 0)\n (q 0)\n ((read 0) 0)\n ((read 1) 0)\n ((read 2) 0)\n ((read x) 0)\n ((read y) 0))\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (< x y))\n(assert (= p q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n(get-value (x y p q (read 0) (read 1) (read 2) (read x) (read y)))\n(exit)\n"
+          }
+        }
+      },
+      "wire": "(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (< x y))\n(assert (= p q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n"
+    },
+    "uf_only": {
+      "scope": [
+        "SMT-SHARED-FUNCTION-LIA-01",
+        "uf_only",
+        "satisfiability_of_assertions",
+        "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+        "QF_UF",
+        "8ebb6cd7a670688bf5c167846d89ce5e06e67a88f8d3ecdc51743f5f692298c6",
+        [
+          "x",
+          "y",
+          "p",
+          "q",
+          "(read x)",
+          "(read y)"
+        ]
+      ],
+      "scope_sha256": "61508eb3a6579a89d487a78189fad9a8d60e22d45a25247083ff44720fe11e78",
+      "solvers": {
+        "cvc5": {
+          "decision": {
+            "command_options": [
+              "--lang=smt2"
+            ],
+            "exit": 0,
+            "sha256": "fed4dbef89534799fffd8e589036c23e4242128c4fb22432d1ba4cb844068a23",
+            "stderr": "",
+            "stdout": "sat\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UF)\n(declare-sort Carrier 0)\n(declare-const x Carrier)\n(declare-const y Carrier)\n(declare-const p Carrier)\n(declare-const q Carrier)\n(declare-fun read (Carrier) Carrier)\n(assert (= p (read x)))\n(assert (= q (read y)))\n(assert (distinct p q))\n(check-sat)\n"
+          },
+          "model": {
+            "command_options": [
+              "--lang=smt2"
+            ],
+            "exit": 0,
+            "sha256": "d6a05ec936915ebc2fa3e661578d5280402d9232abae338cb96bbbd0da7b7d74",
+            "stderr": "",
+            "stdout": "sat\n((x (as @Carrier_0 Carrier)) (y (as @Carrier_1 Carrier)) (p (as @Carrier_2 Carrier)) (q (as @Carrier_3 Carrier)) ((read x) (as @Carrier_2 Carrier)) ((read y) (as @Carrier_3 Carrier)))\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UF)\n(declare-sort Carrier 0)\n(declare-const x Carrier)\n(declare-const y Carrier)\n(declare-const p Carrier)\n(declare-const q Carrier)\n(declare-fun read (Carrier) Carrier)\n(assert (= p (read x)))\n(assert (= q (read y)))\n(assert (distinct p q))\n(check-sat)\n(get-value (x y p q (read x) (read y)))\n(exit)\n"
+          }
+        },
+        "z3": {
+          "decision": {
+            "command_options": [
+              "-in",
+              "-smt2"
+            ],
+            "exit": 0,
+            "sha256": "fed4dbef89534799fffd8e589036c23e4242128c4fb22432d1ba4cb844068a23",
+            "stderr": "",
+            "stdout": "sat\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UF)\n(declare-sort Carrier 0)\n(declare-const x Carrier)\n(declare-const y Carrier)\n(declare-const p Carrier)\n(declare-const q Carrier)\n(declare-fun read (Carrier) Carrier)\n(assert (= p (read x)))\n(assert (= q (read y)))\n(assert (distinct p q))\n(check-sat)\n"
+          },
+          "model": {
+            "command_options": [
+              "-in",
+              "-smt2"
+            ],
+            "exit": 0,
+            "sha256": "d6a05ec936915ebc2fa3e661578d5280402d9232abae338cb96bbbd0da7b7d74",
+            "stderr": "",
+            "stdout": "sat\n((x Carrier!val!0)\n (y Carrier!val!2)\n (p Carrier!val!1)\n (q Carrier!val!3)\n ((read x) Carrier!val!1)\n ((read y) Carrier!val!3))\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UF)\n(declare-sort Carrier 0)\n(declare-const x Carrier)\n(declare-const y Carrier)\n(declare-const p Carrier)\n(declare-const q Carrier)\n(declare-fun read (Carrier) Carrier)\n(assert (= p (read x)))\n(assert (= q (read y)))\n(assert (distinct p q))\n(check-sat)\n(get-value (x y p q (read x) (read y)))\n(exit)\n"
+          }
+        }
+      },
+      "wire": "(set-logic QF_UF)\n(declare-sort Carrier 0)\n(declare-const x Carrier)\n(declare-const y Carrier)\n(declare-const p Carrier)\n(declare-const q Carrier)\n(declare-fun read (Carrier) Carrier)\n(assert (= p (read x)))\n(assert (= q (read y)))\n(assert (distinct p q))\n"
+    },
+    "without_reverse_order": {
+      "scope": [
+        "SMT-SHARED-FUNCTION-LIA-01",
+        "without_reverse_order",
+        "satisfiability_of_assertions",
+        "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+        "QF_UFLIA",
+        "6d30bc5c5c9d2812897022c1b80e5d65af5985eed70db83a946ad43e4f45ed78",
+        [
+          "x",
+          "y",
+          "p",
+          "q",
+          "(read 0)",
+          "(read 1)",
+          "(read 2)",
+          "(read x)",
+          "(read y)"
+        ]
+      ],
+      "scope_sha256": "954699f923c6bb3ff3cdc426e1c87b3d9f53a79e822e2b10db61bf6d05e6189b",
+      "solvers": {
+        "cvc5": {
+          "decision": {
+            "command_options": [
+              "--lang=smt2"
+            ],
+            "exit": 0,
+            "sha256": "b1374c4993418a65a4f65cc86d416465a03d4ce5b41da69d49f2cf8f2a21e56f",
+            "stderr": "",
+            "stdout": "sat\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n"
+          },
+          "model": {
+            "command_options": [
+              "--lang=smt2"
+            ],
+            "exit": 0,
+            "sha256": "3c674bb5e9e16659d2a71302d77a3ed2ffc774f168ce056f3d207d7f1519c095",
+            "stderr": "",
+            "stdout": "sat\n((x 0) (y 1) (p 0) (q 1) ((read 0) 0) ((read 1) 1) ((read 2) 1) ((read x) 0) ((read y) 1))\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n(get-value (x y p q (read 0) (read 1) (read 2) (read x) (read y)))\n(exit)\n"
+          }
+        },
+        "z3": {
+          "decision": {
+            "command_options": [
+              "-in",
+              "-smt2"
+            ],
+            "exit": 0,
+            "sha256": "b1374c4993418a65a4f65cc86d416465a03d4ce5b41da69d49f2cf8f2a21e56f",
+            "stderr": "",
+            "stdout": "sat\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n"
+          },
+          "model": {
+            "command_options": [
+              "-in",
+              "-smt2"
+            ],
+            "exit": 0,
+            "sha256": "3c674bb5e9e16659d2a71302d77a3ed2ffc774f168ce056f3d207d7f1519c095",
+            "stderr": "",
+            "stdout": "sat\n((x 0)\n (y 2)\n (p 0)\n (q 1)\n ((read 0) 0)\n ((read 1) 0)\n ((read 2) 1)\n ((read x) 0)\n ((read y) 1))\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n(get-value (x y p q (read 0) (read 1) (read 2) (read x) (read y)))\n(exit)\n"
+          }
+        }
+      },
+      "wire": "(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n"
+    },
+    "without_right_bridge": {
+      "scope": [
+        "SMT-SHARED-FUNCTION-LIA-01",
+        "without_right_bridge",
+        "satisfiability_of_assertions",
+        "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+        "QF_UFLIA",
+        "02133abfa9e900e12a1d649baf3a3256690958debaca2a1f323784bb970adddf",
+        [
+          "x",
+          "y",
+          "p",
+          "q",
+          "(read 0)",
+          "(read 1)",
+          "(read 2)",
+          "(read x)",
+          "(read y)"
+        ]
+      ],
+      "scope_sha256": "f69943d6ddb1da0565f3cea689a8642ec77d3dfa92526e0b5b7642b1bbd36de2",
+      "solvers": {
+        "cvc5": {
+          "decision": {
+            "command_options": [
+              "--lang=smt2"
+            ],
+            "exit": 0,
+            "sha256": "7e5960083c0592a3bf0ba24d1c3d0ff8b1216e87e8aceb2e367e88ab12adb015",
+            "stderr": "",
+            "stdout": "sat\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(check-sat)\n"
+          },
+          "model": {
+            "command_options": [
+              "--lang=smt2"
+            ],
+            "exit": 0,
+            "sha256": "ea21cdf279577a1ea1abe12740d54dcebb263951c772eca6652b9d65a9cf2563",
+            "stderr": "",
+            "stdout": "sat\n((x 0) (y 0) (p 0) (q 1) ((read 0) 0) ((read 1) 0) ((read 2) 0) ((read x) 0) ((read y) 0))\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(check-sat)\n(get-value (x y p q (read 0) (read 1) (read 2) (read x) (read y)))\n(exit)\n"
+          }
+        },
+        "z3": {
+          "decision": {
+            "command_options": [
+              "-in",
+              "-smt2"
+            ],
+            "exit": 0,
+            "sha256": "7e5960083c0592a3bf0ba24d1c3d0ff8b1216e87e8aceb2e367e88ab12adb015",
+            "stderr": "",
+            "stdout": "sat\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(check-sat)\n"
+          },
+          "model": {
+            "command_options": [
+              "-in",
+              "-smt2"
+            ],
+            "exit": 0,
+            "sha256": "ea21cdf279577a1ea1abe12740d54dcebb263951c772eca6652b9d65a9cf2563",
+            "stderr": "",
+            "stdout": "sat\n((x 0)\n (y 0)\n (p 0)\n (q 1)\n ((read 0) 0)\n ((read 1) 0)\n ((read 2) 0)\n ((read x) 0)\n ((read y) 0))\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(check-sat)\n(get-value (x y p q (read 0) (read 1) (read 2) (read x) (read y)))\n(exit)\n"
+          }
+        }
+      },
+      "wire": "(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n"
+    },
+    "without_strict_increase": {
+      "scope": [
+        "SMT-SHARED-FUNCTION-LIA-01",
+        "without_strict_increase",
+        "satisfiability_of_assertions",
+        "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+        "QF_UFLIA",
+        "b5c25a45638d548a93f0800abf9831d4fff30ea50178ef56601488381f642df7",
+        [
+          "x",
+          "y",
+          "p",
+          "q",
+          "(read 0)",
+          "(read 1)",
+          "(read 2)",
+          "(read x)",
+          "(read y)"
+        ]
+      ],
+      "scope_sha256": "9ff5f16b731be4352aac85d29477f0a8ffadf290faf95e0bde401dffffbdaca8",
+      "solvers": {
+        "cvc5": {
+          "decision": {
+            "command_options": [
+              "--lang=smt2"
+            ],
+            "exit": 0,
+            "sha256": "f09d19f7218457597e96e198f7b26660aa5fea62bda26237d46966444aedbf16",
+            "stderr": "",
+            "stdout": "sat\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= p q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n"
+          },
+          "model": {
+            "command_options": [
+              "--lang=smt2"
+            ],
+            "exit": 0,
+            "sha256": "46843d6d29b60afedf88963d638bbcdc7b8c2a5b41cce0664ebd6e3e44ffb595",
+            "stderr": "",
+            "stdout": "sat\n((x 0) (y 0) (p 0) (q 0) ((read 0) 0) ((read 1) 0) ((read 2) 0) ((read x) 0) ((read y) 0))\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= p q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n(get-value (x y p q (read 0) (read 1) (read 2) (read x) (read y)))\n(exit)\n"
+          }
+        },
+        "z3": {
+          "decision": {
+            "command_options": [
+              "-in",
+              "-smt2"
+            ],
+            "exit": 0,
+            "sha256": "f09d19f7218457597e96e198f7b26660aa5fea62bda26237d46966444aedbf16",
+            "stderr": "",
+            "stdout": "sat\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= p q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n"
+          },
+          "model": {
+            "command_options": [
+              "-in",
+              "-smt2"
+            ],
+            "exit": 0,
+            "sha256": "46843d6d29b60afedf88963d638bbcdc7b8c2a5b41cce0664ebd6e3e44ffb595",
+            "stderr": "",
+            "stdout": "sat\n((x 0)\n (y 0)\n (p 0)\n (q 0)\n ((read 0) 0)\n ((read 1) 0)\n ((read 2) 0)\n ((read x) 0)\n ((read y) 0))\n",
+            "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= p q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n(get-value (x y p q (read 0) (read 1) (read 2) (read x) (read y)))\n(exit)\n"
+          }
+        }
+      },
+      "wire": "(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= p q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n"
+    }
+  },
+  "controls": {
+    "cvc5": {
+      "resource_limit": {
+        "command_options": [
+          "--lang=smt2",
+          "--rlimit=1"
+        ],
+        "exit": 0,
+        "sha256": "1bdb9014600855fef198ffed9de9e67d73f32c1efb20db9ae56169931ec36f88",
+        "stderr": "",
+        "stdout": "unknown\n",
+        "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n"
+      },
+      "resource_reason": {
+        "command_options": [
+          "--lang=smt2",
+          "--rlimit=1"
+        ],
+        "exit": 0,
+        "sha256": "eafddae072826edd70688318e8fbaa6a6dd1f0120183e01502b5267bc5bba9f0",
+        "stderr": "",
+        "stdout": "unknown\n(:reason-unknown resourceout)\n",
+        "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n(get-info :reason-unknown)\n(exit)\n"
+      },
+      "wrong_bool_sort": {
+        "command_options": [
+          "--lang=smt2"
+        ],
+        "exit": 1,
+        "sha256": "e8307ec61e16404d9c2c79605d69a5edaecfb5196cf1fae285588fa89e7d7a87",
+        "stderr": "",
+        "stdout": "(error \"Parse Error: <stdin>:11.21: expecting an arithmetic subterm for arithmetic relation\")\n",
+        "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Bool)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n"
+      },
+      "wrong_nominal_sort": {
+        "command_options": [
+          "--lang=smt2"
+        ],
+        "exit": 1,
+        "sha256": "96ece1a08b79c5d0d2b4219b70875746108ee0079a3b8935a52c2e82859fd6a3",
+        "stderr": "",
+        "stdout": "(error \"Parse Error: <stdin>:12.21: expecting an arithmetic subterm for arithmetic relation\")\n",
+        "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-sort Wrong 0)\n(declare-const q Wrong)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n"
+      }
+    },
+    "z3": {
+      "resource_limit": {
+        "command_options": [
+          "-in",
+          "-smt2"
+        ],
+        "exit": 0,
+        "sha256": "3027156a886ae577c6447c902cf2afae42e5c6fc02ddc8040ff58f50af762ef2",
+        "stderr": "",
+        "stdout": "unknown\n",
+        "submitted": "(set-option :rlimit 1)\n(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n"
+      },
+      "resource_reason": {
+        "command_options": [
+          "-in",
+          "-smt2"
+        ],
+        "exit": 0,
+        "sha256": "ac3f51d1d0b9f3cb185ae351de72926fb1c0e22009d943e94cfaca5b114ea247",
+        "stderr": "",
+        "stdout": "unknown\n(:reason-unknown \"canceled\")\n",
+        "submitted": "(set-option :rlimit 1)\n(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Int)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n(get-info :reason-unknown)\n(exit)\n"
+      },
+      "wrong_bool_sort": {
+        "command_options": [
+          "-in",
+          "-smt2"
+        ],
+        "exit": 0,
+        "sha256": "e8307ec61e16404d9c2c79605d69a5edaecfb5196cf1fae285588fa89e7d7a87",
+        "stderr": "",
+        "stdout": "unsat\n",
+        "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-const q Bool)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n"
+      },
+      "wrong_nominal_sort": {
+        "command_options": [
+          "-in",
+          "-smt2"
+        ],
+        "exit": 1,
+        "sha256": "96ece1a08b79c5d0d2b4219b70875746108ee0079a3b8935a52c2e82859fd6a3",
+        "stderr": "",
+        "stdout": "(error \"line 12 column 20: Sort mismatch at argument #2 for function (declare-fun <= (Int Int) Bool) supplied sort is Wrong\")\n(error \"line 15 column 21: Sort mismatch at argument #2 for function (declare-fun <= (Int Int) Bool) supplied sort is Wrong\")\n(error \"line 17 column 21: Sorts Wrong and Int are incompatible\")\nsat\n",
+        "submitted": "(set-option :produce-models true)\n(set-logic QF_UFLIA)\n(declare-const x Int)\n(declare-const y Int)\n(declare-const p Int)\n(declare-sort Wrong 0)\n(declare-const q Wrong)\n(declare-fun read (Int) Int)\n(assert (and (<= 0 x) (<= x 2)))\n(assert (and (<= 0 y) (<= y 2)))\n(assert (and (<= 0 p) (<= p 2)))\n(assert (and (<= 0 q) (<= q 2)))\n(assert (<= x y))\n(assert (<= y x))\n(assert (<= (+ p 1) q))\n(assert (= p (read x)))\n(assert (= q (read y)))\n(check-sat)\n"
+      }
+    }
+  },
+  "exact_inputs": {
+    "check.py": "7b3e06616d8d8a0dee0f11bbcec37b9126aaeb87d319844aca5206fa31f81a97",
+    "diagnostic-addendum.json": "34a108dde4cb02ca8a5f12918cf19659e5c4f4d08cd804a419852f6fa7f29fb3",
+    "protocol.json": "ccf6fae18590be6eadb6ad35133bf7d50b2ad66a970509ce0bbe990cc3a73cad",
+    "queries.json": "7be87843d001a566ad559a424d7ed8cf8ab7b07f982d2fab80292123bdb7dbc8"
+  },
+  "tool_sha256": {
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "versions": {
+    "cvc5": "cvc5 1.4.2 [git 282d5e0 on branch HEAD]",
+    "z3": "Z3 version 4.13.3 - 64 bit"
+  }
+}

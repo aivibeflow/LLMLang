@@ -1,0 +1,1711 @@
+{
+  "counts_per_seed": {
+    "explicit_sidecar_locations": 378,
+    "negative_lookup_attempts": 168,
+    "negative_resolved_locations": 0,
+    "primary_locations": 378
+  },
+  "matched_locations": {
+    "direct_gnu_1": {
+      "addresses": [
+        4199056,
+        4199121,
+        4199200,
+        4199227,
+        4199264,
+        4199280,
+        4199361,
+        4199456,
+        4199463,
+        4199472,
+        4199477,
+        4199488,
+        4199501,
+        4199520,
+        4199529,
+        4199552,
+        4199581,
+        4199616,
+        4199755,
+        4199904,
+        4199946
+      ],
+      "locations": [
+        [
+          "package.rs",
+          77,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          78,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          85,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          92,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          634,
+          "llmlang_native::llmlang_initialize_runtime"
+        ],
+        [
+          "package.rs",
+          647,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          652,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          733,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          739,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ]
+      ],
+      "symbols": [
+        {
+          "address": 4199056,
+          "size": 131,
+          "symbol": "_ZN14llmlang_native14invoke_syscall17h14b71ae7e98ef231E"
+        },
+        {
+          "address": 4199200,
+          "size": 54,
+          "symbol": "_ZN14llmlang_native11raw_syscall17h77139fc1fe0b2a24E"
+        },
+        {
+          "address": 4199264,
+          "size": 1,
+          "symbol": "_ZN14llmlang_native26llmlang_initialize_runtime17h06f66c0917fa81d0E"
+        },
+        {
+          "address": 4199280,
+          "size": 162,
+          "symbol": "_ZN14llmlang_native13llmlang_entry17ha24874be44464797E"
+        },
+        {
+          "address": 4199456,
+          "size": 15,
+          "symbol": "rust_begin_unwind"
+        },
+        {
+          "address": 4199472,
+          "size": 11,
+          "symbol": "rust_eh_personality"
+        },
+        {
+          "address": 4199488,
+          "size": 27,
+          "symbol": "memcpy"
+        },
+        {
+          "address": 4199520,
+          "size": 18,
+          "symbol": "_ZN14llmlang_native12exit_process17h65a84860d111ec4eE"
+        },
+        {
+          "address": 4199552,
+          "size": 59,
+          "symbol": "_ZN14llmlang_native87llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc8817h9c83394a06b1ea6aE"
+        },
+        {
+          "address": 4199616,
+          "size": 279,
+          "symbol": "_ZN14llmlang_native12llmlang_main17hf4959ec1fee73852E"
+        },
+        {
+          "address": 4199904,
+          "size": 84,
+          "symbol": "_ZN14llmlang_native79llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded717h014c5fc12e809584E"
+        }
+      ]
+    },
+    "direct_gnu_2": {
+      "addresses": [
+        4199056,
+        4199121,
+        4199200,
+        4199227,
+        4199264,
+        4199280,
+        4199361,
+        4199456,
+        4199463,
+        4199472,
+        4199477,
+        4199488,
+        4199501,
+        4199520,
+        4199529,
+        4199552,
+        4199581,
+        4199616,
+        4199755,
+        4199904,
+        4199946
+      ],
+      "locations": [
+        [
+          "package.rs",
+          77,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          78,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          85,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          92,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          634,
+          "llmlang_native::llmlang_initialize_runtime"
+        ],
+        [
+          "package.rs",
+          647,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          652,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          733,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          739,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ]
+      ],
+      "symbols": [
+        {
+          "address": 4199056,
+          "size": 131,
+          "symbol": "_ZN14llmlang_native14invoke_syscall17h14b71ae7e98ef231E"
+        },
+        {
+          "address": 4199200,
+          "size": 54,
+          "symbol": "_ZN14llmlang_native11raw_syscall17h77139fc1fe0b2a24E"
+        },
+        {
+          "address": 4199264,
+          "size": 1,
+          "symbol": "_ZN14llmlang_native26llmlang_initialize_runtime17h06f66c0917fa81d0E"
+        },
+        {
+          "address": 4199280,
+          "size": 162,
+          "symbol": "_ZN14llmlang_native13llmlang_entry17ha24874be44464797E"
+        },
+        {
+          "address": 4199456,
+          "size": 15,
+          "symbol": "rust_begin_unwind"
+        },
+        {
+          "address": 4199472,
+          "size": 11,
+          "symbol": "rust_eh_personality"
+        },
+        {
+          "address": 4199488,
+          "size": 27,
+          "symbol": "memcpy"
+        },
+        {
+          "address": 4199520,
+          "size": 18,
+          "symbol": "_ZN14llmlang_native12exit_process17h65a84860d111ec4eE"
+        },
+        {
+          "address": 4199552,
+          "size": 59,
+          "symbol": "_ZN14llmlang_native87llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc8817h9c83394a06b1ea6aE"
+        },
+        {
+          "address": 4199616,
+          "size": 279,
+          "symbol": "_ZN14llmlang_native12llmlang_main17hf4959ec1fee73852E"
+        },
+        {
+          "address": 4199904,
+          "size": 84,
+          "symbol": "_ZN14llmlang_native79llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded717h014c5fc12e809584E"
+        }
+      ]
+    },
+    "direct_llvm_1": {
+      "addresses": [
+        4199056,
+        4199121,
+        4199200,
+        4199227,
+        4199264,
+        4199280,
+        4199361,
+        4199456,
+        4199463,
+        4199472,
+        4199477,
+        4199488,
+        4199501,
+        4199520,
+        4199529,
+        4199552,
+        4199581,
+        4199616,
+        4199755,
+        4199904,
+        4199946
+      ],
+      "locations": [
+        [
+          "package.rs",
+          77,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          78,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          85,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          92,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          634,
+          "llmlang_native::llmlang_initialize_runtime"
+        ],
+        [
+          "package.rs",
+          647,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          652,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          733,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          739,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ]
+      ],
+      "symbols": [
+        {
+          "address": 4199056,
+          "size": 131,
+          "symbol": "_ZN14llmlang_native14invoke_syscall17h14b71ae7e98ef231E"
+        },
+        {
+          "address": 4199200,
+          "size": 54,
+          "symbol": "_ZN14llmlang_native11raw_syscall17h77139fc1fe0b2a24E"
+        },
+        {
+          "address": 4199264,
+          "size": 1,
+          "symbol": "_ZN14llmlang_native26llmlang_initialize_runtime17h06f66c0917fa81d0E"
+        },
+        {
+          "address": 4199280,
+          "size": 162,
+          "symbol": "_ZN14llmlang_native13llmlang_entry17ha24874be44464797E"
+        },
+        {
+          "address": 4199456,
+          "size": 15,
+          "symbol": "rust_begin_unwind"
+        },
+        {
+          "address": 4199472,
+          "size": 11,
+          "symbol": "rust_eh_personality"
+        },
+        {
+          "address": 4199488,
+          "size": 27,
+          "symbol": "memcpy"
+        },
+        {
+          "address": 4199520,
+          "size": 18,
+          "symbol": "_ZN14llmlang_native12exit_process17h65a84860d111ec4eE"
+        },
+        {
+          "address": 4199552,
+          "size": 59,
+          "symbol": "_ZN14llmlang_native87llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc8817h9c83394a06b1ea6aE"
+        },
+        {
+          "address": 4199616,
+          "size": 279,
+          "symbol": "_ZN14llmlang_native12llmlang_main17hf4959ec1fee73852E"
+        },
+        {
+          "address": 4199904,
+          "size": 84,
+          "symbol": "_ZN14llmlang_native79llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded717h014c5fc12e809584E"
+        }
+      ]
+    },
+    "direct_llvm_2": {
+      "addresses": [
+        4199056,
+        4199121,
+        4199200,
+        4199227,
+        4199264,
+        4199280,
+        4199361,
+        4199456,
+        4199463,
+        4199472,
+        4199477,
+        4199488,
+        4199501,
+        4199520,
+        4199529,
+        4199552,
+        4199581,
+        4199616,
+        4199755,
+        4199904,
+        4199946
+      ],
+      "locations": [
+        [
+          "package.rs",
+          77,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          78,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          85,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          92,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          634,
+          "llmlang_native::llmlang_initialize_runtime"
+        ],
+        [
+          "package.rs",
+          647,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          652,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          733,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          739,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ]
+      ],
+      "symbols": [
+        {
+          "address": 4199056,
+          "size": 131,
+          "symbol": "_ZN14llmlang_native14invoke_syscall17h14b71ae7e98ef231E"
+        },
+        {
+          "address": 4199200,
+          "size": 54,
+          "symbol": "_ZN14llmlang_native11raw_syscall17h77139fc1fe0b2a24E"
+        },
+        {
+          "address": 4199264,
+          "size": 1,
+          "symbol": "_ZN14llmlang_native26llmlang_initialize_runtime17h06f66c0917fa81d0E"
+        },
+        {
+          "address": 4199280,
+          "size": 162,
+          "symbol": "_ZN14llmlang_native13llmlang_entry17ha24874be44464797E"
+        },
+        {
+          "address": 4199456,
+          "size": 15,
+          "symbol": "rust_begin_unwind"
+        },
+        {
+          "address": 4199472,
+          "size": 11,
+          "symbol": "rust_eh_personality"
+        },
+        {
+          "address": 4199488,
+          "size": 27,
+          "symbol": "memcpy"
+        },
+        {
+          "address": 4199520,
+          "size": 18,
+          "symbol": "_ZN14llmlang_native12exit_process17h65a84860d111ec4eE"
+        },
+        {
+          "address": 4199552,
+          "size": 59,
+          "symbol": "_ZN14llmlang_native87llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc8817h9c83394a06b1ea6aE"
+        },
+        {
+          "address": 4199616,
+          "size": 279,
+          "symbol": "_ZN14llmlang_native12llmlang_main17hf4959ec1fee73852E"
+        },
+        {
+          "address": 4199904,
+          "size": 84,
+          "symbol": "_ZN14llmlang_native79llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded717h014c5fc12e809584E"
+        }
+      ]
+    },
+    "gnu_fresh": {
+      "addresses": [
+        4199056,
+        4199121,
+        4199200,
+        4199227,
+        4199264,
+        4199280,
+        4199361,
+        4199456,
+        4199463,
+        4199472,
+        4199477,
+        4199488,
+        4199501,
+        4199520,
+        4199529,
+        4199552,
+        4199581,
+        4199616,
+        4199755,
+        4199904,
+        4199946
+      ],
+      "locations": [
+        [
+          "package.rs",
+          77,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          78,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          85,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          92,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          634,
+          "llmlang_native::llmlang_initialize_runtime"
+        ],
+        [
+          "package.rs",
+          647,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          652,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          733,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          739,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ]
+      ],
+      "symbols": [
+        {
+          "address": 4199056,
+          "size": 131,
+          "symbol": "_ZN14llmlang_native14invoke_syscall17h14b71ae7e98ef231E"
+        },
+        {
+          "address": 4199200,
+          "size": 54,
+          "symbol": "_ZN14llmlang_native11raw_syscall17h77139fc1fe0b2a24E"
+        },
+        {
+          "address": 4199264,
+          "size": 1,
+          "symbol": "_ZN14llmlang_native26llmlang_initialize_runtime17h06f66c0917fa81d0E"
+        },
+        {
+          "address": 4199280,
+          "size": 162,
+          "symbol": "_ZN14llmlang_native13llmlang_entry17ha24874be44464797E"
+        },
+        {
+          "address": 4199456,
+          "size": 15,
+          "symbol": "rust_begin_unwind"
+        },
+        {
+          "address": 4199472,
+          "size": 11,
+          "symbol": "rust_eh_personality"
+        },
+        {
+          "address": 4199488,
+          "size": 27,
+          "symbol": "memcpy"
+        },
+        {
+          "address": 4199520,
+          "size": 18,
+          "symbol": "_ZN14llmlang_native12exit_process17h65a84860d111ec4eE"
+        },
+        {
+          "address": 4199552,
+          "size": 59,
+          "symbol": "_ZN14llmlang_native87llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc8817h9c83394a06b1ea6aE"
+        },
+        {
+          "address": 4199616,
+          "size": 279,
+          "symbol": "_ZN14llmlang_native12llmlang_main17hf4959ec1fee73852E"
+        },
+        {
+          "address": 4199904,
+          "size": 84,
+          "symbol": "_ZN14llmlang_native79llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded717h014c5fc12e809584E"
+        }
+      ]
+    },
+    "gnu_initial": {
+      "addresses": [
+        4199056,
+        4199121,
+        4199200,
+        4199227,
+        4199264,
+        4199280,
+        4199361,
+        4199456,
+        4199463,
+        4199472,
+        4199477,
+        4199488,
+        4199501,
+        4199520,
+        4199529,
+        4199552,
+        4199581,
+        4199616,
+        4199755,
+        4199904,
+        4199946
+      ],
+      "locations": [
+        [
+          "package.rs",
+          77,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          78,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          85,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          92,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          634,
+          "llmlang_native::llmlang_initialize_runtime"
+        ],
+        [
+          "package.rs",
+          647,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          652,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          733,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          739,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ]
+      ],
+      "symbols": [
+        {
+          "address": 4199056,
+          "size": 131,
+          "symbol": "_ZN14llmlang_native14invoke_syscall17h14b71ae7e98ef231E"
+        },
+        {
+          "address": 4199200,
+          "size": 54,
+          "symbol": "_ZN14llmlang_native11raw_syscall17h77139fc1fe0b2a24E"
+        },
+        {
+          "address": 4199264,
+          "size": 1,
+          "symbol": "_ZN14llmlang_native26llmlang_initialize_runtime17h06f66c0917fa81d0E"
+        },
+        {
+          "address": 4199280,
+          "size": 162,
+          "symbol": "_ZN14llmlang_native13llmlang_entry17ha24874be44464797E"
+        },
+        {
+          "address": 4199456,
+          "size": 15,
+          "symbol": "rust_begin_unwind"
+        },
+        {
+          "address": 4199472,
+          "size": 11,
+          "symbol": "rust_eh_personality"
+        },
+        {
+          "address": 4199488,
+          "size": 27,
+          "symbol": "memcpy"
+        },
+        {
+          "address": 4199520,
+          "size": 18,
+          "symbol": "_ZN14llmlang_native12exit_process17h65a84860d111ec4eE"
+        },
+        {
+          "address": 4199552,
+          "size": 59,
+          "symbol": "_ZN14llmlang_native87llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc8817h9c83394a06b1ea6aE"
+        },
+        {
+          "address": 4199616,
+          "size": 279,
+          "symbol": "_ZN14llmlang_native12llmlang_main17hf4959ec1fee73852E"
+        },
+        {
+          "address": 4199904,
+          "size": 84,
+          "symbol": "_ZN14llmlang_native79llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded717h014c5fc12e809584E"
+        }
+      ]
+    },
+    "gnu_repeat": {
+      "addresses": [
+        4199056,
+        4199121,
+        4199200,
+        4199227,
+        4199264,
+        4199280,
+        4199361,
+        4199456,
+        4199463,
+        4199472,
+        4199477,
+        4199488,
+        4199501,
+        4199520,
+        4199529,
+        4199552,
+        4199581,
+        4199616,
+        4199755,
+        4199904,
+        4199946
+      ],
+      "locations": [
+        [
+          "package.rs",
+          77,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          78,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          85,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          92,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          634,
+          "llmlang_native::llmlang_initialize_runtime"
+        ],
+        [
+          "package.rs",
+          647,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          652,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          733,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          739,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ]
+      ],
+      "symbols": [
+        {
+          "address": 4199056,
+          "size": 131,
+          "symbol": "_ZN14llmlang_native14invoke_syscall17h14b71ae7e98ef231E"
+        },
+        {
+          "address": 4199200,
+          "size": 54,
+          "symbol": "_ZN14llmlang_native11raw_syscall17h77139fc1fe0b2a24E"
+        },
+        {
+          "address": 4199264,
+          "size": 1,
+          "symbol": "_ZN14llmlang_native26llmlang_initialize_runtime17h06f66c0917fa81d0E"
+        },
+        {
+          "address": 4199280,
+          "size": 162,
+          "symbol": "_ZN14llmlang_native13llmlang_entry17ha24874be44464797E"
+        },
+        {
+          "address": 4199456,
+          "size": 15,
+          "symbol": "rust_begin_unwind"
+        },
+        {
+          "address": 4199472,
+          "size": 11,
+          "symbol": "rust_eh_personality"
+        },
+        {
+          "address": 4199488,
+          "size": 27,
+          "symbol": "memcpy"
+        },
+        {
+          "address": 4199520,
+          "size": 18,
+          "symbol": "_ZN14llmlang_native12exit_process17h65a84860d111ec4eE"
+        },
+        {
+          "address": 4199552,
+          "size": 59,
+          "symbol": "_ZN14llmlang_native87llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc8817h9c83394a06b1ea6aE"
+        },
+        {
+          "address": 4199616,
+          "size": 279,
+          "symbol": "_ZN14llmlang_native12llmlang_main17hf4959ec1fee73852E"
+        },
+        {
+          "address": 4199904,
+          "size": 84,
+          "symbol": "_ZN14llmlang_native79llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded717h014c5fc12e809584E"
+        }
+      ]
+    },
+    "llvm_fresh": {
+      "addresses": [
+        4199056,
+        4199121,
+        4199200,
+        4199227,
+        4199264,
+        4199280,
+        4199361,
+        4199456,
+        4199463,
+        4199472,
+        4199477,
+        4199488,
+        4199501,
+        4199520,
+        4199529,
+        4199552,
+        4199581,
+        4199616,
+        4199755,
+        4199904,
+        4199946
+      ],
+      "locations": [
+        [
+          "package.rs",
+          77,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          78,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          85,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          92,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          634,
+          "llmlang_native::llmlang_initialize_runtime"
+        ],
+        [
+          "package.rs",
+          647,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          652,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          733,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          739,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ]
+      ],
+      "symbols": [
+        {
+          "address": 4199056,
+          "size": 131,
+          "symbol": "_ZN14llmlang_native14invoke_syscall17h14b71ae7e98ef231E"
+        },
+        {
+          "address": 4199200,
+          "size": 54,
+          "symbol": "_ZN14llmlang_native11raw_syscall17h77139fc1fe0b2a24E"
+        },
+        {
+          "address": 4199264,
+          "size": 1,
+          "symbol": "_ZN14llmlang_native26llmlang_initialize_runtime17h06f66c0917fa81d0E"
+        },
+        {
+          "address": 4199280,
+          "size": 162,
+          "symbol": "_ZN14llmlang_native13llmlang_entry17ha24874be44464797E"
+        },
+        {
+          "address": 4199456,
+          "size": 15,
+          "symbol": "rust_begin_unwind"
+        },
+        {
+          "address": 4199472,
+          "size": 11,
+          "symbol": "rust_eh_personality"
+        },
+        {
+          "address": 4199488,
+          "size": 27,
+          "symbol": "memcpy"
+        },
+        {
+          "address": 4199520,
+          "size": 18,
+          "symbol": "_ZN14llmlang_native12exit_process17h65a84860d111ec4eE"
+        },
+        {
+          "address": 4199552,
+          "size": 59,
+          "symbol": "_ZN14llmlang_native87llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc8817h9c83394a06b1ea6aE"
+        },
+        {
+          "address": 4199616,
+          "size": 279,
+          "symbol": "_ZN14llmlang_native12llmlang_main17hf4959ec1fee73852E"
+        },
+        {
+          "address": 4199904,
+          "size": 84,
+          "symbol": "_ZN14llmlang_native79llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded717h014c5fc12e809584E"
+        }
+      ]
+    },
+    "llvm_retained": {
+      "addresses": [
+        4199056,
+        4199121,
+        4199200,
+        4199227,
+        4199264,
+        4199280,
+        4199361,
+        4199456,
+        4199463,
+        4199472,
+        4199477,
+        4199488,
+        4199501,
+        4199520,
+        4199529,
+        4199552,
+        4199581,
+        4199616,
+        4199755,
+        4199904,
+        4199946
+      ],
+      "locations": [
+        [
+          "package.rs",
+          77,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          78,
+          "llmlang_native::invoke_syscall"
+        ],
+        [
+          "package.rs",
+          85,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          92,
+          "llmlang_native::raw_syscall"
+        ],
+        [
+          "package.rs",
+          634,
+          "llmlang_native::llmlang_initialize_runtime"
+        ],
+        [
+          "package.rs",
+          647,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          652,
+          "llmlang_native::llmlang_entry"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          660,
+          "rust_begin_unwind"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          668,
+          "rust_eh_personality"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          676,
+          "memcpy"
+        ],
+        [
+          "package.rs",
+          733,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          739,
+          "llmlang_native::exit_process"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_main"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ],
+        [
+          "package.rs",
+          744,
+          "llmlang_native::llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7"
+        ]
+      ],
+      "symbols": [
+        {
+          "address": 4199056,
+          "size": 131,
+          "symbol": "_ZN14llmlang_native14invoke_syscall17h14b71ae7e98ef231E"
+        },
+        {
+          "address": 4199200,
+          "size": 54,
+          "symbol": "_ZN14llmlang_native11raw_syscall17h77139fc1fe0b2a24E"
+        },
+        {
+          "address": 4199264,
+          "size": 1,
+          "symbol": "_ZN14llmlang_native26llmlang_initialize_runtime17h06f66c0917fa81d0E"
+        },
+        {
+          "address": 4199280,
+          "size": 162,
+          "symbol": "_ZN14llmlang_native13llmlang_entry17ha24874be44464797E"
+        },
+        {
+          "address": 4199456,
+          "size": 15,
+          "symbol": "rust_begin_unwind"
+        },
+        {
+          "address": 4199472,
+          "size": 11,
+          "symbol": "rust_eh_personality"
+        },
+        {
+          "address": 4199488,
+          "size": 27,
+          "symbol": "memcpy"
+        },
+        {
+          "address": 4199520,
+          "size": 18,
+          "symbol": "_ZN14llmlang_native12exit_process17h65a84860d111ec4eE"
+        },
+        {
+          "address": 4199552,
+          "size": 59,
+          "symbol": "_ZN14llmlang_native87llmlang_syscall_write__964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc8817h9c83394a06b1ea6aE"
+        },
+        {
+          "address": 4199616,
+          "size": 279,
+          "symbol": "_ZN14llmlang_native12llmlang_main17hf4959ec1fee73852E"
+        },
+        {
+          "address": 4199904,
+          "size": 84,
+          "symbol": "_ZN14llmlang_native79llmlang_source_19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded717h014c5fc12e809584E"
+        }
+      ]
+    }
+  }
+}

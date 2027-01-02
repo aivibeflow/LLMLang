@@ -1,0 +1,298 @@
+{
+  "baseline": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+  "bodies_sha256": "1326462582898ea6b4c5aae776556fad7bc24c601315da180b8929c3df61e1ac",
+  "ordinary": {
+    "reference": {
+      "assertions": "(define-fun max_usize () Int 18446744073709551615)\n        (declare-const len Int)\n        (declare-const cursor Int)\n        (declare-const calls Int)\n        (declare-const bytes (Array Int (_ BitVec 8))) (declare-const needle (_ BitVec 8))\n        (declare-const yielded (Array Int Bool))\n        (declare-const indices (Array Int Int))\n        (assert (and (<= 0 len) (<= len max_usize)))\n        (assert (or (and true  (not (<= 0 max_usize)))\n(and true  (not (and (<= 0 0) (<= 0 len) (= 0 0) (forall ((j Int)) (=> (and (<= 0 j) (< j 0))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (and (<= 0 cursor) (< cursor len))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (= (select bytes cursor) needle) (not (and (<= 0 cursor) (< cursor len) (= (+ calls 1) (+ cursor 1))\n                 (= (select (store indices calls cursor) cursor) cursor) (= (select bytes cursor) needle) (forall ((j Int)) (=> (and (<= 0 j) (< j cursor))\n                 (and true (= (select (store indices calls cursor) j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (<= 1 max_usize)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (<= (+ cursor 1) max_usize)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (and (<= 0 (+ cursor 1)) (<= (+ cursor 1) len) (= (+ calls 1) (+ cursor 1)) (forall ((j Int)) (=> (and (<= 0 j) (< j (+ calls 1)))\n                 (and true (= (select (store indices calls cursor) j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (> (+ cursor 1) cursor)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (not (< cursor len)) (not (and (= calls len) (forall ((j Int)) (=> (and (<= 0 j) (< j len))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle))))))))))",
+      "contract": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+      "implementation": "92393a1195a5c28ed2637f49e08fa837a85508c86706fd42ac58521af22d1e4a",
+      "obligation_rows": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "92393a1195a5c28ed2637f49e08fa837a85508c86706fd42ac58521af22d1e4a",
+            "kind": "body_conformance",
+            "obligation_hash": "867cdc82082ccf158e4c4e3b7a99be90d85195e8eca9d5a613eaeb26e3d7c71e",
+            "verification_context_hash": "3812097e550e20f58ae543a20f9bc12857b40f9d0577eca65a0094db6fede011"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "92393a1195a5c28ed2637f49e08fa837a85508c86706fd42ac58521af22d1e4a",
+            "kind": "body_conformance",
+            "obligation_hash": "bceb79a831547c97f908e85b7692ad8873ea7a972cf6390d99c400515c07f637",
+            "verification_context_hash": "a1e000bc1b5af2a9dd7ba2d4b7449c6feb7220c62f84dc2315ee0fd2a12c4d4d"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "92393a1195a5c28ed2637f49e08fa837a85508c86706fd42ac58521af22d1e4a",
+            "kind": "public_refinement",
+            "obligation_hash": "dde87fd309455c937b85be4855355cbf934f44340503ff8242f4dc6e264624f1",
+            "public_contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+            "verification_context_hash": "d6d3c900ce7a9331ead3f1ef40bd46680ec4cdd7f533b57a82055c03054c8c96"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "public_disposition": "published",
+      "sequence_rows": [
+        {
+          "contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+          "history_query_digest": "abad8e8ae90819bf22af437d84d115cb6833c01f31a774b14b63079e84c0a48e",
+          "implementation_hash": "92393a1195a5c28ed2637f49e08fa837a85508c86706fd42ac58521af22d1e4a",
+          "kind": "body_conformance",
+          "predicate": "first_byte(bytes, needle)",
+          "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693",
+          "solver_check": true,
+          "status": "VERIFIED"
+        },
+        {
+          "contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+          "implementation_hash": "92393a1195a5c28ed2637f49e08fa837a85508c86706fd42ac58521af22d1e4a",
+          "interface_hash": "e87dbc3f9b81a598981e9fb545d898dc1fff0e8c6d21ab978b27b6195f1085e5",
+          "kind": "public_refinement",
+          "predicate": "first_byte(bytes, needle)",
+          "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693",
+          "solver_check": false,
+          "status": "VERIFIED"
+        }
+      ],
+      "source": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] == needle { return Some(index); }\n        index = index + 1;\n    }\n    None\n}",
+      "status": "VERIFIED",
+      "unsupported": []
+    },
+    "skipped_byte": {
+      "assertions": "(define-fun max_usize () Int 18446744073709551615)\n        (declare-const len Int)\n        (declare-const cursor Int)\n        (declare-const calls Int)\n        (declare-const bytes (Array Int (_ BitVec 8))) (declare-const needle (_ BitVec 8))\n        (declare-const yielded (Array Int Bool))\n        (declare-const indices (Array Int Int))\n        (assert (and (<= 0 len) (<= len max_usize)))\n        (assert (or (and true  (not (<= 0 max_usize)))\n(and true  (not (and (<= 0 0) (<= 0 len) (= 0 0) (forall ((j Int)) (=> (and (<= 0 j) (< j 0))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (and (<= 0 cursor) (< cursor len))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (= (select bytes cursor) needle) (not (and (<= 0 cursor) (< cursor len) (= (+ calls 1) (+ cursor 1))\n                 (= (select (store indices calls cursor) cursor) cursor) (= (select bytes cursor) needle) (forall ((j Int)) (=> (and (<= 0 j) (< j cursor))\n                 (and true (= (select (store indices calls cursor) j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (<= 2 max_usize)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (<= (+ cursor 2) max_usize)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (and (<= 0 (+ cursor 2)) (<= (+ cursor 2) len) (= (+ calls 1) (+ cursor 2)) (forall ((j Int)) (=> (and (<= 0 j) (< j (+ calls 1)))\n                 (and true (= (select (store indices calls cursor) j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (> (+ cursor 2) cursor)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (not (< cursor len)) (not (and (= calls len) (forall ((j Int)) (=> (and (<= 0 j) (< j len))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle))))))))))",
+      "contract": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+      "implementation": "cae43714f9c226a8df9a8a3c385f56111e51d65498c1fc3636c689f892f0ab08",
+      "obligation_rows": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "cae43714f9c226a8df9a8a3c385f56111e51d65498c1fc3636c689f892f0ab08",
+            "kind": "body_conformance",
+            "obligation_hash": "f048b85d8bec79d86eece53c2cb6da15e540380d970dfd6d5e6e0450a8b6d82c",
+            "verification_context_hash": "6522a6121b81cb7646d0ef0ff95af472428c938897d8049b1357b356f52d5229"
+          },
+          "status": "UNKNOWN"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "cae43714f9c226a8df9a8a3c385f56111e51d65498c1fc3636c689f892f0ab08",
+            "kind": "public_refinement",
+            "obligation_hash": "5a7aeafa546b2ec60cbebf94b7eb1660beac97bba579cc5f45ff5583c9904ad6",
+            "public_contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+            "verification_context_hash": "ebbeaf967d9b30141b9b5d53dd4fd12a4a24d0eaada90ba2eea654248bb66c74"
+          },
+          "status": "UNKNOWN"
+        }
+      ],
+      "public_disposition": "VerificationFailed",
+      "sequence_rows": [
+        {
+          "contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+          "history_query_digest": "d7f1c160eeabea2888448ad01a25f9c91f3bb73855da3561a405cd39ac98039e",
+          "implementation_hash": "cae43714f9c226a8df9a8a3c385f56111e51d65498c1fc3636c689f892f0ab08",
+          "kind": "body_conformance",
+          "predicate": "first_byte(bytes, needle)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693",
+          "solver_check": true,
+          "status": "UNKNOWN"
+        },
+        {
+          "contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+          "implementation_hash": "cae43714f9c226a8df9a8a3c385f56111e51d65498c1fc3636c689f892f0ab08",
+          "interface_hash": "782bc40a71d8f144dcd4fcfba00658914ec88ad11959ed7ba2fe7ce41e1fc129",
+          "kind": "public_refinement",
+          "predicate": "first_byte(bytes, needle)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693",
+          "solver_check": false,
+          "status": "UNKNOWN"
+        }
+      ],
+      "source": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] == needle { return Some(index); }\n        index = index + 2;\n    }\n    None\n}",
+      "status": "UNKNOWN",
+      "unsupported": []
+    },
+    "unsupported_needle_expression": {
+      "assertions": null,
+      "contract": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+      "implementation": "0699cf6b8be38e4469eb7a5c61dec48bde5a7531ee66638aa1ba3afb902cabe9",
+      "obligation_rows": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "0699cf6b8be38e4469eb7a5c61dec48bde5a7531ee66638aa1ba3afb902cabe9",
+            "kind": "body_conformance",
+            "obligation_hash": "e1be42e6c2ec88e244b7ed4a521286acdb78817e533b3da7c6def3dde713a24d",
+            "verification_context_hash": "536654667e7c868a3ff311937a0c310f8d4ea942ac5dea8659b40f55266e12c6"
+          },
+          "status": "UNSUPPORTED"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "0699cf6b8be38e4469eb7a5c61dec48bde5a7531ee66638aa1ba3afb902cabe9",
+            "kind": "public_refinement",
+            "obligation_hash": "0e133ee1a5d8497ab1ad08b3033cab267a02a5b9eca9e454563d736dffaf0f6e",
+            "public_contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+            "verification_context_hash": "576d6f1e03ed72b6006cd5f1b4b6c84db627bbd77dabae8c8d7df65a3d684647"
+          },
+          "status": "UNSUPPORTED"
+        }
+      ],
+      "public_disposition": "VerificationFailed",
+      "sequence_rows": [],
+      "source": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] == needle + 0u8 { return Some(index); }\n        index = index + 1;\n    }\n    None\n}",
+      "status": "UNSUPPORTED",
+      "unsupported": [
+        {
+          "contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+          "implementation_hash": "0699cf6b8be38e4469eb7a5c61dec48bde5a7531ee66638aa1ba3afb902cabe9",
+          "kind": "body_conformance",
+          "reason": "the verifier has no model for this callable signature and body"
+        },
+        {
+          "contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+          "implementation_hash": "0699cf6b8be38e4469eb7a5c61dec48bde5a7531ee66638aa1ba3afb902cabe9",
+          "interface_hash": "e2df6816f86cb703ed318ceba8c124710362f39169a7bb61cdc3e74bd258e822",
+          "kind": "public_refinement",
+          "reason": "the verifier has no model for this callable signature and body"
+        }
+      ]
+    },
+    "wrong_comparison": {
+      "assertions": "(define-fun max_usize () Int 18446744073709551615)\n        (declare-const len Int)\n        (declare-const cursor Int)\n        (declare-const calls Int)\n        (declare-const bytes (Array Int (_ BitVec 8))) (declare-const needle (_ BitVec 8))\n        (declare-const yielded (Array Int Bool))\n        (declare-const indices (Array Int Int))\n        (assert (and (<= 0 len) (<= len max_usize)))\n        (assert (or (and true  (not (<= 0 max_usize)))\n(and true  (not (and (<= 0 0) (<= 0 len) (= 0 0) (forall ((j Int)) (=> (and (<= 0 j) (< j 0))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (and (<= 0 cursor) (< cursor len))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (and (<= 0 cursor) (< cursor len) (= (+ calls 1) (+ cursor 1))\n                 (= (select (store indices calls cursor) cursor) cursor) (= (select bytes cursor) needle) (forall ((j Int)) (=> (and (<= 0 j) (< j cursor))\n                 (and true (= (select (store indices calls cursor) j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (not (= (select bytes cursor) needle))) (not (<= 1 max_usize)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (not (= (select bytes cursor) needle))) (not (<= (+ cursor 1) max_usize)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (not (= (select bytes cursor) needle))) (not (and (<= 0 (+ cursor 1)) (<= (+ cursor 1) len) (= (+ calls 1) (+ cursor 1)) (forall ((j Int)) (=> (and (<= 0 j) (< j (+ calls 1)))\n                 (and true (= (select (store indices calls cursor) j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (not (= (select bytes cursor) needle))) (not (> (+ cursor 1) cursor)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (not (< cursor len)) (not (and (= calls len) (forall ((j Int)) (=> (and (<= 0 j) (< j len))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle))))))))))",
+      "contract": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+      "implementation": "df0e92a5bc1e73a859b8f2ab65f963f58f42e54fe0c539cf6129717cf4bb0eda",
+      "obligation_rows": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "df0e92a5bc1e73a859b8f2ab65f963f58f42e54fe0c539cf6129717cf4bb0eda",
+            "kind": "body_conformance",
+            "obligation_hash": "2ee5d01eb12166113893cce35f4279a6e2fbb6302c5cb36e2b768edbeba6e242",
+            "verification_context_hash": "26d59516b342904746d356a098c12949a77cccaf90b1d5d98fba113fa5b4a378"
+          },
+          "status": "UNKNOWN"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "df0e92a5bc1e73a859b8f2ab65f963f58f42e54fe0c539cf6129717cf4bb0eda",
+            "kind": "public_refinement",
+            "obligation_hash": "09c105cdd15a25a5d19790c1d73eef3a94e89a50ad5715b915d64afc1ecc0d5e",
+            "public_contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+            "verification_context_hash": "d56df57532c459019f1bba2e190435207cb24ac5926cb090dccd69eca8cb3f66"
+          },
+          "status": "UNKNOWN"
+        }
+      ],
+      "public_disposition": "VerificationFailed",
+      "sequence_rows": [
+        {
+          "contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+          "history_query_digest": "5eed92d566e548e3f7cabaf5a319701d1fc39bf097c84551f4f10d00d92779a9",
+          "implementation_hash": "df0e92a5bc1e73a859b8f2ab65f963f58f42e54fe0c539cf6129717cf4bb0eda",
+          "kind": "body_conformance",
+          "predicate": "first_byte(bytes, needle)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693",
+          "solver_check": true,
+          "status": "UNKNOWN"
+        },
+        {
+          "contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+          "implementation_hash": "df0e92a5bc1e73a859b8f2ab65f963f58f42e54fe0c539cf6129717cf4bb0eda",
+          "interface_hash": "e0359034d6d5762526687d7a6e298c4f28b1f0fb3ba6dc014e1014cbe851940c",
+          "kind": "public_refinement",
+          "predicate": "first_byte(bytes, needle)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693",
+          "solver_check": false,
+          "status": "UNKNOWN"
+        }
+      ],
+      "source": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] != needle { return Some(index); }\n        index = index + 1;\n    }\n    None\n}",
+      "status": "UNKNOWN",
+      "unsupported": []
+    },
+    "wrong_position": {
+      "assertions": "(define-fun max_usize () Int 18446744073709551615)\n        (declare-const len Int)\n        (declare-const cursor Int)\n        (declare-const calls Int)\n        (declare-const bytes (Array Int (_ BitVec 8))) (declare-const needle (_ BitVec 8))\n        (declare-const yielded (Array Int Bool))\n        (declare-const indices (Array Int Int))\n        (assert (and (<= 0 len) (<= len max_usize)))\n        (assert (or (and true  (not (<= 0 max_usize)))\n(and true  (not (and (<= 0 0) (<= 0 len) (= 0 0) (forall ((j Int)) (=> (and (<= 0 j) (< j 0))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (and (<= 0 cursor) (< cursor len))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (= (select bytes cursor) needle) (not (<= 1 max_usize)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (= (select bytes cursor) needle) (not (<= (+ cursor 1) max_usize)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (= (select bytes cursor) needle) (not (and (<= 0 (+ cursor 1)) (< (+ cursor 1) len) (= (+ calls 1) (+ (+ cursor 1) 1))\n                 (= (select (store indices calls cursor) (+ cursor 1)) (+ cursor 1)) (= (select bytes (+ cursor 1)) needle) (forall ((j Int)) (=> (and (<= 0 j) (< j (+ cursor 1)))\n                 (and true (= (select (store indices calls cursor) j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (<= 1 max_usize)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (<= (+ cursor 1) max_usize)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (and (<= 0 (+ cursor 1)) (<= (+ cursor 1) len) (= (+ calls 1) (+ cursor 1)) (forall ((j Int)) (=> (and (<= 0 j) (< j (+ calls 1)))\n                 (and true (= (select (store indices calls cursor) j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (> (+ cursor 1) cursor)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (not (< cursor len)) (not (and (= calls len) (forall ((j Int)) (=> (and (<= 0 j) (< j len))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle))))))))))",
+      "contract": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+      "implementation": "1efd49c25e8b9277bb8718d3526842eae57592fd7b87de34b4b66234c87c1934",
+      "obligation_rows": [
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "1efd49c25e8b9277bb8718d3526842eae57592fd7b87de34b4b66234c87c1934",
+            "kind": "body_conformance",
+            "obligation_hash": "7fd0ec1de5d13aef726e209d0c12d7759e08e970f0ebf8458fd0fb4edd6b0e34",
+            "verification_context_hash": "30da10227af6b3bba038799c51354dda1e0f61df5dc274f9d161b1a9c0a0cf10"
+          },
+          "status": "UNKNOWN"
+        },
+        {
+          "certificate": null,
+          "obligation": {
+            "caller_impl_hash": "1efd49c25e8b9277bb8718d3526842eae57592fd7b87de34b4b66234c87c1934",
+            "kind": "public_refinement",
+            "obligation_hash": "905de1c99ecd794e230aa31cb916ba7831d17273f90107f27bae3b89fb857e28",
+            "public_contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+            "verification_context_hash": "d7a0feda7ad80778fd649f131ec5d7753324741d445b366de6069a59e126db1b"
+          },
+          "status": "UNKNOWN"
+        }
+      ],
+      "public_disposition": "VerificationFailed",
+      "sequence_rows": [
+        {
+          "contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+          "history_query_digest": "6f3f201297a5452c76a7db38e692ab406bba51de16b9b216b8cac9b99da3a926",
+          "implementation_hash": "1efd49c25e8b9277bb8718d3526842eae57592fd7b87de34b4b66234c87c1934",
+          "kind": "body_conformance",
+          "predicate": "first_byte(bytes, needle)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693",
+          "solver_check": true,
+          "status": "UNKNOWN"
+        },
+        {
+          "contract_hash": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+          "implementation_hash": "1efd49c25e8b9277bb8718d3526842eae57592fd7b87de34b4b66234c87c1934",
+          "interface_hash": "4e8db0e57b2e15c1017368384503fda65210848b1c76311f5b7752550db5aec0",
+          "kind": "public_refinement",
+          "predicate": "first_byte(bytes, needle)",
+          "reason": "a verification condition has a countermodel",
+          "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693",
+          "solver_check": false,
+          "status": "UNKNOWN"
+        }
+      ],
+      "source": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] == needle { return Some(index + 1); }\n        index = index + 1;\n    }\n    None\n}",
+      "status": "UNKNOWN",
+      "unsupported": []
+    }
+  },
+  "protocol_sha256": "e03c053cbf1021c1372ea35e583075ab8cf5bd191f4c924924de83d59b77d9ee",
+  "python": "3.12.14",
+  "runner_sha256": "48c20d9a87226ea6f807e8fc56e1dc7829c6047752eb400d0ab8262f7af70fed",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "source_sha256": {
+    "draft/build/server/stdlib_io_packages.py": "50cb96eaba2a2d05913b348b347ce3df9a0671ece180cf3b76888014f410fd3f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/owned_c_string_target.py": "df01195a262b3ee85aea67a4a41fe49477e2ac4d3d9aee05b1e6a1387fc125bb",
+    "draft/build/server/tests/package_certificates_target.py": "f289bf780b590c079b457ce6d885d0c41085b35cd33f46be1831adcf6c275ffc",
+    "draft/src/server/boolean_certificates.rs": "4727c8640fbbd309aeb589b6636764ebe5ef3d1f905299d6381ea1f0072349dd",
+    "draft/src/server/sequence_proof.rs": "634cbf034277d20bcf876dec9a1782157585583d64673cfa3191101038487439"
+  },
+  "z3_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+}

@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    let mut i = 0i64;\n    while i < n {\n        unsafe { *c_offset(saved, i) = *c_offset(data, src + i); }\n        i += 1i64;\n    }\n    i = 0i64;\n    while i < n {\n        unsafe { *c_offset(data, dst + i) = *c_offset(saved, i); }\n        i += 1i64;\n    }\n    0i32\n}\n"
+}

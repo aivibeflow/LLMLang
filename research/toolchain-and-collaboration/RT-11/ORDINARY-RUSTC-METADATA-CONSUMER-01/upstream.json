@@ -1,0 +1,38 @@
+{
+  "rustc_data_structures/src/fingerprint.rs": {
+    "sha256": "498ed51419f4fcbd8e7915b810e3b6de3b6a52d96924e8453c71fabe9870bb91",
+    "url": "https://github.com/rust-lang/rust/blob/4eb161250e340c8f48f66e2b929ef4a5bed7c181/compiler/rustc_data_structures/src/fingerprint.rs"
+  },
+  "rustc_data_structures/src/svh.rs": {
+    "sha256": "0068e909ab412dc517130022ef75e7b153c8a5405c523472f03a783dd84813e6",
+    "url": "https://github.com/rust-lang/rust/blob/4eb161250e340c8f48f66e2b929ef4a5bed7c181/compiler/rustc_data_structures/src/svh.rs"
+  },
+  "rustc_metadata/src/locator.rs": {
+    "sha256": "199f1c9e9187d92539742eb8558d6e75b8bb660f276c92b95240ea8e0189232f",
+    "url": "https://github.com/rust-lang/rust/blob/4eb161250e340c8f48f66e2b929ef4a5bed7c181/compiler/rustc_metadata/src/locator.rs"
+  },
+  "rustc_metadata/src/rmeta/decoder.rs": {
+    "sha256": "48b8d5d0ea01d3657d367364196d02e6c7f81e6cabad818e0dd83bf7ceed7e05",
+    "url": "https://github.com/rust-lang/rust/blob/4eb161250e340c8f48f66e2b929ef4a5bed7c181/compiler/rustc_metadata/src/rmeta/decoder.rs"
+  },
+  "rustc_metadata/src/rmeta/encoder.rs": {
+    "sha256": "7f722be840cea74171105825a92a699deb9b32140cabb197746154f3dfebdc01",
+    "url": "https://github.com/rust-lang/rust/blob/4eb161250e340c8f48f66e2b929ef4a5bed7c181/compiler/rustc_metadata/src/rmeta/encoder.rs"
+  },
+  "rustc_metadata/src/rmeta/mod.rs": {
+    "sha256": "c176703cc646b5bd0980c00ca839f5565740a126ff0fce5a6ff0d9843d57f111",
+    "url": "https://github.com/rust-lang/rust/blob/4eb161250e340c8f48f66e2b929ef4a5bed7c181/compiler/rustc_metadata/src/rmeta/mod.rs"
+  },
+  "rustc_serialize/src/opaque.rs": {
+    "sha256": "ae5052b742f8bdc55f46f643024f549810831806deb9f41b861c60cac0e5b95f",
+    "url": "https://github.com/rust-lang/rust/blob/4eb161250e340c8f48f66e2b929ef4a5bed7c181/compiler/rustc_serialize/src/opaque.rs"
+  },
+  "rustc_serialize/src/serialize.rs": {
+    "sha256": "e5ee04ba551721caf090a3caa47cf6903bc07b4e802b447f0b1a16e27272427e",
+    "url": "https://github.com/rust-lang/rust/blob/4eb161250e340c8f48f66e2b929ef4a5bed7c181/compiler/rustc_serialize/src/serialize.rs"
+  },
+  "rustc_target/src/spec/mod.rs": {
+    "sha256": "8f11ed0f76f31bbe85d48873a8934656dba39c65b8e093d5cf594409e3347801",
+    "url": "https://github.com/rust-lang/rust/blob/4eb161250e340c8f48f66e2b929ef4a5bed7c181/compiler/rustc_target/src/spec/mod.rs"
+  }
+}

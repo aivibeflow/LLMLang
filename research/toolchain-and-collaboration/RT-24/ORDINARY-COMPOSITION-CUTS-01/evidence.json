@@ -1,0 +1,38 @@
+{
+  "asymmetric_restart_states": 2,
+  "driver_cuts": 4,
+  "histories": {
+    "body_edit": {
+      "cuts": {
+        "git_first": {
+          "catalog": "predecessor_only",
+          "head": "target",
+          "target_lookup": "MissingReference"
+        },
+        "toolchain_first": {
+          "catalog": "predecessor_and_target",
+          "head": "predecessor",
+          "target_lookup": "present"
+        }
+      },
+      "same_snapshot_and_tree": false
+    },
+    "same_value_recreation_in_slot": {
+      "cuts": {
+        "git_first": {
+          "catalog": "predecessor_and_target",
+          "head": "target",
+          "target_lookup": "present"
+        },
+        "toolchain_first": {
+          "catalog": "predecessor_and_target",
+          "head": "predecessor",
+          "target_lookup": "present"
+        }
+      },
+      "same_snapshot_and_tree": true
+    }
+  },
+  "imports": 16,
+  "tracked_member_checks": 752
+}

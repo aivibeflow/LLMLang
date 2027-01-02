@@ -1,0 +1,114 @@
+{
+  "authoring_verdicts": {
+    "VerificationFailed": 4,
+    "published": 8
+  },
+  "candidate_order_reply_disagreements": {
+    "alternative": [],
+    "mutation": [
+      "EDed",
+      "DEed"
+    ],
+    "reference": [],
+    "reversed_proposal": [
+      "EDed",
+      "EDde",
+      "DEed",
+      "DEde"
+    ]
+  },
+  "elf_digest_agreement": {
+    "O0": true,
+    "O3": true
+  },
+  "native": {
+    "alternative": {
+      "admitted": 6,
+      "outside_assumption": 6
+    },
+    "mutation": {
+      "admitted": 6,
+      "outside_assumption": 6
+    },
+    "reference": {
+      "admitted": 6,
+      "outside_assumption": 6
+    },
+    "reversed_proposal": {
+      "admitted": 6,
+      "outside_assumption": 6
+    }
+  },
+  "profile_differences": [
+    "EDde",
+    "DEed"
+  ],
+  "proof": {
+    "alternative": {
+      "o1": {
+        "failed_histories": [],
+        "gate": "published"
+      },
+      "o1_o2": {
+        "failed_histories": [],
+        "gate": "published"
+      },
+      "o2": {
+        "failed_histories": [],
+        "gate": "published"
+      }
+    },
+    "mutation": {
+      "o1": {
+        "failed_histories": [],
+        "gate": "published"
+      },
+      "o1_o2": {
+        "failed_histories": [
+          "EeDd"
+        ],
+        "gate": "VerificationFailed"
+      },
+      "o2": {
+        "failed_histories": [
+          "EeDd"
+        ],
+        "gate": "VerificationFailed"
+      }
+    },
+    "reference": {
+      "o1": {
+        "failed_histories": [],
+        "gate": "published"
+      },
+      "o1_o2": {
+        "failed_histories": [],
+        "gate": "published"
+      },
+      "o2": {
+        "failed_histories": [],
+        "gate": "published"
+      }
+    },
+    "reversed_proposal": {
+      "o1": {
+        "failed_histories": [
+          "DdEe",
+          "EeDd"
+        ],
+        "gate": "VerificationFailed"
+      },
+      "o1_o2": {
+        "failed_histories": [
+          "DdEe",
+          "EeDd"
+        ],
+        "gate": "VerificationFailed"
+      },
+      "o2": {
+        "failed_histories": [],
+        "gate": "published"
+      }
+    }
+  }
+}

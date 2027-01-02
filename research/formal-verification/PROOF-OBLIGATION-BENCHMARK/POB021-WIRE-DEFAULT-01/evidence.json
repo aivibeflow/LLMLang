@@ -1,0 +1,958 @@
+{
+  "case_sha256": "851706a9f020e4a06d772e6d13449dd6183e5a6bd5381a1141bff3774c8e6ae7",
+  "python": "3.12.14",
+  "result": {
+    "control": {
+      "disposition": "VerificationFailed",
+      "proof": {
+        "body_observations": 24,
+        "checked": {
+          "materialize": {
+            "body": "verified",
+            "body_procedure": "body_function_5849cb7d5d2f51795e38d193c1706fcbaaaa38037abb2356c3f0825da67b5902",
+            "refinement": "verified",
+            "rows": [
+              [
+                1,
+                0,
+                1280,
+                1280
+              ],
+              [
+                1,
+                1,
+                1281,
+                1281
+              ],
+              [
+                1,
+                256,
+                -1,
+                -1
+              ],
+              [
+                1,
+                257,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                1024,
+                1024
+              ],
+              [
+                2,
+                1,
+                1025,
+                1025
+              ],
+              [
+                2,
+                256,
+                1280,
+                1280
+              ],
+              [
+                2,
+                257,
+                1281,
+                1281
+              ]
+            ]
+          },
+          "read": {
+            "body": "error",
+            "body_procedure": "body_function_9ce88a4e8eafe73d9054f668a0c59031637b914b4730f49e7f9b704ebb289675",
+            "refinement": "verified",
+            "rows": [
+              [
+                1,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                3,
+                3
+              ],
+              [
+                1,
+                256,
+                -1,
+                -1
+              ],
+              [
+                1,
+                257,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                0,
+                1
+              ],
+              [
+                2,
+                1,
+                2,
+                3
+              ],
+              [
+                2,
+                256,
+                1,
+                1
+              ],
+              [
+                2,
+                257,
+                3,
+                3
+              ]
+            ],
+            "witness": {
+              "arguments": {
+                "len": 2,
+                "raw": 0
+              },
+              "kind": "body-postcondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 1
+              },
+              "status": "confirmed-source"
+            }
+          },
+          "relay": {
+            "body": "verified",
+            "body_procedure": "body_function_0eeb9e956ac88d13a526ae9a98bc3b9533004b0bcb47c8310e358cc68c62bd14",
+            "refinement": "verified",
+            "rows": [
+              [
+                1,
+                0,
+                512,
+                512
+              ],
+              [
+                1,
+                1,
+                513,
+                513
+              ],
+              [
+                1,
+                256,
+                -1,
+                -1
+              ],
+              [
+                1,
+                257,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                1024,
+                1024
+              ],
+              [
+                2,
+                1,
+                1025,
+                1025
+              ],
+              [
+                2,
+                256,
+                1280,
+                1280
+              ],
+              [
+                2,
+                257,
+                1281,
+                1281
+              ]
+            ]
+          }
+        },
+        "ok": false,
+        "status": "REJECTED",
+        "wire_sha256": "c53e180ae05db8c44a67f4649e85a88d46fe06acdf22cd76ef8d108300258f2b"
+      },
+      "subjects": {
+        "materialize": {
+          "implementation": "b934e4c050266bc4fb4f2a3bc5fd3e9a38549e75fc1eb2667149ed155f9087d6",
+          "interface": "0a8d64d38179523aed4a7993f29c16cf3aa6e1988523122aa818a7540d043d82",
+          "program": "{ if len == 1 { if raw >= 256 { return -1; } return 1280 + raw; } return 1024 + raw; }",
+          "provider": "9c3210f319a941738b6cae0c0d54b173fd81a33695546c182b44f2f0c24a7ebc",
+          "public": "894dfea6011e19720b3c09f6e8703de35dbc903165c66930d4b1225237078648"
+        },
+        "read": {
+          "implementation": "dd581d6a49cd207eb44b4fe860715c77b3d41b5bd212cef9c613438b554add7f",
+          "interface": "6be7422dc3ecc5361bad07d798a52520ba2118b7e178fc75852324a1d1d97f54",
+          "program": "{ if len == 1 { if raw >= 256 { return -1; } return 2 * raw + 1; } if raw >= 256 { return 2 * (raw - 256) + 1; } return 2 * raw + 1; }",
+          "provider": "9da5ed4741fceddda63bd49f2f6d96d581f022bdda0c9c063a41193bda8ccebb",
+          "public": "b5c5ba80c3dd6313b5d8e5507ba217bdf8ac50273ef910992174e5fbffbf70f2"
+        },
+        "relay": {
+          "implementation": "d1263d1f5710b1e2d665b34ce3dae22a7f28d7a708f5e90cc8e0e0bbefa395a3",
+          "interface": "ac6dc2a9c7aea1c596665114134c64c7feb2d1855f8354fe5ad3da4442fcb41a",
+          "program": "{ if len == 1 { if raw >= 256 { return -1; } return 512 + raw; } return 1024 + raw; }",
+          "provider": "1a186b7947e5a963b1615064950639f0fd3bc1378101040048a1cc2293d8ee33",
+          "public": "894dfea6011e19720b3c09f6e8703de35dbc903165c66930d4b1225237078648"
+        }
+      }
+    },
+    "earlier": {
+      "proof": {
+        "body_observations": 16,
+        "checked": {
+          "read": {
+            "body": "verified",
+            "body_procedure": "body_function_74eba36789d8f272443e1d24c77d86840d999ac6ac8d58ff1ba268f64062cec7",
+            "refinement": "verified",
+            "rows": [
+              [
+                1,
+                0,
+                4,
+                4
+              ],
+              [
+                1,
+                1,
+                5,
+                5
+              ],
+              [
+                1,
+                256,
+                -1,
+                -1
+              ],
+              [
+                1,
+                257,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                -1,
+                -1
+              ],
+              [
+                2,
+                1,
+                -1,
+                -1
+              ],
+              [
+                2,
+                256,
+                -1,
+                -1
+              ],
+              [
+                2,
+                257,
+                -1,
+                -1
+              ]
+            ]
+          },
+          "relay": {
+            "body": "verified",
+            "body_procedure": "body_function_a4f1aed7680ced7ced3e5933c282c69351820bb57a868f8b336c4f195dfa446b",
+            "refinement": "verified",
+            "rows": [
+              [
+                1,
+                0,
+                512,
+                512
+              ],
+              [
+                1,
+                1,
+                513,
+                513
+              ],
+              [
+                1,
+                256,
+                -1,
+                -1
+              ],
+              [
+                1,
+                257,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                -1,
+                -1
+              ],
+              [
+                2,
+                1,
+                -1,
+                -1
+              ],
+              [
+                2,
+                256,
+                -1,
+                -1
+              ],
+              [
+                2,
+                257,
+                -1,
+                -1
+              ]
+            ]
+          }
+        },
+        "ok": true,
+        "status": "VERIFIED",
+        "wire_sha256": "84c951292a6c6cd2f21f9f7399c586b5101557e23597e23da708d94d9163bce1"
+      },
+      "snapshot": "6bd9bc1ba0ee8956bb8accd3f82ca851a8b39633ee1401222219e19b5be5e944",
+      "subjects": {
+        "read": {
+          "implementation": "7bfec91bd5013dd30d9bcfd1c405188fe71971e0bd86be14788ba5533ac6933e",
+          "interface": "6be7422dc3ecc5361bad07d798a52520ba2118b7e178fc75852324a1d1d97f54",
+          "program": "{ if len == 2 { return -1; } if raw >= 256 { return -1; } return 4 + raw; }",
+          "provider": "921580d6d3aa06587dbe35345656aed237d8afee1573ece2e23bb8b9a3fdc9bc",
+          "public": "b5c5ba80c3dd6313b5d8e5507ba217bdf8ac50273ef910992174e5fbffbf70f2"
+        },
+        "relay": {
+          "implementation": "dd8e8b6c21444e4f20bbd4165ad4b92f9f7e77f7857f92f923882a46a5cb9af7",
+          "interface": "ac6dc2a9c7aea1c596665114134c64c7feb2d1855f8354fe5ad3da4442fcb41a",
+          "program": "{ if len == 2 { return -1; } if raw >= 256 { return -1; } return 512 + raw; }",
+          "provider": "a3a3fca26d0d952d37e15d86e55bd1bf6915fab03a2b67efef87e8f028e6c41e",
+          "public": "894dfea6011e19720b3c09f6e8703de35dbc903165c66930d4b1225237078648"
+        }
+      }
+    },
+    "native": [
+      {
+        "optimize": false,
+        "readers": {
+          "new": {
+            "artifact_sha256": "5e5324e3aeaa32b360f31930f6f9508764963613c9b5ec22d6c56b79b17ec7f6",
+            "materialized_packets_refused": 0,
+            "rows": [
+              {
+                "input": [
+                  1,
+                  0
+                ],
+                "materialized_bytes": "0001",
+                "relay_bytes": "00",
+                "results": {
+                  "materialize": 1280,
+                  "read": 1,
+                  "relay": 512
+                }
+              },
+              {
+                "input": [
+                  1,
+                  1
+                ],
+                "materialized_bytes": "0101",
+                "relay_bytes": "01",
+                "results": {
+                  "materialize": 1281,
+                  "read": 3,
+                  "relay": 513
+                }
+              },
+              {
+                "input": [
+                  1,
+                  256
+                ],
+                "results": {
+                  "materialize": -1,
+                  "read": -1,
+                  "relay": -1
+                }
+              },
+              {
+                "input": [
+                  1,
+                  257
+                ],
+                "results": {
+                  "materialize": -1,
+                  "read": -1,
+                  "relay": -1
+                }
+              },
+              {
+                "input": [
+                  2,
+                  0
+                ],
+                "materialized_bytes": "0000",
+                "relay_bytes": "0000",
+                "results": {
+                  "materialize": 1024,
+                  "read": 0,
+                  "relay": 1024
+                }
+              },
+              {
+                "input": [
+                  2,
+                  1
+                ],
+                "materialized_bytes": "0100",
+                "relay_bytes": "0100",
+                "results": {
+                  "materialize": 1025,
+                  "read": 2,
+                  "relay": 1025
+                }
+              },
+              {
+                "input": [
+                  2,
+                  256
+                ],
+                "materialized_bytes": "0001",
+                "relay_bytes": "0001",
+                "results": {
+                  "materialize": 1280,
+                  "read": 1,
+                  "relay": 1280
+                }
+              },
+              {
+                "input": [
+                  2,
+                  257
+                ],
+                "materialized_bytes": "0101",
+                "relay_bytes": "0101",
+                "results": {
+                  "materialize": 1281,
+                  "read": 3,
+                  "relay": 1281
+                }
+              }
+            ]
+          },
+          "old": {
+            "artifact_sha256": "522e722dae15884a83e502fa80e7fe9bf93993a05200ddd87e3fa20ddd37831f",
+            "materialized_packets_refused": 6,
+            "rows": [
+              {
+                "input": [
+                  1,
+                  0
+                ],
+                "relay_bytes": "00",
+                "results": {
+                  "read": 4,
+                  "relay": 512
+                }
+              },
+              {
+                "input": [
+                  1,
+                  1
+                ],
+                "relay_bytes": "01",
+                "results": {
+                  "read": 5,
+                  "relay": 513
+                }
+              },
+              {
+                "input": [
+                  1,
+                  256
+                ],
+                "results": {
+                  "read": -1,
+                  "relay": -1
+                }
+              },
+              {
+                "input": [
+                  1,
+                  257
+                ],
+                "results": {
+                  "read": -1,
+                  "relay": -1
+                }
+              },
+              {
+                "input": [
+                  2,
+                  0
+                ],
+                "results": {
+                  "read": -1,
+                  "relay": -1
+                }
+              },
+              {
+                "input": [
+                  2,
+                  1
+                ],
+                "results": {
+                  "read": -1,
+                  "relay": -1
+                }
+              },
+              {
+                "input": [
+                  2,
+                  256
+                ],
+                "results": {
+                  "read": -1,
+                  "relay": -1
+                }
+              },
+              {
+                "input": [
+                  2,
+                  257
+                ],
+                "results": {
+                  "read": -1,
+                  "relay": -1
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "optimize": true,
+        "readers": {
+          "new": {
+            "artifact_sha256": "098e4419d81f2ec676354bb170a7a1c9e36034e2a4d57dd93ea8c23e03ba298f",
+            "materialized_packets_refused": 0,
+            "rows": [
+              {
+                "input": [
+                  1,
+                  0
+                ],
+                "materialized_bytes": "0001",
+                "relay_bytes": "00",
+                "results": {
+                  "materialize": 1280,
+                  "read": 1,
+                  "relay": 512
+                }
+              },
+              {
+                "input": [
+                  1,
+                  1
+                ],
+                "materialized_bytes": "0101",
+                "relay_bytes": "01",
+                "results": {
+                  "materialize": 1281,
+                  "read": 3,
+                  "relay": 513
+                }
+              },
+              {
+                "input": [
+                  1,
+                  256
+                ],
+                "results": {
+                  "materialize": -1,
+                  "read": -1,
+                  "relay": -1
+                }
+              },
+              {
+                "input": [
+                  1,
+                  257
+                ],
+                "results": {
+                  "materialize": -1,
+                  "read": -1,
+                  "relay": -1
+                }
+              },
+              {
+                "input": [
+                  2,
+                  0
+                ],
+                "materialized_bytes": "0000",
+                "relay_bytes": "0000",
+                "results": {
+                  "materialize": 1024,
+                  "read": 0,
+                  "relay": 1024
+                }
+              },
+              {
+                "input": [
+                  2,
+                  1
+                ],
+                "materialized_bytes": "0100",
+                "relay_bytes": "0100",
+                "results": {
+                  "materialize": 1025,
+                  "read": 2,
+                  "relay": 1025
+                }
+              },
+              {
+                "input": [
+                  2,
+                  256
+                ],
+                "materialized_bytes": "0001",
+                "relay_bytes": "0001",
+                "results": {
+                  "materialize": 1280,
+                  "read": 1,
+                  "relay": 1280
+                }
+              },
+              {
+                "input": [
+                  2,
+                  257
+                ],
+                "materialized_bytes": "0101",
+                "relay_bytes": "0101",
+                "results": {
+                  "materialize": 1281,
+                  "read": 3,
+                  "relay": 1281
+                }
+              }
+            ]
+          },
+          "old": {
+            "artifact_sha256": "a75e16c489987c4ab5175efd3cff31c2fef5ab2e19c0e27602ed073c3534cbee",
+            "materialized_packets_refused": 6,
+            "rows": [
+              {
+                "input": [
+                  1,
+                  0
+                ],
+                "relay_bytes": "00",
+                "results": {
+                  "read": 4,
+                  "relay": 512
+                }
+              },
+              {
+                "input": [
+                  1,
+                  1
+                ],
+                "relay_bytes": "01",
+                "results": {
+                  "read": 5,
+                  "relay": 513
+                }
+              },
+              {
+                "input": [
+                  1,
+                  256
+                ],
+                "results": {
+                  "read": -1,
+                  "relay": -1
+                }
+              },
+              {
+                "input": [
+                  1,
+                  257
+                ],
+                "results": {
+                  "read": -1,
+                  "relay": -1
+                }
+              },
+              {
+                "input": [
+                  2,
+                  0
+                ],
+                "results": {
+                  "read": -1,
+                  "relay": -1
+                }
+              },
+              {
+                "input": [
+                  2,
+                  1
+                ],
+                "results": {
+                  "read": -1,
+                  "relay": -1
+                }
+              },
+              {
+                "input": [
+                  2,
+                  256
+                ],
+                "results": {
+                  "read": -1,
+                  "relay": -1
+                }
+              },
+              {
+                "input": [
+                  2,
+                  257
+                ],
+                "results": {
+                  "read": -1,
+                  "relay": -1
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "revised": {
+      "proof": {
+        "body_observations": 24,
+        "checked": {
+          "materialize": {
+            "body": "verified",
+            "body_procedure": "body_function_5849cb7d5d2f51795e38d193c1706fcbaaaa38037abb2356c3f0825da67b5902",
+            "refinement": "verified",
+            "rows": [
+              [
+                1,
+                0,
+                1280,
+                1280
+              ],
+              [
+                1,
+                1,
+                1281,
+                1281
+              ],
+              [
+                1,
+                256,
+                -1,
+                -1
+              ],
+              [
+                1,
+                257,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                1024,
+                1024
+              ],
+              [
+                2,
+                1,
+                1025,
+                1025
+              ],
+              [
+                2,
+                256,
+                1280,
+                1280
+              ],
+              [
+                2,
+                257,
+                1281,
+                1281
+              ]
+            ]
+          },
+          "read": {
+            "body": "verified",
+            "body_procedure": "body_function_0f2f65f2b2a393752cb4fdcb0526d76439a8fa42b94afa81dc349aefc12d933f",
+            "refinement": "verified",
+            "rows": [
+              [
+                1,
+                0,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                3,
+                3
+              ],
+              [
+                1,
+                256,
+                -1,
+                -1
+              ],
+              [
+                1,
+                257,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                1,
+                2,
+                2
+              ],
+              [
+                2,
+                256,
+                1,
+                1
+              ],
+              [
+                2,
+                257,
+                3,
+                3
+              ]
+            ]
+          },
+          "relay": {
+            "body": "verified",
+            "body_procedure": "body_function_0eeb9e956ac88d13a526ae9a98bc3b9533004b0bcb47c8310e358cc68c62bd14",
+            "refinement": "verified",
+            "rows": [
+              [
+                1,
+                0,
+                512,
+                512
+              ],
+              [
+                1,
+                1,
+                513,
+                513
+              ],
+              [
+                1,
+                256,
+                -1,
+                -1
+              ],
+              [
+                1,
+                257,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                1024,
+                1024
+              ],
+              [
+                2,
+                1,
+                1025,
+                1025
+              ],
+              [
+                2,
+                256,
+                1280,
+                1280
+              ],
+              [
+                2,
+                257,
+                1281,
+                1281
+              ]
+            ]
+          }
+        },
+        "ok": true,
+        "status": "VERIFIED",
+        "wire_sha256": "8f3cb5bb7bcca43d52fad64a67b8903ea2abc09d7d1d563cc8fe522ac803dac6"
+      },
+      "snapshot": "238ca85bb16059580062baf9e1efb440ad3bbe59fc91b1ce008599e2e5cb2abb",
+      "subjects": {
+        "materialize": {
+          "implementation": "b934e4c050266bc4fb4f2a3bc5fd3e9a38549e75fc1eb2667149ed155f9087d6",
+          "interface": "0a8d64d38179523aed4a7993f29c16cf3aa6e1988523122aa818a7540d043d82",
+          "program": "{ if len == 1 { if raw >= 256 { return -1; } return 1280 + raw; } return 1024 + raw; }",
+          "provider": "9c3210f319a941738b6cae0c0d54b173fd81a33695546c182b44f2f0c24a7ebc",
+          "public": "894dfea6011e19720b3c09f6e8703de35dbc903165c66930d4b1225237078648"
+        },
+        "read": {
+          "implementation": "7ca8fa890d2384b5d0a9b2eeb824062d0d08395f810d098374780b8099e8a7b6",
+          "interface": "6be7422dc3ecc5361bad07d798a52520ba2118b7e178fc75852324a1d1d97f54",
+          "program": "{ if len == 1 { if raw >= 256 { return -1; } return 2 * raw + 1; } if raw >= 256 { return 2 * (raw - 256) + 1; } return 2 * raw; }",
+          "provider": "9da5ed4741fceddda63bd49f2f6d96d581f022bdda0c9c063a41193bda8ccebb",
+          "public": "b5c5ba80c3dd6313b5d8e5507ba217bdf8ac50273ef910992174e5fbffbf70f2"
+        },
+        "relay": {
+          "implementation": "d1263d1f5710b1e2d665b34ce3dae22a7f28d7a708f5e90cc8e0e0bbefa395a3",
+          "interface": "ac6dc2a9c7aea1c596665114134c64c7feb2d1855f8354fe5ad3da4442fcb41a",
+          "program": "{ if len == 1 { if raw >= 256 { return -1; } return 512 + raw; } return 1024 + raw; }",
+          "provider": "1a186b7947e5a963b1615064950639f0fd3bc1378101040048a1cc2293d8ee33",
+          "public": "894dfea6011e19720b3c09f6e8703de35dbc903165c66930d4b1225237078648"
+        }
+      }
+    }
+  },
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "verifiers": {
+    "BOOGIE": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "Z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

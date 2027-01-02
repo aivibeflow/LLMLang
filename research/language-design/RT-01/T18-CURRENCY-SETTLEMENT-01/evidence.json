@@ -1,0 +1,597 @@
+{
+  "boundary": {
+    "equivalent_target": [
+      550,
+      183,
+      184,
+      183
+    ],
+    "maximum_refunds": [
+      38000000,
+      2000000
+    ],
+    "prior_lines": [
+      366,
+      367,
+      367
+    ]
+  },
+  "controls": {
+    "current_currency": {
+      "first_divergence": 4,
+      "steps": [
+        {
+          "adapter": [
+            "X",
+            1,
+            2
+          ],
+          "counters": [
+            0,
+            0,
+            0
+          ],
+          "key": 1,
+          "payload": [
+            18,
+            1,
+            0
+          ],
+          "reply": [
+            "Shipped",
+            "X",
+            2
+          ],
+          "step": 1
+        },
+        {
+          "adapter": [
+            "Y",
+            3,
+            2
+          ],
+          "counters": [
+            0,
+            0,
+            0
+          ],
+          "key": 1,
+          "payload": [
+            18,
+            1,
+            0
+          ],
+          "reply": [
+            "Shipped",
+            "X",
+            2
+          ],
+          "step": 2
+        },
+        {
+          "adapter": [
+            "X",
+            2,
+            4
+          ],
+          "counters": [
+            1,
+            0,
+            0
+          ],
+          "key": 2,
+          "payload": [
+            17,
+            1,
+            1
+          ],
+          "reply": [
+            "Refunded",
+            "X",
+            1
+          ],
+          "step": 3
+        },
+        {
+          "adapter": [
+            "Y",
+            3,
+            2
+          ],
+          "counters": [
+            1,
+            1,
+            0
+          ],
+          "key": 3,
+          "payload": [
+            17,
+            1,
+            2
+          ],
+          "reply": [
+            "Refunded",
+            "Y",
+            1
+          ],
+          "step": 4
+        }
+      ]
+    },
+    "current_rate": {
+      "first_divergence": 5,
+      "steps": [
+        {
+          "adapter": [
+            "X",
+            1,
+            2
+          ],
+          "counters": [
+            0,
+            0,
+            0
+          ],
+          "key": 1,
+          "payload": [
+            18,
+            1,
+            0
+          ],
+          "reply": [
+            "Shipped",
+            "X",
+            2
+          ],
+          "step": 1
+        },
+        {
+          "adapter": [
+            "Y",
+            3,
+            2
+          ],
+          "counters": [
+            0,
+            0,
+            0
+          ],
+          "key": 1,
+          "payload": [
+            18,
+            1,
+            0
+          ],
+          "reply": [
+            "Shipped",
+            "X",
+            2
+          ],
+          "step": 2
+        },
+        {
+          "adapter": [
+            "X",
+            2,
+            4
+          ],
+          "counters": [
+            1,
+            0,
+            0
+          ],
+          "key": 2,
+          "payload": [
+            17,
+            1,
+            1
+          ],
+          "reply": [
+            "Refunded",
+            "X",
+            1
+          ],
+          "step": 3
+        },
+        {
+          "adapter": [
+            "Y",
+            3,
+            2
+          ],
+          "counters": [
+            1,
+            1,
+            0
+          ],
+          "key": 3,
+          "payload": [
+            17,
+            1,
+            2
+          ],
+          "reply": [
+            "Refunded",
+            "X",
+            1
+          ],
+          "step": 4
+        },
+        {
+          "adapter": [
+            "Y",
+            3,
+            2
+          ],
+          "counters": [
+            1,
+            1,
+            1
+          ],
+          "key": 4,
+          "payload": [
+            17,
+            1,
+            3
+          ],
+          "reply": [
+            "Refunded",
+            "X",
+            1
+          ],
+          "step": 5
+        }
+      ]
+    },
+    "none": {
+      "first_divergence": null,
+      "steps": [
+        {
+          "adapter": [
+            "X",
+            1,
+            2
+          ],
+          "counters": [
+            0,
+            0,
+            0
+          ],
+          "key": 1,
+          "payload": [
+            18,
+            1,
+            0
+          ],
+          "reply": [
+            "Shipped",
+            "X",
+            2
+          ],
+          "step": 1
+        },
+        {
+          "adapter": [
+            "Y",
+            3,
+            2
+          ],
+          "counters": [
+            0,
+            0,
+            0
+          ],
+          "key": 1,
+          "payload": [
+            18,
+            1,
+            0
+          ],
+          "reply": [
+            "Shipped",
+            "X",
+            2
+          ],
+          "step": 2
+        },
+        {
+          "adapter": [
+            "X",
+            2,
+            4
+          ],
+          "counters": [
+            1,
+            0,
+            0
+          ],
+          "key": 2,
+          "payload": [
+            17,
+            1,
+            1
+          ],
+          "reply": [
+            "Refunded",
+            "X",
+            1
+          ],
+          "step": 3
+        },
+        {
+          "adapter": [
+            "Y",
+            3,
+            2
+          ],
+          "counters": [
+            1,
+            1,
+            0
+          ],
+          "key": 3,
+          "payload": [
+            17,
+            1,
+            2
+          ],
+          "reply": [
+            "Refunded",
+            "X",
+            1
+          ],
+          "step": 4
+        },
+        {
+          "adapter": [
+            "Y",
+            3,
+            2
+          ],
+          "counters": [
+            1,
+            1,
+            1
+          ],
+          "key": 4,
+          "payload": [
+            17,
+            1,
+            3
+          ],
+          "reply": [
+            "Refunded",
+            "X",
+            0
+          ],
+          "step": 5
+        },
+        {
+          "adapter": [
+            "Local",
+            1,
+            1
+          ],
+          "counters": [
+            1,
+            1,
+            1
+          ],
+          "key": 2,
+          "payload": [
+            17,
+            1,
+            1
+          ],
+          "reply": [
+            "Refunded",
+            "X",
+            1
+          ],
+          "step": 6
+        }
+      ]
+    }
+  },
+  "python": "3.12.14",
+  "results": {
+    "decimal_truncation": {
+      "first_by_kind": {
+        "lines": {
+          "expected": [
+            4,
+            4
+          ],
+          "lines": [
+            3
+          ],
+          "observed": [
+            3,
+            3
+          ],
+          "rate": [
+            7,
+            6
+          ]
+        },
+        "total": {
+          "expected": [
+            4,
+            4
+          ],
+          "lines": [
+            3
+          ],
+          "observed": [
+            3,
+            3
+          ],
+          "rate": [
+            7,
+            6
+          ]
+        }
+      },
+      "half_neighborhood_twice_num_by_parity": {
+        "-2:0": 1781,
+        "-2:1": 1269,
+        "0:0": 1122,
+        "0:1": 1106,
+        "2:0": 719,
+        "2:1": 293
+      },
+      "identities": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "function": "b5cbacc7b69b22b4241125f3b50c0faa8fcf8b45dc822c694fb381d2b44ec36c",
+        "interface": "0af8bd972fc0422ec208921ce6d434f3a18b9cb3dcfef3333a96f941d0b143fb"
+      },
+      "mismatches": {
+        "lines": 183,
+        "total": 183
+      },
+      "native_calls": 108830,
+      "sha256": "6a70344b76737a98405c602b7046988e9a16fe832d88cea70c98bbbe9646d7c9",
+      "vectors": 21766,
+      "verification": "NO_OBLIGATIONS"
+    },
+    "independent_line_rounding": {
+      "first_by_kind": {
+        "conservation": {
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "lines": [
+            1,
+            1
+          ],
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "rate": [
+            1,
+            2
+          ]
+        },
+        "lines": {
+          "expected": [
+            1,
+            1,
+            0
+          ],
+          "lines": [
+            1,
+            1
+          ],
+          "observed": [
+            1,
+            0,
+            0
+          ],
+          "rate": [
+            1,
+            2
+          ]
+        }
+      },
+      "half_neighborhood_twice_num_by_parity": {
+        "-2:0": 1781,
+        "-2:1": 1269,
+        "0:0": 1122,
+        "0:1": 1106,
+        "2:0": 719,
+        "2:1": 293
+      },
+      "identities": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "function": "8b158b3b126d82ddefb35769226bb568edee39e597fe11c8642f4323dc2485db",
+        "interface": "541b054cc3a8f6ab0bfca07691703e6a23727b052d5ce86a5cf59dbe219964e2"
+      },
+      "mismatches": {
+        "conservation": 6825,
+        "lines": 7273
+      },
+      "native_calls": 108830,
+      "sha256": "086a8291eafe2fb6bc117f2d8c6af090348805ed259d0ba80427bbfb946347c2",
+      "vectors": 21766,
+      "verification": "NO_OBLIGATIONS"
+    },
+    "reference": {
+      "first_by_kind": {},
+      "half_neighborhood_twice_num_by_parity": {
+        "-2:0": 1781,
+        "-2:1": 1269,
+        "0:0": 1122,
+        "0:1": 1106,
+        "2:0": 719,
+        "2:1": 293
+      },
+      "identities": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "function": "97585587b7c602b3f10d110e032ee744a40974211c618f43fe05b228e09bd742",
+        "interface": "8b169ce2ac981fd5a97788d0feb2d6d9cab2a3357b496129ef5d6b9dd5106400"
+      },
+      "mismatches": {},
+      "native_calls": 108830,
+      "sha256": "87b4f451baff6e0454d98de0eb3cb66120f7c90f8b91f22907f3085ad8805fda",
+      "vectors": 21766,
+      "verification": "NO_OBLIGATIONS"
+    }
+  },
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T18-currency-conversion.md": "af724f28d49c9e2d509aafc17c0edfb2f84a33433a134074bc597f95981e87d1",
+    "research/language-design/RT-01/T16-PARTIAL-REFUND-01/run.py": "b299bba71f885cee8da175ece7fcdbf18b6e51f339a08ca6d04f4b0dd379315b",
+    "research/language-design/RT-01/T17-DISCOUNT-ALLOCATION-01/evidence.json": "93d336498fa9418ffaeeadfa8f91d35ed6c12edf6d094643800be217535cc821",
+    "research/language-design/RT-01/T18-CURRENCY-SETTLEMENT-01/run.py": "f70cca179e4a2adb26a1fbd9b6273caf43aab44ec9ea45f51c261eaba95fc71f"
+  },
+  "verification": {
+    "boogie_source_sha256": "ef3f7ca6092ba0d912bf6fda1e4c50ec5174a90129920c5436775dac853de845",
+    "checks": [
+      {
+        "body": "verified",
+        "body_procedure": "body_function_a9a920f1469b52653ca83b81623ab46b9b56badbe075f7e8dd1c7680aa67b54d",
+        "domains": {
+          "provided": {
+            "arguments": {
+              "credits": 0,
+              "paid": 0,
+              "q": 1,
+              "returned": 0,
+              "units": 1
+            },
+            "procedure": "domain_provided_function_a9a920f1469b52653ca83b81623ab46b9b56badbe075f7e8dd1c7680aa67b54d",
+            "status": "inhabited"
+          },
+          "public": {
+            "arguments": {
+              "credits": 0,
+              "paid": 0,
+              "q": 1,
+              "returned": 0,
+              "units": 1
+            },
+            "procedure": "domain_public_function_a9a920f1469b52653ca83b81623ab46b9b56badbe075f7e8dd1c7680aa67b54d",
+            "status": "inhabited"
+          }
+        },
+        "function": "function_a9a920f1469b52653ca83b81623ab46b9b56badbe075f7e8dd1c7680aa67b54d",
+        "impl_hash": "sha256:97fe278de4e8bf1ec5d055e3dec5313ffbb43c3bd44875ff78b266de9ae89d92",
+        "provided_contract_hash": "sha256:c52b1a08f8ec6ea4315f2a90273c4f46df7a182802b5b9445764bd32329e35be",
+        "public_contract_hash": "sha256:c52b1a08f8ec6ea4315f2a90273c4f46df7a182802b5b9445764bd32329e35be",
+        "refinement": "verified",
+        "refinement_procedure": "refinement_function_a9a920f1469b52653ca83b81623ab46b9b56badbe075f7e8dd1c7680aa67b54d"
+      }
+    ],
+    "identities": {
+      "contract": "fb8ea5a4a623782318a1b58dc312ea051ae0b39f25883f22ffcf1bce59314357",
+      "function": "09a13233060db66f34d5cb24470f5d9ade11933c80dab3fa3e73e51db2625c1b",
+      "interface": "6770096ae061f32dab0dddefb62d39e7bf770d425d0179a2d2d0c3de77f25b7a"
+    },
+    "status": "VERIFIED"
+  }
+}

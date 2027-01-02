@@ -1,0 +1,124 @@
+{
+  "compiler_route_source_sha256": "7d242999092766c1c88e2270b6b981685ff9b477a619a246473491263c4de579",
+  "experiment": {
+    "controlled_equalities": {
+      "cwd_only": {
+        "elf_code_member": true,
+        "rust_metadata": false,
+        "whole_archive": false
+      },
+      "output_only": {
+        "elf_code_member": true,
+        "rust_metadata": true,
+        "whole_archive": true
+      },
+      "remapped_source_and_cwd": {
+        "elf_code_member": true,
+        "rust_metadata": true,
+        "whole_archive": true
+      },
+      "remapped_sources": {
+        "elf_code_member": true,
+        "rust_metadata": true,
+        "whole_archive": true
+      },
+      "repeat": {
+        "elf_code_member": true,
+        "rust_metadata": true,
+        "whole_archive": true
+      },
+      "source_only": {
+        "elf_code_member": true,
+        "rust_metadata": false,
+        "whole_archive": false
+      }
+    },
+    "generated_source_bytes": 10463,
+    "generated_source_sha256": "fe283e0710f9689b73f238e0558363fba9d5f775d685d8fdba077f0abfede463",
+    "known_path_literal_counts": {
+      "base": {
+        "elf_code_member": 0,
+        "rust_metadata": 1,
+        "whole_archive": 1
+      },
+      "base_cwd": {
+        "elf_code_member": 0,
+        "rust_metadata": 0,
+        "whole_archive": 0
+      },
+      "changed_cwd": {
+        "elf_code_member": 0,
+        "rust_metadata": 0,
+        "whole_archive": 0
+      },
+      "changed_source": {
+        "elf_code_member": 0,
+        "rust_metadata": 1,
+        "whole_archive": 1
+      },
+      "ordinary_a": {
+        "elf_code_member": 0,
+        "rust_metadata": 1,
+        "whole_archive": 1
+      },
+      "ordinary_b": {
+        "elf_code_member": 0,
+        "rust_metadata": 1,
+        "whole_archive": 1
+      },
+      "remapped_a": {
+        "elf_code_member": 0,
+        "rust_metadata": 1,
+        "whole_archive": 1
+      },
+      "remapped_b": {
+        "elf_code_member": 0,
+        "rust_metadata": 1,
+        "whole_archive": 1
+      },
+      "remapped_same_source_and_cwd": {
+        "elf_code_member": 0,
+        "rust_metadata": 1,
+        "whole_archive": 1
+      }
+    },
+    "normalized_ordinary_args": [
+      "--edition=2021",
+      "--target",
+      "x86_64-unknown-linux-gnu",
+      "--crate-name",
+      "llmlang_native",
+      "--crate-type",
+      "rlib",
+      "-C",
+      "overflow-checks=yes",
+      "-C",
+      "target-cpu=x86-64",
+      "-C",
+      "opt-level=3",
+      "-o",
+      "$OUTPUT/program",
+      "$SOURCE/package.rs"
+    ],
+    "ordinary_equality": {
+      "elf_code_member": true,
+      "rust_metadata": false,
+      "whole_archive": false
+    },
+    "snapshot": "bb4c98ab6665d0973a9deb0f0cb49a26c0afa3d208ddf1684836b32fca3d7856",
+    "stable_production_code_sha256": "6316d3cc9ec6ac969e3630aa4b3ca4fd96ad1c224b67b04e189910dfff5fde9e"
+  },
+  "python": "3.12.14",
+  "source_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "sources": {
+    "research/formal-verification/RT-33/EXACT-LAYOUT-DUAL-ABI-01/evidence.json": "a3304ccacf1f1db3a0a247c62fc9664c5a7e375c6c4c897c93227594de7111c2",
+    "research/formal-verification/RT-33/EXACT-LAYOUT-DUAL-ABI-01/run.py": "96d6312bf29a5397a7a3f52c0f19c0b4a10ff80f34c72c4a3a4015358c821e92",
+    "research/formal-verification/RT-33/EXACT-RUST-METADATA-PATH-01/capture-rustc.py": "42b0a67c4bb900f2e7ce8f657af5b1a4813797e65e534548e4e1ce5febaca94c",
+    "research/formal-verification/RT-33/EXACT-RUST-METADATA-PATH-01/run.py": "03d214e8a326e1dbf08bfce9958650afe25443574aaac15ad26810f548d36ea1"
+  },
+  "tools": {
+    "ar": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

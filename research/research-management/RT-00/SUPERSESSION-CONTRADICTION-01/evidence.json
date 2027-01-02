@@ -1,0 +1,1138 @@
+{
+  "adjudicated_clusters": [
+    {
+      "boundary": "The accepted spelling and pinned-call identity do not imply adoption of every candidate hash envelope or dependency-index schema. Preserve the older usage as history and update live wording in those two research documents.",
+      "classification": "stale terminology guidance",
+      "evidence": [
+        {
+          "blob": "d23c5ef57913910bd64b61e815e79cae59921563",
+          "excerpt": "**Use `ImplHash` for concrete implementation identity.**",
+          "line": 17,
+          "path": "draft/adr/020-immutable-objects-and-implhash-calls.md"
+        },
+        {
+          "blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "excerpt": "Use the glossary spelling `ImplHash`",
+          "line": 129,
+          "path": "PLAN.md"
+        },
+        {
+          "blob": "1f6abb8b5d97c2d06c135a48aa6ffae6192f839f",
+          "excerpt": "`ImpHash` should commit to the concrete implementation",
+          "line": 243,
+          "path": "research/language-design/RT-03/CORE-LANGUAGE-SEMANTICS.md"
+        },
+        {
+          "blob": "ff7be85e8bc13d248521c73f64d65bd7c8ed3a91",
+          "excerpt": "PLAN.md explicitly leaves the `ImpHash`/`ImplHash` spelling discrepancy unresolved",
+          "line": 150,
+          "path": "research/semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md"
+        }
+      ],
+      "finding": "The old unresolved ImpHash versus ImplHash description is stale as current usage guidance. PLAN now directs new material to ImplHash and accepted ADR-020 chooses ImplHash for concrete implementation identity. RT-03 still uses ImpHash for that abstraction and RT-06 still describes PLAN as unresolved.",
+      "id": "RC-01",
+      "legacy_register_ids": [
+        "B6-T01",
+        "B6-U01",
+        "B6-U02"
+      ],
+      "pair_dispositions": [
+        {
+          "nominated_by": [],
+          "paths": [
+            "draft/adr/020-immutable-objects-and-implhash-calls.md",
+            "research/language-design/RT-03/CORE-LANGUAGE-SEMANTICS.md"
+          ]
+        },
+        {
+          "nominated_by": [],
+          "paths": [
+            "draft/adr/020-immutable-objects-and-implhash-calls.md",
+            "research/semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md"
+          ]
+        },
+        {
+          "nominated_by": [],
+          "paths": [
+            "PLAN.md",
+            "research/semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md"
+          ]
+        }
+      ]
+    },
+    {
+      "boundary": "The original report remains useful for comparing storage alternatives. Accepted Git authority does not settle concrete encoding or every proposed merge procedure.",
+      "classification": "scoped accepted successor",
+      "evidence": [
+        {
+          "blob": "efedcd00187827fdcb334a53109172b73bb61717",
+          "excerpt": "This earlier research report is historical/background research.",
+          "line": 220,
+          "path": "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md"
+        },
+        {
+          "blob": "14ce11aa4a1b1c26c92fbf3ca9bde49e4090c7d4",
+          "excerpt": "adopts Git as authoritative, rebuildable derived stores",
+          "line": 9,
+          "path": "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md"
+        },
+        {
+          "blob": "bfa39a8be0d5ec7f710c2574a55bfe2a1fed2a9c",
+          "excerpt": "**Status:** Accepted",
+          "line": 3,
+          "path": "draft/adr/014-git-semantic-merge.md"
+        }
+      ],
+      "finding": "The old broad Git/KV proposal routes current merge guidance to the focused report. Accepted ADR-014 defines Git-visible rebuildability and validation authority. The external-KV-authoritative direction is therefore historical in that narrow role.",
+      "id": "RC-02",
+      "legacy_register_ids": [
+        "B6-S01"
+      ],
+      "pair_dispositions": [
+        {
+          "nominated_by": [
+            "co_cited_strong_block"
+          ],
+          "paths": [
+            "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md",
+            "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md"
+          ]
+        },
+        {
+          "nominated_by": [
+            "co_cited_strong_block"
+          ],
+          "paths": [
+            "draft/adr/014-git-semantic-merge.md",
+            "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md"
+          ]
+        },
+        {
+          "nominated_by": [
+            "co_cited_strong_block",
+            "source_target"
+          ],
+          "paths": [
+            "draft/adr/014-git-semantic-merge.md",
+            "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md"
+          ]
+        }
+      ]
+    },
+    {
+      "boundary": "Keep the matrix as standards analysis. Do not use it as a current requirement for compatibility between independently built internal components.",
+      "classification": "scoped inactive application",
+      "evidence": [
+        {
+          "blob": "3f332faa4cd8e6ec1a01c11d5c0474527ae9d8ab",
+          "excerpt": "compatibility is required only within a build performed by one coherent toolchain version",
+          "line": 9,
+          "path": "research/packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-134-WIRE-SCHEMA-EVOLUTION-INTEROPERABILITY.md"
+        },
+        {
+          "blob": "8c7857aeee6f64b16162eafece88c80c149aba0d",
+          "excerpt": "**Status** — Accepted",
+          "line": 3,
+          "path": "draft/adr/023-immutable-components-and-toolchain-compatibility.md"
+        }
+      ],
+      "finding": "The applicability statement in Scenario 134 confines internal runtime compatibility to one coherent Toolchain build. Its format matrix covers external interoperability and persistence as separate questions.",
+      "id": "RC-03",
+      "legacy_register_ids": [
+        "B6-S03"
+      ],
+      "pair_dispositions": [
+        {
+          "nominated_by": [],
+          "paths": [
+            "draft/adr/023-immutable-components-and-toolchain-compatibility.md",
+            "research/packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-134-WIRE-SCHEMA-EVOLUTION-INTEROPERABILITY.md"
+          ]
+        }
+      ]
+    },
+    {
+      "boundary": "The discrepancy is document status, not competing language semantics. Qualify the Scenario 31 header as initial design scope. Keep the strict QF_LIA profile and separate source-derived correspondence obligations.",
+      "classification": "stale internal status and scoped replacement",
+      "evidence": [
+        {
+          "blob": "d9ed864000747071b81390972d4824683184cc63",
+          "excerpt": "Implementation design based on source audit; no code changes yet.",
+          "line": 3,
+          "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md"
+        },
+        {
+          "blob": "d9ed864000747071b81390972d4824683184cc63",
+          "excerpt": "The first text-based query representation has been superseded by a typed canonical query IR",
+          "line": 211,
+          "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md"
+        },
+        {
+          "blob": "b2ddc72dfedb36c2519a0344b0c720b0e3c9feae",
+          "excerpt": "Parser-state bridge sketch (superseded by compiled prototype)",
+          "line": 118,
+          "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md"
+        },
+        {
+          "blob": "53f6978365ddbb036e7fc06e1a5b57d86d56f850",
+          "excerpt": "Lean wrapper, fail-closed declaration binder, typed query AST",
+          "line": 3,
+          "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-33-CPC-PARSER-STATE-BINDING.md"
+        },
+        {
+          "blob": "5923fa711b1ecf43491cdd56d71c663796067b5b",
+          "excerpt": "no Lean wrapper or real proof integration has been built.",
+          "line": 3,
+          "path": "research/formal-verification/RT-07/RESEARCH-SCENARIO-30-CPC-ASSUMPTION-BINDING.md"
+        }
+      ],
+      "finding": "Scenario 31's undated header says there are no code changes while its follow-up describes the implemented typed IR. Scenario 32 replaces the earlier text-oriented representation and Scenario 33 replaces the parser-state sketch with a compiled binding. Scenario 30's original no-wrapper description is historical relative to the latter.",
+      "id": "RC-04",
+      "legacy_register_ids": [
+        "B6-C02",
+        "B6-S04",
+        "B6-S05",
+        "B6-F02"
+      ],
+      "pair_dispositions": [
+        {
+          "nominated_by": [
+            "co_cited_strong_block"
+          ],
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md",
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md"
+          ]
+        },
+        {
+          "nominated_by": [
+            "co_cited_strong_block"
+          ],
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md",
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-33-CPC-PARSER-STATE-BINDING.md"
+          ]
+        },
+        {
+          "nominated_by": [
+            "co_cited_strong_block"
+          ],
+          "paths": [
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-30-CPC-ASSUMPTION-BINDING.md",
+            "research/formal-verification/RT-07/RESEARCH-SCENARIO-33-CPC-PARSER-STATE-BINDING.md"
+          ]
+        }
+      ]
+    },
+    {
+      "boundary": "Only the current source count is independently rechecked here. Historical run linkage remains missing. Do not infer an eighth execution in the earlier run.",
+      "classification": "historical run and current test source",
+      "evidence": [
+        {
+          "blob": "614e9f01a63aca9975ab0e55e2a2f229c0402802",
+          "excerpt": "Eight cases exercise replayed SAT",
+          "line": 48,
+          "path": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-102-SOLVER-UNKNOWN-AND-SOUND-PATH-PRUNING.md"
+        },
+        {
+          "blob": "056d07b6ca2d8764a26c10b1b27751d8409945db",
+          "excerpt": "the exact revision/source blob for that run was not retained.",
+          "line": 28,
+          "path": "research/research-management/RT-00/RT-00-C-SCENARIO-102-RESULT-POLICY-REPRO-2026-11-23.md"
+        }
+      ],
+      "finding": "The old seven-test observation and the current eight result-policy methods belong to different evidence identities. Current report wording describes eight cases, and the later reproduction does not claim to recover the original seven-test source.",
+      "id": "RC-05",
+      "legacy_register_ids": [
+        "B6-F03",
+        "B6-U10"
+      ],
+      "pair_dispositions": [
+        {
+          "nominated_by": [],
+          "paths": [
+            "research/research-management/RT-00/RT-00-C-SCENARIO-102-RESULT-POLICY-REPRO-2026-11-23.md",
+            "research/semantic-representation/RT-06/RESEARCH-SCENARIO-102-SOLVER-UNKNOWN-AND-SOUND-PATH-PRUNING.md"
+          ]
+        }
+      ]
+    },
+    {
+      "boundary": "This extends the finite candidate fixture. It does not settle natural-language authority or replace the typed provenance checks.",
+      "classification": "conditional extension",
+      "evidence": [
+        {
+          "blob": "b28741b74f1b815a7dca9fde07a49312646528cd",
+          "excerpt": "Two active contradictory values, only one cited",
+          "line": 35,
+          "path": "research/language-design/RT-02/RT-02-CLAUSE-PROVENANCE-AUTHORITY-2026-11-25.md"
+        },
+        {
+          "blob": "23fe5ca6285d35f19c496883d522a8e4df8262fa",
+          "excerpt": "It suppresses that attestation only in the cells where the replacement applies.",
+          "line": 18,
+          "path": "research/language-design/RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md"
+        }
+      ],
+      "finding": "The earlier RT-02 experiment binds a replacement to an exact attestation for a clause. The scoped study varies success/failure and retail/wholesale cells. It shows that implicit narrowness leaves a retail conflict and explicit override changes only retail success.",
+      "id": "RC-06",
+      "legacy_register_ids": [],
+      "pair_dispositions": [
+        {
+          "nominated_by": [
+            "source_target"
+          ],
+          "paths": [
+            "research/language-design/RT-02/RT-02-CLAUSE-PROVENANCE-AUTHORITY-2026-11-25.md",
+            "research/language-design/RT-02/RT-02-SCOPED-CLARIFICATION-OVERRIDES-2026-11-25.md"
+          ]
+        }
+      ]
+    },
+    {
+      "boundary": "Both retain the shared task contract. Neither result justifies discarding the projected app-owned state or generalizing to all overlapping cancellation and worker handoff schedules.",
+      "classification": "adjacent observations under distinct projections",
+      "evidence": [
+        {
+          "blob": "28d764d649ddde74009689cffd61115eafc98517",
+          "excerpt": "Existing clients of the raw hosted runtime can distinguish those histories.",
+          "line": 32,
+          "path": "research/language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md"
+        },
+        {
+          "blob": "edeee70b31c2e75940cc713eb37f4e45958338eb",
+          "excerpt": "records the executor-provided waker.",
+          "line": 7,
+          "path": "research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md"
+        }
+      ],
+      "finding": "The T33 cancellation projection restricts observer-visible return and flag information. The threaded-waker follow-up instead varies physical wake timing and stale waker calls across two waits. The latter contributes progress/discrimination evidence, not equality of the former raw observations.",
+      "id": "RC-07",
+      "legacy_register_ids": [],
+      "pair_dispositions": [
+        {
+          "nominated_by": [
+            "source_target"
+          ],
+          "paths": [
+            "research/language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md",
+            "research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md"
+          ]
+        }
+      ]
+    },
+    {
+      "boundary": "This is corroborating scoped behavior, not conflict between documents or universal equivalence of ABI-compatible providers.",
+      "classification": "ABI agreement and semantic fork",
+      "evidence": [
+        {
+          "blob": "e538b85dae2e27b7ffcb98cfa88e296ec8ff0b23",
+          "excerpt": "The behavior control adds 432 comparisons, with 198 divergences.",
+          "line": 16,
+          "path": "research/compiler-and-translation/RT-13/RT-13-FFI-SIX-LANGUAGE-EXPORT-2026-11-25.md"
+        },
+        {
+          "blob": "b24f00c43c9309b3138a64631cf29fb4e5de38b0",
+          "excerpt": "A changed versioned library with the same ABI requires fresh observations.",
+          "line": 20,
+          "path": "research/compiler-and-translation/RT-13/RT-13-FFI-CONDITIONAL-RECEIPTS-2026-11-25.md"
+        }
+      ],
+      "finding": "The six-language native/hosted comparison records agreement for preserving inputs and divergences for a same-ABI behavior control. The conditional caller experiment follows that observation into exact receipt applicability and rejects the witnessed semantic fault.",
+      "id": "RC-08",
+      "legacy_register_ids": [],
+      "pair_dispositions": [
+        {
+          "nominated_by": [
+            "source_target"
+          ],
+          "paths": [
+            "research/compiler-and-translation/RT-13/RT-13-FFI-CONDITIONAL-RECEIPTS-2026-11-25.md",
+            "research/compiler-and-translation/RT-13/RT-13-FFI-SIX-LANGUAGE-EXPORT-2026-11-25.md"
+          ]
+        }
+      ]
+    },
+    {
+      "boundary": "Preserve the before/after exact-OID claims. Do not promote a successful ref transaction to atomic visibility for files-backend readers during installation. Durability and full Toolchain worktree obligations remain separate.",
+      "classification": "narrow recovery boundary",
+      "evidence": [
+        {
+          "blob": "f683fc45c163e1f57320fec12e3d433d3fa86476",
+          "excerpt": "The original OID alone cannot enforce a worktree generation or a monotonic ref revision.",
+          "line": 36,
+          "path": "research/toolchain-and-collaboration/RT-23/RT-23-EXACT-TREE-COMMIT-RECOVERY.md"
+        },
+        {
+          "blob": "9590fcfeafd04cfbafdab4c82af51ac8ed8967de",
+          "excerpt": "Failure, crash recovery, and atomicity boundary",
+          "line": 234,
+          "path": "research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md"
+        },
+        {
+          "blob": "86b782ff360c3b430de3a2e4c3cb242900a8e517",
+          "excerpt": "The files checkpoint before receipt rename gives a real mixed state",
+          "line": 38,
+          "path": "research/toolchain-and-collaboration/RT-23/RT-23-REF-COMMIT-VISIBILITY-2026-11-24.md"
+        }
+      ],
+      "finding": "RT-23's exact-tree retry pilot checks before and after one local ref-and-receipt publication. A later observer sees the branch updated while the receipt is absent inside the files backend. The earlier ABA control also shows why the wider design needs generation control and worktree synchronization.",
+      "id": "RC-09",
+      "legacy_register_ids": [
+        "B6-P03"
+      ],
+      "pair_dispositions": [
+        {
+          "nominated_by": [
+            "source_target"
+          ],
+          "paths": [
+            "research/toolchain-and-collaboration/RT-23/RT-23-EXACT-TREE-COMMIT-RECOVERY.md",
+            "research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md"
+          ]
+        },
+        {
+          "nominated_by": [],
+          "paths": [
+            "research/toolchain-and-collaboration/RT-23/RT-23-EXACT-TREE-COMMIT-RECOVERY.md",
+            "research/toolchain-and-collaboration/RT-23/RT-23-REF-COMMIT-VISIBILITY-2026-11-24.md"
+          ]
+        }
+      ]
+    },
+    {
+      "boundary": "The observations support composition of distinct evidence roles. They do not establish interoperable schemas, transitive invalidation or production admission.",
+      "classification": "artifact reuse and policy admission are different",
+      "evidence": [
+        {
+          "blob": "7c2cc2e3d5f3737d9fc2a4ccc895db251f36e3e7",
+          "excerpt": "There are six generation hits and three proof hits.",
+          "line": 32,
+          "path": "research/formal-verification/RT-33/RT-33-VCG-REGENERATION-CACHE.md"
+        },
+        {
+          "blob": "04bbd1a91c84662bc6681f1cadf1e3d281cd6381",
+          "excerpt": "A governance epoch change can preserve mathematical evidence while requiring a current admission envelope.",
+          "line": 35,
+          "path": "research/formal-verification/RT-33/RT-33-TYPED-PROOF-KEYS-2026-11-25.md"
+        }
+      ],
+      "finding": "The scalar regeneration cache validates applicability under changed source or query identities for a fixed checked fragment. The typed proof keys work adds separate closure and policy epoch identities. A reusable proof does not make its old authorization current.",
+      "id": "RC-10",
+      "legacy_register_ids": [],
+      "pair_dispositions": [
+        {
+          "nominated_by": [],
+          "paths": [
+            "research/formal-verification/RT-33/RT-33-TYPED-PROOF-KEYS-2026-11-25.md",
+            "research/formal-verification/RT-33/RT-33-VCG-REGENERATION-CACHE.md"
+          ]
+        }
+      ]
+    },
+    {
+      "boundary": "The supplied descriptor closure is for exact inputs. It is separate from a vendored closure, runtime service behavior and a complete upstream build.",
+      "classification": "local copy versus external descriptor closure",
+      "evidence": [
+        {
+          "blob": "f8890e10dd18d7fcf3f42ebac0397fe51b6bf71d",
+          "excerpt": "none is included locally",
+          "line": 75,
+          "path": "research/research-management/RT-00/RT-00-D-CURRENT-MAIN-SNAPSHOT-COMPLETENESS-DELTA-2026-11-23.md"
+        },
+        {
+          "blob": "1a261f40442340f67d9f43cc84cefdb8cb631db3",
+          "excerpt": "The compiler produced 15 file descriptors containing exactly the 23 expected import edges.",
+          "line": 32,
+          "path": "research/research-management/RT-00/RT-00-REAPI-IMPORT-CLOSURE.md"
+        }
+      ],
+      "finding": "The old inventory's missing imports remain true of the checked-in REAPI file. The later experiment reconstructs an exact external dependency closure and compiles a descriptor. The old blanket open status should identify the new acquisition route while preserving the partial local snapshot boundary.",
+      "id": "RC-11",
+      "legacy_register_ids": [
+        "B6-U11"
+      ],
+      "pair_dispositions": [
+        {
+          "nominated_by": [],
+          "paths": [
+            "research/research-management/RT-00/RT-00-D-CURRENT-MAIN-SNAPSHOT-COMPLETENESS-DELTA-2026-11-23.md",
+            "research/research-management/RT-00/RT-00-REAPI-IMPORT-CLOSURE.md"
+          ]
+        }
+      ]
+    },
+    {
+      "boundary": "The byte comparisons give a conditional initial-memory premise. They do not establish that GRUB overwrote initially zero bytes, validated Multiboot2 structures, or established a complete X64-M3 theorem.",
+      "classification": "material predecessor and later endpoint",
+      "evidence": [
+        {
+          "blob": "bde916bb3f01d1ee69cbc3993872d1e830659789",
+          "excerpt": "the emulator executes the selected user context with PCID enabled.",
+          "line": 19,
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md"
+        },
+        {
+          "blob": "eed4a0ca7d7f93304eaea9532ef0f02abbd7f045",
+          "excerpt": "Using only the final user marker would miss extra or altered bytes that the kernel never consumes.",
+          "line": 9,
+          "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md"
+        }
+      ],
+      "finding": "The new GRUB handoff observation preserves the Bochs boot media identity, samples pre-instruction RAM, and checks complete file prefixes and zero tails. The prior user endpoint samples later execution. Successful boot is weaker evidence than a direct comparison of all segment bytes at entry.",
+      "id": "RC-12",
+      "legacy_register_ids": [],
+      "pair_dispositions": [
+        {
+          "nominated_by": [
+            "source_target"
+          ],
+          "paths": [
+            "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md",
+            "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md"
+          ]
+        }
+      ]
+    },
+    {
+      "boundary": "Retain the contradiction proof or solver outcome inside its experimental fixture. Do not promote a cue about an unsatisfiable path to a contradiction between studies.",
+      "classification": "benchmark contradiction rather than report contradiction",
+      "evidence": [
+        {
+          "blob": "e7c4928c8cc945dac7083b52000f1a183a18795c",
+          "excerpt": "exhaustive analysis of a bounded Boolean predicate IR",
+          "line": 3,
+          "path": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-100-FINITE-BOOLEAN-PATH-FEASIBILITY.md"
+        },
+        {
+          "blob": "fa86c666ab123d91073f1738beea44f15e47f3aa",
+          "excerpt": "contradiction",
+          "line": 17,
+          "path": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-101-SOLVER-VS-TRUTH-TABLE-PATHS.md"
+        }
+      ],
+      "finding": "Scenario 100 provides the finite oracle. Scenario 101's contradiction refers to a Boolean route condition, and the prototype README records that checked comparison. It supplies no incompatible document-level claim.",
+      "id": "RC-13",
+      "legacy_register_ids": [
+        "B6-C03"
+      ],
+      "pair_dispositions": [
+        {
+          "nominated_by": [
+            "source_target"
+          ],
+          "paths": [
+            "research/semantic-representation/RT-06/RESEARCH-SCENARIO-100-FINITE-BOOLEAN-PATH-FEASIBILITY.md",
+            "research/semantic-representation/RT-06/RESEARCH-SCENARIO-101-SOLVER-VS-TRUTH-TABLE-PATHS.md"
+          ]
+        }
+      ]
+    },
+    {
+      "boundary": "The repair concerns the bounded data model and its declared criteria. It does not establish SCW-06 scope validation or SCW-07 typed correspondence.",
+      "classification": "resolved historical status discrepancy",
+      "evidence": [
+        {
+          "blob": "bbbccea7583dd461ef11ab112f6ac13b155d1261",
+          "excerpt": "**Status:** Complete (2026-11-20; see completion evidence below).",
+          "line": 3,
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SCW-05-DECLARATION-CONTEXT-BREAKDOWN.md"
+        },
+        {
+          "blob": "2399d5efc94dadef1c829b9dce99ea80917898e6",
+          "excerpt": "The stale status is a documentation inconsistency",
+          "line": 57,
+          "path": "research/research-management/RESEARCH-CORPUS-PROTOTYPE-EVIDENCE-DEPENDENCY-GRAPH-01-2026-11-20.md"
+        }
+      ],
+      "finding": "The older evidence audit quotes the declaration-context task as still in progress and records the subsequent status repair. At this checkpoint the actual SCW-05 breakdown says Complete and all seven task rows are marked complete.",
+      "id": "RC-14",
+      "legacy_register_ids": [],
+      "pair_dispositions": [
+        {
+          "nominated_by": [
+            "source_target"
+          ],
+          "paths": [
+            "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SCW-05-DECLARATION-CONTEXT-BREAKDOWN.md",
+            "research/research-management/RESEARCH-CORPUS-PROTOTYPE-EVIDENCE-DEPENDENCY-GRAPH-01-2026-11-20.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "adjudicated_pair_count": 21,
+  "candidate_pairs": 671,
+  "candidate_pairs_by_signal": {
+    "co_cited_strong_block": 40,
+    "co_cited_strong_block+source_target": 8,
+    "source_target": 623
+  },
+  "checkpoint": "c85c8a892d035670601ee456259013083dc5a555",
+  "controls": {
+    "contradiction_cues_without_endpoint": 227,
+    "known_controls": [
+      {
+        "nominated_by": [
+          "co_cited_strong_block"
+        ],
+        "paths": [
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-31-STRICT-QF-LIA-PROFILE.md",
+          "research/formal-verification/RT-07/RESEARCH-SCENARIO-32-CANONICAL-TYPED-RELATIONAL-QUERY-IR.md"
+        ]
+      },
+      {
+        "nominated_by": [
+          "co_cited_strong_block"
+        ],
+        "paths": [
+          "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md",
+          "research/toolchain-and-collaboration/RT-15/GIT-SEMANTIC-REPOSITORY.md"
+        ]
+      },
+      {
+        "nominated_by": [],
+        "paths": [
+          "research/language-design/RT-01/RESEARCH-DEEP-COMPARISON.md",
+          "research/language-design/RT-01/RESEARCH-RELATED-PROJECTS.md"
+        ]
+      },
+      {
+        "nominated_by": [],
+        "paths": [
+          "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md",
+          "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md"
+        ]
+      }
+    ],
+    "previous_control_ledger_sha256": "72d715ea6264cfdb331bed956796d3e0e4928370d7ea95697b31153f5b3e8baf",
+    "previous_misses": [
+      {
+        "nominated_by": [],
+        "paths": [
+          "research/formal-verification/RT-33/RT-33-I64-CALL-ERROR.md",
+          "research/formal-verification/RT-33/RT-33-I64-CALL-PREMISE-REUSE.md"
+        ]
+      },
+      {
+        "nominated_by": [
+          "source_target"
+        ],
+        "paths": [
+          "research/formal-verification/RT-33/RT-33-I64-ERROR-REFINEMENT.md",
+          "research/formal-verification/RT-33/RT-33-I64-PUBLIC-REFINEMENT.md"
+        ]
+      },
+      {
+        "nominated_by": [
+          "source_target"
+        ],
+        "paths": [
+          "research/research-management/RT-00/RT-00-D-EXTERNAL-SNAPSHOT-PROVENANCE-AUDIT-2026-11-20.md",
+          "research/research-management/RT-00/RT-00-REAPI-IMPORT-CLOSURE.md"
+        ]
+      },
+      {
+        "nominated_by": [
+          "source_target"
+        ],
+        "paths": [
+          "research/research-management/RT-00/RT-00-D-EXTERNAL-SNAPSHOT-PROVENANCE-AUDIT-2026-11-20.md",
+          "research/research-management/RT-00/RT-00-MCP-SCHEMA-PORTABILITY.md"
+        ]
+      }
+    ],
+    "previous_misses_ledger_sha256": "62ef01f19adc7e440ff9a558c8f6f31a959654557af3e19397dcb5494de18081",
+    "synthetic_fenced_control_excluded": true,
+    "synthetic_negation_only_nominated": true
+  },
+  "cue_blocks": 767,
+  "cue_blocks_without_targets": 379,
+  "cues_by_category": {
+    "adjacency": 313,
+    "conflict": 277,
+    "replacement": 199
+  },
+  "documents": 1544,
+  "legacy_register": {
+    "rows": [
+      {
+        "historical_class": "apparent-conflict",
+        "historical_status": "reconciled-no-contradiction",
+        "id": "B6-C01",
+        "scoped_review_links": [],
+        "topic": "LLVM backend vs canonical semantics"
+      },
+      {
+        "historical_class": "apparent-conflict",
+        "historical_status": "reconciled-no-contradiction",
+        "id": "B6-C02",
+        "scoped_review_links": [
+          "RC-04"
+        ],
+        "topic": "Scenario 32/33 parser bridge vs Scenario 34 open source-to-query proof"
+      },
+      {
+        "historical_class": "apparent-conflict",
+        "historical_status": "reconciled-no-contradiction",
+        "id": "B6-C03",
+        "scoped_review_links": [
+          "RC-13"
+        ],
+        "topic": "Scenario 20-24 experimental dependency discovery vs Scenario 25 formal semantic direction"
+      },
+      {
+        "historical_class": "apparent-conflict",
+        "historical_status": "reconciled-no-contradiction",
+        "id": "B6-C04",
+        "scoped_review_links": [],
+        "topic": "RT-05 resource vocabulary vs RT-26 runtime enforcement"
+      },
+      {
+        "historical_class": "terminology",
+        "historical_status": "unresolved",
+        "id": "B6-T01",
+        "scoped_review_links": [
+          "RC-01"
+        ],
+        "topic": "ImpHash vs ImplHash"
+      },
+      {
+        "historical_class": "design-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U01",
+        "scoped_review_links": [
+          "RC-01"
+        ],
+        "topic": "Semantic value, managed occurrence, stable ID and lineage"
+      },
+      {
+        "historical_class": "design-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U02",
+        "scoped_review_links": [
+          "RC-01"
+        ],
+        "topic": "Contract refinement to operation/implementation conformance bridge"
+      },
+      {
+        "historical_class": "design-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U03",
+        "scoped_review_links": [],
+        "topic": "Action Key and complete dependency closure"
+      },
+      {
+        "historical_class": "proof-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U04",
+        "scoped_review_links": [],
+        "topic": "Source semantics to LLVM/backend/runtime preservation"
+      },
+      {
+        "historical_class": "trust-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U05",
+        "scoped_review_links": [],
+        "topic": "Package identity, provider closure and publisher trust"
+      },
+      {
+        "historical_class": "research-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U06",
+        "scoped_review_links": [],
+        "topic": "RT-26 resource accounting and enforcement"
+      },
+      {
+        "historical_class": "authority-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U07",
+        "scoped_review_links": [],
+        "topic": "Composition of resource-budget authority and authorization"
+      },
+      {
+        "historical_class": "proof-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U08",
+        "scoped_review_links": [],
+        "topic": "Scenario 34 trust boundary and source-derived CPC assumptions"
+      },
+      {
+        "historical_class": "evidence-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U09",
+        "scoped_review_links": [],
+        "topic": "Python prototype test discovery vs Required CI execution"
+      },
+      {
+        "historical_class": "provenance-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U10",
+        "scoped_review_links": [
+          "RC-05"
+        ],
+        "topic": "Per-experiment reproduction provenance"
+      },
+      {
+        "historical_class": "provenance-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U11",
+        "scoped_review_links": [
+          "RC-11"
+        ],
+        "topic": "External snapshot completeness and provenance closure"
+      },
+      {
+        "historical_class": "validation-gap",
+        "historical_status": "bounded-local-scan-complete-external-and-index-gaps-open",
+        "id": "B6-U12",
+        "scoped_review_links": [],
+        "topic": "Current full-corpus Markdown links and anchors"
+      },
+      {
+        "historical_class": "traceability-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U13",
+        "scoped_review_links": [],
+        "topic": "No corpus-wide stable Claim ID namespace"
+      },
+      {
+        "historical_class": "traceability-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U14",
+        "scoped_review_links": [],
+        "topic": "Test declaration, discovery, execution and support are conflated"
+      },
+      {
+        "historical_class": "plan-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U15",
+        "scoped_review_links": [],
+        "topic": "PLAN scheduling metadata vs exit-criteria acceptance"
+      },
+      {
+        "historical_class": "audit-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U16",
+        "scoped_review_links": [],
+        "topic": "Semantic duplicate review is not all-pairs corpus exhaustive"
+      },
+      {
+        "historical_class": "numbering-gap",
+        "historical_status": "unresolved",
+        "id": "B6-U17",
+        "scoped_review_links": [],
+        "topic": "Scenario 16 missing"
+      },
+      {
+        "historical_class": "supersession",
+        "historical_status": "scoped-historical",
+        "id": "B6-S01",
+        "scoped_review_links": [
+          "RC-02"
+        ],
+        "topic": "Git semantic repository proposal"
+      },
+      {
+        "historical_class": "supersession",
+        "historical_status": "partial-supersession",
+        "id": "B6-S02",
+        "scoped_review_links": [],
+        "topic": "Related-project scan vs deep comparison"
+      },
+      {
+        "historical_class": "applicability",
+        "historical_status": "inactive-unless-triggered",
+        "id": "B6-S03",
+        "scoped_review_links": [
+          "RC-03"
+        ],
+        "topic": "Scenario 134 internal wire compatibility matrix"
+      },
+      {
+        "historical_class": "supersession",
+        "historical_status": "scoped-supersession",
+        "id": "B6-S04",
+        "scoped_review_links": [
+          "RC-04"
+        ],
+        "topic": "Scenario 31 initial query representation"
+      },
+      {
+        "historical_class": "historical-status",
+        "historical_status": "historical-with-open-goal",
+        "id": "B6-S05",
+        "scoped_review_links": [
+          "RC-04"
+        ],
+        "topic": "Scenario 30 no-Lean-wrapper status"
+      },
+      {
+        "historical_class": "companion",
+        "historical_status": "both-current",
+        "id": "B6-R01",
+        "scoped_review_links": [],
+        "topic": "Scenario 95 study and execution report"
+      },
+      {
+        "historical_class": "progression",
+        "historical_status": "complementary",
+        "id": "B6-R02",
+        "scoped_review_links": [],
+        "topic": "Scenario 96 / 96A / 96B"
+      },
+      {
+        "historical_class": "stale-status",
+        "historical_status": "confirmed-stale-at-audit-snapshot",
+        "id": "B6-F01",
+        "scoped_review_links": [],
+        "topic": "Lean version and CI status in Scenario 33/34 and family README"
+      },
+      {
+        "historical_class": "stale-status",
+        "historical_status": "confirmed-stale-at-audit-snapshot",
+        "id": "B6-F02",
+        "scoped_review_links": [
+          "RC-04"
+        ],
+        "topic": "Scenario 30/31/32 status headers"
+      },
+      {
+        "historical_class": "evidence-count-mismatch",
+        "historical_status": "partially-reconciled-current-suite-historical-focused-run-open",
+        "id": "B6-F03",
+        "scoped_review_links": [
+          "RC-05"
+        ],
+        "topic": "Scenario 102 test count 7 vs current file 8 methods"
+      },
+      {
+        "historical_class": "stale-plan",
+        "historical_status": "confirmed-stale-historical-blocks",
+        "id": "B6-F04",
+        "scoped_review_links": [],
+        "topic": "PLAN §0.1 contains superseded inventory/count snapshots"
+      },
+      {
+        "historical_class": "stale-inventory-note",
+        "historical_status": "pending-a-inventory-pr",
+        "id": "B6-F05",
+        "scoped_review_links": [],
+        "topic": "Historical 243 prototype-file count in research index/inventory note"
+      },
+      {
+        "historical_class": "pending-branch-evidence",
+        "historical_status": "not-in-main",
+        "id": "B6-P01",
+        "scoped_review_links": [],
+        "topic": "RT-17 diagnostic replay study"
+      },
+      {
+        "historical_class": "pending-branch-evidence",
+        "historical_status": "not-in-main",
+        "id": "B6-P02",
+        "scoped_review_links": [],
+        "topic": "RT-26 budget reservation experiment"
+      },
+      {
+        "historical_class": "merged-evidence-state",
+        "historical_status": "merged-bounded-evidence",
+        "id": "B6-P03",
+        "scoped_review_links": [
+          "RC-09"
+        ],
+        "topic": "RT-23 exact-tree recovery PR"
+      },
+      {
+        "historical_class": "merged-evidence-state",
+        "historical_status": "merged-bounded-evidence",
+        "id": "B6-P04",
+        "scoped_review_links": [],
+        "topic": "B4 duplicate/supersession audit"
+      },
+      {
+        "historical_class": "pending-review",
+        "historical_status": "replacement-pr-open-branch-only",
+        "id": "B6-P05",
+        "scoped_review_links": [],
+        "topic": "B5 traceability graph audit"
+      },
+      {
+        "historical_class": "stale-status",
+        "historical_status": "confirmed-stale-at-audit-snapshot",
+        "id": "B6-F06",
+        "scoped_review_links": [],
+        "topic": "RT-04 Native Reproduction protocol top-level status"
+      },
+      {
+        "historical_class": "bounded-evidence-update",
+        "historical_status": "branch-only-current-main-pilot",
+        "id": "B6-E01",
+        "scoped_review_links": [],
+        "topic": "Scenario 130 claim-level traceability pilot"
+      }
+    ],
+    "source": "research/research-management/RT-00/RT-00-B-06-UNIFIED-CONTRADICTIONS-AND-UNRESOLVED-REGISTER-2026-11-21.json",
+    "source_sha256": "6ad8f0adcfaf48660679d6ffe4506cf2dbefddf95fc35c997aba3d0472170ee5"
+  },
+  "markdown_it": "4.0.0",
+  "pair_states": {
+    "earlier_review_same_endpoint_blobs": 26,
+    "pending": 632,
+    "scoped_disposition_this_pass": 13
+  },
+  "pending_by_cue": {
+    "adjacency": 508,
+    "conflict": 93,
+    "replacement": 53
+  },
+  "pending_distinct_strong_pairs": 138,
+  "prior_pair_ledger_sha256": "e5c301419427eced3ccd3e78cb64c425da8d1cc965ebdd259405285afb762f44",
+  "python": "3.12.14",
+  "reviewed_targeted_strong_blocks_by_reading": {
+    "first_party_document_relation": 33,
+    "navigation_or_audit_context": 28,
+    "technical_or_fixture_language": 27,
+    "third_party_missing_snapshot_target": 2
+  },
+  "schema": "llmlang.rt00.supersession-contradiction.v1",
+  "selected_independent_checks": {
+    "artifacts": {
+      "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SCW-05-DECLARATION-CONTEXT-BREAKDOWN.md": {
+        "blob": "bbbccea7583dd461ef11ab112f6ac13b155d1261",
+        "sha256": "161ecf667cb4658496d09dd6a4b6f705400713e0bd6db5325eb32f45daa6d5d2"
+      },
+      "research/PROTOTYPES/RT-04-01/test_rt03_feasibility_outcomes.py": {
+        "blob": "7f18c604051076b86974adfd96ed79ea718075d4",
+        "sha256": "cd0a698be53ad7aa3eecf95411730761d9af226d9448b1b4e23919d3e63307e0"
+      },
+      "research/PROTOTYPES/RT-04-01/test_rt03_sympy_predicate_paths.py": {
+        "blob": "0b016c5dcdb03df09b22aa9d786f5ef03b6816ea",
+        "sha256": "8eb26edaa3e177b5799f44f817e4d370beba7377a2ed914b6d78bc9abae51ff7"
+      },
+      "research/language-design/RT-02/SCOPED-PROVENANCE-01/evidence.json": {
+        "blob": "229ef58d7858fe8722a5f775e567501182280e08",
+        "sha256": "a5caf9e8a7459d95e5f2fb839a4afa33e0b7151b65356f6d402f4690df4ad4a7"
+      },
+      "research/references/snapshots/REAPI/remote_execution.proto": {
+        "blob": "67615206f8386fd412bae02e5b2abe75a87160cc",
+        "sha256": "91a1e9c646e7f4ea9b866b4469055228cf13e2f8d2a7f29a9976805683d112b1"
+      },
+      "research/research-management/RT-00/REAPI-IMPORT-CLOSURE-01/evidence.json": {
+        "blob": "a4a9ee0969ba78a32a3d7f6938e933c7fc021542",
+        "sha256": "0c071f4acaeb132444f0737340a70428b31af5897e94c78e84b96803c3398978"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/evidence.json": {
+        "blob": "ea0e83c61d0b576d477c68dc7fd8e70e4bd200ad",
+        "sha256": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55"
+      },
+      "research/runtime-and-systems/RT-38/SEL4-X64-LOADER-MATERIAL-01/evidence.json": {
+        "blob": "b079f5e0f91a440863665c89d65bd284db4f179c",
+        "sha256": "d96b651426ae2339d2e8e324d321193c134517084dc5adf87c8e548b89dd4d8f"
+      }
+    },
+    "completed_scw_05_task_rows_at_pin": 7,
+    "grub_material_receipt_totals": {
+      "fastpath-disabled": {
+        "file_prefix_bytes": 116866,
+        "reported_refused_byte_mutations": 6,
+        "total_memory_bytes": 8582485,
+        "zero_tail_bytes": 8465619
+      },
+      "upstream-default": {
+        "file_prefix_bytes": 116898,
+        "reported_refused_byte_mutations": 6,
+        "total_memory_bytes": 8582485,
+        "zero_tail_bytes": 8465587
+      }
+    },
+    "reapi_reconstructed_graph": {
+      "direct_import_files_absent_locally": [
+        "build/bazel/semver/semver.proto",
+        "google/api/annotations.proto",
+        "google/longrunning/operations.proto",
+        "google/protobuf/any.proto",
+        "google/protobuf/duration.proto",
+        "google/protobuf/timestamp.proto",
+        "google/protobuf/wrappers.proto",
+        "google/rpc/status.proto"
+      ],
+      "direct_plus_transitive_edges": 23,
+      "reachable_files": 15
+    },
+    "scenario_102_test_methods": {
+      "test_rt03_feasibility_outcomes.py": [
+        "test_explicit_unsat_evidence_can_prune",
+        "test_replayed_model_proves_feasible",
+        "test_solver_error_or_unknown_status_is_never_treated_as_unsat",
+        "test_stale_or_contradictory_models_are_ignored",
+        "test_timeout_unknown_is_retained",
+        "test_unknown_with_replayed_candidate_model_proves_feasible",
+        "test_unreplayable_or_incomplete_model_is_unknown_and_retained",
+        "test_untrusted_unsat_is_unknown_and_retained"
+      ],
+      "test_rt03_sympy_predicate_paths.py": [
+        "test_dpll_drops_contradictory_branch_and_returns_replayable_witness",
+        "test_dpll_routes_equal_truth_table_and_concrete_evaluators",
+        "test_generated_predicates_match_truth_table_and_replay_models"
+      ]
+    },
+    "scoped_requirement_cases_independently_derived": {
+      "exact_local_override": {
+        "retail/failed": {
+          "alternatives": [
+            "forbidden"
+          ],
+          "status": "GROUNDED"
+        },
+        "retail/succeeded": {
+          "alternatives": [
+            "7"
+          ],
+          "status": "GROUNDED"
+        },
+        "wholesale/failed": {
+          "alternatives": [
+            "forbidden"
+          ],
+          "status": "GROUNDED"
+        },
+        "wholesale/succeeded": {
+          "alternatives": [
+            "5"
+          ],
+          "status": "GROUNDED"
+        }
+      },
+      "implicit_narrower_rule": {
+        "retail/failed": {
+          "alternatives": [
+            "forbidden"
+          ],
+          "status": "GROUNDED"
+        },
+        "retail/succeeded": {
+          "alternatives": [
+            "5",
+            "7"
+          ],
+          "status": "CONFLICT"
+        },
+        "wholesale/failed": {
+          "alternatives": [
+            "forbidden"
+          ],
+          "status": "GROUNDED"
+        },
+        "wholesale/succeeded": {
+          "alternatives": [
+            "5"
+          ],
+          "status": "GROUNDED"
+        }
+      }
+    }
+  },
+  "target_occurrences_at_historical_commit": 3,
+  "unresolved_endpoint_occurrences": 3
+}

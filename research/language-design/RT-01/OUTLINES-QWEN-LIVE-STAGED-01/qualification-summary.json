@@ -1,0 +1,202 @@
+{
+  "altered_ledger_controls_refused": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "case_count": 4,
+  "compile_ns": {
+    "handwritten": 1328736451,
+    "typed": 1268474993
+  },
+  "costs": {
+    "handwritten": {
+      "accepted": 1,
+      "constraint_ns": 3659451474,
+      "cpu_ns": 80666539171,
+      "decode_ns": 8403871413,
+      "grammar_complete": 4,
+      "input_positions": 653,
+      "judge_ns": 625749,
+      "masked_selections": 4,
+      "output_positions_including_stop": 152,
+      "prefill_ns": 11219280059,
+      "raw_bytes": 603,
+      "reader_parsed": 4,
+      "requests": 4,
+      "wall_ns": 23338319679
+    },
+    "typed": {
+      "accepted": 1,
+      "constraint_ns": 2804095723,
+      "cpu_ns": 75880828365,
+      "decode_ns": 7026533663,
+      "grammar_complete": 4,
+      "input_positions": 653,
+      "judge_ns": 577810,
+      "masked_selections": 4,
+      "output_positions_including_stop": 152,
+      "prefill_ns": 11579272689,
+      "raw_bytes": 603,
+      "reader_parsed": 4,
+      "requests": 4,
+      "wall_ns": 21468694844
+    }
+  },
+  "inference_wall_ns_per_accept": {
+    "handwritten": 23338319679.0,
+    "typed": 21468694844.0
+  },
+  "joint_accepts": 1,
+  "max_known_positions_with_stop": 38,
+  "pairs": [
+    {
+      "delta": 0,
+      "family": "power-line",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": false,
+        "changed": [],
+        "defects": [
+          "wrong-stage-binding",
+          "wrong-edit-scope",
+          "unknown-edge",
+          "changed-edge-set",
+          "wrong-endpoint"
+        ],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "ticket_quartz",
+      "raw_equal": true,
+      "typed": {
+        "accepted": false,
+        "changed": [],
+        "defects": [
+          "wrong-stage-binding",
+          "wrong-edit-scope",
+          "unknown-edge",
+          "changed-edge-set",
+          "wrong-endpoint"
+        ],
+        "grammar": true,
+        "parsed": true
+      }
+    },
+    {
+      "delta": 0,
+      "family": "stream-line",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": true,
+        "changed": [
+          "warm"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "ticket_dawn",
+      "raw_equal": true,
+      "typed": {
+        "accepted": true,
+        "changed": [
+          "warm"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      }
+    },
+    {
+      "delta": 0,
+      "family": "data-line",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": false,
+        "changed": [],
+        "defects": [
+          "wrong-stage-binding",
+          "wrong-edit-scope",
+          "unknown-edge",
+          "changed-edge-set",
+          "wrong-endpoint"
+        ],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "ticket_coral",
+      "raw_equal": true,
+      "typed": {
+        "accepted": false,
+        "changed": [],
+        "defects": [
+          "wrong-stage-binding",
+          "wrong-edit-scope",
+          "unknown-edge",
+          "changed-edge-set",
+          "wrong-endpoint"
+        ],
+        "grammar": true,
+        "parsed": true
+      }
+    },
+    {
+      "delta": 0,
+      "family": "signal-line",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": false,
+        "changed": [],
+        "defects": [
+          "wrong-stage-binding",
+          "wrong-edit-scope",
+          "unknown-edge",
+          "changed-edge-set",
+          "wrong-endpoint"
+        ],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "ticket_sky",
+      "raw_equal": true,
+      "typed": {
+        "accepted": false,
+        "changed": [],
+        "defects": [
+          "wrong-stage-binding",
+          "wrong-edit-scope",
+          "unknown-edge",
+          "changed-edge-set",
+          "wrong-endpoint"
+        ],
+        "grammar": true,
+        "parsed": true
+      }
+    }
+  ],
+  "qualified": false,
+  "raw_equal_pairs": 4,
+  "receipt_sha256": "0b610f7ea752546340c706748a61b372834e534add551430e0ef8c70fb8f1c29",
+  "regex_equal": true,
+  "setup_ns": 2002470215
+}

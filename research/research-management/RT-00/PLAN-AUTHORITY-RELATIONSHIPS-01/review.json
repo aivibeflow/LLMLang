@@ -1,0 +1,86 @@
+{
+  "publication_layers": {
+    "classification": "compatible scopes",
+    "finding": "ADR-023 applies immutability and single-version compatibility to published components. The RT-20 candidate verifies transitions of managed runtime instances, and RT-23 proposes recoverable publication of immutable new snapshots with advanceable catalog or Git selectors. Individual atomic visibility guarantees do not compose into a cross-store transaction or arbitrary external effect.",
+    "affected_boundary": "F-PORT-002 stays Accepted. F-REQ-004–006 and F-GIT-005 stay Candidate. F-SPG-010 and F-GIT-004 stay Proposed. The four original source identities can be recovered exactly and three endpoint files have advanced since the earlier comparison.",
+    "exact_source_markers": {
+      "FEATURE-REGISTRY.md": "Published components are immutable; callable compatibility is checked within a coherent build using one toolchain version.",
+      "draft/ARCHITECTURE-DECISIONS.md": "ADR-023 — Immutable components and single-version Toolchain compatibility",
+      "draft/adr/023-immutable-components-and-toolchain-compatibility.md": "Published LLMLang components are immutable/read-only.",
+      "research/research-management/RT-00/RT-00-B-COMPONENT-IMMUTABILITY-AND-RUNTIME-COMMIT-2026-11-25.md": "The accepted decision concerns the component version.",
+      "research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md": "only verified, atomically committed states become externally observable.",
+      "research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md": "cannot generally be assumed to form one native atomic transaction."
+    },
+    "pair_specific": []
+  },
+  "certificate_formats": {
+    "classification": "compatible external checker scopes",
+    "finding": "Alethe/Carcara and CPC/Logos report different checker dispositions on identical asserted queries. The 12 exact query cores agree through check-sat. Alethe appends a final exit command and CPC does not. All 48 Alethe candidates remain holey or invalid under that strict route; CPC has 24 checked-runtime dispositions and seven recorded refusal controls.",
+    "affected_boundary": "SMT-07–12 is still open. Neither result supplies a native general checker or a portable promotion of runtime-certificate verdicts to Lean kernel evidence.",
+    "exact_source_markers": {
+      "PLAN.md": "- [ ] SMT-07–12:",
+      "research/formal-verification/RT-33/RT-33-ALETHE-CERTIFICATE-SCOPE.md": "The exact query bytes, signed domain and formula are frozen inputs.",
+      "research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md": "whether the same inputs admit complete runtime checks with the CPC format"
+    },
+    "pair_specific": [
+      {
+        "paths": [
+          "research/formal-verification/RT-33/RT-33-ALETHE-CERTIFICATE-SCOPE.md",
+          "research/formal-verification/RT-33/RT-33-CPC-SCALAR-CLOSURE.md"
+        ],
+        "classification": "same asserted query, distinct transport and checker",
+        "disposition": "Qualify ‘same inputs’ as same core declarations/assertions through check-sat. Whole-file equality fails because the Alethe presentation ends with exit."
+      }
+    ]
+  },
+  "memory_evidence": {
+    "classification": "compatible evidence roles",
+    "finding": "Scenario 118 compares read-from witnesses and value projections in a finite abstract corpus. The RMW/fence follow-up adds operation semantics expressly excluded from that corpus. The RT-10 store-buffering comparator combines a checked six-order result and native counts for one litmus. The Dafny frame experiment separates empty pre-existing frames from shared-counter histories, with both split operations individually atomic.",
+    "affected_boundary": "DEP-019 remains a bounded hypothesis about RT-04 to RT-10. Neither the single litmus nor the shared-call model settles a portable LLMLang memory-order policy.",
+    "exact_source_markers": {
+      "research/research-management/RESEARCH-DEPENDENCY-MAP.md": "Direct release/acquire and a global sequential order give different observations in 98 bounded programs.",
+      "research/language-design/RT-04/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md": "The weaker policy has additional full witnesses in 242 layouts and additional read values in 98.",
+      "research/language-design/RT-04/RT-04-RMW-RELEASE-SEQUENCES-AND-FENCES-2026-11-24.md": "A release/acquire candidate needs to preserve read-from identity, the RMW predecessor",
+      "research/runtime-and-systems/RT-10/RT-10-ATOMIC-STORE-BUFFERING-2026-11-25.md": "An independent enumeration of the four operations admits six total orders",
+      "research/formal-verification/RT-07/RT-07-DAFNY-CONCURRENT-FRAME-HISTORY-2026-11-25.md": "Each individual load or store in the split route is atomic."
+    },
+    "pair_specific": []
+  },
+  "kernel_scope": {
+    "classification": "compatible authority and profile scope",
+    "finding": "Proposed ADR-072 concerns hosted asynchronous regular-file operations. Accepted ADR-082 owns the formal core and keeps external proof tools optional under the migration gate. The RT-38 X64 roadmap cites these as distinct layer boundaries and does not adopt hosted AIO or mandatory Isabelle as kernel prerequisites.",
+    "affected_boundary": "ADR-072 stays Proposed, ADR-082 accepted, and the X64 research proposal and machine gates remain separate.",
+    "exact_source_markers": {
+      "draft/adr/082-native-verification-ir-and-vcg.md": "External frameworks MAY be explicitly selected as optional research",
+      "draft/adr/072-stdlib-aio-async-files.md": "Cooperative regular-file transfers using native OS completion mechanisms",
+      "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md": "proposed ADR-072 (hosted async file I/O, not a freestanding prerequisite)"
+    },
+    "pair_specific": []
+  },
+  "vcg_scope": {
+    "classification": "compatible index references to scoped evidence",
+    "finding": "The formal-verification index links studies of distinct layers: one rational certificate rule, bounded DIMACS/LRAT input binding, four-bit checked arithmetic, a selected production migration gate audit and deadline publication behavior. Those studies contribute to ADR-082. The protocol's still-present Planned label obscures the distinction between completed initial research comparisons and the open production migration.",
+    "affected_boundary": "At this pin PLAN checks VCG-01–09 and leaves VCG-10 open. Index and protocol wording cannot approve migration or relax the gate. Consider ‘Earlier initial comparisons recorded; production migration remains open’ for the protocol status and ‘tracks’ for the index verb.",
+    "exact_source_markers": {
+      "draft/adr/082-native-verification-ir-and-vcg.md": "No implementation, proof or performance result is asserted by this ADR.",
+      "research/formal-verification/README.md": "implements the research direction from [ADR-082]",
+      "research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md": "**Status:** Planned; architecture accepted",
+      "research/formal-verification/RT-33/RT-33-LINEAR-CERTIFICATE-BINDING.md": "The verified verdict concerns the typed research value supplied",
+      "research/formal-verification/RT-33/RT-33-LLMLANG-LRAT-DIMACS.md": "proves the binding for every accepted input of this profile.",
+      "research/formal-verification/RT-33/RT-33-TINY-BV-CHECKED-BOUNDARY.md": "checks a theorem for each operation and interpretation at exactly width four.",
+      "research/formal-verification/RT-33/RT-33-VCG-MIGRATION-GATE.md": "**VCG-10 remains open.**",
+      "research/formal-verification/RT-36/RT-36-TOOLCHAIN-DEADLINE-PUBLICATION.md": "No independently checked proof certificate",
+      "PLAN.md": "- [ ] VCG-10:"
+    },
+    "pair_specific": [
+      {
+        "paths": [
+          "research/formal-verification/README.md",
+          "research/formal-verification/RT-33/NATIVE-VCG-RESEARCH.md"
+        ],
+        "classification": "documentation status drift",
+        "disposition": "The protocol header still says Planned even though initial comparison evidence exists. Distinguish recorded research from production adoption."
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "RT13-PRODUCTION-CHECKED-ADD-01",
+  "criterion": "optimization-preservation/c2",
+  "baseline": "3970ac7ac8e7a0e2df70bf5278aca3b5629460a8",
+  "question": "Do the admitted production SPG source and actual optimized native files preserve the same signed checked-add outcomes, output and ordered callbacks on the archived corpus, and which observation policies distinguish changed effects?",
+  "target": "Linux x86-64 normal MCP C-shared build, O0 and O3",
+  "corpus": "Prior shared JIT Scenario 96A 4,596 checked-add cases, seed 20261124",
+  "controls": ["reverse-effects", "store-on-overflow", "drop-overflow-guard", "store-before-final-callback"],
+  "policies": [
+    ["status", "out_slot"],
+    ["status", "effects"],
+    ["status", "out_slot", "effects"],
+    ["status", "out_slot", "effects", "callback_slots"]
+  ],
+  "criteria": [
+    "Bind exact authored and stored SPG identities to the actual compiler input and linked ELF. Execute the normal MCP package at O0/O3 and compare the prior corpus with an independent interpreter.",
+    "Make each effect control observable in its declared scope. Separate output slot, callback sequence, and visibility of writes at callback time.",
+    "Independently check the projection boundary in Lean and locally replay the prior exact no-native-reflection LLVM predicate proof. Record applicable formulas and trusted source, ABI, compiler, linker and native observation steps.",
+    "Read and reproduce the existing research CI command where practical. Preserve the hosted exact graph-to-ELF independent proof requirement if the current workflow and new finite evidence do not cover it."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "POB-032-PUBLICATION-VISIBILITY",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "case": "cases/POB-032.json",
+  "baseline": "341e984f3976185cbcd00f98bedc462025aeb7d9",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Does the ordinary verifier distinguish the benchmark false-stale alternative with a stipulated edge from the two passing finite candidates, and which separately observed hosted histories discharge the edge and initialization premises?",
+  "finite": {
+    "domain": "I64 0/1 carriers for two Booleans edge and stale. All 4 pairs and all 3 unchanged semantic choices in the oracle, giving 12 rows per native optimization. Six ordinary strong proof requests: O1 conditional visibility with both edge choices, then O2 only inside stipulated-edge precondition. O1's outside inputs must be labeled outside for benchmark purposes even though its conditional formula is vacuously true.",
+    "expected": "Reference and alternative both output one for a true edge, even if the stale input is true. Mutant with (1,1) returns zero, violating ordinary O1 and O2. With edge zero all variants select the stipulated stale/value abstraction independently of proof acceptance."
+  },
+  "native": {
+    "artifact": "Ordinary hosted thread_run_scoped_i64 with whole fresh atomic scope per invocation. Atomic payload and flag begin at zero. One parent publishes, worker observes via acquire. Separate reader acknowledgment after observing both values is Release/Acquire to constrain the reverse ordering in the controls. Each observation packs flag*2 + payload.",
+    "ordered": "Relaxed payload store then single Release flag store; worker waits until Acquire returns one, then loads payload. Expected sample (1,1), encoded 3.",
+    "edge_absent": "Worker samples before any writer publication; parent waits for the worker acknowledgment before storing payload and flag. Expected (0,0), encoded 0. Outside premise.",
+    "initialization_after_release": "Parent Release-stores flag before initialized payload, then waits for the reader's acknowledgment before storing payload. Expected (1,0), encoded 2. Real release/acquire on flag, outside prior payload initialization premise; an ordered execution's forbidden stale read is not claimed.",
+    "strong_attempt": "Attempt an ensuring result==-1 or result==3 contract over the entire exact ordered function. Thread-start or join errors have the explicit -1 sentinel; successful return must encode (1,1). Preserve unsupported admission or missing obligations, keeping plain native and finite proof subjects separate.",
+    "matrix": {
+      "optimization": [
+        "O0",
+        "O3"
+      ],
+      "seeds": [
+        37,
+        91
+      ],
+      "repetitions_per_history_per_optimization_per_seed": 8
+    }
+  },
+  "falsifiers": [
+    "Any admitted finite row with a counterexample accepted as a complete positive proof or wrong labeling of edge-absent rows.",
+    "The judged native ordered case sees flag one and payload zero, the two controlled histories differ from their causal arrangements, or a plain artifact observation is treated as evidence of general primitive proof.",
+    "The ordinary strong atomic case is assumed to support a memory-model theorem without an actual generated matching proof."
+  ],
+  "limits": "Exact finite quotient and one bounded hosted Linux x86-64 workload, no weak-memory exhaustiveness or performance claim. Keep required gates and established verification architecture unchanged.",
+  "followup": "Two initial ordinary attempts using the unconditional result==3 hosted test were UNSUPPORTED before submission. Inspecting the unchanged fixture revealed an intentional -1 sentinel on host launch/join failure; amend only the hosted postcondition to permit exactly that sentinel and the correct success. This is not removal of the native primitive proof gate. All executable bodies, finite contracts and the broad open obligations are unchanged."
+}

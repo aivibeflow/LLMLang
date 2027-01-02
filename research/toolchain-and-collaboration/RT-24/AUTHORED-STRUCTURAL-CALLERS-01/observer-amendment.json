@@ -1,0 +1,12 @@
+{
+  "experiment": "AUTHORED-STRUCTURAL-CALLERS-01",
+  "amends": "c7fb7c44",
+  "observed_before_amendment": "The combined positive changeset was refused at put_export with ValidationFailed and C exports require an edition with native C ABI declarations. The prior strict public refinement comparison had already refused as preregistered.",
+  "checks": [
+    "Replay one isolated ordinary put_export on the exact old-edition selected parent. Preserve the diagnostic and verify the expected workspace revision is unchanged.",
+    "Publish the exact four revised caller bindings and preserve all old callers under the original edition. Independently require persisted VERIFICATION runs for each exact call-compatibility obligation and compare the call/body/contract oracle without a C observation.",
+    "On cold import attempt both ordinary build_package artifact kinds at O0 and O3 on the exact successor. Record exact diagnostics and retain unavailable execution. If a build supplies an artifact only record its returned public symbol inventory and whole-file identity because the original ABI observer remains unavailable."
+  ],
+  "falsifiers": "Success with the unsupported C declaration, a changed revision after refusal, absent or mismatched exact verification for a published caller, or failed old preserved tuple and cold exact mapping checks.",
+  "limit": "The test retains the historical edition. A default application build or compiler receipt does not substitute for actual execution of every planned native C observation."
+}

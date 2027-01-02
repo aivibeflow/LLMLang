@@ -1,0 +1,190 @@
+{
+  "language_version": "2.5.8.1.1",
+  "observations": {
+    "abstract_extra_overflow": {
+      "boogie_sha256": "9c5fa60f8f15e7a39de18521c3c14c8e0b80ca07f454c66abf1bb9ff37dae8ea",
+      "callee_alias": "function_a0977215a6590ef0196c7d775a7a893948baba0d9d047e71c2411be1f702c1c1",
+      "caller_alias": "function_8972d96b70b3745e12b00707e70149dcfe5c1d27eaeea8bc4dfe03d272903488",
+      "caller_body": "error",
+      "canonical_source_sha256": "73abb3393e19fedd505a31a2ef02b18605548464504444429c84403552b0634e",
+      "identities": {
+        "api": "966b4d43c67a3a2e35042cba037843086002350ebc34be7ec16f3c46f3edd4f3",
+        "caller": "66f94a3d6631c119dba8e611c75f92003079770cb9e000d8b8a6584e59521c58",
+        "caller_goal": "0a7baa5283b91d30bc865789f1dd21be74159d5e1759288a725306d589c3962b",
+        "provided": "05dcf16419eee0090deb09a392029e57e7c57090ad5e109ad66d1d677534fe6d",
+        "required": "7d2a9e56c3a27a0a87a94ceba341a3dda6efa7b8a445aa33a7467c1738266440",
+        "step": "e7701a98f41e856b6da9e5c627c63faf4339577ef9f660ed0453c7bdd725498e"
+      },
+      "projected_failure_kinds": [],
+      "published": false,
+      "smt2_sha256": "d6236b3199712cf66c7421288bdec7215e9b1c741c04ecfee7738afa7d54d03f",
+      "status": "UNKNOWN",
+      "witnesses": [
+        {
+          "arguments": {
+            "n": 9223372036854775806
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": null,
+            "value": 9223372036854775807
+          },
+          "status": "unconfirmed"
+        }
+      ],
+      "z3_checks": {
+        "abstract-caller-postcondition-failure": "sat",
+        "abstract-overflow-at-reported-input": "sat",
+        "admissible-normal-return": "sat",
+        "asserted-precondition": "unsat",
+        "call-precondition-failure": "unsat",
+        "callee-declaration-postcondition": "unsat",
+        "callee-declaration-precondition": "unsat",
+        "caller-postcondition": "unsat",
+        "concrete-caller-postcondition-failure": "unsat",
+        "entry-precondition": "unsat"
+      }
+    },
+    "call_outside_required_domain": {
+      "boogie_sha256": "3ddbe557c1bae12dbfa995c44885b0eece165262e59ce634fb79c5666cb8c162",
+      "callee_alias": "function_01a4890f64fc0e5ee7d26ef584fb082be67046368d1629a8344d1d2ebd82787c",
+      "caller_alias": "function_994404da5c44cf895092a9b06af58e25c1a63868134f90871adbdaed39e3a5f9",
+      "caller_body": "error",
+      "canonical_source_sha256": "5ec9ff520aee7ed8d3f25b92b52f930ac6cb7925718871006f11f6e72e94d437",
+      "identities": {
+        "api": "966b4d43c67a3a2e35042cba037843086002350ebc34be7ec16f3c46f3edd4f3",
+        "caller": "5bc1399f869a1fdc514c9dcf6b9fc897253bb2712b7d9ed4e37cfafa2ea17f02",
+        "caller_goal": "0a7baa5283b91d30bc865789f1dd21be74159d5e1759288a725306d589c3962b",
+        "provided": "05dcf16419eee0090deb09a392029e57e7c57090ad5e109ad66d1d677534fe6d",
+        "required": "2e18a8311a9969f4313f99533a4f18ba482b820891079bde61b3be1478c0b8eb",
+        "step": "e7701a98f41e856b6da9e5c627c63faf4339577ef9f660ed0453c7bdd725498e"
+      },
+      "projected_failure_kinds": [
+        "callee-precondition"
+      ],
+      "published": false,
+      "smt2_sha256": "299003d7cccc19bf55e5db50d3672d53361da1b16e8575204ab44e61229614be",
+      "status": "REJECTED",
+      "witnesses": [
+        {
+          "arguments": {
+            "n": 9223372036854775807
+          },
+          "invalid_call": {
+            "arguments": {
+              "n": 9223372036854775807
+            },
+            "callee": "function_01a4890f64fc0e5ee7d26ef584fb082be67046368d1629a8344d1d2ebd82787c"
+          },
+          "kind": "callee-precondition",
+          "observed_outcome": {
+            "error": "ArithmeticOverflow",
+            "value": null
+          },
+          "status": "confirmed-source"
+        }
+      ],
+      "z3_checks": {
+        "abstract-caller-postcondition-failure": "unsat",
+        "admissible-normal-return": "sat",
+        "asserted-precondition": "unsat",
+        "call-precondition-failure": "sat",
+        "callee-declaration-postcondition": "unsat",
+        "callee-declaration-precondition": "unsat",
+        "caller-postcondition": "unsat",
+        "concrete-caller-postcondition-failure": "unsat",
+        "entry-precondition": "unsat"
+      }
+    },
+    "forward_overflow": {
+      "boogie_sha256": "a3d8f32f01a73f35db44dc24f454da576849773a820081fe609f4a02c68390cc",
+      "callee_alias": "function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7",
+      "caller_alias": "function_ca7bb225ad53017ac40d6b505be92b6f975d931d7e97e6ea4b19661cef23f459",
+      "caller_body": "verified",
+      "canonical_source_sha256": "36db424c5b9a0f91154360a60824c9cdedd34db99ad0ba2efb88b6258e99e265",
+      "identities": {
+        "api": "966b4d43c67a3a2e35042cba037843086002350ebc34be7ec16f3c46f3edd4f3",
+        "caller": "0dc66f325944dda83b3ab976ece24f83fd467658b26b4dca2b8b5296e45a9a22",
+        "caller_goal": "0a7baa5283b91d30bc865789f1dd21be74159d5e1759288a725306d589c3962b",
+        "provided": "05dcf16419eee0090deb09a392029e57e7c57090ad5e109ad66d1d677534fe6d",
+        "required": "0a7baa5283b91d30bc865789f1dd21be74159d5e1759288a725306d589c3962b",
+        "step": "e7701a98f41e856b6da9e5c627c63faf4339577ef9f660ed0453c7bdd725498e"
+      },
+      "projected_failure_kinds": [],
+      "published": true,
+      "smt2_sha256": "3db71684c8d94cbfd5472db35362178067b6c3ef544d8703cf3906d77fd8d111",
+      "status": "VERIFIED",
+      "witnesses": [],
+      "z3_checks": {
+        "abstract-caller-postcondition-failure": "unsat",
+        "admissible-normal-return": "sat",
+        "asserted-precondition": "unsat",
+        "call-precondition-failure": "unsat",
+        "callee-declaration-postcondition": "unsat",
+        "callee-declaration-precondition": "unsat",
+        "caller-postcondition": "unsat",
+        "concrete-caller-postcondition-failure": "unsat",
+        "entry-precondition": "unsat"
+      }
+    },
+    "omit_caller_overflow": {
+      "boogie_sha256": "2846cb5e675acaa558b4f620af2cd678f7809d8cb783fd3c22584b51f61403ea",
+      "callee_alias": "function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7",
+      "caller_alias": "function_aec629962286140fde723483d5155e7465ba7c902b94f31d538e2091d2aa98eb",
+      "caller_body": "error",
+      "canonical_source_sha256": "36db424c5b9a0f91154360a60824c9cdedd34db99ad0ba2efb88b6258e99e265",
+      "identities": {
+        "api": "85ac2945cec0106f16b701e787575226c5cbe13d743000a6393e0dc644ff03be",
+        "caller": "56b82a04d50fbf21c97fed9c48e05885536d8fa9dbf8bafbb779f11a21650414",
+        "caller_goal": "193dd8a05ea3da356804fc535fef5e38161664f03b7b42dda021e3cb4afc2884",
+        "provided": "05dcf16419eee0090deb09a392029e57e7c57090ad5e109ad66d1d677534fe6d",
+        "required": "0a7baa5283b91d30bc865789f1dd21be74159d5e1759288a725306d589c3962b",
+        "step": "e7701a98f41e856b6da9e5c627c63faf4339577ef9f660ed0453c7bdd725498e"
+      },
+      "projected_failure_kinds": [
+        "body-postcondition"
+      ],
+      "published": false,
+      "smt2_sha256": "bed5f4def787bfb9a58bd851c5624f36ef06771b0f984fe38b1dd85e6aafd99c",
+      "status": "REJECTED",
+      "witnesses": [
+        {
+          "arguments": {
+            "n": 9223372036854775807
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": "ArithmeticOverflow",
+            "value": null
+          },
+          "status": "confirmed-source"
+        }
+      ],
+      "z3_checks": {
+        "abstract-caller-postcondition-failure": "sat",
+        "abstract-overflow-at-reported-input": "sat",
+        "admissible-normal-return": "sat",
+        "asserted-precondition": "unsat",
+        "call-precondition-failure": "unsat",
+        "callee-declaration-postcondition": "unsat",
+        "callee-declaration-precondition": "unsat",
+        "caller-postcondition": "unsat",
+        "concrete-caller-postcondition-failure": "sat",
+        "entry-precondition": "unsat"
+      }
+    }
+  },
+  "python": "3.12.14",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "sources_sha256": {
+    "research/formal-verification/RT-33/I64-CALL-ERROR-01/run.py": "ebd339c1ef1cd9fff813d1f189cb34ddb664d38485522578d41f55a3397922d1",
+    "research/formal-verification/RT-33/I64-ERROR-REFINEMENT-01/run.py": "083a722e2c5e3a63f12980d8d6119fdd710b87de8c5e623b4db4de0c2beb2106",
+    "research/formal-verification/RT-33/I64-PUBLIC-REFINEMENT-01/run.py": "a8270e75e2565f364de65d4e816e7a5b7c231268cd9497450c39dca26a1ee5f4",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "tools_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

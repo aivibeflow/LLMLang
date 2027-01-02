@@ -1,0 +1,1195 @@
+{
+  "host": {
+    "architecture": "x86_64",
+    "kernel": "6.18.64"
+  },
+  "inputs": {
+    "case.c": {
+      "bytes": 1032,
+      "sha256": "b268a2ba33a5392628af5eeeb345b1d1b2c89a029af158b9d316925fd0cfc168"
+    },
+    "case.h": {
+      "bytes": 358,
+      "sha256": "5e2b62eab1bf78815f2f3dc01c7d8d03dafb2102aab5c4f83228c1eafd4b9121"
+    },
+    "host.mjs": {
+      "bytes": 1965,
+      "sha256": "0551478cc7ce5a8705e159aaec7c45c77ee95778ab4f2adf27c72b351ef801a8"
+    },
+    "linux.c": {
+      "bytes": 1034,
+      "sha256": "e8af237f22174d097654fcb7942211c3cc05c859b0bab7107166c4905a6855fe"
+    },
+    "wasi.c": {
+      "bytes": 652,
+      "sha256": "0e104e4cd547c533d838dd5609e019c1a4158b7aea04abd77716db6c71321ab7"
+    }
+  },
+  "profiles": {
+    "linux-aarch64-clang-qemu": {
+      "absent_import": null,
+      "artifact": {
+        "bytes": 7920,
+        "sha256": "91d81afb6e8136374b0354f9d4bbd7a697e3f7d4ae31e0322cf780d9e1eb2498"
+      },
+      "cases": {
+        "empty": {
+          "guest_syscalls": [
+            [
+              "fcntl",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              2147483647,
+              -1,
+              9
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "close",
+              0,
+              0,
+              0
+            ],
+            [
+              "fcntl",
+              0,
+              -1,
+              9
+            ],
+            [
+              "read",
+              0,
+              -1,
+              9
+            ],
+            [
+              "close",
+              0,
+              -1,
+              9
+            ],
+            [
+              "fcntl",
+              0,
+              -1,
+              9
+            ]
+          ],
+          "output": {
+            "events": [
+              [
+                1,
+                0,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                0,
+                10855845
+              ],
+              [
+                3,
+                9,
+                32767,
+                10855845
+              ],
+              [
+                4,
+                0,
+                0,
+                10855845
+              ],
+              [
+                5,
+                0,
+                0,
+                10855845
+              ],
+              [
+                6,
+                0,
+                0,
+                10855845
+              ],
+              [
+                7,
+                0,
+                0,
+                10855845
+              ],
+              [
+                8,
+                0,
+                -1,
+                -1
+              ],
+              [
+                9,
+                9,
+                -1,
+                -1
+              ],
+              [
+                10,
+                9,
+                32767,
+                10855845
+              ],
+              [
+                11,
+                9,
+                -1,
+                -1
+              ]
+            ],
+            "host_after": 9,
+            "host_fifo_before": true,
+            "status": 0
+          }
+        },
+        "five-byte": {
+          "guest_syscalls": [
+            [
+              "fcntl",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              2147483647,
+              -1,
+              9
+            ],
+            [
+              "read",
+              0,
+              3,
+              0
+            ],
+            [
+              "read",
+              0,
+              2,
+              0
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "close",
+              0,
+              0,
+              0
+            ],
+            [
+              "fcntl",
+              0,
+              -1,
+              9
+            ],
+            [
+              "read",
+              0,
+              -1,
+              9
+            ],
+            [
+              "close",
+              0,
+              -1,
+              9
+            ],
+            [
+              "fcntl",
+              0,
+              -1,
+              9
+            ]
+          ],
+          "output": {
+            "events": [
+              [
+                1,
+                0,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                0,
+                10855845
+              ],
+              [
+                3,
+                9,
+                32767,
+                10855845
+              ],
+              [
+                4,
+                0,
+                3,
+                4407873
+              ],
+              [
+                5,
+                0,
+                2,
+                10844672
+              ],
+              [
+                6,
+                0,
+                0,
+                10855845
+              ],
+              [
+                7,
+                0,
+                0,
+                10855845
+              ],
+              [
+                8,
+                0,
+                -1,
+                -1
+              ],
+              [
+                9,
+                9,
+                -1,
+                -1
+              ],
+              [
+                10,
+                9,
+                32767,
+                10855845
+              ],
+              [
+                11,
+                9,
+                -1,
+                -1
+              ]
+            ],
+            "host_after": 9,
+            "host_fifo_before": true,
+            "status": 0
+          }
+        }
+      },
+      "runtime": {
+        "interpreter": "/lib/ld-linux-aarch64.so.1",
+        "machine": 183,
+        "runtime": {
+          "lib/crt1.o": {
+            "bytes": 2248,
+            "sha256": "dcb22c83c2382211d3bf03be7dc430e45e2e902e1947e1f525c2905c3123cd40"
+          },
+          "lib/crti.o": {
+            "bytes": 1472,
+            "sha256": "4cd4fb7ae57f7925a641e857510ac8cbb5bc5d78b8586c28d8a1b788c82c63ad"
+          },
+          "lib/crtn.o": {
+            "bytes": 1024,
+            "sha256": "d215867c82f4b5b5cc82c3472b5c1500322e82798fb204e0a6bb1ead36b7d528"
+          },
+          "lib/ld-linux-aarch64.so.1": {
+            "bytes": 201416,
+            "sha256": "393ca646b316f6cb31dc82dc72becff344bf6491458f98c07036fea73f1db55e"
+          },
+          "lib/libc.so.6": {
+            "bytes": 1716696,
+            "sha256": "ce67859ef338d8558a7fd7cff9a1effe5677ff9f7eea90641a2c051c51fab7ac"
+          }
+        },
+        "scope": "qemu-linux-user-to-host-kernel",
+        "target": "aarch64-linux-gnu"
+      }
+    },
+    "linux-rv64gc-clang-qemu": {
+      "absent_import": null,
+      "artifact": {
+        "bytes": 9152,
+        "sha256": "b0080c7b775ddf4fa8f80bb067946e9cc9c255e69aaa30f01f39d7be34b8b20b"
+      },
+      "cases": {
+        "empty": {
+          "guest_syscalls": [
+            [
+              "fcntl",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              2147483647,
+              -1,
+              9
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "close",
+              0,
+              0,
+              0
+            ],
+            [
+              "fcntl",
+              0,
+              -1,
+              9
+            ],
+            [
+              "read",
+              0,
+              -1,
+              9
+            ],
+            [
+              "close",
+              0,
+              -1,
+              9
+            ],
+            [
+              "fcntl",
+              0,
+              -1,
+              9
+            ]
+          ],
+          "output": {
+            "events": [
+              [
+                1,
+                0,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                0,
+                10855845
+              ],
+              [
+                3,
+                9,
+                32767,
+                10855845
+              ],
+              [
+                4,
+                0,
+                0,
+                10855845
+              ],
+              [
+                5,
+                0,
+                0,
+                10855845
+              ],
+              [
+                6,
+                0,
+                0,
+                10855845
+              ],
+              [
+                7,
+                0,
+                0,
+                10855845
+              ],
+              [
+                8,
+                0,
+                -1,
+                -1
+              ],
+              [
+                9,
+                9,
+                -1,
+                -1
+              ],
+              [
+                10,
+                9,
+                32767,
+                10855845
+              ],
+              [
+                11,
+                9,
+                -1,
+                -1
+              ]
+            ],
+            "host_after": 9,
+            "host_fifo_before": true,
+            "status": 0
+          }
+        },
+        "five-byte": {
+          "guest_syscalls": [
+            [
+              "fcntl",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              2147483647,
+              -1,
+              9
+            ],
+            [
+              "read",
+              0,
+              3,
+              0
+            ],
+            [
+              "read",
+              0,
+              2,
+              0
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "read",
+              0,
+              0,
+              0
+            ],
+            [
+              "close",
+              0,
+              0,
+              0
+            ],
+            [
+              "fcntl",
+              0,
+              -1,
+              9
+            ],
+            [
+              "read",
+              0,
+              -1,
+              9
+            ],
+            [
+              "close",
+              0,
+              -1,
+              9
+            ],
+            [
+              "fcntl",
+              0,
+              -1,
+              9
+            ]
+          ],
+          "output": {
+            "events": [
+              [
+                1,
+                0,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                0,
+                10855845
+              ],
+              [
+                3,
+                9,
+                32767,
+                10855845
+              ],
+              [
+                4,
+                0,
+                3,
+                4407873
+              ],
+              [
+                5,
+                0,
+                2,
+                10844672
+              ],
+              [
+                6,
+                0,
+                0,
+                10855845
+              ],
+              [
+                7,
+                0,
+                0,
+                10855845
+              ],
+              [
+                8,
+                0,
+                -1,
+                -1
+              ],
+              [
+                9,
+                9,
+                -1,
+                -1
+              ],
+              [
+                10,
+                9,
+                32767,
+                10855845
+              ],
+              [
+                11,
+                9,
+                -1,
+                -1
+              ]
+            ],
+            "host_after": 9,
+            "host_fifo_before": true,
+            "status": 0
+          }
+        }
+      },
+      "runtime": {
+        "interpreter": "/lib/ld-linux-riscv64-lp64d.so.1",
+        "machine": 243,
+        "runtime": {
+          "lib/crt1.o": {
+            "bytes": 3504,
+            "sha256": "6527188eed3c2bc1bb67d4587900824bc3210255c01d1c70146bc9a6e98c6687"
+          },
+          "lib/crti.o": {
+            "bytes": 680,
+            "sha256": "1eae9f0c551637d7c62aeb82378bf189c178aad4d79fb7f36eb5c07e2c7b459e"
+          },
+          "lib/crtn.o": {
+            "bytes": 680,
+            "sha256": "1eae9f0c551637d7c62aeb82378bf189c178aad4d79fb7f36eb5c07e2c7b459e"
+          },
+          "lib/ld-linux-riscv64-lp64d.so.1": {
+            "bytes": 143944,
+            "sha256": "7e97103205227da46cf46b338dba685e4ecc9b6b652a48bb3dd927c3ec8d666f"
+          },
+          "lib/libc.so.6": {
+            "bytes": 1421552,
+            "sha256": "1e622659e9326dc1ac21ec914fa09343489c5c1341df7ec3b37b3acb0db9077f"
+          }
+        },
+        "scope": "qemu-linux-user-to-host-kernel",
+        "target": "riscv64-linux-gnu"
+      }
+    },
+    "linux-x86_64-gcc": {
+      "absent_import": null,
+      "artifact": {
+        "bytes": 16592,
+        "sha256": "9205f0ddbd8ce5f3183b6a7f0ad07e2e2febd97b9f37ba2484cced1a2eb58888"
+      },
+      "cases": {
+        "empty": {
+          "guest_syscalls": [],
+          "output": {
+            "events": [
+              [
+                1,
+                0,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                0,
+                10855845
+              ],
+              [
+                3,
+                9,
+                32767,
+                10855845
+              ],
+              [
+                4,
+                0,
+                0,
+                10855845
+              ],
+              [
+                5,
+                0,
+                0,
+                10855845
+              ],
+              [
+                6,
+                0,
+                0,
+                10855845
+              ],
+              [
+                7,
+                0,
+                0,
+                10855845
+              ],
+              [
+                8,
+                0,
+                -1,
+                -1
+              ],
+              [
+                9,
+                9,
+                -1,
+                -1
+              ],
+              [
+                10,
+                9,
+                32767,
+                10855845
+              ],
+              [
+                11,
+                9,
+                -1,
+                -1
+              ]
+            ],
+            "host_after": 9,
+            "host_fifo_before": true,
+            "status": 0
+          }
+        },
+        "five-byte": {
+          "guest_syscalls": [],
+          "output": {
+            "events": [
+              [
+                1,
+                0,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                0,
+                10855845
+              ],
+              [
+                3,
+                9,
+                32767,
+                10855845
+              ],
+              [
+                4,
+                0,
+                3,
+                4407873
+              ],
+              [
+                5,
+                0,
+                2,
+                10844672
+              ],
+              [
+                6,
+                0,
+                0,
+                10855845
+              ],
+              [
+                7,
+                0,
+                0,
+                10855845
+              ],
+              [
+                8,
+                0,
+                -1,
+                -1
+              ],
+              [
+                9,
+                9,
+                -1,
+                -1
+              ],
+              [
+                10,
+                9,
+                32767,
+                10855845
+              ],
+              [
+                11,
+                9,
+                -1,
+                -1
+              ]
+            ],
+            "host_after": 9,
+            "host_fifo_before": true,
+            "status": 0
+          }
+        }
+      },
+      "runtime": {
+        "loader_libc": {
+          "bytes": 1995216,
+          "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+        },
+        "machine": 62,
+        "scope": "host-native-x86_64"
+      }
+    },
+    "wasm32-clang-node-wasi": {
+      "absent_import": {
+        "guest_syscalls": [],
+        "output": {
+          "calls": [],
+          "error": "LinkError",
+          "host_after": 0,
+          "host_fifo_before": true
+        }
+      },
+      "artifact": {
+        "bytes": 2086,
+        "sha256": "1e001d134d1e8a51d0c061030f9c1d6436149f1835947219f56292b70b79f920"
+      },
+      "cases": {
+        "empty": {
+          "guest_syscalls": [],
+          "output": {
+            "calls": [
+              [
+                "fd_fdstat_get",
+                0,
+                0
+              ],
+              [
+                "fd_read",
+                0,
+                0
+              ],
+              [
+                "fd_read",
+                2147483647,
+                8
+              ],
+              [
+                "fd_read",
+                0,
+                0
+              ],
+              [
+                "fd_read",
+                0,
+                0
+              ],
+              [
+                "fd_read",
+                0,
+                0
+              ],
+              [
+                "fd_read",
+                0,
+                0
+              ],
+              [
+                "fd_close",
+                0,
+                0
+              ],
+              [
+                "fd_fdstat_get",
+                0,
+                8
+              ],
+              [
+                "fd_read",
+                0,
+                8
+              ],
+              [
+                "fd_close",
+                0,
+                8
+              ]
+            ],
+            "events": [
+              [
+                1,
+                0,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                0,
+                10855845
+              ],
+              [
+                3,
+                8,
+                32767,
+                10855845
+              ],
+              [
+                4,
+                0,
+                0,
+                10855845
+              ],
+              [
+                5,
+                0,
+                0,
+                10855845
+              ],
+              [
+                6,
+                0,
+                0,
+                10855845
+              ],
+              [
+                7,
+                0,
+                0,
+                10855845
+              ],
+              [
+                8,
+                0,
+                -1,
+                -1
+              ],
+              [
+                9,
+                8,
+                -1,
+                -1
+              ],
+              [
+                10,
+                8,
+                32767,
+                10855845
+              ],
+              [
+                11,
+                8,
+                -1,
+                -1
+              ]
+            ],
+            "host_after": "EBADF",
+            "host_fifo_before": true,
+            "status": 0
+          }
+        },
+        "five-byte": {
+          "guest_syscalls": [],
+          "output": {
+            "calls": [
+              [
+                "fd_fdstat_get",
+                0,
+                0
+              ],
+              [
+                "fd_read",
+                0,
+                0
+              ],
+              [
+                "fd_read",
+                2147483647,
+                8
+              ],
+              [
+                "fd_read",
+                0,
+                0
+              ],
+              [
+                "fd_read",
+                0,
+                0
+              ],
+              [
+                "fd_read",
+                0,
+                0
+              ],
+              [
+                "fd_read",
+                0,
+                0
+              ],
+              [
+                "fd_close",
+                0,
+                0
+              ],
+              [
+                "fd_fdstat_get",
+                0,
+                8
+              ],
+              [
+                "fd_read",
+                0,
+                8
+              ],
+              [
+                "fd_close",
+                0,
+                8
+              ]
+            ],
+            "events": [
+              [
+                1,
+                0,
+                -1,
+                -1
+              ],
+              [
+                2,
+                0,
+                0,
+                10855845
+              ],
+              [
+                3,
+                8,
+                32767,
+                10855845
+              ],
+              [
+                4,
+                0,
+                3,
+                4407873
+              ],
+              [
+                5,
+                0,
+                2,
+                10844672
+              ],
+              [
+                6,
+                0,
+                0,
+                10855845
+              ],
+              [
+                7,
+                0,
+                0,
+                10855845
+              ],
+              [
+                8,
+                0,
+                -1,
+                -1
+              ],
+              [
+                9,
+                8,
+                -1,
+                -1
+              ],
+              [
+                10,
+                8,
+                32767,
+                10855845
+              ],
+              [
+                11,
+                8,
+                -1,
+                -1
+              ]
+            ],
+            "host_after": "EBADF",
+            "host_fifo_before": true,
+            "status": 0
+          }
+        }
+      },
+      "runtime": {
+        "module_format": "wasm32 version 1",
+        "scope": "node-hosted-wasi-preview1"
+      }
+    }
+  },
+  "protocol_sha256": "12faddc4a917831779e0e792b6a52aa1f6d7c1ee70c7064329885721d8e5ba27",
+  "tools": {
+    "clang": {
+      "bytes": 132352,
+      "sha256": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a"
+    },
+    "clang_cpp": {
+      "bytes": 71043800,
+      "sha256": "0108c687d2f500d77687984c46c9fad663782603f5c623e3c14224c155b4fd21"
+    },
+    "gcc": {
+      "bytes": 1162264,
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f"
+    },
+    "linker": {
+      "bytes": 5634096,
+      "sha256": "7a2fd87d82662beac4371a1a21067b37cd4b7d43777aa61c089d85c45f772f6e"
+    },
+    "node": {
+      "bytes": 126951512,
+      "sha256": "acbe4b8d9153b841ed0697cbfc4f93e767386620edb745ab9358306c0a6f31aa"
+    },
+    "qemu_aarch64": {
+      "bytes": 16661520,
+      "sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943"
+    },
+    "qemu_riscv64": {
+      "bytes": 14821328,
+      "sha256": "f2bb9b35eb97fc6b67c43a65d944ea9dcd7b1908df95faf28cea68511e762dc5"
+    },
+    "readelf": {
+      "bytes": 777864,
+      "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de"
+    },
+    "wasm_ld": {
+      "bytes": 5634096,
+      "sha256": "7a2fd87d82662beac4371a1a21067b37cd4b7d43777aa61c089d85c45f772f6e"
+    }
+  }
+}

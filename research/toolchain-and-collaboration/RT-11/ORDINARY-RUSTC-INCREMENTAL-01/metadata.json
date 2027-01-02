@@ -1,0 +1,263 @@
+{
+  "comparisons": {
+    "warm_base_vs_warm_base_repeat": {
+      "differing_elf_sections": [
+        ".rmeta"
+      ],
+      "left_only_printable_strings": 0,
+      "right_only_printable_strings": 0
+    },
+    "warm_edited_vs_fresh_edited": {
+      "differing_elf_sections": [
+        ".rmeta"
+      ],
+      "left_only_printable_strings": 0,
+      "right_only_printable_strings": 0
+    },
+    "warm_edited_vs_warm_edited_repeat": {
+      "differing_elf_sections": [
+        ".rmeta"
+      ],
+      "left_only_printable_strings": 0,
+      "right_only_printable_strings": 0
+    }
+  },
+  "metadata": {
+    "fresh_edited": {
+      "elf_symbols": [
+        "",
+        "Symbol table '.symtab' contains 1 entry:",
+        "   Num:    Value          Size Type    Bind   Vis      Ndx Name",
+        "     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND "
+      ],
+      "member": {
+        "archive_name": "lib.rmeta",
+        "bytes": 408160,
+        "role": "metadata",
+        "sha256": "5c4f68f716bb06552aa01835f6ed283c79ce71781f02a9464b0948f3d0568619"
+      },
+      "printable_strings": {
+        "distinct": 6782,
+        "sorted_sha256": "8af249864e639d3a1b787815e1311e24d38aac9cfcc74c994dec1ceb16c62793"
+      },
+      "sections": {
+        ".note.gnu.property": {
+          "bytes": 32,
+          "sha256": "d6cd20a8414b70fa5c66ad93440a165a54500b1d36fd8cbf6a34914c90f5bf54",
+          "type": "NOTE"
+        },
+        ".rmeta": {
+          "bytes": 407599,
+          "sha256": "24bf7e091c0f3dc6e848ed722248e6a954822fce39107f4fe587e645b079d92e",
+          "type": "PROGBITS"
+        },
+        ".shstrtab": {
+          "bytes": 53,
+          "sha256": "ab56916710e63155a251311a2e875bb654715183c40f3a205bcbf3456a185d1c",
+          "type": "STRTAB"
+        },
+        ".strtab": {
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "type": "STRTAB"
+        },
+        ".symtab": {
+          "bytes": 24,
+          "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+          "type": "SYMTAB"
+        }
+      }
+    },
+    "warm_base": {
+      "elf_symbols": [
+        "",
+        "Symbol table '.symtab' contains 1 entry:",
+        "   Num:    Value          Size Type    Bind   Vis      Ndx Name",
+        "     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND "
+      ],
+      "member": {
+        "archive_name": "lib.rmeta",
+        "bytes": 408160,
+        "role": "metadata",
+        "sha256": "7914de9de657efe1cd1f48d4795cfba4b48403b784a051b481aa7e27ec2ad147"
+      },
+      "printable_strings": {
+        "distinct": 6783,
+        "sorted_sha256": "7b901fa068d81e93afde202f2645086ea273988fc877936cdb6f84a63e104dc2"
+      },
+      "sections": {
+        ".note.gnu.property": {
+          "bytes": 32,
+          "sha256": "d6cd20a8414b70fa5c66ad93440a165a54500b1d36fd8cbf6a34914c90f5bf54",
+          "type": "NOTE"
+        },
+        ".rmeta": {
+          "bytes": 407597,
+          "sha256": "2e6f3adecf91e832233524cae9ffdb4a8251105eb16b361ba3504efc23b4d9b0",
+          "type": "PROGBITS"
+        },
+        ".shstrtab": {
+          "bytes": 53,
+          "sha256": "ab56916710e63155a251311a2e875bb654715183c40f3a205bcbf3456a185d1c",
+          "type": "STRTAB"
+        },
+        ".strtab": {
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "type": "STRTAB"
+        },
+        ".symtab": {
+          "bytes": 24,
+          "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+          "type": "SYMTAB"
+        }
+      }
+    },
+    "warm_base_repeat": {
+      "elf_symbols": [
+        "",
+        "Symbol table '.symtab' contains 1 entry:",
+        "   Num:    Value          Size Type    Bind   Vis      Ndx Name",
+        "     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND "
+      ],
+      "member": {
+        "archive_name": "lib.rmeta",
+        "bytes": 409584,
+        "role": "metadata",
+        "sha256": "cf012c763409ec297e0c9eaf6f81d934936dcecf88af547fc4d0e58909bc79d0"
+      },
+      "printable_strings": {
+        "distinct": 6783,
+        "sorted_sha256": "7b901fa068d81e93afde202f2645086ea273988fc877936cdb6f84a63e104dc2"
+      },
+      "sections": {
+        ".note.gnu.property": {
+          "bytes": 32,
+          "sha256": "d6cd20a8414b70fa5c66ad93440a165a54500b1d36fd8cbf6a34914c90f5bf54",
+          "type": "NOTE"
+        },
+        ".rmeta": {
+          "bytes": 409017,
+          "sha256": "0ca61cae9d3ea45dcf328d201190167b3dbcfdabb8d98a0ab5007750df19d947",
+          "type": "PROGBITS"
+        },
+        ".shstrtab": {
+          "bytes": 53,
+          "sha256": "ab56916710e63155a251311a2e875bb654715183c40f3a205bcbf3456a185d1c",
+          "type": "STRTAB"
+        },
+        ".strtab": {
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "type": "STRTAB"
+        },
+        ".symtab": {
+          "bytes": 24,
+          "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+          "type": "SYMTAB"
+        }
+      }
+    },
+    "warm_edited": {
+      "elf_symbols": [
+        "",
+        "Symbol table '.symtab' contains 1 entry:",
+        "   Num:    Value          Size Type    Bind   Vis      Ndx Name",
+        "     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND "
+      ],
+      "member": {
+        "archive_name": "lib.rmeta",
+        "bytes": 409952,
+        "role": "metadata",
+        "sha256": "b823750f43ebe5b3380b3ff6fc535ba63681592ece15dbd775539b4551e41d26"
+      },
+      "printable_strings": {
+        "distinct": 6782,
+        "sorted_sha256": "8af249864e639d3a1b787815e1311e24d38aac9cfcc74c994dec1ceb16c62793"
+      },
+      "sections": {
+        ".note.gnu.property": {
+          "bytes": 32,
+          "sha256": "d6cd20a8414b70fa5c66ad93440a165a54500b1d36fd8cbf6a34914c90f5bf54",
+          "type": "NOTE"
+        },
+        ".rmeta": {
+          "bytes": 409391,
+          "sha256": "2fb94372115578e4f28804406086bcbedaaf90add6eb395d5e62d42a4dee4b61",
+          "type": "PROGBITS"
+        },
+        ".shstrtab": {
+          "bytes": 53,
+          "sha256": "ab56916710e63155a251311a2e875bb654715183c40f3a205bcbf3456a185d1c",
+          "type": "STRTAB"
+        },
+        ".strtab": {
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "type": "STRTAB"
+        },
+        ".symtab": {
+          "bytes": 24,
+          "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+          "type": "SYMTAB"
+        }
+      }
+    },
+    "warm_edited_repeat": {
+      "elf_symbols": [
+        "",
+        "Symbol table '.symtab' contains 1 entry:",
+        "   Num:    Value          Size Type    Bind   Vis      Ndx Name",
+        "     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND "
+      ],
+      "member": {
+        "archive_name": "lib.rmeta",
+        "bytes": 410584,
+        "role": "metadata",
+        "sha256": "87e9ecd313acca68f0b7c5771a4b0eaab01d02f50046b0bd6ad5c23e3ee286ca"
+      },
+      "printable_strings": {
+        "distinct": 6782,
+        "sorted_sha256": "8af249864e639d3a1b787815e1311e24d38aac9cfcc74c994dec1ceb16c62793"
+      },
+      "sections": {
+        ".note.gnu.property": {
+          "bytes": 32,
+          "sha256": "d6cd20a8414b70fa5c66ad93440a165a54500b1d36fd8cbf6a34914c90f5bf54",
+          "type": "NOTE"
+        },
+        ".rmeta": {
+          "bytes": 410024,
+          "sha256": "388335070915d71af603bbc20e1d99350b216f4e29208f3517e2ce202ebf9515",
+          "type": "PROGBITS"
+        },
+        ".shstrtab": {
+          "bytes": 53,
+          "sha256": "ab56916710e63155a251311a2e875bb654715183c40f3a205bcbf3456a185d1c",
+          "type": "STRTAB"
+        },
+        ".strtab": {
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+          "type": "STRTAB"
+        },
+        ".symtab": {
+          "bytes": 24,
+          "sha256": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+          "type": "SYMTAB"
+        }
+      }
+    }
+  },
+  "replay_sha256": "58f0c6b9916219414d922b61df96b10c91fc352bb6dea9a280883f5aa58caf74",
+  "tools": {
+    "readelf": {
+      "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de",
+      "version": "GNU readelf (GNU Binutils for Debian) 2.44"
+    },
+    "strings": {
+      "sha256": "d9405e7958733955d2591a461cbbcc913608224da844b2a2050f4e9b844cae32",
+      "version": "GNU strings (GNU Binutils for Debian) 2.44"
+    }
+  }
+}

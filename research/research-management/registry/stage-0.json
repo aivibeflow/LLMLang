@@ -1,0 +1,519 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "id": "corpus-reconciliation",
+      "goal": "Reconcile the research inventory and the claims that depend on each source at a pinned revision.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/research-management/RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md",
+        "r2": "research/research-management/RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md",
+        "r3": "research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md",
+        "r4": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md",
+        "r5": "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md",
+        "r6": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+        "r7": "research/research-management/RT-00/RT-00-BRANCH-INVENTORY-AND-CONCEPT-REVIEW.md",
+        "r8": "research/research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md",
+        "r9": "research/research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md",
+        "r10": "research/research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md",
+        "r11": "research/research-management/RT-00/RT-00-ADR-AUTHORITY-SCREEN.md",
+        "r12": "research/research-management/RT-00/RT-00-MCP-SCHEMA-PORTABILITY.md",
+        "r13": "research/research-management/RT-00/RT-00-REAPI-IMPORT-CLOSURE.md",
+        "r14": "research/research-management/RT-00/RT-00-VERIFICATION-COVERAGE-COMPANION.md",
+        "r15": "research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md",
+        "r16": "research/research-management/RT-00/RT-00-RELATIONSHIP-CUE-EXTENSION.md",
+        "r17": "research/research-management/RT-00/RT-00-LATEST-LINK-ANCHOR-REPLAY.md",
+        "r18": "research/research-management/RT-00/RT-00-CITATION-CONTINUATION.md",
+        "r19": "research/research-management/RT-00/RT-00-TEXT-OVERLAP.md",
+        "r20": "research/research-management/RT-00/RT-00-PINNED-SNAPSHOT-ROUTES-2026-11-25.md",
+        "r21": "research/research-management/RT-00/RT-00-DOCUMENT-NAVIGATION-CLOSURE.md",
+        "r22": "research/research-management/RT-00/RT-00-VERIFICATION-CITATION-DELTA.md",
+        "r23": "research/research-management/RT-00/RT-00-COMPANION-ARCHITECTURE.md",
+        "r24": "research/research-management/RT-00/RT-00-STREAMED-INVENTORY-CHECKPOINT.md",
+        "r25": "research/research-management/RT-00/RT-00-PC99-REPORT-RELATIONSHIPS.md",
+        "r26": "research/research-management/RT-00/RT-00-CORPUS-SUPERSESSION-CONTRADICTION.md",
+        "r27": "research/research-management/RT-00/RT-00-PLAN-AUTHORITY-RELATIONSHIPS.md",
+        "r28": "research/research-management/RT-00/RT-00-RUNTIME-GATE-RELATIONSHIPS.md",
+        "r29": "research/research-management/RT-00/RT-00-FULL-CORPUS-INVENTORY.md",
+        "r30": "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+        "r31": "research/research-management/RT-00/RT-00-VERIFICATION-BOUNDARY-RELATIONSHIPS.md",
+        "r32": "research/research-management/RT-00/RT-00-STRONG-CUE-QUEUE-CLOSURE.md",
+        "r33": "research/research-management/RT-00/RT-00-SCENARIO-ADJACENCY.md",
+        "r34": "research/research-management/RT-00/RT-00-UNBOUND-CUE-RECOVERY.md",
+        "r35": "research/research-management/RT-00/RT-00-TOOLCHAIN-ADJACENCY.md",
+        "r36": "research/research-management/RT-00/RT-00-SEMANTIC-CUE-REVIEW.md",
+        "r37": "research/research-management/RT-00/RT-00-ATTRIBUTION-DISCREPANCY.md",
+        "r38": "research/research-management/RT-00/RT-00-OMITTED-SNAPSHOT-TARGETS.md",
+        "r39": "research/research-management/RT-00/RT-00-CURRENT-CITATION-BACKLOG.md",
+        "r40": "research/research-management/RT-00/RT-00-CITATION-HISTORICAL-BACKLOG.md",
+        "r41": "research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARTIFACTS.md",
+        "r42": "research/research-management/RT-00/RT-00-CITATION-ACTIONS-ARCHIVE-BYTES.md",
+        "r43": "research/research-management/RT-00/RT-00-LANGUAGE-ADJACENCY.md",
+        "r44": "research/research-management/RT-00/RT-00-BILINGUAL-EXECUTION-ASSURANCE.md",
+        "r45": "research/research-management/RT-00/RT-00-CORPUS-C5-LEDGER.md",
+        "r46": "research/research-management/RT-00/RT-00-RT13-ADJACENCY.md",
+        "r47": "research/research-management/RT-00/RT-00-RT07-ADJACENCY.md",
+        "r48": "research/research-management/RT-00/RT-00-RT05-ADJACENCY.md",
+        "r49": "research/research-management/RT-00/RT-00-E-EXACT-SCAN-RECOVERY.md",
+        "r50": "research/research-management/RT-00/RT-00-RT12-ADJACENCY.md",
+        "r51": "research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-BATCH.md",
+        "r52": "research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-SEMANTIC-TRANCHE.md",
+        "r53": "research/research-management/RT-00/RT-00-INDEX-AND-PROVENANCE-RELATIONSHIPS.md",
+        "r54": "research/research-management/RT-00/RT-00-RESIDUAL-CROSS-STUDY-SCOPE.md",
+        "r55": "research/research-management/RT-00/RT-00-FINAL-RESIDUAL-C5-HANDOFF.md",
+        "r56": "research/research-management/RT-00/RT-00-C5-RESIDUAL-SOURCE-REVIEW.md",
+        "r57": "research/research-management/RT-00/RT-00-C5-CITATION-CLAIM-REGISTER.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The inventory replay verified 5,770 artifacts and explicit links to all 1,536 documents at its checkpoint.",
+          "status": "met",
+          "evidence": [
+            "r24"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Separate audits checked duplicate content, bilingual companions, citations and selected upstream snapshots. Three reviews adjudicated 26, 29 and 51 of the 138 flagged relationships.",
+          "status": "met",
+          "evidence": [
+            "r4",
+            "r5",
+            "r7",
+            "r18",
+            "r22",
+            "r26",
+            "r27",
+            "r28",
+            "r31"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "The full inventory enumerated 5,928 paths at a8e39b3b and independently checked 5,907 distinct blobs. This does not settle semantic completeness.",
+          "status": "met",
+          "evidence": [
+            "r29"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "Review the remaining 32 flagged pairs and check for semantic conflicts beyond the text screen.",
+          "status": "met",
+          "evidence": [
+            "r32",
+            "r33",
+            "r34",
+            "r35",
+            "r36"
+          ]
+        },
+        {
+          "id": "c5",
+          "test": "Record each outstanding discrepancy or inaccessible source against its revision and affected claims, including any unresolved translation, citation or upstream coverage gaps.",
+          "status": "met",
+          "evidence": [
+            "r32",
+            "r33",
+            "r34",
+            "r35",
+            "r37",
+            "r38",
+            "r39",
+            "r40",
+            "r41",
+            "r42",
+            "r43",
+            "r44",
+            "r45",
+            "r46",
+            "r47",
+            "r48",
+            "r49",
+            "r50",
+            "r51",
+            "r52",
+            "r53",
+            "r54",
+            "r55",
+            "r56",
+            "r57"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scenario-16-history",
+      "goal": "Determine whether published records identify the intended subject of Scenario 16.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The search covered two pinned Git histories, internal references and the GitHub archive, with Scenarios 15 and 17 as positive controls.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "No authoritative assignment surfaced. The historical gap remains explicit.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "historical-run-provenance",
+      "goal": "Separate publication history from execution provenance for eight historical records.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/research-management/RT-00/RT-00-HISTORICAL-RUN-PROVENANCE-2026-12-18.md",
+        "r2": "research/research-management/RT-00/RT-00-STRUCTURED-PROVENANCE-CENSUS-2026-11-25.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The audit verified all eight published report blobs and 12 associated source blobs.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Two surveys retained their source-only classification. Six executable replays received fresh run identities, preserving the uncertainty about their original executions.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corpus-claim-evidence",
+      "goal": "Trace every material claim to its supporting evidence and the decisions it could affect.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md",
+        "r2": "research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md",
+        "r3": "research/research-management/RT-00/RT-00-PACTERN-COMPARISON-CLAIM-REPLAY-2026-12-18.md",
+        "r4": "research/research-management/RT-00/RT-00-CONTINUATION-CLAIM-REVIEW.md",
+        "r5": "research/research-management/RT-00/RT-00-BRANCH-RECEIPT-PROVENANCE.md",
+        "r6": "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+        "r7": "research/research-management/RT-00/RT-00-NATIVE-COMPARATIVE-CLAIMS.md",
+        "r8": "research/research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md",
+        "r9": "research/research-management/RT-00/RT-00-DAFNY-ABI-ORACLE-AUDIT.md",
+        "r10": "research/research-management/RT-00/RT-00-RECEIPT-CONTINUATION.md",
+        "r11": "research/research-management/RT-00/RT-00-PUBLIC-POLICY-CLAIM-AUDIT.md",
+        "r12": "research/research-management/RT-00/RT-00-ORDER-AND-TRACE-CLAIM-AUDIT.md",
+        "r13": "research/research-management/RT-00/RT-00-FORMAL-PUBLIC-CLAIMS.md",
+        "r14": "research/research-management/RT-00/RT-00-RECEIPT-ALL-FILE-TYPES.md",
+        "r15": "research/research-management/RT-00/RT-00-RECEIPT-PRODUCER-PATHS.md",
+        "r16": "research/research-management/RT-00/RT-00-RECEIPT-PRODUCER-MAPS.md",
+        "r17": "research/research-management/RT-00/RT-00-RECEIPT-PRODUCER-HISTORY.md",
+        "r18": "research/research-management/RT-00/RT-00-RECENT-VERIFICATION-CLAIMS.md",
+        "r19": "research/research-management/RT-00/RT-00-SMT-X64-CLAIM-AUDIT.md",
+        "r20": "research/research-management/RT-00/RT-00-LATE-VERIFICATION-CLAIMS.md",
+        "r21": "research/research-management/RT-00/RT-00-LATEST-EXTERNAL-VERIFICATION.md",
+        "r22": "research/research-management/RT-00/RT-00-RECENT-IMPLEMENTATION-CLAIM-CENSUS.md",
+        "r23": "research/research-management/RT-00/RT-00-RT13-UNFLAGGED-CLAIM-AUDIT.md",
+        "r24": "research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md",
+        "r25": "research/research-management/RT-00/RT-00-PUBLISHED-SCOPE-REVIEW.md",
+        "r26": "research/research-management/RT-00/RT-00-RECENT-OBSERVATION-CLAIMS.md",
+        "r27": "research/research-management/RT-00/RT-00-STAGE7-AUTHORING-BOUNDARIES.md",
+        "r28": "research/research-management/RT-00/RT-00-ESP32-APP-IMAGE-CLAIM.md",
+        "r29": "research/research-management/RT-00/RT-00-OWNED-PROVIDER-PROFILE.md",
+        "r30": "research/research-management/RT-00/RT-00-SPLIT-DEBUG-CONSUMER-CLAIM.md",
+        "r31": "research/research-management/RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md",
+        "r32": "research/research-management/RT-00/RT-00-RT25-CLAIM-AUDIT.md",
+        "r33": "research/research-management/RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md",
+        "r34": "research/research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md",
+        "r35": "research/research-management/RT-00/RT-00-RT35-CLAIM-AUDIT.md",
+        "r36": "research/research-management/RT-00/RT-00-VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT.md",
+        "r37": "research/research-management/RT-00/RT-00-WORKSPACE-RECOVERY-CLAIM-AUDIT.md",
+        "r38": "research/research-management/RT-00/RT-00-OBSERVATIONAL-PROOF-CLAIM-AUDIT.md",
+        "r39": "research/research-management/RT-00/RT-00-MARKDOWN-COVERAGE-AND-RT27-CLAIMS.md",
+        "r40": "research/research-management/RT-00/RT-00-RT30-TRANSLATION-CLAIM-AUDIT.md",
+        "r41": "research/research-management/RT-00/RT-00-RT13-FFI-CLAIM-FAMILY-AUDIT.md",
+        "r42": "research/research-management/RT-00/RT-00-CLAIM-INVENTORY.md",
+        "r43": "research/research-management/RT-00/RT-00-FORMAL-CLAIMS.md",
+        "r44": "research/research-management/RT-00/RT-00-RT33-RESIDUAL.md",
+        "r45": "research/research-management/RT-00/RT-00-FORMAL-RESIDUAL.md",
+        "r46": "research/research-management/RT-00/RT-00-LANGUAGE-RESIDUAL.md",
+        "r47": "research/research-management/RT-00/RT-00-MANAGEMENT-RESIDUAL.md",
+        "r48": "research/research-management/RT-00/RT-00-TOOLCHAIN-RESIDUAL.md",
+        "r49": "research/research-management/RT-00/RT-00-RUNTIME-RESIDUAL.md",
+        "r50": "research/research-management/RT-00/RT-00-SEMANTIC-RESIDUAL.md",
+        "r51": "research/research-management/RT-00/RT-00-COMPILER-RESIDUAL.md",
+        "r52": "research/research-management/RT-00/RT-00-EMBEDDED.md",
+        "r53": "research/research-management/RT-00/CSV-CLAIMS-01/REPORT.md",
+        "r54": "research/research-management/RT-00/ARCHIVE-SEMANTICS-01/REPORT.md",
+        "r55": "research/research-management/RT-00/RT13-TABLE-SEMANTICS-01/REPORT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Focused audits reconstructed selected experimental results and distinguished proposals from accepted decisions.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r7",
+            "r8",
+            "r9",
+            "r11",
+            "r12",
+            "r13",
+            "r18",
+            "r19",
+            "r20"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The producer audit resolved all 189 previously ambiguous source roles in its frozen cohort.",
+          "status": "met",
+          "evidence": [
+            "r17"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Inventory the remaining claims across the pinned corpus, including reports without structural warnings.",
+          "status": "open",
+          "evidence": [
+            "r22",
+            "r23",
+            "r24",
+            "r25",
+            "r26",
+            "r27",
+            "r28",
+            "r29",
+            "r30",
+            "r31",
+            "r32",
+            "r33",
+            "r34",
+            "r35",
+            "r36",
+            "r37",
+            "r38",
+            "r39",
+            "r40",
+            "r41",
+            "r42",
+            "r43",
+            "r44",
+            "r45",
+            "r46",
+            "r47",
+            "r48",
+            "r49",
+            "r50",
+            "r51",
+            "r52",
+            "r53",
+            "r54",
+            "r55"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "For each claim, verify the source and record the evidence class, reproduction outcome, limits, falsifier and affected decisions.",
+          "status": "open",
+          "evidence": [
+            "r22",
+            "r23",
+            "r24",
+            "r25",
+            "r26",
+            "r27",
+            "r28",
+            "r29",
+            "r30",
+            "r31",
+            "r32",
+            "r33",
+            "r34",
+            "r35",
+            "r36",
+            "r37",
+            "r38",
+            "r39",
+            "r40",
+            "r41",
+            "r42",
+            "r43",
+            "r44",
+            "r45",
+            "r46",
+            "r47",
+            "r48",
+            "r49",
+            "r50",
+            "r51",
+            "r52",
+            "r54",
+            "r55"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "technical-review-cohorts",
+      "goal": "Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/quality-audit/2026-11-23-independent-review-handoff.md",
+        "r2": "research/research-management/QUALITY-REVIEW-PROTOCOL.md",
+        "r3": "research/research-management/RT-00/RT-00-QUEUE-TECHNICAL-AUDIT-2026-12-18.md",
+        "r4": "research/research-management/RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md",
+        "r5": "research/research-management/RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md",
+        "r6": "research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md",
+        "r7": "research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The audits recorded individual findings for all 24 documents and eight claims against their archived inputs.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Independent checks, replay differences and shared assumptions were recorded separately from the unchanged human review fields.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cross-platform-replays",
+      "goal": "Reproduce representative concurrent allocation, proof, compilation and recovery workloads on available targets.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md",
+        "r2": "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md",
+        "r3": "research/compiler-and-translation/RT-13/RT-13-DARWIN-WASM-REPLAY-2026-12-18.md",
+        "r4": "research/toolchain-and-collaboration/RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md",
+        "r5": "research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md",
+        "r6": "research/research-management/RT-00/RT-00-DOCUMENT-QUEUE-REVIEW.md",
+        "r7": "research/research-management/RT-00/RT-00-HANDOFF-CLAIM-REVIEW.md",
+        "r8": "research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md",
+        "r9": "research/runtime-and-systems/RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Linux and macOS packet transfers checked cross-thread ownership and payload integrity. The Linux replay also checked allocation refusal and recovery with five providers.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Lean 4.36.0 rechecked two scalar SPG subjects and LLVM 19.1.7 reproduced both memory32 modules on macOS.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "The local SQLite and Git coordinator replayed eight process exits, seven additional controls and 133 filesystem schedules.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "Replay a representative parallel LLMLang workload on the available allocator targets. Document how its allocation, transfer and release patterns relate to the application and check the resulting work independently.",
+          "status": "met",
+          "evidence": [
+            "r9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evidence-label-review",
+      "goal": "Test whether structural warnings and evidence labels support decisions about proposed specification changes.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/research-management/RT-00/RT-00-QUALITY-LABELS-AND-WARNINGS-2026-12-18.md",
+        "r2": "research/research-management/RT-00/RT-00-REGISTRY-COMPLETION-EVIDENCE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The review identified five false alarms and a warning-free report whose replay differed in recorded Python version.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "It recommended linking each proposed change to the exact claim, evidence class and reproducibility limits while leaving policy adoption separate.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    }
+  ]
+}

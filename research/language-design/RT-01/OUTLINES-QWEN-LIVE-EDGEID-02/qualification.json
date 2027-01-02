@@ -1,0 +1,70 @@
+[
+  {
+    "job": "cal_maple",
+    "family": "bridge",
+    "before": {
+      "arch": "archival",
+      "gate": "short"
+    },
+    "request": "Rewire the exact edge ID \"gate\" from short to ridge. Leave the adjacent edge unchanged. The change emits (1) detach and then (2) fasten.",
+    "expected": {
+      "edge": "gate",
+      "endpoint": "ridge",
+      "events": [
+        "detach",
+        "fasten"
+      ]
+    }
+  },
+  {
+    "job": "cal_sulfur",
+    "family": "relay",
+    "before": {
+      "signal": "bright",
+      "return": "dim"
+    },
+    "request": "Rewire the exact edge ID \"signal\" from bright to clear. Leave the adjacent edge unchanged. The change emits (1) unhook and then (2) splice.",
+    "expected": {
+      "edge": "signal",
+      "endpoint": "clear",
+      "events": [
+        "unhook",
+        "splice"
+      ]
+    }
+  },
+  {
+    "job": "cal_pearl",
+    "family": "index",
+    "before": {
+      "group": "start",
+      "reserve": "close"
+    },
+    "request": "Rewire the exact edge ID \"reserve\" from close to next. Leave the adjacent edge unchanged. The change emits (1) freeze and then (2) install.",
+    "expected": {
+      "edge": "reserve",
+      "endpoint": "next",
+      "events": [
+        "freeze",
+        "install"
+      ]
+    }
+  },
+  {
+    "job": "cal_brass",
+    "family": "route",
+    "before": {
+      "entry": "left",
+      "exit": "right"
+    },
+    "request": "Rewire the exact edge ID \"entry\" from left to middle. Leave the adjacent edge unchanged. The change emits (1) hold and then (2) release.",
+    "expected": {
+      "edge": "entry",
+      "endpoint": "middle",
+      "events": [
+        "hold",
+        "release"
+      ]
+    }
+  }
+]

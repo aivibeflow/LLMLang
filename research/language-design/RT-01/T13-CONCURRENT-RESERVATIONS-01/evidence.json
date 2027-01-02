@@ -1,0 +1,2871 @@
+{
+  "busy_attempts": 26,
+  "checkout_ids": {
+    "contract": "d8119c06273cb338588f5bbd46e3b76ace7a4e07fe115178c47121550889d5f8",
+    "function": "2facd6b72bf28ee98a57e935fa4f3735c3e5f7023e5f5bd418416c0350becd45",
+    "interface": "f655ebd0bc7c8e860df0e505c7bbf79f3dd3dd74356c77060571b02624767b3c"
+  },
+  "histories_per_optimization": 15,
+  "observations": {
+    "cases": {
+      "cancel_or_ship": [
+        true,
+        [
+          [
+            2,
+            [
+              1,
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          [
+            3,
+            [
+              2,
+              1,
+              0,
+              0,
+              0
+            ]
+          ]
+        ]
+      ],
+      "final_unit": [
+        false,
+        [
+          [
+            1,
+            [
+              0,
+              1,
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            2,
+            [
+              0,
+              2,
+              1,
+              1,
+              0
+            ]
+          ]
+        ]
+      ],
+      "identical_retry": [
+        false,
+        [
+          [
+            1,
+            [
+              0,
+              1,
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            1,
+            [
+              0,
+              1,
+              1,
+              1,
+              0
+            ]
+          ]
+        ]
+      ],
+      "key_conflict": [
+        false,
+        [
+          [
+            1,
+            [
+              0,
+              1,
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            1,
+            [
+              0,
+              1,
+              1,
+              1,
+              1
+            ]
+          ]
+        ]
+      ],
+      "three_clients": [
+        false,
+        [
+          [
+            1,
+            [
+              0,
+              1,
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            2,
+            [
+              0,
+              2,
+              1,
+              1,
+              0
+            ]
+          ],
+          [
+            1,
+            [
+              0,
+              1,
+              1,
+              1,
+              0
+            ]
+          ]
+        ]
+      ]
+    },
+    "histories": {
+      "cancel_or_ship-01": {
+        "busy": 1,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            9,
+            null
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ],
+            [
+              2,
+              [
+                1,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                4,
+                0
+              ]
+            ],
+            [
+              3,
+              [
+                2,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                7,
+                0
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              2,
+              1,
+              1,
+              0,
+              606
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stock": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "busy",
+            1
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ]
+        ],
+        "happens_before": [],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            0,
+            1
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            4,
+            0
+          ],
+          "1": [
+            7,
+            0
+          ]
+        },
+        "schedule": [
+          0,
+          1
+        ],
+        "serial_witnesses": [
+          [
+            0,
+            1
+          ]
+        ],
+        "writer_steps": 5
+      },
+      "cancel_or_ship-10": {
+        "busy": 1,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            9,
+            null
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ],
+            [
+              2,
+              [
+                1,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                7,
+                0
+              ]
+            ],
+            [
+              3,
+              [
+                2,
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                5,
+                0
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              3,
+              1,
+              1,
+              0,
+              606
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stock": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "busy",
+            0
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ]
+        ],
+        "happens_before": [],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            1,
+            0
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            7,
+            0
+          ],
+          "1": [
+            5,
+            0
+          ]
+        },
+        "schedule": [
+          1,
+          0
+        ],
+        "serial_witnesses": [
+          [
+            1,
+            0
+          ]
+        ],
+        "writer_steps": 5
+      },
+      "final_unit-01": {
+        "busy": 1,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            9,
+            null
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ],
+            [
+              2,
+              [
+                0,
+                2,
+                1,
+                1,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "busy",
+            1
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ]
+        ],
+        "happens_before": [],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            0,
+            1
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            1,
+            606
+          ],
+          "1": [
+            3,
+            0
+          ]
+        },
+        "schedule": [
+          0,
+          1
+        ],
+        "serial_witnesses": [
+          [
+            0,
+            1
+          ]
+        ],
+        "writer_steps": 5
+      },
+      "final_unit-10": {
+        "busy": 1,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            null,
+            9
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ],
+            [
+              2,
+              [
+                0,
+                2,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "busy",
+            0
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ]
+        ],
+        "happens_before": [],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            1,
+            0
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            3,
+            0
+          ],
+          "1": [
+            1,
+            606
+          ]
+        },
+        "schedule": [
+          1,
+          0
+        ],
+        "serial_witnesses": [
+          [
+            1,
+            0
+          ]
+        ],
+        "writer_steps": 5
+      },
+      "identical_retry-01": {
+        "busy": 1,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            9,
+            null
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "busy",
+            1
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ]
+        ],
+        "happens_before": [],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            1,
+            606
+          ],
+          "1": [
+            1,
+            606
+          ]
+        },
+        "schedule": [
+          0,
+          1
+        ],
+        "serial_witnesses": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "writer_steps": 5
+      },
+      "identical_retry-10": {
+        "busy": 1,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            9,
+            null
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "busy",
+            0
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ]
+        ],
+        "happens_before": [],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            1,
+            606
+          ],
+          "1": [
+            1,
+            606
+          ]
+        },
+        "schedule": [
+          1,
+          0
+        ],
+        "serial_witnesses": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "writer_steps": 5
+      },
+      "key_conflict-01": {
+        "busy": 1,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            9,
+            null
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "busy",
+            1
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ]
+        ],
+        "happens_before": [],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            0,
+            1
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            1,
+            606
+          ],
+          "1": [
+            8,
+            0
+          ]
+        },
+        "schedule": [
+          0,
+          1
+        ],
+        "serial_witnesses": [
+          [
+            0,
+            1
+          ]
+        ],
+        "writer_steps": 5
+      },
+      "key_conflict-10": {
+        "busy": 1,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            9,
+            null
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                556
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              1,
+              1,
+              556
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "busy",
+            0
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ]
+        ],
+        "happens_before": [],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            1,
+            0
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            8,
+            0
+          ],
+          "1": [
+            1,
+            556
+          ]
+        },
+        "schedule": [
+          1,
+          0
+        ],
+        "serial_witnesses": [
+          [
+            1,
+            0
+          ]
+        ],
+        "writer_steps": 5
+      },
+      "nonoverlap": {
+        "busy": 0,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            9,
+            null
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ],
+            [
+              2,
+              [
+                0,
+                2,
+                1,
+                1,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ]
+        ],
+        "happens_before": [
+          [
+            0,
+            1
+          ]
+        ],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            0,
+            1
+          ]
+        ],
+        "overlapping": false,
+        "replies": {
+          "0": [
+            1,
+            606
+          ],
+          "1": [
+            3,
+            0
+          ]
+        },
+        "schedule": [
+          0,
+          1
+        ],
+        "serial_witnesses": [
+          [
+            0,
+            1
+          ]
+        ],
+        "writer_steps": 4
+      },
+      "three_clients-012": {
+        "busy": 3,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            9,
+            null
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ],
+            [
+              2,
+              [
+                0,
+                2,
+                1,
+                1,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "invoke",
+            2
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "busy",
+            1
+          ],
+          [
+            "busy",
+            2
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "busy",
+            2
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ],
+          [
+            "stage",
+            2
+          ],
+          [
+            "commit",
+            2
+          ],
+          [
+            "return",
+            2
+          ]
+        ],
+        "happens_before": [],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            1,
+            606
+          ],
+          "1": [
+            3,
+            0
+          ],
+          "2": [
+            1,
+            606
+          ]
+        },
+        "schedule": [
+          0,
+          1,
+          2
+        ],
+        "serial_witnesses": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ],
+        "writer_steps": 9
+      },
+      "three_clients-021": {
+        "busy": 3,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            9,
+            null
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ],
+            [
+              2,
+              [
+                0,
+                2,
+                1,
+                1,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "invoke",
+            2
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "busy",
+            2
+          ],
+          [
+            "busy",
+            1
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ],
+          [
+            "stage",
+            2
+          ],
+          [
+            "busy",
+            1
+          ],
+          [
+            "commit",
+            2
+          ],
+          [
+            "return",
+            2
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ]
+        ],
+        "happens_before": [],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            1,
+            606
+          ],
+          "1": [
+            3,
+            0
+          ],
+          "2": [
+            1,
+            606
+          ]
+        },
+        "schedule": [
+          0,
+          2,
+          1
+        ],
+        "serial_witnesses": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ],
+        "writer_steps": 9
+      },
+      "three_clients-102": {
+        "busy": 3,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            null,
+            9
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ],
+            [
+              2,
+              [
+                0,
+                2,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "invoke",
+            2
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "busy",
+            0
+          ],
+          [
+            "busy",
+            2
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "busy",
+            2
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ],
+          [
+            "stage",
+            2
+          ],
+          [
+            "commit",
+            2
+          ],
+          [
+            "return",
+            2
+          ]
+        ],
+        "happens_before": [],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            2,
+            0
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            3,
+            0
+          ],
+          "1": [
+            1,
+            606
+          ],
+          "2": [
+            3,
+            0
+          ]
+        },
+        "schedule": [
+          1,
+          0,
+          2
+        ],
+        "serial_witnesses": [
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            2,
+            0
+          ]
+        ],
+        "writer_steps": 9
+      },
+      "three_clients-120": {
+        "busy": 3,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            null,
+            9
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ],
+            [
+              2,
+              [
+                0,
+                2,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "invoke",
+            2
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "busy",
+            2
+          ],
+          [
+            "busy",
+            0
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ],
+          [
+            "stage",
+            2
+          ],
+          [
+            "busy",
+            0
+          ],
+          [
+            "commit",
+            2
+          ],
+          [
+            "return",
+            2
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ]
+        ],
+        "happens_before": [],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            2,
+            0
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            3,
+            0
+          ],
+          "1": [
+            1,
+            606
+          ],
+          "2": [
+            3,
+            0
+          ]
+        },
+        "schedule": [
+          1,
+          2,
+          0
+        ],
+        "serial_witnesses": [
+          [
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            2,
+            0
+          ]
+        ],
+        "writer_steps": 9
+      },
+      "three_clients-201": {
+        "busy": 3,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            9,
+            null
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ],
+            [
+              2,
+              [
+                0,
+                2,
+                1,
+                1,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "invoke",
+            2
+          ],
+          [
+            "stage",
+            2
+          ],
+          [
+            "busy",
+            0
+          ],
+          [
+            "busy",
+            1
+          ],
+          [
+            "commit",
+            2
+          ],
+          [
+            "return",
+            2
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "busy",
+            1
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ]
+        ],
+        "happens_before": [],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            1,
+            606
+          ],
+          "1": [
+            3,
+            0
+          ],
+          "2": [
+            1,
+            606
+          ]
+        },
+        "schedule": [
+          2,
+          0,
+          1
+        ],
+        "serial_witnesses": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ],
+        "writer_steps": 9
+      },
+      "three_clients-210": {
+        "busy": 3,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            9,
+            null
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ],
+            [
+              2,
+              [
+                0,
+                2,
+                1,
+                1,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "invoke",
+            2
+          ],
+          [
+            "stage",
+            2
+          ],
+          [
+            "busy",
+            1
+          ],
+          [
+            "busy",
+            0
+          ],
+          [
+            "commit",
+            2
+          ],
+          [
+            "return",
+            2
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "busy",
+            0
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ]
+        ],
+        "happens_before": [],
+        "mode": "normal",
+        "observed_prefix_witnesses": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            1,
+            606
+          ],
+          "1": [
+            3,
+            0
+          ],
+          "2": [
+            1,
+            606
+          ]
+        },
+        "schedule": [
+          2,
+          1,
+          0
+        ],
+        "serial_witnesses": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            2,
+            0,
+            1
+          ],
+          [
+            2,
+            1,
+            0
+          ]
+        ],
+        "writer_steps": 9
+      }
+    },
+    "negative": {
+      "ignore_replay": {
+        "busy": 1,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            9,
+            null
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "busy",
+            1
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ]
+        ],
+        "happens_before": [],
+        "mode": "ignore_replay",
+        "observed_prefix_witnesses": [],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            1,
+            606
+          ],
+          "1": [
+            2,
+            0
+          ]
+        },
+        "schedule": [
+          0,
+          1
+        ],
+        "serial_witnesses": [],
+        "writer_steps": 5
+      },
+      "missing_reply": {
+        "busy": 1,
+        "complete": false,
+        "durable_state": {
+          "deadlines": [
+            9,
+            null
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ],
+            [
+              2,
+              [
+                0,
+                2,
+                1,
+                1,
+                0
+              ],
+              [
+                3,
+                0
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "busy",
+            1
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "commit",
+            1
+          ]
+        ],
+        "happens_before": [],
+        "mode": "missing_reply",
+        "observed_prefix_witnesses": [
+          [
+            0,
+            1
+          ]
+        ],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            1,
+            606
+          ]
+        },
+        "schedule": [
+          0,
+          1
+        ],
+        "serial_witnesses": [],
+        "writer_steps": 5
+      },
+      "stale": {
+        "busy": 1,
+        "complete": true,
+        "durable_state": {
+          "deadlines": [
+            null,
+            9
+          ],
+          "history": [],
+          "journal": [
+            [
+              1,
+              [
+                0,
+                1,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ],
+            [
+              2,
+              [
+                0,
+                2,
+                1,
+                1,
+                0
+              ],
+              [
+                1,
+                606
+              ]
+            ]
+          ],
+          "orders": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              0,
+              606
+            ]
+          ],
+          "stock": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tick": 4
+        },
+        "events": [
+          [
+            "invoke",
+            0
+          ],
+          [
+            "invoke",
+            1
+          ],
+          [
+            "stage",
+            0
+          ],
+          [
+            "busy",
+            1
+          ],
+          [
+            "commit",
+            0
+          ],
+          [
+            "return",
+            0
+          ],
+          [
+            "stage",
+            1
+          ],
+          [
+            "commit",
+            1
+          ],
+          [
+            "return",
+            1
+          ]
+        ],
+        "happens_before": [],
+        "mode": "stale",
+        "observed_prefix_witnesses": [],
+        "overlapping": true,
+        "replies": {
+          "0": [
+            1,
+            606
+          ],
+          "1": [
+            1,
+            606
+          ]
+        },
+        "schedule": [
+          0,
+          1
+        ],
+        "serial_witnesses": [],
+        "writer_steps": 5
+      }
+    }
+  },
+  "optimizations": [
+    "O0",
+    "O3"
+  ],
+  "pricing_ids": {
+    "contract": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7",
+    "function": "8af83e52bca73f138cb081e346e9aef38981102b137336eabd3db605a9524a2b",
+    "interface": "7a4a618df54bff25d64d9bd701b07f24cf1b234f648de98282394d6495611d5c"
+  },
+  "python": "3.12.14",
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T13-concurrent-reservations.md": "8de4f247e32ebef77493a95cfb39c7827f047f5a320f4285df8573c68780041b",
+    "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/run.py": "184d8e5522a99e5b4b32b7bb67a329bda290477f4176fcf4561e1e4fa90c19ee",
+    "research/language-design/RT-01/T12-DURABLE-EXPIRY-01/ledger.py": "8a15acf839d3bfeccb7b67989a311bb524de58440b17a6415be1e881911da89d",
+    "research/language-design/RT-01/T12-DURABLE-EXPIRY-01/run.py": "88f5d3ae35f8fed61f3f7b86f7fcef22f638bb0cad6efaeaaa60f9ba4e67b85f",
+    "research/language-design/RT-01/T13-CONCURRENT-RESERVATIONS-01/run.py": "44e4685bd8c63644779e60fee37fa7fa13effd1d3b40277960aade1dc880dfe2"
+  },
+  "sqlite": "3.53.1",
+  "sqlite_source_id": "2026-05-05 10:34:17 c88b22011a54b4f6fbd149e9f8e4de77658ce58143a1af0e3785e4e6475127e9",
+  "stock_ids": {
+    "construct": "4d886f6aa678758ea43dab6dca6e608fbef2757c893d80cb18efbbd1cd0c56b6",
+    "construct_api": "088b0d7454128f8381964e2e56861fdd83accb3bb9730fb3eb457566afc280f3",
+    "hold": "929ac8d407861c0e98cade6d33f71f3f300c6fc722d6ca0967015391e0a80dee",
+    "hold_api": "985f8e21f390a009d31273559c978ddb6f8bc76a79cad5a68f66814a18a9e2b4",
+    "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "release": "c9781687a26c1ded34e437700799887916833bc58398fc45157eb4823e249b8b",
+    "release_api": "ef07417a65033c3ab3e2549a108c986157d9929d0cfc20368ef53c0525c1bad9",
+    "sell": "1f4f159c441caf77772c2e052c582e056d93f7d188fddfe3e9f70c22cd8b1fe0",
+    "sell_api": "bc194399f6e1ef856ca554abcfa33696ea6c10c0654958b4771836d25abf7aa1",
+    "stock": "d3037fb2d53fe2ed124ecc971fa57d059a27a6f05e1a58a1b2ca4c071789d781"
+  },
+  "writer_step_counts": {
+    "4": 1,
+    "5": 8,
+    "9": 6
+  }
+}

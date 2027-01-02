@@ -1,0 +1,7 @@
+{
+  "package": "fixture",
+  "dependency": {"name": "dependency", "version": "1.0.0", "canonicalBody": "{ return 11; }"},
+  "baseline": {"version": "1.0.0", "canonicalBody": "{ return 42; }"},
+  "a": {"version": "2.0.0", "canonicalBody": "{ return 43; }"},
+  "b": {"version": "2.0.0", "canonicalBody": "{ return 44; }"}
+}

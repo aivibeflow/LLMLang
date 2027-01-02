@@ -1,0 +1,20 @@
+{
+  "id": "NESTED-CONSTRUCTION-CERTIFICATES-01",
+  "follow_up": "supplied-certificate",
+  "parent_protocol": "protocol.json",
+  "baseline": "14f6e8cc66663695412f4bf9ee700747faf860b4",
+  "trigger": "Both automatic replays (seeds 37 and 91) agreed. Carcara returned holey for every ordinary attempted proof and the package held no independently checked certificate.",
+  "question": "Does the exercised ordinary publisher and cold importer maintain separate nested obligation identities even when the two inner sites bind the identical independently checkable supplied Alethe proof?",
+  "procedure": [
+    "Freeze one complete Alethe proof for each original leaf and enclosing wire, using the existing linear arithmetic and resolution rules.",
+    "In a fresh local catalog, place only the fixed bytes at the ordinary exact cache keys and disable proof production. Require ordinary publishing to retain one checked proof for each constructor role. Require identical left/right leaf bytes, distinct saved obligation and verification-context hashes, and no solver call for retained certificates.",
+    "Put the reference right proof at the current right-fault query cache key as a stale payload control. Require actual Carcara to refuse that attempted proof, unchanged left to retain valid evidence, a right-only counterexample and ordinary publication failure. Require the computed source control to remain unsupported.",
+    "Import the positive dependency and package into a new empty catalog without candidate cache entries or proof producer. Independently recheck and retain the exact three saved obligation bindings. Directly check the original and right-fault leaf wires against the same proof and require valid and invalid respectively."
+  ],
+  "falsifier": "Any invalid acceptance, mismatched stored source identity, conflated obligation/context identity, unexpected solver fallback for the original positive supplied proofs, or absent ordinary package recheck defeats the corresponding claim.",
+  "limits": "A supplied candidate is untrusted input to the ordinary checker. The automated producer result and broader c2 remain open.",
+  "additional_controls_before_run": [
+    "Read exact published source, field types, and operation-exit invariant rules from the package tables. Read the enclosing record from its package and the named component record from the separate dependency.",
+    "Check original complete proof under its original query, then omit its only original premise, and truncate the final resolution line while preserving the original query. Require the omission and missing closing inference to be refused."
+  ]
+}

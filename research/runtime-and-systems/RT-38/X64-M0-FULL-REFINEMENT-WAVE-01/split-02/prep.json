@@ -1,0 +1,45 @@
+{
+  "log": "prep.log",
+  "sha256": "5205362bcb3fe1c3a45fe4bf823f86118d457dad5da50b6402aafea0b70d4939",
+  "sessions": {
+    "Word_Lib": {
+      "started": 67,
+      "finished": 67,
+      "pending": [],
+      "return_code": 0,
+      "output_heap": "0d6793079f6597b833eedee8d90e3fc1e2932060 Word_Lib",
+      "database_sha256": "5e5ad47e4d599a8de4eb98d2d46f863f15284da04df3c970a1a8d9af4b32109d",
+      "heap_sha256": "350904275e46abd6733a9bd0eb282d32408e8ff08f3876bc7d05be5a409abe22",
+      "heap_bytes": 45915645
+    },
+    "Simpl-VCG": {
+      "started": 18,
+      "finished": 18,
+      "pending": [],
+      "return_code": 0,
+      "output_heap": "b7a498a25ec9e2fa38789827ab4e93b2f49f4474 Simpl-VCG",
+      "database_sha256": "4dbc094e8726d44ef58b85a9d7083eaa0b1a92b77541bf3bb60a56cd9ced88df",
+      "heap_sha256": "011594e95d232d555824c3593d843d32bbf27eaeb88d276ed05f3042aa17f53b",
+      "heap_bytes": 23010449
+    },
+    "CParser": {
+      "started": 35,
+      "finished": 33,
+      "pending": [
+        "CParser.CProof",
+        "ML_Utils.ML_Utils"
+      ],
+      "verdict": "unresolved source diagnostic"
+    },
+    "UmmTypes": {
+      "started": 1,
+      "finished": 1,
+      "pending": [],
+      "return_code": 0,
+      "output_heap": "437472a7ea30c860040ba1b018f5bc7b9bff7471 UmmTypes",
+      "database_sha256": "d1377e0e82a72d78961dbfc366cb2a2669c826957107cddf5ffd55d8174dea57",
+      "heap_sha256": "1cbed531fb909f389a698fcf58898e40f519bbe7e3c5ba97fc29fe1671c95699",
+      "heap_bytes": 2625816
+    }
+  }
+}

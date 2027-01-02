@@ -1,0 +1,2741 @@
+{
+  "composed_oracle_sha256": "d4e94510d5e835a194371582f7af4b5d79aee25df4819d65e2bf9526aa3e8a98",
+  "coverage": {
+    "DOMAIN-01": 14,
+    "DOMAIN-02": 4,
+    "DOMAIN-03": 8,
+    "DOMAIN-04": 3,
+    "DOMAIN-05": 3,
+    "DOMAIN-06": 6,
+    "DOMAIN-07": 2,
+    "DOMAIN-08": 4,
+    "DOMAIN-09": 9,
+    "DOMAIN-10": 3,
+    "FORM-01": 12,
+    "FORM-02": 19,
+    "FORM-03": 10,
+    "FORM-04": 6,
+    "FORM-05": 4,
+    "FORM-06": 12
+  },
+  "coverage_checker_sha256": "e838d3ebd4ac552a3da93a4a8e40ec3f449425890652c3650a3ecc04fdd13375",
+  "coverage_matrix": {
+    "covered_cells": 80,
+    "limits": "author-checked finite witnesses; no independent adjudication or full semantic exhaustiveness",
+    "matrix": {
+      "DOMAIN-01": {
+        "case_id": "POB-026",
+        "cells": {
+          "boundary": [
+            3,
+            0
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              1,
+              1
+            ]
+          },
+          "conditional": {
+            "inside": [
+              1,
+              1
+            ],
+            "outside": [
+              3,
+              1
+            ]
+          },
+          "negative": [
+            1,
+            1
+          ],
+          "positive": [
+            1,
+            1
+          ]
+        }
+      },
+      "DOMAIN-02": {
+        "case_id": "POB-027",
+        "cells": {
+          "boundary": [
+            "add",
+            0,
+            0,
+            0
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              "add",
+              1,
+              1,
+              1
+            ]
+          },
+          "conditional": {
+            "inside": [
+              "add",
+              1,
+              1,
+              1
+            ],
+            "outside": [
+              "sub",
+              0,
+              0,
+              1
+            ]
+          },
+          "negative": [
+            "add",
+            1,
+            1,
+            1
+          ],
+          "positive": [
+            "add",
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "DOMAIN-03": {
+        "case_id": "POB-025",
+        "cells": {
+          "boundary": [
+            1,
+            0
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              3,
+              1
+            ]
+          },
+          "conditional": {
+            "inside": [
+              3,
+              1
+            ],
+            "outside": [
+              0,
+              0
+            ]
+          },
+          "negative": [
+            1,
+            0
+          ],
+          "positive": [
+            3,
+            1
+          ]
+        }
+      },
+      "DOMAIN-04": {
+        "case_id": "POB-038",
+        "cells": {
+          "boundary": [
+            true,
+            0,
+            0,
+            false
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              true,
+              1,
+              1,
+              true
+            ]
+          },
+          "conditional": {
+            "inside": [
+              true,
+              1,
+              1,
+              true
+            ],
+            "outside": [
+              false,
+              0,
+              1,
+              true
+            ]
+          },
+          "negative": [
+            true,
+            0,
+            1,
+            true
+          ],
+          "positive": [
+            true,
+            1,
+            1,
+            true
+          ]
+        }
+      },
+      "DOMAIN-05": {
+        "case_id": "POB-029",
+        "cells": {
+          "boundary": [
+            0,
+            0
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              2,
+              3
+            ]
+          },
+          "conditional": {
+            "inside": [
+              2,
+              3
+            ],
+            "outside": [
+              2,
+              1
+            ]
+          },
+          "negative": [
+            1,
+            1
+          ],
+          "positive": [
+            2,
+            3
+          ]
+        }
+      },
+      "DOMAIN-06": {
+        "case_id": "POB-030",
+        "cells": {
+          "boundary": [
+            false,
+            0,
+            0
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              false,
+              3,
+              4
+            ]
+          },
+          "conditional": {
+            "inside": [
+              false,
+              3,
+              4
+            ],
+            "outside": [
+              true,
+              3,
+              6
+            ]
+          },
+          "negative": [
+            false,
+            1,
+            2
+          ],
+          "positive": [
+            false,
+            3,
+            4
+          ]
+        }
+      },
+      "DOMAIN-07": {
+        "case_id": "POB-031",
+        "cells": {
+          "boundary": [
+            1
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              0,
+              1
+            ]
+          },
+          "conditional": {
+            "inside": [
+              0,
+              1
+            ],
+            "outside": [
+              0
+            ]
+          },
+          "negative": [
+            1
+          ],
+          "positive": [
+            0,
+            1
+          ]
+        }
+      },
+      "DOMAIN-08": {
+        "case_id": "POB-035",
+        "cells": {
+          "boundary": [
+            true,
+            "EeDd"
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              true,
+              "EDed"
+            ]
+          },
+          "conditional": {
+            "inside": [
+              true,
+              "EDed"
+            ],
+            "outside": [
+              false,
+              "EeDd"
+            ]
+          },
+          "negative": [
+            true,
+            "EeDd"
+          ],
+          "positive": [
+            true,
+            "EDed"
+          ]
+        }
+      },
+      "DOMAIN-09": {
+        "case_id": "POB-033",
+        "cells": {
+          "boundary": [
+            true,
+            0,
+            true
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              true,
+              1,
+              false
+            ]
+          },
+          "conditional": {
+            "inside": [
+              true,
+              1,
+              false
+            ],
+            "outside": [
+              false,
+              0,
+              true
+            ]
+          },
+          "negative": [
+            true,
+            0,
+            true
+          ],
+          "positive": [
+            true,
+            1,
+            false
+          ]
+        }
+      },
+      "DOMAIN-10": {
+        "case_id": "POB-034",
+        "cells": {
+          "boundary": [
+            true,
+            false,
+            0
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              true,
+              true,
+              1
+            ]
+          },
+          "conditional": {
+            "inside": [
+              true,
+              true,
+              1
+            ],
+            "outside": [
+              false,
+              false,
+              0
+            ]
+          },
+          "negative": [
+            true,
+            false,
+            0
+          ],
+          "positive": [
+            true,
+            true,
+            1
+          ]
+        }
+      },
+      "FORM-01": {
+        "case_id": "POB-025",
+        "cells": {
+          "boundary": [
+            1,
+            0
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              3,
+              1
+            ]
+          },
+          "conditional": {
+            "inside": [
+              3,
+              1
+            ],
+            "outside": [
+              0,
+              0
+            ]
+          },
+          "negative": [
+            1,
+            0
+          ],
+          "positive": [
+            3,
+            1
+          ]
+        }
+      },
+      "FORM-02": {
+        "case_id": "POB-026",
+        "cells": {
+          "boundary": [
+            3,
+            0
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              1,
+              1
+            ]
+          },
+          "conditional": {
+            "inside": [
+              1,
+              1
+            ],
+            "outside": [
+              3,
+              1
+            ]
+          },
+          "negative": [
+            1,
+            1
+          ],
+          "positive": [
+            1,
+            1
+          ]
+        }
+      },
+      "FORM-03": {
+        "case_id": "POB-030",
+        "cells": {
+          "boundary": [
+            false,
+            0,
+            0
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              false,
+              3,
+              4
+            ]
+          },
+          "conditional": {
+            "inside": [
+              false,
+              3,
+              4
+            ],
+            "outside": [
+              true,
+              3,
+              6
+            ]
+          },
+          "negative": [
+            false,
+            1,
+            2
+          ],
+          "positive": [
+            false,
+            3,
+            4
+          ]
+        }
+      },
+      "FORM-04": {
+        "case_id": "POB-028",
+        "cells": {
+          "boundary": [
+            false,
+            0
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              false,
+              1
+            ]
+          },
+          "conditional": {
+            "inside": [
+              false,
+              1
+            ],
+            "outside": [
+              true,
+              0
+            ]
+          },
+          "negative": [
+            false,
+            0
+          ],
+          "positive": [
+            false,
+            1
+          ]
+        }
+      },
+      "FORM-05": {
+        "case_id": "POB-031",
+        "cells": {
+          "boundary": [
+            1
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              0,
+              1
+            ]
+          },
+          "conditional": {
+            "inside": [
+              0,
+              1
+            ],
+            "outside": [
+              0
+            ]
+          },
+          "negative": [
+            1
+          ],
+          "positive": [
+            0,
+            1
+          ]
+        }
+      },
+      "FORM-06": {
+        "case_id": "POB-027",
+        "cells": {
+          "boundary": [
+            "add",
+            0,
+            0,
+            0
+          ],
+          "composed": {
+            "dependency": "O2 -> O1",
+            "witness": [
+              "add",
+              1,
+              1,
+              1
+            ]
+          },
+          "conditional": {
+            "inside": [
+              "add",
+              1,
+              1,
+              1
+            ],
+            "outside": [
+              "sub",
+              0,
+              0,
+              1
+            ]
+          },
+          "negative": [
+            "add",
+            1,
+            1,
+            1
+          ],
+          "positive": [
+            "add",
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "target_cells": 80
+  },
+  "coverage_target_sha256": "e4eb7dc5aa0a51a69206aa952aa1ad5511d9acbe7940017d39a6931ee12fecad",
+  "extended_oracle_sha256": "42397a0dbbe92ef284bd16c788c2b67a2f48f817a7089632a12798ab67da05ff",
+  "format_version": 1,
+  "limits": "finite abstract oracle smoke; no proof or backend result",
+  "oracle_sha256": "2315723a730febf75d9b62dca8fd5274dcd25899dea27d14396b5edf7f80ccc8",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "records": [
+    {
+      "case_id": "POB-001",
+      "case_sha256": "dbdae8416e4139b9a1f05ac68d44b13d1f66b31abe1bf8e84ed7a0bd2356834c",
+      "counterexample": null,
+      "evaluated_inputs": 40,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-001",
+      "case_sha256": "dbdae8416e4139b9a1f05ac68d44b13d1f66b31abe1bf8e84ed7a0bd2356834c",
+      "counterexample": [
+        -1
+      ],
+      "evaluated_inputs": 40,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-002",
+      "case_sha256": "56fb9a4d379cf8b7ad06e4bef320485873f79003efab261b291839f9c1cce181",
+      "counterexample": null,
+      "evaluated_inputs": 120,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-002",
+      "case_sha256": "56fb9a4d379cf8b7ad06e4bef320485873f79003efab261b291839f9c1cce181",
+      "counterexample": [
+        [
+          -1,
+          -1
+        ],
+        -1
+      ],
+      "evaluated_inputs": 120,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-003",
+      "case_sha256": "efdaafeb6f3b4d64d3711f8c407ef28bcfdefa261d52f50ec369a44fd3b9616c",
+      "counterexample": null,
+      "evaluated_inputs": 40,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-003",
+      "case_sha256": "efdaafeb6f3b4d64d3711f8c407ef28bcfdefa261d52f50ec369a44fd3b9616c",
+      "counterexample": [
+        -1,
+        -1
+      ],
+      "evaluated_inputs": 40,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-004",
+      "case_sha256": "ce1d9bf4b40cad280dbc9a8d9f73a0f440fbdde2ce0abee1c0391cc951271638",
+      "counterexample": null,
+      "evaluated_inputs": 334,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-004",
+      "case_sha256": "ce1d9bf4b40cad280dbc9a8d9f73a0f440fbdde2ce0abee1c0391cc951271638",
+      "counterexample": [
+        [
+          -1,
+          0
+        ],
+        0,
+        0
+      ],
+      "evaluated_inputs": 334,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-005",
+      "case_sha256": "0188e2297b428059fb28a10dd5f5ab4a599f76981c6ed3ff32eec1a3ef706737",
+      "counterexample": null,
+      "evaluated_inputs": 10,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-005",
+      "case_sha256": "0188e2297b428059fb28a10dd5f5ab4a599f76981c6ed3ff32eec1a3ef706737",
+      "counterexample": [
+        -2,
+        -1,
+        0
+      ],
+      "evaluated_inputs": 10,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-006",
+      "case_sha256": "48bc65f872e28cc73e32549c65505cc9ad7d3632b20f888b4c127fde7cf8c886",
+      "counterexample": null,
+      "evaluated_inputs": 8,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-006",
+      "case_sha256": "48bc65f872e28cc73e32549c65505cc9ad7d3632b20f888b4c127fde7cf8c886",
+      "counterexample": [
+        1,
+        true
+      ],
+      "evaluated_inputs": 8,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-007",
+      "case_sha256": "a882352149dd76c50f71453d2a0f5d3a4cbc218ed01c1b1eb8740b935cc38460",
+      "counterexample": null,
+      "evaluated_inputs": 160,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-007",
+      "case_sha256": "a882352149dd76c50f71453d2a0f5d3a4cbc218ed01c1b1eb8740b935cc38460",
+      "counterexample": [
+        1,
+        0,
+        1,
+        true
+      ],
+      "evaluated_inputs": 160,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-008",
+      "case_sha256": "e3ec220633e07d1c657a13f027059b66b090f6b02db0eebdba201143f4103ef1",
+      "counterexample": null,
+      "evaluated_inputs": 121,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-008",
+      "case_sha256": "e3ec220633e07d1c657a13f027059b66b090f6b02db0eebdba201143f4103ef1",
+      "counterexample": [
+        0,
+        1,
+        null
+      ],
+      "evaluated_inputs": 121,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-009",
+      "case_sha256": "bba9bda3cbb3ed062a3b6d0afd30e36790d25a17299aa4e66d481478e68e169d",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-009",
+      "case_sha256": "bba9bda3cbb3ed062a3b6d0afd30e36790d25a17299aa4e66d481478e68e169d",
+      "counterexample": [
+        false,
+        true,
+        false
+      ],
+      "evaluated_inputs": 6,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-010",
+      "case_sha256": "69bcb1ddf11af9f91bbbc519e8cc1da4f37be9aa066d95cd78a4611d11096a6c",
+      "counterexample": null,
+      "evaluated_inputs": 125,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-010",
+      "case_sha256": "69bcb1ddf11af9f91bbbc519e8cc1da4f37be9aa066d95cd78a4611d11096a6c",
+      "counterexample": [
+        -2,
+        -2,
+        -2
+      ],
+      "evaluated_inputs": 125,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-011",
+      "case_sha256": "05309f390fee850709701240b20c6109c47f35a0648e5f1f8f0085e01e4210c3",
+      "counterexample": null,
+      "evaluated_inputs": 27,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-011",
+      "case_sha256": "05309f390fee850709701240b20c6109c47f35a0648e5f1f8f0085e01e4210c3",
+      "counterexample": [
+        0,
+        0,
+        1
+      ],
+      "evaluated_inputs": 27,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-012",
+      "case_sha256": "be2756ac506016f5cef6f736b363326a5fbd35ef6d5ebcc5b617fbb38f550b42",
+      "counterexample": null,
+      "evaluated_inputs": 256,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-012",
+      "case_sha256": "be2756ac506016f5cef6f736b363326a5fbd35ef6d5ebcc5b617fbb38f550b42",
+      "counterexample": [
+        -8,
+        -8
+      ],
+      "evaluated_inputs": 256,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-013",
+      "case_sha256": "ccc46338acaad2d75e56a1da3f0b64345f7139e03d7229c357a330ad190b419a",
+      "counterexample": null,
+      "evaluated_inputs": 7,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-013",
+      "case_sha256": "ccc46338acaad2d75e56a1da3f0b64345f7139e03d7229c357a330ad190b419a",
+      "counterexample": 0,
+      "evaluated_inputs": 7,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-013",
+      "case_sha256": "ccc46338acaad2d75e56a1da3f0b64345f7139e03d7229c357a330ad190b419a",
+      "counterexample": null,
+      "evaluated_inputs": 7,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-014",
+      "case_sha256": "711f3dba6cdd5d44ff7f8ec131c723d28875e6a32891645e4f2073d7c9b42f6a",
+      "counterexample": null,
+      "evaluated_inputs": 4,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-014",
+      "case_sha256": "711f3dba6cdd5d44ff7f8ec131c723d28875e6a32891645e4f2073d7c9b42f6a",
+      "counterexample": 0,
+      "evaluated_inputs": 4,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-014",
+      "case_sha256": "711f3dba6cdd5d44ff7f8ec131c723d28875e6a32891645e4f2073d7c9b42f6a",
+      "counterexample": null,
+      "evaluated_inputs": 4,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-015",
+      "case_sha256": "c7318d9e42bed1143e80edcb093eaafeb70adaa436adf95593a6789fd914c3d6",
+      "counterexample": null,
+      "evaluated_inputs": 25,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-015",
+      "case_sha256": "c7318d9e42bed1143e80edcb093eaafeb70adaa436adf95593a6789fd914c3d6",
+      "counterexample": [
+        -2,
+        0
+      ],
+      "evaluated_inputs": 25,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-015",
+      "case_sha256": "c7318d9e42bed1143e80edcb093eaafeb70adaa436adf95593a6789fd914c3d6",
+      "counterexample": null,
+      "evaluated_inputs": 25,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-016",
+      "case_sha256": "459801bd8159ddca900e629e5fed62adee5b4df238246ca40839bbc0e4a58dc5",
+      "counterexample": null,
+      "evaluated_inputs": 5,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-016",
+      "case_sha256": "459801bd8159ddca900e629e5fed62adee5b4df238246ca40839bbc0e4a58dc5",
+      "counterexample": -2,
+      "evaluated_inputs": 5,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-016",
+      "case_sha256": "459801bd8159ddca900e629e5fed62adee5b4df238246ca40839bbc0e4a58dc5",
+      "counterexample": null,
+      "evaluated_inputs": 5,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-017",
+      "case_sha256": "8f934e6108da13cb3de3f3419ec94556ad26784e7c7b5d6d75aade148dafdc05",
+      "counterexample": null,
+      "evaluated_inputs": 31,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-017",
+      "case_sha256": "8f934e6108da13cb3de3f3419ec94556ad26784e7c7b5d6d75aade148dafdc05",
+      "counterexample": [
+        0,
+        0
+      ],
+      "evaluated_inputs": 31,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-017",
+      "case_sha256": "8f934e6108da13cb3de3f3419ec94556ad26784e7c7b5d6d75aade148dafdc05",
+      "counterexample": null,
+      "evaluated_inputs": 31,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-018",
+      "case_sha256": "1e8bdedec11bb07a7f9367fdc3014df57197e918f85a809166807b9f3da8ad6d",
+      "counterexample": null,
+      "evaluated_inputs": 15,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-018",
+      "case_sha256": "1e8bdedec11bb07a7f9367fdc3014df57197e918f85a809166807b9f3da8ad6d",
+      "counterexample": -5,
+      "evaluated_inputs": 15,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-018",
+      "case_sha256": "1e8bdedec11bb07a7f9367fdc3014df57197e918f85a809166807b9f3da8ad6d",
+      "counterexample": null,
+      "evaluated_inputs": 15,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-019",
+      "case_sha256": "8937d0c134bbf07272d2263bbc55102ef206c863c806a1ab269011b1a3115ae6",
+      "counterexample": null,
+      "evaluated_inputs": 1,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-019",
+      "case_sha256": "8937d0c134bbf07272d2263bbc55102ef206c863c806a1ab269011b1a3115ae6",
+      "counterexample": "uniform-space",
+      "evaluated_inputs": 1,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-019",
+      "case_sha256": "8937d0c134bbf07272d2263bbc55102ef206c863c806a1ab269011b1a3115ae6",
+      "counterexample": null,
+      "evaluated_inputs": 1,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-020",
+      "case_sha256": "e47e2a468a25781e92a58a94ddecfed8517cb1e6dc448870d776996e6d6f77f5",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-020",
+      "case_sha256": "e47e2a468a25781e92a58a94ddecfed8517cb1e6dc448870d776996e6d6f77f5",
+      "counterexample": [
+        "R0",
+        "R1",
+        "W0",
+        "W1"
+      ],
+      "evaluated_inputs": 6,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-020",
+      "case_sha256": "e47e2a468a25781e92a58a94ddecfed8517cb1e6dc448870d776996e6d6f77f5",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-021",
+      "case_sha256": "851706a9f020e4a06d772e6d13449dd6183e5a6bd5381a1141bff3774c8e6ae7",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-021",
+      "case_sha256": "851706a9f020e4a06d772e6d13449dd6183e5a6bd5381a1141bff3774c8e6ae7",
+      "counterexample": [
+        0,
+        false
+      ],
+      "evaluated_inputs": 6,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-021",
+      "case_sha256": "851706a9f020e4a06d772e6d13449dd6183e5a6bd5381a1141bff3774c8e6ae7",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-022",
+      "case_sha256": "dc19dc8a4574554c70af40c10f329e0f3bd15bd61b521089cb5feeaf021bcc74",
+      "counterexample": null,
+      "evaluated_inputs": 8,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-022",
+      "case_sha256": "dc19dc8a4574554c70af40c10f329e0f3bd15bd61b521089cb5feeaf021bcc74",
+      "counterexample": [
+        0,
+        0,
+        1
+      ],
+      "evaluated_inputs": 8,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-022",
+      "case_sha256": "dc19dc8a4574554c70af40c10f329e0f3bd15bd61b521089cb5feeaf021bcc74",
+      "counterexample": null,
+      "evaluated_inputs": 8,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-023",
+      "case_sha256": "7ff16e59af70e8f6ef8143241eafac0526b8b9da35c24967c9b01399c09c1340",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-023",
+      "case_sha256": "7ff16e59af70e8f6ef8143241eafac0526b8b9da35c24967c9b01399c09c1340",
+      "counterexample": 1,
+      "evaluated_inputs": 6,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-023",
+      "case_sha256": "7ff16e59af70e8f6ef8143241eafac0526b8b9da35c24967c9b01399c09c1340",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-024",
+      "case_sha256": "eac664246a059ba63972d090e766ef065f8a9549e8f7721bb4e1f775126821eb",
+      "counterexample": null,
+      "evaluated_inputs": 7,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-024",
+      "case_sha256": "eac664246a059ba63972d090e766ef065f8a9549e8f7721bb4e1f775126821eb",
+      "counterexample": 3,
+      "evaluated_inputs": 7,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-024",
+      "case_sha256": "eac664246a059ba63972d090e766ef065f8a9549e8f7721bb4e1f775126821eb",
+      "counterexample": null,
+      "evaluated_inputs": 7,
+      "obligation_records": null,
+      "outside_assumption_inputs": 0,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-025",
+      "case_sha256": "339895081fc4a44c8f47bb481c4b83b9287abbe18cc14daf25e4f2ed26c6d5ea",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 14,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-025",
+      "case_sha256": "339895081fc4a44c8f47bb481c4b83b9287abbe18cc14daf25e4f2ed26c6d5ea",
+      "counterexample": [
+        1,
+        0
+      ],
+      "evaluated_inputs": 6,
+      "obligation_records": [
+        {
+          "counterexample": [
+            1,
+            0
+          ],
+          "dependencies": [],
+          "id": "O1",
+          "status": "disproven"
+        },
+        {
+          "counterexample": [
+            1,
+            0
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 14,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-025",
+      "case_sha256": "339895081fc4a44c8f47bb481c4b83b9287abbe18cc14daf25e4f2ed26c6d5ea",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 14,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-026",
+      "case_sha256": "4dcd4b6202a1b3bc01d3b16dfb41db25fcbd6e363ca1bc478af3c5b6dbadf13d",
+      "counterexample": null,
+      "evaluated_inputs": 10,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-026",
+      "case_sha256": "4dcd4b6202a1b3bc01d3b16dfb41db25fcbd6e363ca1bc478af3c5b6dbadf13d",
+      "counterexample": [
+        0,
+        1
+      ],
+      "evaluated_inputs": 10,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": [
+            0,
+            1
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-026",
+      "case_sha256": "4dcd4b6202a1b3bc01d3b16dfb41db25fcbd6e363ca1bc478af3c5b6dbadf13d",
+      "counterexample": null,
+      "evaluated_inputs": 10,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-027",
+      "case_sha256": "b0f864ccecd7368e618c2f4ae39442383adcbbd6bbaf9126d028d076eca25367",
+      "counterexample": null,
+      "evaluated_inputs": 27,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 27,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-027",
+      "case_sha256": "b0f864ccecd7368e618c2f4ae39442383adcbbd6bbaf9126d028d076eca25367",
+      "counterexample": [
+        "add",
+        0,
+        0,
+        0
+      ],
+      "evaluated_inputs": 27,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": [
+            "add",
+            0,
+            0,
+            0
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 27,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-027",
+      "case_sha256": "b0f864ccecd7368e618c2f4ae39442383adcbbd6bbaf9126d028d076eca25367",
+      "counterexample": null,
+      "evaluated_inputs": 27,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 27,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-028",
+      "case_sha256": "c83a144daf45c255906c47486227006dc9d6ec418c00d1077c852c61b62ba4e4",
+      "counterexample": null,
+      "evaluated_inputs": 3,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 3,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-028",
+      "case_sha256": "c83a144daf45c255906c47486227006dc9d6ec418c00d1077c852c61b62ba4e4",
+      "counterexample": [
+        false,
+        0
+      ],
+      "evaluated_inputs": 3,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": [
+            false,
+            0
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 3,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-028",
+      "case_sha256": "c83a144daf45c255906c47486227006dc9d6ec418c00d1077c852c61b62ba4e4",
+      "counterexample": null,
+      "evaluated_inputs": 3,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 3,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-029",
+      "case_sha256": "2daf1d3e0fde767f53473253c443c90fd2d9445c3b15b4e3d695a8e8f773c0aa",
+      "counterexample": null,
+      "evaluated_inputs": 10,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-029",
+      "case_sha256": "2daf1d3e0fde767f53473253c443c90fd2d9445c3b15b4e3d695a8e8f773c0aa",
+      "counterexample": [
+        1,
+        1
+      ],
+      "evaluated_inputs": 10,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": [
+            1,
+            1
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-029",
+      "case_sha256": "2daf1d3e0fde767f53473253c443c90fd2d9445c3b15b4e3d695a8e8f773c0aa",
+      "counterexample": null,
+      "evaluated_inputs": 10,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-030",
+      "case_sha256": "97b4ddde3ee67511c6bdcbe1ef20291ed2237568e7eb2e941c4f828f5cbeb107",
+      "counterexample": null,
+      "evaluated_inputs": 27,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 64,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-030",
+      "case_sha256": "97b4ddde3ee67511c6bdcbe1ef20291ed2237568e7eb2e941c4f828f5cbeb107",
+      "counterexample": [
+        false,
+        0,
+        1
+      ],
+      "evaluated_inputs": 27,
+      "obligation_records": [
+        {
+          "counterexample": [
+            false,
+            0,
+            1
+          ],
+          "dependencies": [],
+          "id": "O1",
+          "status": "disproven"
+        },
+        {
+          "counterexample": [
+            false,
+            1,
+            2
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 64,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-030",
+      "case_sha256": "97b4ddde3ee67511c6bdcbe1ef20291ed2237568e7eb2e941c4f828f5cbeb107",
+      "counterexample": null,
+      "evaluated_inputs": 27,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 64,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-031",
+      "case_sha256": "8bdf3f0f4a1cd29d3d3da05015faf78e6acaee0566b748cd1bebe6239dbea6a2",
+      "counterexample": null,
+      "evaluated_inputs": 11,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 3,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-031",
+      "case_sha256": "8bdf3f0f4a1cd29d3d3da05015faf78e6acaee0566b748cd1bebe6239dbea6a2",
+      "counterexample": [
+        1
+      ],
+      "evaluated_inputs": 11,
+      "obligation_records": [
+        {
+          "counterexample": [
+            1
+          ],
+          "dependencies": [],
+          "id": "O1",
+          "status": "disproven"
+        },
+        {
+          "counterexample": [
+            1
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 3,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-031",
+      "case_sha256": "8bdf3f0f4a1cd29d3d3da05015faf78e6acaee0566b748cd1bebe6239dbea6a2",
+      "counterexample": null,
+      "evaluated_inputs": 11,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 3,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-032",
+      "case_sha256": "f670561958df75c7622bcddf89fe3f9535ce052904beedfa9fcca07ad4a7adbf",
+      "counterexample": null,
+      "evaluated_inputs": 2,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 2,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-032",
+      "case_sha256": "f670561958df75c7622bcddf89fe3f9535ce052904beedfa9fcca07ad4a7adbf",
+      "counterexample": [
+        true,
+        true
+      ],
+      "evaluated_inputs": 2,
+      "obligation_records": [
+        {
+          "counterexample": [
+            true,
+            true
+          ],
+          "dependencies": [],
+          "id": "O1",
+          "status": "disproven"
+        },
+        {
+          "counterexample": [
+            true,
+            true
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 2,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-032",
+      "case_sha256": "f670561958df75c7622bcddf89fe3f9535ce052904beedfa9fcca07ad4a7adbf",
+      "counterexample": null,
+      "evaluated_inputs": 2,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 2,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-033",
+      "case_sha256": "625fed3000849e9d70ad6df173d83e86bdcedabc4dbf8f98d4e045393af9b3a9",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-033",
+      "case_sha256": "625fed3000849e9d70ad6df173d83e86bdcedabc4dbf8f98d4e045393af9b3a9",
+      "counterexample": [
+        true,
+        0,
+        true
+      ],
+      "evaluated_inputs": 6,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": [
+            true,
+            0,
+            true
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-033",
+      "case_sha256": "625fed3000849e9d70ad6df173d83e86bdcedabc4dbf8f98d4e045393af9b3a9",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-034",
+      "case_sha256": "ee1aa8a3ca92ff0ee1b5926f9c6f0b918e10a275a1fadacbbcfa091c0050b3f3",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-034",
+      "case_sha256": "ee1aa8a3ca92ff0ee1b5926f9c6f0b918e10a275a1fadacbbcfa091c0050b3f3",
+      "counterexample": [
+        true,
+        false,
+        0
+      ],
+      "evaluated_inputs": 6,
+      "obligation_records": [
+        {
+          "counterexample": [
+            true,
+            false,
+            0
+          ],
+          "dependencies": [],
+          "id": "O1",
+          "status": "disproven"
+        },
+        {
+          "counterexample": [
+            true,
+            false,
+            0
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-034",
+      "case_sha256": "ee1aa8a3ca92ff0ee1b5926f9c6f0b918e10a275a1fadacbbcfa091c0050b3f3",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-035",
+      "case_sha256": "8f81b77e605f39a9166dbd18947a802656dd6d5948ad1a321de5eaab3c7fa95b",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-035",
+      "case_sha256": "8f81b77e605f39a9166dbd18947a802656dd6d5948ad1a321de5eaab3c7fa95b",
+      "counterexample": [
+        true,
+        "EeDd"
+      ],
+      "evaluated_inputs": 6,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": [
+            true,
+            "EeDd"
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-035",
+      "case_sha256": "8f81b77e605f39a9166dbd18947a802656dd6d5948ad1a321de5eaab3c7fa95b",
+      "counterexample": null,
+      "evaluated_inputs": 6,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-036",
+      "case_sha256": "74e76ce38d74dd194ae8fd35f4bb5675433445d2bea7023ef3faedcd0e700717",
+      "counterexample": null,
+      "evaluated_inputs": 7,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 7,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-036",
+      "case_sha256": "74e76ce38d74dd194ae8fd35f4bb5675433445d2bea7023ef3faedcd0e700717",
+      "counterexample": [
+        true,
+        "-0"
+      ],
+      "evaluated_inputs": 7,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": [
+            true,
+            "-0"
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 7,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-036",
+      "case_sha256": "74e76ce38d74dd194ae8fd35f4bb5675433445d2bea7023ef3faedcd0e700717",
+      "counterexample": null,
+      "evaluated_inputs": 7,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 7,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-037",
+      "case_sha256": "d4b4f2e6284cf6d618cec1530a72c32421298dd44d23c8744b44ffd7c027f2f2",
+      "counterexample": null,
+      "evaluated_inputs": 9,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 9,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-037",
+      "case_sha256": "d4b4f2e6284cf6d618cec1530a72c32421298dd44d23c8744b44ffd7c027f2f2",
+      "counterexample": [
+        true,
+        0,
+        1
+      ],
+      "evaluated_inputs": 9,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": [
+            true,
+            0,
+            1
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 9,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-037",
+      "case_sha256": "d4b4f2e6284cf6d618cec1530a72c32421298dd44d23c8744b44ffd7c027f2f2",
+      "counterexample": null,
+      "evaluated_inputs": 9,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 9,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-038",
+      "case_sha256": "a749015e00fdc1add3687e53433821dd2db11525dc1f677abe835814654b6dff",
+      "counterexample": null,
+      "evaluated_inputs": 18,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 18,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-038",
+      "case_sha256": "a749015e00fdc1add3687e53433821dd2db11525dc1f677abe835814654b6dff",
+      "counterexample": [
+        true,
+        0,
+        1,
+        true
+      ],
+      "evaluated_inputs": 18,
+      "obligation_records": [
+        {
+          "counterexample": [
+            true,
+            0,
+            1,
+            true
+          ],
+          "dependencies": [],
+          "id": "O1",
+          "status": "disproven"
+        },
+        {
+          "counterexample": [
+            true,
+            0,
+            1,
+            true
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 18,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-038",
+      "case_sha256": "a749015e00fdc1add3687e53433821dd2db11525dc1f677abe835814654b6dff",
+      "counterexample": null,
+      "evaluated_inputs": 18,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 18,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-039",
+      "case_sha256": "37f19c3c3a09d12fba98d8506ccdb3e142a096bbe5819042961a611ff8a56de2",
+      "counterexample": null,
+      "evaluated_inputs": 1,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 1,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-039",
+      "case_sha256": "37f19c3c3a09d12fba98d8506ccdb3e142a096bbe5819042961a611ff8a56de2",
+      "counterexample": [
+        true
+      ],
+      "evaluated_inputs": 1,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": [
+            true
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 1,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-039",
+      "case_sha256": "37f19c3c3a09d12fba98d8506ccdb3e142a096bbe5819042961a611ff8a56de2",
+      "counterexample": null,
+      "evaluated_inputs": 1,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 1,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    },
+    {
+      "case_id": "POB-040",
+      "case_sha256": "f493773500c9c3427bc8ac5a655da41914df17ef6fc4b32aa40978460e570127",
+      "counterexample": null,
+      "evaluated_inputs": 18,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "reference"
+    },
+    {
+      "case_id": "POB-040",
+      "case_sha256": "f493773500c9c3427bc8ac5a655da41914df17ef6fc4b32aa40978460e570127",
+      "counterexample": [
+        2,
+        2
+      ],
+      "evaluated_inputs": 18,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": [
+            2,
+            2
+          ],
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "disproven"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "disproven",
+      "variant": "mutation"
+    },
+    {
+      "case_id": "POB-040",
+      "case_sha256": "f493773500c9c3427bc8ac5a655da41914df17ef6fc4b32aa40978460e570127",
+      "counterexample": null,
+      "evaluated_inputs": 18,
+      "obligation_records": [
+        {
+          "counterexample": null,
+          "dependencies": [],
+          "id": "O1",
+          "status": "bounded_pass"
+        },
+        {
+          "counterexample": null,
+          "dependencies": [
+            "O1"
+          ],
+          "id": "O2",
+          "status": "bounded_pass"
+        }
+      ],
+      "outside_assumption_inputs": 6,
+      "revision": 1,
+      "status": "bounded_pass",
+      "variant": "alternative"
+    }
+  ],
+  "runner_sha256": "b0cc0ad0a69fd80b9b44a088f25f4367089a3ade7520fba0e51cde36a165e2c4",
+  "taxonomy_sha256": "ca30b61b8350e05e561b36663494d5a343e93f5ab84c4763cfbf484bb9934fa2"
+}

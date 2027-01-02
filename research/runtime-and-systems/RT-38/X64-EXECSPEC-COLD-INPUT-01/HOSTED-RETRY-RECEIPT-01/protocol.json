@@ -1,0 +1,22 @@
+{
+  "id": "X64-EXECSPEC-HOSTED-RETRY-RECEIPT-01",
+  "study": "x64-m0-upstream-refinement/c3",
+  "head": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+  "repository": "aivibeflow/LLMLang",
+  "workflow": ".github/workflows/rt38-execspec-hosted.yml",
+  "pull_request": 1090,
+  "run": 50595292340,
+  "job": 156117873386,
+  "attempt": 1,
+  "image_manifest": "sha256:9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc",
+  "image_config": "sha256:56809f7a384ef4164595061efd2899665ec5a57ada526dd8b0813b25eda70d77",
+  "request": "002",
+  "expected_new_heap_sessions": ["Word_Lib", "ExecSpec"],
+  "criteria": [
+    "Verify the exact public Actions run, job, request 002 commit, artifact digest, and bounded archive. Keep the first negative receipt unchanged and compare exact generated inputs on both hosts under the established Kernel_Config comment normalization.",
+    "Verify the proof policy before any success disposition: strict options false, effective presentation variants empty, four exact external release ROOT checks, unchanged image, and fresh isolated l4v heap home. Record if setup stops before a check.",
+    "Read the actual listed imports separately from started and finished heap-building sessions. Expect Word_Lib and ExecSpec to build as the parent chain above the packaged HOL heap; record source-import theory progress without calling imported sessions separately built. Require the actual ExecSpec completion line and its heap digest for a success verdict.",
+    "Classify partial results by the first failing step or session, and check for explicit proof diagnostics and the old PDF failure. Retain wall, CPU, disk and cgroup measurements with their original scopes. Neither a successful transcript nor absence of a diagnostic checks theorem-body assumptions or oracle dependencies.",
+    "The final run and ZIP were unavailable at protocol freeze. No run is dispatched from this worktree."
+  ]
+}

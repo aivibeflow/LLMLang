@@ -1,0 +1,17 @@
+{
+  "source": "../TARGET-SUPPORT-MATRIX-01/matrix.json",
+  "source_sha256": "5831becb2fbaca5283365fc257d746cc0e802b0dc94000cf4509ed425d4aa28e",
+  "profiles": [
+    {"id": "x86_64-linux-raw", "relationship": "adjacent hosted Linux", "remaining": "Run a freestanding ELF entry issuing raw openat, write, close and fcntl under the native x86-64 Linux syscall ABI."},
+    {"id": "aarch64-linux-raw", "relationship": "adjacent hosted AArch64 Linux under QEMU user mode", "remaining": "Run an AArch64 freestanding ELF with the equivalent raw syscall sequence and the same file/descriptor oracle in QEMU user mode. Physical AArch64 execution is a separate profile."},
+    {"id": "cortex-m3-freestanding", "relationship": "file descriptor operation outside the no-OS profile", "remaining": "Define a real board-owned resource and observe its acquisition, error and release in the board model. Do not substitute a POSIX file or claim board-model observations for hardware."},
+    {"id": "wasm32-js-host", "relationship": "adjacent Wasm32 with WASI rather than JS-only imports", "remaining": "Execute an explicitly named JS-host acquire/use/release protocol and audit resulting file effects and handle liveness independently of WASI imports."},
+    {"id": "rv64-atomic-a", "relationship": "adjacent RV64GC user-emulated Linux with hosted libc", "remaining": "Link and boot a bare-metal RV64 atomic resource handoff with two harts and the required A/no-Zabha profile, checking ordered visibility and release."},
+    {"id": "rv64-atomic-zabha", "relationship": "adjacent RV64GC user-emulated Linux with hosted libc", "remaining": "Use the same two-hart test with the exact Zabha feature profile and recorded byte atomic lowering."},
+    {"id": "rv64-atomic-no-a", "relationship": "runtime link still unresolved in original profile", "remaining": "Supply and pin the required atomic runtime helpers, establish a complete link, then run the handoff oracle for the no-A profile."},
+    {"id": "aarch64-atomic-baseline", "relationship": "adjacent hosted Linux execution; original atomic translation is object-only", "remaining": "Pin and link the exclusive-instruction object in a runtime with demonstrated feature constraints and execute the resource handoff oracle."},
+    {"id": "aarch64-atomic-lse", "relationship": "adjacent hosted Linux execution; original atomic translation is object-only", "remaining": "Pin and link the LSE object and execute the same oracle on a demonstrably LSE-capable CPU or matching emulator."},
+    {"id": "x86_64-hosted-abi", "relationship": "prior native Linux descriptor run covers the System V side", "remaining": "Expose the same resource lease/result across System V and explicit Microsoft x64 ABI calls in the Linux witness, including error and release paths."},
+    {"id": "x86_64-windows-native", "relationship": "no native Windows execution", "remaining": "Pin Windows SDK, linker, image and runtime and run a CreateFile/WriteFile/CloseHandle analogue on Windows, defining how handle status and cleanup map."}
+  ]
+}

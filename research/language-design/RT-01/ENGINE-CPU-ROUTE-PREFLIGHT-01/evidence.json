@@ -1,0 +1,214 @@
+{
+  "host": {
+    "common": {
+      "amx_bf16": false,
+      "amx_int8": false,
+      "amx_tile": false,
+      "avx512_bf16": false,
+      "avx512_vnni": true,
+      "avx512f": true
+    },
+    "machine": "x86_64",
+    "per_cpu": [
+      {
+        "cpu": 0,
+        "linux_reported": {
+          "amx_bf16": false,
+          "amx_int8": false,
+          "amx_tile": false,
+          "avx512_bf16": false,
+          "avx512_vnni": true,
+          "avx512f": true
+        },
+        "native": {
+          "leaf7": [
+            2,
+            4055838651,
+            4284230,
+            536870928
+          ],
+          "leaf7_1": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "projected": {
+          "amx_bf16": false,
+          "amx_int8": false,
+          "amx_tile": false,
+          "avx512_bf16": false,
+          "avx512_vnni": true,
+          "avx512f": true
+        }
+      },
+      {
+        "cpu": 1,
+        "linux_reported": {
+          "amx_bf16": false,
+          "amx_int8": false,
+          "amx_tile": false,
+          "avx512_bf16": false,
+          "avx512_vnni": true,
+          "avx512f": true
+        },
+        "native": {
+          "leaf7": [
+            2,
+            4055838651,
+            4284230,
+            536870928
+          ],
+          "leaf7_1": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "projected": {
+          "amx_bf16": false,
+          "amx_int8": false,
+          "amx_tile": false,
+          "avx512_bf16": false,
+          "avx512_vnni": true,
+          "avx512f": true
+        }
+      },
+      {
+        "cpu": 2,
+        "linux_reported": {
+          "amx_bf16": false,
+          "amx_int8": false,
+          "amx_tile": false,
+          "avx512_bf16": false,
+          "avx512_vnni": true,
+          "avx512f": true
+        },
+        "native": {
+          "leaf7": [
+            2,
+            4055838651,
+            4284230,
+            536870928
+          ],
+          "leaf7_1": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "projected": {
+          "amx_bf16": false,
+          "amx_int8": false,
+          "amx_tile": false,
+          "avx512_bf16": false,
+          "avx512_vnni": true,
+          "avx512f": true
+        }
+      },
+      {
+        "cpu": 3,
+        "linux_reported": {
+          "amx_bf16": false,
+          "amx_int8": false,
+          "amx_tile": false,
+          "avx512_bf16": false,
+          "avx512_vnni": true,
+          "avx512f": true
+        },
+        "native": {
+          "leaf7": [
+            2,
+            4055838651,
+            4284230,
+            536870928
+          ],
+          "leaf7_1": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "projected": {
+          "amx_bf16": false,
+          "amx_int8": false,
+          "amx_tile": false,
+          "avx512_bf16": false,
+          "avx512_vnni": true,
+          "avx512f": true
+        }
+      },
+      {
+        "cpu": 4,
+        "linux_reported": {
+          "amx_bf16": false,
+          "amx_int8": false,
+          "amx_tile": false,
+          "avx512_bf16": false,
+          "avx512_vnni": true,
+          "avx512f": true
+        },
+        "native": {
+          "leaf7": [
+            2,
+            4055838651,
+            4284230,
+            536870928
+          ],
+          "leaf7_1": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "projected": {
+          "amx_bf16": false,
+          "amx_int8": false,
+          "amx_tile": false,
+          "avx512_bf16": false,
+          "avx512_vnni": true,
+          "avx512f": true
+        }
+      }
+    ],
+    "wrong_feature_claims_rejected": 6
+  },
+  "id": "ENGINE-CPU-ROUTE-PREFLIGHT-01",
+  "release_artifact": {
+    "error_type": "OSError",
+    "status": "transport-unavailable",
+    "tag": "v0.10.2"
+  },
+  "sglang_dispatch_projection": {
+    "arm64-fixture": {
+      "attention_backend": "torch_native",
+      "device": "cpu",
+      "sampling_backend": "pytorch"
+    },
+    "device-control": {
+      "attention_backend": null,
+      "device": "cuda",
+      "sampling_backend": null
+    },
+    "x64-default": {
+      "attention_backend": "intel_amx",
+      "device": "cpu",
+      "sampling_backend": "pytorch"
+    },
+    "x64-explicit": {
+      "attention_backend": "torch_native",
+      "device": "cpu",
+      "sampling_backend": "pytorch"
+    }
+  },
+  "vllm_declared_release_features": [
+    "VLLM_CPU_AVX512BF16=true",
+    "VLLM_CPU_AVX512VNNI=true"
+  ],
+  "vllm_fp8_prefix_incompatible_in_pinned_cpu_check": true
+}

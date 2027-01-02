@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    let mut lo = 0u64;\n    let mut hi = n;\n    while lo < hi {\n        let middle = lo + (hi - lo) / 2u64;\n        let value = unsafe { *c_offset(values, middle as I64) };\n        if value < key {\n            lo = middle + 1u64;\n        } else {\n            if key < value {\n                hi = middle;\n            } else {\n                return constant::@PACKAGE@::Outcome::Found(middle);\n            }\n        }\n    }\n    constant::@PACKAGE@::Outcome::Missing\n}\n"
+}

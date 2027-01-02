@@ -1,0 +1,7 @@
+{
+  "base_provider": {"canonicalBody": "{ if member { return @member@; } return @ordinary@; }"},
+  "equivalent_provider": {"canonicalBody": "{ if member == false { return @ordinary@; } return @member@; }"},
+  "named_error_provider": {"canonicalBody": "{ if gross == @edge@ { if member { return gross / (gross - @edge@); } } if member { return @member@; } return @ordinary@; }"},
+  "quote": {"canonicalBody": "{ let gross = unit * quantity; return gross - call(\"@impl@\", \"@contract@\", gross, member); }"},
+  "receipt": {"canonicalBody": "{ return call(\"@impl@\", \"@contract@\", gross, member); }"}
+}

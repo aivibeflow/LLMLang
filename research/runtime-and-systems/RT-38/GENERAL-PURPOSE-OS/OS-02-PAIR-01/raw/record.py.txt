@@ -1,0 +1,47 @@
+from pathlib import Path
+import hashlib, json, os, platform, shutil, subprocess, time
+from datetime import datetime, timezone
+record=Path(__file__).parent
+out=Path('/workspace/shared/os02-pair-attempt-01')
+bundle='/workspace/shared/os02-pair-bundle'
+tools='/tmp/tcg'
+auth=json.loads((record/'approval.json').read_text())
+revision=auth['revision']
+def read(*cmd):return subprocess.check_output(cmd,text=True).strip()
+def cg(name):return int(Path('/sys/fs/cgroup/memory.'+name).read_text())
+def now():return datetime.now(timezone.utc).isoformat()
+def sha(data):return hashlib.sha256(data).hexdigest()
+root=Path(read('git','rev-parse','--show-toplevel'))
+manifest=(record/'manifest.json').read_bytes()
+assert sha(manifest)==auth['manifest_sha256']
+rows=json.loads(manifest)
+assert len(rows)==7 and [row['path'] for row in rows]==read('git','ls-files','--full-name','.').splitlines()
+for row in rows:
+ data=(root/row['path']).read_bytes()
+ assert len(data)==row['length'] and sha(data)==row['sha256']
+remote=read('git','ls-remote','origin',auth['ref'])
+assert remote.split()==[revision,auth['ref']]
+available=int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:')))*1024
+state=dict(utc=now(),remote=remote,revision=read('git','rev-parse','HEAD'),tree=read('git','rev-parse','HEAD^{tree}'),parent=read('git','rev-parse','HEAD^'),status=read('git','status','-sb'),cwd=os.getcwd(),host_available=available,cgroup_limit=cg('max'),cgroup_current=cg('current'),disk_free=shutil.disk_usage(out.parent).free,python=platform.python_version(),os=platform.freedesktop_os_release()['PRETTY_NAME'],arch=platform.machine(),binutils=read('objdump','--version').splitlines()[0])
+assert all(state[k]==auth[k] for k in ('revision','tree','parent')) and state['status']=='## HEAD (no branch)'
+assert state['os'].startswith('Debian GNU/Linux 13') and state['arch']=='x86_64' and state['python'].startswith('3.13.') and state['binutils'].endswith('2.44')
+assert min(available,state['cgroup_limit']-state['cgroup_current'])>=5*2**30 and state['disk_free']>=64*2**20 and not out.exists()
+p=json.loads(Path('../../SEL4-X64-BOOT-QUALIFICATION-01/packages.json').read_text())
+packages={x['url'].split('/')[-1]:x['sha256'] for x in p['emulator']+p['emulator_dependencies']}
+packages['libslirp0_4.8.0-1+deb13u1_amd64.deb']='6125698173f8be0d0de01ff897a0df3c5e50fb09f70238b26dd6574aaa0934e1'
+for name,h in packages.items():assert sha((Path(tools)/name).read_bytes())==h
+print(state,flush=True)
+state['packages']=packages
+(record/'preflight.json').write_text(json.dumps(state,indent=2)+'\n')
+for name,limit,args in [('prepare',30,[bundle,tools]),('collect',155,[bundle,tools,str(out),revision]),('audit',30,[str(out),revision,bundle,tools])]:
+ argv=['timeout',str(limit),'/usr/bin/python3','-B',name+'.py',*args]
+ with (record/(name+'.stdout')).open('xb') as stdout,(record/(name+'.stderr')).open('xb') as stderr:
+  utc=now()
+  start=time.monotonic_ns()
+  result=subprocess.run(argv,stdout=stdout,stderr=stderr)
+  entry=dict(utc=utc,argv=argv,exit=result.returncode,elapsed_ns=time.monotonic_ns()-start)
+  with (record/'commands.jsonl').open('a') as log:print(json.dumps(entry),file=log)
+  print(entry,flush=True)
+  result.check_returncode()
+ if name=='prepare':
+  assert sha((record/'prepare.stdout').read_bytes())=='9ef451f5c171c16e6a81dca806f7154e758e10307740593b751422b6ae72ead9'

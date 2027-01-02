@@ -1,0 +1,10 @@
+{
+  "branch_only_unresolved": 2,
+  "branch_receipt_exact_recovered_and_imported": 2,
+  "current_git_tree_imports": 4,
+  "fixtures": 2,
+  "observer_receive_pack_403_after_restart": 4,
+  "reader_stock_push_refusals": 4,
+  "real_remote_lost_replies": 4,
+  "retired_publishers_401": 4
+}

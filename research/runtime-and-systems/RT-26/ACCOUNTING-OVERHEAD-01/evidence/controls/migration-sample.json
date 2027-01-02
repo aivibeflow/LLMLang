@@ -1,0 +1,86 @@
+{
+  "O0": {
+    "migrate-alone": {
+      "cross_worker_subtraction_ns": -55017531,
+      "first_task_ns": 30027765,
+      "origin_span_ns": 30042478,
+      "peer_ns": 0,
+      "process_ns": 55147067,
+      "second_task_ns": 25001336,
+      "worker_0_ns": 30045758,
+      "worker_1_ns": 25031571
+    },
+    "migrate-cancel": {
+      "cross_worker_subtraction_ns": -68031397,
+      "first_task_ns": 30000788,
+      "origin_span_ns": 70040853,
+      "peer_ns": 40000631,
+      "process_ns": 82168725,
+      "second_task_ns": 12001726,
+      "worker_0_ns": 70044973,
+      "worker_1_ns": 12029578
+    },
+    "migrate-with-peer": {
+      "cross_worker_subtraction_ns": -55033298,
+      "first_task_ns": 30000718,
+      "origin_span_ns": 70040179,
+      "peer_ns": 40000907,
+      "process_ns": 95184310,
+      "second_task_ns": 25001150,
+      "worker_0_ns": 70044527,
+      "worker_1_ns": 25032769
+    },
+    "stay-with-peer": {
+      "cross_worker_subtraction_ns": 95536888,
+      "first_task_ns": 30491375,
+      "origin_span_ns": 95640293,
+      "peer_ns": 40000808,
+      "process_ns": 95750639,
+      "second_task_ns": 25000807,
+      "worker_0_ns": 95644792,
+      "worker_1_ns": 0
+    }
+  },
+  "O3": {
+    "migrate-alone": {
+      "cross_worker_subtraction_ns": -55069926,
+      "first_task_ns": 30000699,
+      "origin_span_ns": 30016339,
+      "peer_ns": 0,
+      "process_ns": 55123125,
+      "second_task_ns": 25002033,
+      "worker_0_ns": 30020415,
+      "worker_1_ns": 25034688
+    },
+    "migrate-cancel": {
+      "cross_worker_subtraction_ns": -68024035,
+      "first_task_ns": 30000713,
+      "origin_span_ns": 70036418,
+      "peer_ns": 40000668,
+      "process_ns": 82159780,
+      "second_task_ns": 12000884,
+      "worker_0_ns": 70039906,
+      "worker_1_ns": 12024777
+    },
+    "migrate-with-peer": {
+      "cross_worker_subtraction_ns": -54987709,
+      "first_task_ns": 30134217,
+      "origin_span_ns": 70628451,
+      "peer_ns": 40000624,
+      "process_ns": 95770930,
+      "second_task_ns": 25002143,
+      "worker_0_ns": 70633609,
+      "worker_1_ns": 25042366
+    },
+    "stay-with-peer": {
+      "cross_worker_subtraction_ns": 95042798,
+      "first_task_ns": 30000702,
+      "origin_span_ns": 95058820,
+      "peer_ns": 40000737,
+      "process_ns": 95144298,
+      "second_task_ns": 25000835,
+      "worker_0_ns": 95062517,
+      "worker_1_ns": 0
+    }
+  }
+}

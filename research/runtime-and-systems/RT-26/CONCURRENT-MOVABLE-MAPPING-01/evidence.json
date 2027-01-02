@@ -1,0 +1,78 @@
+{
+  "cases_per_seed": {
+    "closed-after-ack/0": {
+      "accessible_overshoot_pages": 0,
+      "accessible_virtual_pages": 3,
+      "executor_b_admitted": false,
+      "full_virtual_pages_with_guards": 5,
+      "joint_sampled_resident_pages": 1,
+      "mapping_samples": 3,
+      "native_threads_in_roles": 3,
+      "pipe_copy_bytes": 2,
+      "pipe_dequeue_bytes": 2,
+      "provider_mapping_refusal": false
+    },
+    "closed-after-ack/1": {
+      "accessible_overshoot_pages": 0,
+      "accessible_virtual_pages": 3,
+      "executor_b_admitted": false,
+      "full_virtual_pages_with_guards": 5,
+      "joint_sampled_resident_pages": 1,
+      "mapping_samples": 3,
+      "native_threads_in_roles": 3,
+      "pipe_copy_bytes": 2,
+      "pipe_dequeue_bytes": 2,
+      "provider_mapping_refusal": false
+    },
+    "open-after-ack/0": {
+      "accessible_overshoot_pages": 1,
+      "accessible_virtual_pages": 5,
+      "executor_b_admitted": true,
+      "full_virtual_pages_with_guards": 9,
+      "joint_sampled_resident_pages": 3,
+      "mapping_samples": 6,
+      "native_threads_in_roles": 3,
+      "pipe_copy_bytes": 5,
+      "pipe_dequeue_bytes": 5,
+      "provider_mapping_refusal": false
+    },
+    "open-after-ack/1": {
+      "accessible_overshoot_pages": 0,
+      "accessible_virtual_pages": 3,
+      "executor_b_admitted": true,
+      "full_virtual_pages_with_guards": 5,
+      "joint_sampled_resident_pages": 1,
+      "mapping_samples": 3,
+      "native_threads_in_roles": 3,
+      "pipe_copy_bytes": 5,
+      "pipe_dequeue_bytes": 5,
+      "provider_mapping_refusal": true
+    },
+    "open-before-ack/0": {
+      "accessible_overshoot_pages": 1,
+      "accessible_virtual_pages": 5,
+      "executor_b_admitted": true,
+      "full_virtual_pages_with_guards": 9,
+      "joint_sampled_resident_pages": 3,
+      "mapping_samples": 6,
+      "native_threads_in_roles": 3,
+      "pipe_copy_bytes": 5,
+      "pipe_dequeue_bytes": 5,
+      "provider_mapping_refusal": false
+    },
+    "open-before-ack/1": {
+      "accessible_overshoot_pages": 0,
+      "accessible_virtual_pages": 3,
+      "executor_b_admitted": true,
+      "full_virtual_pages_with_guards": 5,
+      "joint_sampled_resident_pages": 1,
+      "mapping_samples": 3,
+      "native_threads_in_roles": 3,
+      "pipe_copy_bytes": 5,
+      "pipe_dequeue_bytes": 5,
+      "provider_mapping_refusal": true
+    }
+  },
+  "detached_controls_refused_per_seed": 2,
+  "two_seed_count": 12
+}

@@ -1,0 +1,449 @@
+{
+  "baseline": "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af",
+  "pinned_inputs": {
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/raw-observation.json": "e91d7d5e1f50944c596e6825411abd81483e892e5af3dea6f9d595d869ae69d2",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/evidence.json": "83a3748eccf0c960eabfdc6f808c88cdfb162e4f7ea4f108c24f14d4a137dd65",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.S": "d355abf3eb36ede995f96b04e902e1f9088489fb26e83717444b246423c6fd0a",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/probe.ld": "1e80c46e9e782e52bb2a8c197bdf75ad0e3d59b7eb7dd10bd0cedf622e5fd006",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b",
+    "research/runtime-and-systems/RT-38/SEL4-X64-PC99-INVPCID-01/evidence.json": "332bf7e3afc55ecffff10c274312338402e1ebff060d83baa40a31f4387d04dd",
+    "research/runtime-and-systems/RT-38/SEL4-X64-PC99-INVPCID-01/raw-observation.json": "c35f9464ffe76f15c12682f50a0b0adf95ea204e05d716fa860169364251939f"
+  },
+  "profiles": {
+    "fastpath-disabled": {
+      "absent_xsave": {
+        "excluded": [
+          "xsave",
+          "xsaveopt",
+          "avx",
+          "avx2",
+          "avx_f16c",
+          "avx_fma"
+        ],
+        "state": {
+          "cpuid_after": {
+            "cr0": 3758161971,
+            "cr3": 10608640,
+            "cr4": 1245728,
+            "cs": 8,
+            "efer": 1281,
+            "r15": 7436801,
+            "rax": 198339,
+            "rbx": 67584,
+            "rcx": 1140515775,
+            "rdx": 3219913727,
+            "rip": 18446744071563165192
+          },
+          "cpuid_before": {
+            "cr0": 3758161971,
+            "cr3": 10608640,
+            "cr4": 1245728,
+            "cs": 8,
+            "efer": 1281,
+            "r15": 7436801,
+            "rax": 1,
+            "rbx": 10123,
+            "rcx": 0,
+            "rdx": 0,
+            "rip": 18446744071563165190
+          },
+          "refusal_before": {
+            "cr0": 3758161971,
+            "cr3": 10608640,
+            "cr4": 1245728,
+            "cs": 8,
+            "efer": 1281,
+            "r15": 7436801,
+            "rax": 198339,
+            "rbx": 67584,
+            "rcx": 0,
+            "rdx": 3219913727,
+            "rip": 18446744071563165296
+          }
+        }
+      },
+      "altered_receipt_controls": {
+        "missing-xsave-bit": "refused",
+        "wrong-retirement-address": "refused",
+        "wrong-xcr0-mask": "refused"
+      },
+      "configuration": {
+        "configuration_sha256": "0afbb766fa9a06e21bf32f78638b25c42d497a92cc78eb67b9944e6c65890d04",
+        "selected": {
+          "FASTPATH": false,
+          "KERNEL_X86_FPU": "XSAVE",
+          "XSAVE": true,
+          "XSAVE_FEATURE_SET": "3",
+          "XSAVE_SIZE": "576",
+          "XSAVE_XSAVE": true
+        }
+      },
+      "linked": {
+        "cpuid": {
+          "bytes": "0fa2",
+          "disassembly": "cpuid",
+          "file_offset": 15878,
+          "pc": 18446744071563165190
+        },
+        "cpuid_successor": {
+          "bytes": "81e100000004",
+          "disassembly": "and    $0x4000000,%ecx",
+          "file_offset": 15880,
+          "pc": 18446744071563165192
+        },
+        "refusal": {
+          "bytes": "31c0",
+          "disassembly": "xor    %eax,%eax",
+          "file_offset": 15984,
+          "pc": 18446744071563165296
+        },
+        "size_compare": {
+          "bytes": "81fb40020000",
+          "disassembly": "cmp    $0x240,%ebx",
+          "file_offset": 15940,
+          "pc": 18446744071563165252
+        },
+        "xsetbv": {
+          "bytes": "0f01d1",
+          "disassembly": "xsetbv",
+          "file_offset": 15933,
+          "pc": 18446744071563165245
+        },
+        "xsetbv_successor": {
+          "bytes": "89f0",
+          "disassembly": "mov    %esi,%eax",
+          "file_offset": 15936,
+          "pc": 18446744071563165248
+        }
+      },
+      "media": {
+        "kernel_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+        "load_module": true,
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "probe_bytes": 12582912,
+        "probe_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+        "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+      },
+      "normal": {
+        "cpuid_after": {
+          "cr0": 3758161971,
+          "cr3": 10608640,
+          "cr4": 1245728,
+          "cs": 8,
+          "efer": 1281,
+          "r15": 7436801,
+          "rax": 198339,
+          "rbx": 67584,
+          "rcx": 2012935103,
+          "rdx": 3219913727,
+          "rip": 18446744071563165192,
+          "xcr0": 1
+        },
+        "cpuid_before": {
+          "cr0": 3758161971,
+          "cr3": 10608640,
+          "cr4": 1245728,
+          "cs": 8,
+          "efer": 1281,
+          "r15": 7436801,
+          "rax": 1,
+          "rbx": 10155,
+          "rcx": 0,
+          "rdx": 0,
+          "rip": 18446744071563165190,
+          "xcr0": 1
+        },
+        "size_compare_before": {
+          "cr0": 3758161971,
+          "cr3": 10608640,
+          "cr4": 1507872,
+          "cs": 8,
+          "efer": 1281,
+          "r15": 7436801,
+          "rax": 7,
+          "rbx": 576,
+          "rcx": 832,
+          "rdx": 0,
+          "rip": 18446744071563165252,
+          "xcr0": 3
+        },
+        "user_before": {
+          "cr0": 3758161971,
+          "cr3": 251662337,
+          "cr4": 1507872,
+          "cs": 43,
+          "efer": 1281,
+          "r15": 5497854235271969081,
+          "rax": 0,
+          "rbx": 0,
+          "rcx": 0,
+          "rdx": 0,
+          "rip": 4194314,
+          "xcr0": 3
+        },
+        "xsetbv_after": {
+          "cr0": 3758161971,
+          "cr3": 10608640,
+          "cr4": 1507872,
+          "cs": 8,
+          "efer": 1281,
+          "r15": 7436801,
+          "rax": 3,
+          "rbx": 576,
+          "rcx": 0,
+          "rdx": 0,
+          "rip": 18446744071563165248,
+          "xcr0": 3
+        },
+        "xsetbv_before": {
+          "cr0": 3758161971,
+          "cr3": 10608640,
+          "cr4": 1507872,
+          "cs": 8,
+          "efer": 1281,
+          "r15": 7436801,
+          "rax": 3,
+          "rbx": 576,
+          "rcx": 0,
+          "rdx": 0,
+          "rip": 18446744071563165245,
+          "xcr0": 1
+        }
+      },
+      "prior_phase_states": {
+        "earlier-inert-user": {
+          "cr0": 3758161971,
+          "cr3": 251662337,
+          "cr4": 1507872,
+          "efer": 1281,
+          "xcr0": 3
+        },
+        "earlier-invpcid": {
+          "cr0": 3758096401,
+          "cr3": 1077248,
+          "cr4": 196640,
+          "efer": 1281,
+          "xcr0": 1
+        }
+      },
+      "xs_only_model_refusal": {
+        "diagnostic": "AVX is enabled when XSAVE is not supported !",
+        "excluded": "xsave",
+        "exit": 1
+      }
+    },
+    "upstream-default": {
+      "altered_receipt_controls": {
+        "missing-xsave-bit": "refused",
+        "wrong-retirement-address": "refused",
+        "wrong-xcr0-mask": "refused"
+      },
+      "configuration": {
+        "configuration_sha256": "de38b811b933afb97d86d2ae48521a41126e59e99bec9c1b606c44f59645e6ce",
+        "selected": {
+          "FASTPATH": true,
+          "KERNEL_X86_FPU": "XSAVE",
+          "XSAVE": true,
+          "XSAVE_FEATURE_SET": "3",
+          "XSAVE_SIZE": "576",
+          "XSAVE_XSAVE": true
+        }
+      },
+      "linked": {
+        "cpuid": {
+          "bytes": "0fa2",
+          "disassembly": "cpuid",
+          "file_offset": 15878,
+          "pc": 18446744071563165190
+        },
+        "cpuid_successor": {
+          "bytes": "81e100000004",
+          "disassembly": "and    $0x4000000,%ecx",
+          "file_offset": 15880,
+          "pc": 18446744071563165192
+        },
+        "refusal": {
+          "bytes": "31c0",
+          "disassembly": "xor    %eax,%eax",
+          "file_offset": 15984,
+          "pc": 18446744071563165296
+        },
+        "size_compare": {
+          "bytes": "81fb40020000",
+          "disassembly": "cmp    $0x240,%ebx",
+          "file_offset": 15940,
+          "pc": 18446744071563165252
+        },
+        "xsetbv": {
+          "bytes": "0f01d1",
+          "disassembly": "xsetbv",
+          "file_offset": 15933,
+          "pc": 18446744071563165245
+        },
+        "xsetbv_successor": {
+          "bytes": "89f0",
+          "disassembly": "mov    %esi,%eax",
+          "file_offset": 15936,
+          "pc": 18446744071563165248
+        }
+      },
+      "media": {
+        "kernel_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7",
+        "load_module": true,
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "probe_bytes": 12582912,
+        "probe_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+        "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+      },
+      "normal": {
+        "cpuid_after": {
+          "cr0": 3758161971,
+          "cr3": 10608640,
+          "cr4": 1245728,
+          "cs": 8,
+          "efer": 1281,
+          "r15": 7436801,
+          "rax": 198339,
+          "rbx": 67584,
+          "rcx": 2012935103,
+          "rdx": 3219913727,
+          "rip": 18446744071563165192,
+          "xcr0": 1
+        },
+        "cpuid_before": {
+          "cr0": 3758161971,
+          "cr3": 10608640,
+          "cr4": 1245728,
+          "cs": 8,
+          "efer": 1281,
+          "r15": 7436801,
+          "rax": 1,
+          "rbx": 10155,
+          "rcx": 0,
+          "rdx": 0,
+          "rip": 18446744071563165190,
+          "xcr0": 1
+        },
+        "size_compare_before": {
+          "cr0": 3758161971,
+          "cr3": 10608640,
+          "cr4": 1507872,
+          "cs": 8,
+          "efer": 1281,
+          "r15": 7436801,
+          "rax": 7,
+          "rbx": 576,
+          "rcx": 832,
+          "rdx": 0,
+          "rip": 18446744071563165252,
+          "xcr0": 3
+        },
+        "user_before": {
+          "cr0": 3758161971,
+          "cr3": 251662337,
+          "cr4": 1507872,
+          "cs": 43,
+          "efer": 1281,
+          "r15": 5497854235271969081,
+          "rax": 0,
+          "rbx": 0,
+          "rcx": 0,
+          "rdx": 0,
+          "rip": 4194314,
+          "xcr0": 3
+        },
+        "xsetbv_after": {
+          "cr0": 3758161971,
+          "cr3": 10608640,
+          "cr4": 1507872,
+          "cs": 8,
+          "efer": 1281,
+          "r15": 7436801,
+          "rax": 3,
+          "rbx": 576,
+          "rcx": 0,
+          "rdx": 0,
+          "rip": 18446744071563165248,
+          "xcr0": 3
+        },
+        "xsetbv_before": {
+          "cr0": 3758161971,
+          "cr3": 10608640,
+          "cr4": 1507872,
+          "cs": 8,
+          "efer": 1281,
+          "r15": 7436801,
+          "rax": 3,
+          "rbx": 576,
+          "rcx": 0,
+          "rdx": 0,
+          "rip": 18446744071563165245,
+          "xcr0": 1
+        }
+      },
+      "prior_phase_states": {
+        "earlier-inert-user": {
+          "cr0": 3758161971,
+          "cr3": 251662337,
+          "cr4": 1507872,
+          "efer": 1281,
+          "xcr0": 3
+        },
+        "earlier-invpcid": {
+          "cr0": 3758096401,
+          "cr3": 1077248,
+          "cr4": 196640,
+          "efer": 1281,
+          "xcr0": 1
+        }
+      }
+    }
+  },
+  "protocol_sha256": "3b2d57d2fac0be29c20a1dd4f0b6d3e525a4fee5278c344c57c5320a996033f1",
+  "python": "3.12.14",
+  "source": {
+    "files": {
+      "include/arch/x86/arch/machine/cpu_registers.h": {
+        "git_blob": "bf4a999da7ca82ee06ac6833989ecfb044c9e42d",
+        "sha256": "0f4edecdc79631aca108eef7c74fa28a7eeb589fdeb74df3a351bedf71fa3e54"
+      },
+      "include/arch/x86/arch/machine/fpu.h": {
+        "git_blob": "90cac93833c42ed1aac04426158aafcb3ea2f75c",
+        "sha256": "94cfd5b9b5ec273ce7ac0090891c5400fdaeefc688efc768b8f266c1152c6582"
+      },
+      "src/arch/x86/config.cmake": {
+        "git_blob": "8927c020ee9ce414ac3ba8bad0aabe0345d3bf07",
+        "sha256": "7871a49a5237052f888892a14adae0592e6469c4a690c63d52c42d8ad74b0f1b"
+      },
+      "src/arch/x86/machine/fpu.c": {
+        "git_blob": "4b92d546c8ac52e450b19b4cccd7806b2068550d",
+        "sha256": "eaca48fa1f89e5464e6eed9fb6b4e22dcadf76dc0aabc212d10bc5990dce4020"
+      }
+    },
+    "source_admission_lines": {
+      "asm volatile(\"ldmxcsr %0\"": 86,
+      "write_cr4(read_cr4() | CR4_OSXSAVE)": 47,
+      "write_xcr0(desired_features)": 55,
+      "x86_cpuid_ebx(0x0d, 0x0) > CONFIG_XSAVE_SIZE": 57,
+      "x86_cpuid_ecx(1, 0) & BIT(26)": 42
+    }
+  },
+  "study": "RT-38-X64-XSAVE-BOOT-01",
+  "tools_sha256": {
+    "BIOS-bochs-latest": "a40f2454f2a09374425482b09bf01c8e87aeedc48ee443c67e9f89d882201f27",
+    "as": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+    "bochs-bin": "07fc8c4bee6efb24d690302db0f07159ad5a153c88bca64bb9345a4263ceb5aa",
+    "genisoimage": "48dd2cf116561683a4a4a32c51570590fc79bcc6bcce6fc806a3c3ee4f3b8118",
+    "grub-mkimage": "ba597ec7096d34e46ca32b32d0d3d8e5658ea40dd7fd55f4711ff70d822b94db",
+    "isoinfo": "ce35bed9feab3bad259030bea92a2b08c321782452a0a324d795e9ad068e3f99",
+    "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+    "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+    "script": "f8a06924c5f5ef0047609e0a1b4f69543a96ce03709932f94f65a5debcfa9760",
+    "vgabios.bin": "76af53f14955df3edd6365daa64393e91fafe55241c2c00384ff05b740431da1"
+  },
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

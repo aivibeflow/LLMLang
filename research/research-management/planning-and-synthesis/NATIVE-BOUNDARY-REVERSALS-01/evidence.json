@@ -1,0 +1,177 @@
+{
+  "baseline": "ee8451e2919dfa917ed6f3fb5e605456544cc9e3",
+  "cache_and_consumer": {
+    "consumer_passes": 11,
+    "consumer_refusals": 3,
+    "loopback_authority": {
+      "retained_reader": 200,
+      "revoked": 401
+    },
+    "loopback_cache_hits": 4,
+    "loopback_distinct_action_keys": 4,
+    "native_archive_bytes_equal": false,
+    "native_archive_difference_bytes": 1792,
+    "same_tested_crate_identity": true
+  },
+  "descriptor": {
+    "counts": {
+      "missing_imports": 2,
+      "normal": 56,
+      "same_cursor_controls": 0,
+      "scalar_equal_controls": 16
+    },
+    "optimizations": [
+      0,
+      2
+    ],
+    "profiles": [
+      "linux-aarch64-clang-qemu",
+      "linux-rv64gc-clang-qemu",
+      "linux-x86_64-gcc",
+      "wasm32-clang-node-wasi"
+    ]
+  },
+  "lowering": {
+    "inputs_per_export": 27,
+    "result": {
+      "node_only": {
+        "ordered_observation_mismatches": 27,
+        "scalar_mismatches": 6
+      },
+      "preserving": {
+        "ordered_observation_mismatches": 0,
+        "scalar_mismatches": 0
+      },
+      "value_key": {
+        "ordered_observation_mismatches": 21,
+        "scalar_mismatches": 0
+      }
+    }
+  },
+  "pins": [
+    {
+      "blob": "3e6adcdb45df672c0e8c6762b72042515edc3673",
+      "path": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+      "sha256": "a3c6cb8d29d441e93987728be8b8964512286b7463cea44eef4a791730eb9199"
+    },
+    {
+      "blob": "34e542ab7def88d693e393d032bfd48b50115e60",
+      "path": "research/compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/raw-observation.json",
+      "sha256": "d232adb73312949b533b9b200bc25b579bbe762cc86a160a7f74d4aad1042552"
+    },
+    {
+      "blob": "41e3ff36e976942dda943e1db49e2f33da1214a3",
+      "path": "research/compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/evidence.json",
+      "sha256": "d0734e0909e769b792eb64670dc0124b884dbb0d3eff7f176f0ee5a0d3ad18db"
+    },
+    {
+      "blob": "dc66f307bc1f2801f83179b5d86bbc57089cf795",
+      "path": "research/compiler-and-translation/RT-13/PRODUCTION-READ-OCCURRENCE-SLICES-01/ledger.json",
+      "sha256": "8d883d9bc79996d771631f2a003c0526f1e1db0d4e8f0d459bfab574cb859482"
+    },
+    {
+      "blob": "191d81b27294f0f434fce1596908f60fd42efc27",
+      "path": "research/toolchain-and-collaboration/RT-11/ORDINARY-RUSTC-METADATA-CONSUMER-01/summary.json",
+      "sha256": "b06ea8a2911dd92718b9e9aafc9195d7a8b20518d1829dbcbb264a99dc31bbbd"
+    },
+    {
+      "blob": "c8e6e6635f3ffc1afa5998f6bec2db25824472cf",
+      "path": "research/toolchain-and-collaboration/RT-11/ACTION-BAZEL-CONSUMER-01/summary.json",
+      "sha256": "1a22aa2f043a70259a94fcd92670724ea3b4668ed44c4f0a30fc101c9a4eec6f"
+    },
+    {
+      "blob": "6a94b684ebe364a1215b3e4c9aa1112cb8a35d60",
+      "path": "research/toolchain-and-collaboration/RT-19/TRACKED-IMPORT-RESTART-01/audit.json",
+      "sha256": "4ea1eb8dc5f9e80fa058dfd296aaee2c788d71f0ab06401bed78a66c6e705c08"
+    },
+    {
+      "blob": "69cf8100b705ff5c23a25f0865a7299a258a2479",
+      "path": "research/toolchain-and-collaboration/RT-20/ORDINARY-CALLER-REVISION-COMMIT-01/audit.json",
+      "sha256": "21b9a4d04d467e7658f3373c2310d590846e6fe2ca5279ee831e87991cf1bbe0"
+    },
+    {
+      "blob": "0346d0ac23e2c30a590b28f4df9662aad22fe5cf",
+      "path": "research/formal-verification/RT-33/VCG-MIGRATION-EVIDENCE-REVIEW-01/coverage.json",
+      "sha256": "fc0fab3409cddee29591a5660a250169755a0afa7e1ba0cf90682ebe3857ad11"
+    },
+    {
+      "blob": "8792a7cdce29db00cc57a6e82505d19497299337",
+      "path": "research/formal-verification/RT-07/ALETHE-MIXED-STATE-PREMISES-01/audit.json",
+      "sha256": "da13190716f90b850dbae3dcb29e45037cecd42cdde9e8af99ec56a3a26dc639"
+    },
+    {
+      "blob": "cc5dcc2d0a4fc9ed7b8ccd2151a27e5212ac15d4",
+      "path": "research/compiler-and-translation/RT-13/PRODUCTION-READ-OCCURRENCE-SLICES-01/evidence-37.json",
+      "sha256": "b840cd3889649b6f80bd322ca341ab4404d7558d7b8b95f1abf20504a297c8fd"
+    },
+    {
+      "blob": "a525c732d8cd644e282281f81df5f6dbc4b5bc47",
+      "path": "research/toolchain-and-collaboration/RT-11/ORDINARY-RUSTC-METADATA-CONSUMER-01/replay.json",
+      "sha256": "e4ee587a37db7d384626e5ff696f415d0fc1b0403125ce583f0b51197fa195bd"
+    }
+  ],
+  "recommendation_rows": {
+    "LL-014": {
+      "line": 59,
+      "row_sha256": "c4c2934975d2d2039110d5dafbda7c65da37c1cf77673c459a95f0f1aee19b7c"
+    },
+    "LL-016": {
+      "line": 61,
+      "row_sha256": "0adc0bc6544014dde157cad31abe04aad0c7f348c40046ccb9a07f15d35462b9"
+    },
+    "LL-020": {
+      "line": 65,
+      "row_sha256": "a0d9922e5e543a47d86c242e6bb8449e97a4dd7f74168bf98563eb94f1c4110d"
+    },
+    "LL-021": {
+      "line": 66,
+      "row_sha256": "d07c3eb35cfd00fda9d379d2dcf5aaa8c3accf62c3bb53083e55d6b47430b4e2"
+    },
+    "LL-023": {
+      "line": 73,
+      "row_sha256": "76f95a17416ef7a07b9abab858cdbaf9faef218a6aa4fc058bd5ff10f79df92c"
+    },
+    "LL-024": {
+      "line": 74,
+      "row_sha256": "4751f75c4711d1320ffc41ead1e91351fcf98c4518ce294a49f57a7a10e998a6"
+    },
+    "LL-028": {
+      "line": 77,
+      "row_sha256": "a0baf4d6ff1fb023ff5fee893e4f49af3704021a5c8954f8403d6d09fef3de68"
+    }
+  },
+  "verification": {
+    "automatic_holes": [
+      2,
+      2
+    ],
+    "mandatory_managed_groups": 8,
+    "pinned_certificate": "valid",
+    "restricted_then_managed": [
+      "ERROR",
+      "PARTIALLY_VERIFIED"
+    ],
+    "same_conditional_prefix_rows": 6,
+    "same_proof_omitting_lower_premise": "invalid",
+    "whole_replacements_qualified": 0
+  },
+  "workspace": {
+    "caller_publication": {
+      "exact_sibling_publications": 2,
+      "fixture_sequences": 2,
+      "schema_controls": 2,
+      "stale_commit_refusals": 2,
+      "tracked_members": 188,
+      "unverified_current_commit_refusals": 2
+    },
+    "git_snapshot_readback": {
+      "endpoint_mode_observations": 8,
+      "git_to_spg_matches": 16,
+      "route_fixture_sequences": 4,
+      "stale_refusals": 4,
+      "tracked_blob_observations": 752,
+      "workspace_retention_matches": 8
+    },
+    "verified_joint_transaction": null
+  }
+}

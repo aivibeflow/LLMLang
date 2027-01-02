@@ -1,0 +1,28 @@
+{
+  "id": "PORTABLE-PROVIDER-CLOSURE-01",
+  "study": "conditional-proof-authority",
+  "criterion": "c2",
+  "baseline": "43719a62c5b5cff242d2fcdf4b929611cf0b4f87",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "scope": "Ordinary Toolchain callable profile 2.5.8.1.1, one no-argument I32 qualified caller and one provider interface. Default binding returns 37. Exact aarch64/macos binding returns 81.",
+  "caller_input": "{ portable_closure_provider::variant() }",
+  "provided_and_required_guarantee": "result >= 0",
+  "cases": [
+    {"version": "1", "variant": "direct_leaf", "expected_local": "VERIFIED", "expected_closure": "VERIFIED"},
+    {"version": "2", "variant": "equal_result_through_local_leaf", "expected_local": "VERIFIED", "expected_closure": "UnsupportedProfile"},
+    {"version": "3", "variant": "restored_direct_leaf", "expected_local": "VERIFIED", "expected_closure": "VERIFIED"}
+  ],
+  "independent_observations": [
+    "Publish and verify all provider versions ordinarily. Inspect exact exported bindings and reconstruct selected implementation on every registered target by exact scope, then default scope.",
+    "Reconstruct the independent bounded result by reading direct leaf source and following the genuine local exact call of the middle version. Compare stored caller identity and required/public rule across all versions.",
+    "Retain actual submitted Boogie where the conditional caller takes the interface premise. Read body/refinement attempts separately from terminal policy and ordinary package publication. Compare portable provider context scoping across the restored exact version."
+  ],
+  "falsifiers": [
+    "One registered target resolves differently than the independent binding table, or the mathematical projection changes.",
+    "Either leaf case fails supported closure, or the unsupported transitive case admits closed evidence, publishes, or borrows a past context.",
+    "Evidence mixes local proof, provider checks, and concrete-callee call rows or attributes issuer management to the measured route."
+  ],
+  "exclusions": ["external issuers or administrative revocation", "competing deployed policies", "general transitive proof", "physical targets and native binary execution", "production edits"],
+  "hash_seeds": [37, 91]
+}

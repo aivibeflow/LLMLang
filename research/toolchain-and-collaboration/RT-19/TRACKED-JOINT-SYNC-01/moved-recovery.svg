@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 344" role="img" aria-labelledby="t d">
+<title id="t">RT-19 recovery with a moved Git branch</title>
+<desc id="d">Paired milliseconds for branch-only unresolved lookup and branch-plus-receipt exact recovery; JSON and SQLite with both client routes.</desc>
+<rect width="960" height="344" fill="white"/>
+<g font-family="sans-serif" font-size="14" fill="#183446">
+<text x="26" y="26">Two source fixtures per row. Circle: branch only. Square: branch and receipt.</text>
+<text x="158" y="58" font-weight="bold">Fresh Git lookup elapsed (ms)</text>
+<path d="M158.0 85v196" stroke="#b7c7d2"/><text x="158.0" y="302" text-anchor="middle">0</text>
+<path d="M248.0 85v196" stroke="#b7c7d2"/><text x="248.0" y="302" text-anchor="middle">25</text>
+<path d="M338.0 85v196" stroke="#b7c7d2"/><text x="338.0" y="302" text-anchor="middle">50</text>
+<path d="M428.0 85v196" stroke="#b7c7d2"/><text x="428.0" y="302" text-anchor="middle">75</text>
+<path d="M518.0 85v196" stroke="#b7c7d2"/><text x="518.0" y="302" text-anchor="middle">100</text>
+<text x="22" y="108">http/json</text>
+<path d="M359.27 98H372.85" stroke="#617889"/>
+<circle cx="359.27" cy="98" r="4" fill="#187299"><title>55.908 ms</title></circle>
+<rect x="368.85" y="94" width="8" height="8" fill="#aa4928"><title>59.681 ms</title></rect>
+<path d="M354.53 108H342.96" stroke="#617889"/>
+<circle cx="354.53" cy="108" r="4" fill="#187299"><title>54.593 ms</title></circle>
+<rect x="338.96" y="104" width="8" height="8" fill="#aa4928"><title>51.378 ms</title></rect>
+<text x="22" y="155">http/sqlite</text>
+<path d="M363.46 145H368.83" stroke="#617889"/>
+<circle cx="363.46" cy="145" r="4" fill="#187299"><title>57.072 ms</title></circle>
+<rect x="364.83" y="141" width="8" height="8" fill="#aa4928"><title>58.565 ms</title></rect>
+<path d="M356.14 155H367.54" stroke="#617889"/>
+<circle cx="356.14" cy="155" r="4" fill="#187299"><title>55.039 ms</title></circle>
+<rect x="363.54" y="151" width="8" height="8" fill="#aa4928"><title>58.206 ms</title></rect>
+<text x="22" y="202">mcp-stdio/json</text>
+<path d="M367.51 192H341.49" stroke="#617889"/>
+<circle cx="367.51" cy="192" r="4" fill="#187299"><title>58.198 ms</title></circle>
+<rect x="337.49" y="188" width="8" height="8" fill="#aa4928"><title>50.968 ms</title></rect>
+<path d="M515.14 202H499.43" stroke="#617889"/>
+<circle cx="515.14" cy="202" r="4" fill="#187299"><title>99.204 ms</title></circle>
+<rect x="495.43" y="198" width="8" height="8" fill="#aa4928"><title>94.842 ms</title></rect>
+<text x="22" y="249">mcp-stdio/sqlite</text>
+<path d="M355.88 239H340.64" stroke="#617889"/>
+<circle cx="355.88" cy="239" r="4" fill="#187299"><title>54.968 ms</title></circle>
+<rect x="336.64" y="235" width="8" height="8" fill="#aa4928"><title>50.735 ms</title></rect>
+<path d="M493.52 249H468.28" stroke="#617889"/>
+<circle cx="493.52" cy="249" r="4" fill="#187299"><title>93.200 ms</title></circle>
+<rect x="464.28" y="245" width="8" height="8" fill="#aa4928"><title>86.188 ms</title></rect>
+<text x="573" y="58" font-weight="bold">Native daemon restart elapsed (ms)</text>
+<path d="M573.0 85v196" stroke="#b7c7d2"/><text x="573.0" y="302" text-anchor="middle">0</text>
+<path d="M663.0 85v196" stroke="#b7c7d2"/><text x="663.0" y="302" text-anchor="middle">15</text>
+<path d="M753.0 85v196" stroke="#b7c7d2"/><text x="753.0" y="302" text-anchor="middle">30</text>
+<path d="M843.0 85v196" stroke="#b7c7d2"/><text x="843.0" y="302" text-anchor="middle">45</text>
+<path d="M933.0 85v196" stroke="#b7c7d2"/><text x="933.0" y="302" text-anchor="middle">60</text>
+<path d="M699.30 98H699.37" stroke="#617889"/>
+<circle cx="699.30" cy="98" r="4" fill="#187299"><title>21.050 ms</title></circle>
+<rect x="695.37" y="94" width="8" height="8" fill="#aa4928"><title>21.061 ms</title></rect>
+<path d="M699.48 108H698.64" stroke="#617889"/>
+<circle cx="699.48" cy="108" r="4" fill="#187299"><title>21.080 ms</title></circle>
+<rect x="694.64" y="104" width="8" height="8" fill="#aa4928"><title>20.940 ms</title></rect>
+<path d="M879.98 145H697.97" stroke="#617889"/>
+<circle cx="879.98" cy="145" r="4" fill="#187299"><title>51.164 ms</title></circle>
+<rect x="693.97" y="141" width="8" height="8" fill="#aa4928"><title>20.829 ms</title></rect>
+<path d="M697.64 155H697.72" stroke="#617889"/>
+<circle cx="697.64" cy="155" r="4" fill="#187299"><title>20.773 ms</title></circle>
+<rect x="693.72" y="151" width="8" height="8" fill="#aa4928"><title>20.786 ms</title></rect>
+<path d="M699.68 192H698.71" stroke="#617889"/>
+<circle cx="699.68" cy="192" r="4" fill="#187299"><title>21.114 ms</title></circle>
+<rect x="694.71" y="188" width="8" height="8" fill="#aa4928"><title>20.951 ms</title></rect>
+<path d="M823.82 202H821.22" stroke="#617889"/>
+<circle cx="823.82" cy="202" r="4" fill="#187299"><title>41.804 ms</title></circle>
+<rect x="817.22" y="198" width="8" height="8" fill="#aa4928"><title>41.369 ms</title></rect>
+<path d="M698.77 239H700.29" stroke="#617889"/>
+<circle cx="698.77" cy="239" r="4" fill="#187299"><title>20.962 ms</title></circle>
+<rect x="696.29" y="235" width="8" height="8" fill="#aa4928"><title>21.215 ms</title></rect>
+<path d="M822.46 249H821.31" stroke="#617889"/>
+<circle cx="822.46" cy="249" r="4" fill="#187299"><title>41.577 ms</title></circle>
+<rect x="817.31" y="245" width="8" height="8" fill="#aa4928"><title>41.385 ms</title></rect>
+</g></svg>

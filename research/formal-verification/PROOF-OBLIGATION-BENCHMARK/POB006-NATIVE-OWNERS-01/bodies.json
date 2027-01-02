@@ -1,0 +1,23 @@
+{
+  "acquire": {
+    "canonicalBody": "{ pob_cleanup::event(100i32 + id); record::pob_cleanup::Owner { tag: id } }"
+  },
+  "dispose": {
+    "canonicalBody": "{ pob_cleanup::event(200i32 + self.tag); }"
+  },
+  "finish": {
+    "canonicalBody": "{ if fail != 0i32 { pob_cleanup::event(901i32); return 17i32; } pob_cleanup::event(900i32); 0i32 }"
+  },
+  "reference_scope": {
+    "canonicalBody": "{ if count == 0i32 { return pob_cleanup::finish(fail); } let _first = pob_cleanup::acquire(0i32); if count == 1i32 { return pob_cleanup::finish(fail); } let _second = pob_cleanup::acquire(1i32); if count == 2i32 { return pob_cleanup::finish(fail); } let _third = pob_cleanup::acquire(2i32); pob_cleanup::finish(fail) }"
+  },
+  "defer_final": {
+    "canonicalBody": "{ let first = pob_cleanup::acquire(0i32); if count == 1i32 { pob_cleanup::finish(1i32); return first; } let second = pob_cleanup::acquire(1i32); if count == 2i32 { pob_cleanup::finish(1i32); return second; } let third = pob_cleanup::acquire(2i32); pob_cleanup::finish(1i32); third }"
+  },
+  "reference": {
+    "canonicalBody": "{ let result = pob_cleanup::reference_scope(count, fail); pob_cleanup::event(950i32); result }"
+  },
+  "deferred": {
+    "canonicalBody": "{ if fail != 0i32 { if count != 0i32 { let _deferred = pob_cleanup::defer_final(count); pob_cleanup::event(950i32); return 17i32; } } pob_cleanup::reference(count, fail) }"
+  }
+}

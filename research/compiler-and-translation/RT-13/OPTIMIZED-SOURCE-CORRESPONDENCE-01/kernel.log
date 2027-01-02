@@ -1,0 +1,35 @@
+rejected dropped input
+rejected changed binding
+rejected changed bytes
+rejected wrong value
+rejected missing error
+rejected wrong error
+rejected wrong snapshot
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+
+Lean input SHA256 b79c9f5959d7871f01116409bcd0f58d7a3c81a91a04ba9fb5afd371d64c9063
+'signedRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ratioRange' depends on axioms: [propext]
+'unsignedRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_changed_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_changed_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_digits_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_digits_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_first_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_first_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_lazy_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_lazy_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_reorder_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_reorder_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_reverse_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_reverse_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_swapped_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'same_swapped_s' depends on axioms: [propext, Classical.choice, Quot.sound]
+'different_reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'different_lazy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'different_changed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'different_fields' depends on axioms: [propext, Classical.choice, Quot.sound]
+'wrong_mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'wrong_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Kernel and elaboration seconds 24.241

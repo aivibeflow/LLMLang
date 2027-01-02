@@ -1,0 +1,24 @@
+{
+  "study": "sealed-assignment-calibration",
+  "criteria": ["c2", "c3"],
+  "experiment": "T08-SEALED-ORDER-01",
+  "historical_toolchain_build": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can one distinguish each published T08 changed rule on both fresh and genuinely mixed terminal histories with the exact native stock and verified checkout providers, without disturbing unchanged outcomes, stock and frozen order quotes?",
+  "axes": [
+    {"name": "cancel_window", "rule": "A held order may be cancelled up to and including the configured age from reservation; a later cancellation returns Expired and changes nothing."},
+    {"name": "terminal_reply", "rule": "Repeating the matching terminal action returns its saved quote and distinct replay tag; the other terminal action still returns Closed."},
+    {"name": "duplicate_priority", "rule": "Check available stock without mutation before duplicate detection; low stock returns Shortage even for an existing order. An existing order with sufficient stock still returns Duplicate."},
+    {"name": "order_id_reuse", "rule": "One may re-reserve a cancelled ID as a next generation only on success; refusal preserves its original terminal record, and shipped IDs are not reusable."},
+    {"name": "shipping_restriction", "rule": "Shipment of a held order above the configured quantity is refused without changing stock or order. Equality is allowed."}
+  ],
+  "starters": ["new_orders", "mixed_terminal_history"],
+  "scope": "Ten held development cases, both initial product totals outside 0–3, ordinary stock and pricing package pins plus a host-side bounded order map. Each case starts from native empty stocks and real base-rule prefix commands. Mixed histories contain a cancelled and a shipped order before activating the changed policy. Full snapshots after each command include all order identities, product/quantity/member/original quote, creation tick and generation, plus both stock triples.",
+  "checks": [
+    "Freeze exact private rule and command records with commitments before executing private cases. Domain of held histories is disjoint from the complete earlier 0–3 stock grid.",
+    "Check exact native provider identities and caller proof and use the same emitted stock and checkout dependencies on both reference and one-policy-omission control. Independently derive stock from the order map and check the pricing rule, unchanged frames, and original order details.",
+    "Every case contains a base-compatible successful action after activation and the specific intended discrimination. Compare all replies and complete state across both target optimization settings. Each deletion control must differ at a public axis outcome and match an independent omitted-rule prediction.",
+    "Preserve proof boundary: exact checkout contract is verified; the host lifecycle wrapper is evaluated concretely and has no LLMLang state theorem. Temporary offline custody excludes participant input and external reviewer approval."
+  ],
+  "falsifier": "A trusted dependency identity changes, the real mixed history fails to create the two terminal states, an unchanged frame or quote changes, any intended omission survives, private inputs overlap the full public coordinate grid, or private files leave custody."
+}

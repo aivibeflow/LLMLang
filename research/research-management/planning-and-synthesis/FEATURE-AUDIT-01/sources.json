@@ -1,0 +1,588 @@
+{
+  "AGENT": {
+    "sources": [
+      "research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md",
+      "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md",
+      "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md"
+    ],
+    "edges": [
+      "DEP-001",
+      "DEP-029",
+      "DEP-049",
+      "DEP-080"
+    ],
+    "questions": [
+      "LL-026",
+      "LL-027"
+    ]
+  },
+  "WORKLOAD": {
+    "sources": [
+      "research/language-design/RT-01/RT-01-REFERENCE-WORKLOADS.md",
+      "research/language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md",
+      "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md"
+    ],
+    "edges": [
+      "DEP-001",
+      "DEP-002",
+      "DEP-013",
+      "DEP-095"
+    ],
+    "questions": [
+      "LL-013",
+      "LL-015",
+      "LL-019"
+    ]
+  },
+  "CNL": {
+    "sources": [
+      "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+      "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md"
+    ],
+    "edges": [
+      "DEP-001",
+      "DEP-003",
+      "DEP-051",
+      "DEP-080"
+    ],
+    "questions": [
+      "LL-008",
+      "LL-029"
+    ]
+  },
+  "INVARIANTS": {
+    "sources": [
+      "research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md",
+      "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md"
+    ],
+    "edges": [
+      "DEP-008",
+      "DEP-053",
+      "DEP-054",
+      "DEP-059"
+    ],
+    "questions": [
+      "LL-008",
+      "LL-023",
+      "LL-030"
+    ]
+  },
+  "PROFILES": {
+    "sources": [
+      "research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md",
+      "research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md",
+      "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md"
+    ],
+    "edges": [
+      "DEP-004",
+      "DEP-007",
+      "DEP-008",
+      "DEP-016",
+      "DEP-017"
+    ],
+    "questions": [
+      "LL-007",
+      "LL-017",
+      "LL-018",
+      "LL-020"
+    ]
+  },
+  "TYPES": {
+    "sources": [
+      "research/language-design/RT-04/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md",
+      "research/packages-and-ecosystem/RT-12/STRUCTURE-INHERITANCE-COMPOSITION-AND-TEMPLATE-SPECIALIZATION.md",
+      "research/language-design/RT-04/RESEARCH-SCENARIO-69-SUBTYPING-AND-VARIANCE.md"
+    ],
+    "edges": [
+      "DEP-004",
+      "DEP-006",
+      "DEP-008",
+      "DEP-017"
+    ],
+    "questions": [
+      "LL-007",
+      "LL-012",
+      "LL-017"
+    ]
+  },
+  "PROOF": {
+    "sources": [
+      "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
+      "research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md"
+    ],
+    "edges": [
+      "DEP-007",
+      "DEP-008",
+      "DEP-014",
+      "DEP-234",
+      "DEP-237",
+      "DEP-241"
+    ],
+    "questions": [
+      "LL-008",
+      "LL-028",
+      "LL-029",
+      "LL-030"
+    ]
+  },
+  "CERTIFICATES": {
+    "sources": [
+      "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md",
+      "research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md"
+    ],
+    "edges": [
+      "DEP-007",
+      "DEP-014",
+      "DEP-234",
+      "DEP-236",
+      "DEP-237",
+      "DEP-239"
+    ],
+    "questions": [
+      "LL-008",
+      "LL-020",
+      "LL-028",
+      "LL-030"
+    ]
+  },
+  "DEPENDENCY": {
+    "sources": [
+      "research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md",
+      "research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md",
+      "research/semantic-representation/RT-06/RT-06-TYPED-CHANGE-IMPACT-2026-11-25.md"
+    ],
+    "edges": [
+      "DEP-009",
+      "DEP-010",
+      "DEP-011",
+      "DEP-053",
+      "DEP-215"
+    ],
+    "questions": [
+      "LL-001",
+      "LL-005",
+      "LL-008",
+      "LL-021",
+      "LL-023"
+    ]
+  },
+  "IDENTITY": {
+    "sources": [
+      "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md",
+      "research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md",
+      "research/semantic-representation/RT-06/RT-06-SCOPED-BINDING-READ-DEPENDENCIES.md"
+    ],
+    "edges": [
+      "DEP-005",
+      "DEP-006",
+      "DEP-009",
+      "DEP-025",
+      "DEP-078",
+      "DEP-087"
+    ],
+    "questions": [
+      "LL-001",
+      "LL-002",
+      "LL-003",
+      "LL-004",
+      "LL-005",
+      "LL-006",
+      "LL-007",
+      "LL-008"
+    ]
+  },
+  "TRANSLATION": {
+    "sources": [
+      "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md",
+      "research/compiler-and-translation/RT-30/RT-30-BIDIRECTIONAL-SEMANTIC-TRANSLATION.md",
+      "research/compiler-and-translation/RT-13/RT-13-DIRECT-NATIVE-BACKEND-THRESHOLD-2026-11-25.md"
+    ],
+    "edges": [
+      "DEP-015",
+      "DEP-016",
+      "DEP-017",
+      "DEP-023",
+      "DEP-024",
+      "DEP-123",
+      "DEP-125",
+      "DEP-126"
+    ],
+    "questions": [
+      "LL-007",
+      "LL-013",
+      "LL-015",
+      "LL-016",
+      "LL-017",
+      "LL-020"
+    ]
+  },
+  "SCHEDULER": {
+    "sources": [
+      "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md",
+      "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md",
+      "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md"
+    ],
+    "edges": [
+      "DEP-004",
+      "DEP-007",
+      "DEP-013",
+      "DEP-019",
+      "DEP-100",
+      "DEP-101"
+    ],
+    "questions": [
+      "LL-017",
+      "LL-018",
+      "LL-019",
+      "LL-028",
+      "LL-030"
+    ]
+  },
+  "RESOURCE": {
+    "sources": [
+      "research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md",
+      "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md",
+      "research/language-design/RT-01/RT-01-RESOURCE-WORKER-SETTLEMENT-2026-11-25.md"
+    ],
+    "edges": [
+      "DEP-008",
+      "DEP-019",
+      "DEP-024",
+      "DEP-030",
+      "DEP-253",
+      "DEP-255"
+    ],
+    "questions": [
+      "LL-007",
+      "LL-017",
+      "LL-018",
+      "LL-019",
+      "LL-030"
+    ]
+  },
+  "ACCOUNT": {
+    "sources": [
+      "research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md",
+      "research/runtime-and-systems/RT-26/RT-26-CANCELLATION-ACCOUNTING.md",
+      "research/formal-verification/RT-34/RT-34-RESOURCE-AWARE-LOWERING-2026-11-25.md"
+    ],
+    "edges": [
+      "DEP-095",
+      "DEP-096",
+      "DEP-100",
+      "DEP-101",
+      "DEP-104",
+      "DEP-108",
+      "DEP-210"
+    ],
+    "questions": [
+      "LL-015",
+      "LL-017",
+      "LL-018",
+      "LL-019",
+      "LL-020",
+      "LL-029"
+    ]
+  },
+  "STORAGE": {
+    "sources": [
+      "research/toolchain-and-collaboration/RT-27/RT-27-REPOSITORY-RANGE-READS.md",
+      "research/toolchain-and-collaboration/RT-24/RT-24-PINNED-GITLINK-RECONSTRUCTION-2026-11-25.md"
+    ],
+    "edges": [
+      "DEP-109",
+      "DEP-110",
+      "DEP-111",
+      "DEP-112",
+      "DEP-113",
+      "DEP-114",
+      "DEP-115"
+    ],
+    "questions": [
+      "LL-004",
+      "LL-006",
+      "LL-010",
+      "LL-021",
+      "LL-024"
+    ]
+  },
+  "GIT": {
+    "sources": [
+      "research/toolchain-and-collaboration/RT-24/RT-24-GIT-REPLAY-SOURCE-CLOSURE.md",
+      "research/toolchain-and-collaboration/RT-24/RT-24-COMMON-IDENTITY-HISTORIES.md",
+      "research/toolchain-and-collaboration/RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md"
+    ],
+    "edges": [
+      "DEP-025",
+      "DEP-026",
+      "DEP-086",
+      "DEP-087",
+      "DEP-088",
+      "DEP-089",
+      "DEP-090",
+      "DEP-091",
+      "DEP-092",
+      "DEP-093"
+    ],
+    "questions": [
+      "LL-002",
+      "LL-004",
+      "LL-005",
+      "LL-006",
+      "LL-021",
+      "LL-023",
+      "LL-024"
+    ]
+  },
+  "PUBLICATION": {
+    "sources": [
+      "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md",
+      "research/research-management/planning-and-synthesis/CONCURRENT-RELEASE-2026-11-25.md",
+      "research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md"
+    ],
+    "edges": [
+      "DEP-043",
+      "DEP-047",
+      "DEP-048",
+      "DEP-054",
+      "DEP-056",
+      "DEP-057",
+      "DEP-058",
+      "DEP-059",
+      "DEP-263",
+      "DEP-264"
+    ],
+    "questions": [
+      "LL-008",
+      "LL-009",
+      "LL-021",
+      "LL-023",
+      "LL-024",
+      "LL-030"
+    ]
+  },
+  "CACHE": {
+    "sources": [
+      "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md",
+      "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md",
+      "research/toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md",
+      "research/toolchain-and-collaboration/RT-11/RT-11-SIGNED-REBUILD-ADMISSION-2026-11-25.md"
+    ],
+    "edges": [
+      "DEP-011",
+      "DEP-012",
+      "DEP-036",
+      "DEP-042",
+      "DEP-050",
+      "DEP-241"
+    ],
+    "questions": [
+      "LL-004",
+      "LL-005",
+      "LL-007",
+      "LL-008",
+      "LL-009",
+      "LL-021",
+      "LL-030"
+    ]
+  },
+  "PACKAGE": {
+    "sources": [
+      "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md",
+      "research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md",
+      "research/packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-134-WIRE-SCHEMA-EVOLUTION-INTEROPERABILITY.md"
+    ],
+    "edges": [
+      "DEP-020",
+      "DEP-021",
+      "DEP-022",
+      "DEP-031",
+      "DEP-040",
+      "DEP-041",
+      "DEP-042"
+    ],
+    "questions": [
+      "LL-007",
+      "LL-009",
+      "LL-010",
+      "LL-011",
+      "LL-012",
+      "LL-022"
+    ]
+  },
+  "PLATFORM": {
+    "sources": [
+      "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+      "research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md",
+      "research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md"
+    ],
+    "edges": [
+      "DEP-018",
+      "DEP-019",
+      "DEP-023",
+      "DEP-024",
+      "DEP-030",
+      "DEP-248",
+      "DEP-249",
+      "DEP-252"
+    ],
+    "questions": [
+      "LL-007",
+      "LL-013",
+      "LL-014",
+      "LL-015",
+      "LL-016",
+      "LL-017",
+      "LL-018",
+      "LL-019",
+      "LL-020"
+    ]
+  },
+  "TOOLCHAIN": {
+    "sources": [
+      "research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md",
+      "research/toolchain-and-collaboration/RT-19/RT-19-TRANSACTION-RECOVERY-PROTOCOL-COMPARISON-2026-11-24.md"
+    ],
+    "edges": [
+      "DEP-045",
+      "DEP-046",
+      "DEP-047",
+      "DEP-048",
+      "DEP-049",
+      "DEP-058",
+      "DEP-059",
+      "DEP-263",
+      "DEP-264"
+    ],
+    "questions": [
+      "LL-021",
+      "LL-023",
+      "LL-024",
+      "LL-026",
+      "LL-027"
+    ]
+  },
+  "CONTEXT": {
+    "sources": [
+      "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md",
+      "research/language-design/RT-31/RT-31-MCP-ATTEMPT-ATTRIBUTION-2026-11-25.md"
+    ],
+    "edges": [
+      "DEP-027",
+      "DEP-028",
+      "DEP-029",
+      "DEP-045",
+      "DEP-055",
+      "DEP-078",
+      "DEP-079",
+      "DEP-080",
+      "DEP-081",
+      "DEP-082",
+      "DEP-083"
+    ],
+    "questions": [
+      "LL-023",
+      "LL-024",
+      "LL-026",
+      "LL-027"
+    ]
+  },
+  "SYNTAX": {
+    "sources": [
+      "research/language-design/RT-31/RESEARCH-SCENARIO-87-ASYNC-AWAIT-PARSER-DIAGNOSTIC-CORPUS.md",
+      "research/language-design/RT-31/RT-31-MCP-SESSION-DAG-2026-11-25.md",
+      "research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md"
+    ],
+    "edges": [
+      "DEP-005",
+      "DEP-013",
+      "DEP-015",
+      "DEP-027",
+      "DEP-028",
+      "DEP-029"
+    ],
+    "questions": [
+      "LL-001",
+      "LL-007",
+      "LL-024",
+      "LL-027",
+      "LL-029"
+    ]
+  },
+  "DISCOVERY": {
+    "sources": [
+      "research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md",
+      "research/semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md"
+    ],
+    "edges": [
+      "DEP-212",
+      "DEP-213",
+      "DEP-214",
+      "DEP-215",
+      "DEP-216",
+      "DEP-217",
+      "DEP-218",
+      "DEP-219"
+    ],
+    "questions": [
+      "LL-001",
+      "LL-003",
+      "LL-005",
+      "LL-008",
+      "LL-026",
+      "LL-029"
+    ]
+  },
+  "MIGRATION": {
+    "sources": [
+      "research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md",
+      "research/language-design/RT-01/RT-01-ADOPTION-AND-MIGRATION-READINESS-2026-11-25.md",
+      "research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md"
+    ],
+    "edges": [
+      "DEP-116",
+      "DEP-117",
+      "DEP-118",
+      "DEP-119",
+      "DEP-120",
+      "DEP-121",
+      "DEP-122",
+      "DEP-123",
+      "DEP-129",
+      "DEP-130",
+      "DEP-131",
+      "DEP-132"
+    ],
+    "questions": [
+      "LL-002",
+      "LL-003",
+      "LL-007",
+      "LL-009",
+      "LL-022",
+      "LL-023",
+      "LL-024",
+      "LL-030"
+    ]
+  },
+  "WEB": {
+    "sources": [
+      "research/compiler-and-translation/RT-13/RT-13-LLMLANG-WEB-DEPLOYMENT-AND-BROWSER-JS.md",
+      "research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md"
+    ],
+    "edges": [
+      "DEP-018",
+      "DEP-023",
+      "DEP-024",
+      "DEP-247",
+      "DEP-249"
+    ],
+    "questions": [
+      "LL-007",
+      "LL-015",
+      "LL-016",
+      "LL-017",
+      "LL-019",
+      "LL-020"
+    ]
+  }
+}

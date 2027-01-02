@@ -1,0 +1,8 @@
+{
+  "tasks": {
+    "T11": ["Held order. Return 1 if expired at tick a, else 0. Expire at deadline q plus delay.", ">=", ">"],
+    "T19": ["Released point. Return 1 if still valid at tick a, else 0. Expire at deadline q plus delay.", "<", "<="]
+  },
+  "contract_fields": {"delay":["0","2"],"test":["<",">","<=",">=","never","always","free"]},
+  "body_fields": {"delay":["0","2"],"test":["<",">","<=",">=","never","always"]}
+}

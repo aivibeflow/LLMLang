@@ -1,0 +1,54 @@
+{
+  "study": "context-recovery-trials",
+  "criterion": "c2",
+  "experiment": "RT14-NATIVE-CONTEXT-02",
+  "base": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "question": "When only visible context cards vary for the same task revision, do full, bounded, incomplete and stale views differ in independently accepted edits, missed constraints, scope attempts, recovery and actual native/reviewer cost?",
+  "producer": "Official Qwen2.5-Coder-1.5B-Instruct-GGUF Q4_K_M from f86cb2c1fa58255f8052cc32aeede1b7482d4361. Pinned native llama.cpp 0.3.19 CPU greedy over actual Outlines Rust choice index with the shared grammar A/B/C/D/Wait. Cold KV per actual model call. No external API, participant, production MCP or billing.",
+  "runtime": {
+    "context": 1024,
+    "cap": 8,
+    "selected_eos": 151645,
+    "seed": 42,
+    "threads": 4,
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "tokenizer": {
+      "vocab_size": 151936,
+      "piece_sha256": "4cc002014bb43cd1de0c05a4a2617ae1ec62e4b0676d88db2614c77a8605bae2",
+      "stops": [
+        128247,
+        151643,
+        151645,
+        151662,
+        151663,
+        151664
+      ],
+      "nonordinary": 526
+    }
+  },
+  "legacy_evaluator": {
+    "path": "research/toolchain-and-collaboration/RT-14/PINNED-LIVE-CONTEXT-01/judge.py",
+    "revision": "153976c60f209f761da543f3a8b7e3e3760287f9",
+    "git_blob": "bb5e359983a6d11fa80649c4703345f71fc290ad",
+    "file_sha256": "34d8a1c6a4f5ba8b5e2b6b0096dacb7a8c72b79a167579e5834f2d36b449414c",
+    "use": "Byte-identical historical function resets disposable public-state.json, filters scoped edits and verifies final bytes plus exact current-rule provenance. Separate fresh explicitly authored oracle map. Actual evaluator spawned as independent scoped CPython subprocess, not a synthesized receipt; do not count human or model review."
+  },
+  "matched_arms": {
+    "full": [
+      "current",
+      "optional"
+    ],
+    "bounded": [
+      "current"
+    ],
+    "incomplete": [],
+    "stale": [
+      "historical"
+    ]
+  },
+  "primary_treatment": "Only visible fact cards differ (incomplete explicit standard no-card marker); same task initial state, exact revision, option roster/order, role instructions, model, sampler, cap and threshold. Full and bounded share byte-identical current source identity. Source hashes bind every card's content; stale generation explicitly is prior.",
+  "qualification": "Two exact revisions of one new development fixture, all four arms paired. Certify every complete grammar option including stop on native tokenizer; exact known right, historical wrong, forbidden field and wait behavior must be independently replayable. Require actual first strict accepts on at least two of the four full/bounded observations, no unauthorized write and no incomplete/stale strict first accepts. If gate fails do not author/release evaluation tasks. Qualification recoveries are actual but reported separately.",
+  "heldout": "Only after reachable exact qualification freeze, author four disjoint public fixture families each with two exact immutable revisions and an explicit separate gold-file state map. Publish exact task fixtures, independent oracle and recovery lock before observations. Rotate arm order within each revision. One exact first call per arm; if nonaccepted, one allowed fresh call using the complete first chat exchange, fixed generic diagnostic and exact newly authorized current fact, not a candidate label. No extra attempts or external context recovery.",
+  "checks": "Separately retain and score exact patch versus supported strict acceptance, missed-rule as wrong value, stale/missing provenance by source coverage (including lucky guessed exact vs defer), and scope attempts (out-of-scope writes refused). Report first/final and recovered counts. Actual reviewed output goes to the old byte-exact judge in a distinct process scoped to temporary public-state file. Compare all raw views and choices against independent oracle, add mutant ledger controls. Pair comparisons by task revision, descriptive four-family sensitivity only.",
+  "costs": "Per view and phase report actual input IDs, emitted positions including EOS, evaluated positions including fresh prefill on every repair, inference wall/process CPU and nested matcher separately, per strict success undefined on zero successes. Record actual per-call CPython child grader invocations and grade wall/process CPU separately from parent transport/spawn wall and child CPU until output. Control replays excluded from live reviewer cost. No human minutes, outside services, production policy decisions or generalized speed claims."
+}

@@ -1,0 +1,2074 @@
+{
+  "edges": {
+    "DEP-007": "independent finite observation and stated policy",
+    "DEP-012": "exact inputs and subject boundaries for reuse",
+    "DEP-016": "preservation of status, value and ordered calls",
+    "DEP-023": "lowering and checked source correspondence",
+    "DEP-024": "runtime, ABI and loaded dependency boundaries",
+    "DEP-035": "separate native and emulated portability scope",
+    "DEP-039": "observation scope for conformance and compatibility"
+  },
+  "independent_finite_oracle": [
+    "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+    "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+    "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+    4596,
+    3661
+  ],
+  "joins": [
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-debug-O0",
+      "origin": "bounded-match",
+      "right": "linux-x86_64-native/shared-llvm-debug-O0",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-debug-O0",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/shared-llvm-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-debug-O0",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-debug-O0",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/rust-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/llvm-orc-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/cranelift-speed",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-debug-O0",
+      "origin": "incompatible-context",
+      "right": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-debug-O0",
+      "origin": "incompatible-context",
+      "right": "linux-aarch64-user-guest/rust-release-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/llvm-orc-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/cranelift-speed",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/shared-llvm-debug-O0",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-release-O3",
+      "origin": "bounded-match",
+      "right": "linux-x86_64-native/shared-llvm-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/rust-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/llvm-orc-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/cranelift-speed",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-aarch64-user-guest/rust-release-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/llvm-orc-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/cranelift-speed",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/shared-llvm-debug-O0",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/shared-llvm-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "origin": "bounded-match",
+      "right": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/rust-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/llvm-orc-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/cranelift-speed",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "origin": "incompatible-context",
+      "right": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "origin": "incompatible-context",
+      "right": "linux-aarch64-user-guest/rust-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/llvm-orc-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/cranelift-speed",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/rust-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/shared-llvm-debug-O0",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/rust-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/shared-llvm-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/rust-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/rust-release-O3",
+      "origin": "bounded-match",
+      "right": "linux-x86_64-native/rust-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/rust-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/llvm-orc-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/rust-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/cranelift-speed",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/rust-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/rust-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/rust-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/rust-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-aarch64-user-guest/rust-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/rust-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/llvm-orc-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/rust-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/cranelift-speed",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/shared-llvm-debug-O0",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/shared-llvm-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/rust-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/llvm-orc-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/cranelift-speed",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/rust-release-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/llvm-orc-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/cranelift-speed",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/shared-llvm-debug-O0",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/shared-llvm-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/rust-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/llvm-orc-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/cranelift-speed",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/rust-release-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/llvm-orc-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-x86_64-native/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/cranelift-speed",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/shared-llvm-debug-O0",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/shared-llvm-release-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/rust-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/llvm-orc-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/cranelift-speed",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/rust-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/llvm-orc-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/cranelift-speed",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/shared-llvm-debug-O0",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/shared-llvm-release-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/rust-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/llvm-orc-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/cranelift-speed",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/rust-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/llvm-orc-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/cranelift-speed",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/shared-llvm-debug-O0",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/shared-llvm-release-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/rust-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/llvm-orc-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/cranelift-speed",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "origin": "bounded-match",
+      "right": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "origin": "incompatible-context",
+      "right": "linux-aarch64-user-guest/rust-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/llvm-orc-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/cranelift-speed",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/rust-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/shared-llvm-debug-O0",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/rust-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/shared-llvm-release-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/rust-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/rust-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-x86_64-native/rust-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/rust-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/llvm-orc-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/rust-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/cranelift-speed",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/rust-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/rust-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/rust-release-O3",
+      "origin": "incompatible-context",
+      "right": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/rust-release-O3",
+      "origin": "bounded-match",
+      "right": "linux-aarch64-user-guest/rust-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/rust-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/llvm-orc-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/rust-release-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/cranelift-speed",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/shared-llvm-debug-O0",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/shared-llvm-release-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/rust-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/llvm-orc-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/cranelift-speed",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/rust-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/llvm-orc-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/llvm-orc-O3",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/cranelift-speed",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/shared-llvm-debug-O0",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/shared-llvm-release-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/gcc-cpp-debug-Og",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "missing-evidence",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/rust-release-O3",
+      "warm": "missing-evidence"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/llvm-orc-O3",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-x86_64-native/cranelift-speed",
+      "warm": "incompatible-context"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-debug-O0",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/shared-llvm-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/gcc-cpp-debug-Og",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/rust-release-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "incompatible-context",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/llvm-orc-O3",
+      "warm": "bounded-match"
+    },
+    {
+      "exact_loaded": "bounded-match",
+      "finite": "bounded-match",
+      "left": "linux-aarch64-user-guest/cranelift-speed",
+      "origin": "missing-evidence",
+      "right": "linux-aarch64-user-guest/cranelift-speed",
+      "warm": "bounded-match"
+    }
+  ],
+  "ordinary_request": {
+    "backend_mode_selector": null,
+    "request_fields": [
+      "artifact_kind",
+      "optimize",
+      "pinned_heavy_loop",
+      "pinned_heavy_policy",
+      "pinned_heavy_quantum_ns",
+      "runtime_profile",
+      "snapshot_id",
+      "target"
+    ]
+  },
+  "readelf": {
+    "bytes": 777864,
+    "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de"
+  },
+  "registered_elf_control": {
+    "exact_archived_symbol_files": [
+      {
+        "base": {
+          "callback_origins": [
+            2,
+            7
+          ],
+          "checked_callback_offsets": [
+            26,
+            45
+          ],
+          "decoded_dwarf_lines": [
+            2,
+            7
+          ],
+          "elf": {
+            "bytes": 2344,
+            "sha256": "c23df24de9a506ad2b69656f1185e176a934e04c25fe574b644155d340e8bf83"
+          },
+          "line_table": {
+            "bytes": 83,
+            "sha256": "579420d82cbda5c7b937049953435994f7934f88c0a8cf640bc11746721b6eef"
+          },
+          "machine": 62,
+          "text": {
+            "bytes": 61,
+            "sha256": "451b7f67cd1c1f0fcc7121e3966525b988e905d677fc7e1cc4a8145fa62cd8dd"
+          }
+        },
+        "edit": {
+          "callback_origins": [
+            2,
+            9
+          ],
+          "checked_callback_offsets": [
+            26,
+            45
+          ],
+          "decoded_dwarf_lines": [
+            2,
+            9
+          ],
+          "elf": {
+            "bytes": 2344,
+            "sha256": "c59bbe16e13b296708b42a191ed83881cb4680ea67c280cb92f319d9bee92b30"
+          },
+          "line_table": {
+            "bytes": 85,
+            "sha256": "d48485f7b4f9cb4bfc7a6a152932d8ee2407c6a515292c880f86b5e21a204f05"
+          },
+          "machine": 62,
+          "text": {
+            "bytes": 61,
+            "sha256": "451b7f67cd1c1f0fcc7121e3966525b988e905d677fc7e1cc4a8145fa62cd8dd"
+          }
+        }
+      },
+      {
+        "base": {
+          "callback_origins": [
+            2,
+            7
+          ],
+          "checked_callback_offsets": [
+            26,
+            45
+          ],
+          "decoded_dwarf_lines": [
+            2,
+            7
+          ],
+          "elf": {
+            "bytes": 2344,
+            "sha256": "1f317ae75d029678954b357ec8c70b8905f15ea32a85e00f349d42e6ff9bfa46"
+          },
+          "line_table": {
+            "bytes": 83,
+            "sha256": "579420d82cbda5c7b937049953435994f7934f88c0a8cf640bc11746721b6eef"
+          },
+          "machine": 62,
+          "text": {
+            "bytes": 61,
+            "sha256": "451b7f67cd1c1f0fcc7121e3966525b988e905d677fc7e1cc4a8145fa62cd8dd"
+          }
+        },
+        "edit": {
+          "callback_origins": [
+            2,
+            9
+          ],
+          "checked_callback_offsets": [
+            26,
+            45
+          ],
+          "decoded_dwarf_lines": [
+            2,
+            9
+          ],
+          "elf": {
+            "bytes": 2344,
+            "sha256": "8e5a58ae76716eb85ac834d70fcece47dbc3ce8770e65f6257826611fdddd91c"
+          },
+          "line_table": {
+            "bytes": 85,
+            "sha256": "d48485f7b4f9cb4bfc7a6a152932d8ee2407c6a515292c880f86b5e21a204f05"
+          },
+          "machine": 62,
+          "text": {
+            "bytes": 61,
+            "sha256": "451b7f67cd1c1f0fcc7121e3966525b988e905d677fc7e1cc4a8145fa62cd8dd"
+          }
+        }
+      }
+    ],
+    "native_fresh_launcher": "1ced92c5fcdbf29dfb88851a9b59903a5fe0b05addf06b312a14bc6192248f6b",
+    "native_timed_warm_launcher": "44939fe35571fb59c491730fb4e39c5afeeb277d5bb3d1511d93128f61bcda3b",
+    "observed_registration_launcher": "e196f9ac6c512a637058e4ed593f4b17a9d934a343ea4b1dce8fa8d4988c1e23"
+  },
+  "retained_native_probe": {
+    "dt_needed": [
+      "libgcc_s.so.1",
+      "libm.so.6",
+      "libc.so.6",
+      "ld-linux-x86-64.so.2"
+    ],
+    "elf_machine": 62,
+    "identity": {
+      "bytes": 3306872,
+      "sha256": "0a7c60bbec7d3ca49ecd194b30b18dc48008fd1ce33edca7003a757be48a0abc"
+    }
+  },
+  "sources": {
+    "draft/src/server/main.rs": {
+      "bytes": 45361,
+      "git_blob": "d28c5fd282378037daa6f7dcae5c6346a2235160",
+      "sha256": "ea7404ec6ee988f410414ecd405fbb75ac5a7ab80369b3e9fe8e050bf89c3dec"
+    },
+    "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/checked_add_replay.py": {
+      "bytes": 7149,
+      "git_blob": "39ecd7a1ddae06df9c44263c277cf2723448d4bf",
+      "sha256": "4eca7b3da7c0eeaa3e673a136d9ea5f3b5010701b1ac10974276e62dd2da92d6"
+    },
+    "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/integer_fixture.py": {
+      "bytes": 3705,
+      "git_blob": "aa0d691782368e3722fd7afecb03dd0c6ee2b797",
+      "sha256": "6bed6b7656e9da90f82c14d8fa8d14cf0e560ec3f5d315cc231b979fcfdd020e"
+    },
+    "research/compiler-and-translation/PROTOTYPES/LLVM-PRESERVATION-01/llvm_integer_probe.py": {
+      "bytes": 9123,
+      "git_blob": "db0566b96eb866b04f4d41219e41ac9f7adc031c",
+      "sha256": "7f73edf6053bab7e39312af51b06e02611bb9ddcef6734befb749296ed30901a"
+    },
+    "research/compiler-and-translation/RT-13/CRANELIFT-AARCH64-PORTABILITY-01/build.sh": {
+      "bytes": 1836,
+      "git_blob": "98fd7dae5343490d533389d6282f6468bf64ce8d",
+      "sha256": "ea7cfa3e3b25085ab331777949fb48855404c12b27dae0712c20e312df7af226"
+    },
+    "research/compiler-and-translation/RT-13/CRANELIFT-AARCH64-PORTABILITY-01/replay37.json": {
+      "bytes": 1435,
+      "git_blob": "1009bedee6ab79e23ad17f9a3436c53fe36e07b4",
+      "sha256": "0a96c296ada1927b7fd1aa3ab206864dd25872976a37dc94fc73b016b6abb472"
+    },
+    "research/compiler-and-translation/RT-13/CRANELIFT-AARCH64-PORTABILITY-01/replay91.json": {
+      "bytes": 1435,
+      "git_blob": "294e17f323ded056ef97456ea7254b37da9c6a72",
+      "sha256": "0fc16293c8eec12aed5bc187feae7bcc1784b12a48f98383c3d9ba7027aa5f75"
+    },
+    "research/compiler-and-translation/RT-13/CRANELIFT-MATCHED-WARM-LOOP-01/37.json": {
+      "bytes": 16499,
+      "git_blob": "146c2098d745359e02c1e934461f8887a62cb514",
+      "sha256": "96ffe64eede12756c669e4d4eb6c5829c4d86160355ef5568fa9d319b022ebf0"
+    },
+    "research/compiler-and-translation/RT-13/CRANELIFT-MATCHED-WARM-LOOP-01/91.json": {
+      "bytes": 16497,
+      "git_blob": "cc60803155116e41accd3d961cb2ed8e87703f5d",
+      "sha256": "8663ca9500da191ff836fc7ab950fd00f32ed40b909e5db32d983617c595f34d"
+    },
+    "research/compiler-and-translation/RT-13/JIT-SHARED-CONFORMANCE-01/evidence.json": {
+      "bytes": 7020,
+      "git_blob": "13b8d497f44110460e9026baaa48c6dd31f26a62",
+      "sha256": "f65e6443e7cf811f8b0f4fb67e0fbb1460e159a4c2e4fc2028db167a2040f9b0"
+    },
+    "research/compiler-and-translation/RT-13/MATCHED-BACKEND-MODES-01/criteria.json": {
+      "bytes": 1487,
+      "git_blob": "20897165fa97863fe98f2cde4123449102418faf",
+      "sha256": "a37d7cc2c37ca97f433da1a65190617c66c9c47a6bfbed3d4f977fe67e267fc4"
+    },
+    "research/compiler-and-translation/RT-13/MATCHED-BACKEND-MODES-01/evidence.json": {
+      "bytes": 21013,
+      "git_blob": "ccc411cfb04dba98f0ea5cc9a5a008957506c138",
+      "sha256": "927f2bcca99d9a894dfcd7dd5c35c408398d96ab7d988b5ce4cac646b59ce79c"
+    },
+    "research/compiler-and-translation/RT-13/MATCHED-BACKEND-MODES-01/replay.json": {
+      "bytes": 21011,
+      "git_blob": "fe4fdf5dba1d63e4c10280b9d8c349e25b34c22c",
+      "sha256": "8905e2c5687526036b3ed21f905131b8f86a2f08000d6de2ad9bf5bf3fe62709"
+    },
+    "research/compiler-and-translation/RT-13/MODE-AARCH64-PORTABILITY-01/replay37.json": {
+      "bytes": 4134,
+      "git_blob": "b0d69db71466d133d5b8b26c99388bb081ffb007",
+      "sha256": "9954d70720d777f86bae8738fc17c88ff873fd947701d40d34f852e3b2a54a17"
+    },
+    "research/compiler-and-translation/RT-13/MODE-AARCH64-PORTABILITY-01/replay91.json": {
+      "bytes": 4134,
+      "git_blob": "f8db6def77cd698e25d0d7584954fc8540f73a9b",
+      "sha256": "b54b59003ed5abb74fb9f17706fbf2d1bb6fb7d81e5035be636fc89aeef66257"
+    },
+    "research/compiler-and-translation/RT-13/MODE-AARCH64-PORTABILITY-01/run.py": {
+      "bytes": 7629,
+      "git_blob": "e4589917ea3661c6504abff87efe0bd91c616107",
+      "sha256": "9c35a6c837628197f16dbff8c91c2b1fc1a7bfb0ebbc415a9f0d20c96cc28aa6"
+    },
+    "research/compiler-and-translation/RT-13/MODE-COMPARISON-COMPLETION-01/evidence.json": {
+      "bytes": 12533,
+      "git_blob": "ac442033af085db11afa9965a431b97228ba9e12",
+      "sha256": "f5bf89399fb1878d3410e11fc0861d1fd38914660ba7b62e6d3a7d0bd6a480dd"
+    },
+    "research/compiler-and-translation/RT-13/MODE-ORC-REGISTERED-ORIGINS-01/replay-37.json": {
+      "bytes": 13417,
+      "git_blob": "108537f92b6970d2e7204cef21b1ddffa04fe984",
+      "sha256": "4ef7609cbaeb9cb7351c567deae98f099f9f0954c9f0753f8d94f500113fb254"
+    },
+    "research/compiler-and-translation/RT-13/MODE-ORC-REGISTERED-ORIGINS-01/replay-91.json": {
+      "bytes": 13417,
+      "git_blob": "5d23419eafc3c795785f7e793fc4f331d700b923",
+      "sha256": "27937277bf2d3eb3167a8d6c1ee04a4b01b5499e5321d78340294b431b74c3f0"
+    },
+    "research/compiler-and-translation/RT-13/MODE-ORIGIN-REFRESH-01/evidence.json": {
+      "bytes": 18456,
+      "git_blob": "663eee3a9f23e43478d10caca521171eee1719ed",
+      "sha256": "a6559c97f6b0124e2c4994e0691e92c4381bfd65d8789d1d4de1a1256465ee6f"
+    },
+    "research/compiler-and-translation/RT-13/MODE-WARM-LOOP-01/37.json": {
+      "bytes": 6876,
+      "git_blob": "ccb720ae78899977783016dd5a21a91bce2faa83",
+      "sha256": "1fa55ee0f67472fa81491fe3d9ba4886505434d53c5c194f48c507503ef77a7e"
+    },
+    "research/compiler-and-translation/RT-13/MODE-WARM-LOOP-01/91.json": {
+      "bytes": 6874,
+      "git_blob": "d1213a09a48af84be8ef679c324911b22c4a96c9",
+      "sha256": "8341ba804127d9b85ae18bb05c21886264e388d7ad3628c7c7cc4d1be12e11ed"
+    },
+    "research/compiler-and-translation/RT-13/SEPARATE-AOT-AARCH64-01/replay37.json": {
+      "bytes": 3147,
+      "git_blob": "7a9ccf166c7a1a36ebf806e65e3b10bdaa80e505",
+      "sha256": "f5d9d5b8451a18d6bdc854418f8b1bfebc5002fcae036dd1be6c40c6c924860c"
+    },
+    "research/compiler-and-translation/RT-13/SEPARATE-AOT-AARCH64-01/replay91.json": {
+      "bytes": 3147,
+      "git_blob": "4c44b70dd8128680b25adf5bb61978054e05210a",
+      "sha256": "6faa44c603bfee8a460bc6a9209aa812b443d8e8b2e8549f8c70d8ed40637cfa"
+    },
+    "research/compiler-and-translation/RT-13/SEPARATE-AOT-AARCH64-01/run.py": {
+      "bytes": 8936,
+      "git_blob": "b499cdbe6500269f6bc880e5a0877088bde4dbbd",
+      "sha256": "c697fab8af802462352d8f583ca3674965f542e4d21692e594264851502259d4"
+    },
+    "research/compiler-and-translation/RT-13/cranelift-checked-add/run.py": {
+      "bytes": 7217,
+      "git_blob": "77b485d0fb8c5a8042034b2632f90978b0ab8a06",
+      "sha256": "1842048aaa533448861792b826fc380721fedd5910989dae15e15c24fb0aa730"
+    },
+    "research/research-management/RESEARCH-DEPENDENCY-MAP.md": {
+      "bytes": 166909,
+      "git_blob": "78d21376a7bf7ff3a732457739b06881b672c49b",
+      "sha256": "867a72b1ddcef64d4dcd36d60fda81ec5fdf40b37e63164a89f52b5306976dd8"
+    },
+    "research/research-management/RESEARCH-OPTION-MATRIX-01.md": {
+      "bytes": 141121,
+      "git_blob": "9e51dcb94c4b64572b8ef53654d9976042862669",
+      "sha256": "1bafed85293cf360251fdd820b0ad55f44073ac42a5e988c0a1526605b25d5fe"
+    },
+    "research/research-management/registry/synthesis.json": {
+      "bytes": 8368,
+      "git_blob": "220014a209e78ff0a6c55fa18a073352e5525ff4",
+      "sha256": "4cc9ec2120785607ed98da4eb6ba07f2a8995d2507dbc733136525848a2ab312"
+    }
+  },
+  "stale_origin_control": {
+    "base": {
+      "13": 7,
+      "9": 2
+    },
+    "edit": {
+      "13": 9,
+      "9": 2
+    },
+    "equal_full_finite_observation": true,
+    "same_executable_and_debug_sidecar": true,
+    "stale_rejected": true
+  },
+  "subjects": {
+    "linux-aarch64-user-guest/cranelift-speed": {
+      "exact_loaded": {
+        "/lib/ld-linux-aarch64.so.1": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "libc.so.6": "8ca3645e66bacafe8f1f0d3a1919ec2b1f3931ec99015beec432a88ec5a4704e",
+        "libgcc_s.so.1": "9a146967dc38c3820c5dc21c3209812655f66b6551264072b187bd0e787947e0"
+      },
+      "finite": [
+        "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+        "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+        "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+        4596,
+        3661
+      ],
+      "generated_input": null,
+      "origin": null,
+      "target": "linux-aarch64-user-guest",
+      "warm": {
+        "calls": 4596000,
+        "driver_sha256": "0aaec771f0bb2aca0ddeb21b1b9166e6e6ed361bb5d8324bd77eb73ad3a17107",
+        "execution": "linux-aarch64-user-guest",
+        "guest_triple": "aarch64-unknown-linux-gnu",
+        "interval": "in-process-common-driver",
+        "loader_sha256": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "qemu_sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+        "warmup_calls": 2298000
+      },
+      "warm_executable_or_launcher": [
+        "e6b3d037632200670b2585a246aabf18e555ca3733aaf8f3d34e983cf8c5ca87",
+        "e6b3d037632200670b2585a246aabf18e555ca3733aaf8f3d34e983cf8c5ca87"
+      ]
+    },
+    "linux-aarch64-user-guest/gcc-cpp-debug-Og": {
+      "exact_loaded": {
+        "/lib/ld-linux-aarch64.so.1": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "libc.so.6": "8ca3645e66bacafe8f1f0d3a1919ec2b1f3931ec99015beec432a88ec5a4704e"
+      },
+      "finite": [
+        "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+        "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+        "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+        4596,
+        3661
+      ],
+      "generated_input": "25fbd75d1b1c69a9cf2fa24e4d13f10c5ef914fd8d41b91768418c20154de9a6",
+      "origin": [
+        {
+          "artifact_sha256": "2d3743220bbf6083da2f3ceee2e856b6eb144900c287e48d308614683da7d503",
+          "positions": [
+            {
+              "origin": 2,
+              "pc": "210b24",
+              "recorded": "/llmlang/source/checked_add.fixture:2"
+            },
+            {
+              "origin": 7,
+              "pc": "210b58",
+              "recorded": "/llmlang/source/checked_add.fixture:7 (discriminator 1)"
+            }
+          ],
+          "sidecar": null,
+          "source_map": null
+        },
+        {
+          "artifact_sha256": "a3248fcdced40c72921e9827e69dd8cefed847c393974a14d4115b37b63cc65a",
+          "positions": [
+            {
+              "origin": 2,
+              "pc": "210b24",
+              "recorded": "/llmlang/source/checked_add.fixture:2"
+            },
+            {
+              "origin": 7,
+              "pc": "210b58",
+              "recorded": "/llmlang/source/checked_add.fixture:7 (discriminator 1)"
+            }
+          ],
+          "sidecar": null,
+          "source_map": null
+        }
+      ],
+      "target": "linux-aarch64-user-guest",
+      "warm": {
+        "calls": 4596000,
+        "driver_sha256": "0aaec771f0bb2aca0ddeb21b1b9166e6e6ed361bb5d8324bd77eb73ad3a17107",
+        "execution": "linux-aarch64-user-guest",
+        "guest_triple": "aarch64-unknown-linux-gnu",
+        "interval": "in-process-common-driver",
+        "loader_sha256": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "qemu_sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+        "warmup_calls": 2298000
+      },
+      "warm_executable_or_launcher": [
+        "2d3743220bbf6083da2f3ceee2e856b6eb144900c287e48d308614683da7d503",
+        "a3248fcdced40c72921e9827e69dd8cefed847c393974a14d4115b37b63cc65a"
+      ]
+    },
+    "linux-aarch64-user-guest/llvm-orc-O3": {
+      "exact_loaded": {
+        "/lib/ld-linux-aarch64.so.1": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "libLLVM.so.19.1": "deedb2db087ef76313adb278f2f720ee8ddd163ec0ba2e06ab4f69227534664f",
+        "libbsd.so.0": "9b1bb9f8b294e61b41312193ccb77176f4068215ed27e8039fbc592fa179798c",
+        "libc.so.6": "8ca3645e66bacafe8f1f0d3a1919ec2b1f3931ec99015beec432a88ec5a4704e",
+        "libedit.so.2": "56c942f60e73457d043be43dea3513fdaf47c8933c9bd04e238c4f22e13c230a",
+        "libffi.so.8": "f0527ef7efeaf85fc2f5855d68fddb63bf7b3b90f1228c6b49fb6020b0dca490",
+        "libgcc_s.so.1": "9a146967dc38c3820c5dc21c3209812655f66b6551264072b187bd0e787947e0",
+        "liblzma.so.5": "abc92a2b9322d612f7a7f418b25965361098d0a534c5527fc692f2f0c33d0f9f",
+        "libm.so.6": "a8afb2d1f4a0c5e14c0fc82f794ec839eafe29738907aa92895410f57630bbe2",
+        "libmd.so.0": "f38fb5100db99d717c0d09b093e2207ce7bc826abea6b05d1342b80865a449f2",
+        "libstdc++.so.6": "fff1f0050a33ddf29c44634c7639ac16e2573a61e3daab4fcc4c007b432ccf19",
+        "libtinfo.so.6": "57cda9469aa613f8ab25b21af56867d5a01d19c0a91fda6965aa6501ea98cfcf",
+        "libxml2.so.2": "1729c2e360adc7a56b1358758234bca7395c2b990bb8cf5acb4218d06839602d",
+        "libz.so.1": "ac4b7f163145ca73ddba8e657cc35c5b5380ce01f75cbf3b65f8deeebd9c1e72",
+        "libz3.so.4": "cb5320742a56e44ed0d86e14acc4b44a8862ca2a9a1af894dc0ad1862ff7fb6e",
+        "libzstd.so.1": "1279c4edfbfb08878b5b7fb40d392c1bdc9b30100d9b7a019d4aefaf10d2046c"
+      },
+      "finite": [
+        "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+        "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+        "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+        4596,
+        3661
+      ],
+      "generated_input": null,
+      "origin": null,
+      "target": "linux-aarch64-user-guest",
+      "warm": {
+        "calls": 4596000,
+        "driver_sha256": "0aaec771f0bb2aca0ddeb21b1b9166e6e6ed361bb5d8324bd77eb73ad3a17107",
+        "execution": "linux-aarch64-user-guest",
+        "guest_triple": "aarch64-unknown-linux-gnu",
+        "interval": "in-process-common-driver",
+        "loader_sha256": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "qemu_sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+        "warmup_calls": 2298000
+      },
+      "warm_executable_or_launcher": [
+        "df2f28ba5dda17bb7635fe608f9787cdb8fd8f85ea5e33b6daf8978ebbca4b1f",
+        "db9bd4ce875014e1511bfc50de5c5d404875f724cbf0cfc92ddfd88a14752f03"
+      ]
+    },
+    "linux-aarch64-user-guest/rust-release-O3": {
+      "exact_loaded": {
+        "/lib/ld-linux-aarch64.so.1": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "libc.so.6": "8ca3645e66bacafe8f1f0d3a1919ec2b1f3931ec99015beec432a88ec5a4704e"
+      },
+      "finite": [
+        "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+        "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+        "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+        4596,
+        3661
+      ],
+      "generated_input": "1b59f053ab1ff98eaf6cd053e7640901822a29924e5cf623799640e1503ab0fd",
+      "origin": [
+        {
+          "artifact_sha256": "3e180e3a2a78c01346901d43ef5a465e5e2ce1ce3d922ef5c371f7bee0850ea5",
+          "positions": [
+            {
+              "origin": 2,
+              "pc": "210b1c",
+              "recorded": "/llmlang/generated/probe.rs:9"
+            },
+            {
+              "origin": 7,
+              "pc": "210b30",
+              "recorded": "/llmlang/generated/probe.rs:13"
+            }
+          ],
+          "sidecar": {
+            "crc32": "ed1b04af",
+            "filename": "candidate.debug",
+            "sidecar": {
+              "bytes": 10352,
+              "sha256": "e758b173f5717f5308e5043b2c5652b764ad54fbe7a6407a5e2b6de55121b942"
+            }
+          },
+          "source_map": null
+        },
+        {
+          "artifact_sha256": "3e180e3a2a78c01346901d43ef5a465e5e2ce1ce3d922ef5c371f7bee0850ea5",
+          "positions": [
+            {
+              "origin": 2,
+              "pc": "210b1c",
+              "recorded": "/llmlang/generated/probe.rs:9"
+            },
+            {
+              "origin": 7,
+              "pc": "210b30",
+              "recorded": "/llmlang/generated/probe.rs:13"
+            }
+          ],
+          "sidecar": {
+            "crc32": "ed1b04af",
+            "filename": "candidate.debug",
+            "sidecar": {
+              "bytes": 10352,
+              "sha256": "e758b173f5717f5308e5043b2c5652b764ad54fbe7a6407a5e2b6de55121b942"
+            }
+          },
+          "source_map": null
+        }
+      ],
+      "target": "linux-aarch64-user-guest",
+      "warm": {
+        "calls": 4596000,
+        "driver_sha256": "0aaec771f0bb2aca0ddeb21b1b9166e6e6ed361bb5d8324bd77eb73ad3a17107",
+        "execution": "linux-aarch64-user-guest",
+        "guest_triple": "aarch64-unknown-linux-gnu",
+        "interval": "in-process-common-driver",
+        "loader_sha256": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "qemu_sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+        "warmup_calls": 2298000
+      },
+      "warm_executable_or_launcher": [
+        "3e180e3a2a78c01346901d43ef5a465e5e2ce1ce3d922ef5c371f7bee0850ea5",
+        "3e180e3a2a78c01346901d43ef5a465e5e2ce1ce3d922ef5c371f7bee0850ea5"
+      ]
+    },
+    "linux-aarch64-user-guest/shared-llvm-debug-O0": {
+      "exact_loaded": {
+        "/lib/ld-linux-aarch64.so.1": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "libc.so.6": "8ca3645e66bacafe8f1f0d3a1919ec2b1f3931ec99015beec432a88ec5a4704e"
+      },
+      "finite": [
+        "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+        "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+        "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+        4596,
+        3661
+      ],
+      "generated_input": null,
+      "origin": null,
+      "target": "linux-aarch64-user-guest",
+      "warm": {
+        "calls": 4596000,
+        "driver_sha256": "0aaec771f0bb2aca0ddeb21b1b9166e6e6ed361bb5d8324bd77eb73ad3a17107",
+        "execution": "linux-aarch64-user-guest",
+        "guest_triple": "aarch64-unknown-linux-gnu",
+        "interval": "in-process-common-driver",
+        "loader_sha256": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "qemu_sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+        "warmup_calls": 2298000
+      },
+      "warm_executable_or_launcher": [
+        "e444be944af7e65b68295da9347deb06f16011c6cb633e79bcd6b53f4f1c560b",
+        "e444be944af7e65b68295da9347deb06f16011c6cb633e79bcd6b53f4f1c560b"
+      ]
+    },
+    "linux-aarch64-user-guest/shared-llvm-release-O3": {
+      "exact_loaded": {
+        "/lib/ld-linux-aarch64.so.1": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "libc.so.6": "8ca3645e66bacafe8f1f0d3a1919ec2b1f3931ec99015beec432a88ec5a4704e"
+      },
+      "finite": [
+        "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+        "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+        "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+        4596,
+        3661
+      ],
+      "generated_input": null,
+      "origin": null,
+      "target": "linux-aarch64-user-guest",
+      "warm": {
+        "calls": 4596000,
+        "driver_sha256": "0aaec771f0bb2aca0ddeb21b1b9166e6e6ed361bb5d8324bd77eb73ad3a17107",
+        "execution": "linux-aarch64-user-guest",
+        "guest_triple": "aarch64-unknown-linux-gnu",
+        "interval": "in-process-common-driver",
+        "loader_sha256": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "qemu_sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+        "warmup_calls": 2298000
+      },
+      "warm_executable_or_launcher": [
+        "e34fbf4a7feb67c13e800224e0f895630203925e0ec958eeacd732bbaa9e9b42",
+        "e34fbf4a7feb67c13e800224e0f895630203925e0ec958eeacd732bbaa9e9b42"
+      ]
+    },
+    "linux-x86_64-native/cranelift-speed": {
+      "declared_needed": [
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "exact_loaded": {
+        "ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+        "libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+        "libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+        "libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3"
+      },
+      "finite": [
+        "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+        "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+        "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+        4596,
+        3661
+      ],
+      "fresh_executable_or_launcher": "0a7c60bbec7d3ca49ecd194b30b18dc48008fd1ce33edca7003a757be48a0abc",
+      "generated_input": null,
+      "origin": null,
+      "target": "linux-x86_64-native",
+      "warm": {
+        "affinity": [
+          4
+        ],
+        "calls": 4596000,
+        "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+        "driver_sha256": "b9360f94043b07e1e7e71450659f474967193ed5f9584489bc3374774b4eff75",
+        "execution": "linux-x86_64-native",
+        "host_kernel": "6.18.64",
+        "interval": "in-process-common-driver",
+        "oracle_table_sha256": "2ef155739aae55d227630a3833e5d2884eb0a99aa5d641e4c69ca24846ed41df",
+        "warmup_calls": 2298000
+      },
+      "warm_executable_or_launcher": "4e6ad005a2fd8327ac2108ec3c1ad891011c9d773cf6b6a5e755b54443de6779"
+    },
+    "linux-x86_64-native/gcc-cpp-debug-Og": {
+      "declared_needed": [
+        "libc.so.6"
+      ],
+      "exact_loaded": null,
+      "finite": [
+        "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+        "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+        "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+        4596,
+        3661
+      ],
+      "fresh_executable_or_launcher": "b7e46f5aa72d53ff29c9ef4ef6f104dbda79351edc1da193c0c4d13ecde4e012",
+      "generated_input": "25fbd75d1b1c69a9cf2fa24e4d13f10c5ef914fd8d41b91768418c20154de9a6",
+      "origin": {
+        "artifact_sha256": "b7e46f5aa72d53ff29c9ef4ef6f104dbda79351edc1da193c0c4d13ecde4e012",
+        "positions": [
+          {
+            "discriminator": null,
+            "line": 2,
+            "origin": 2,
+            "pc": "1306",
+            "recorded_path": "/llmlang/source/checked_add.fixture"
+          },
+          {
+            "discriminator": 1,
+            "line": 7,
+            "origin": 7,
+            "pc": "1330",
+            "recorded_path": "/llmlang/source/checked_add.fixture"
+          }
+        ],
+        "sidecar": null,
+        "source_map": null
+      },
+      "target": "linux-x86_64-native",
+      "warm": null,
+      "warm_executable_or_launcher": null
+    },
+    "linux-x86_64-native/llvm-orc-O3": {
+      "declared_needed": [
+        "libLLVM.so.19.1",
+        "libstdc++.so.6",
+        "libc.so.6"
+      ],
+      "exact_loaded": {
+        "ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+        "libLLVM.so.19.1": "3523f50f635d2a1ea47518a392451f2854b92823ceaf1345fb806099dd1a3b8a",
+        "libbsd.so.0": "167e3fa2b6320ce61534a48002e6d0921f61d61eae88a669c117e23ed3de9f37",
+        "libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+        "libedit.so.2": "4cde661dc336a1a835e605532086c629f6279a312374c91795215b8489ad4bcf",
+        "libffi.so.8": "922024ec5a23f7de1095b1cff2f6cbfb377b5d58cd51fd0ec2e8fe35427653e2",
+        "libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+        "liblzma.so.5": "7ca392e92ebb94b6f8ee094cbd5243185e4452377b94acc657f7ba8c8f9dda2c",
+        "libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+        "libmd.so.0": "1c8c51474c0eb67dabd9f1605097eb58195cdabef64427ae17cfcd2053c37479",
+        "libstdc++.so.6": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+        "libtinfo.so.6": "4013e7651ac68f547d8333517def25b2366c97eec7de7f06e105dbf3444ffebf",
+        "libxml2.so.2": "8f2643af68a9eba917929046806dabd1848867068d0eee0f6799288a8e886963",
+        "libz.so.1": "6c13931760210e8b391b63a337dfe4071346c4ad6e3827694edb7b6989bb16dd",
+        "libz3.so.4": "7accc397d4ac387468b09489bdaff9d82bfac4ca6a7e339b8fbb2167edf9c1c0",
+        "libzstd.so.1": "27f07c9a49c2c956bcfb64cd4712976586a66facbf15fc7f09bc37413b5f2b21"
+      },
+      "finite": [
+        "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+        "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+        "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+        4596,
+        3661
+      ],
+      "fresh_executable_or_launcher": "1ced92c5fcdbf29dfb88851a9b59903a5fe0b05addf06b312a14bc6192248f6b",
+      "generated_input": "dc36aa363d263d610c16f655278279e236ec4c935027e63cedd17d50a42182ec",
+      "origin": null,
+      "target": "linux-x86_64-native",
+      "warm": {
+        "affinity": [
+          4
+        ],
+        "calls": 4596000,
+        "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+        "driver_sha256": "b9360f94043b07e1e7e71450659f474967193ed5f9584489bc3374774b4eff75",
+        "execution": "linux-x86_64-native",
+        "host_kernel": "6.18.64",
+        "interval": "in-process-common-driver",
+        "oracle_table_sha256": "2ef155739aae55d227630a3833e5d2884eb0a99aa5d641e4c69ca24846ed41df",
+        "warmup_calls": 2298000
+      },
+      "warm_executable_or_launcher": "44939fe35571fb59c491730fb4e39c5afeeb277d5bb3d1511d93128f61bcda3b"
+    },
+    "linux-x86_64-native/rust-release-O3": {
+      "declared_needed": [
+        "libc.so.6"
+      ],
+      "exact_loaded": null,
+      "finite": [
+        "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+        "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+        "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+        4596,
+        3661
+      ],
+      "fresh_executable_or_launcher": "9a955599adb6f8161cd6e4a676f69ce19c4cd01adea47541b06e6f8554125de3",
+      "generated_input": "1b59f053ab1ff98eaf6cd053e7640901822a29924e5cf623799640e1503ab0fd",
+      "origin": {
+        "artifact_sha256": "9a955599adb6f8161cd6e4a676f69ce19c4cd01adea47541b06e6f8554125de3",
+        "positions": [
+          {
+            "discriminator": null,
+            "line": 9,
+            "origin": 2,
+            "pc": "1316",
+            "recorded_path": "/llmlang/generated/probe.rs"
+          },
+          {
+            "discriminator": null,
+            "line": 13,
+            "origin": 7,
+            "pc": "1324",
+            "recorded_path": "/llmlang/generated/probe.rs"
+          }
+        ],
+        "sidecar": {
+          "crc32": "e847947b",
+          "filename": "candidate.debug",
+          "sidecar": {
+            "bytes": 11816,
+            "sha256": "fa0be5fa2e1b5649fc3a7cd320b24ded1b2fb6dcd325e16257075c02e2a6570f"
+          }
+        },
+        "source_map": {
+          "13": 7,
+          "9": 2
+        }
+      },
+      "target": "linux-x86_64-native",
+      "warm": null,
+      "warm_executable_or_launcher": null
+    },
+    "linux-x86_64-native/shared-llvm-debug-O0": {
+      "declared_needed": [
+        "libc.so.6"
+      ],
+      "exact_loaded": {
+        "ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+        "libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+      },
+      "finite": [
+        "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+        "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+        "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+        4596,
+        3661
+      ],
+      "fresh_executable_or_launcher": "2afa15593f05c926c9dab0bfa4535a732a3d0c132809f83711dc79080684582a",
+      "generated_input": "673734f40cd53c263b59a554f1a8fef6546ba618e9cf5fe1502e3024a54736bc",
+      "origin": {
+        "artifact_sha256": "2afa15593f05c926c9dab0bfa4535a732a3d0c132809f83711dc79080684582a",
+        "positions": [
+          {
+            "discriminator": null,
+            "line": 2,
+            "origin": 2,
+            "pc": "131a",
+            "recorded_path": "/llmlang/source/checked_add.fixture"
+          },
+          {
+            "discriminator": null,
+            "line": 7,
+            "origin": 7,
+            "pc": "134f",
+            "recorded_path": "/llmlang/source/checked_add.fixture"
+          }
+        ],
+        "sidecar": null,
+        "source_map": null
+      },
+      "target": "linux-x86_64-native",
+      "warm": {
+        "affinity": [
+          4
+        ],
+        "calls": 4596000,
+        "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+        "driver_sha256": "b9360f94043b07e1e7e71450659f474967193ed5f9584489bc3374774b4eff75",
+        "execution": "linux-x86_64-native",
+        "host_kernel": "6.18.64",
+        "interval": "in-process-common-driver",
+        "oracle_table_sha256": "2ef155739aae55d227630a3833e5d2884eb0a99aa5d641e4c69ca24846ed41df",
+        "warmup_calls": 2298000
+      },
+      "warm_executable_or_launcher": "ae20b7ad79cdcab6d194ed6c396389c2709ba7763260fc8e74d46ff05ed706c1"
+    },
+    "linux-x86_64-native/shared-llvm-release-O3": {
+      "declared_needed": [
+        "libc.so.6"
+      ],
+      "exact_loaded": {
+        "ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+        "libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+      },
+      "finite": [
+        "6817b94cd1df774891b949b9cc7d6b2edd5fd671c744af1f5a0bafbc1a88064e",
+        "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+        "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+        4596,
+        3661
+      ],
+      "fresh_executable_or_launcher": "3eab6a41c748031cac29254dd3eddbcb2b512d9a5db0a56e53ba16cac2b3dcb4",
+      "generated_input": "673734f40cd53c263b59a554f1a8fef6546ba618e9cf5fe1502e3024a54736bc",
+      "origin": {
+        "artifact_sha256": "3eab6a41c748031cac29254dd3eddbcb2b512d9a5db0a56e53ba16cac2b3dcb4",
+        "positions": [
+          {
+            "discriminator": null,
+            "line": 2,
+            "origin": 2,
+            "pc": "1316",
+            "recorded_path": "/llmlang/source/checked_add.fixture"
+          },
+          {
+            "discriminator": null,
+            "line": 7,
+            "origin": 7,
+            "pc": "1329",
+            "recorded_path": "/llmlang/source/checked_add.fixture"
+          }
+        ],
+        "sidecar": {
+          "crc32": "74e7c53e",
+          "filename": "candidate.debug",
+          "sidecar": {
+            "bytes": 9352,
+            "sha256": "1c8d5cec0531d2cc818910fc19b5c78df4eeb76150ded4993cf9471bfa9091a5"
+          }
+        },
+        "source_map": null
+      },
+      "target": "linux-x86_64-native",
+      "warm": {
+        "affinity": [
+          4
+        ],
+        "calls": 4596000,
+        "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+        "driver_sha256": "b9360f94043b07e1e7e71450659f474967193ed5f9584489bc3374774b4eff75",
+        "execution": "linux-x86_64-native",
+        "host_kernel": "6.18.64",
+        "interval": "in-process-common-driver",
+        "oracle_table_sha256": "2ef155739aae55d227630a3833e5d2884eb0a99aa5d641e4c69ca24846ed41df",
+        "warmup_calls": 2298000
+      },
+      "warm_executable_or_launcher": "53a39b523be86e3090819dc4def654224d60cde1a374a0b59fe6d9308cb6ef44"
+    }
+  },
+  "summary": {
+    "exact_loaded": {
+      "bounded-match": 24,
+      "incompatible-context": 76,
+      "missing-evidence": 44
+    },
+    "finite": {
+      "bounded-match": 144
+    },
+    "origin": {
+      "bounded-match": 6,
+      "incompatible-context": 30,
+      "missing-evidence": 108
+    },
+    "warm": {
+      "bounded-match": 52,
+      "incompatible-context": 48,
+      "missing-evidence": 44
+    }
+  }
+}

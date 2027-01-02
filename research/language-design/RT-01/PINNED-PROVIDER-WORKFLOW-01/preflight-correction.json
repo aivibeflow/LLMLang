@@ -1,0 +1,5 @@
+{
+  "observation": "Initial controls-only attempt exercised structured T03 authoring and stopped before any verification. The ordinary read resource returns normalized scalar source text for a structured body input.",
+  "correction": "Retain both the submitted surface/body and the exact ordinary workspace canonical source. Compare the workspace source against the exact source rendering of the same scalar tree. Load each producer stage in its own native runner copy so stage resume cannot reuse the other stage's physical KV cache.",
+  "boundary": "No live model outcomes were collected or observed before this correction. The treatment rosters, held-outs, business oracles and acceptance rules are unchanged."
+}

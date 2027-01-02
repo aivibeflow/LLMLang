@@ -1,0 +1,42 @@
+{
+  "fastpath-disabled": {
+    "available_type": 9,
+    "busy_type": 11,
+    "encoded_tss_limit": "0x206f",
+    "frame_bytes": 48,
+    "irq_stack_address": "0xffffffff80819980",
+    "ist1_top": "0xffffffff808199b0",
+    "observed_rsp": "0xffffffff80819980",
+    "refusals": [
+      "tss-remains-available",
+      "wrong-ist1-pointer",
+      "wrong-gate-ist",
+      "wrong-frame-position"
+    ],
+    "saved_user_cs": "0x2b",
+    "saved_user_ip": "0x40000c",
+    "selector": "0x18",
+    "tss_address": "0xffffffff808168c0",
+    "tss_granularity": 1
+  },
+  "upstream-default": {
+    "available_type": 9,
+    "busy_type": 11,
+    "encoded_tss_limit": "0x206f",
+    "frame_bytes": 48,
+    "irq_stack_address": "0xffffffff80819980",
+    "ist1_top": "0xffffffff808199b0",
+    "observed_rsp": "0xffffffff80819980",
+    "refusals": [
+      "tss-remains-available",
+      "wrong-ist1-pointer",
+      "wrong-gate-ist",
+      "wrong-frame-position"
+    ],
+    "saved_user_cs": "0x2b",
+    "saved_user_ip": "0x40000c",
+    "selector": "0x18",
+    "tss_address": "0xffffffff808168c0",
+    "tss_granularity": 1
+  }
+}

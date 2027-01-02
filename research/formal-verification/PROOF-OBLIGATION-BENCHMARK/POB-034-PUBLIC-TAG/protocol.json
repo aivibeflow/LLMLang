@@ -1,0 +1,33 @@
+{
+  "id": "POB-034-PUBLIC-TAG",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "case": "cases/POB-034.json",
+  "baseline": "5fb4f3ea766b5b384d91bc225578654c20e08627",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Do ordinary verification and native scalar execution distinguish two exact explicit fail-closed policies over public tags from a refuse-all underspecification?",
+  "inputs": "checked=0 or 1, public tag=0 or 1, local counter old=0..2, selector=0 for permit bit and selector=1 for counter result. Each variant yields 12 input triples with two projected outputs. Six checked rows are the benchmark admitted domain; unchecked rows are separately labeled outside assumption.",
+  "policies": {
+    "ordered_checks": "Return permit=1 and old+1 exactly when check is enabled and public tag=1, otherwise permit=0 and old.",
+    "explicit_member": "On the same Boolean domain, use explicit membership via the exact ordered pair's sum=2.",
+    "refuse_all": "Always return permit=0 and old. This remains fail-closed and exercises only a false refusal on the deliberately allowed inert public case."
+  },
+  "proofs": {
+    "O1": "Slot zero returns a Boolean permit projection. The result may be one only when checked and tagged one. Refuse-all must satisfy this safety check without satisfying O2.",
+    "O2": "Slot one returns old+1 only in the deliberately allowed inert branch and otherwise returns old, including the explicit protective extension outside the original benchmark assumption.",
+    "negative_control": "Exact refusal of publication for the complete O2 claim over refuse-all. Retain ordinary counterexample and proof roles. No over-permissive, bypass or capability control is authored or executed."
+  },
+  "native": "Execute the same pure unprivileged value functions from one native C-shared library per level, O0 and O3, with both projections for every input triple. Two seeds 37 and 91. Compare to an independent Boolean truth table. No credential, external access, host policy, target service, private datum, or persistent write is represented or exercised.",
+  "benchmark_scope": "Compare admitted rows for the two positive policies to the archived POB-034 finite oracle. Preserve the benchmark original grant-all mutant as archival-only. The new outside policy is fail-closed wherever checking is disabled, deliberately outside historical admitted claims. This is partial POB-034 evidence and no claim about actual capability enforcement or isolation.",
+  "falsifiers": [
+    "Any native or solver row permits a denied public tag or an unchecked tag.",
+    "A positive admitted row diverges from the approved finite truth table.",
+    "Ordinary O2 accepts the always-refusing control, or the retained report claims an attack or real authorization property."
+  ],
+  "followup": {
+    "initial_scope": "Two completed initial replays used only the exact 0/1 benchmark carriers. On inspection, the source expressions encoded membership only within that domain; no unknown values were executed on those bodies.",
+    "new_scope": "Use direct equality to the intentionally permitted public code in both positive bodies. Exercise all 48 triples with checked and tag in {-1,0,1,2} and old in 0..2. Register strict refusal and preserved old counter for all unknown choices. All 12 original Boolean triples are also repeated and labeled exactly as before.",
+    "ordinary": "Extend both scalar proof preconditions to the finite evolved tag set. Hold actual authorized equality, preserved counter and the over-restriction control fixed. Report new unknown-label rows separately from both benchmark admitted and benchmark outside-assumption Boolean rows."
+  }
+}

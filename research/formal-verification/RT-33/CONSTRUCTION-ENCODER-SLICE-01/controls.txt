@@ -1,0 +1,5 @@
+swapped wire : refused (wrong query or budget)
+missing process : refused (roster)
+altered batch length : refused (wrong query or budget)
+nonpositive duration : refused (invalid duration)
+changed source identity : refused (unregistered source)

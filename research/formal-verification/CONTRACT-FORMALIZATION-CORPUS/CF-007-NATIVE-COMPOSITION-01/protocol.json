@@ -1,0 +1,23 @@
+{
+  "id": "CF-007-NATIVE-COMPOSITION-01",
+  "registry": "fragment-composition/c2",
+  "baseline": "ab2087a6f6c99d8c67ec77f472aad56d7433a023",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "Does ordinary native lowering preserve the ordered calls, exact financial frames and both refusal paths of the archived CF-007 synthetic transfer cohort?",
+  "scope": "Exact COMPOSITION-QUALIFICATION-01 finance inputs, its canonical denial witness, and a paired approval. A bounded four-balance value uses four 14-bit fields for ordinary Linux x86-64 native calls. Observational logging and a staged Boolean risk decision use a local C archive. No real finance data or external risk policy.",
+  "criteria": {
+    "inputs": {
+      "test": "Pin the archived requirements, model, proof and original generator and regenerate its exact 432-row fee, state, funds and risk domain.",
+      "falsifier": "Any missing source pin, out-of-domain arithmetic or different enumerated cohort."
+    },
+    "trace-and-frame": {
+      "test": "Compare the ordinarily lowered reference with an independent oracle for exact returned balances, intermediate valid conserved states and calls including risk, settlement and rollback.",
+      "falsifier": "Any changed financial state or return reason on a refusal, wrong debited or credited field, or omitted, excess or misordered call."
+    },
+    "controls": {
+      "test": "Lower the three historical wrong variants, principal-only refund, skipped risk and fee rounding down, and an equivalent fee formula. Recover the historical exact/conservation/reserve mismatch counts and the canonical denial witness.",
+      "falsifier": "A changed mismatch count, any conservation-only result mistaken for exact rollback, a skipped approved risk call accepted as equivalent, or an equivalent formula rejected."
+    }
+  },
+  "boundary": "The only modeled risk guarantee is a staged Boolean on the supplied immutable reserved state. A C archive records the independent input/output trace. Neither contracts of arbitrary risk engines nor production transactions, concurrency, durable recovery, universal source correctness or policy are established."
+}

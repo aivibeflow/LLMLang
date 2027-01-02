@@ -1,0 +1,4 @@
+{
+  "direct": {"canonicalBody": "{ return call(\"CALLEE\", \"REQUIRED\"); }"},
+  "local": {"canonicalBody": "{ let observed = call(\"CALLEE\", \"REQUIRED\"); return observed; }"}
+}

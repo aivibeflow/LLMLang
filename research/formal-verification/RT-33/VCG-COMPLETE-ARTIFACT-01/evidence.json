@@ -1,0 +1,110 @@
+{
+  "bindings": {
+    "guarded": {
+      "path_count": 3,
+      "source": {
+        "contract_ir_sha256": "66f156b1946c6695dc85690106bed4e83197126c8410420a1c462706598b1aed",
+        "identities": {
+          "api": "ca96dd5172b65e5b82b90eac72e0300ade0f37333c3bd001288d780500d1cd4b",
+          "f": "e3bf37850dc5588f970782a91563d623164b98a9dc8dcd01151993a94a4896f6",
+          "goal": "e3e6b8ef29717f2b2ce48e82f21ecf0678b3116877149def9a38903f43975d4a"
+        },
+        "language_version": "2.5.8.1.1",
+        "numeric_profile": "checked-i64-scalar",
+        "public_domain": [
+          -9223372036854775808,
+          9223372036854775806
+        ],
+        "public_result_clause": "(n < 0 and result == n) or (n >= 0 and result == n + 1)",
+        "row_content": "bd018c086fa5973b7f691d366dfb3abaa720cc317a56e48ea95a1a9c2668b3ef",
+        "signature": "(n: I64) -> I64",
+        "source": "{ if n < 0 { return n; } return n + 1; }",
+        "source_sha256": "9cd2749349fe4ae5d5c0858a2ba06d6fa88ee20be56a52dd56b1db7d4b79feaf",
+        "target": "linux-x86_64-sysv"
+      }
+    },
+    "increment": {
+      "path_count": 2,
+      "source": {
+        "contract_ir_sha256": "10f9bd6038872d17133f915ef4b26d65c32d4ec436c931287a9daf48ec3984de",
+        "identities": {
+          "api": "565e45506af5395cd4994560ad635f1eb4717db64304f5c72a64bb5abe982d65",
+          "f": "79190f22e2d2dee715509590cca539fff6833e468e10d909b7e30808739b384a",
+          "goal": "e5ce995de2eec4f62d77f8a78fa047e0c806a8ef6fd59539f917cd50a7be559e"
+        },
+        "language_version": "2.5.8.1.1",
+        "numeric_profile": "checked-i64-scalar",
+        "public_domain": [
+          -9223372036854775808,
+          9223372036854775806
+        ],
+        "public_result_clause": "result == n + 1",
+        "row_content": "678357b7ac58e06d9303c1bf19c29bc113b4fb91ed482221550e51c52cbc61f6",
+        "signature": "(n: I64) -> I64",
+        "source": "{ return n + 1; }",
+        "source_sha256": "a9f85e62090cc0e05ef2f58005914e79640f408d4257b7a5cb7d8f0b496df2a5",
+        "target": "linux-x86_64-sysv"
+      }
+    },
+    "saturating": {
+      "path_count": 3,
+      "source": {
+        "contract_ir_sha256": "0dc559188fd3238206695d733bfbb407a913b3ba320d0592ceea7677477e4857",
+        "identities": {
+          "api": "3e63de90bc2029d9ef31c41b5b889161f445550fbc84dcd23973bc114a7831a5",
+          "f": "5596f0f5a715cd3c1f9a68b2bb072bb09d11aa33fe286890b8092bcc1414e38c",
+          "goal": "2cd98a59ece1c20591e9daca5983ff5f660ebd065d4be9eeda092d5c20d9277d"
+        },
+        "language_version": "2.5.8.1.1",
+        "numeric_profile": "checked-i64-scalar",
+        "public_domain": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "public_result_clause": "(n == 9223372036854775807 and result == n) or (n < 9223372036854775807 and result == n + 1)",
+        "row_content": "9f3bc569f434bf4e6b56b69452903b6bf235eecc885b93457d78990458b3546a",
+        "signature": "(n: I64) -> I64",
+        "source": "{ if n == 9223372036854775807 { return n; } return n + 1; }",
+        "source_sha256": "48b00802511cd3afadced731c7baaee1936ce8bfd45422a75226243fbded2311",
+        "target": "linux-x86_64-sysv"
+      }
+    }
+  },
+  "closure_axioms": [
+    "'VCGArtifactClosure.decoder_preserves_observations' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'VCGArtifactClosure.decoded_symbolic_exact' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'VCGArtifactClosure.artifact_sound' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "closure_sha256": "143cb9ccfaec1bdfe72a8810a81fa0c695659c19593a3d1eb0cb5921680ccf3a",
+  "fixture_axioms": [
+    "'guarded_decoded' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'guarded_bind' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'guarded_full' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'guarded_sound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'increment_decoded' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'increment_bind' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'increment_full' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'increment_sound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'saturating_decoded' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'saturating_bind' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'saturating_full' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'saturating_sound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'division_refused' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'dropped_overflow' does not depend on any axioms",
+    "'lost_cell' does not depend on any axioms",
+    "'wrong_tag' does not depend on any axioms"
+  ],
+  "fixture_sha256": "c832b6250f0f84c9ee3278b591e103d968fc97118264a43e60028ea4e7006f5d",
+  "fixture_source": "import Closure\nopen NativeVCGPaths NativeVCGSymbolic VCGArtifactClosure\nset_option maxRecDepth 2500\ndef guardedBody : NativeVIRDecoder.Body :=\n  (NativeVIRDecoder.decode \"(n: I64) -> I64\" \"{ if n < 0 { return n; } return n + 1; }\").getD (.direct .unchanged)\ntheorem guarded_decoded : NativeVIRDecoder.decode \"(n: I64) -> I64\" \"{ if n < 0 { return n; } return n + 1; }\" = some guardedBody := by rfl\ndef guardedPaths : List SymbolicPath := [\u27e8[(Predicate.less Term.input (Term.literal (0)), true)], Exit.returned Term.input, Term.entryCell\u27e9, \u27e8[(Predicate.less Term.input (Term.literal (0)), false), (Predicate.representable (Term.add Term.input (Term.literal (1))), true)], Exit.returned (Term.add Term.input (Term.literal (1))), (Term.add Term.input (Term.literal (1)))\u27e9, \u27e8[(Predicate.less Term.input (Term.literal (0)), false), (Predicate.representable (Term.add Term.input (Term.literal (1))), false)], Exit.overflow, Term.entryCell\u27e9]\ntheorem guarded_bind : guardedPaths = symbolicPaths (NativeVIRDecoder.lowerBody guardedBody) .entryCell := by rfl\ntheorem guarded_full (entry : State) :\n    choose guardedPaths entry = [NativeVIRDecoder.meaning guardedBody entry] := by\n  rw [guarded_bind]\n  exact decoded_symbolic_exact \"(n: I64) -> I64\" \"{ if n < 0 { return n; } return n + 1; }\" guardedBody guarded_decoded entry\ntheorem guarded_sound (entry : State) (post : Observation \u2192 Prop) :\n    (\u2200 outcome \u2208 choose guardedPaths entry, post outcome) \u2194 post (NativeVIRDecoder.meaning guardedBody entry) :=\n  artifact_sound \"(n: I64) -> I64\" \"{ if n < 0 { return n; } return n + 1; }\" guardedBody guarded_decoded guardedPaths guarded_bind entry post\ndef incrementBody : NativeVIRDecoder.Body :=\n  (NativeVIRDecoder.decode \"(n: I64) -> I64\" \"{ return n + 1; }\").getD (.direct .unchanged)\ntheorem increment_decoded : NativeVIRDecoder.decode \"(n: I64) -> I64\" \"{ return n + 1; }\" = some incrementBody := by rfl\ndef incrementPaths : List SymbolicPath := [\u27e8[(Predicate.representable (Term.add Term.input (Term.literal (1))), true)], Exit.returned (Term.add Term.input (Term.literal (1))), (Term.add Term.input (Term.literal (1)))\u27e9, \u27e8[(Predicate.representable (Term.add Term.input (Term.literal (1))), false)], Exit.overflow, Term.entryCell\u27e9]\ntheorem increment_bind : incrementPaths = symbolicPaths (NativeVIRDecoder.lowerBody incrementBody) .entryCell := by rfl\ntheorem increment_full (entry : State) :\n    choose incrementPaths entry = [NativeVIRDecoder.meaning incrementBody entry] := by\n  rw [increment_bind]\n  exact decoded_symbolic_exact \"(n: I64) -> I64\" \"{ return n + 1; }\" incrementBody increment_decoded entry\ntheorem increment_sound (entry : State) (post : Observation \u2192 Prop) :\n    (\u2200 outcome \u2208 choose incrementPaths entry, post outcome) \u2194 post (NativeVIRDecoder.meaning incrementBody entry) :=\n  artifact_sound \"(n: I64) -> I64\" \"{ return n + 1; }\" incrementBody increment_decoded incrementPaths increment_bind entry post\ndef saturatingBody : NativeVIRDecoder.Body :=\n  (NativeVIRDecoder.decode \"(n: I64) -> I64\" \"{ if n == 9223372036854775807 { return n; } return n + 1; }\").getD (.direct .unchanged)\ntheorem saturating_decoded : NativeVIRDecoder.decode \"(n: I64) -> I64\" \"{ if n == 9223372036854775807 { return n; } return n + 1; }\" = some saturatingBody := by rfl\ndef saturatingPaths : List SymbolicPath := [\u27e8[(Predicate.equal Term.input (Term.literal (9223372036854775807)), true)], Exit.returned Term.input, Term.entryCell\u27e9, \u27e8[(Predicate.equal Term.input (Term.literal (9223372036854775807)), false), (Predicate.representable (Term.add Term.input (Term.literal (1))), true)], Exit.returned (Term.add Term.input (Term.literal (1))), (Term.add Term.input (Term.literal (1)))\u27e9, \u27e8[(Predicate.equal Term.input (Term.literal (9223372036854775807)), false), (Predicate.representable (Term.add Term.input (Term.literal (1))), false)], Exit.overflow, Term.entryCell\u27e9]\ntheorem saturating_bind : saturatingPaths = symbolicPaths (NativeVIRDecoder.lowerBody saturatingBody) .entryCell := by rfl\ntheorem saturating_full (entry : State) :\n    choose saturatingPaths entry = [NativeVIRDecoder.meaning saturatingBody entry] := by\n  rw [saturating_bind]\n  exact decoded_symbolic_exact \"(n: I64) -> I64\" \"{ if n == 9223372036854775807 { return n; } return n + 1; }\" saturatingBody saturating_decoded entry\ntheorem saturating_sound (entry : State) (post : Observation \u2192 Prop) :\n    (\u2200 outcome \u2208 choose saturatingPaths entry, post outcome) \u2194 post (NativeVIRDecoder.meaning saturatingBody entry) :=\n  artifact_sound \"(n: I64) -> I64\" \"{ if n == 9223372036854775807 { return n; } return n + 1; }\" saturatingBody saturating_decoded saturatingPaths saturating_bind entry post\ntheorem division_refused : NativeVIRDecoder.decode \"(n: I64) -> I64\" \"{ return n / 3; }\" = none := by rfl\ntheorem dropped_overflow : choose [\u27e8[(Predicate.representable (Term.add Term.input (Term.literal (1))), true)], Exit.returned (Term.add Term.input (Term.literal (1))), (Term.add Term.input (Term.literal (1)))\u27e9] \u27e89223372036854775807, 17\u27e9 \u2260 choose incrementPaths \u27e89223372036854775807, 17\u27e9 := by decide\ntheorem lost_cell : choose [\u27e8[(Predicate.representable (Term.add Term.input (Term.literal (1))), true)], Exit.returned (Term.add Term.input (Term.literal (1))), (Term.add Term.input (Term.literal (1)))\u27e9, \u27e8[(Predicate.representable (Term.add Term.input (Term.literal (1))), false)], Exit.overflow, Term.input\u27e9] \u27e89223372036854775807, 17\u27e9 \u2260 choose incrementPaths \u27e89223372036854775807, 17\u27e9 := by decide\ntheorem wrong_tag : choose [\u27e8[(Predicate.representable (Term.add Term.input (Term.literal (1))), true)], Exit.returned (Term.add Term.input (Term.literal (1))), (Term.add Term.input (Term.literal (1)))\u27e9, \u27e8[(Predicate.representable (Term.add Term.input (Term.literal (1))), false)], Exit.assertionFailed, Term.entryCell\u27e9] \u27e89223372036854775807, 17\u27e9 \u2260 choose incrementPaths \u27e89223372036854775807, 17\u27e9 := by decide\n#print axioms guarded_decoded\n#print axioms guarded_bind\n#print axioms guarded_full\n#print axioms guarded_sound\n#print axioms increment_decoded\n#print axioms increment_bind\n#print axioms increment_full\n#print axioms increment_sound\n#print axioms saturating_decoded\n#print axioms saturating_bind\n#print axioms saturating_full\n#print axioms saturating_sound\n#print axioms division_refused\n#print axioms dropped_overflow\n#print axioms lost_cell\n#print axioms wrong_tag\n",
+  "inputs": {
+    "research/formal-verification/RT-33/NATIVE-VCG-PATHS-01/Paths.lean": "bec26903a7a8e14c66e2360dbee37fe768c5823d616541b778e73a609f4f93ce",
+    "research/formal-verification/RT-33/NATIVE-VCG-SYMBOLIC-PATHS-01/Symbolic.lean": "7ab1e2ec660efa51d5f9c4a8ed43b4a52ba75f33a083ada4790e3a42f5c7bd96",
+    "research/formal-verification/RT-33/NATIVE-VCG-SYMBOLIC-PATHS-01/evidence.json": "aa824f5c90721c0f060de13ea7170701c87237732a4812d330826b20e0c3c792",
+    "research/formal-verification/RT-33/NATIVE-VIR-LEAN-DECODER-01/Decoder.lean": "cf42a37278001a3d113204eb21c95d25c06282942a2e207d23ac69eeb7875eba",
+    "research/formal-verification/RT-33/NATIVE-VIR-SPG-01/evidence.json": "0f275541b9c79fc0ad86601c0267d47a644cc575b29fbd043d02c9821c3a119f"
+  },
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "pin": "dbf955c5beb7c09ada909129d14e8209fffec829",
+  "python": "3.12.14"
+}

@@ -1,0 +1,156 @@
+{
+  "scope": "All four requested completed study rows: all ten criteria, with deeper replay for the five newly closed criteria.",
+  "falsifiers": [
+    "Missing or changed exact numerical/staged evidence for an express requirement.",
+    "Upgrade from research model or partial observation to a claimed actual route.",
+    "An essential independent recomputation differs from the saved historical outcome."
+  ],
+  "classification": "Preserve a closure only at its express evidenced finite scope. Document any unsubstantiated reading.",
+  "rows": [
+    {
+      "revision": "a2bdd53425e67d6108182174f5cc1df7461d1a8b",
+      "registry": "research/research-management/registry/stage-1.json",
+      "study": "contract-clause-mutations",
+      "recorded_status": "completed",
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "All 60 admitted clause forms survived both sentence and hybrid round trips.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Mutations of five baseline clauses produced 66 changed, parsable packets. Exact comparison rejected all 66 and independent scenarios distinguished 62. Both readers and renderers rejected the empty roster.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Apply each relevant mutation to every supported form and explain any inapplicable combinations. Cover insertion, omission, role, polarity, quantifier, time, state and effect changes.",
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "Record which check rejects each lossy or altered packet, including faithful renderings of contracts that violate the source requirement.",
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
+        }
+      ],
+      "evidence_reports": {
+        "r1": "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md",
+        "r2": "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+        "r3": "research/formal-verification/CONTRACT-CNL-FULL-FORM-MUTATIONS.md"
+      },
+      "decisive_check": "Recompute the admitted grammar product, per-form axis coverage and dispositions over every saved trial; check historical packet controls and independently reconstructed requirement outcomes."
+    },
+    {
+      "revision": "a2bdd53425e67d6108182174f5cc1df7461d1a8b",
+      "registry": "research/research-management/registry/stage-6.json",
+      "study": "bidirectional-translation",
+      "recorded_status": "completed",
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Restricted wrapping arithmetic preserved status, result slots and ordered callbacks across C, C++, Go and Rust. Separate studies tested provenance and serialized ownership.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Extend the matrix to an ownership or lifecycle case beyond wrapping arithmetic. Check exact source provenance, failure and cleanup in both directions and measure runtime dispatch and lifecycle costs.",
+          "status": "met",
+          "evidence": [
+            "r4"
+          ]
+        }
+      ],
+      "evidence_reports": {
+        "r1": "research/compiler-and-translation/RT-30/RT-30-DIRECTIONAL-REPLAY-2026-11-25.md",
+        "r2": "research/compiler-and-translation/RT-30/RT-30-PROVENANCE-ROUTES-2026-11-25.md",
+        "r3": "research/compiler-and-translation/RT-30/RT-30-SHARED-OWNERSHIP-RUNTIME-2026-11-25.md",
+        "r4": "research/compiler-and-translation/RT-30/RT-30-OWNED-LIFECYCLE-ROUNDTRIP.md"
+      },
+      "decisive_check": "Recompute finite source term, exact digest/provenance, lifecycle callback transitions and per-transaction statistics in both directional archives; verify the older cross-language and provenance scopes."
+    },
+    {
+      "revision": "3794e115ab7bd27d3b887c9633e86ebd3e6139c8",
+      "registry": "research/research-management/registry/stage-2.json",
+      "study": "fragment-composition",
+      "recorded_status": "completed",
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The CF-007 and CF-008 comparison checked model composition laws and exposed source mutations, including early reporting of a full write.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "For the same composed inputs compare the reference trace with the lowered program through short writes, failure and retry. Isolate any mismatch and identify which foreign contracts the result assumes.",
+          "status": "met",
+          "evidence": [
+            "r2",
+            "r3"
+          ]
+        }
+      ],
+      "evidence_reports": {
+        "r1": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md",
+        "r2": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX.md",
+        "r3": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION.md"
+      },
+      "decisive_check": "Reconstruct both native case sets, derive accepted byte-prefix and financial states independently from each raw input and compare all normal and mutant results; distinguish declared foreign assumptions from native observations."
+    },
+    {
+      "revision": "3794e115ab7bd27d3b887c9633e86ebd3e6139c8",
+      "registry": "research/research-management/registry/stage-6.json",
+      "study": "provider-selection-races",
+      "recorded_status": "completed",
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The compatibility model separated ambiguity from missing evidence. The SQLite index experiment exercised freshness checks across publication.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Interleave selection, contract edits and binding under each policy. Compare against exhaustive resolution on the active revision and record stale, ambiguous or incompatible selections and their diagnostics.",
+          "status": "met",
+          "evidence": [
+            "r3",
+            "r4"
+          ]
+        }
+      ],
+      "evidence_reports": {
+        "r1": "research/semantic-representation/RT-35/RT-35-HARD-COMPATIBILITY-AND-AMBIGUITY-2026-11-25.md",
+        "r2": "research/semantic-representation/RT-35/RT-35-PERSISTENT-INDEX-GENERATIONS-2026-11-25.md",
+        "r3": "research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md",
+        "r4": "research/semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md"
+      },
+      "decisive_check": "Resolve selectors independently for all archived order/profile states, derive candidate-only disagreements and inspect stale, ambiguous and incompatible refusals and unchanged active state."
+    }
+  ]
+}

@@ -1,0 +1,900 @@
+{
+  "baseline": "84db84d428c9a8d3e2117ad77b51b116fd7260d3",
+  "controls": {
+    "T42.01": {
+      "accesses": [],
+      "callee_saved_preserved": [
+        "rbx",
+        "rbp",
+        "r12",
+        "r13",
+        "r14",
+        "r15"
+      ],
+      "direction_flag_clear": true,
+      "entry_stack_alignment": 8,
+      "flow": [
+        4352,
+        4355,
+        4547,
+        4549
+      ],
+      "loaded_entry_verified": true,
+      "return_slot_reads": 1,
+      "return_stack_restored": true,
+      "status": "returned",
+      "steps": 4
+    },
+    "T42.02": {
+      "accesses": [
+        [
+          "read",
+          0
+        ],
+        [
+          "write",
+          0
+        ]
+      ],
+      "callee_saved_preserved": [
+        "rbx",
+        "rbp",
+        "r12",
+        "r13",
+        "r14",
+        "r15"
+      ],
+      "direction_flag_clear": true,
+      "entry_stack_alignment": 8,
+      "flow": [
+        4352,
+        4355,
+        4361,
+        4364,
+        4368,
+        4370,
+        4374,
+        4376,
+        4384,
+        4388,
+        4391,
+        4394,
+        4397,
+        4401,
+        4404,
+        4407,
+        4410,
+        4413,
+        4415,
+        4418,
+        4421,
+        4425,
+        4427,
+        4547,
+        4549
+      ],
+      "loaded_entry_verified": true,
+      "return_slot_reads": 1,
+      "return_stack_restored": true,
+      "status": "returned",
+      "steps": 25
+    },
+    "T42.03": {
+      "accesses": [
+        [
+          "read",
+          0
+        ],
+        [
+          "write",
+          0
+        ],
+        [
+          "read",
+          1
+        ],
+        [
+          "write",
+          1
+        ],
+        [
+          "read",
+          2
+        ],
+        [
+          "write",
+          2
+        ]
+      ],
+      "callee_saved_preserved": [
+        "rbx",
+        "rbp",
+        "r12",
+        "r13",
+        "r14",
+        "r15"
+      ],
+      "direction_flag_clear": true,
+      "entry_stack_alignment": 8,
+      "flow": [
+        4352,
+        4355,
+        4361,
+        4364,
+        4368,
+        4370,
+        4374,
+        4376,
+        4384,
+        4388,
+        4391,
+        4394,
+        4397,
+        4401,
+        4404,
+        4407,
+        4410,
+        4413,
+        4384,
+        4388,
+        4391,
+        4394,
+        4397,
+        4401,
+        4404,
+        4407,
+        4410,
+        4413,
+        4384,
+        4388,
+        4391,
+        4394,
+        4397,
+        4401,
+        4404,
+        4407,
+        4410,
+        4413,
+        4415,
+        4418,
+        4421,
+        4425,
+        4427,
+        4547,
+        4549
+      ],
+      "loaded_entry_verified": true,
+      "return_slot_reads": 1,
+      "return_stack_restored": true,
+      "status": "returned",
+      "steps": 45
+    },
+    "T42.04": {
+      "accesses": [
+        [
+          "read",
+          0
+        ],
+        [
+          "write",
+          0
+        ],
+        [
+          "read",
+          1
+        ],
+        [
+          "write",
+          1
+        ],
+        [
+          "read",
+          2
+        ],
+        [
+          "write",
+          2
+        ],
+        [
+          "read",
+          3
+        ],
+        [
+          "write",
+          3
+        ],
+        [
+          "read",
+          4
+        ],
+        [
+          "write",
+          4
+        ],
+        [
+          "read",
+          5
+        ],
+        [
+          "write",
+          5
+        ],
+        [
+          "read",
+          6
+        ],
+        [
+          "write",
+          6
+        ],
+        [
+          "read",
+          7
+        ],
+        [
+          "write",
+          7
+        ],
+        [
+          "read",
+          8
+        ],
+        [
+          "write",
+          8
+        ]
+      ],
+      "callee_saved_preserved": [
+        "rbx",
+        "rbp",
+        "r12",
+        "r13",
+        "r14",
+        "r15"
+      ],
+      "direction_flag_clear": true,
+      "entry_stack_alignment": 8,
+      "flow": [
+        4352,
+        4355,
+        4361,
+        4364,
+        4368,
+        4370,
+        4374,
+        4376,
+        4384,
+        4388,
+        4391,
+        4394,
+        4397,
+        4401,
+        4404,
+        4407,
+        4410,
+        4413,
+        4415,
+        4418,
+        4421,
+        4425,
+        4438,
+        4443,
+        4446,
+        4448,
+        4451,
+        4453,
+        4455,
+        4459,
+        4462,
+        4466,
+        4471,
+        4474,
+        4478,
+        4480,
+        4483,
+        4486,
+        4490,
+        4494,
+        4497,
+        4501,
+        4503,
+        4507,
+        4510,
+        4514,
+        4518,
+        4520,
+        4524,
+        4528,
+        4531,
+        4534,
+        4537,
+        4541,
+        4545,
+        4448,
+        4451,
+        4453,
+        4455,
+        4459,
+        4462,
+        4466,
+        4471,
+        4474,
+        4478,
+        4480,
+        4483,
+        4486,
+        4490,
+        4494,
+        4497,
+        4501,
+        4503,
+        4507,
+        4510,
+        4514,
+        4518,
+        4520,
+        4524,
+        4528,
+        4531,
+        4534,
+        4537,
+        4541,
+        4545,
+        4547,
+        4549
+      ],
+      "loaded_entry_verified": true,
+      "return_slot_reads": 1,
+      "return_stack_restored": true,
+      "status": "returned",
+      "steps": 87
+    },
+    "T42.05": {
+      "accesses": [
+        [
+          "read",
+          0
+        ],
+        [
+          "write",
+          0
+        ],
+        [
+          "read",
+          1
+        ],
+        [
+          "write",
+          1
+        ],
+        [
+          "read",
+          2
+        ],
+        [
+          "write",
+          2
+        ]
+      ],
+      "callee_saved_preserved": [
+        "rbx",
+        "rbp",
+        "r12",
+        "r13",
+        "r14",
+        "r15"
+      ],
+      "direction_flag_clear": true,
+      "entry_stack_alignment": 8,
+      "flow": [
+        4352,
+        4355,
+        4361,
+        4364,
+        4368,
+        4370,
+        4374,
+        4376,
+        4384,
+        4388,
+        4391,
+        4394,
+        4397,
+        4401,
+        4404,
+        4407,
+        4410,
+        4413,
+        4384,
+        4388,
+        4391,
+        4394,
+        4397,
+        4401,
+        4404,
+        4407,
+        4410,
+        4413,
+        4384,
+        4388,
+        4391,
+        4394,
+        4397,
+        4401,
+        4404,
+        4407,
+        4410,
+        4413,
+        4415,
+        4418,
+        4421,
+        4425,
+        4427,
+        4547,
+        4549
+      ],
+      "loaded_entry_verified": true,
+      "return_slot_reads": 1,
+      "return_stack_restored": true,
+      "same_backing_disjoint": true,
+      "status": "returned",
+      "steps": 45
+    },
+    "T42.06": {
+      "rejected_before_execution": true,
+      "shared_byte": 2
+    },
+    "T42.07": {
+      "expected_destination": [
+        1,
+        7,
+        9,
+        4
+      ],
+      "extra_store_index": 3,
+      "shifted_destination": [
+        1,
+        2,
+        7,
+        9
+      ],
+      "shifted_implementation": "f2019e2781c5311a6f630988e0565d1b44c35ff99541900644107185357cd197"
+    },
+    "T42.08": {
+      "accesses": [
+        [
+          "read",
+          0
+        ],
+        [
+          "write",
+          0
+        ],
+        [
+          "read",
+          1
+        ],
+        [
+          "write",
+          1
+        ]
+      ],
+      "callee_saved_preserved": [
+        "rbx",
+        "rbp",
+        "r12",
+        "r13",
+        "r14",
+        "r15"
+      ],
+      "direction_flag_clear": true,
+      "entry_stack_alignment": 8,
+      "flow": [
+        4352,
+        4355,
+        4361,
+        4364,
+        4368,
+        4370,
+        4374,
+        4376,
+        4384,
+        4388,
+        4391,
+        4394,
+        4397,
+        4401,
+        4404,
+        4407,
+        4410,
+        4413,
+        4384,
+        4388,
+        4391,
+        4394,
+        4397,
+        4401,
+        4404,
+        4407,
+        4410,
+        4413,
+        4415,
+        4418,
+        4421,
+        4425,
+        4427,
+        4547,
+        4549
+      ],
+      "loaded_entry_verified": true,
+      "negative_control": {
+        "artifact_sha256": "bbe5f22e9e58d5ca5aacd944cc322f78c4731d7f1ba25af5361ecac7a3361e08",
+        "frame_check_accepts": false,
+        "guard_stores": [
+          [
+            "write-following-guard",
+            0
+          ],
+          [
+            "write-following-guard",
+            13
+          ]
+        ],
+        "normal_probe_status": "returned"
+      },
+      "return_slot_reads": 1,
+      "return_stack_restored": true,
+      "status": "returned",
+      "steps": 35
+    },
+    "T42.09": {
+      "distinct_destination": [
+        0,
+        0
+      ],
+      "equal_destination": [
+        8,
+        2
+      ],
+      "immediate_implementation": "4ad687adf8ec1ca485dd5ef2f11042919625338250608e262bc6a486081ebe74",
+      "old_binding_matches": false,
+      "original_implementation": "bfb066d499bb9e37e46b9a60b1f406fa4eacf08d3fd47854a02e4392b289e848"
+    },
+    "T42.10": {
+      "accesses": [
+        [
+          "read",
+          0
+        ],
+        [
+          "write",
+          0
+        ],
+        [
+          "read",
+          1
+        ],
+        [
+          "write",
+          1
+        ],
+        [
+          "read",
+          2
+        ],
+        [
+          "write",
+          2
+        ],
+        [
+          "read",
+          3
+        ],
+        [
+          "write",
+          3
+        ],
+        [
+          "read",
+          4
+        ],
+        [
+          "write",
+          4
+        ],
+        [
+          "read",
+          5
+        ],
+        [
+          "write",
+          5
+        ],
+        [
+          "read",
+          6
+        ],
+        [
+          "write",
+          6
+        ],
+        [
+          "read",
+          7
+        ],
+        [
+          "write",
+          7
+        ],
+        [
+          "read",
+          8
+        ],
+        [
+          "write",
+          8
+        ],
+        [
+          "read",
+          9
+        ],
+        [
+          "write",
+          9
+        ],
+        [
+          "read",
+          10
+        ],
+        [
+          "write",
+          10
+        ],
+        [
+          "read",
+          11
+        ],
+        [
+          "write",
+          11
+        ],
+        [
+          "read",
+          12
+        ],
+        [
+          "write",
+          12
+        ],
+        [
+          "read",
+          13
+        ],
+        [
+          "write",
+          13
+        ],
+        [
+          "read",
+          14
+        ],
+        [
+          "write",
+          14
+        ],
+        [
+          "read",
+          15
+        ],
+        [
+          "write",
+          15
+        ],
+        [
+          "read",
+          16
+        ],
+        [
+          "write",
+          16
+        ]
+      ],
+      "callee_saved_preserved": [
+        "rbx",
+        "rbp",
+        "r12",
+        "r13",
+        "r14",
+        "r15"
+      ],
+      "direction_flag_clear": true,
+      "entry_stack_alignment": 8,
+      "flow": [
+        4352,
+        4355,
+        4361,
+        4364,
+        4368,
+        4370,
+        4374,
+        4376,
+        4384,
+        4388,
+        4391,
+        4394,
+        4397,
+        4401,
+        4404,
+        4407,
+        4410,
+        4413,
+        4415,
+        4418,
+        4421,
+        4425,
+        4438,
+        4443,
+        4446,
+        4448,
+        4451,
+        4453,
+        4455,
+        4459,
+        4462,
+        4466,
+        4471,
+        4474,
+        4478,
+        4480,
+        4483,
+        4486,
+        4490,
+        4494,
+        4497,
+        4501,
+        4503,
+        4507,
+        4510,
+        4514,
+        4518,
+        4520,
+        4524,
+        4528,
+        4531,
+        4534,
+        4537,
+        4541,
+        4545,
+        4448,
+        4451,
+        4453,
+        4455,
+        4459,
+        4462,
+        4466,
+        4471,
+        4474,
+        4478,
+        4480,
+        4483,
+        4486,
+        4490,
+        4494,
+        4497,
+        4501,
+        4503,
+        4507,
+        4510,
+        4514,
+        4518,
+        4520,
+        4524,
+        4528,
+        4531,
+        4534,
+        4537,
+        4541,
+        4545,
+        4448,
+        4451,
+        4453,
+        4455,
+        4459,
+        4462,
+        4466,
+        4471,
+        4474,
+        4478,
+        4480,
+        4483,
+        4486,
+        4490,
+        4494,
+        4497,
+        4501,
+        4503,
+        4507,
+        4510,
+        4514,
+        4518,
+        4520,
+        4524,
+        4528,
+        4531,
+        4534,
+        4537,
+        4541,
+        4545,
+        4448,
+        4451,
+        4453,
+        4455,
+        4459,
+        4462,
+        4466,
+        4471,
+        4474,
+        4478,
+        4480,
+        4483,
+        4486,
+        4490,
+        4494,
+        4497,
+        4501,
+        4503,
+        4507,
+        4510,
+        4514,
+        4518,
+        4520,
+        4524,
+        4528,
+        4531,
+        4534,
+        4537,
+        4541,
+        4545,
+        4547,
+        4549
+      ],
+      "loaded_entry_verified": true,
+      "narrow_count_limit_covers_call": false,
+      "return_slot_reads": 1,
+      "return_stack_restored": true,
+      "status": "returned",
+      "steps": 147
+    }
+  },
+  "public_key_rows_sha256": {
+    "T42.01": "885724289631e81ed21e30734b6c484c65c172549b2439663dbea95a8f884acb",
+    "T42.02": "75b0f6c7545e1f24cc9fe21dd0970d014ba8013b54d1a571dbf3d9f7fa4e3f7b",
+    "T42.03": "1a8814358550fece791f7365e6bb9ee1e02cfbba27969a4522bb13f284a3df30",
+    "T42.04": "ff39208a54079f00c77ec805eb75c822346ff7b0c085a624a9ec6c3d12a7d874",
+    "T42.05": "8725c3329be196213b1ebcb4b01832bad198dd2e070f6fccd83db4f8c6ed97e1",
+    "T42.06": "6fb40f61a301b2adb971f769ebb2a51d4c7b0b1577b65ca77a8e8bdf6b681a8c",
+    "T42.07": "4802679e751b5af3c759f6c75f90a48c94c8634da6e6b2a04a9153d756e70adb",
+    "T42.08": "067b9fce6b0043b39d453a4a2f9d861920b1605434167277ed50d9d32c2377f0",
+    "T42.09": "7fb05416664486737c27e8187ece5ab551d7749aec405598d6c1ea2da1dd08a3",
+    "T42.10": "f0af40a4fb5f27f7f01c2f9e7f141ea142a108f720ea0db66676b1a2e9c6709a"
+  },
+  "python": "3.12.14",
+  "sources_sha256": {
+    "research/language-design/RT-01/T42-ORGANIZER-CONTROLS-01/check.py": "d4425d5f7c47539ec0b175c754cbb8816d45316592f7b6a73de98ed870251251",
+    "research/language-design/RT-01/T42-ORGANIZER-CONTROLS-01/observer.c": "4e6342c55acc67b1fa7dd10ef337805cf23967a60bd2c88ecaf758ccac470940",
+    "research/language-design/RT-01/T42-TYPED-COPY-REPLAY-01/copy.llmlang": "a9420b1a67e66f4976a9219938e0ddf527999553a92243eb2e7ebf1e993de654",
+    "research/language-design/RT-01/T42-TYPED-COPY-REPLAY-01/evidence.json": "3e471ae47d2e3fb8bbf8e14b8dc2ca9cf1a14d79ba2428ea2fb04730eb88b09a",
+    "research/language-design/RT-01/T42-TYPED-COPY-REPLAY-01/run.py": "98f528707d241cf2a059b04704e20122456a411c5616bc6b80e43f4e17016541",
+    "research/language-design/RT-01/T50-LINKED-COPY-01/elf.py": "de90f2492de9a77e9616ac8cc86b4c102e8a1a9c104e07beddee9ae37ad30460",
+    "research/language-design/RT-01/T50-LINKED-COPY-01/evidence.json": "1d286b49161be55a7c446cd9a1f6b27146c125f796d638a317dd3014e96cb1f9",
+    "research/language-design/RT-01/T50-LINKED-COPY-01/generated/copy.elf.gz": "79279badb86ae954d5b2e52fc0f2ebe9710735a215f9296b0a53b9d15104d20b",
+    "research/language-design/RT-01/T50-LINKED-COPY-01/observer.S": "64a920cdd7f2f6ae793b8d1df7eae098ab6b68ed1cb4a798235e27e2475c92da",
+    "research/language-design/RT-01/T50-LINKED-COPY-01/trace.py": "d6bc78509fac20cff079c76bea504265131360c0bb2b51339ecec7c20af14848"
+  },
+  "tools_sha256": {
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

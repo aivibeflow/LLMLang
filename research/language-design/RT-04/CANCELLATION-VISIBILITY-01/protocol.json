@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "scope": "two-local-account-balances",
+  "commands": [
+    ["observe", "initial"],
+    ["debit", "sender"],
+    ["observe", "between-writes"],
+    ["cancel-check", "transfer"],
+    ["credit", "receiver"],
+    ["observe", "before-settlement"],
+    ["settle", "transfer"],
+    ["observe", "after-settlement"]
+  ]
+}

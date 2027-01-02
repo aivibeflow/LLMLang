@@ -1,0 +1,14 @@
+{
+  "ordered_checks": {
+    "signature": "(checked: I64, tag: I64, old: I64, slot: I64) -> I64",
+    "canonicalBody": "{\n    if checked != 1 {\n        if slot == 0 { return 0; }\n        return old;\n    }\n    if tag != 1 {\n        if slot == 0 { return 0; }\n        return old;\n    }\n    if slot == 0 { return 1; }\n    return old + 1;\n}"
+  },
+  "explicit_member": {
+    "signature": "(checked: I64, tag: I64, old: I64, slot: I64) -> I64",
+    "canonicalBody": "{\n    if checked == 1 {\n        if tag == 1 {\n            if slot == 0 { return 1; }\n            return old + 1;\n        }\n    }\n    if slot == 0 { return 0; }\n    return old;\n}"
+  },
+  "refuse_all": {
+    "signature": "(checked: I64, tag: I64, old: I64, slot: I64) -> I64",
+    "canonicalBody": "{\n    if slot == 0 { return 0; }\n    return old;\n}"
+  }
+}

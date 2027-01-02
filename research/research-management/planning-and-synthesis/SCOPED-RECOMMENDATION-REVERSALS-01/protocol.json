@@ -1,0 +1,90 @@
+{
+  "registry_study_id": "synthesis-recommendations",
+  "criterion": "c2",
+  "local_experiment_id": "SCOPED-RECOMMENDATION-REVERSALS-01",
+  "source_revision": "b0ae39a1fa128ba60835521341728a0e5a5d2086",
+  "affected_LL_questions": {
+    "LL-001": "exact source operation context versus tested schedule-indexed action identity",
+    "LL-009": "local applicability and retirement versus authenticated registry authority",
+    "LL-014": "observable resource disposition at a future POSIX API surface",
+    "LL-018": "fixed or multi-delivery requirements and observable concurrency outcomes",
+    "LL-020": "effect-preserving lowering before any scoped cost preference can transfer",
+    "LL-023": "exact scope, applicable generation and predecessor checks before external success"
+  },
+  "workload": {
+    "case_count": 768,
+    "input_cohort": "same pinned typed RT-03 scalar/cancellation/resource cases across the fixed-route raw cost receipts and actor authority receipt",
+    "cost_replay_seeds": [
+      37,
+      91
+    ],
+    "measured_boundaries": [
+      "interpret",
+      "encode_publication"
+    ],
+    "fixed_cost_routes": [
+      "C1",
+      "C2",
+      "C4"
+    ],
+    "schedule_claims_requested": {
+      "one_complete_fixed": [
+        "axb"
+      ],
+      "two_schedule_indexed": [
+        "axb",
+        "xab"
+      ],
+      "full_schedule_indexed": [
+        "abx",
+        "axb",
+        "bax",
+        "bxa",
+        "xab",
+        "xba"
+      ]
+    },
+    "smallest_witness": "first exact archived case in source order whose two admitted actor orders have equal scalar balance and unequal settlement results, then actual typed replay to check both named archived digests"
+  },
+  "comparison": {
+    "semantic_filter": "exact declared roster for a complete publication claim, preserve ordered traces and settlement and valid current scope; no scores for a route with missing measurements or incompatible observations",
+    "reference": "C2 paired in the same boundary, replay and route-permutation block",
+    "continuous_CPU_weight": [
+      0,
+      1
+    ],
+    "heap_weight": "complement of CPU",
+    "score": "negative weighted natural log of exact rational median paired ratios",
+    "tie_ratio": "1.03",
+    "illustrative_missing_pairwise_limit": "1.25",
+    "minimum_missing_weight_checkpoints": [
+      "0.5",
+      "1"
+    ],
+    "omitted_CPU_cost_boundary": "report negative of the exact median paired CPU difference (route minus C2) per case; the missing route-minus-C2 delta which would reach median parity under an additive constant model",
+    "independent_check": "paired ratios recomputed from raw integer samples, exact schedule action IDs recovered from the two roster scope receipts; compare 1,001 points per replay and boundary with directly weighted geometric ratios"
+  },
+  "falsifiers": [
+    "A cost observation, archived digest, checked scope ID or local gate result fails its exact provenance or recomputation check.",
+    "An ineligible observation or unmeasured candidate enters an attributed performance ranking.",
+    "The analytic practical tie segments disagree with independently calculated geometric leaders on the control grid.",
+    "The independent scalar and ownership witness fails actual restricted source evaluation or the archive checks."
+  ],
+  "excludes": [
+    "timing new executions",
+    "adding capability or language requirements",
+    "production scheduling claims",
+    "authentic authority or security claims outside controlled gate",
+    "extrapolating a whole-language rank"
+  ],
+  "analysis_replay_seeds": [
+    37,
+    91
+  ],
+  "published_or_staged_receipt_blob_pins": {
+    "research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION-01/evidence.json": {
+      "git_blob": "b2def679a62bc455cf67459ff0acda44bca89f66",
+      "sha256": "893f917a567671d87c75423382af10e3c453a58e69b59fcc2ed5136c6ea478cd"
+    }
+  }
+}

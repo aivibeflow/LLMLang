@@ -1,0 +1,32 @@
+[
+  {
+    "id": "d101",
+    "rev": "v18",
+    "previous": "v17",
+    "source": "x + 2",
+    "request": "Change the offset from 2 to 9.",
+    "expected": "x + 9",
+    "observation": "offset",
+    "k": 9
+  },
+  {
+    "id": "d102",
+    "rev": "v41",
+    "previous": "v40",
+    "source": "3 * x",
+    "request": "Change the multiplier from 3 to -7.",
+    "expected": "-7 * x",
+    "observation": "scale",
+    "k": -7
+  },
+  {
+    "id": "d103",
+    "rev": "v30",
+    "previous": "v29",
+    "source": "x - 3 if x < 0 else x + 2",
+    "request": "Change only the nonnegative branch offset to 5.",
+    "expected": "x - 3 if x < 0 else x + 5",
+    "observation": "sign",
+    "k": 5
+  }
+]

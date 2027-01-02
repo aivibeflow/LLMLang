@@ -1,0 +1,14 @@
+{
+  "experiment": "POB018-NEAREST-EVEN-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "173e7ecd67c28ca9717d7d94750e199bdf6d7bc9",
+  "question": "Does the exact integer implementation round each half-grid value to the nearest even tie using the ordinary scalar route, and does the actual away-from-zero variant fail under the same contract?",
+  "domain": "All exact halves n/2 with integer n from -7 through 7, encoded by exact numerator n.",
+  "criteria": [
+    "Select exact ordinary source, public contract and actual Boogie obligations. Document the signed quotient convention and relate the selected arithmetic to exact half-grid rounding.",
+    "Execute the verified positive export at O0/O3 over all 15 inputs. Independently compute each outcome by exact distance and the parity of ties, without using the source quotient or branch structure.",
+    "Change the tie behavior to away from zero but retain the exact contract. Demonstrate independently the four mismatch inputs and ordinary first commit refusal, with a source-confirmed witness if the backend can verify the profile."
+  ],
+  "scope": "Exact integer half-grid rounding at one Linux x86-64 ABI, independent of any binary floating-point runtime. Other rounding modes, general division routes and artifact preservation remain outside the slice."
+}

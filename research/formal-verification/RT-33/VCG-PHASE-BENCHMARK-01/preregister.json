@@ -1,0 +1,23 @@
+{
+  "experiment": "VCG-PHASE-BENCHMARK-01",
+  "study": "vcg-08-paired-benchmark",
+  "criterion": "c4",
+  "baseline": "e279317eaba866ceb51f742d388fceec832a7ef7",
+  "profile": "Two previously archived admitted-overflow QF_LIA obligations from one checked I64 increment and its +2 fault under the same provided interval. Compare exact stored source, Lean-owned path generation, typed query encoding, cvc5 solve, independent Lean proof or witness artifact binding and replay, and a local exact-cache receipt.",
+  "cases": {
+    "increment_reference": {"stored": "first", "solver": "unsat", "proof": "checked-refutation", "witness": null},
+    "increment_fault": {"stored": "real-body-edit", "solver": "sat", "proof": "checked-witness", "witness": 9223372036854775806}
+  },
+  "blocks": 8,
+  "sample_order": "Reverse case order on odd blocks. Cold precedes matched warm, with a new cache per block and subject. One unrecorded warmup for each full case, outside the 8 blocks.",
+  "host_policy": "Pin the entire run to the lowest CPU allowed by the current execution environment; log exact logical CPU and CPU model. No OS cache dropping or throughput claims.",
+  "solver_options": ["--lang=smt2", "--seed=37", "--produce-models", "--dump-models", "--tlimit-per=5000"],
+  "stage_order": "cold: Lean generation command, typed encoding command, solver command, theorem/witness assembly command, Lean proof replay command. warm: exact cache lookup and integrity verification command, no generation or solve/check replay. Total is a separately measured outer pipeline command, not summed stage RSS or stage wall times.",
+  "run_constraints": "All stage processes fresh and sequential. External stage time includes command startup and exit. Lean import preparation and native measurement-helper compilation are one-time setup outside sample times. Per-stage peak RSS and overall command-tree peak RSS from the existing Linux wait4 helper; neither is aggregate simultaneous residency.",
+  "artifacts": "Independent Lean proof replay includes elaboration, tactic work and kernel checking. It does not validate a solver-produced proof. Positive/negative checked artifacts must match existing saved sources and exact wire. All warm receipts preserve both solver and checked outcomes without promoting solver-only evidence.",
+  "falsifiers": [
+    "Wrong pinned query/proof bytes, different exact source, wrong solver outcome, a changed SAT witness or disagreement with independent I64 arithmetic prevents timing acceptance.",
+    "A cold hit, a warm missing checked artifact or an accepted corrupted proof or mismatched scope fails the cache comparison.",
+    "Any stage skipped by its measured mode appears absent, never assigned a zero benchmark time. Measured phase attribution must remain disjoint inside total."
+  ]
+}

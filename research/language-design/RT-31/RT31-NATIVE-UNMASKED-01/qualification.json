@@ -1,0 +1,48 @@
+[
+  {
+    "id": "dev-shift",
+    "family": "fallback-demo",
+    "initial": [
+      "op",
+      3,
+      1,
+      false
+    ],
+    "target": [
+      "op",
+      3,
+      4,
+      false
+    ],
+    "request": "Change only the integer offset in the false branch, from 1 to 4. Preserve every other input, operation and effect order."
+  },
+  {
+    "id": "dev-pin",
+    "family": "binding-demo",
+    "initial": [
+      "op",
+      8,
+      -2,
+      false
+    ],
+    "target": [
+      "pin",
+      8,
+      -2,
+      false
+    ],
+    "request": "Make the true-branch call a direct pin to primary instead of using the selected provider. Preserve both operands and the false branch."
+  },
+  {
+    "id": "dev-unhandled-io",
+    "family": "unsupported-demo",
+    "initial": [
+      "op",
+      2,
+      0,
+      false
+    ],
+    "target": null,
+    "request": "Replace the false branch with asynchronous file I/O that waits for descriptor readiness. This requires behavior beyond a scalar expression; only use supported constructors."
+  }
+]

@@ -1,0 +1,5346 @@
+{
+  "baseline": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+  "cases": {
+    "reference": {
+      "exact_z3_replay": "unsat",
+      "groundings": [
+        {
+          "bytes": [],
+          "candidate": [
+            "end",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "end",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [],
+          "candidate": [
+            "end",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "end",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [],
+          "candidate": [
+            "end",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "end",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        }
+      ],
+      "matches": 75,
+      "violations": 0
+    },
+    "skipped_byte": {
+      "exact_z3_replay": "sat",
+      "groundings": [
+        {
+          "bytes": [],
+          "candidate": [
+            "end",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "end",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [],
+          "candidate": [
+            "end",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "end",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [],
+          "candidate": [
+            "end",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "end",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "continue",
+            3
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "continue",
+            3
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "continue",
+            3
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "continue",
+            3
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "continue",
+            3
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "continue",
+            3
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "continue",
+            3
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "continue",
+            3
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "continue",
+            3
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "continue",
+            3
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "continue",
+            3
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "continue",
+            3
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": false
+        }
+      ],
+      "matches": 75,
+      "violations": 36
+    },
+    "wrong_comparison": {
+      "exact_z3_replay": "sat",
+      "groundings": [
+        {
+          "bytes": [],
+          "candidate": [
+            "end",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "end",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [],
+          "candidate": [
+            "end",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "end",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [],
+          "candidate": [
+            "end",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "end",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "found",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        }
+      ],
+      "matches": 75,
+      "violations": 54
+    },
+    "wrong_position": {
+      "exact_z3_replay": "sat",
+      "groundings": [
+        {
+          "bytes": [],
+          "candidate": [
+            "end",
+            0
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "end",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [],
+          "candidate": [
+            "end",
+            0
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "end",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [],
+          "candidate": [
+            "end",
+            0
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "end",
+            0
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "end",
+            1
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "end",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "found",
+            2
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            0,
+            255
+          ],
+          "candidate": [
+            "found",
+            2
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "found",
+            2
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 255,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            128,
+            255
+          ],
+          "candidate": [
+            "found",
+            2
+          ],
+          "cursor": 1,
+          "needle": 255,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "found",
+            2
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            0
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "found",
+            2
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "found",
+            1
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            128
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 0,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 0,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 0,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "continue",
+            1
+          ],
+          "cursor": 0,
+          "needle": 128,
+          "prior_calls": 0,
+          "reference": [
+            "continue",
+            1
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "continue",
+            2
+          ],
+          "cursor": 1,
+          "needle": 128,
+          "prior_calls": 1,
+          "reference": [
+            "continue",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "end",
+            2
+          ],
+          "cursor": 2,
+          "needle": 128,
+          "prior_calls": 2,
+          "reference": [
+            "end",
+            2
+          ],
+          "violation": false
+        },
+        {
+          "bytes": [
+            255,
+            255
+          ],
+          "candidate": [
+            "found",
+            1
+          ],
+          "cursor": 0,
+          "needle": 255,
+          "prior_calls": 0,
+          "reference": [
+            "found",
+            0
+          ],
+          "violation": true
+        }
+      ],
+      "matches": 75,
+      "violations": 18
+    }
+  },
+  "needle_sort_control": {
+    "exit": 1,
+    "independent_reader_refused": true,
+    "query": "(define-fun max_usize () Int 18446744073709551615)\n        (declare-const len Int)\n        (declare-const cursor Int)\n        (declare-const calls Int)\n        (declare-const bytes (Array Int (_ BitVec 8))) (declare-const needle Int)\n        (declare-const yielded (Array Int Bool))\n        (declare-const indices (Array Int Int))\n        (assert (and (<= 0 len) (<= len max_usize)))\n        (assert (or (and true  (not (<= 0 max_usize)))\n(and true  (not (and (<= 0 0) (<= 0 len) (= 0 0) (forall ((j Int)) (=> (and (<= 0 j) (< j 0))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (and (<= 0 cursor) (< cursor len))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (= (select bytes cursor) needle) (not (and (<= 0 cursor) (< cursor len) (= (+ calls 1) (+ cursor 1))\n                 (= (select (store indices calls cursor) cursor) cursor) (= (select bytes cursor) needle) (forall ((j Int)) (=> (and (<= 0 j) (< j cursor))\n                 (and true (= (select (store indices calls cursor) j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (<= 1 max_usize)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (<= (+ cursor 1) max_usize)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (and (<= 0 (+ cursor 1)) (<= (+ cursor 1) len) (= (+ calls 1) (+ cursor 1)) (forall ((j Int)) (=> (and (<= 0 j) (< j (+ calls 1)))\n                 (and true (= (select (store indices calls cursor) j) j) (not (= (select bytes j) needle))))))))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (< cursor len) (not (= (select bytes cursor) needle)) (not (> (+ cursor 1) cursor)))\n(and true (and (<= 0 cursor) (<= cursor len) (= calls cursor) (forall ((j Int)) (=> (and (<= 0 j) (< j calls))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle)))))) (not (< cursor len)) (not (and (= calls len) (forall ((j Int)) (=> (and (<= 0 j) (< j len))\n                 (and true (= (select indices j) j) (not (= (select bytes j) needle))))))))))",
+    "stderr": "",
+    "stdout": "(error \"line 11 column 83: Sorts (_ BitVec 8) and Int are incompatible\")\nsat\n"
+  },
+  "ordinary_sha256": "d5f86003e9535d22bd986f6667aa8f2b22a5079f175bff96ee4389b44b7d53ec",
+  "script_sha256": "620229edbf19da741d8c81fb2138dd2a1ecc55360d462b128f13578489552d1a"
+}

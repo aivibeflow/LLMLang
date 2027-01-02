@@ -1,0 +1,7 @@
+{
+  "path": "cloud/report",
+  "versions": ["ABC", "XYZ"],
+  "offsets": [0, 2],
+  "profiles": ["native", "elf"],
+  "cases": ["normal", "early", "late", "purge", "revoke", "failed", "cancel", "full", "reverse", "repeat"]
+}

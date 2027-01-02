@@ -1,0 +1,77 @@
+{
+  "counts": {
+    "actual_ordinary_publications": 6,
+    "atomic_apply_refusals": 8,
+    "checked_git_members": 282,
+    "current_coordinate_refusals_after_verification": 2,
+    "published_omissions_with_distinct_selection": 4,
+    "single_omissions": 14,
+    "stale_commit_refusals": 8,
+    "trials": 16,
+    "verified_current_candidates": 8
+  },
+  "fixtures": {
+    "37": {
+      "actual_ordinary_publications": 3,
+      "atomic_apply_refusals": 4,
+      "checked_git_members": 141,
+      "current_coordinate_refusals_after_verification": 1,
+      "published_omissions_with_distinct_selection": 2,
+      "single_omissions": 7,
+      "stale_commit_refusals": 4,
+      "trials": 8,
+      "verified_current_candidates": 4
+    },
+    "91": {
+      "actual_ordinary_publications": 3,
+      "atomic_apply_refusals": 4,
+      "checked_git_members": 141,
+      "current_coordinate_refusals_after_verification": 1,
+      "published_omissions_with_distinct_selection": 2,
+      "single_omissions": 7,
+      "stale_commit_refusals": 4,
+      "trials": 8,
+      "verified_current_candidates": 4
+    }
+  },
+  "paired_dispositions": {
+    "bind": {
+      "apply": "accepted",
+      "commit": "VERIFIED",
+      "entry": "new",
+      "public_export": "old"
+    },
+    "complete": {
+      "apply": "accepted",
+      "commit": "VERIFIED",
+      "entry": "new",
+      "public_export": "new"
+    },
+    "put_contract": {
+      "apply": "MissingReference",
+      "commit": null
+    },
+    "put_function_caller": {
+      "apply": "MissingReference",
+      "commit": null
+    },
+    "put_function_provider": {
+      "apply": "MissingReference",
+      "commit": null
+    },
+    "put_interface": {
+      "apply": "MissingReference",
+      "commit": null
+    },
+    "set_entry_point": {
+      "apply": "accepted",
+      "commit": "VERIFIED",
+      "entry": "old",
+      "public_export": "new"
+    },
+    "set_version": {
+      "apply": "accepted",
+      "commit": "Conflict"
+    }
+  }
+}

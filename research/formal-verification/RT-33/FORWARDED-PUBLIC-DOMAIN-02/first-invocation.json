@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "-k",
+    "5s",
+    "300s",
+    "sh",
+    "/workspace/scratch/rt11-qualification-58a180fd/with-tools.sh",
+    "python3",
+    "-B",
+    "research/formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-02/run.py",
+    "b7eba3c1a84a2c17540e7b28f31fe77d6149cf5b",
+    "first",
+    "/workspace/scratch/rt33-domain-b7eba3c1/out/first.json.gz"
+  ],
+  "cwd": "/tmp/llmlang-rt11",
+  "elapsed_ns": 51948126100,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "archives": {
+    "first.json.gz": "20195e6a2514532528473a27f37eebf9f2b713b0f6a2118a6c83fe7956227677"
+  }
+}

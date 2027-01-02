@@ -1,0 +1,158 @@
+{
+  "001": [
+    "POB-001-BOUNDED-SUM.md",
+    "POB-001-BOUNDED-SUM/evidence-37.json",
+    "POB-001-BOUNDED-SUM/audit.json",
+    {
+      "scalar/scalar_drop_last/logical_differences": 26,
+      "scalar/scalar_reference/logical_inputs": 40
+    }
+  ],
+  "002": [
+    "POB-002-FIRST-MATCH.md",
+    "POB-002-FIRST-MATCH/evidence-37.json",
+    "POB-002-FIRST-MATCH/audit.json",
+    {
+      "proof/last/status": "UNSUPPORTED",
+      "proof/reference/status": "VERIFIED",
+      "proof/skip_first/exact_solver_replay": [
+        "sat",
+        "sat"
+      ]
+    }
+  ],
+  "003": [
+    "POB-003-BOUNDED-SORT.md",
+    "POB-003-BOUNDED-SORT/replay-37.json.gz",
+    "POB-003-BOUNDED-SORT/audit.json",
+    {
+      "scalar/deduplicate/permutation/words": 24,
+      "scalar/reference/words": 40
+    }
+  ],
+  "004": [
+    "POB-004-REVERSAL-FRAME.md",
+    "POB-004-REVERSAL-FRAME/replay-37.json.gz",
+    "POB-004-REVERSAL-FRAME/audit.json",
+    {
+      "record/after/c": 0,
+      "record/before/c": -1,
+      "scalar/scalar_ref/logical/any": 0,
+      "scalar/scalar_whole/logical/any": 204
+    }
+  ],
+  "005": [
+    "POB-005-TREE-ROTATION.md",
+    "POB-005-TREE-ROTATION-01/concrete.json.gz",
+    "POB-005-TREE-ROTATION-01/summary.json",
+    {
+      "concrete/reference/inputs": 10,
+      "concrete/reference/solver_requests/preview_construction_queries": 40,
+      "symbolic/unmodeled_invariants": 12
+    }
+  ],
+  "011": [
+    "POB-011-PUBLIC-OUTPUT.md",
+    "POB-011-PUBLIC-OUTPUT/replay-37.json.gz",
+    "POB-011-PUBLIC-OUTPUT/audit.json",
+    {
+      "ordinary/constant/source_confirmed_witness/kind": "body-postcondition",
+      "ordinary/pair/no_read_rows": 27,
+      "ordinary/widened/source_confirmed_witness/kind": "callee-precondition"
+    }
+  ],
+  "020": [
+    "POB-020-SC-COUNTER.md",
+    "POB-020-SC-COUNTER/evidence-37.json",
+    "POB-020-SC-COUNTER/audit.json",
+    {
+      "histories/mutation/base_lost": 4,
+      "histories/mutation/extended_lost": 12,
+      "proof/reference/persisted_status": "PROVED_UNDER_ASSUMPTION"
+    }
+  ],
+  "022": [
+    "POB-022-ABSTRACT-TRACE.md",
+    "POB-022-ABSTRACT-TRACE-01/evidence-37.json.gz",
+    "POB-022-ABSTRACT-TRACE-01/summary.json",
+    {
+      "profiles/mutation/actual_failed_pob_observations": 6,
+      "profiles/reference/ordinary": "VERIFIED",
+      "profiles/weak_pin/ordinary": "UNKNOWN"
+    }
+  ],
+  "027": [
+    "POB-027-CONDITIONAL-REASSOCIATION.md",
+    "POB-027-CONDITIONAL-REASSOCIATION/evidence-37.json",
+    "POB-027-CONDITIONAL-REASSOCIATION/audit.json",
+    {
+      "proofs/mutation_full/roles/mutation/relation_failures": 27,
+      "proofs/wide_body_o1/roles/reference/relation_failures": 18,
+      "proofs/wide_public/roles/reference/provider_admission_failures_for_public_inputs": 27
+    }
+  ],
+  "029": [
+    "POB-029-OWNED-BUDGET.md",
+    "POB-029-OWNED-BUDGET/replay-37.json.gz",
+    "POB-029-OWNED-BUDGET/audit.json",
+    {
+      "finite_proofs/O1/ref/roles/body_conformance": "VERIFIED",
+      "finite_proofs/O2/mut/wire_failures": 6,
+      "strong_hosted/code": "ValidationFailed"
+    }
+  ],
+  "031": [
+    "POB-031-PERIODIC-PROGRESS.md",
+    "POB-031-PERIODIC-PROGRESS/replay-37.json.gz",
+    "POB-031-PERIODIC-PROGRESS/audit.json",
+    {
+      "shared_modes/admitted_periods": 11,
+      "shared_modes/completed_admitted/ignore": 0,
+      "shared_modes/completed_admitted/step": 11
+    }
+  ],
+  "032": [
+    "POB-032-PUBLICATION-VISIBILITY.md",
+    "POB-032-PUBLICATION-VISIBILITY/replay-37.json.gz",
+    "POB-032-PUBLICATION-VISIBILITY/audit.json",
+    {
+      "hosted_proof": "UNSUPPORTED",
+      "scalar_proofs/O1/reference/body": "VERIFIED",
+      "scalar_proofs/O2/mutation/body": "REJECTED"
+    }
+  ],
+  "033": [
+    "POB-033-ORDINARY-JOURNAL.md",
+    "POB-033-ORDINARY-JOURNAL/evidence-37.json",
+    "POB-033-ORDINARY-JOURNAL/audit.json",
+    {
+      "archived_join/pending_histories": 12,
+      "proof/return_only_full/subjects/return_only/counts/O2": 3,
+      "proof/wrong_prior_o1/subjects/wrong_prior/counts/O1": 27
+    }
+  ],
+  "034": [
+    "POB-034-PUBLIC-TAG.md",
+    "POB-034-PUBLIC-TAG/replay-37.json.gz",
+    "POB-034-PUBLIC-TAG/audit.json",
+    {
+      "proofs/O1/ordered_checks/roles/body_conformance": "VERIFIED",
+      "proofs/O2/refuse_all/roles/body_conformance": "REJECTED",
+      "row_counts/ordered_checks/admitted_permitted": 3,
+      "row_counts/ordered_checks/admitted_refusal": 3
+    }
+  ],
+  "035": [
+    "POB-035-OVERLAPPING-QUEUE.md",
+    "POB-035-OVERLAPPING-QUEUE-01/evidence-37.json.gz",
+    "POB-035-OVERLAPPING-QUEUE-01/summary.json",
+    {
+      "authoring_verdicts/VerificationFailed": 4,
+      "authoring_verdicts/published": 8,
+      "profile_differences": [
+        "EDde",
+        "DEed"
+      ]
+    }
+  ]
+}

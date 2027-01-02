@@ -1,0 +1,295 @@
+{
+  "candidate": {
+    "independent_duplicate": {
+      "explicit_lineage": {
+        "reproduced_cuts": 4,
+        "route": "unchanged_pin"
+      },
+      "scoped_slot": {
+        "reproduced_cuts": 4,
+        "route": "unchanged_pin"
+      },
+      "stable_entity": {
+        "reproduced_cuts": 4,
+        "route": "unchanged_pin"
+      }
+    },
+    "merge": {
+      "explicit_lineage": {
+        "reproduced_cuts": 4,
+        "route": "compatibility_required"
+      },
+      "scoped_slot": {
+        "reproduced_cuts": 4,
+        "route": "unresolved"
+      },
+      "stable_entity": {
+        "reproduced_cuts": 4,
+        "route": "unresolved"
+      }
+    },
+    "scoped_move": {
+      "explicit_lineage": {
+        "reproduced_cuts": 4,
+        "route": "authority_required"
+      },
+      "scoped_slot": {
+        "reproduced_cuts": 4,
+        "route": "unresolved"
+      },
+      "stable_entity": {
+        "reproduced_cuts": 4,
+        "route": "authority_required"
+      }
+    },
+    "split": {
+      "explicit_lineage": {
+        "reproduced_cuts": 4,
+        "route": "multiple_successors"
+      },
+      "scoped_slot": {
+        "reproduced_cuts": 4,
+        "route": "unresolved"
+      },
+      "stable_entity": {
+        "reproduced_cuts": 4,
+        "route": "unresolved"
+      }
+    }
+  },
+  "candidate_cuts_in_same_histories": 48,
+  "changed_files_across_authors": {
+    "independent_duplicate": [
+      [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    "merge": [
+      [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    "scoped_move": [
+      [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ],
+    "split": [
+      [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ],
+      [
+        "package.json",
+        "verification_runs.dump",
+        "verification_runs.index.json",
+        "verification_runs.json"
+      ]
+    ]
+  },
+  "contract_refusals_per_seed": 4,
+  "native_ordinary_coordinated_cuts": 0,
+  "ordinary": {
+    "independent_duplicate": {
+      "after": {
+        "logical_bindings": {
+          "public_a": {
+            "canonicalBody": "{ return 42; }",
+            "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "interface": "83538783fa947c834db1a9df7de9f0eab8700dfaebeeeb70a8e4c085db28b929"
+          },
+          "public_b": {
+            "canonicalBody": "{ return 42; }",
+            "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "interface": "27f05736a2ccdf144a5889463bed83a4ea950e7a85952a062e93917a163b15e7"
+          }
+        },
+        "retained_callers": {
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+            "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        },
+        "tracked_payload_blob_count": 47
+      },
+      "before": {
+        "logical_bindings": {
+          "public_a": {
+            "canonicalBody": "{ return 42; }",
+            "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "interface": "83538783fa947c834db1a9df7de9f0eab8700dfaebeeeb70a8e4c085db28b929"
+          }
+        },
+        "retained_callers": {
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+            "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        },
+        "tracked_payload_blob_count": 47
+      }
+    },
+    "merge": {
+      "after": {
+        "logical_bindings": {
+          "public_joined": {
+            "canonicalBody": "{ return 45; }",
+            "implementation": "5e3c65039e26335788c61874431e4287aa968808121ac504eb59217073773212",
+            "interface": "4e34c80e33d921042da4ee6e84b44a291295f09eca9a206eccde5a0da7f64d8f"
+          }
+        },
+        "retained_callers": {
+          "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488": {
+            "callee": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+            "caller": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+            "required_contract_hash": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+          },
+          "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563": {
+            "callee": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+            "caller": "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563",
+            "required_contract_hash": "8b566ef53581f796b071868cc960c014060b78427611c87234162603adcbcdc9"
+          }
+        },
+        "tracked_payload_blob_count": 47
+      },
+      "before": {
+        "logical_bindings": {
+          "public_legacy": {
+            "canonicalBody": "{ return 43; }",
+            "implementation": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+            "interface": "cfc90f96f7786d254d4e0ac278db9b9a17295b38af4942f422a8471896e3f2fd"
+          },
+          "public_modern": {
+            "canonicalBody": "{ return 44; }",
+            "implementation": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+            "interface": "618634c364547c9ba3cee8260f8e284e2a540311b3c8a84ad002ffc21032bf0e"
+          }
+        },
+        "retained_callers": {
+          "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488": {
+            "callee": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+            "caller": "47ecdb758cdedac1c5ec52960cfe3058848b992be3d7a4b4d44bd2b1830b1488",
+            "required_contract_hash": "d77e18b9676a36072c15d9659a77305f5d7ea6548cdc3b103c1d787ba0b56381"
+          },
+          "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563": {
+            "callee": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+            "caller": "d6e8070edd7726a767e5f30ceec8dfc5a99c59b0f33146ebcc62fabc53b44563",
+            "required_contract_hash": "8b566ef53581f796b071868cc960c014060b78427611c87234162603adcbcdc9"
+          }
+        },
+        "tracked_payload_blob_count": 47
+      }
+    },
+    "scoped_move": {
+      "after": {
+        "logical_bindings": {
+          "other_a": {
+            "canonicalBody": "{ return 42; }",
+            "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "interface": "327d47bf36d559274db5dc3fc739d7927a09b9acd162c9b303203f92302fbd15"
+          }
+        },
+        "retained_callers": {
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+            "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        },
+        "tracked_payload_blob_count": 47
+      },
+      "before": {
+        "logical_bindings": {
+          "public_a": {
+            "canonicalBody": "{ return 42; }",
+            "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "interface": "83538783fa947c834db1a9df7de9f0eab8700dfaebeeeb70a8e4c085db28b929"
+          }
+        },
+        "retained_callers": {
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+            "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        },
+        "tracked_payload_blob_count": 47
+      }
+    },
+    "split": {
+      "after": {
+        "logical_bindings": {
+          "public_legacy": {
+            "canonicalBody": "{ return 43; }",
+            "implementation": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+            "interface": "cfc90f96f7786d254d4e0ac278db9b9a17295b38af4942f422a8471896e3f2fd"
+          },
+          "public_modern": {
+            "canonicalBody": "{ return 44; }",
+            "implementation": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+            "interface": "618634c364547c9ba3cee8260f8e284e2a540311b3c8a84ad002ffc21032bf0e"
+          }
+        },
+        "retained_callers": {
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+            "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        },
+        "tracked_payload_blob_count": 47
+      },
+      "before": {
+        "logical_bindings": {
+          "public_a": {
+            "canonicalBody": "{ return 42; }",
+            "implementation": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "interface": "83538783fa947c834db1a9df7de9f0eab8700dfaebeeeb70a8e4c085db28b929"
+          }
+        },
+        "retained_callers": {
+          "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7": {
+            "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          }
+        },
+        "tracked_payload_blob_count": 47
+      }
+    }
+  },
+  "ordinary_cold_imports_per_seed": 8,
+  "tracked_blob_checks_per_seed": 376,
+  "tracked_role_crossed_join_refusals_per_seed": 8
+}

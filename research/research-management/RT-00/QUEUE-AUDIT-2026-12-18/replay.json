@@ -1,0 +1,98 @@
+{
+  "revision": "627c70878863b519a358815f8a96ddbae1303136",
+  "python": "3.12.12",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "cases": {
+    "S1-model": {
+      "cwd": "research/PROTOTYPES/RT-04-01",
+      "args": [
+        "-m",
+        "unittest",
+        "-v",
+        "test_rt04_durable_receipts"
+      ],
+      "status": 0,
+      "stdout": "",
+      "stderr": "test_absent_terminal_result_preserves_bounded_roles (test_rt04_durable_receipts.DurableReceiptTests.test_absent_terminal_result_preserves_bounded_roles) ... ok\ntest_crash_boundaries (test_rt04_durable_receipts.DurableReceiptTests.test_crash_boundaries) ... ok\ntest_fresh_processes_match_every_crash_boundary (test_rt04_durable_receipts.DurableReceiptTests.test_fresh_processes_match_every_crash_boundary) ... ok\ntest_reset_counter_can_make_old_evidence_look_current (test_rt04_durable_receipts.DurableReceiptTests.test_reset_counter_can_make_old_evidence_look_current) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 2.010s\n\nOK\n"
+    },
+    "S1-native": {
+      "cwd": "research/PROTOTYPES/RT-04-01",
+      "args": [
+        "sqlite_durable_receipts_probe.py"
+      ],
+      "status": 0,
+      "stdout": "Python sqlite3 library 3.50.4\natomic, before_effect: RecoveryView(effect_live=True, terminal_record=False, delivered=False)\natomic, after_effect: RecoveryView(effect_live=True, terminal_record=False, delivered=False)\natomic, after_record: RecoveryView(effect_live=True, terminal_record=False, delivered=False)\natomic, after_commit: RecoveryView(effect_live=False, terminal_record=True, delivered=False)\natomic, complete: RecoveryView(effect_live=False, terminal_record=True, delivered=True)\nseparate, before_effect: RecoveryView(effect_live=True, terminal_record=False, delivered=False)\nseparate, after_effect: RecoveryView(effect_live=False, terminal_record=False, delivered=False)\nseparate, after_record: RecoveryView(effect_live=False, terminal_record=False, delivered=False)\nseparate, after_commit: RecoveryView(effect_live=False, terminal_record=True, delivered=False)\nseparate, complete: RecoveryView(effect_live=False, terminal_record=True, delivered=True)\n",
+      "stderr": ""
+    },
+    "S3-model": {
+      "cwd": "research/PROTOTYPES/RT-04-01",
+      "args": [
+        "-m",
+        "unittest",
+        "-v",
+        "test_rt04_backup_outcomes"
+      ],
+      "status": 0,
+      "stdout": "",
+      "stderr": "test_a_finish_statement_does_not_establish_consumption_on_error (test_rt04_backup_outcomes.ForeignOutcomeTests.test_a_finish_statement_does_not_establish_consumption_on_error) ... ok\ntest_all_dispositions_and_pairs (test_rt04_backup_outcomes.ForeignOutcomeTests.test_all_dispositions_and_pairs) ... ok\ntest_error_after_finish_can_consume_or_retain_both_roles (test_rt04_backup_outcomes.ForeignOutcomeTests.test_error_after_finish_can_consume_or_retain_both_roles) ... ok\ntest_match_must_forward_retained_and_reconciliation_payloads (test_rt04_backup_outcomes.ForeignOutcomeTests.test_match_must_forward_retained_and_reconciliation_payloads) ... ok\ntest_uncertain_result_carries_roles_without_a_retryable_handle (test_rt04_backup_outcomes.ForeignOutcomeTests.test_uncertain_result_carries_roles_without_a_retryable_handle) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.023s\n\nOK\n"
+    },
+    "S3-native": {
+      "cwd": "research/PROTOTYPES/RT-04-01",
+      "args": [
+        "sqlite_backup_outcomes_probe.py"
+      ],
+      "status": 0,
+      "stdout": "SQLite 3.54.0\nsource ID: 2026-04-09 12:25:13 8fa8248e303219400c646a885e36dfc52eae33d83f4412e3f369b2be5373aapl\nwritable.sqlite: step=101, finish=0, source destroyed at finish, destination usable after finish\nread-only.sqlite: step=8, finish=8, source destroyed at finish, destination usable after finish\n",
+      "stderr": ""
+    },
+    "R2-R7-spg": {
+      "cwd": "research/PROTOTYPES/DEPENDENCY-GRAPH-01",
+      "args": [
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_spg_ordered_lowering",
+        "tests.test_spg_representation"
+      ],
+      "status": 0,
+      "stdout": "",
+      "stderr": "test_binding_recursion_respects_fuel_and_exact_recursion_is_unsupported (tests.test_spg_ordered_lowering.OrderedLoweringExperiment.test_binding_recursion_respects_fuel_and_exact_recursion_is_unsupported) ... ok\ntest_conditional_and_nested_call_agree_with_direct_observation (tests.test_spg_ordered_lowering.OrderedLoweringExperiment.test_conditional_and_nested_call_agree_with_direct_observation) ... ok\ntest_declared_binding_is_an_input_to_artifact_identity (tests.test_spg_ordered_lowering.OrderedLoweringExperiment.test_declared_binding_is_an_input_to_artifact_identity) ... ok\ntest_reachability_and_deterministic_artifact (tests.test_spg_ordered_lowering.OrderedLoweringExperiment.test_reachability_and_deterministic_artifact) ... ok\ntest_trace_oracle_detects_a_value_preserving_reordering (tests.test_spg_ordered_lowering.OrderedLoweringExperiment.test_trace_oracle_detects_a_value_preserving_reordering) ... ok\ntest_binding_and_exact_call_granularity (tests.test_spg_representation.TypedRepresentationExperiment.test_binding_and_exact_call_granularity) ... ok\ntest_contract_set_canonicalization_keeps_trace_order_and_multiplicity (tests.test_spg_representation.TypedRepresentationExperiment.test_contract_set_canonicalization_keeps_trace_order_and_multiplicity) ... ok\ntest_effect_order_is_observable_even_when_result_and_event_set_match (tests.test_spg_representation.TypedRepresentationExperiment.test_effect_order_is_observable_even_when_result_and_event_set_match) ... ok\ntest_equal_values_require_explicit_split_merge_or_replacement_evidence (tests.test_spg_representation.TypedRepresentationExperiment.test_equal_values_require_explicit_split_merge_or_replacement_evidence) ... ok\ntest_exported_name_changes_the_operation_where_local_parameter_name_does_not (tests.test_spg_representation.TypedRepresentationExperiment.test_exported_name_changes_the_operation_where_local_parameter_name_does_not) ... ok\ntest_invalid_or_unresolved_source_does_not_produce_a_snapshot (tests.test_spg_representation.TypedRepresentationExperiment.test_invalid_or_unresolved_source_does_not_produce_a_snapshot) ... ok\ntest_ordered_arguments_and_lazy_branches_survive_lowering (tests.test_spg_representation.TypedRepresentationExperiment.test_ordered_arguments_and_lazy_branches_survive_lowering) ... ok\ntest_selected_values_round_trip_and_source_locations_are_separate (tests.test_spg_representation.TypedRepresentationExperiment.test_selected_values_round_trip_and_source_locations_are_separate) ... ok\ntest_symmetric_recursive_values_keep_separate_managed_selections (tests.test_spg_representation.TypedRepresentationExperiment.test_symmetric_recursive_values_keep_separate_managed_selections) ... ok\ntest_two_expression_surfaces_match_structurally_and_against_a_trace_oracle (tests.test_spg_representation.TypedRepresentationExperiment.test_two_expression_surfaces_match_structurally_and_against_a_trace_oracle) ... ok\ntest_typed_recursive_calls_in_both_group_encodings (tests.test_spg_representation.TypedRepresentationExperiment.test_typed_recursive_calls_in_both_group_encodings) ... ok\n\n----------------------------------------------------------------------\nRan 16 tests in 0.057s\n\nOK\n"
+    },
+    "R3-observation": {
+      "cwd": "research/PROTOTYPES/RT-04-01",
+      "args": [
+        "-m",
+        "unittest",
+        "-v",
+        "test_rt03_rt04_cross_profile",
+        "test_rt03_differential"
+      ],
+      "status": 0,
+      "stdout": "",
+      "stderr": "test_io_trace_is_outside_rt03_a_but_explicitly_admissible_in_d (test_rt03_rt04_cross_profile.RT03RT04CrossProfileTests.test_io_trace_is_outside_rt03_a_but_explicitly_admissible_in_d) ... ok\ntest_open_effect_row_does_not_establish_rt03_d_effect_declaration (test_rt03_rt04_cross_profile.RT03RT04CrossProfileTests.test_open_effect_row_does_not_establish_rt03_d_effect_declaration) ... ok\ntest_pure_return_is_admissible_in_both_rt03_profiles_and_rt04_vectors (test_rt03_rt04_cross_profile.RT03RT04CrossProfileTests.test_pure_return_is_admissible_in_both_rt03_profiles_and_rt04_vectors) ... ok\ntest_rt03_d_observes_effect_order_but_rt04_summaries_do_not (test_rt03_rt04_cross_profile.RT03RT04CrossProfileTests.test_rt03_d_observes_effect_order_but_rt04_summaries_do_not) ... ok\ntest_acquire_failure_skips_body_and_release (test_rt03_differential.RT03DifferentialSemanticsTests.test_acquire_failure_skips_body_and_release) ... ok\ntest_both_reject_malformed_add (test_rt03_differential.RT03DifferentialSemanticsTests.test_both_reject_malformed_add) ... ok\ntest_both_reject_profile_a_effects (test_rt03_differential.RT03DifferentialSemanticsTests.test_both_reject_profile_a_effects) ... ok\ntest_both_reject_undeclared_profile_d_effects (test_rt03_differential.RT03DifferentialSemanticsTests.test_both_reject_undeclared_profile_d_effects) ... ok\ntest_cancellation_is_distinct_and_stops_all_pending_work (test_rt03_differential.RT03DifferentialSemanticsTests.test_cancellation_is_distinct_and_stops_all_pending_work) ... ok\ntest_cancellation_reason_cannot_be_confused_with_result_error (test_rt03_differential.RT03DifferentialSemanticsTests.test_cancellation_reason_cannot_be_confused_with_result_error) ... ok\ntest_conditional_evaluates_only_selected_branch (test_rt03_differential.RT03DifferentialSemanticsTests.test_conditional_evaluates_only_selected_branch) ... ok\ntest_conditional_rejects_non_boolean_condition_in_both_models (test_rt03_differential.RT03DifferentialSemanticsTests.test_conditional_rejects_non_boolean_condition_in_both_models) ... ok\ntest_file_effect_corpus_matches (test_rt03_differential.RT03DifferentialSemanticsTests.test_file_effect_corpus_matches) ... ok\ntest_generated_short_state_sequences_match (test_rt03_differential.RT03DifferentialSemanticsTests.test_generated_short_state_sequences_match) ... ok\ntest_nested_release_failures_are_reported_in_unwind_order (test_rt03_differential.RT03DifferentialSemanticsTests.test_nested_release_failures_are_reported_in_unwind_order) ... ok\ntest_nested_resources_release_in_lifo_order_on_cancellation (test_rt03_differential.RT03DifferentialSemanticsTests.test_nested_resources_release_in_lifo_order_on_cancellation) ... ok\ntest_network_effect_corpus_matches (test_rt03_differential.RT03DifferentialSemanticsTests.test_network_effect_corpus_matches) ... ok\ntest_ordered_state_effect_corpus_matches (test_rt03_differential.RT03DifferentialSemanticsTests.test_ordered_state_effect_corpus_matches) ... ok\ntest_ordinary_sequence_still_evaluates_after_result_error (test_rt03_differential.RT03DifferentialSemanticsTests.test_ordinary_sequence_still_evaluates_after_result_error) ... ok\ntest_pure_expression_corpus_matches (test_rt03_differential.RT03DifferentialSemanticsTests.test_pure_expression_corpus_matches) ... ok\ntest_release_failure_is_reported_and_resource_remains_active (test_rt03_differential.RT03DifferentialSemanticsTests.test_release_failure_is_reported_and_resource_remains_active) ... ok\ntest_reordered_effects_remain_distinguishable_in_both_models (test_rt03_differential.RT03DifferentialSemanticsTests.test_reordered_effects_remain_distinguishable_in_both_models) ... ok\ntest_resource_scope_cleanup_holds_for_both_concrete_branches (test_rt03_differential.RT03DifferentialSemanticsTests.test_resource_scope_cleanup_holds_for_both_concrete_branches) ... ok\ntest_resource_scope_releases_after_result_error (test_rt03_differential.RT03DifferentialSemanticsTests.test_resource_scope_releases_after_result_error) ... ok\ntest_resource_scope_releases_after_success_and_records_use (test_rt03_differential.RT03DifferentialSemanticsTests.test_resource_scope_releases_after_success_and_records_use) ... ok\ntest_resource_scope_releases_during_cancellation_unwind (test_rt03_differential.RT03DifferentialSemanticsTests.test_resource_scope_releases_during_cancellation_unwind) ... ok\ntest_result_propagation_matches_and_skips_following_effect (test_rt03_differential.RT03DifferentialSemanticsTests.test_result_propagation_matches_and_skips_following_effect) ... ok\ntest_result_propagation_matches_error_success_and_short_circuit (test_rt03_differential.RT03DifferentialSemanticsTests.test_result_propagation_matches_error_success_and_short_circuit) ... ok\ntest_result_propagation_rejects_non_result_item_in_both_models (test_rt03_differential.RT03DifferentialSemanticsTests.test_result_propagation_rejects_non_result_item_in_both_models) ... ok\ntest_result_propagation_success_matches (test_rt03_differential.RT03DifferentialSemanticsTests.test_result_propagation_success_matches) ... ok\n\n----------------------------------------------------------------------\nRan 30 tests in 0.003s\n\nOK\n"
+    },
+    "R8-python": {
+      "cwd": ".",
+      "args": [
+        "research/PROTOTYPES/CLI-WORKLOADS-01/run.py",
+        "--reference",
+        "python"
+      ],
+      "status": 0,
+      "stdout": "PASS T-0001-01\nPASS T-0001-02\nPASS T-0001-03\nPASS T-0002-01\nPASS T-0002-02\nPASS T-0002-03\nPASS T-0002-04\nPASS T-0002-05\nPASS T-0002-06\nPASS T-0003-01\nPASS T-0003-02\nPASS T-0003-03\nPASS T-0003-04\nPASS T-0003-05\nPASS T-0003-06\nPASS T-0003-07\nPASS T-0003-08\nPASS T-0003-09\nPASS T-0003-10\nPASS T-0003-11\nPASS T-0003-12\nPASS T-0003-13\nPASS RT-01-echo-utf8\nPASS RT-01-calc-eof\nPASS RT-01-calc-upper-bound\nPASS RT-01-calc-upper-range\nPASS RT-01-calc-lower-range\nPASS RT-01-calc-sub-overflow\nPASS RT-01-calc-mul-overflow\nPASS RT-01-calc-missing-operand\nPASS RT-01-calc-lone-sign\nPASS RT-01-calc-non-ascii\nPASS RT-01-calc-not-whitespace\nPASS RT-01-calc-embedded-nul\n34/34 passed\n",
+      "stderr": ""
+    },
+    "R8-c": {
+      "cwd": ".",
+      "args": [
+        "research/PROTOTYPES/CLI-WORKLOADS-01/run.py",
+        "--reference",
+        "c"
+      ],
+      "status": 0,
+      "stdout": "PASS T-0001-01\nPASS T-0001-02\nPASS T-0001-03\nPASS T-0002-01\nPASS T-0002-02\nPASS T-0002-03\nPASS T-0002-04\nPASS T-0002-05\nPASS T-0002-06\nPASS T-0003-01\nPASS T-0003-02\nPASS T-0003-03\nPASS T-0003-04\nPASS T-0003-05\nPASS T-0003-06\nPASS T-0003-07\nPASS T-0003-08\nPASS T-0003-09\nPASS T-0003-10\nPASS T-0003-11\nPASS T-0003-12\nPASS T-0003-13\nPASS RT-01-echo-utf8\nPASS RT-01-calc-eof\nPASS RT-01-calc-upper-bound\nPASS RT-01-calc-upper-range\nPASS RT-01-calc-lower-range\nPASS RT-01-calc-sub-overflow\nPASS RT-01-calc-mul-overflow\nPASS RT-01-calc-missing-operand\nPASS RT-01-calc-lone-sign\nPASS RT-01-calc-non-ascii\nPASS RT-01-calc-not-whitespace\nPASS RT-01-calc-embedded-nul\n34/34 passed\n",
+      "stderr": ""
+    }
+  }
+}

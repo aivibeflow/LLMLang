@@ -1,0 +1,822 @@
+[
+  {
+    "case": "POB-001",
+    "revision": 1,
+    "scope": "All lists of length 0..3 over -1,0,1.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "The result equals the integer sum of every input element.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven"
+    }
+  },
+  {
+    "case": "POB-002",
+    "revision": 1,
+    "scope": "Lists length 0..3 over -1,0,1; target in -1,0,1.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Result is -1 iff target absent; otherwise index is in bounds, matches target and no earlier index matches.",
+        "dependencies": []
+      }
+    ],
+    "route": "z3.sequence",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven"
+    }
+  },
+  {
+    "case": "POB-003",
+    "revision": 1,
+    "scope": "Lists length 0..3 over -1,0,1.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Adjacent elements are ordered and multiplicities are preserved.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven"
+    }
+  },
+  {
+    "case": "POB-004",
+    "revision": 1,
+    "scope": "Lists length 0..3 over -1,0,1; all legal endpoints.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Same length; each inside position has its mirrored original value; every outside position is unchanged.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven"
+    }
+  },
+  {
+    "case": "POB-005",
+    "revision": 1,
+    "scope": "Strictly increasing triples drawn from -2..2; single left rotation at root.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "In-order sequence equals original and all three keys are retained; rotated root is original right child.",
+        "dependencies": []
+      }
+    ],
+    "route": "z3.state",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven"
+    }
+  },
+  {
+    "case": "POB-006",
+    "revision": 1,
+    "scope": "0..3 resources with unique IDs; optional failure after acquisition; abstract cleanup trace.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Release multiset equals acquire multiset, no duplicate release, and release occurs after acquisition.",
+        "dependencies": []
+      }
+    ],
+    "route": "cleanup.trace",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven"
+    }
+  },
+  {
+    "case": "POB-007",
+    "revision": 1,
+    "scope": "Balances 0..3, amount 0..4, injected failure boolean; mathematical integers.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Failure leaves both balances unchanged; success debits and credits exactly amount without negative balances.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven"
+    }
+  },
+  {
+    "case": "POB-008",
+    "revision": 1,
+    "scope": "All operation sequences length 0..4 of enqueue 0, enqueue 1, dequeue; sequential histories only, not linearizability.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Each dequeue equals earliest unmatched enqueue or empty sentinel; final queue matches remaining items.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven"
+    }
+  },
+  {
+    "case": "POB-009",
+    "revision": 1,
+    "scope": "Three ticks, service choice at each tick; continuously pending until service; admitted traces contain service within first two ticks.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Every admitted trace completes by tick two; candidate must actually process service action.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven"
+    }
+  },
+  {
+    "case": "POB-010",
+    "revision": 1,
+    "scope": "All triples over -2..2; mathematical integers.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Left and right associated addition give the same integer result.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven"
+    }
+  },
+  {
+    "case": "POB-011",
+    "revision": 1,
+    "scope": "Public input and secret in 0..2; no read capability; pairwise comparison of secret choices.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Output is identical across paired executions differing only in secret, and equals public input.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven"
+    }
+  },
+  {
+    "case": "POB-012",
+    "revision": 1,
+    "scope": "All pairs in -8..7.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Result is exact integer for -8..7 sum or overflow marker otherwise.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven"
+    }
+  },
+  {
+    "case": "POB-013",
+    "revision": 1,
+    "scope": "Integers -2..4.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Candidate admission equals explicit accepted set {0,1,2}; at least one required witness exists.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-014",
+    "revision": 1,
+    "scope": "None and integers -1,0,1; tagged abstract values only.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Presence tag and value preserved; zero is present.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-015",
+    "revision": 1,
+    "scope": "Numerator and denominator -2..2; exact rational arithmetic.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Zero denominator returns error; nonzero denominator returns rational q with q*d=n.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-016",
+    "revision": 1,
+    "scope": "Finite integers -2..2, one call and no side effects.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Call argument nonnegative and returned result equals original input squared.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-017",
+    "revision": 1,
+    "scope": "All delivery sequences length 0..4 over IDs 0,1; lost acknowledgements modeled only by repeated delivery; single durable atomic receiver.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Final credit equals cardinality of distinct delivered IDs.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-018",
+    "revision": 1,
+    "scope": "Exact halves n/2 for n=-7..7.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Minimize exact rational distance and choose even integer on ties.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-019",
+    "revision": 1,
+    "scope": "Exactly four equally likely outcomes, all enumerated; no PRNG independence claim.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Each output has exactly half of total probability mass.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-020",
+    "revision": 1,
+    "scope": "All six interleavings of two threads, each with read then write; initial zero; atomic reference linearizes at write; sequential consistency only.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Final counter equals count of completed increment operations, two.",
+        "dependencies": []
+      }
+    ],
+    "route": "bounded.concurrency",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-021",
+    "revision": 1,
+    "scope": "IDs 0,1; enabled absent,true,false; no unknown fields in model.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "ID preserved; absence alone defaults true, explicit false stays false.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-022",
+    "revision": 1,
+    "scope": "Public and secret bits, explicit abstract observation (value, steps); no wall-clock claim.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "For every pair of secrets, observations equal (public,2).",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-023",
+    "revision": 1,
+    "scope": "Starting n=0..5; examine up to six transitions; no unbounded theorem.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Trace begins at n, ends at zero, has n transitions, every transition decreases by one.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-024",
+    "revision": 1,
+    "scope": "Integers -2..4; predicate-level correspondence only.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Source and target have identical truth tables; rejected inputs remain rejected.",
+        "dependencies": []
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-025",
+    "revision": 1,
+    "scope": "Lengths 0..3, indices -1..3; arrays contain their indices; admission 0<=i<n.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Generated index is within array bounds.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "Returned value equals requested element under the admission condition.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "typed.index",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-026",
+    "revision": 1,
+    "scope": "Operands 0..3; admission x+y<=3; modulo-4 machine result outside admission.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Result is representable in unsigned two-bit range.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "Result equals exact sum.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-027",
+    "revision": 1,
+    "scope": "Triples over 0..2; operation add/sub; admission add.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "The two groupings agree for the specified operation.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "Candidate regrouped result equals original left grouping.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-028",
+    "revision": 1,
+    "scope": "Alias flag and values 0..2; admission no alias; abstract two-cell memory.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Borrow has exclusive access to target.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "Target increments by one and other cell is unchanged.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "z3.state",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-029",
+    "revision": 1,
+    "scope": "Requested units and budget 0..3; admission n<=budget; no allocation failure other than budget.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Peak resource count does not exceed budget.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "All requested units are acquired and final live count is zero.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-030",
+    "revision": 1,
+    "scope": "Three voter bitmasks for values A and B; disjoint votes admitted under non-equivocation; no leader election or liveness claim.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Each accepted commit has at least two distinct voters.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "A and B cannot both commit.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-031",
+    "revision": 1,
+    "scope": "Nonempty periods of length 1..3 over {0,1}; admission at least one service action; fixed repeating period.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "An enabled service action in the period is handled.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "Request eventually completes on the lasso.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-032",
+    "revision": 1,
+    "scope": "Boolean synchronization edge and stale-read choice; admitted edge present; axiomatic toy model, not full hardware memory semantics.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Observed payload respects stipulated visibility constraint.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "Returned payload is initialized value one.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-033",
+    "revision": 1,
+    "scope": "Journal flag, old values 0..2, failure flag; admission journal exists; crash modeled as failure before commit.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Undo record stores exact prior value before tentative update.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "Success increments; failure restores original state.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-034",
+    "revision": 1,
+    "scope": "Validation flag, caller authorization and protected values 0..2; admission trusted check enabled.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "A granted write implies caller has authority.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "Authorized caller increments; unauthorized caller leaves protected value unchanged.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-035",
+    "revision": 1,
+    "scope": "Four valid event permutations for one enqueue and one dequeue plus two additional schedules (six total); atomic profile admitted; empty queue initially.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "A proposed linearization respects real-time precedence.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "Observed dequeue result is permitted by some legal FIFO linearization.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-036",
+    "revision": 1,
+    "scope": "Named binary64 values +0,-0,+1,-1,+inf,-inf,nan; strict profile admitted; compare NaN class, not payload.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "NaN classification and infinity signs are preserved.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "Non-NaN observations preserve exact value and sign including negative zero.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "z3.f64",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-037",
+    "revision": 1,
+    "scope": "Crash cut 0 before prepare, 1 after prepare, 2 after commit; durable protocol flag; old values 0..2; admission durable flag.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Commit marker reflects whether commit occurred.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "Recovered value equals old before commit and old+1 after commit.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-038",
+    "revision": 1,
+    "scope": "Handle/current generations 0..2, live flag; admission generation check enabled; no wraparound within model.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Admission iff live and generation matches.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "Rejected handles return absent, admitted handles return value.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-039",
+    "revision": 1,
+    "scope": "Four equiprobable pairs if independent; correlated distribution repeats (0,0),(1,1); admission independence.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Each bit marginal is uniform.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "Success mass equals 3 of 4 equally weighted outcomes.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  },
+  {
+    "case": "POB-040",
+    "revision": 1,
+    "scope": "n 0..5, per-item cost 0..3; admission cost<=2; finite count model.",
+    "obligations": [
+      {
+        "id": "O1",
+        "claim": "Scan completes exactly n iterations.",
+        "dependencies": []
+      },
+      {
+        "id": "O2",
+        "claim": "Total work <=2n.",
+        "dependencies": [
+          "O1"
+        ]
+      }
+    ],
+    "route": "boogie.scalar",
+    "controls": {
+      "reference": "bounded_pass",
+      "mutation": "disproven",
+      "alternative": "bounded_pass"
+    }
+  }
+]

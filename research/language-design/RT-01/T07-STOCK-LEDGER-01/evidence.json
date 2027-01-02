@@ -1,0 +1,263 @@
+{
+  "python": "3.12.14",
+  "runs": {
+    "contracted": {
+      "failures": [
+        "unsupported-state-contract",
+        "unsupported-state-contract",
+        "unsupported-state-contract"
+      ],
+      "identities": {
+        "construct": "eba4f885a3db3e3306dbab493107a2e6eeed16c646f1e346da96b03646514db2",
+        "construct_api": "088b0d7454128f8381964e2e56861fdd83accb3bb9730fb3eb457566afc280f3",
+        "hold": "0efd526b9678f04d49f7045d61f0fdfe99131d4d231cd676b49df76b66bc94ae",
+        "hold_api": "985f8e21f390a009d31273559c978ddb6f8bc76a79cad5a68f66814a18a9e2b4",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "release": "c2f188221650ce2933dbaf044305afade2e9538b47e567d3e135758676f0c3c4",
+        "release_api": "ef07417a65033c3ab3e2549a108c986157d9929d0cfc20368ef53c0525c1bad9",
+        "sell": "797bdc893ca2aadc4be3340408f5dd38e6910ec4456927f3073e5f5416d0b516",
+        "sell_api": "bc194399f6e1ef856ca554abcfa33696ea6c10c0654958b4771836d25abf7aa1",
+        "stock": "86c258a15b9d7692b107a597a0e4217f53c43556201ec008d9aecf3e58e19005",
+        "stock_rules": "a3efb2b6f08384c4f9ee314c3a25f066c793cfcf147672c1a25b484ae638bfcb"
+      },
+      "publication": "VerificationFailed",
+      "verifier": "UNSUPPORTED"
+    },
+    "reference": {
+      "ids": {
+        "construct": "4d886f6aa678758ea43dab6dca6e608fbef2757c893d80cb18efbbd1cd0c56b6",
+        "construct_api": "088b0d7454128f8381964e2e56861fdd83accb3bb9730fb3eb457566afc280f3",
+        "hold": "929ac8d407861c0e98cade6d33f71f3f300c6fc722d6ca0967015391e0a80dee",
+        "hold_api": "985f8e21f390a009d31273559c978ddb6f8bc76a79cad5a68f66814a18a9e2b4",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "release": "c9781687a26c1ded34e437700799887916833bc58398fc45157eb4823e249b8b",
+        "release_api": "ef07417a65033c3ab3e2549a108c986157d9929d0cfc20368ef53c0525c1bad9",
+        "sell": "1f4f159c441caf77772c2e052c582e056d93f7d188fddfe3e9f70c22cd8b1fe0",
+        "sell_api": "bc194399f6e1ef856ca554abcfa33696ea6c10c0654958b4771836d25abf7aa1",
+        "stock": "d3037fb2d53fe2ed124ecc971fa57d059a27a6f05e1a58a1b2ca4c071789d781"
+      },
+      "native": {
+        "False": {
+          "cases": 106260,
+          "expected_kinds": {
+            "hold:ok": 8855,
+            "hold:shortage": 26565,
+            "release:ok": 8855,
+            "release:shortage": 26565,
+            "sell:ok": 8855,
+            "sell:shortage": 26565
+          },
+          "first_mismatch": null,
+          "mismatches": 0,
+          "sha256": "9a13629b1d7cce8b9a9fab57015b0443617f72df5d8fab58685e75066d388898"
+        },
+        "True": {
+          "cases": 106260,
+          "expected_kinds": {
+            "hold:ok": 8855,
+            "hold:shortage": 26565,
+            "release:ok": 8855,
+            "release:shortage": 26565,
+            "sell:ok": 8855,
+            "sell:shortage": 26565
+          },
+          "first_mismatch": null,
+          "mismatches": 0,
+          "sha256": "9a13629b1d7cce8b9a9fab57015b0443617f72df5d8fab58685e75066d388898"
+        }
+      },
+      "verifier": "NO_OBLIGATIONS"
+    },
+    "sale_restock": {
+      "ids": {
+        "construct": "18b9769575b47fea0717448822e4506201910a418d7b67b919751e17c9464249",
+        "construct_api": "088b0d7454128f8381964e2e56861fdd83accb3bb9730fb3eb457566afc280f3",
+        "hold": "2bab08f9c38d097585d6b7ae7e20cd4a58e520f47785f4d5a9f5299a3d614e06",
+        "hold_api": "985f8e21f390a009d31273559c978ddb6f8bc76a79cad5a68f66814a18a9e2b4",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "release": "a93457d88a341b8b4eabf53473bee7091b24bfaac9076fee69b57ed92ca085e8",
+        "release_api": "ef07417a65033c3ab3e2549a108c986157d9929d0cfc20368ef53c0525c1bad9",
+        "sell": "a93457d88a341b8b4eabf53473bee7091b24bfaac9076fee69b57ed92ca085e8",
+        "sell_api": "bc194399f6e1ef856ca554abcfa33696ea6c10c0654958b4771836d25abf7aa1",
+        "stock": "07221bf16bd7839a5e6fb6556723c86fdff237631e12a717876102082b56d35a"
+      },
+      "native": {
+        "False": {
+          "cases": 106260,
+          "expected_kinds": {
+            "hold:ok": 8855,
+            "hold:shortage": 26565,
+            "release:ok": 8855,
+            "release:shortage": 26565,
+            "sell:ok": 8855,
+            "sell:shortage": 26565
+          },
+          "first_mismatch": {
+            "before": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "expected": [
+              0,
+              0,
+              0,
+              1,
+              1
+            ],
+            "observed": [
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            "operation": "sell",
+            "quantity": 1
+          },
+          "mismatches": 8855,
+          "sha256": "af1915eda62edb71b0940d31f4d4a1cdd27022f06661ab37032d9fae361f6601"
+        },
+        "True": {
+          "cases": 106260,
+          "expected_kinds": {
+            "hold:ok": 8855,
+            "hold:shortage": 26565,
+            "release:ok": 8855,
+            "release:shortage": 26565,
+            "sell:ok": 8855,
+            "sell:shortage": 26565
+          },
+          "first_mismatch": {
+            "before": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "expected": [
+              0,
+              0,
+              0,
+              1,
+              1
+            ],
+            "observed": [
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            "operation": "sell",
+            "quantity": 1
+          },
+          "mismatches": 8855,
+          "sha256": "af1915eda62edb71b0940d31f4d4a1cdd27022f06661ab37032d9fae361f6601"
+        }
+      },
+      "verifier": "NO_OBLIGATIONS"
+    },
+    "shortage_debits": {
+      "ids": {
+        "construct": "4b6276040cf77491c91d4652c6ef4faaa3ab0e4b78e0aaffaa96af21f9488815",
+        "construct_api": "088b0d7454128f8381964e2e56861fdd83accb3bb9730fb3eb457566afc280f3",
+        "hold": "9e151813e46ad3a5c3bdba99cb7d7d898fdd38ad15feff18404c8240c1dfc1f2",
+        "hold_api": "985f8e21f390a009d31273559c978ddb6f8bc76a79cad5a68f66814a18a9e2b4",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "release": "2a384c10106a31dbab4a8da2475c5d3f5d79f496d37c2a84bc2512754e79ce1b",
+        "release_api": "ef07417a65033c3ab3e2549a108c986157d9929d0cfc20368ef53c0525c1bad9",
+        "sell": "0c6528bd6c511e46f7b00c385087ff6f19ff0643a3a4b972dd1ce8cc1c975f2d",
+        "sell_api": "bc194399f6e1ef856ca554abcfa33696ea6c10c0654958b4771836d25abf7aa1",
+        "stock": "0435c3138e9d75c0d5e8280d6f15d790834bd64eb1b912acf368d101de391760"
+      },
+      "native": {
+        "False": {
+          "cases": 106260,
+          "expected_kinds": {
+            "hold:ok": 8855,
+            "hold:shortage": 26565,
+            "release:ok": 8855,
+            "release:shortage": 26565,
+            "sell:ok": 8855,
+            "sell:shortage": 26565
+          },
+          "first_mismatch": {
+            "before": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "expected": [
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "observed": [
+              1,
+              -1,
+              0,
+              0,
+              0
+            ],
+            "operation": "hold",
+            "quantity": 1
+          },
+          "mismatches": 26565,
+          "sha256": "d8cbc5e244b01e73a10038075ebd9ebd1a3938ccc5ccc9ae3c0527064d90901b"
+        },
+        "True": {
+          "cases": 106260,
+          "expected_kinds": {
+            "hold:ok": 8855,
+            "hold:shortage": 26565,
+            "release:ok": 8855,
+            "release:shortage": 26565,
+            "sell:ok": 8855,
+            "sell:shortage": 26565
+          },
+          "first_mismatch": {
+            "before": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "expected": [
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "observed": [
+              1,
+              -1,
+              0,
+              0,
+              0
+            ],
+            "operation": "hold",
+            "quantity": 1
+          },
+          "mismatches": 26565,
+          "sha256": "d8cbc5e244b01e73a10038075ebd9ebd1a3938ccc5ccc9ae3c0527064d90901b"
+        }
+      },
+      "verifier": "NO_OBLIGATIONS"
+    }
+  },
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T07-stock-ledger.md": "2e2baed5a2826d1b9d18298ee5502d1b4da4ead7da01dd0f7ec91560f6b2311e",
+    "research/language-design/RT-01/T07-STOCK-LEDGER-01/drive.rs": "7a358f6aa10698569e253109d1e592b9f1833bc9ffce4ceb97ade1ed2708843a",
+    "research/language-design/RT-01/T07-STOCK-LEDGER-01/run.py": "3d66191d278e279cf5019dd31fd2ad97ea8873c3bc0efbfaa9882a9a84f4c168"
+  },
+  "states": 1771
+}

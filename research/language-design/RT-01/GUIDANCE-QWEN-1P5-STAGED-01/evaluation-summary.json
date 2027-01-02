@@ -1,0 +1,102 @@
+{
+  "arms": {
+    "staged": {
+      "cases": 8,
+      "elapsed_ms_per_accepted": 10855.614137,
+      "guidance_round_trips": 64,
+      "logit_requests": 67,
+      "native_calls": 59,
+      "native_positions": 1715,
+      "native_wall_ns": 42138423127,
+      "process_cpu_ns": 169006468513,
+      "verdicts": {
+        "accepted": 4,
+        "dependent": 0,
+        "edit-refused": 0,
+        "infrastructure": 0,
+        "shape": 0,
+        "stale": 4
+      },
+      "visible_output_tokens": 78,
+      "wall_ns": 43422456548
+    },
+    "whole": {
+      "cases": 8,
+      "elapsed_ms_per_accepted": 10589.77159675,
+      "guidance_round_trips": 16,
+      "logit_requests": 35,
+      "native_calls": 35,
+      "native_positions": 1707,
+      "native_wall_ns": 41563202276,
+      "process_cpu_ns": 166186986895,
+      "verdicts": {
+        "accepted": 4,
+        "dependent": 0,
+        "edit-refused": 0,
+        "infrastructure": 0,
+        "shape": 0,
+        "stale": 4
+      },
+      "visible_output_tokens": 78,
+      "wall_ns": 42359086387
+    }
+  },
+  "both_accepted": [
+    "e101",
+    "e103",
+    "e104",
+    "e108"
+  ],
+  "common_setup_wall_ns": 1233218317,
+  "controls_case_count": 8,
+  "pair_mean_task_delta": 0,
+  "paired_family_resample_range_95": [
+    0.0,
+    0.0
+  ],
+  "pairs": [
+    [
+      "e101",
+      "label",
+      0
+    ],
+    [
+      "e102",
+      "format",
+      0
+    ],
+    [
+      "e103",
+      "ceiling",
+      0
+    ],
+    [
+      "e104",
+      "window",
+      0
+    ],
+    [
+      "e105",
+      "format",
+      0
+    ],
+    [
+      "e106",
+      "label",
+      0
+    ],
+    [
+      "e107",
+      "window",
+      0
+    ],
+    [
+      "e108",
+      "ceiling",
+      0
+    ]
+  ],
+  "phase": "evaluation",
+  "qualification_wall_ns": 12179915957,
+  "qualified": null
+}

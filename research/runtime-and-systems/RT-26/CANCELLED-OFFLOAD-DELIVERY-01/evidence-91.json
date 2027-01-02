@@ -1,0 +1,550 @@
+{
+  "baseline": "cb892961ffb18600f0ce3cfc7f08d733d96b3e1b",
+  "build": {
+    "artifact": {
+      "bytes": 514872,
+      "sha256": "1bced718c41009cb29cda0824c22b48a015f78765c5441e3a167d429d268b67e"
+    },
+    "build_status": "unchecked",
+    "built_snapshot": "e73fd46b00ef6abd1a69be2b7b51e9dd8d95a00150e4661986a912aeee872b4c",
+    "builtin_snapshot": "653a76be6cbb731098331ae3c57d3ea7941c3ef2c8edc796f8c5fdfa9fe0b523",
+    "declared_assumptions": [
+      "offload_cancel_budget_control",
+      "offload_cancel_budget_receive"
+    ],
+    "observer_archive": {
+      "bytes": 11234,
+      "sha256": "374bffd0e8a51dbb46d4a282b2ac428686311ba8120f382c0087988f3d9fc2fe"
+    },
+    "records": {
+      "ctl": {
+        "canonicalBody": "{ offload_budget::control_c(operation, value) }",
+        "implementation": "37471fea8765fdd1df4b4f4f061d867917b1dc52ad8ed2d432731ac82afff77c"
+      },
+      "dispose": {
+        "canonicalBody": "{ let _ = offload_budget::ctl(9i32, self.tag); }",
+        "implementation": "977d796213fa208011c307260274b433b6e7e35dc5c75fcb9bfebc65a66a95ad"
+      },
+      "main": {
+        "canonicalBody": "{\n    let mode = offload_budget::ctl(0i32, 0i32);\n    if mode < 0i32 { return 1i32; }\n    let worker_control = builtin::task_cancel_new();\n    let peer_control = builtin::task_cancel_new();\n    let Some(pair) = builtin::task_run_cancellable_pair_i64(\n        &worker_control, offload_budget::worker(), &peer_control, offload_budget::peer(&worker_control, mode)\n    ) else { return 2i32; };\n    if pair.second != Some(25i64) { return 3i32; }\n    let published = match pair.first {\n        Some(receipt) if mode < 2i32 && receipt > 0i64 => receipt as I32,\n        None if mode >= 2i32 => -1i32,\n        _ => return 4i32,\n    };\n    if offload_budget::ctl(11i32, published) != 0i32 { return 5i32; }\n    0i32\n}",
+        "implementation": "50f7874278de1aa1f3295901ead0b729eb3d564f0d193e277f4d1c814f010dc9"
+      },
+      "peer": {
+        "canonicalBody": "{\n    while offload_budget::ctl(2i32, 0i32) == 0i32 { builtin::task_yield().await; }\n    let Some(completion) = builtin::task_completion(target) else { return -3i64; };\n    if offload_budget::ctl(3i32, 3i32) != 0i32 { return -4i64; }\n    let accepted = if mode >= 2i32 { builtin::task_cancel(target) } else { false };\n    if accepted != (mode >= 2i32) { return -5i64; }\n    let _ = offload_budget::ctl(4i32, if accepted { 1i32 } else { 0i32 });\n    builtin::task_yield().await;\n    let pending = if builtin::task_completion_is_ready(&completion) { 1i32 } else { 0i32 };\n    if offload_budget::ctl(5i32, pending) != 0i32 { return -6i64; }\n    if offload_budget::ctl(3i32, 3i32) != 0i32 { return -7i64; }\n    let _ = offload_budget::ctl(6i32, 0i32);\n    builtin::task_completion_wait(&completion).await;\n    if !builtin::task_completion_is_ready(&completion) { return -8i64; }\n    let _ = offload_budget::ctl(10i32, 1i32);\n    25i64\n}",
+        "implementation": "8f83b8cd518af28431b065046a92906d919e5e064fa287a283025412f932b642"
+      },
+      "receive": {
+        "canonicalBody": "{ offload_budget::receive_c(invocation) as I64 }",
+        "implementation": "d17a8f19983b075b477090158dc97095238c760475f7d22a8e0e80ebff425f7e"
+      },
+      "worker": {
+        "canonicalBody": "{ let witness = Record_ddec95075283993a45f17211bf2e941c37228a3260501bc28950e4f4e48062d8 { tag : 17i32 } ; let _ = offload_budget :: ctl (1i32 , witness . tag) ; let invocation = witness . tag ; let receipt = match builtin :: task_offload_i64 (move | | offload_budget :: receive (invocation)) . await { Some (receipt) if receipt . errno == 0i32 => receipt . value , _ => return - 2i64 , } ; if witness . tag != 17i32 { return - 3i64 ; } let _ = offload_budget :: ctl (8i32 , receipt as I32) ; receipt }",
+        "implementation": "6ec998ded7d2bc03b7a90a7df3ff4a2323911f0e10e8cea3890a5fccb1d53555"
+      }
+    },
+    "reimport_snapshot": "e73fd46b00ef6abd1a69be2b7b51e9dd8d95a00150e4661986a912aeee872b4c",
+    "snapshot": "e73fd46b00ef6abd1a69be2b7b51e9dd8d95a00150e4661986a912aeee872b4c",
+    "verify_status": "ASSUMPTIONS_RECORDED",
+    "witness_type": "ddec95075283993a45f17211bf2e941c37228a3260501bc28950e4f4e48062d8"
+  },
+  "cases": {
+    "0": {
+      "independent": {
+        "available": 3,
+        "cancelled": false,
+        "confirmed_spending": 2,
+        "copied_bytes": 2,
+        "delivered_bytes": 2,
+        "host_threads": 2,
+        "mode": 0,
+        "observer_cpu_brackets": 1,
+        "provider_status": "settled_once",
+        "queue_dequeue_minus_delivery": 0,
+        "read_calls": 1,
+        "represented_logical_overshoot": 0,
+        "reservation": 0,
+        "transport_bytes": 2
+      },
+      "observed": {
+        "ack": 0,
+        "competition": [
+          [
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0
+          ]
+        ],
+        "copied": 2,
+        "cpu_ns": [
+          165908,
+          172735
+        ],
+        "delivered": 4342018,
+        "dequeued": 2,
+        "events": [
+          [
+            0,
+            915564
+          ],
+          [
+            1,
+            915564
+          ],
+          [
+            2,
+            915565
+          ],
+          [
+            3,
+            915564
+          ],
+          [
+            4,
+            915564
+          ],
+          [
+            5,
+            915564
+          ],
+          [
+            3,
+            915564
+          ],
+          [
+            6,
+            915564
+          ],
+          [
+            7,
+            915565
+          ],
+          [
+            8,
+            915564
+          ],
+          [
+            9,
+            915564
+          ],
+          [
+            10,
+            915564
+          ],
+          [
+            11,
+            915564
+          ]
+        ],
+        "final_credit": [
+          0,
+          2,
+          3
+        ],
+        "mode": 0,
+        "payload": 2,
+        "prior_credit": [
+          3,
+          0
+        ],
+        "reads": 1,
+        "settlement": [
+          -10,
+          -11,
+          2,
+          -12
+        ],
+        "task_terminal": 4342018,
+        "worker_word": 4342018
+      },
+      "process_exit": 0
+    },
+    "1": {
+      "independent": {
+        "available": 2,
+        "cancelled": false,
+        "confirmed_spending": 3,
+        "copied_bytes": 3,
+        "delivered_bytes": 3,
+        "host_threads": 2,
+        "mode": 1,
+        "observer_cpu_brackets": 1,
+        "provider_status": "settled_once",
+        "queue_dequeue_minus_delivery": 4,
+        "read_calls": 1,
+        "represented_logical_overshoot": 0,
+        "reservation": 0,
+        "transport_bytes": 7
+      },
+      "observed": {
+        "ack": 0,
+        "competition": [
+          [
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0
+          ]
+        ],
+        "copied": 3,
+        "cpu_ns": [
+          105147,
+          109976
+        ],
+        "delivered": 1128415491,
+        "dequeued": 7,
+        "events": [
+          [
+            0,
+            915567
+          ],
+          [
+            1,
+            915567
+          ],
+          [
+            2,
+            915568
+          ],
+          [
+            3,
+            915567
+          ],
+          [
+            4,
+            915567
+          ],
+          [
+            5,
+            915567
+          ],
+          [
+            3,
+            915567
+          ],
+          [
+            6,
+            915567
+          ],
+          [
+            7,
+            915568
+          ],
+          [
+            8,
+            915567
+          ],
+          [
+            9,
+            915567
+          ],
+          [
+            10,
+            915567
+          ],
+          [
+            11,
+            915567
+          ]
+        ],
+        "final_credit": [
+          0,
+          3,
+          2
+        ],
+        "mode": 1,
+        "payload": 7,
+        "prior_credit": [
+          3,
+          0
+        ],
+        "reads": 1,
+        "settlement": [
+          -10,
+          -11,
+          3,
+          -12
+        ],
+        "task_terminal": 1128415491,
+        "worker_word": 1128415491
+      },
+      "process_exit": 0
+    },
+    "2": {
+      "independent": {
+        "available": 2,
+        "cancelled": true,
+        "confirmed_spending": 0,
+        "copied_bytes": 2,
+        "delivered_bytes": 0,
+        "host_threads": 2,
+        "mode": 2,
+        "observer_cpu_brackets": 1,
+        "provider_status": "pending_delivery",
+        "queue_dequeue_minus_delivery": 2,
+        "read_calls": 1,
+        "represented_logical_overshoot": 0,
+        "reservation": 3,
+        "transport_bytes": 2
+      },
+      "observed": {
+        "ack": 1,
+        "competition": [
+          [
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0
+          ]
+        ],
+        "copied": 2,
+        "cpu_ns": [
+          105647,
+          110368
+        ],
+        "delivered": -1,
+        "dequeued": 2,
+        "events": [
+          [
+            0,
+            915570
+          ],
+          [
+            1,
+            915570
+          ],
+          [
+            2,
+            915571
+          ],
+          [
+            3,
+            915570
+          ],
+          [
+            4,
+            915570
+          ],
+          [
+            5,
+            915570
+          ],
+          [
+            3,
+            915570
+          ],
+          [
+            6,
+            915570
+          ],
+          [
+            7,
+            915571
+          ],
+          [
+            9,
+            915570
+          ],
+          [
+            10,
+            915570
+          ],
+          [
+            11,
+            915570
+          ]
+        ],
+        "final_credit": [
+          3,
+          0,
+          2
+        ],
+        "mode": 2,
+        "payload": 2,
+        "prior_credit": [
+          3,
+          0
+        ],
+        "reads": 1,
+        "settlement": [
+          -10,
+          -11,
+          -13,
+          -13
+        ],
+        "task_terminal": -1,
+        "worker_word": 4342018
+      },
+      "process_exit": 0
+    },
+    "3": {
+      "independent": {
+        "available": 2,
+        "cancelled": true,
+        "confirmed_spending": 0,
+        "copied_bytes": 3,
+        "delivered_bytes": 0,
+        "host_threads": 2,
+        "mode": 3,
+        "observer_cpu_brackets": 1,
+        "provider_status": "pending_delivery",
+        "queue_dequeue_minus_delivery": 7,
+        "read_calls": 1,
+        "represented_logical_overshoot": 0,
+        "reservation": 3,
+        "transport_bytes": 7
+      },
+      "observed": {
+        "ack": 1,
+        "competition": [
+          [
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0
+          ]
+        ],
+        "copied": 3,
+        "cpu_ns": [
+          221094,
+          226720
+        ],
+        "delivered": -1,
+        "dequeued": 7,
+        "events": [
+          [
+            0,
+            915573
+          ],
+          [
+            1,
+            915573
+          ],
+          [
+            2,
+            915574
+          ],
+          [
+            3,
+            915573
+          ],
+          [
+            4,
+            915573
+          ],
+          [
+            5,
+            915573
+          ],
+          [
+            3,
+            915573
+          ],
+          [
+            6,
+            915573
+          ],
+          [
+            7,
+            915574
+          ],
+          [
+            9,
+            915573
+          ],
+          [
+            10,
+            915573
+          ],
+          [
+            11,
+            915573
+          ]
+        ],
+        "final_credit": [
+          3,
+          0,
+          2
+        ],
+        "mode": 3,
+        "payload": 7,
+        "prior_credit": [
+          3,
+          0
+        ],
+        "reads": 1,
+        "settlement": [
+          -10,
+          -11,
+          -13,
+          -13
+        ],
+        "task_terminal": -1,
+        "worker_word": 1128415491
+      },
+      "process_exit": 0
+    }
+  },
+  "files": {
+    "bodies.json": {
+      "bytes": 2836,
+      "sha256": "63cf076397bd613e3537bc01541ad6df0764e79870694bce2c82286591fb40e5"
+    },
+    "check.py": {
+      "bytes": 10329,
+      "sha256": "c78847b3f46413f9fb60340426c63b72423131a41b362cc9c0f9eb51b248c273"
+    },
+    "protocol.json": {
+      "bytes": 2711,
+      "sha256": "22cacbe224b423c6184b751563437e1ff4334f5f0e304de38877c82087e0e35a"
+    },
+    "provider.c": {
+      "bytes": 5739,
+      "sha256": "2f7bbf9fe0e550cb2c95ce69e1b74f994aa9079d4335bc6dfee20fee350de370"
+    }
+  },
+  "pinned_inputs": {
+    "draft/build/server/atomic_builtins.py": "d7f5acb62a50123feba62081994fd10be06ee018d1fb166b8de5ca65e5f42917",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/build/server/tests/associated_operations_target.py": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d"
+  },
+  "tools": {
+    "gcc": "cc (Debian 14.2.0-19) 14.2.0",
+    "host_arch": "x86_64",
+    "kernel": "6.18.64",
+    "python": "3.12.14",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "server": {
+      "bytes": 212418440,
+      "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+    }
+  }
+}

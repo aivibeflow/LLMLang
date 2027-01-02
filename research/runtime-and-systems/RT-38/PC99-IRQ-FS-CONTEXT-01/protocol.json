@@ -1,0 +1,48 @@
+{
+  "archive_sha256": "8cb77d4b4966874c51083d120d6ad39c98d62fa684f709ec3ff478b9fb1d05ae",
+  "baseline": "d2f666da4f4bb7cb84c3a8be6277c52367cf7df6",
+  "cases": [
+    "user-write-own-fs-base",
+    "same-width-user-no-op"
+  ],
+  "checks": {
+    "control": "Replace only the equal-width user WRFSBASE opcode with NOP. Kernel may still perform ordinary timer FS save/restore and return; require zero computed base and no FS dereference of zero. Compare machine scopes separately.",
+    "linked": "Pin CR4.FSGSBASE-enabled default profile, fixed stock ELFs, linked RDFSBASE, FS slot store, same-slot restore load and WRFSBASE, the prior timer vector and IRETQ. Derive the TCB displacement from the actual store and restore pair.",
+    "ordinary": "User writes its own aligned file-backed address to FS base and reaches a safe probe. Observe ordinary vector 157. At kernel RDFSBASE -> exact store check the independently decoded register and new saved word. At restore WRFSBASE check same TCB identity and word. Follow IRETQ and read the user RDFSBASE output and FS-relative marker from its own bytes.",
+    "reject": "Reject forged slot displacement, changing saved base, wrong restored value and mismatched user marker in separately audited copies."
+  },
+  "criterion": "c3",
+  "id": "RT38-PC99-IRQ-FS-CONTEXT-01",
+  "inputs": {
+    "PC99-TWO-READY-QUEUE-01/check.py": "8bdb82346fd39c7bbc53a813ec1e0628a9176890df8ca308e421f0fd1c141896",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "SEL4-X64-BOCHS-YIELD-01/check.py": "ac5d30fdd47a460047763c73bf58cffa7688c3791d8bcf1840dd9d413aad42f2",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b",
+    "SEL4-X64-PC99-TIMER-IRQ-01/check.py": "9edf9fe7d57ea2d6b37452fb39782c0e25ec8e61eb695dcf51c07530804f8079",
+    "SEL4-X64-PC99-TIMER-IRQ-01/evidence.json": "0a07c99573e44254321fd32b26cd0c0a22359b555de85fe9a124c34a21622ddb",
+    "SEL4-X64-XSAVE-BOOT-01/default-configuration.json": "de38b811b933afb97d86d2ae48521a41126e59e99bec9c1b606c44f59645e6ce",
+    "SEL4-X64-YIELD-DISPATCH-01/check.py": "664ac8a0c179b7d2374199a9ed23898913f8b43f6eb3c3c6be4b114c51a98bec"
+  },
+  "limits": "One natural APIC timer IRQ after stock user entry on two exact single-core Bochs images per variant. FS only, one user task, no fault, other registers, other addresses, debugger writes, attack or physical conformance. No model closure.",
+  "profiles": [
+    "upstream-default",
+    "fastpath-disabled"
+  ],
+  "question": "Does a stock PC99 timer IRQ save an application\u2019s own nonzero FS base to the current TCB, restore it in the linked return path, and preserve the first ordinary post-IRQ FS-relative read?",
+  "source_blobs": {
+    "include/arch/x86/arch/64/mode/machine.h": "19f031e5b7b047bb5833c4ec91c3dad3d9effe65",
+    "include/arch/x86/arch/64/mode/machine/registerset.h": "a84cdb495abcd7506582a2aa0e71f21b92b24adf",
+    "include/arch/x86/arch/kernel/traps.h": "4b0ee0996bf4151b2a138d65153522396282c058",
+    "include/arch/x86/arch/machine.h": "f0deb3cc40b769ad7b08333a1035928086d26295",
+    "include/plat/pc99/plat/machine.h": "aebcb55106763afedbe80b0cd22ccfd71952f24d",
+    "src/arch/x86/64/c_traps.c": "0f4b5e73c024b6b04f779973bbe959dadc5f4ba4",
+    "src/arch/x86/64/head.S": "f489757fbd8e33971ad5965c4f40f5489b7b3ff0",
+    "src/arch/x86/64/traps.S": "7bcc07f2ab07af6aa83866ef0b733c86c98b91b4",
+    "src/arch/x86/c_traps.c": "99ffc2a61c1afaea7e781458570840b1775f9af4"
+  },
+  "study": "x64-m1-machine-model",
+  "tree_sha256": "9e5ba7946aa633c1b7af41f2c2e48714c8cd6bde216fe1fdf13c5775ef747143",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

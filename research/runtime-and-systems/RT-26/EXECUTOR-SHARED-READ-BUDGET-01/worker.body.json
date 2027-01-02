@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    if read_budget::event(2i32) != 0i32 { return -1i64; }\n    while read_budget::event(0i32) != 2i32 {}\n    if builtin::task_current_cancel_requested() != Some(true) { return -2i64; }\n    read_budget::event(6i32) as I64\n}"
+}

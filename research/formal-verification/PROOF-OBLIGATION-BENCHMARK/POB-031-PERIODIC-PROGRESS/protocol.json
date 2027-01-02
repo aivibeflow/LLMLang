@@ -1,0 +1,32 @@
+{
+  "id": "POB-031-PERIODIC-PROGRESS",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "341e984f3976185cbcd00f98bedc462025aeb7d9",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "case": "cases/POB-031.json",
+  "case_sha256": "8bdf3f0f4a1cd29d3d3da05015faf78e6acaee0566b748cd1bebe6239dbea6a2",
+  "question": "Does ordinary exact scalar admission establish the service observation and correct recurring phase needed to compose finite conditional completion for every POB-031 lasso?",
+  "domain": "Period lengths 1..3 with binary action digits, initial phase=0 and pending=1, repeated exact fixed period. 14 logical periods with 11 admitted and three outside the service premise. 24 padded carrier periods, every padding variation, 96 legal carrier states including both values of pending.",
+  "encoding": "Transition encodes 4*next_phase+2*handled+pending_after. Alternate closed period projection returns first service index plus one or zero for an all-idle period.",
+  "variants": {
+    "step": "Advance to the next phase, wrapping at n. Handle service iff current phase is enabled and a request is pending. Once handled, request remains complete.",
+    "ignore": "Original benchmark mutation. Advance phase normally and ignore all service actions.",
+    "stall": "Orthogonal comparison. Decide service from supplied phase and pending exactly like reference, but do not advance phase. This attacks phase evidence without changing local service handling.",
+    "locate": "Historical alternative: first service index via direct selection with zero for no service."
+  },
+  "ordinary": "Use the same exact step contract for step, ignore and stall, with a separate complete located-index contract for locate. Capture body and public-refinement obligations, required publication, inspected subject pins and exact submitted backend inputs.",
+  "composition": "Decode and independently compare each native and emitted scalar step over all legal carrier states. Starting at (0,pending), repeat decoded observed steps until the exact finite state recurs. A recurrence while still pending establishes the negative under the fixed abstract cycle. Compare first native service timestamp and direct locate projection for every period. Record out-of-assumption all-idle cases separately.",
+  "falsifiers": [
+    "Strong ordinary admission of either fault, unexpected ordinary refusal of a positive candidate, or unbound step proof.",
+    "A handled event with no enabled pending action, a wrong next phase, incorrect completion witness, or padding dependence.",
+    "An admitted reference lasso fails to complete, or the rejected stall mutation preserves complete phase behavior.",
+    "Any physical/runtime scheduler liveness claim derived from supplied periods."
+  ],
+  "limits": "Finite synthetic fixed periodic inputs only. No statement about host scheduling fairness, deadlines, unbounded provider behavior or dynamic arrivals.",
+  "hash_seeds": [
+    37,
+    91
+  ]
+}

@@ -1,0 +1,431 @@
+{
+  "baseline": "e21fd5b8690515908a767a659b11231f942bf879",
+  "git": {
+    "alternate_commit": "ce0cd0dda25a51dca1dbd8211531ad06baaaa0fe",
+    "alternate_has_same_tree": true,
+    "alternate_parent": "7abec9fe4427817c16bf95c563b08e0c8ae2ee78",
+    "both_range_routes_accept_equal_contents": true,
+    "commits": {
+      "1": "cbcc4dd93625c0f31f40e301339cd31738d0cba5",
+      "2": "88fc2107ace14390b795888307c6c3cdbc15f47d",
+      "3": "08e92843c7345a6322fd598cfdeb3648a77719c6"
+    },
+    "trees": {
+      "1": "1497282197bc1053acdb83f8919d8c7db0b44c09",
+      "2": "dc19fb3d11ad077c1fd98f84afc68637011d6641",
+      "3": "a9e9a287172933c5d62c00fddce5df72787f67d4"
+    },
+    "wrong_parent_is_refused": true
+  },
+  "observations": {
+    "1": {
+      "profile": "v15",
+      "reimported_snapshot": "2b4efaf5d6a9c3c9dfb1828f7b05177f0e343e5e667ad862f197dbc1e674145f",
+      "rows": {
+        "bindings": {
+          "candidate_sha256": "3db5e7a28a57795a26db5a0ea604a01b47d3508182b9597238e605b34813340b",
+          "count": 1,
+          "dump_sha256": "bca8391b8e5a7c3fcdd596fac1436d00cf1386075c3dc7ef7da74bf6377f243f",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "4976b3b0bcbcdccd8ffbe93b4a27290c74b4696e5b2530abc59e4e7c190038f0",
+          "protobuf_type": "llmlang.spg.storage.v7.BindingRecord"
+        },
+        "constants": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.ConstantRecord"
+        },
+        "contract_rules": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.ContractRuleRecord"
+        },
+        "contracts": {
+          "candidate_sha256": "dc0b541d5fb3f7f56b060cd23f0e103cecd77b425ec30c47846ce27319097be0",
+          "count": 1,
+          "dump_sha256": "cbfa5e0934ff3fea2467f7d9683cdd2cdd21e2cc97456b57a1e48846c2307496",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "52a9bd8b83993c40846638c013425fdb2892dbad79f3ae085970e332ed1daa14",
+          "protobuf_type": "llmlang.spg.storage.v7.ContractRecord"
+        },
+        "exports": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.ExportRecord"
+        },
+        "function_signatures": {
+          "candidate_sha256": "d9a2aec8d4d802853f6b6130ad1ad1f69d44d86aff114f2c77cc1ec036be0b92",
+          "count": 1,
+          "dump_sha256": "b0f5e865bc8482a3de8c6f2871ec228dcd96d669f9c777ac8a1d7cad9ccbf226",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "ed71370db89a8fb049d86a1844fa90340493cde72100b97bb047857d36b2e880",
+          "protobuf_type": "llmlang.spg.storage.v7.FunctionSignatureRecord"
+        },
+        "functions": {
+          "candidate_sha256": "6089dfe197ec58739b43633ba7fbe21cd2425f44ab0710d0203731750ceccc19",
+          "count": 1,
+          "dump_sha256": "7a04d91feac6c580b7613ebf121d0057a4bc606022605d4dc33daf5cfc96b657",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "11ef84b61803cd72601f441f0a3929eceb9a659b31bc35225ee38c7805a84d85",
+          "protobuf_type": "llmlang.spg.storage.v7.FunctionRecord"
+        },
+        "interfaces": {
+          "candidate_sha256": "46fea974318bef5dceb1c51546a0a6af51707d34a5792ddbed54afd8a2156e9b",
+          "count": 1,
+          "dump_sha256": "acd467799b932c8fefb665be2b059a62f26f8d2480b89ba8d15a54a12f555465",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "24bb0518cdc5887a168a6f31ab6b25538601b372d4e6df8b1dcedf33524dee01",
+          "protobuf_type": "llmlang.spg.storage.v7.InterfaceRecord"
+        },
+        "structure_bindings": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.StructureBindingRecord"
+        },
+        "structure_layouts": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.StructureLayoutRecord"
+        },
+        "structure_types": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.StructureTypeRecord"
+        },
+        "structures": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.StructureRecord"
+        },
+        "verification_obligations": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.VerificationObligationRecord"
+        },
+        "verification_runs": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.VerificationRunRecord"
+        },
+        "versions": {
+          "candidate_sha256": "ac928c8c4dd850a0eb75cf17a8c93cab930fba3bf3f373d48fa73244ebd4da57",
+          "count": 1,
+          "dump_sha256": "b02807a8d97cfede117c0873994655ca4fe11c6485f9e49d294061109132d0e6",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "85302fa59cc0be7b7170860d7c828a538eb9cb58f0aed9f3cb7c5ec01f703446",
+          "protobuf_type": "llmlang.spg.storage.v7.VersionRecord"
+        }
+      },
+      "selection": {
+        "binding_hash": "dc0e6d5c2460152ca55f67176c62b5c8006c7bad66b3aefef2396f2b3be22663",
+        "binding_key": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a:c1f08e149c7e646968cb056e0b6f3c0cd08bf1afc124adfccb7b79fbe4a9c82e::",
+        "implementation": "86e0fb17e08679a3425292acb20b1833146f104eca62ea04583eb85f3649b4fd",
+        "version": "1",
+        "version_key": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      }
+    },
+    "2": {
+      "profile": "v15",
+      "reimported_snapshot": "b8754f1b202614811b62618c022221607cebef823d12911905643d36094fb02e",
+      "rows": {
+        "bindings": {
+          "candidate_sha256": "fa2e341918e3ef1f2ff62792274fe079220d2eaae97400c2d0d53bab0221bdb7",
+          "count": 1,
+          "dump_sha256": "e58204fab08bcbf89d6a455401d75e917c1701b19d16870502dc8969a4e48800",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "a4fc62f0da115c5f501423bddb6c58b0382c5e3512d41e7ac41e99a4675b7ae0",
+          "protobuf_type": "llmlang.spg.storage.v7.BindingRecord"
+        },
+        "constants": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.ConstantRecord"
+        },
+        "contract_rules": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.ContractRuleRecord"
+        },
+        "contracts": {
+          "candidate_sha256": "dc0b541d5fb3f7f56b060cd23f0e103cecd77b425ec30c47846ce27319097be0",
+          "count": 1,
+          "dump_sha256": "cbfa5e0934ff3fea2467f7d9683cdd2cdd21e2cc97456b57a1e48846c2307496",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "52a9bd8b83993c40846638c013425fdb2892dbad79f3ae085970e332ed1daa14",
+          "protobuf_type": "llmlang.spg.storage.v7.ContractRecord"
+        },
+        "exports": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.ExportRecord"
+        },
+        "function_signatures": {
+          "candidate_sha256": "d9a2aec8d4d802853f6b6130ad1ad1f69d44d86aff114f2c77cc1ec036be0b92",
+          "count": 1,
+          "dump_sha256": "b0f5e865bc8482a3de8c6f2871ec228dcd96d669f9c777ac8a1d7cad9ccbf226",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "ed71370db89a8fb049d86a1844fa90340493cde72100b97bb047857d36b2e880",
+          "protobuf_type": "llmlang.spg.storage.v7.FunctionSignatureRecord"
+        },
+        "functions": {
+          "candidate_sha256": "44641a32f785ae70db4236fa8d9f73accc3299ed8b32a854d50ca19adc8b1ed1",
+          "count": 2,
+          "dump_sha256": "2cfd598cc4433884eccae1a283bbd013b059916d90fd49d370693abca57e1ab5",
+          "max_lookup_entries": 2,
+          "old_index_sha256": "59120827cf93383b1c133ac775eefaa40de2b0ddb113dab2f3edaaecf7980b43",
+          "protobuf_type": "llmlang.spg.storage.v7.FunctionRecord"
+        },
+        "interfaces": {
+          "candidate_sha256": "46fea974318bef5dceb1c51546a0a6af51707d34a5792ddbed54afd8a2156e9b",
+          "count": 1,
+          "dump_sha256": "acd467799b932c8fefb665be2b059a62f26f8d2480b89ba8d15a54a12f555465",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "24bb0518cdc5887a168a6f31ab6b25538601b372d4e6df8b1dcedf33524dee01",
+          "protobuf_type": "llmlang.spg.storage.v7.InterfaceRecord"
+        },
+        "structure_bindings": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.StructureBindingRecord"
+        },
+        "structure_layouts": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.StructureLayoutRecord"
+        },
+        "structure_types": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.StructureTypeRecord"
+        },
+        "structures": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.StructureRecord"
+        },
+        "verification_obligations": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.VerificationObligationRecord"
+        },
+        "verification_runs": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.VerificationRunRecord"
+        },
+        "versions": {
+          "candidate_sha256": "75a58ffe2434b75988484a53ee309d0c622ed9f1a3957e685fc2e96a97d1abd8",
+          "count": 1,
+          "dump_sha256": "f5f9f4c014b42f7b785fc724eb1a907cdbbb6e750a61cad1f7d84a1ac7a36ee7",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "4aea0727eb78dbc5d550997ebd5a0a156d8d7766ff3952059b4734796a37153b",
+          "protobuf_type": "llmlang.spg.storage.v7.VersionRecord"
+        }
+      },
+      "selection": {
+        "binding_hash": "6bd708150e8f0163c57dc94c56d129ded843c9647ddb39f0ffaf1bb530a91a93",
+        "binding_key": "959b7fa6ad9fd561c5ac4acdd8c85939cfb01f5c56ae64fbb451faa01d535b93:c1f08e149c7e646968cb056e0b6f3c0cd08bf1afc124adfccb7b79fbe4a9c82e::",
+        "implementation": "5c55a2cdc1f8a8efbb1a30abfc488bfc62568eab76cf9467cace183862fa7cf6",
+        "version": "2",
+        "version_key": "959b7fa6ad9fd561c5ac4acdd8c85939cfb01f5c56ae64fbb451faa01d535b93"
+      }
+    },
+    "3": {
+      "profile": "v15",
+      "reimported_snapshot": "a9154efbc6e7f5a883f24d144d5f9d313df0afa867177522efd89c69004861fc",
+      "rows": {
+        "bindings": {
+          "candidate_sha256": "b1d0c561aee3196a9a211f65490b5dc7d3aad8263de968bca623794b1cc274bd",
+          "count": 1,
+          "dump_sha256": "674d85b48fd71b55d02ff4936a5710720f65d1ea1870bed6ec240c6b9695d482",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "b33db85d8f0cbfe5c30d857704edb11655e92593d05a77536b5a91b9d6da8498",
+          "protobuf_type": "llmlang.spg.storage.v7.BindingRecord"
+        },
+        "constants": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.ConstantRecord"
+        },
+        "contract_rules": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.ContractRuleRecord"
+        },
+        "contracts": {
+          "candidate_sha256": "dc0b541d5fb3f7f56b060cd23f0e103cecd77b425ec30c47846ce27319097be0",
+          "count": 1,
+          "dump_sha256": "cbfa5e0934ff3fea2467f7d9683cdd2cdd21e2cc97456b57a1e48846c2307496",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "52a9bd8b83993c40846638c013425fdb2892dbad79f3ae085970e332ed1daa14",
+          "protobuf_type": "llmlang.spg.storage.v7.ContractRecord"
+        },
+        "exports": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.ExportRecord"
+        },
+        "function_signatures": {
+          "candidate_sha256": "d9a2aec8d4d802853f6b6130ad1ad1f69d44d86aff114f2c77cc1ec036be0b92",
+          "count": 1,
+          "dump_sha256": "b0f5e865bc8482a3de8c6f2871ec228dcd96d669f9c777ac8a1d7cad9ccbf226",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "ed71370db89a8fb049d86a1844fa90340493cde72100b97bb047857d36b2e880",
+          "protobuf_type": "llmlang.spg.storage.v7.FunctionSignatureRecord"
+        },
+        "functions": {
+          "candidate_sha256": "44641a32f785ae70db4236fa8d9f73accc3299ed8b32a854d50ca19adc8b1ed1",
+          "count": 2,
+          "dump_sha256": "2cfd598cc4433884eccae1a283bbd013b059916d90fd49d370693abca57e1ab5",
+          "max_lookup_entries": 2,
+          "old_index_sha256": "59120827cf93383b1c133ac775eefaa40de2b0ddb113dab2f3edaaecf7980b43",
+          "protobuf_type": "llmlang.spg.storage.v7.FunctionRecord"
+        },
+        "interfaces": {
+          "candidate_sha256": "46fea974318bef5dceb1c51546a0a6af51707d34a5792ddbed54afd8a2156e9b",
+          "count": 1,
+          "dump_sha256": "acd467799b932c8fefb665be2b059a62f26f8d2480b89ba8d15a54a12f555465",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "24bb0518cdc5887a168a6f31ab6b25538601b372d4e6df8b1dcedf33524dee01",
+          "protobuf_type": "llmlang.spg.storage.v7.InterfaceRecord"
+        },
+        "structure_bindings": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.StructureBindingRecord"
+        },
+        "structure_layouts": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.StructureLayoutRecord"
+        },
+        "structure_types": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.StructureTypeRecord"
+        },
+        "structures": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.StructureRecord"
+        },
+        "verification_obligations": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.VerificationObligationRecord"
+        },
+        "verification_runs": {
+          "candidate_sha256": "27de6b39f4d825f171d5bb033c30f5b772443342dddcdd04c062c3e068728f12",
+          "count": 0,
+          "dump_sha256": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+          "max_lookup_entries": 0,
+          "old_index_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "protobuf_type": "llmlang.spg.storage.v7.VerificationRunRecord"
+        },
+        "versions": {
+          "candidate_sha256": "77ce5b369aa0d315c67930b2636bf5e08275a3f10c5fff9c394e618fb0420f0c",
+          "count": 1,
+          "dump_sha256": "492f51f77f540e64430f7b91ffa05381f0943a5a220b8a6b590427e4dadf38c9",
+          "max_lookup_entries": 1,
+          "old_index_sha256": "011625193536c8ead015248e1ddb14c597736a77b015f85e4aeccd9a20515732",
+          "protobuf_type": "llmlang.spg.storage.v7.VersionRecord"
+        }
+      },
+      "selection": {
+        "binding_hash": "93122f83708d6065a162872175c55e070e5fd6a1808d144f1d4c7f4598979355",
+        "binding_key": "d934307161bb0ffc5c0badf4fc3cb0b340e47152d81cf96ca98f9392e48a496a:c1f08e149c7e646968cb056e0b6f3c0cd08bf1afc124adfccb7b79fbe4a9c82e::",
+        "implementation": "5c55a2cdc1f8a8efbb1a30abfc488bfc62568eab76cf9467cace183862fa7cf6",
+        "version": "3",
+        "version_key": "d934307161bb0ffc5c0badf4fc3cb0b340e47152d81cf96ca98f9392e48a496a"
+      }
+    }
+  },
+  "tools_sha256": {
+    "native": "1ca82f9b40cfa7ac013829e4c8f01295a1030205070206cbbf36c871b7179dff",
+    "protoc": "f6ee22d65361338459208da8bff801c9ca689741cba9187b34990dd45198f864",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  },
+  "versions": {
+    "1": "2b4efaf5d6a9c3c9dfb1828f7b05177f0e343e5e667ad862f197dbc1e674145f",
+    "2": "b8754f1b202614811b62618c022221607cebef823d12911905643d36094fb02e",
+    "3": "a9154efbc6e7f5a883f24d144d5f9d313df0afa867177522efd89c69004861fc"
+  }
+}

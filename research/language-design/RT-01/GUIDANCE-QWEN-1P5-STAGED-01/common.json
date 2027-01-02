@@ -1,0 +1,65 @@
+{
+  "catalog": {
+    "rename_output": {
+      "key": "name",
+      "values": [
+        "gamma",
+        "delta",
+        "kappa"
+      ]
+    },
+    "set_limit": {
+      "key": "limit",
+      "values": [
+        "3",
+        "7",
+        "11"
+      ]
+    },
+    "set_format": {
+      "key": "format",
+      "values": [
+        "csv",
+        "text",
+        "json"
+      ]
+    },
+    "set_window": {
+      "key": "window",
+      "values": [
+        "2",
+        "5",
+        "9"
+      ]
+    }
+  },
+  "operation_descriptions": {
+    "rename_output": "change only the output name",
+    "set_limit": "change only the maximum item count",
+    "set_format": "change only the output encoding",
+    "set_window": "change only the sliding window size"
+  },
+  "settings": {
+    "generation_tokens": 32,
+    "context": 1024,
+    "wall_limit_s": 45,
+    "max_growth_ratio": 4,
+    "threads": 4,
+    "greedy_temperature": 0,
+    "seed": 37
+  },
+  "model": {
+    "upstream": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "filename": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "size": 1117320768,
+    "sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "vocab_source": "integrated exact tokenizer in same verified GGUF; cross-check actual LLTokenizer and llama.cpp tokenization."
+  },
+  "versions": {
+    "guidance": "0.3.1",
+    "llguidance": "1.5.0",
+    "llama-cpp-python": "0.3.19"
+  },
+  "wire": "operation|key|value|revision"
+}

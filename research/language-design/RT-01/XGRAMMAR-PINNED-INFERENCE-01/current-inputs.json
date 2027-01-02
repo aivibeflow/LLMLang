@@ -1,0 +1,15 @@
+{
+  "revision": 2,
+  "archive": "880badf2bbc31db96039658d7b6e9729ae80011e",
+  "sglang_instruction": "Edit infix/1. Return JSON with task, profile and two stages, each with binding and source.\n",
+  "sha256": {
+    "XGRAMMAR-PINNED-INFERENCE-01/run.py": "03160be3f411f92de17cef412791fd2504f95a81453b661238428aab46d26796",
+    "XGRAMMAR-PINNED-INFERENCE-01/current.py": "e92b719579ab0b799ed38420c3f38225ed9e4168d35a7c6b584d77d08545cf0d",
+    "XGRAMMAR-PINNED-INFERENCE-01/reachability.py": "eba1bc17a36b156645177b55134087c32c988c125dfce99df58bdc07512c1afe",
+    "XGRAMMAR-PINNED-INFERENCE-01/bridge.c": "d26be0711977c241ccffa11640e9d27a635840b12047f83e569efb60c7809e74",
+    "XGRAMMAR-PINNED-INFERENCE-01/protocol.json": "d3c8ef65a6ca327b0afdaaca74faa3ee35f1c6c65bf223b35369c14b7165fe4b",
+    "XGRAMMAR-STAGED-MASK-01/oracle.py": "3129f1f5be1902e48070281a54785d14a7f43c1dc9a872dec455e22615daa3a2",
+    "SGLANG-PINNED-INFERENCE-01/run.py": "ad68344f8914b29c8a4ad6d9b1a3b4b5051776272c5649c6af3b5e14491bd555",
+    "SGLANG-PINNED-INFERENCE-01/protocol.json": "64f6a80aa1ba238af57e7f03738e621fa0fcdcdf53e7d12e533cb8cbed1984d4"
+  }
+}

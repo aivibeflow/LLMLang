@@ -1,0 +1,6 @@
+{
+ "preregistration":"6c2769af208815111d72ee034fe1d7db493b7bbd",
+ "observed":"Both initial positive cuts refused atomically at authoring: ValidationFailed, expected a nonempty scalar body. No verifier, solver or cycle candidate was reached.",
+ "changed":"Remove the archive-level canonicalBody wrapper in transport, matching how the public MODULAR-WAVE runner extracts obj[canonicalBody] before putting the function. All exact body arrays and role expectations in subject.json/protocol.json are retained byte-for-byte.",
+ "stop":"Run the same known syntax positive control first. If this one transport correction fails, preserve that exact response and stop without interpreting any SCC outcome."
+}

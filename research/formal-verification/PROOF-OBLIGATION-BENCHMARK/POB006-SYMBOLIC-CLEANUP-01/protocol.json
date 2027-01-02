@@ -1,0 +1,35 @@
+{
+  "baseline": "ee8451e2919dfa917ed6f3fb5e605456544cc9e3",
+  "benchmark": "POB-006",
+  "conditional_projection": "Extract source thresholds, acquisition IDs, ownership transfer and markers directly from exact original body bytes with a fail-closed restricted reader. Produce and kernel-check Fin 4 \u00d7 Bool trace/O1 statements and reconcile all independent prior actual descriptor events. Explicitly assume reverse local destruction, no drop after move and successful observer descriptor operations. Leave original exact ordinary generated O1 unset unless a real matching role is observed.",
+  "criterion": "c3",
+  "experiment": "POB006-SYMBOLIC-CLEANUP-01",
+  "falsifiers": [
+    "The ordinary valid terminal candidate lacks the claimed typed proof or a wrong/unsupported shape is accepted as equivalent",
+    "Any source extraction or projected event disagreement with actual recorded descriptor events",
+    "Projected O1 fails on a reference input or fails to distinguish the three nonempty deferred failures",
+    "A syscall release attempt, outer cleanup or detached projection is mistaken for the original formal trace admission"
+  ],
+  "obligation": "O1",
+  "ordinary_candidate": "Use the supported terminal stdlib File resource::acquire match in a disposable imported package and ordinary verify_workspace and commit_workspace. Compare valid return pair with wrong return and two-acquisition nested candidate under matching result contract. Use existing exact Linux fcntl/dispose/close contract pins; verifier-only for this candidate, no process execution.",
+  "original_scope": "Keep the seven archived ordinary cleanup bodies, n from 0 to 3 with unique IDs, the failure bit and original inner marker. Extra outer marker proves release by the enclosing frame separately.",
+  "pinned_files": {
+    "draft/packages/stdlib/constants.json": "b96ba9c0c960dedd3172482bf523dfc02b8dd30310ebd97b4359226a6b29ceb4",
+    "draft/packages/stdlib/structure_bindings.json": "27d060122fd7f0ea8a6000f206e83d0c266c114147f50084d0d2eb1d76818119",
+    "draft/src/server/native/cleanup_edge.rs": "d00cd35c15a4314f95b00840bcad6a9f35507476a79e32e3a444a72a74976d6a",
+    "draft/src/server/native/cleanup_verification.rs": "82664ec197147a681a46a03b8cd0db07bb138cfcaece2a36adc887c70c0272e1",
+    "draft/src/server/native/provider_cleanup.rs": "05b5ddac51f5f2225a5b1194e9616106e84177eb6394b1899d1b7af59398ebfe",
+    "draft/src/server/native_resource.rs": "ca588812f181322cec80af1d0ea79fbbe36fde4852e79cde41193e984e03dd8d",
+    "draft/src/server/native_resource/affine/cleanup_exit.rs": "369d049053230bf3989cc48f7a1d2e62681862461d8fb38c07652c378e59c927",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-RESIDUAL-REVIEW.md": "c9fe089b0fcb8b2a87ee46430bdd62993f95efeaf84ea9dc2dd06f0f1ad5bd8b",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-NATIVE-OWNERS-01/bodies.json": "aaf4e4541dbbf1c85b7b76a358f7477e1dce252fe05f44ca2cbaee090128c371",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-ORDERED-PROCESS-01/audit.json": "bf1cebcc3eccca8e54624c5c00e2a72de3cc43052ef982dfa3868c0527701e94",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-ORDERED-PROCESS-01/observer.c": "85d366bceada9fc40a8c82089a370a960cf9524828147a11e193e08e7a2512c9",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-006.json": "48bc65f872e28cc73e32549c65505cc9ad7d3632b20f888b4c127fde7cf8c886"
+  },
+  "question": "Can the original ordinary POB-006 cleanup trace acquire a generated formal O1 role, or does the maintained native cleanup profile stop at one different selected acquisition?",
+  "sample_plan": "Run the ordinary gate in two seeds. Full 8 cases for both exact original source variants in the independent projection and previously recorded ordinary process scope.",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "study": "contract-corpus-routing"
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="690" height="160" viewBox="0 0 690 160" role="img" aria-labelledby="title desc">
+<title id="title">Hosted queue-head observations by input class</title>
+<desc id="desc">Boundary encodings returned 480 head identities, 288 idle tags and 3,552 refusals. All 1,024 priority and order cases returned head identities.</desc>
+<rect width="690" height="160" fill="white"/>
+<g fill="#17262e" font-family="system-ui, sans-serif" font-size="14">
+<text x="16" y="25">Boundary encodings (4,320 inputs)</text>
+<rect x="16.00" y="34" width="72.22" height="13" fill="#2d647e"/>
+<rect x="88.22" y="34" width="43.33" height="13" fill="#8b566b"/>
+<rect x="131.56" y="34" width="534.44" height="13" fill="#415057"/>
+<text x="16" y="66">480 head, 288 idle, 3,552 refusal</text>
+<text x="16" y="92">All priorities and both orders (1,024 inputs)</text>
+<rect x="16.00" y="101" width="154.07" height="13" fill="#2d647e"/>
+<text x="16" y="133">1,024 head</text>
+</g></svg>

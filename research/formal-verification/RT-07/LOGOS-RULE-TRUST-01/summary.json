@@ -1,0 +1,97 @@
+{
+  "native": {
+    "counts": {
+      "bv": 5,
+      "literal": 2,
+      "mixed": 69,
+      "nat": 1,
+      "negative": 195,
+      "none": 28,
+      "other": 353,
+      "pow_one": 2,
+      "pow_zero": 7,
+      "reglan": 9,
+      "sequence": 26,
+      "stuck": 1414,
+      "sum": 1,
+      "width": 6
+    },
+    "kernel": [
+      "bv",
+      "empty",
+      "int",
+      "literal",
+      "lt",
+      "nat",
+      "negative",
+      "none",
+      "pow_one",
+      "pow_zero",
+      "reglan",
+      "sequence",
+      "stuck",
+      "sum",
+      "width"
+    ],
+    "matching_source_shapes": 1696,
+    "modules": 194,
+    "names": 2118,
+    "owners": 370,
+    "sites": 557
+  },
+  "semantic": {
+    "executions": 50,
+    "gates": {
+      "duplicate": [
+        "duplicate canonical query declaration",
+        "wire bytes differ from the canonical source envelope"
+      ],
+      "exact": [
+        "ok",
+        "ok"
+      ],
+      "missing_state": [
+        "ok",
+        "wire bytes differ from the canonical source envelope"
+      ],
+      "nonlinear": [
+        "nonlinear multiplication is outside the strict QF_LIA profile",
+        "wire bytes differ from the canonical source envelope"
+      ],
+      "operator": [
+        "unsupported Bool query operator: unknown",
+        "wire bytes differ from the canonical source envelope"
+      ],
+      "sort": [
+        "query declaration sort must be Int or Bool",
+        "wire bytes differ from the canonical source envelope"
+      ],
+      "split_initial_state": [
+        "ok",
+        "wire bytes differ from the canonical source envelope"
+      ],
+      "split_input": [
+        "ok",
+        "wire bytes differ from the canonical source envelope"
+      ],
+      "swap": [
+        "ok",
+        "wire bytes differ from the canonical source envelope"
+      ],
+      "undeclared": [
+        "ok",
+        "wire bytes differ from the canonical source envelope"
+      ],
+      "wrong_factor": [
+        "ok",
+        "wire bytes differ from the canonical source envelope"
+      ]
+    },
+    "modules": 20,
+    "pairs": {
+      "input_False_output_False": 50,
+      "input_True_output_False": 110,
+      "input_True_output_True": 90
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "RT13-BACKEND-C3-REQUALIFICATION-01",
+  "study": "backend-mode-alternatives",
+  "criterion": "c3",
+  "source_commit": "b617cd30bd2c407cb17679585d8855d7b9f540eb",
+  "main_baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "seeds": [
+    37,
+    91
+  ],
+  "question": "Does the archived six-mode checked-add comparison withstand fresh, independently judged reconstruction with separated process, preparation and ORC materialization clocks and the already defined maintenance edit?",
+  "profiles": [
+    "shared-llvm-debug-O0",
+    "shared-llvm-release-O3",
+    "gcc-cpp-debug-Og",
+    "rust-release-O3",
+    "llvm-orc-O3",
+    "cranelift-speed"
+  ],
+  "target": [
+    "Linux x86-64 host",
+    "AArch64 Linux-user guest with QEMU 10.0.13"
+  ],
+  "scope": "This reuses the exact checked-add fixture and 4,596-case semantic oracle. It does not implement a backend, compare full language/workload coverage, predict physical ARM performance or measure engineering labor.",
+  "control": "In each successful mode require actual status, output slot and ordered callback values to match the pinned reference. Require the existing reversed-effect negative to fail with 3,661 mismatches before valid timing evidence. Run existing debug origin, wrong pair, remapping, and live ORC register/replace/unregister controls at their actual scope. Unsupported or failed required lanes keep c3 open.",
+  "method": [
+    [
+      "native",
+      "MATCHED-BACKEND-MODES-01/run.py",
+      "Each of two fresh executions measures five shuffled batches of six fresh processes. Preserve the original workload and phase boundaries. Store process_ns, AOT preparation time and the reported ORC inner jit_ns as separate units; do not subtract clocks with different interval definitions."
+    ],
+    [
+      "guest-shared",
+      "MODE-AARCH64-PORTABILITY-01/run.py",
+      "Use two separately extracted guest roots and the existing normalization mode. Check exact warm driver, oracle and loader identities."
+    ],
+    [
+      "guest-separate",
+      "SEPARATE-AOT-AARCH64-01/run.py",
+      "Use the same guest roots and common warm client; preserve disassembly and sidecar checks."
+    ],
+    [
+      "guest-cranelift",
+      "CRANELIFT-AARCH64-PORTABILITY-01/build.sh and measure.py",
+      "Rebuild the locked archive against the pinned Rust target in two build roots, then measure the same common warm client. Record fresh materialization independently from warm calls and total process."
+    ],
+    [
+      "origin-refresh",
+      "MODE-ORIGIN-REFRESH-01/check.py",
+      "Reproduce original/edited origin map changes for all AOT/JIT modes where available."
+    ],
+    [
+      "orc-origins",
+      "MODE-ORC-REGISTERED-ORIGINS-01/check.py",
+      "Independently inspect registration images from actual ORC lifecycle and compare both seeds with the archived criteria. The presence of a registered origin carrier does not establish interactive debugger behavior."
+    ]
+  ],
+  "rebuilt_probes": "Do not substitute a different probe source, crate graph, optimization level, ABI or test corpus. Native executable SHA values may differ from the archival executables and must be recorded in a separately published pre-measurement pin manifest. The existing experiment's historical launcher hashes are replaced in memory for these freshly rebuilt launchers alone, never in its checked-in files. Every other existing exact input, corpus and control check remains.",
+  "budget": "Two serial seed runs on one permitted logical CPU; 60 native timed process samples total, 12 guest mode/seed cells total, before/after provenance controls. 180-second per archived runner limit excluding toolchain compilation; one retry only for an independently identified provisioning issue. Record unavailable fields and failures in raw receipts.",
+  "decision": "Close the existing criterion only if all three study axes have fresh valid, matched evidence for all six profiles, shape of sample intervals is preserved, ORC setup is isolated, and a separate checker can derive the evidence and reproduce the rejection controls. Exact semantic divergence or missing prerequisite is an explicit scoped result, not a completion percentage."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "ALETHE-WRITER-LIMIT-01",
+  "study": "smt-07-12-proof-checker",
+  "criterion": "c4",
+  "baseline": "cb892961ffb18600f0ce3cfc7f08d733d96b3e1b",
+  "subject": "Ordinary U64 copied balance constructor under the unchanged operation-exit invariant balance >= 0.",
+  "archived_proof": "research/formal-verification/RT-33/SMT-EXTERNAL-CERTIFICATE-CACHE-01/evidence.json",
+  "question": "Which otherwise valid proof sizes are rechecked locally, retained in ordinary package history, and reusable on a cold import?",
+  "sizes": [9999, 10000, 10001],
+  "formal_control": "Use the exact previously produced Alethe payload and only append one inert comment to obtain each exact raw byte count. All proof steps, assertion bytes and semantic context of the U64 subject must stay identical.",
+  "expected": "Independent and ordinary Carcara accept all three U64 payloads. All three ordinary first commits publish. Only 9999 bytes are emitted as the checked certificate attached to the package row. Cold package verification rechecks that receipt and skips its solver request; with 10000 or 10001 bytes it falls back to the live solver with no matching portable receipt.",
+  "ordinary_required_refusal": "Use the same valid 10000-byte proof in a separate ordinary I64 copied balance workspace for the current signed query. Expect independent and ordinary Carcara refusal, a fresh source-replayed signed countermodel and VerificationFailed.",
+  "falsifiers": ["Any exact source/query or proof-step identity differs across the U64 size variants.", "Direct checker and ordinary verdict differ for the padded valid proof.", "Required publication of a signed counterexample, incorrect certificate retention, a cold recheck with no portable proof, or a healthy cold fallback mislabelled as independently checked."],
+  "limits": "The 10,000-byte boundary belongs to the local-run writer, not the Alethe checker input cap, arbitrary archive-import sizes, general checked-proof applicability, portable strict-certificate policy, or a timing benchmark."
+}

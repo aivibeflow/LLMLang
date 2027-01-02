@@ -1,0 +1,23 @@
+{"baseline": "e80332e5c07acb492cf51fe142cb7d6bda26ba95", "catalog_sha256": "55380d2c304ff5e916067a1751f1f26fdc0f987f5ff66dd498b307cf33ebf21e", "curl": "curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10", "results": {"reachable": 15, "transport_error": 7}, "utc_end": "2026-12-19T19:50:12+00:00", "utc_start": "2026-12-19T19:49:59+00:00"}
+{"category": "transport_error", "curl_exit": 56, "http_status": 0, "url": "https://cl-informatik.uibk.ac.at/software/ceta/"}
+{"category": "transport_error", "curl_exit": 56, "http_status": 0, "url": "https://cvc5.github.io/docs/latest/proofs/output_alethe.html"}
+{"category": "transport_error", "curl_exit": 56, "http_status": 0, "url": "https://cvc5.github.io/docs/latest/proofs/output_cpc.html"}
+{"category": "transport_error", "curl_exit": 56, "http_status": 0, "url": "https://cvc5.github.io/docs/latest/proofs/proofs.html"}
+{"category": "transport_error", "curl_exit": 56, "http_status": 0, "url": "https://docs.sel4.systems/Hardware/"}
+{"category": "transport_error", "curl_exit": 56, "http_status": 0, "url": "https://doi.org/10.1007/978-3-030-29007-8_13"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/aivibeflow/LLMLang/issues/1091"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/aivibeflow/LLMLang/issues/1093"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/aivibeflow/LLMLang/issues/1095"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/aivibeflow/LLMLang/pull/1069"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/aivibeflow/LLMLang/pull/1090"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/cvc5/LFSC/tree/5a127dbbcf9a0f822768e783dbf892ee90c435d5"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/cvc5/cvc5"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/marijnheule/drat-trim/blob/2e3b2dc0ecf938addbd779d42877b6ed69d9a985/README.md"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/seL4/docs/blob/97021d2f0b9458703d2254a34553a57f1f2ec3a1/Hardware/X64.md"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/seL4/docs/blob/97021d2f0b9458703d2254a34553a57f1f2ec3a1/projects/sel4/verified-configurations.md"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/seL4/l4v/actions/runs/40997518952"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/seL4/l4v/actions/runs/40998086597"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/seL4/l4v/actions/runs/41129766894"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/ufmg-smite/carcara/blob/5cf6733639f1e80d5192d574da5b259548a01544/docs/src/checking/rare.md"}
+{"category": "reachable", "http_status": 200, "redirect_host": null, "url": "https://github.com/ufmg-smite/carcara/releases/tag/carcara-1.2.0"}
+{"category": "transport_error", "curl_exit": 56, "http_status": 0, "url": "https://smtcoq.github.io/"}

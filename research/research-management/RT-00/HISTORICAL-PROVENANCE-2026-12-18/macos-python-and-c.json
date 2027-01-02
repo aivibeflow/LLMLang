@@ -1,0 +1,236 @@
+{
+  "baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "manifest_blob": "233307407808635e8f4e8be8efe2b332316cc72f",
+  "publication_checks": [
+    {
+      "id": "scenario-98",
+      "published_report": "research/RESEARCH-SCENARIO-98-FINITE-AST-PATH-COVERAGE.md",
+      "publication_commit": "d3fe3916db0b42d6cb21d3814b323fb8831fa803",
+      "publication_tree": "e76c3c3240b5ce76cc517c8dcffd87671dafeedc",
+      "publication_blob": "5af8305b8838f11570892a818d8ae54de914c67b",
+      "selected_source_commit": "d3fe3916db0b42d6cb21d3814b323fb8831fa803",
+      "verified_sources": [
+        {
+          "path": "research/PROTOTYPES/RT-04-01/rt03_path_model.py",
+          "blob": "def4691e8c4ea181aafe266cd89b4364bec2e0cf"
+        },
+        {
+          "path": "research/PROTOTYPES/RT-04-01/test_rt03_path_model.py",
+          "blob": "c23c771e6e0b7524f1c449f8f81bd606f3cef2c2"
+        }
+      ],
+      "original_execution_snapshot_verified": false
+    },
+    {
+      "id": "scenario-103",
+      "published_report": "research/RESEARCH-SCENARIO-103-REAL-SOLVER-TIMEOUT-ISOLATION.md",
+      "publication_commit": "08c8490e92b472f99abf3117e82bc7b11643fe0d",
+      "publication_tree": "fd73e8fefa1a9ab42d3f1c0114376c899f1da188",
+      "publication_blob": "3ecbeb0d879e61d4f18a9618834399b953fc63ee",
+      "selected_source_commit": "08c8490e92b472f99abf3117e82bc7b11643fe0d",
+      "verified_sources": [
+        {
+          "path": "research/PROTOTYPES/RT-04-01/rt03_bounded_solver_worker.py",
+          "blob": "1c547a301d2c3af41dd327ae78ace27ab39b2039"
+        },
+        {
+          "path": "research/PROTOTYPES/RT-04-01/test_rt03_bounded_solver_worker.py",
+          "blob": "43330bd656d3d0ccabf3b8d29a63fff1cfcc0106"
+        },
+        {
+          "path": "research/PROTOTYPES/RT-04-01/requirements-solver.txt",
+          "blob": "7336df4d0ecf96e14bf5a85c08c47d331d7aa725"
+        }
+      ],
+      "original_execution_snapshot_verified": false
+    },
+    {
+      "id": "scenario-118",
+      "published_report": "research/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md",
+      "publication_commit": "e956d25bfa34ccc649f0d674e29ea27adecbdb20",
+      "publication_tree": "1d8ae2a2d16b6d6397dae1a43e2ba4278bc4e5f7",
+      "publication_blob": "1da764213b3249e48d90d40fdf9864e02accb48c",
+      "selected_source_commit": "e956d25bfa34ccc649f0d674e29ea27adecbdb20",
+      "verified_sources": [
+        {
+          "path": "research/PROTOTYPES/RT-04-01/rt04_atomic_execution.py",
+          "blob": "36e2ac5e5bdd1ebb011a458079ad48a1f7349fce"
+        },
+        {
+          "path": "research/PROTOTYPES/RT-04-01/test_rt04_atomic_execution.py",
+          "blob": "b92efb292a0084266983907b52058105492c7405"
+        }
+      ],
+      "original_execution_snapshot_verified": false
+    },
+    {
+      "id": "scenario-133",
+      "published_report": "research/RESEARCH-SCENARIO-133-GENERATED-RUST-OWNED-RESULTS.md",
+      "publication_commit": "cf96386b40604f870f864e8d6bc93dac4d12bbcd",
+      "publication_tree": "874b24dc65728a6b4d0ee55fe968e5a76fb363e2",
+      "publication_blob": "34a74e0763bb3b392c26c89da4b2b6b9ae362934",
+      "selected_source_commit": "cf96386b40604f870f864e8d6bc93dac4d12bbcd",
+      "verified_sources": [
+        {
+          "path": "research/PROTOTYPES/RT-04-01/rt04_rust_owned_probe.py",
+          "blob": "7d7c5b8eba2aa62dbc71230cd7499e57fbbe01c2"
+        },
+        {
+          "path": "research/PROTOTYPES/RT-04-01/rt04_owned_probe.rs",
+          "blob": "5fa27dfb10c36203d2278c25564706376cb8ed76"
+        }
+      ],
+      "original_execution_snapshot_verified": false
+    },
+    {
+      "id": "rt-04",
+      "published_report": "research/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md",
+      "publication_commit": "d7caab2f4e0adf0528d1e379a55c59d88bb96e84",
+      "publication_tree": "84c61e372abf053ace188c6e986f87316f0d933a",
+      "publication_blob": "4006fcb0263177481d59e14beb7cd9c6d0203e5a",
+      "selected_source_commit": "d7caab2f4e0adf0528d1e379a55c59d88bb96e84",
+      "verified_sources": [],
+      "original_execution_snapshot_verified": false
+    },
+    {
+      "id": "rt-11",
+      "published_report": "research/RT-11-BINDING-INVALIDATION-BENCHMARK.md",
+      "publication_commit": "b0638a1b69a3f7d233194097032cde9209b672db",
+      "publication_tree": "973b902f52fd3fe296a136b8d7ecc071609a5ca2",
+      "publication_blob": "c00d299ee0f329cc01bbfb42150df3e7cb53ae72",
+      "selected_source_commit": "b0638a1b69a3f7d233194097032cde9209b672db",
+      "verified_sources": [
+        {
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/binding_build_benchmark.py",
+          "blob": "cd63e4ec5c5f0d7ae7e215596a5febe74e28f37b"
+        }
+      ],
+      "original_execution_snapshot_verified": false
+    },
+    {
+      "id": "scenario-29",
+      "published_report": "research/RESEARCH-SCENARIO-29-VERIFIED-PROOF-CHECKER-AND-ENCODER-VALIDATION.md",
+      "publication_commit": "1a0a5cfa24a5b6c1058addfe5c00e7d5b863b47b",
+      "publication_tree": "99f161dd3559b494e2a2aa571636d0091f77b104",
+      "publication_blob": "a5d7c8218109181a32dfc0b66f8847b20b69b8dd",
+      "selected_source_commit": "2c7f3d1035a86fe10d90c038adc71775db5549fa",
+      "verified_sources": [
+        {
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/logos_runner.py",
+          "blob": "c51eedb5c09ccea289ceff26e3d5112a9e2907cd"
+        },
+        {
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_logos_runner.py",
+          "blob": "828add8b53b63bb4bd6d5554a7a70bfadc73813a"
+        }
+      ],
+      "original_execution_snapshot_verified": false
+    },
+    {
+      "id": "scenario-134",
+      "published_report": "research/RESEARCH-SCENARIO-134-WIRE-SCHEMA-EVOLUTION-INTEROPERABILITY.md",
+      "publication_commit": "672cd833c00da4a69dece086e38c995f105c75c4",
+      "publication_tree": "b7ca4ad3a06e698ccbe0fbc03f6e12fa939d30e6",
+      "publication_blob": "715cae9e3386129017bb162269532e185380d78b",
+      "selected_source_commit": "672cd833c00da4a69dece086e38c995f105c75c4",
+      "verified_sources": [],
+      "original_execution_snapshot_verified": false
+    }
+  ],
+  "run_id": "2b25826d-e76f-437d-bc64-d6e6e195981a",
+  "started_utc": "2026-12-18T18:26:50.946762+00:00",
+  "environment": {
+    "python": "3.12.12",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "cc": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.0.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+    "rustc": null,
+    "python_hash_seed": "0",
+    "solver_packages": {
+      "mpmath": "1.3.0",
+      "sympy": "1.14.0"
+    }
+  },
+  "replays": [
+    {
+      "id": "scenario-98",
+      "source_commit": "d3fe3916db0b42d6cb21d3814b323fb8831fa803",
+      "cwd": "research/PROTOTYPES/RT-04-01",
+      "arguments": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_rt03_path_model.RT03IndependentPathModelTests.test_exhaustive_ast_condition_valuations_cover_every_structural_path"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "test_exhaustive_ast_condition_valuations_cover_every_structural_path (test_rt03_path_model.RT03IndependentPathModelTests.test_exhaustive_ast_condition_valuations_cover_every_structural_path) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.014s\n\nOK\n"
+    },
+    {
+      "id": "scenario-103",
+      "source_commit": "08c8490e92b472f99abf3117e82bc7b11643fe0d",
+      "cwd": "research/PROTOTYPES/RT-04-01",
+      "arguments": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_rt03_bounded_solver_worker"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "test_hard_unsat_query_hits_real_worker_deadline_and_is_reaped (test_rt03_bounded_solver_worker.BoundedSolverWorkerTests.test_hard_unsat_query_hits_real_worker_deadline_and_is_reaped) ... ok\ntest_nonpositive_timeout_is_rejected_before_spawning (test_rt03_bounded_solver_worker.BoundedSolverWorkerTests.test_nonpositive_timeout_is_rejected_before_spawning) ... ok\ntest_sat_query_returns_replayable_pigeonhole_assignment (test_rt03_bounded_solver_worker.BoundedSolverWorkerTests.test_sat_query_returns_replayable_pigeonhole_assignment) ... ok\ntest_small_unsat_query_completes_but_untrusted_unsat_is_not_pruning_evidence (test_rt03_bounded_solver_worker.BoundedSolverWorkerTests.test_small_unsat_query_completes_but_untrusted_unsat_is_not_pruning_evidence) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 2.352s\n\nOK\n"
+    },
+    {
+      "id": "scenario-118",
+      "source_commit": "e956d25bfa34ccc649f0d674e29ea27adecbdb20",
+      "cwd": "research/PROTOTYPES/RT-04-01",
+      "arguments": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_rt04_atomic_execution"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "test_equal_flag_values_can_have_distinct_read_sources (test_rt04_atomic_execution.AtomicExecutionTests.test_equal_flag_values_can_have_distinct_read_sources) ... ok\ntest_global_order_witnesses_match_independent_interleavings (test_rt04_atomic_execution.AtomicExecutionTests.test_global_order_witnesses_match_independent_interleavings) ... ok\ntest_load_buffering_rejects_a_cycle_created_by_synchronization (test_rt04_atomic_execution.AtomicExecutionTests.test_load_buffering_rejects_a_cycle_created_by_synchronization) ... ok\ntest_message_passing_derives_transitive_payload_order (test_rt04_atomic_execution.AtomicExecutionTests.test_message_passing_derives_transitive_payload_order) ... ok\ntest_read_sources_respect_all_four_coherence_constraints (test_rt04_atomic_execution.AtomicExecutionTests.test_read_sources_respect_all_four_coherence_constraints) ... ok\ntest_rejects_unsupported_input (test_rt04_atomic_execution.AtomicExecutionTests.test_rejects_unsupported_input) ... ok\ntest_store_buffering_distinguishes_global_order_from_acquire_release (test_rt04_atomic_execution.AtomicExecutionTests.test_store_buffering_distinguishes_global_order_from_acquire_release) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.314s\n\nOK\n"
+    },
+    {
+      "id": "rt-11",
+      "source_commit": "b0638a1b69a3f7d233194097032cde9209b672db",
+      "cwd": "research/PROTOTYPES/DEPENDENCY-GRAPH-01",
+      "arguments": [
+        "python",
+        "-B",
+        "-m",
+        "src.binding_build_benchmark",
+        "--cc",
+        "/usr/bin/cc"
+      ],
+      "returncode": 0,
+      "stdout": "{\n  \"compiler\": \"Apple clang version 21.0.0 (clang-2100.4.1.1)\",\n  \"target\": \"arm64-apple-darwin27.0.0\",\n  \"action_counts\": [\n    {\n      \"linkage\": \"exact\",\n      \"phase\": \"cold\",\n      \"compile_provider\": 2,\n      \"compile_caller\": 16,\n      \"link\": 16,\n      \"verify_projected\": 16,\n      \"verify_whole_snapshot\": 16\n    },\n    {\n      \"linkage\": \"exact\",\n      \"phase\": \"warm\",\n      \"compile_provider\": 0,\n      \"compile_caller\": 0,\n      \"link\": 0,\n      \"verify_projected\": 0,\n      \"verify_whole_snapshot\": 0\n    },\n    {\n      \"linkage\": \"exact\",\n      \"phase\": \"implementation\",\n      \"compile_provider\": 1,\n      \"compile_caller\": 12,\n      \"link\": 12,\n      \"verify_projected\": 12,\n      \"verify_whole_snapshot\": 16\n    },\n    {\n      \"linkage\": \"exact\",\n      \"phase\": \"contract\",\n      \"compile_provider\": 1,\n      \"compile_caller\": 8,\n      \"link\": 8,\n      \"verify_projected\": 12,\n      \"verify_whole_snapshot\": 16\n    },\n    {\n      \"linkage\": \"exact\",\n      \"phase\": \"history\",\n      \"compile_provider\": 0,\n      \"compile_caller\": 0,\n      \"link\": 0,\n      \"verify_projected\": 0,\n      \"verify_whole_snapshot\": 16\n    },\n    {\n      \"linkage\": \"exact\",\n      \"phase\": \"flags\",\n      \"compile_provider\": 2,\n      \"compile_caller\": 16,\n      \"link\": 16,\n      \"verify_projected\": 16,\n      \"verify_whole_snapshot\": 16\n    },\n    {\n      \"linkage\": \"separate\",\n      \"phase\": \"cold\",\n      \"compile_provider\": 2,\n      \"compile_caller\": 16,\n      \"link\": 16,\n      \"verify_projected\": 16,\n      \"verify_whole_snapshot\": 16\n    },\n    {\n      \"linkage\": \"separate\",\n      \"phase\": \"warm\",\n      \"compile_provider\": 0,\n      \"compile_caller\": 0,\n      \"link\": 0,\n      \"verify_projected\": 0,\n      \"verify_whole_snapshot\": 0\n    },\n    {\n      \"linkage\": \"separate\",\n      \"phase\": \"implementation\",\n      \"compile_provider\": 1,\n      \"compile_caller\": 4,\n      \"link\": 12,\n      \"verify_projected\": 12,\n      \"verify_whole_snapshot\": 16\n    },\n    {\n      \"linkage\": \"separate\",\n      \"phase\": \"contract\",\n      \"compile_provider\": 0,\n      \"compile_caller\": 0,\n      \"link\": 0,\n      \"verify_projected\": 12,\n      \"verify_whole_snapshot\": 16\n    },\n    {\n      \"linkage\": \"separate\",\n      \"phase\": \"history\",\n      \"compile_provider\": 0,\n      \"compile_caller\": 0,\n      \"link\": 0,\n      \"verify_projected\": 0,\n      \"verify_whole_snapshot\": 16\n    },\n    {\n      \"linkage\": \"separate\",\n      \"phase\": \"flags\",\n      \"compile_provider\": 2,\n      \"compile_caller\": 16,\n      \"link\": 16,\n      \"verify_projected\": 16,\n      \"verify_whole_snapshot\": 16\n    }\n  ],\n  \"unsafe_verification_key_witness\": {\n    \"cold\": {\n      \"compile_input\": \"a418229229f6d090e73a3adb6d8c8f49fb52370d483a90d0e9fa0f4e2a353b67\",\n      \"outputs\": [\n        10,\n        11,\n        10,\n        11\n      ]\n    },\n    \"implementation\": {\n      \"compile_input\": \"a418229229f6d090e73a3adb6d8c8f49fb52370d483a90d0e9fa0f4e2a353b67\",\n      \"outputs\": [\n        11,\n        12,\n        11,\n        12\n      ]\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "id": "scenario-29",
+      "source_commit": "2c7f3d1035a86fe10d90c038adc71775db5549fa",
+      "cwd": "research/PROTOTYPES/DEPENDENCY-GRAPH-01",
+      "arguments": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_logos_runner"
+      ],
+      "returncode": 0,
+      "stdout": "",
+      "stderr": "test_checker_timeout_fails_closed (tests.test_logos_runner.LogosRunnerTests.test_checker_timeout_fails_closed) ... ok\ntest_correct_is_unbound_not_proven (tests.test_logos_runner.LogosRunnerTests.test_correct_is_unbound_not_proven) ... ok\ntest_invalid_timeout_rejected (tests.test_logos_runner.LogosRunnerTests.test_invalid_timeout_rejected) ... ok\ntest_logos_incomplete_is_not_proof (tests.test_logos_runner.LogosRunnerTests.test_logos_incomplete_is_not_proof) ... ok\ntest_logos_incorrect_is_not_proof (tests.test_logos_runner.LogosRunnerTests.test_logos_incorrect_is_not_proof) ... ok\ntest_missing_solver_fails_closed (tests.test_logos_runner.LogosRunnerTests.test_missing_solver_fails_closed) ... ok\ntest_solver_nonzero_exit_fails_closed (tests.test_logos_runner.LogosRunnerTests.test_solver_nonzero_exit_fails_closed) ... ok\ntest_solver_sat_does_not_call_logos (tests.test_logos_runner.LogosRunnerTests.test_solver_sat_does_not_call_logos) ... ok\ntest_solver_timeout_fails_closed (tests.test_logos_runner.LogosRunnerTests.test_solver_timeout_fails_closed) ... ok\ntest_solver_unknown_does_not_call_logos (tests.test_logos_runner.LogosRunnerTests.test_solver_unknown_does_not_call_logos) ... ok\ntest_tool_pin_requires_digest (tests.test_logos_runner.LogosRunnerTests.test_tool_pin_requires_digest) ... ok\ntest_unrecognized_checker_response_is_unknown (tests.test_logos_runner.LogosRunnerTests.test_unrecognized_checker_response_is_unknown) ... ok\ntest_unsat_without_proof_body_is_only_solver_report (tests.test_logos_runner.LogosRunnerTests.test_unsat_without_proof_body_is_only_solver_report) ... ok\ntest_wrong_logos_hash_fails_closed (tests.test_logos_runner.LogosRunnerTests.test_wrong_logos_hash_fails_closed) ... ok\ntest_wrong_solver_hash_fails_closed (tests.test_logos_runner.LogosRunnerTests.test_wrong_solver_hash_fails_closed) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 2.304s\n\nOK\n"
+    }
+  ]
+}

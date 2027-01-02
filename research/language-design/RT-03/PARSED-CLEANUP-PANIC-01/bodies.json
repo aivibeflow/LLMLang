@@ -1,0 +1,17 @@
+{
+  "event": {
+    "canonicalBody": "{ drop_panic_paths::event_c(operation) }"
+  },
+  "dispose": {
+    "canonicalBody": "{\n    drop_panic_paths::event(self.tag + 100i32);\n    if self.tag == 2i32 {\n        drop_panic_paths::event(120i32);\n        let overflow = drop_panic_paths::event(2i32) + 1i32;\n        drop_panic_paths::event(overflow);\n    }\n    drop_panic_paths::event(self.tag + 200i32);\n}"
+  },
+  "inner": {
+    "canonicalBody": "{\n    drop_panic_paths::event(20i32);\n    if mode >= 2i32 {\n        drop_panic_paths::event(60i32);\n        let overflow = drop_panic_paths::event(2i32) + 1i32;\n        drop_panic_paths::event(overflow);\n    }\n    drop_panic_paths::event(31i32);\n    return 17i32;\n}"
+  },
+  "main": {
+    "canonicalBody": "{\n    let mode = drop_panic_paths::event(1i32);\n    let witness = record::drop_panic_paths::Owner { tag: 9i32 };\n    let tag = if mode == 1i32 || mode == 3i32 { 2i32 } else { 1i32 };\n    let moved = record::drop_panic_paths::Owner { tag: tag };\n    drop_panic_paths::event(10i32);\n    let result = drop_panic_paths::inner(moved, mode);\n    drop_panic_paths::event(40i32);\n    if witness.tag == 9i32 { return result; }\n    99i32\n}"
+  },
+  "dispose_revised": {
+    "canonicalBody": "{\n    drop_panic_paths::event(self.tag + 100i32);\n    if self.tag == 7i32 {\n        drop_panic_paths::event(120i32);\n        let overflow = drop_panic_paths::event(2i32) + 1i32;\n        drop_panic_paths::event(overflow);\n    }\n    drop_panic_paths::event(self.tag + 200i32);\n}"
+  }
+}

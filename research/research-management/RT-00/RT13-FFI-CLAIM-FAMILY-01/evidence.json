@@ -1,0 +1,2707 @@
+{
+  "archive": {
+    "aggregate": {
+      "concrete_mixed_controls": 144,
+      "digest_bound_positive_slots": 288,
+      "expected_values": 24,
+      "trace_sha256": "407ef2e36cde97f6ee70454a96ed810284f2184da7bd9975c893db2e3cccb8e9"
+    },
+    "allocator": {
+      "archive_backends": [
+        "heap",
+        "mapping"
+      ],
+      "retained_ordered_events": 48
+    },
+    "artifact_only": {
+      "coff_cross_profiles": 2,
+      "macho_cross_profiles": 3,
+      "native_execution_tested": 0
+    },
+    "build_cache": {
+      "artifact_roles": 36,
+      "distinct_actions": 6,
+      "historical_emulated_slots": 288,
+      "refusal_or_miss_controls": 7
+    },
+    "callbacks": {
+      "managed": {
+        "driver_subjects": 168,
+        "returns_checked": 672,
+        "routes": 4,
+        "typed_errors": 96
+      },
+      "native-and-ctypes": {
+        "driver_subjects": 126,
+        "returns_checked": 504,
+        "routes": 3,
+        "typed_errors": 72
+      }
+    },
+    "controls": {
+      "cross_link_not_execution": true,
+      "duplicate_claim_interval": true,
+      "missing_callback_subject": true,
+      "missing_whole_document": true,
+      "mutated_word_same_subject": true,
+      "unaccounted_prose": true
+    },
+    "embedded_cpython": {
+      "archived_trace_labels": {
+        "callback-error": 4,
+        "finalized": 4,
+        "stale": 8,
+        "value": 20
+      }
+    },
+    "export_and_conditional": {
+      "behavior_divergences": 198,
+      "conditional_scope_controls": 15,
+      "contrast_historical_slots": 432,
+      "fresh_theorem_checks": 0,
+      "preserving_historical_slots": 1008
+    },
+    "freestanding": {
+      "emulated_profile_ledgers": 4,
+      "xtensa_separate_object_receipt": true
+    },
+    "header_metadata": {
+      "SQLite_and_POSIX_hidden_differences": 12,
+      "algorithm_checks": 0,
+      "declarations": 19,
+      "refusals": 3,
+      "typed_POSIX_and_SQLite_slots": 400
+    },
+    "hosted": {
+      "archived_compile_link_pairs": 64,
+      "data_models": {
+        "LLP64": 2,
+        "LP64": 14
+      },
+      "historical_native_host_slots": 96,
+      "inspected_object_carriers": 16,
+      "native_scope_profiles": [
+        "linux-x86_64"
+      ],
+      "sdk_free_BSD_Android_target_cells": 8
+    },
+    "linux_triple": {
+      "changed_effect_with_same_scalar": 276,
+      "preserving_historical_slots": 1344,
+      "preserving_trace_digests": 1
+    },
+    "loaded_callback": {
+      "archived_concrete_cases": 96,
+      "canceled_without_callback": 24,
+      "completed": 72,
+      "reported_stale_replies": 94
+    },
+    "loader_receipt_only": {
+      "behavior_match_different_identity": 28,
+      "calls": 378,
+      "exact": 42,
+      "match": 70,
+      "snapshots": 378
+    },
+    "tagged": {
+      "compile_time_wrong_call_profile_controls": 2,
+      "concrete_results": 40
+    },
+    "target_package_cache": {
+      "distinct_targets": 4,
+      "execution_rows_replayed": 0
+    },
+    "variadic": {
+      "concrete_binary64_slots": 960,
+      "concrete_positive_slots": 480,
+      "input_rows": 24,
+      "unrounded_difference_indices_per_profile": 9
+    },
+    "win32_mock": {
+      "concrete_linux_mock_rows": 8,
+      "cross_link_imports": 3,
+      "native_windows_runs": 0
+    }
+  },
+  "documents": 24,
+  "scope_classes": {
+    "archived": 24,
+    "concrete": 8,
+    "excluded": 3,
+    "method": 1,
+    "open": 19,
+    "recipe": 32,
+    "reconstructed": 5,
+    "reported": 5,
+    "scope": 17
+  },
+  "source_scopes": [
+    {
+      "blob": "d8c5a6b548ccac83283b37767197db2b9180cf98",
+      "claims": [
+        {
+          "affected_decision": "Aggregate ABI declaration",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Field geometry is distinct from call ABI; three fixed aggregate types define the admitted subject",
+          "class": "scope",
+          "family_falsifier": "Change one source word, calling profile, register hypothesis or emitted row",
+          "id": "FFI-01-01",
+          "lines": [
+            5,
+            7
+          ],
+          "remaining": "Layout dimensions alone cannot justify call interoperability",
+          "slice_sha256": "4dcb2525d35f30379f21354276b4b0952bf949f92570cce10cca992521863c33"
+        },
+        {
+          "affected_decision": "Aggregate ABI declaration",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-AGGREGATE-CROSS-ABI-01/observations.json",
+          "check_scope": "Values/digest and retained mismatch rows",
+          "claim": "Three target calling profiles preserve distinct register and indirect-result classifications in the recorded compiler/emulator fixture",
+          "class": "archived",
+          "family_falsifier": "Change one source word, calling profile, register hypothesis or emitted row",
+          "id": "FFI-01-02",
+          "lines": [
+            21,
+            27
+          ],
+          "remaining": "No general hardware or ABI class theorem",
+          "slice_sha256": "3e396adcd3eef48f8ef5e9f1eed73214999bbf990dd669e9eaecef572a1c2039"
+        },
+        {
+          "affected_decision": "Aggregate ABI declaration",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-AGGREGATE-CROSS-ABI-01/observations.json",
+          "check_scope": "Values/digest and retained mismatch rows",
+          "claim": "Recompute 24 expected aggregate value vectors, compare twelve positive stream receipts and retained wrong mixed fields",
+          "class": "reconstructed",
+          "family_falsifier": "Change one source word, calling profile, register hypothesis or emitted row",
+          "id": "FFI-01-03",
+          "lines": [
+            29,
+            31
+          ],
+          "remaining": "Matched positive digests do not provide separately retained native row arrays",
+          "slice_sha256": "f0d9ee6095c8691b18bd57aabe6cbd89f1cfea4045b221b37804666a37cc9b7b"
+        },
+        {
+          "affected_decision": "Aggregate ABI declaration",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Tool selection and user-mode environment are exact prerequisites",
+          "class": "recipe",
+          "family_falsifier": "Change one source word, calling profile, register hypothesis or emitted row",
+          "id": "FFI-01-04",
+          "lines": [
+            35,
+            35
+          ],
+          "remaining": "No new emulator or external download",
+          "slice_sha256": "dc01c3dcb6ff9e951ea9c10cf478d71879d78afd6681b3d139b24a85dc5714f4"
+        },
+        {
+          "affected_decision": "Aggregate ABI declaration",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Clang library paths and invoked linker driver name affect reproducibility",
+          "class": "recipe",
+          "family_falsifier": "Change one source word, calling profile, register hypothesis or emitted row",
+          "id": "FFI-01-05",
+          "lines": [
+            45,
+            45
+          ],
+          "remaining": "Not a target execution claim",
+          "slice_sha256": "f3a5a0af7d5f61306da6290bb0316e22635704f8a832185ad24a892acf9ec3ef"
+        }
+      ],
+      "lines": [
+        1,
+        45
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "d8c5a6b548ccac83283b37767197db2b9180cf98",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-AGGREGATE-CROSS-ABI-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          8,
+          20
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          32,
+          34
+        ],
+        [
+          36,
+          44
+        ]
+      ]
+    },
+    {
+      "blob": "76083ecfafce1a77f0167c72f66c686467a8be1b",
+      "claims": [
+        {
+          "affected_decision": "Allocation ownership",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Allocator provider and generation track ownership independently of machine pointer shape",
+          "class": "scope",
+          "family_falsifier": "Reorder settlement and release or conflate backend error modes",
+          "id": "FFI-02-01",
+          "lines": [
+            3,
+            3
+          ],
+          "remaining": "No universal zero-size or ownership model",
+          "slice_sha256": "67dbf093d60655ab58e9e668581eac13e5e739337d617c426ab7390076cde666"
+        },
+        {
+          "affected_decision": "Allocation ownership",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-ALLOCATOR-LEASE-01/evidence.json",
+          "check_scope": "Retained ordered outcome rows",
+          "claim": "Two optimization builds retain exact typed lease/borrow/cancel/settle traces; heap and mapping backend errors differ",
+          "class": "concrete",
+          "family_falsifier": "Reorder settlement and release or conflate backend error modes",
+          "id": "FFI-02-02",
+          "lines": [
+            13,
+            15
+          ],
+          "remaining": "Only one cooperating serialized client",
+          "slice_sha256": "6909bbc98f3c9ed5cf0448dd4e3166fa95b9e4ba727124b27dc12e048443069e"
+        },
+        {
+          "affected_decision": "Allocation ownership",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "One exclusive borrow and serialized provider route do not establish general lifetime, allocation or platform rules",
+          "class": "open",
+          "family_falsifier": "Reorder settlement and release or conflate backend error modes",
+          "id": "FFI-02-03",
+          "lines": [
+            17,
+            17
+          ],
+          "remaining": "Native sharing or foreign behavior generalization unmeasured",
+          "slice_sha256": "09f334669ddb60064c917d58107231949d939fa68d0a07d75a00575fe3d97a73"
+        },
+        {
+          "affected_decision": "Allocation ownership",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Captured versions and replay commands qualify past observations",
+          "class": "recipe",
+          "family_falsifier": "Reorder settlement and release or conflate backend error modes",
+          "id": "FFI-02-04",
+          "lines": [
+            19,
+            19
+          ],
+          "remaining": "No new allocator invocation",
+          "slice_sha256": "3d993d7743cbcdebc3d4c6f75bd41a22a37226fbd75c8ec6d0389cf3e2ef6750"
+        }
+      ],
+      "lines": [
+        1,
+        23
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "76083ecfafce1a77f0167c72f66c686467a8be1b",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-ALLOCATOR-LEASES-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          18,
+          18
+        ],
+        [
+          20,
+          23
+        ]
+      ]
+    },
+    {
+      "blob": "5af156b9c32750636ad2c21993b4c8c774156922",
+      "claims": [
+        {
+          "affected_decision": "Hosted conformance",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-BIDIRECTIONAL-HOSTED-01/evidence.json",
+          "check_scope": "Pinned archive dimensionality and expected-row count only",
+          "claim": "Two C\u2194LLVM directions and two link modes each across 16 object/link cells",
+          "class": "archived",
+          "family_falsifier": "Remove one link mode or count cross-link as native",
+          "id": "FFI-03-01",
+          "lines": [
+            3,
+            3
+          ],
+          "remaining": "Host-native is limited to separately marked Linux rows",
+          "slice_sha256": "e6809b5072e55958a665ae2b7c81f7540f29cd6c4c60c3fcfa9cc6b103b96021"
+        },
+        {
+          "affected_decision": "Hosted conformance",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Pointer ABI checked addition carries both result and ordered events",
+          "class": "scope",
+          "family_falsifier": "Remove one link mode or count cross-link as native",
+          "id": "FFI-03-02",
+          "lines": [
+            14,
+            14
+          ],
+          "remaining": "Not arbitrary ABI or callback semantics",
+          "slice_sha256": "06801cbd5d4924ca401065ffefdabf0af736b14f9347dc60b5cefaad96da8ac4"
+        },
+        {
+          "affected_decision": "Hosted conformance",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-BIDIRECTIONAL-HOSTED-01/evidence.json",
+          "check_scope": "Pinned archive dimensionality and expected-row count only",
+          "claim": "Matrix keeps native, user-mode, cross-link and deployment evidence separately",
+          "class": "archived",
+          "family_falsifier": "Remove one link mode or count cross-link as native",
+          "id": "FFI-03-03",
+          "lines": [
+            16,
+            21
+          ],
+          "remaining": "SDK and deployment cannot be inferred from link artifacts",
+          "slice_sha256": "743d5a77faac8bb2ab0d45cf587a64345f7efafc5e51339c7696a723baa4dd07"
+        },
+        {
+          "affected_decision": "Hosted conformance",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Stale provider, versions and ownership/cancellation controls keep their original scopes; production emitter unresolved",
+          "class": "open",
+          "family_falsifier": "Remove one link mode or count cross-link as native",
+          "id": "FFI-03-04",
+          "lines": [
+            23,
+            25
+          ],
+          "remaining": "No compiled production route proved by cross-links",
+          "slice_sha256": "9afc6a866393a8ba429ae5b9eefbc9cdd624cc53b493048f5eb519bf49e651d8"
+        },
+        {
+          "affected_decision": "Hosted conformance",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Pinned tool route and two seed receipt are historical",
+          "class": "recipe",
+          "family_falsifier": "Remove one link mode or count cross-link as native",
+          "id": "FFI-03-05",
+          "lines": [
+            27,
+            27
+          ],
+          "remaining": "No fresh 16-target toolchain",
+          "slice_sha256": "2482d12e3bfe052b558b8ce0268028342326f34818d2248477e4c0ca8517bbbc"
+        }
+      ],
+      "lines": [
+        1,
+        33
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "5af156b9c32750636ad2c21993b4c8c774156922",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          26,
+          26
+        ],
+        [
+          28,
+          33
+        ]
+      ]
+    },
+    {
+      "blob": "c31da8cf30f12d21fc7fef3fdbc61f091243e9c1",
+      "claims": [
+        {
+          "affected_decision": "Callback context and lifecycle",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Registration identity, complete callback return and separate native worker/bridge assumptions define one bounded fixture",
+          "class": "scope",
+          "family_falsifier": "Change one return, instance generation or join label",
+          "id": "FFI-04-01",
+          "lines": [
+            5,
+            7
+          ],
+          "remaining": "Not language-wide FFI callback convention",
+          "slice_sha256": "f5bc38774c71316e2334df59ce7ac37b6df8387b8aab6ac6396edec8199dc85c"
+        },
+        {
+          "affected_decision": "Callback context and lifecycle",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-CALLBACK-LIFETIME-01/observations.json",
+          "check_scope": "Concrete return arrays and generation roster",
+          "claim": "Two distinct provider instances, reservations, joins and generation renewal traced on bounded driver",
+          "class": "archived",
+          "family_falsifier": "Change one return, instance generation or join label",
+          "id": "FFI-04-02",
+          "lines": [
+            20,
+            22
+          ],
+          "remaining": "Recorded control behavior not additional live native process here",
+          "slice_sha256": "b7261dc9f5c4a161e5248a9f623b7a2f1266cedf5391758042bad2221b1727b1"
+        },
+        {
+          "affected_decision": "Callback context and lifecycle",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-CALLBACK-LIFETIME-01/observations.json",
+          "check_scope": "Concrete return arrays and generation roster",
+          "claim": "Recalculate all 504 actual archived return values and their 42 explicit subjects per route",
+          "class": "reconstructed",
+          "family_falsifier": "Change one return, instance generation or join label",
+          "id": "FFI-04-03",
+          "lines": [
+            24,
+            31
+          ],
+          "remaining": "Only fixture offsets, payloads and two join orders",
+          "slice_sha256": "327961fd0c0b3bc8d6cf2cc9eabf785803c2eed18e84bed8eac4e492d3289def"
+        },
+        {
+          "affected_decision": "Callback context and lifecycle",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Candidate declaration needs callback signature, lifetime, ownership and typed error boundaries",
+          "class": "open",
+          "family_falsifier": "Change one return, instance generation or join label",
+          "id": "FFI-04-04",
+          "lines": [
+            33,
+            33
+          ],
+          "remaining": "No universal concurrency or panic guarantee",
+          "slice_sha256": "fe0852513798346f9231bf60896c3feca395e6b8169457e81db75dba09e0cab1"
+        },
+        {
+          "affected_decision": "Callback context and lifecycle",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Exact archived Linux/CPython/Rust tool profiles remain pinned",
+          "class": "recipe",
+          "family_falsifier": "Change one return, instance generation or join label",
+          "id": "FFI-04-05",
+          "lines": [
+            37,
+            37
+          ],
+          "remaining": "No live tool acquisition",
+          "slice_sha256": "292f57901ca36e0e88adad30b1177113c4408f97caa08e1d55062e3d2c2c8284"
+        }
+      ],
+      "lines": [
+        1,
+        43
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "c31da8cf30f12d21fc7fef3fdbc61f091243e9c1",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-CALLBACK-LIFETIME-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          8,
+          19
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          32,
+          32
+        ],
+        [
+          34,
+          36
+        ],
+        [
+          38,
+          43
+        ]
+      ]
+    },
+    {
+      "blob": "b24f00c43c9309b3138a64631cf29fb4e5de38b0",
+      "claims": [
+        {
+          "affected_decision": "Conditional evidence",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Original caller theorem asserts conditional decode properties with independent storage and provider premises",
+          "class": "reported",
+          "family_falsifier": "Substitute caller, ABI, scope or premise and require distinct refusal/unknown",
+          "id": "FFI-05-01",
+          "lines": [
+            5,
+            7
+          ],
+          "remaining": "No fresh Lean/kernel and axiom audit; do not treat as source authority or theorem transfer",
+          "slice_sha256": "4328c9367580400482ea86cc01754c0a04450634dfe1c8cb3aa78b9cb245472c"
+        },
+        {
+          "affected_decision": "Conditional evidence",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-CONDITIONAL-RECEIPTS-01/evidence.json",
+          "check_scope": "Pinned dispositions and aggregate counts only; theorem not replayed",
+          "claim": "15 exact retained evidence scope controls and 1,440 replay slots from the six-language fixture",
+          "class": "archived",
+          "family_falsifier": "Substitute caller, ABI, scope or premise and require distinct refusal/unknown",
+          "id": "FFI-05-02",
+          "lines": [
+            9,
+            20
+          ],
+          "remaining": "Archive recount, not proof of universal deployment, freshness or unaffected premise",
+          "slice_sha256": "a05202e99eeade195f46f34378dd8a22dba985448714cfac47687b481dab54ca"
+        },
+        {
+          "affected_decision": "Conditional evidence",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Original theorem/tool stack is recipe only",
+          "class": "recipe",
+          "family_falsifier": "Substitute caller, ABI, scope or premise and require distinct refusal/unknown",
+          "id": "FFI-05-03",
+          "lines": [
+            24,
+            24
+          ],
+          "remaining": "Not executed here",
+          "slice_sha256": "7a573743a63ba132f0cc932fc5d0b443dfc568051d88ed64d0298313aff92a90"
+        },
+        {
+          "affected_decision": "Conditional evidence",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Two original full replay results reported; retained ledger does not provide new independent original environment transcript",
+          "class": "reported",
+          "family_falsifier": "Substitute caller, ABI, scope or premise and require distinct refusal/unknown",
+          "id": "FFI-05-04",
+          "lines": [
+            34,
+            34
+          ],
+          "remaining": "Needs separately retained exact original commands and outputs to verify chronology",
+          "slice_sha256": "571ba653b98e54eb3b771fc431d093aeedf21d312a1771c019bcb2645f2fcc97"
+        }
+      ],
+      "lines": [
+        1,
+        34
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "b24f00c43c9309b3138a64631cf29fb4e5de38b0",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-CONDITIONAL-RECEIPTS-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          21,
+          23
+        ],
+        [
+          25,
+          33
+        ]
+      ]
+    },
+    {
+      "blob": "5db88bd54efab8133c1da2034c474158709820c6",
+      "claims": [
+        {
+          "affected_decision": "Build action identity",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Target triple alone cannot identify call ABI; six exact build jobs use three ABI kinds and two optimizations",
+          "class": "scope",
+          "family_falsifier": "Use triple-only equivalence to merge LP64 and LP64D",
+          "id": "FFI-06-01",
+          "lines": [
+            5,
+            7
+          ],
+          "remaining": "Local cache fixture only",
+          "slice_sha256": "b853a34895b02b61f85bea8942ad46312b6a0d21c9ffe15435424e58aa47917e"
+        },
+        {
+          "affected_decision": "Build action identity",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-CROSS-BUILD-CACHE-01/observations.json",
+          "check_scope": "Pinned action and artifact-role counts",
+          "claim": "Recount six action requests, 36 artifact roles, twelve historical builds and precise wrong-key/refusal outcomes",
+          "class": "archived",
+          "family_falsifier": "Use triple-only equivalence to merge LP64 and LP64D",
+          "id": "FFI-06-02",
+          "lines": [
+            23,
+            33
+          ],
+          "remaining": "No fresh binaries, emulator or production cache writes",
+          "slice_sha256": "bb165d4335485e7c01ed221076e3d1f395ad4887a39eb53fa3fd39f8653f2e34"
+        },
+        {
+          "affected_decision": "Build action identity",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Atomic SQLite storage and receipt validation are scoped designs; compiled bytes, compatible target and selected action differ",
+          "class": "open",
+          "family_falsifier": "Use triple-only equivalence to merge LP64 and LP64D",
+          "id": "FFI-06-03",
+          "lines": [
+            35,
+            37
+          ],
+          "remaining": "No remote authority or cross-profile policy proof",
+          "slice_sha256": "ffbf0de816aa5fa4dea32f4fb90b4f75d26405b71b317f19af35a50d20f16915"
+        },
+        {
+          "affected_decision": "Build action identity",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Original cross execution names pinned tools; repeats remain historical",
+          "class": "recipe",
+          "family_falsifier": "Use triple-only equivalence to merge LP64 and LP64D",
+          "id": "FFI-06-04",
+          "lines": [
+            41,
+            41
+          ],
+          "remaining": "Host tool identity required before any replay",
+          "slice_sha256": "81f521bea95f869d15e0ce0f86511702023197d51b27dabbf617b5bae448ed7b"
+        },
+        {
+          "affected_decision": "Build action identity",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Compiler library path qualifier affects reproduction",
+          "class": "recipe",
+          "family_falsifier": "Use triple-only equivalence to merge LP64 and LP64D",
+          "id": "FFI-06-05",
+          "lines": [
+            51,
+            51
+          ],
+          "remaining": "Not admissible-artifact evidence",
+          "slice_sha256": "2eba474da33427977f081f8d48b053ef6f340f0c6eacdb6b7c5a553cc322160b"
+        }
+      ],
+      "lines": [
+        1,
+        51
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "5db88bd54efab8133c1da2034c474158709820c6",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-CROSS-BUILD-CACHE-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          8,
+          22
+        ],
+        [
+          34,
+          34
+        ],
+        [
+          38,
+          40
+        ],
+        [
+          42,
+          50
+        ]
+      ]
+    },
+    {
+      "blob": "7f6020851a6ca79e173a59db53bd505a84e0a84e",
+      "claims": [
+        {
+          "affected_decision": "Runtime interop",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Interpreter and generation lifetime define the exact native callback boundary",
+          "class": "scope",
+          "family_falsifier": "Repeat initialization without resetting exact interpreter state",
+          "id": "FFI-07-01",
+          "lines": [
+            3,
+            3
+          ],
+          "remaining": "Not arbitrary Python extension state or model availability",
+          "slice_sha256": "05e498b48041b834ef6806d173122dcf4f4e547f468f4555bce3d6f142d6d999"
+        },
+        {
+          "affected_decision": "Runtime interop",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-EMBEDDED-CPYTHON-01/evidence.json",
+          "check_scope": "Concrete serialized trace event arrays",
+          "claim": "Two build profiles each retain two complete initialization/finalization sequences; count values, errors, stale and finalized event labels",
+          "class": "concrete",
+          "family_falsifier": "Repeat initialization without resetting exact interpreter state",
+          "id": "FFI-07-02",
+          "lines": [
+            13,
+            15
+          ],
+          "remaining": "Lifecycle bytes retained; no foreign-thread or alternate host replay",
+          "slice_sha256": "8314ab7bd6661b86d8339fb63e7d1da614947fc1115b3527f2c06c94b739d534"
+        },
+        {
+          "affected_decision": "Runtime interop",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Other runtimes' bridge results are not covered by these interpreter-local executions",
+          "class": "open",
+          "family_falsifier": "Repeat initialization without resetting exact interpreter state",
+          "id": "FFI-07-03",
+          "lines": [
+            17,
+            17
+          ],
+          "remaining": "No general shutdown rule",
+          "slice_sha256": "3352e98bb93d5be43f182593deef518de9bcafe97b0252fd720f37c56335b6fa"
+        },
+        {
+          "affected_decision": "Runtime interop",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Pinned host/compiler/CPython replay boundary",
+          "class": "recipe",
+          "family_falsifier": "Repeat initialization without resetting exact interpreter state",
+          "id": "FFI-07-04",
+          "lines": [
+            19,
+            19
+          ],
+          "remaining": "No new embedding session",
+          "slice_sha256": "db48e40dc169f9fc2d1b270a59c1a3aada4afa25204c1878d15f8948a1d43d9d"
+        }
+      ],
+      "lines": [
+        1,
+        24
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "7f6020851a6ca79e173a59db53bd505a84e0a84e",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-EMBEDDED-CPYTHON-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          18,
+          18
+        ],
+        [
+          20,
+          24
+        ]
+      ]
+    },
+    {
+      "blob": "bf19923a5ce1610eb73a1033723e295878b5d412",
+      "claims": [
+        {
+          "affected_decision": "Freestanding boundary",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-FREESTANDING-ARCHIVE-01/evidence.json",
+          "check_scope": "Concrete stored trace strings and discrete artifact scopes",
+          "claim": "Four selected emulated executable profiles, distinct two Xtensa object-only profiles and separate support archives",
+          "class": "archived",
+          "family_falsifier": "Describe object-only assembly as emulator execution or drop startup witness",
+          "id": "FFI-08-01",
+          "lines": [
+            5,
+            13
+          ],
+          "remaining": "Emulator probes are not full board integration or hardware validation",
+          "slice_sha256": "7b6c40d0afe8a17d5b03e5be5ec5cb1044d5eba0e30a6fd5b17e3c0bcee9f686"
+        },
+        {
+          "affected_decision": "Freestanding boundary",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-FREESTANDING-ARCHIVE-01/evidence.json",
+          "check_scope": "Concrete stored trace strings and discrete artifact scopes",
+          "claim": "Preserving, omitted event and omitted startup fixtures retain distinct trace bytes; Xtensa compiler or object outcomes are not execution",
+          "class": "concrete",
+          "family_falsifier": "Describe object-only assembly as emulator execution or drop startup witness",
+          "id": "FFI-08-02",
+          "lines": [
+            15,
+            17
+          ],
+          "remaining": "No vendor SDK full build or hardware route",
+          "slice_sha256": "86657ccd2742cc1feeeba21842188551ee34b0369f8577419ba831134ee52f29"
+        },
+        {
+          "affected_decision": "Freestanding boundary",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Separate RT-37 vendor-specific studies are separate subject and dependencies",
+          "class": "open",
+          "family_falsifier": "Describe object-only assembly as emulator execution or drop startup witness",
+          "id": "FFI-08-03",
+          "lines": [
+            19,
+            19
+          ],
+          "remaining": "No transfer of one board result to different firmware",
+          "slice_sha256": "efa1fd149833ab1001ccabceda4a82a318afb01f3e5695b49c1770aa63b60bdb"
+        },
+        {
+          "affected_decision": "Freestanding boundary",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Exact CPU emulator and tool pins only for original replay",
+          "class": "recipe",
+          "family_falsifier": "Describe object-only assembly as emulator execution or drop startup witness",
+          "id": "FFI-08-04",
+          "lines": [
+            23,
+            23
+          ],
+          "remaining": "No independent tool acquisition",
+          "slice_sha256": "c08191d0f1007d7395d9053601c1a8b81af2ac10166ecb6686d9f9c579218912"
+        },
+        {
+          "affected_decision": "Freestanding boundary",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Original pair of compiled artifacts is described as reproducible at the archived ledger",
+          "class": "reported",
+          "family_falsifier": "Describe object-only assembly as emulator execution or drop startup witness",
+          "id": "FFI-08-05",
+          "lines": [
+            33,
+            33
+          ],
+          "remaining": "Citation does not prove fresh build in this audit",
+          "slice_sha256": "49ae10f8137fd1af3b133be152784159b417ddd8574fbb1dc36052e3593bdddf"
+        }
+      ],
+      "lines": [
+        1,
+        33
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "bf19923a5ce1610eb73a1033723e295878b5d412",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-FREESTANDING-ARCHIVE-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          18,
+          18
+        ],
+        [
+          20,
+          22
+        ],
+        [
+          24,
+          32
+        ]
+      ]
+    },
+    {
+      "blob": "72193d7590da582d1d5eed2390d71a54075e3d05",
+      "claims": [
+        {
+          "affected_decision": "Foreign declarations",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Declared C shape is separate from ownership, object state and cleanup behavior; names and source headers are exact subject",
+          "class": "scope",
+          "family_falsifier": "Infer allocator/close disposition solely from equal C shape",
+          "id": "FFI-09-01",
+          "lines": [
+            5,
+            7
+          ],
+          "remaining": "No universal C importer or third-party library guarantee",
+          "slice_sha256": "554e2a2e9ee3a4231768ca9e7614a326df4064d3102bb78b615a76ffc38accba"
+        },
+        {
+          "affected_decision": "Foreign declarations",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-HEADER-IMPORT-01/observations.json",
+          "check_scope": "Named declarations and non-cryptographic behavior counts only",
+          "claim": "Count SQLite and POSIX equal-shape different-behavior pairs; preserve named library boundary",
+          "class": "archived",
+          "family_falsifier": "Infer allocator/close disposition solely from equal C shape",
+          "id": "FFI-09-02",
+          "lines": [
+            22,
+            26
+          ],
+          "remaining": "Independent audit does not inspect cryptographic computations",
+          "slice_sha256": "33aa0e679e34939458929a45699d593c3db4579d75808a1d148c09571d7eaedb"
+        },
+        {
+          "affected_decision": "Foreign declarations",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-HEADER-IMPORT-01/observations.json",
+          "check_scope": "Named declarations and non-cryptographic behavior counts only",
+          "claim": "Preserved SQLite source-shape behavior differs with a live statement under strict close and deferred close",
+          "class": "archived",
+          "family_falsifier": "Infer allocator/close disposition solely from equal C shape",
+          "id": "FFI-09-03",
+          "lines": [
+            28,
+            28
+          ],
+          "remaining": "No fresh native provider or callback teardown",
+          "slice_sha256": "4f5826f0006363dc633393fa1a7cebbe9acad53ea1006c8b6b332ae83cccf16e"
+        },
+        {
+          "affected_decision": "Foreign declarations",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "High-level record: this is an API lifecycle observation, not a statement about cryptographic protection",
+          "class": "scope",
+          "family_falsifier": "Infer allocator/close disposition solely from equal C shape",
+          "id": "FFI-09-04",
+          "lines": [
+            30,
+            30
+          ],
+          "remaining": "No algorithm result or security assessment audited",
+          "slice_sha256": "15509affd9c42e2e2a99ef45c4ef5b6966f6c6065a030369411a32d9183de205"
+        },
+        {
+          "affected_decision": "Foreign declarations",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-HEADER-IMPORT-01/observations.json",
+          "check_scope": "Named declarations and non-cryptographic behavior counts only",
+          "claim": "Exact supported declaration roster and syntactic refusals remain attached; reject global type-inference claim",
+          "class": "archived",
+          "family_falsifier": "Infer allocator/close disposition solely from equal C shape",
+          "id": "FFI-09-05",
+          "lines": [
+            32,
+            32
+          ],
+          "remaining": "Declaration count does not validate all per-name semantics",
+          "slice_sha256": "85c1f9ec3ae69e4a65965bcaaa58a839e38db9522d5d67f8f3788fc5d1f2ba57"
+        },
+        {
+          "affected_decision": "Foreign declarations",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Platform/package tool pins bound the historic route",
+          "class": "recipe",
+          "family_falsifier": "Infer allocator/close disposition solely from equal C shape",
+          "id": "FFI-09-06",
+          "lines": [
+            36,
+            36
+          ],
+          "remaining": "This audit performs no fresh rebuild",
+          "slice_sha256": "7489258d158fd2f2a0019f26cb939aee526ff4600fa2ee21c79f04ea79db9b16"
+        },
+        {
+          "affected_decision": "Foreign declarations",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Compiler library discovery and resource-header provenance remain distinct",
+          "class": "recipe",
+          "family_falsifier": "Infer allocator/close disposition solely from equal C shape",
+          "id": "FFI-09-07",
+          "lines": [
+            46,
+            46
+          ],
+          "remaining": "No supported system-wide path implied",
+          "slice_sha256": "88e54a40a7364f16b4aff7a37e0297de25aeb367dfe5d5af1e7eec6c29506946"
+        }
+      ],
+      "lines": [
+        1,
+        46
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "72193d7590da582d1d5eed2390d71a54075e3d05",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HEADER-IMPORT-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          8,
+          21
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          29,
+          29
+        ],
+        [
+          31,
+          31
+        ],
+        [
+          33,
+          35
+        ],
+        [
+          37,
+          45
+        ]
+      ]
+    },
+    {
+      "blob": "0045b318265c490cf0f563a6ae9831109adc083d",
+      "claims": [
+        {
+          "affected_decision": "Distribution qualification",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Compile, link, SDK closure and runtime are separately claimed; supplemental ELF fixture holds typed consumer/provider fixed",
+          "class": "scope",
+          "family_falsifier": "Treat SDK-free linking as OS runtime closure",
+          "id": "FFI-10-01",
+          "lines": [
+            3,
+            7
+          ],
+          "remaining": "No transfer from earlier native Linux environment to new OS",
+          "slice_sha256": "9f1c25f51163dc72686bdec6a66498418fbc7f91f0d066bf85d57f73e8e2c354"
+        },
+        {
+          "affected_decision": "Distribution qualification",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-BSD-ANDROID-LINK-01/evidence.json",
+          "check_scope": "Pinned cross-link modes and dependency arrays",
+          "claim": "Eight archive and eight shared SDK-free routes retain independent dependency observations and separate compiler-default failures",
+          "class": "archived",
+          "family_falsifier": "Treat SDK-free linking as OS runtime closure",
+          "id": "FFI-10-02",
+          "lines": [
+            20,
+            22
+          ],
+          "remaining": "No new target execution or production publication",
+          "slice_sha256": "881bc011fb655b98fb48c55341b9c9a76bbfdf0e64176a7f02288890504ba740"
+        },
+        {
+          "affected_decision": "Distribution qualification",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Matrix records strongest predecessor evidence, missing target SDK/execution and separate freestanding/hosted scopes",
+          "class": "open",
+          "family_falsifier": "Treat SDK-free linking as OS runtime closure",
+          "id": "FFI-10-03",
+          "lines": [
+            26,
+            40
+          ],
+          "remaining": "Cross-link success cannot populate runtime cells",
+          "slice_sha256": "f2a959ec842255fe26ae66eb91bd80eb18f2e33972e0cb3a3c009a15892d8d6a"
+        },
+        {
+          "affected_decision": "Distribution qualification",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Pinned artifact inspect and replay paths; no acquisition or new verification here",
+          "class": "recipe",
+          "family_falsifier": "Treat SDK-free linking as OS runtime closure",
+          "id": "FFI-10-04",
+          "lines": [
+            44,
+            44
+          ],
+          "remaining": "Cross-host inputs must match",
+          "slice_sha256": "5b51a1cde7eb527bbad455ecc547638225ef6bce34205923126bb4b5eead7e9b"
+        }
+      ],
+      "lines": [
+        1,
+        52
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "0045b318265c490cf0f563a6ae9831109adc083d",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+      "scaffold_ranges": [
+        [
+          1,
+          2
+        ],
+        [
+          8,
+          19
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          41,
+          43
+        ],
+        [
+          45,
+          52
+        ]
+      ]
+    },
+    {
+      "blob": "776d9899d1f3c4e82f72758fa474d17907ca0e57",
+      "claims": [
+        {
+          "affected_decision": "Target data models",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-HOSTED-PROFILE-MATRIX-01/evidence.json",
+          "check_scope": "Full stored per-target geometry metadata",
+          "claim": "Sixteen exact target rows identify object scope and prior evidence type for each OS/CPU",
+          "class": "archived",
+          "family_falsifier": "Change measured pointer/record/data-model classification",
+          "id": "FFI-11-01",
+          "lines": [
+            3,
+            16
+          ],
+          "remaining": "Version spelling is not SDK version proof",
+          "slice_sha256": "d1968901b1b1d8eaebad034f380daf0d6617cd5792c092d667f6cbc34411a4c0"
+        },
+        {
+          "affected_decision": "Target data models",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-HOSTED-PROFILE-MATRIX-01/evidence.json",
+          "check_scope": "Full stored per-target geometry metadata",
+          "claim": "Independently check pointer width, record geometry, endianness and LLP64 contrast from each observed object record",
+          "class": "concrete",
+          "family_falsifier": "Change measured pointer/record/data-model classification",
+          "id": "FFI-11-02",
+          "lines": [
+            27,
+            29
+          ],
+          "remaining": "Direct metadata facts retained; no fresh binary readback",
+          "slice_sha256": "5ede3f39b1f91dd93c8c14ab12433bc30aafa882752a3bce7706bacf2b5ade3b"
+        },
+        {
+          "affected_decision": "Target data models",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Target OS/deployment, toolchain, runtime and foreign failure require separate receipts",
+          "class": "open",
+          "family_falsifier": "Change measured pointer/record/data-model classification",
+          "id": "FFI-11-03",
+          "lines": [
+            31,
+            31
+          ],
+          "remaining": "No adoption of a platform or SDK",
+          "slice_sha256": "0785b655dc15293c3e273fe2d4bd1a7dd14d4e99f06450b8abcfcac07e654ffc"
+        }
+      ],
+      "lines": [
+        1,
+        36
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "776d9899d1f3c4e82f72758fa474d17907ca0e57",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-PROFILE-MATRIX-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          2
+        ],
+        [
+          17,
+          26
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          32,
+          36
+        ]
+      ]
+    },
+    {
+      "blob": "bff9ac96507726c0d3e1a666d029ca1a8cb0dbd8",
+      "claims": [
+        {
+          "affected_decision": "Foreign deployment receipts",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Archive link, declared dynamic dependency and actual resolved artifact are distinct across ELF/COFF/Mach-O sources",
+          "class": "scope",
+          "family_falsifier": "Promote a declared dependency or out-of-scope evidence to resolved native ABI",
+          "id": "FFI-12-01",
+          "lines": [
+            3,
+            9
+          ],
+          "remaining": "A cross-reference is not a fresh target execution",
+          "slice_sha256": "046f6370df4a001f299f00d4e0e25f57247b3c9a2a0b25cb8d494794a8d517d0"
+        },
+        {
+          "affected_decision": "Foreign deployment receipts",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Report additionally references package integrity evidence; no cryptographic evaluation undertaken in this audit",
+          "class": "excluded",
+          "family_falsifier": "Promote a declared dependency or out-of-scope evidence to resolved native ABI",
+          "id": "FFI-12-02",
+          "lines": [
+            10,
+            10
+          ],
+          "remaining": "Excluded separate claim scope",
+          "slice_sha256": "13a9747a2e0bd4ec00e881609d5162d77d1c9494cebb6e9d74d3e4b6a7c33151"
+        },
+        {
+          "affected_decision": "Foreign deployment receipts",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Report contains a separate signing/integrity method and result family, held outside technical audit",
+          "class": "excluded",
+          "family_falsifier": "Promote a declared dependency or out-of-scope evidence to resolved native ABI",
+          "id": "FFI-12-03",
+          "lines": [
+            21,
+            27
+          ],
+          "remaining": "No cryptographic protection work or recipe rerun",
+          "slice_sha256": "7d757adcf4ece345571453be77adaf9069607544c21534f1f8f03bee673e11b9"
+        },
+        {
+          "affected_decision": "Foreign deployment receipts",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Cross link and package eligibility remain separate native evidence gates",
+          "class": "open",
+          "family_falsifier": "Promote a declared dependency or out-of-scope evidence to resolved native ABI",
+          "id": "FFI-12-04",
+          "lines": [
+            29,
+            29
+          ],
+          "remaining": "No current loader or complete maintained profile",
+          "slice_sha256": "4b6cbfcf03657e191ad50cda308836cebfa69e4d6169bebe1ec646e3927b85c7"
+        },
+        {
+          "affected_decision": "Foreign deployment receipts",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Historical signing/integrity provenance pointer only",
+          "class": "excluded",
+          "family_falsifier": "Promote a declared dependency or out-of-scope evidence to resolved native ABI",
+          "id": "FFI-12-05",
+          "lines": [
+            31,
+            31
+          ],
+          "remaining": "Nested content not opened",
+          "slice_sha256": "b91b9e14b44d8cbab9eddad18a901f60471f1a1d576f35a92d22efaca26dcc16"
+        }
+      ],
+      "lines": [
+        1,
+        36
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "bff9ac96507726c0d3e1a666d029ca1a8cb0dbd8",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-LINK-LOAD-AND-SIGNATURE-BOUNDARIES-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          2
+        ],
+        [
+          11,
+          20
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          30,
+          30
+        ],
+        [
+          32,
+          36
+        ]
+      ]
+    },
+    {
+      "blob": "4afa97bda658eb8cf0dab818106f471b3d0eb3ad",
+      "claims": [
+        {
+          "affected_decision": "Observable ABI trace",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-LINUX-TRIPLE-REPLAY-01/evidence.json",
+          "check_scope": "Archived route digests and equality/mismatch counters",
+          "claim": "One native x86-64 and two user-mode Linux profiles preserve static-provider and load-time shared observations separately",
+          "class": "archived",
+          "family_falsifier": "Ignore omitted event when scalar return matches",
+          "id": "FFI-13-01",
+          "lines": [
+            5,
+            13
+          ],
+          "remaining": "Static provider linkage still uses dynamic libc; not hardware or SDK evidence for foreign targets",
+          "slice_sha256": "2b2186f4c694e576afdf3e530cf9b1a31079785494119d2b610dda7eef32741a"
+        },
+        {
+          "affected_decision": "Observable ABI trace",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-LINUX-TRIPLE-REPLAY-01/evidence.json",
+          "check_scope": "Archived route digests and equality/mismatch counters",
+          "claim": "Six preserving receipts, one common digest, and three omitted-effect variants distinguish scalar and full mismatch",
+          "class": "archived",
+          "family_falsifier": "Ignore omitted event when scalar return matches",
+          "id": "FFI-13-02",
+          "lines": [
+            15,
+            15
+          ],
+          "remaining": "Original provider effects archived as digests/counters rather than independent native trace here",
+          "slice_sha256": "23a90abb99cc5ec6c621e02fe691d69bb3694bab399bbda12eaa3094110bc69e"
+        },
+        {
+          "affected_decision": "Observable ABI trace",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Exact pinned glibc and loader scopes do not imply physical hardware or complete C ABI",
+          "class": "open",
+          "family_falsifier": "Ignore omitted event when scalar return matches",
+          "id": "FFI-13-03",
+          "lines": [
+            17,
+            17
+          ],
+          "remaining": "Native AArch64/RV64 omitted",
+          "slice_sha256": "a63abaea636031d5edf8339f9e5877eff1f71cdf1e58ba42f08d4ee889f0ba19"
+        },
+        {
+          "affected_decision": "Observable ABI trace",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Historical tools and startup objects remain exact prerequisites",
+          "class": "recipe",
+          "family_falsifier": "Ignore omitted event when scalar return matches",
+          "id": "FFI-13-04",
+          "lines": [
+            21,
+            21
+          ],
+          "remaining": "No fresh compiler/emulator",
+          "slice_sha256": "65c05cf2e5266b502f66cd1fde14059f712d5999ca053553a35f851f7eb13c4f"
+        },
+        {
+          "affected_decision": "Observable ABI trace",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Existing receipt separates native and user-mode classification",
+          "class": "recipe",
+          "family_falsifier": "Ignore omitted event when scalar return matches",
+          "id": "FFI-13-05",
+          "lines": [
+            32,
+            32
+          ],
+          "remaining": "Environment not retested",
+          "slice_sha256": "c03463d1c504fe7e38eaf4fc039393b879c9eea834977e698eb68a43374c62eb"
+        }
+      ],
+      "lines": [
+        1,
+        32
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "4afa97bda658eb8cf0dab818106f471b3d0eb3ad",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-LINUX-TRIPLE-REPLAY-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          18,
+          20
+        ],
+        [
+          22,
+          31
+        ]
+      ]
+    },
+    {
+      "blob": "7e770b57c9374bdf01e412445d379d5dffa1951d",
+      "claims": [
+        {
+          "affected_decision": "Callback ownership",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Same provider bytes, independent session and per-bridge containment define the scoped callback test",
+          "class": "scope",
+          "family_falsifier": "Treat canceled call as normal callback or combine instances",
+          "id": "FFI-14-01",
+          "lines": [
+            5,
+            9
+          ],
+          "remaining": "No general panic or inter-runtime delivery guarantee",
+          "slice_sha256": "d56c349079e46f93f3e2ab7ca041c5dfb61863c9433a456f86577ae821e7b547"
+        },
+        {
+          "affected_decision": "Callback ownership",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-LOADED-CALLBACK-01/evidence.json",
+          "check_scope": "Concrete stored completed/canceled row distinctions",
+          "claim": "96 complete archived native scenario rows expose completions/cancellation and named stale checks",
+          "class": "concrete",
+          "family_falsifier": "Treat canceled call as normal callback or combine instances",
+          "id": "FFI-14-02",
+          "lines": [
+            13,
+            13
+          ],
+          "remaining": "No fresh execution and no asynchronous cancel-after-start tests",
+          "slice_sha256": "f7833d9c3735e0c4b72f5d8f7209a61436e3f6e5ae8f80e40a590a46707b93cd"
+        },
+        {
+          "affected_decision": "Callback ownership",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "One worker per provider and cancellation before delivery limit the conclusion",
+          "class": "open",
+          "family_falsifier": "Treat canceled call as normal callback or combine instances",
+          "id": "FFI-14-03",
+          "lines": [
+            15,
+            15
+          ],
+          "remaining": "Retire/join assumptions must not be generalized",
+          "slice_sha256": "c36b39409aa0dead5b70c587091cb259177244400fa22cd48f58dfbeb4dcdc06"
+        },
+        {
+          "affected_decision": "Callback ownership",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Original tool identities given in pinned report",
+          "class": "recipe",
+          "family_falsifier": "Treat canceled call as normal callback or combine instances",
+          "id": "FFI-14-04",
+          "lines": [
+            19,
+            19
+          ],
+          "remaining": "No new native bridge run",
+          "slice_sha256": "05decc51ecab4ab9f5e9cd041fe8cf50d572d1d157a7558032b68b85e273398a"
+        },
+        {
+          "affected_decision": "Callback ownership",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Exact archived trace and artifact identities point to evidence",
+          "class": "recipe",
+          "family_falsifier": "Treat canceled call as normal callback or combine instances",
+          "id": "FFI-14-05",
+          "lines": [
+            27,
+            27
+          ],
+          "remaining": "No independent ELF read of these archived binaries",
+          "slice_sha256": "f531e9c58dad76aba783eeba0499eb4cdca0ab1150a6187683effb2291faa08a"
+        }
+      ],
+      "lines": [
+        1,
+        27
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "7e770b57c9374bdf01e412445d379d5dffa1951d",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-LOADED-CALLBACK-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          16,
+          18
+        ],
+        [
+          20,
+          26
+        ]
+      ]
+    },
+    {
+      "blob": "61b50fefbc509926aadc3bac616e65b32d2f5255",
+      "claims": [
+        {
+          "affected_decision": "Loaded provider claims",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Requested provider and actually observed bound leaf can differ in an ordinary local ABI fixture",
+          "class": "scope",
+          "family_falsifier": "Equate equal observed finite integer result with exact provider",
+          "id": "FFI-15-01",
+          "lines": [
+            5,
+            7
+          ],
+          "remaining": "No security attack or cross-platform loader inference",
+          "slice_sha256": "c8b7c0242a79cac3a3431ed3266c117dfd10451c4846db91243fed96e776100f"
+        },
+        {
+          "affected_decision": "Loaded provider claims",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-LOADER-SCOPE-01/observations.json",
+          "check_scope": "Concrete recorded provider identity and summary recomputation only",
+          "claim": "Recount benign recorded stage labels and exact bound/declared equality across 126 already executed cases",
+          "class": "concrete",
+          "family_falsifier": "Equate equal observed finite integer result with exact provider",
+          "id": "FFI-15-02",
+          "lines": [
+            23,
+            31
+          ],
+          "remaining": "This audit does not recreate loader scenarios or analyze bypasses",
+          "slice_sha256": "f93c677b1b9ed61f8f06477473d67728e4db03c254da4aff387e6837a63fb0de"
+        },
+        {
+          "affected_decision": "Loaded provider claims",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-LOADER-SCOPE-01/observations.json",
+          "check_scope": "Concrete recorded provider identity and summary recomputation only",
+          "claim": "378 call and mapping observation occurrences, 126 metadata matches, 70 semantic matches, 42 exact identities",
+          "class": "concrete",
+          "family_falsifier": "Equate equal observed finite integer result with exact provider",
+          "id": "FFI-15-03",
+          "lines": [
+            33,
+            41
+          ],
+          "remaining": "One serial fixture and ordinary cited observation only; same observed integer is not identity",
+          "slice_sha256": "e7cc0fc5b32a9f64c4cf1b34e68c67a591aad41c360fd5d6fcb70e35805eefd4"
+        },
+        {
+          "affected_decision": "Loaded provider claims",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Pinned native Linux/glibc route is limited to local files and serialized queries",
+          "class": "open",
+          "family_falsifier": "Equate equal observed finite integer result with exact provider",
+          "id": "FFI-15-04",
+          "lines": [
+            43,
+            43
+          ],
+          "remaining": "Unmeasured interop platforms and old artifacts",
+          "slice_sha256": "bcb0778d0b85b66b56398b5d13c94d20e8b943fc2e1ec8321979e64dea041b9a"
+        },
+        {
+          "affected_decision": "Loaded provider claims",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Original native compiler and readback environment pinned",
+          "class": "recipe",
+          "family_falsifier": "Equate equal observed finite integer result with exact provider",
+          "id": "FFI-15-05",
+          "lines": [
+            47,
+            47
+          ],
+          "remaining": "Do not replay loader setup here",
+          "slice_sha256": "1b21a27f17cba9b777422950a1e9513e6cf1155b0fd21967c3ad618a5bfacfe4"
+        },
+        {
+          "affected_decision": "Loaded provider claims",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Machine-readable tabulation preserved",
+          "class": "recipe",
+          "family_falsifier": "Equate equal observed finite integer result with exact provider",
+          "id": "FFI-15-06",
+          "lines": [
+            55,
+            55
+          ],
+          "remaining": "Original process environment not rerun",
+          "slice_sha256": "be9a38e0e876ab248240e1d81ab8fd9d4d08cad15feac4776b8454f596e271bb"
+        }
+      ],
+      "lines": [
+        1,
+        55
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "61b50fefbc509926aadc3bac616e65b32d2f5255",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-LOADER-SCOPE-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          8,
+          22
+        ],
+        [
+          32,
+          32
+        ],
+        [
+          42,
+          42
+        ],
+        [
+          44,
+          46
+        ],
+        [
+          48,
+          54
+        ]
+      ]
+    },
+    {
+      "blob": "b97384d279425720ee14292d8ddfdfd44ed0c696",
+      "claims": [
+        {
+          "affected_decision": "Mach-O target metadata",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-MACHO-PROFILES-01/evidence.json",
+          "check_scope": "Pinned cross-build property records only",
+          "claim": "Three exact Mach-O cross-build subject records; fixed aggregate carrier data and static/dynamic artifact dependencies",
+          "class": "archived",
+          "family_falsifier": "Report cross-link or name equality as native deployment",
+          "id": "FFI-16-01",
+          "lines": [
+            5,
+            7
+          ],
+          "remaining": "No native Apple execution or SDK guarantee",
+          "slice_sha256": "db5d547890759618c0e6da116f78e79a120a0342542c66e18b4c1a24682fc686"
+        },
+        {
+          "affected_decision": "Mach-O target metadata",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-MACHO-PROFILES-01/evidence.json",
+          "check_scope": "Pinned cross-build property records only",
+          "claim": "Wrong platform/CPU/deployment controls cannot be conflated with artifact linkage or runtime eligibility",
+          "class": "archived",
+          "family_falsifier": "Report cross-link or name equality as native deployment",
+          "id": "FFI-16-02",
+          "lines": [
+            9,
+            15
+          ],
+          "remaining": "Package admission observations are from bounded cross-build only",
+          "slice_sha256": "1e564f0cdf88d6792a2cdcad9035e7d9951883199cee7b13af16597e73cd164b"
+        },
+        {
+          "affected_decision": "Mach-O target metadata",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Exact deployment floor and two-replay claim do not establish Apple deployment",
+          "class": "open",
+          "family_falsifier": "Report cross-link or name equality as native deployment",
+          "id": "FFI-16-03",
+          "lines": [
+            17,
+            17
+          ],
+          "remaining": "No signing or runtime validation in this audit",
+          "slice_sha256": "d6855480e66e7bd72943566a726a50737f6eec6f56524a7f4424ea9ac687ca2f"
+        },
+        {
+          "affected_decision": "Mach-O target metadata",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Clang/LLD/AR/ObjDump versions qualify historical scope",
+          "class": "recipe",
+          "family_falsifier": "Report cross-link or name equality as native deployment",
+          "id": "FFI-16-04",
+          "lines": [
+            21,
+            21
+          ],
+          "remaining": "No cross build in this audit",
+          "slice_sha256": "008efcd43633f7ab2d7a9a973a2630437d86cfa12552137cf6b3ef3665698fd4"
+        },
+        {
+          "affected_decision": "Mach-O target metadata",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Cited declared metadata, format and result remain in target record",
+          "class": "recipe",
+          "family_falsifier": "Report cross-link or name equality as native deployment",
+          "id": "FFI-16-05",
+          "lines": [
+            29,
+            29
+          ],
+          "remaining": "Not independently read original binary bytes",
+          "slice_sha256": "7afc2ac639dfa8df37ad9a8d89b05d2d31b00749c4fd47f0fcdac7d6d516c6dc"
+        }
+      ],
+      "lines": [
+        1,
+        29
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "b97384d279425720ee14292d8ddfdfd44ed0c696",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-MACHO-PROFILES-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          18,
+          20
+        ],
+        [
+          22,
+          28
+        ]
+      ]
+    },
+    {
+      "blob": "6712273aaaa86e691f701b29d7fe987738ce3580",
+      "claims": [
+        {
+          "affected_decision": "Managed callback boundary",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Go and Java reuse exact C provider and driver; runtime retention is part of comparison",
+          "class": "scope",
+          "family_falsifier": "Alter native promise, context generation or one terminal return",
+          "id": "FFI-17-01",
+          "lines": [
+            5,
+            5
+          ],
+          "remaining": "Not generic managed runtime interoperability",
+          "slice_sha256": "82fc1a7e2d700767cf3f2003b923e0b965936a827346588c8bbb7d0e4f94e158"
+        },
+        {
+          "affected_decision": "Managed callback boundary",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Wrapper strategies differ in context ownership carrier and lifetime management",
+          "class": "method",
+          "family_falsifier": "Alter native promise, context generation or one terminal return",
+          "id": "FFI-17-02",
+          "lines": [
+            18,
+            20
+          ],
+          "remaining": "No claim that all supported language runtimes have equivalent lifetime behavior",
+          "slice_sha256": "b98ac8af02bf4f1779a5c8a35bd03f189715cbaa32ae565690a3a47ede86a64c"
+        },
+        {
+          "affected_decision": "Managed callback boundary",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-MANAGED-CALLBACK-01/observations.json",
+          "check_scope": "Concrete return arrays checked by fixed arithmetic and exact scope join",
+          "claim": "Independently recount and recompute 672 managed archived returns across 168 distinct scheduled cases",
+          "class": "reconstructed",
+          "family_falsifier": "Alter native promise, context generation or one terminal return",
+          "id": "FFI-17-03",
+          "lines": [
+            22,
+            32
+          ],
+          "remaining": "A historical exception control is retained, not a new runtime failure exercise",
+          "slice_sha256": "b4fbcc86cfb06abdfe1d1b244c450d860f2ac6b87a761073d545c046e12deaf6"
+        },
+        {
+          "affected_decision": "Managed callback boundary",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Admitted bridge needs runtime profile, ABI, rooting, generation and typed exception boundary",
+          "class": "open",
+          "family_falsifier": "Alter native promise, context generation or one terminal return",
+          "id": "FFI-17-04",
+          "lines": [
+            34,
+            34
+          ],
+          "remaining": "No LLMLang production callback feature",
+          "slice_sha256": "766c5f32109860603514ba5d76e3bb98d3ab0847827bd04baa246638492085a9"
+        },
+        {
+          "affected_decision": "Managed callback boundary",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Original Go/Java/preview/ABI configuration pinned",
+          "class": "recipe",
+          "family_falsifier": "Alter native promise, context generation or one terminal return",
+          "id": "FFI-17-05",
+          "lines": [
+            38,
+            38
+          ],
+          "remaining": "No new Java or Go builds",
+          "slice_sha256": "33aaec0c77f8c7b12f9ec3ed514433452f25ad39f955f0acbddcd9790eb1e2df"
+        }
+      ],
+      "lines": [
+        1,
+        44
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "6712273aaaa86e691f701b29d7fe987738ce3580",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-MANAGED-CALLBACKS-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          6,
+          17
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          33,
+          33
+        ],
+        [
+          35,
+          37
+        ],
+        [
+          39,
+          44
+        ]
+      ]
+    },
+    {
+      "blob": "e538b85dae2e27b7ffcb98cfa88e296ec8ff0b23",
+      "claims": [
+        {
+          "affected_decision": "Public export compatibility",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Bounded checked versioned unsigned operation, static and named shared binary routes",
+          "class": "scope",
+          "family_falsifier": "Accept same exported symbol as equivalent foreign behavior",
+          "id": "FFI-18-01",
+          "lines": [
+            5,
+            7
+          ],
+          "remaining": "Does not imply package ABI metadata sufficient for semantic equality",
+          "slice_sha256": "5ad63e5fc2d32b48b47a3cd55e2f667c79ffd0888cda4472b63bb91b4e5ebca5"
+        },
+        {
+          "affected_decision": "Public export compatibility",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-SIX-LANGUAGE-EXPORT-01/evidence.json",
+          "check_scope": "Archived per-route digest and coverage/counter records",
+          "claim": "Eight baseline and six compatible preserving routes give 1,008 recorded observations; six behavior controls give 432 slots and 198 divergences",
+          "class": "archived",
+          "family_falsifier": "Accept same exported symbol as equivalent foreign behavior",
+          "id": "FFI-18-02",
+          "lines": [
+            9,
+            16
+          ],
+          "remaining": "Only archive counters/digests, no independent old native artifact run",
+          "slice_sha256": "84c552b1bac12e8baefbe3c2a97dddeb6854c47111b7c931a73a3eec21e0cb3f"
+        },
+        {
+          "affected_decision": "Public export compatibility",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Profile+runtime and matching symbol versions are explicit scope",
+          "class": "recipe",
+          "family_falsifier": "Accept same exported symbol as equivalent foreign behavior",
+          "id": "FFI-18-03",
+          "lines": [
+            18,
+            18
+          ],
+          "remaining": "Not wide ecosystem support",
+          "slice_sha256": "6d98b81e51df302daa62ddd7722223559574732991daed5dd45fc9e260990570"
+        },
+        {
+          "affected_decision": "Public export compatibility",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Historical repeat identity reported for archived ledgers",
+          "class": "reported",
+          "family_falsifier": "Accept same exported symbol as equivalent foreign behavior",
+          "id": "FFI-18-04",
+          "lines": [
+            30,
+            30
+          ],
+          "remaining": "No independent second live replay",
+          "slice_sha256": "d0b3eee61f9528ed2f1098064edf5b21af8bfe821ea8448bff4ea7acad8a8d54"
+        }
+      ],
+      "lines": [
+        1,
+        30
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "e538b85dae2e27b7ffcb98cfa88e296ec8ff0b23",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-SIX-LANGUAGE-EXPORT-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          19,
+          29
+        ]
+      ]
+    },
+    {
+      "blob": "e15f03b16b66546d660a147e3ac7ecdd9c90b7b5",
+      "claims": [
+        {
+          "affected_decision": "Aggregate sum layout",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Value layout, active variant and call ABI all matter",
+          "class": "scope",
+          "family_falsifier": "Conflate System V and Microsoft named route with same layout",
+          "id": "FFI-19-01",
+          "lines": [
+            3,
+            3
+          ],
+          "remaining": "Same width cannot imply function compatibility",
+          "slice_sha256": "5b9f62d64afac88b42e933b2b2ecf57e265337c0b5241ab16522c88b1aaf13db"
+        },
+        {
+          "affected_decision": "Aggregate sum layout",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-TAGGED-SUM-01/evidence.json",
+          "check_scope": "Concrete tagged paired observed return arrays",
+          "claim": "Two optimization ledgers retain paired exact tagged results and compile-time wrong calling-convention refusal",
+          "class": "concrete",
+          "family_falsifier": "Conflate System V and Microsoft named route with same layout",
+          "id": "FFI-19-02",
+          "lines": [
+            12,
+            12
+          ],
+          "remaining": "No new native compiler or Windows OS verification",
+          "slice_sha256": "64abb377413a53a03d70d2f101a68286887e2323818ff22c43d50e0a2da72b04"
+        },
+        {
+          "affected_decision": "Aggregate sum layout",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Adjacent interoperability profile claims remain distinct, and anchored layout does not cover batch or variadic/callback calls",
+          "class": "open",
+          "family_falsifier": "Conflate System V and Microsoft named route with same layout",
+          "id": "FFI-19-03",
+          "lines": [
+            14,
+            22
+          ],
+          "remaining": "No integrated package type proof across platforms",
+          "slice_sha256": "39638ce98ab85e1f5b64592e15712d64d5249336bfe305faf3e4a2b2e5ef2e61"
+        },
+        {
+          "affected_decision": "Aggregate sum layout",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Pinned GCC/Linux profile restore recipe only",
+          "class": "recipe",
+          "family_falsifier": "Conflate System V and Microsoft named route with same layout",
+          "id": "FFI-19-04",
+          "lines": [
+            24,
+            24
+          ],
+          "remaining": "No fresh native run",
+          "slice_sha256": "c4d41e4cf818b95ceb5d7debdf5e3d909f14574014b3848bd93cbe19a8db3994"
+        }
+      ],
+      "lines": [
+        1,
+        28
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "e15f03b16b66546d660a147e3ac7ecdd9c90b7b5",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-TAGGED-SUM-AND-CALL-ABI-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          25,
+          28
+        ]
+      ]
+    },
+    {
+      "blob": "7b1da9b15a887260cabaa3138035705e446d561d",
+      "claims": [
+        {
+          "affected_decision": "Deterministic artifact selection",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "One logical package root can select different outputs by target, exact configuration and toolchain",
+          "class": "scope",
+          "family_falsifier": "Reuse one target output on another solely by package root",
+          "id": "FFI-20-01",
+          "lines": [
+            3,
+            3
+          ],
+          "remaining": "Native packaging trust distinct from source semantics",
+          "slice_sha256": "7f75c301db872491c57b396f77c238a0e9c19a0f78b692f8c795dd390b4bc8f7"
+        },
+        {
+          "affected_decision": "Deterministic artifact selection",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-TARGET-PACKAGE-CACHE-01/evidence.json",
+          "check_scope": "Pinned target/action/output distinction records only",
+          "claim": "Four targets, three object formats and recorded exact-hit/wrong-result distinctions combined with stable core package root",
+          "class": "archived",
+          "family_falsifier": "Reuse one target output on another solely by package root",
+          "id": "FFI-20-02",
+          "lines": [
+            13,
+            22
+          ],
+          "remaining": "Artifact inspection only, not native/SDK execution; no replay of production catalog policy",
+          "slice_sha256": "b8618c728a70c826129805cbbe2a25a26b6089689152f6b58d1d20d650cb8cd3"
+        },
+        {
+          "affected_decision": "Deterministic artifact selection",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Prototype exact delivery and authority scope do not establish distributed policy",
+          "class": "open",
+          "family_falsifier": "Reuse one target output on another solely by package root",
+          "id": "FFI-20-03",
+          "lines": [
+            24,
+            24
+          ],
+          "remaining": "No remote production decision",
+          "slice_sha256": "dfa93532fcb6cadea6a36aa045cc56971f04062d657cd3badd8fd4e8ba8d5b3d"
+        },
+        {
+          "affected_decision": "Deterministic artifact selection",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Pinned toolchain exact artifact scope only",
+          "class": "recipe",
+          "family_falsifier": "Reuse one target output on another solely by package root",
+          "id": "FFI-20-04",
+          "lines": [
+            26,
+            26
+          ],
+          "remaining": "No native run",
+          "slice_sha256": "d3644aa2a2fd5f1bcb52d49c4c297b0bc63f4699a12dc3bf5bcceebd16d4d9ff"
+        }
+      ],
+      "lines": [
+        1,
+        32
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "7b1da9b15a887260cabaa3138035705e446d561d",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-TARGET-PACKAGE-CACHE-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          12
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          32
+        ]
+      ]
+    },
+    {
+      "blob": "7893de4f2fc72fb702cd2bbe02ea99186f129b56",
+      "claims": [
+        {
+          "affected_decision": "Typed header adapter",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-TYPED-HEADER-IMPORT-01/evidence.json",
+          "check_scope": "POSIX/SQLite aggregate observations only; exclude primitive evaluation",
+          "claim": "Three exact declaration slots; scope consists of typed signatures and stated independent contract inputs",
+          "class": "archived",
+          "family_falsifier": "Promote type shape into checked dependency behavior",
+          "id": "FFI-21-01",
+          "lines": [
+            5,
+            11
+          ],
+          "remaining": "Count the ordinary API observations only; no crypto-algorithm or experimental conclusion audited",
+          "slice_sha256": "6cef00546b0cb733d2bdb2889d214c3fc3987698e61bd0a6b6b09ed8680664f5"
+        },
+        {
+          "affected_decision": "Typed header adapter",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-TYPED-HEADER-IMPORT-01/evidence.json",
+          "check_scope": "POSIX/SQLite aggregate observations only; exclude primitive evaluation",
+          "claim": "O0/O2 size/call track and independent disposition; width refusal does not imply behavior by parsed shape",
+          "class": "archived",
+          "family_falsifier": "Promote type shape into checked dependency behavior",
+          "id": "FFI-21-02",
+          "lines": [
+            13,
+            15
+          ],
+          "remaining": "Only exact name and native profile, not cold SDK verification",
+          "slice_sha256": "e4c273e714ba800802786e403d22e06c67c8562fff022a90c3b02eeee4f97903"
+        },
+        {
+          "affected_decision": "Typed header adapter",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "General parser, alternate APIs, layouts and compiler policy outside the studied scope",
+          "class": "open",
+          "family_falsifier": "Promote type shape into checked dependency behavior",
+          "id": "FFI-21-03",
+          "lines": [
+            17,
+            17
+          ],
+          "remaining": "No general native backend evidence",
+          "slice_sha256": "825920c62b09647cef8acd0290eec36ab023ada99258a39cf59a758f0d2ede92"
+        },
+        {
+          "affected_decision": "Typed header adapter",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Exact original providers/compiler/header provenance needed for replay",
+          "class": "recipe",
+          "family_falsifier": "Promote type shape into checked dependency behavior",
+          "id": "FFI-21-04",
+          "lines": [
+            21,
+            21
+          ],
+          "remaining": "No package extraction or algorithm verification",
+          "slice_sha256": "d25578e15e2d245c22c37c44ee4912ad94174e0926908704223bf71a7fdd8e9b"
+        },
+        {
+          "affected_decision": "Typed header adapter",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Historical native replays are reported, not freshly run here",
+          "class": "reported",
+          "family_falsifier": "Promote type shape into checked dependency behavior",
+          "id": "FFI-21-05",
+          "lines": [
+            30,
+            30
+          ],
+          "remaining": "Independent rerun requires exact environment",
+          "slice_sha256": "9e2ad0e81b4b5fade16e67978ac65d31ac105706719deaf703e96fb7253aa6c6"
+        }
+      ],
+      "lines": [
+        1,
+        30
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "7893de4f2fc72fb702cd2bbe02ea99186f129b56",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-TYPED-HEADER-IMPORT-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          16,
+          16
+        ],
+        [
+          18,
+          20
+        ],
+        [
+          22,
+          29
+        ]
+      ]
+    },
+    {
+      "blob": "e8b71f04cd63cbb40a57814fa3bbec42c7fbcf84",
+      "claims": [
+        {
+          "affected_decision": "Default argument promotion",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Actual default promotions and architecture-dependent variadic calls differ from fixed-calling classes",
+          "class": "scope",
+          "family_falsifier": "Change one rounded argument or discard wrong register evidence",
+          "id": "FFI-22-01",
+          "lines": [
+            5,
+            7
+          ],
+          "remaining": "No inference from a bare ellipsis",
+          "slice_sha256": "df36a9fbbe59ec4f266bb5d127a8fd6c55e1ccae9f19db10f90f016b6a0b6d03"
+        },
+        {
+          "affected_decision": "Default argument promotion",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-VARIADIC-ABI-01/observations.json",
+          "check_scope": "Concrete saved binary64 fields and independent rounding/promotion",
+          "claim": "Five scoped placement records and Microsoft convention on Linux separated from Windows deployment",
+          "class": "archived",
+          "family_falsifier": "Change one rounded argument or discard wrong register evidence",
+          "id": "FFI-22-02",
+          "lines": [
+            20,
+            27
+          ],
+          "remaining": "Target condition labels are not an OS/SDK result",
+          "slice_sha256": "d4b2210692e6c702c5dc4a2c5836e99d3d3821953577ee8a515550a78a326f7b"
+        },
+        {
+          "affected_decision": "Default argument promotion",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-VARIADIC-ABI-01/observations.json",
+          "check_scope": "Concrete saved binary64 fields and independent rounding/promotion",
+          "claim": "Independent conversion to binary32 then promotion to binary64 agrees with retained per-vector data; inspect incompatible recorded controls",
+          "class": "reconstructed",
+          "family_falsifier": "Change one rounded argument or discard wrong register evidence",
+          "id": "FFI-22-03",
+          "lines": [
+            29,
+            31
+          ],
+          "remaining": "Other per-row fields not re-measured, general C promotions not verified broadly",
+          "slice_sha256": "3cb130f980152d64de54551c00cd7718e53c859693a3088dc088ff5b945d3172"
+        },
+        {
+          "affected_decision": "Default argument promotion",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Original cross-tool lock maintained",
+          "class": "recipe",
+          "family_falsifier": "Change one rounded argument or discard wrong register evidence",
+          "id": "FFI-22-04",
+          "lines": [
+            35,
+            35
+          ],
+          "remaining": "No artifact replay",
+          "slice_sha256": "9e79d11164c8a125312f248e5dc10c3f07d3484168123bb8117e619de36eb3eb"
+        },
+        {
+          "affected_decision": "Default argument promotion",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Clang library-path extraction qualifier",
+          "class": "recipe",
+          "family_falsifier": "Change one rounded argument or discard wrong register evidence",
+          "id": "FFI-22-05",
+          "lines": [
+            45,
+            45
+          ],
+          "remaining": "No execution proof",
+          "slice_sha256": "2eba474da33427977f081f8d48b053ef6f340f0c6eacdb6b7c5a553cc322160b"
+        }
+      ],
+      "lines": [
+        1,
+        45
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "e8b71f04cd63cbb40a57814fa3bbec42c7fbcf84",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-VARIADIC-ABI-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          8,
+          19
+        ],
+        [
+          28,
+          28
+        ],
+        [
+          32,
+          34
+        ],
+        [
+          36,
+          44
+        ]
+      ]
+    },
+    {
+      "blob": "167bd07bad1638a56067abbb5cabe7881c9f1cf7",
+      "claims": [
+        {
+          "affected_decision": "Windows foreign binding",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-WIN32-HEADER-IMPORT-01/evidence.json",
+          "check_scope": "Concrete Linux mock values and cross-link import roster",
+          "claim": "Three Win32 declarations require independent last-error/lifetime premises",
+          "class": "archived",
+          "family_falsifier": "Report Linux mock as native Windows SDK execution",
+          "id": "FFI-23-01",
+          "lines": [
+            3,
+            9
+          ],
+          "remaining": "Matching header widths and names do not establish native ownership behavior",
+          "slice_sha256": "a5527bc60fcc12b1feaaf5184cc021958d9e0b24894eb53bb23e82c5bb752fd4"
+        },
+        {
+          "affected_decision": "Windows foreign binding",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Author-supplied platform specification pointers only",
+          "class": "recipe",
+          "family_falsifier": "Report Linux mock as native Windows SDK execution",
+          "id": "FFI-23-02",
+          "lines": [
+            11,
+            11
+          ],
+          "remaining": "No independent primary spec retrieval in this audit",
+          "slice_sha256": "d1bb29403efe2398a5c4a8d9df4dcf6b8a1e6556b8789ed2d1cac59b8f53806b"
+        },
+        {
+          "affected_decision": "Windows foreign binding",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-WIN32-HEADER-IMPORT-01/evidence.json",
+          "check_scope": "Concrete Linux mock values and cross-link import roster",
+          "claim": "Eight concrete Linux mock output rows independently reconstructed; PE link artifacts preserve exact import inventory",
+          "class": "reconstructed",
+          "family_falsifier": "Report Linux mock as native Windows SDK execution",
+          "id": "FFI-23-03",
+          "lines": [
+            22,
+            24
+          ],
+          "remaining": "Linux behavior is a mock, not Windows execution",
+          "slice_sha256": "075372b303af7535b0abfb5e9061a00ede510415d89fa3d13e5d19358f890ea6"
+        },
+        {
+          "affected_decision": "Windows foreign binding",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "The bounded target has cross-link/ABI evidence only; no general Win32 validation",
+          "class": "open",
+          "family_falsifier": "Report Linux mock as native Windows SDK execution",
+          "id": "FFI-23-04",
+          "lines": [
+            26,
+            26
+          ],
+          "remaining": "Actual target/SDK runtime remains needed",
+          "slice_sha256": "7a0e00ddc7ede9638ee93a90fb44a5284fe7419568741bd4746962ee687ba2d7"
+        },
+        {
+          "affected_decision": "Windows foreign binding",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Exact Clang/LLD/GCC and MinGW archive requirements scoped",
+          "class": "recipe",
+          "family_falsifier": "Report Linux mock as native Windows SDK execution",
+          "id": "FFI-23-05",
+          "lines": [
+            30,
+            30
+          ],
+          "remaining": "No fresh target tools",
+          "slice_sha256": "7052c08e411eabcf3118b9839c8db7a617b1da9efe220960b543cd5d3cb15689"
+        }
+      ],
+      "lines": [
+        1,
+        36
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "167bd07bad1638a56067abbb5cabe7881c9f1cf7",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-WIN32-HEADER-IMPORT-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          2
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          12,
+          21
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          29
+        ],
+        [
+          31,
+          36
+        ]
+      ]
+    },
+    {
+      "blob": "763ce17d3f0ad1203999b7fa5281a92b2cc7e662",
+      "claims": [
+        {
+          "affected_decision": "Windows linking scope",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-WINDOWS-COFF-PROFILES-01/evidence.json",
+          "check_scope": "Pinned static/import-library linkage and output target scope",
+          "claim": "Two target subjects preserve LLP64 geometry but differ in call ABI",
+          "class": "archived",
+          "family_falsifier": "Infer actual provider or SDK correctness from final PE alone",
+          "id": "FFI-24-01",
+          "lines": [
+            5,
+            7
+          ],
+          "remaining": "No native Windows compiler/host acceptance",
+          "slice_sha256": "1d75d02181222dd7cb0b8cba70d03eb1cc7bd1743cf007fd25a7b7a6e0f62ab4"
+        },
+        {
+          "affected_decision": "Windows linking scope",
+          "archived_artifact": "research/compiler-and-translation/RT-13/FFI-WINDOWS-COFF-PROFILES-01/evidence.json",
+          "check_scope": "Pinned static/import-library linkage and output target scope",
+          "claim": "Static archive, import-library and PE metadata observe distinct library requirements and wrong target entries",
+          "class": "archived",
+          "family_falsifier": "Infer actual provider or SDK correctness from final PE alone",
+          "id": "FFI-24-02",
+          "lines": [
+            9,
+            18
+          ],
+          "remaining": "Receipt checks only; no wrong-architecture links rerun",
+          "slice_sha256": "992b0a26cb090a768075c2fcef547527a678f9f845fc050a72e39dd78186ef7c"
+        },
+        {
+          "affected_decision": "Windows linking scope",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "COFF object timestamp and deterministic archive headers are distinct; platform rollout remains separate",
+          "class": "open",
+          "family_falsifier": "Infer actual provider or SDK correctness from final PE alone",
+          "id": "FFI-24-03",
+          "lines": [
+            20,
+            22
+          ],
+          "remaining": "No runtime/signing/ABI widening",
+          "slice_sha256": "13fa262c5f1eaa356d92ad9b872a3aa54f62d5db2742e781e69413f711cd99df"
+        },
+        {
+          "affected_decision": "Windows linking scope",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Tool profile and cross-build named",
+          "class": "recipe",
+          "family_falsifier": "Infer actual provider or SDK correctness from final PE alone",
+          "id": "FFI-24-04",
+          "lines": [
+            26,
+            26
+          ],
+          "remaining": "No production exporter run",
+          "slice_sha256": "3b8aa80e86867de747f506ca6abed78f0e92db59f4a7671fd6250395bc14dcf2"
+        },
+        {
+          "affected_decision": "Windows linking scope",
+          "archived_artifact": null,
+          "check_scope": "source / recorded scope only; no new execution",
+          "claim": "Ledger contains resolved target/format artifacts, not OS SDK validation",
+          "class": "recipe",
+          "family_falsifier": "Infer actual provider or SDK correctness from final PE alone",
+          "id": "FFI-24-05",
+          "lines": [
+            34,
+            34
+          ],
+          "remaining": "No native execution",
+          "slice_sha256": "be485f83c5bfb15cf5a79b09f826f14ed6cc54888c5a845f0f4bac625371099f"
+        }
+      ],
+      "lines": [
+        1,
+        34
+      ],
+      "non_scaffold_review": [],
+      "old_disposition": "in_scope_uncovered",
+      "original_map_blob": "763ce17d3f0ad1203999b7fa5281a92b2cc7e662",
+      "path": "research/compiler-and-translation/RT-13/RT-13-FFI-WINDOWS-COFF-PROFILES-2026-11-25.md",
+      "scaffold_ranges": [
+        [
+          1,
+          4
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          27,
+          33
+        ]
+      ]
+    }
+  ],
+  "total_lines": 878
+}

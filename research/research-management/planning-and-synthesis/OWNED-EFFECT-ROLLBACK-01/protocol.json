@@ -1,0 +1,23 @@
+{
+  "id": "SYNTHESIS-OWNED-EFFECT-ROLLBACK-01",
+  "study": "synthesis-vector-compatibility/c2",
+  "baseline": "d398b421bec056fb77623fd530581dceac4bc60f",
+  "fixture": "research/compiler-and-translation/RT-13/ORDERED-ROLLBACK-CROSS-BACKEND-01",
+  "question": "Can the C2-style explicit owner and C4-style handled-effect routes share a sequential observation profile for checked write, rollback, and release across one exact archived input set?",
+  "source_vectors": ["C2 explicit ownership slice, native straight-line owned-state observer from the established contract", "C4 handled-effects slice, explicit typed request/resumption in a local Python interpreter"],
+  "input_domain": {
+    "initial": [0, 1, 63, 127, 128, 254, 255],
+    "delta": [-255, -129, -1, 0, 1, 128, 255],
+    "acquisition_write_rollback_release": [0, 1]
+  },
+  "observations": ["primary error", "cleanup bitset", "optional value", "final byte", "retained owner", "ordered effect codes"],
+  "comparison": "Fresh exact C++ source compiled with GCC O2 and a separately implemented local scoped handler, independently compared to a declarative outcome table, then matched to archived full observation hashes. Bind compatibility to this contract, domain, input order and observation tuple.",
+  "controls": [
+    "Both routes omit the release event while retaining release disposition. Must differ on acquired cases and still agree on all scalar fields.",
+    "Separate handler control clears the ownership obligation when release fails while keeping events and errors unchanged. The full projection must distinguish the affected rows.",
+    "A scope record matching only scalar values, a candidate from another input order, or a missing candidate vector cannot substantiate the exact full-observation claim."
+  ],
+  "falsifiers": ["Any complete positive mismatch, assertion of projection equality in a matched fault, failure to retain the owner on release error, or an unmeasured dependency presented as eligible."],
+  "limits": "Finite one-owner serial byte fixture, provider dispositions are supplied Boolean inputs, no actual I/O, no multi-shot continuations, no asynchronous effects, no LLMLang verifier, no production source dispatch, no runtime or publisher authority.",
+  "edges": ["DEP-004", "DEP-007", "DEP-016", "DEP-018", "DEP-019", "DEP-030", "DEP-039"]
+}

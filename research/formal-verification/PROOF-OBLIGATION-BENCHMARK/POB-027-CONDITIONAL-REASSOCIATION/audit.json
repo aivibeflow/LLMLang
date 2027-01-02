@@ -1,0 +1,151 @@
+{
+  "native": {
+    "O0": {
+      "alternative": {
+        "O1_disagree_outside": 18,
+        "O2_disagree_admitted": 0,
+        "O2_disagree_outside": 18,
+        "admitted": 27,
+        "outside": 27
+      },
+      "mutation": {
+        "O1_disagree_outside": 18,
+        "O2_disagree_admitted": 27,
+        "O2_disagree_outside": 27,
+        "admitted": 27,
+        "outside": 27
+      },
+      "reference": {
+        "O1_disagree_outside": 18,
+        "O2_disagree_admitted": 0,
+        "O2_disagree_outside": 18,
+        "admitted": 27,
+        "outside": 27
+      }
+    },
+    "O3": {
+      "alternative": {
+        "O1_disagree_outside": 18,
+        "O2_disagree_admitted": 0,
+        "O2_disagree_outside": 18,
+        "admitted": 27,
+        "outside": 27
+      },
+      "mutation": {
+        "O1_disagree_outside": 18,
+        "O2_disagree_admitted": 27,
+        "O2_disagree_outside": 27,
+        "admitted": 27,
+        "outside": 27
+      },
+      "reference": {
+        "O1_disagree_outside": 18,
+        "O2_disagree_admitted": 0,
+        "O2_disagree_outside": 18,
+        "admitted": 27,
+        "outside": 27
+      }
+    }
+  },
+  "proofs": {
+    "accepted": {
+      "roles": {
+        "alternative": {
+          "admitted_domain": 27,
+          "left_value_differences_in_provider_domain": 0,
+          "provided_role": "verified",
+          "provider_admission_failures_for_public_inputs": 0,
+          "public_role": "verified",
+          "relation_failures": 0
+        },
+        "mutation": {
+          "admitted_domain": 27,
+          "left_value_differences_in_provider_domain": 27,
+          "provided_role": "verified",
+          "provider_admission_failures_for_public_inputs": 0,
+          "public_role": "verified",
+          "relation_failures": 0
+        },
+        "reference": {
+          "admitted_domain": 27,
+          "left_value_differences_in_provider_domain": 0,
+          "provided_role": "verified",
+          "provider_admission_failures_for_public_inputs": 0,
+          "public_role": "verified",
+          "relation_failures": 0
+        }
+      },
+      "witness": null
+    },
+    "mutation_full": {
+      "roles": {
+        "mutation": {
+          "admitted_domain": 27,
+          "left_value_differences_in_provider_domain": 27,
+          "provided_role": "error",
+          "provider_admission_failures_for_public_inputs": 0,
+          "public_role": "verified",
+          "relation_failures": 27
+        }
+      },
+      "witness": {
+        "actual": 7,
+        "kind": "body-postcondition",
+        "left": 6,
+        "point": [
+          0,
+          2,
+          2,
+          2
+        ],
+        "right": 6
+      }
+    },
+    "wide_body_o1": {
+      "roles": {
+        "reference": {
+          "admitted_domain": 54,
+          "left_value_differences_in_provider_domain": 18,
+          "provided_role": "error",
+          "provider_admission_failures_for_public_inputs": 0,
+          "public_role": "verified",
+          "relation_failures": 18
+        }
+      },
+      "witness": {
+        "actual": -1,
+        "kind": "body-postcondition",
+        "left": -3,
+        "point": [
+          1,
+          0,
+          2,
+          1
+        ],
+        "right": -1
+      }
+    },
+    "wide_public": {
+      "roles": {
+        "reference": {
+          "admitted_domain": 27,
+          "left_value_differences_in_provider_domain": 0,
+          "provided_role": "verified",
+          "provider_admission_failures_for_public_inputs": 27,
+          "public_role": "error",
+          "relation_failures": 0
+        }
+      },
+      "witness": {
+        "groupings_agree": true,
+        "kind": "provider-precondition",
+        "point": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

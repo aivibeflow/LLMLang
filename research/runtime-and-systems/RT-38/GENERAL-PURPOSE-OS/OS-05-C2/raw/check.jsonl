@@ -1,0 +1,13 @@
+{"clean": "accepted", "steps": 16}
+{"control": "omit", "result": "count"}
+{"control": "duplicate", "result": "count"}
+{"control": "order", "result": "step 1"}
+{"control": "revision", "result": "step 1"}
+{"control": "client", "result": "step 8"}
+{"control": "denial", "result": "step 6"}
+{"control": "old-retarget", "result": "step 7"}
+{"control": "lost-write", "result": "step 9"}
+{"control": "rights-gain", "result": "step 11"}
+{"control": "false-success", "result": "step 12"}
+{"control": "sibling", "result": "step 14"}
+{"control": "stale-read", "result": "step 14"}

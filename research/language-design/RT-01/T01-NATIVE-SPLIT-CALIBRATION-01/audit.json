@@ -1,0 +1,11 @@
+{
+  "artifact_digests_differing": 10,
+  "counts_per_replay": {
+    "domain_refusals": 72,
+    "omission_calls": 2822,
+    "reference_calls": 2894,
+    "value_differences": 1221
+  },
+  "development_cells": 10,
+  "replays": 2
+}

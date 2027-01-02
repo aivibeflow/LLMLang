@@ -1,0 +1,6 @@
+{
+  "amendment": "Before measuring the added control, record that the first in-place attempt formed an ordinary replacement and rebound the interface. The new revision's exact verification still returned false.",
+  "question": "Does the workspace verifier still check the retired candidate when a new body is put and bound without removing the previous row?",
+  "scope": "One separate early-cap diagnostic workspace, initial refusal, put and bind only, verify without publishing. The main pilot retries in one atomic guarded edit that also retires the obsolete function.",
+  "falsifier": "The binding-only attempt verifies, or its rejection does not identify the exact old implementation and the same seeded member counterexample."
+}

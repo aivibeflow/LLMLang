@@ -1,0 +1,22 @@
+{
+  "base": "aa6074dbf2ea2333acca53531f2267a66abe8d3c",
+  "profile": "fastpath-disabled",
+  "specimen": "414243",
+  "controls": [
+    ["below", 0, -9],
+    ["NBRecv", 0, -8],
+    ["Yield", 0, -7],
+    ["Reply", 0, -6],
+    ["Recv", 0, -5],
+    ["NBSend", 0, -4],
+    ["Send", 0, -3],
+    ["ReplyRecv", 0, -2],
+    ["Call", 0, -1],
+    ["zero", 0, 0],
+    ["zero-extended", 0, 4294967295],
+    ["rax-only", -1, 0],
+    ["high-bit", 0, 9223372036854775808]
+  ],
+  "nm": "ddb55c0685721bf494aa2d090056b8b32a40614ad4464b305896f527d882c3c1",
+  "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f"
+}

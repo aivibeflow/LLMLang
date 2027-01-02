@@ -1,0 +1,353 @@
+{
+  "companion_sha256": "81407c98ea1fa9e5671ed30601423e56072cc68cbcfdda7549c7862e37323a49",
+  "mermaid_edges": [
+    [
+      "S",
+      "O"
+    ],
+    [
+      "O",
+      "B"
+    ],
+    [
+      "B",
+      "T"
+    ],
+    [
+      "T",
+      "R"
+    ],
+    [
+      "R",
+      "A"
+    ],
+    [
+      "D",
+      "A"
+    ],
+    [
+      "A",
+      "V"
+    ]
+  ],
+  "original_pin": "dd18b3dadac0822ffd75243567bcbf175dd5c9d8",
+  "paired_table_rows": [
+    {
+      "columns": 3,
+      "companion": "Check",
+      "links": [],
+      "original": "Тип проверки"
+    },
+    {
+      "columns": 3,
+      "companion": "Preconditions and admissible inputs",
+      "links": [
+        "PROOF-OBLIGATION-BENCHMARK/README.md",
+        "RT-07/RT-07-DAFNY-KERNEL-FOREIGN-BOUNDARY-2026-11-25.md"
+      ],
+      "original": "Предусловия и допустимые входы"
+    },
+    {
+      "columns": 3,
+      "companion": "Functional postconditions",
+      "links": [
+        "RT-07/RT-07-DAFNY-KERNEL-FOREIGN-BOUNDARY-2026-11-25.md",
+        "PROOF-OBLIGATION-BENCHMARK/README.md"
+      ],
+      "original": "Функциональные постусловия"
+    },
+    {
+      "columns": 3,
+      "companion": "Invariants and algebraic laws",
+      "links": [
+        "RT-32/RT-32-COUNTDOWN-LOOP-OBLIGATIONS-2026-11-24.md",
+        "PROOF-OBLIGATION-BENCHMARK/README.md"
+      ],
+      "original": "Инварианты и алгебраические законы"
+    },
+    {
+      "columns": 3,
+      "companion": "Machine arithmetic and representation",
+      "links": [
+        "RT-32/RT-32-SIGNED-I64-BYTE-KERNEL-2026-11-25.md",
+        "RT-32/RT-32-F64-EXTREMA-AGREEMENT-GUARD-2026-11-25.md",
+        "../compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md"
+      ],
+      "original": "Машинная арифметика и представление"
+    },
+    {
+      "columns": 3,
+      "companion": "Frames, effects and ordering",
+      "links": [
+        "RT-07/RT-07-DAFNY-CONCURRENT-FRAME-HISTORY-2026-11-25.md",
+        "RT-32/RT-32-GENERATED-CALL-CONTRACTS-2026-11-24.md"
+      ],
+      "original": "Фреймы, эффекты и порядок"
+    },
+    {
+      "columns": 3,
+      "companion": "Ownership, aliases and lifetimes",
+      "links": [
+        "RT-32/RT-32-RECORD-OWNERSHIP-PROOF-2026-11-25.md",
+        "RT-32/RT-32-MUTABLE-RENAMING-KERNEL-2026-11-25.md"
+      ],
+      "original": "Владение, алиасы и время жизни"
+    },
+    {
+      "columns": 3,
+      "companion": "Errors, cleanup and failure atomicity",
+      "links": [
+        "RT-32/RT-32-SOURCE-CLEANUP-KERNEL-2026-11-25.md",
+        "PROOF-OBLIGATION-BENCHMARK/README.md"
+      ],
+      "original": "Ошибки, очистка и атомарность отказа"
+    },
+    {
+      "columns": 3,
+      "companion": "Loop and recursion termination",
+      "links": [
+        "RT-32/RT-32-COUNTDOWN-LOOP-OBLIGATIONS-2026-11-24.md",
+        "RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md"
+      ],
+      "original": "Завершение циклов и рекурсии"
+    },
+    {
+      "columns": 3,
+      "companion": "Protocols and state transitions",
+      "links": [
+        "RT-32/RT-32-WORKER-CANCEL-KERNEL-2026-11-25.md"
+      ],
+      "original": "Протоколы и переходы состояния"
+    },
+    {
+      "columns": 3,
+      "companion": "Temporal properties and concurrency",
+      "links": [
+        "../PROTOTYPES/RT-04-01/README.md#scheduler-fairness-witnesses-scenario-112",
+        "RT-07/RT-07-DAFNY-CONCURRENT-FRAME-HISTORY-2026-11-25.md",
+        "RT-33/RT-33-PROOF-BACKEND-SELECTION-AND-ORCHESTRATION.md#3-candidate-backend-roles-hypotheses-not-a-fixed-mapping"
+      ],
+      "original": "Временные свойства и конкурентность"
+    },
+    {
+      "columns": 3,
+      "companion": "Authorization and information flow",
+      "links": [
+        "../security/PROTOTYPES/RT-16-AUTHORIZATION-01/test_policy.py",
+        "RT-07/RT-07-LOGOS-VERDICT-PROOF-2026-11-25.md"
+      ],
+      "original": "Полномочия и информационные потоки"
+    },
+    {
+      "columns": 3,
+      "companion": "Cost and resource budgets",
+      "links": [
+        "RT-34/RT-34-NESTED-LOOP-COST-2026-11-25.md",
+        "RT-34/RT-34-BINARY-SEARCH-PROBE-BOUNDS-2026-11-25.md",
+        "RT-34/RT-34-MERGE-RECURRENCE-2026-11-25.md",
+        "RT-34/RT-34-CALL-COST-BINDING-2026-11-25.md",
+        "RT-34/RT-34-AUTOMATIC-COMPLEXITY-INFERENCE.md"
+      ],
+      "original": "Стоимость и ресурсные бюджеты"
+    },
+    {
+      "columns": 3,
+      "companion": "Specification refinement and equivalence",
+      "links": [
+        "RT-07/RT-07-OBSERVABLE-REWRITE-CORRECTNESS.md",
+        "../compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md"
+      ],
+      "original": "Уточнение спецификации и эквивалентность"
+    },
+    {
+      "columns": 3,
+      "companion": "Modular and external contracts",
+      "links": [
+        "RT-32/RT-32-GENERATED-CALL-CONTRACTS-2026-11-24.md",
+        "RT-07/RT-07-DAFNY-MODULAR-PROOF-CLOSURE-2026-11-25.md",
+        "RT-07/RT-07-DAFNY-KERNEL-FOREIGN-BOUNDARY-2026-11-25.md"
+      ],
+      "original": "Модульные и внешние контракты"
+    },
+    {
+      "columns": 3,
+      "companion": "Proof applicability",
+      "links": [
+        "RT-32/RT-32-COMPILED-CLAIM-ADMISSION-2026-11-24.md",
+        "../semantic-representation/RT-05/PUBLIC-INTERFACE-VERIFICATION-REBIND-2026-11-24.md",
+        "RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md"
+      ],
+      "original": "Применимость доказательства"
+    },
+    {
+      "columns": 4,
+      "companion": "Obligation",
+      "links": [],
+      "original": "Обязательство"
+    },
+    {
+      "columns": 4,
+      "companion": "Preconditions, postconditions and arithmetic",
+      "links": [],
+      "original": "Предусловия, постусловия, арифметика"
+    },
+    {
+      "columns": 4,
+      "companion": "Invariants, frames and loop termination",
+      "links": [],
+      "original": "Инварианты, фреймы и завершение циклов"
+    },
+    {
+      "columns": 4,
+      "companion": "Call contracts",
+      "links": [],
+      "original": "Контракты вызовов"
+    },
+    {
+      "columns": 4,
+      "companion": "Equivalence, translation and effect order",
+      "links": [],
+      "original": "Эквивалентность, трансляция, порядок эффектов"
+    },
+    {
+      "columns": 4,
+      "companion": "Ownership, cleanup, recursion and resource bounds",
+      "links": [],
+      "original": "Владение, очистка, рекурсия и ресурсные границы"
+    },
+    {
+      "columns": 4,
+      "companion": "Certificates for arithmetic and relational queries",
+      "links": [],
+      "original": "Сертификаты для арифметических и реляционных запросов"
+    },
+    {
+      "columns": 4,
+      "companion": "Concurrent protocols and progress",
+      "links": [],
+      "original": "Конкурентные протоколы и прогресс"
+    }
+  ],
+  "preserved_reference_occurrences": 49,
+  "reference_destinations": [
+    "../../PLAN.md#ll-028--define-backend-independent-proof-selection-and-evidence-orchestration",
+    "../../draft/adr/018-formal-verification-backends.md",
+    "../PROTOTYPES/RT-04-01/README.md#scheduler-fairness-witnesses-scenario-112",
+    "../compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md",
+    "../security/PROTOTYPES/RT-16-AUTHORIZATION-01/test_policy.py",
+    "../semantic-representation/RT-05/PUBLIC-INTERFACE-VERIFICATION-REBIND-2026-11-24.md",
+    "CONTRACT-FORMALIZATION-CORPUS/README.md",
+    "PROOF-OBLIGATION-BENCHMARK/README.md",
+    "RT-07/RT-07-DAFNY-CONCURRENT-FRAME-HISTORY-2026-11-25.md",
+    "RT-07/RT-07-DAFNY-KERNEL-FOREIGN-BOUNDARY-2026-11-25.md",
+    "RT-07/RT-07-DAFNY-MODULAR-PROOF-CLOSURE-2026-11-25.md",
+    "RT-07/RT-07-LOGOS-VERDICT-PROOF-2026-11-25.md",
+    "RT-07/RT-07-OBSERVABLE-REWRITE-CORRECTNESS.md",
+    "RT-07/RT-07-RESTRICTED-AFFINE-CERTIFICATES-2026-11-25.md",
+    "RT-32/RT-32-COMPILED-CLAIM-ADMISSION-2026-11-24.md",
+    "RT-32/RT-32-COUNTDOWN-LOOP-OBLIGATIONS-2026-11-24.md",
+    "RT-32/RT-32-F64-EXTREMA-AGREEMENT-GUARD-2026-11-25.md",
+    "RT-32/RT-32-GENERATED-CALL-CONTRACTS-2026-11-24.md",
+    "RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md",
+    "RT-32/RT-32-MUTABLE-RENAMING-KERNEL-2026-11-25.md",
+    "RT-32/RT-32-RECORD-OWNERSHIP-PROOF-2026-11-25.md",
+    "RT-32/RT-32-SIGNED-I64-BYTE-KERNEL-2026-11-25.md",
+    "RT-32/RT-32-SOURCE-CLEANUP-KERNEL-2026-11-25.md",
+    "RT-32/RT-32-VERIFIED-SPG-TO-LEAN-PIPELINE.md",
+    "RT-32/RT-32-WORKER-CANCEL-KERNEL-2026-11-25.md",
+    "RT-33/PROOF-OBLIGATION-BENCHMARK.md#2-evaluation-layers",
+    "RT-33/PROOF-OBLIGATION-BENCHMARK.md#3-taxonomy",
+    "RT-33/RT-33-PROOF-BACKEND-SELECTION-AND-ORCHESTRATION.md",
+    "RT-33/RT-33-PROOF-BACKEND-SELECTION-AND-ORCHESTRATION.md#3-candidate-backend-roles-hypotheses-not-a-fixed-mapping",
+    "RT-33/RT-33-PROOF-BACKEND-SELECTION-AND-ORCHESTRATION.md#8-evaluation-plan",
+    "RT-34/RT-34-AUTOMATIC-COMPLEXITY-INFERENCE.md",
+    "RT-34/RT-34-BINARY-SEARCH-PROBE-BOUNDS-2026-11-25.md",
+    "RT-34/RT-34-CALL-COST-BINDING-2026-11-25.md",
+    "RT-34/RT-34-MERGE-RECURRENCE-2026-11-25.md",
+    "RT-34/RT-34-NESTED-LOOP-COST-2026-11-25.md",
+    "RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md"
+  ],
+  "section_pairs": [
+    [
+      [
+        "#",
+        "Какие проверки формальной верификации может поддержать LLMLang"
+      ],
+      [
+        "#",
+        "Formal verification checks LLMLang can support"
+      ]
+    ],
+    [
+      [
+        "##",
+        "Цель и метод"
+      ],
+      [
+        "##",
+        "Purpose and method"
+      ]
+    ],
+    [
+      [
+        "##",
+        "Матрица"
+      ],
+      [
+        "##",
+        "Coverage matrix"
+      ]
+    ],
+    [
+      [
+        "##",
+        "Кандидат на первый профиль поддержки"
+      ],
+      [
+        "##",
+        "Candidate first support profile"
+      ]
+    ],
+    [
+      [
+        "##",
+        "Матрица выбора бэкенда для реализации"
+      ],
+      [
+        "##",
+        "Backend selection for implementation"
+      ]
+    ],
+    [
+      [
+        "###",
+        "Правила маршрутизации"
+      ],
+      [
+        "###",
+        "Routing rules"
+      ]
+    ],
+    [
+      [
+        "###",
+        "Критерии первого этапа"
+      ],
+      [
+        "###",
+        "First-stage criteria"
+      ]
+    ],
+    [
+      [
+        "##",
+        "Ограничения обзора и открытые вопросы"
+      ],
+      [
+        "##",
+        "Limits and open questions"
+      ]
+    ]
+  ],
+  "source_sha256": "957e5dc8c743c9b0d92407b69543cd58978e886dd864735830eda4c5981beb38"
+}

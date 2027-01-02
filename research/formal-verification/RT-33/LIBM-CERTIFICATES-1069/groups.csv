@@ -1,0 +1,17 @@
+group,route,original,unique,valid_before,valid_after,lost,gained
+same,z3,401,401,349,349,0,0
+same,alethe,401,401,7,7,0,0
+same,adaptive,401,401,371,371,0,0
+same,cpc,401,401,384,385,0,1
+unaffected,z3,441,410,58,58,0,0
+unaffected,alethe,441,410,0,0,0,0
+unaffected,adaptive,441,410,19,50,0,31
+unaffected,cpc,441,410,116,145,11,40
+dead,z3,151,124,41,41,0,0
+dead,alethe,151,124,0,0,0,0
+dead,adaptive,151,124,0,37,0,37
+dead,cpc,151,124,0,69,0,69
+bridge,z3,1091,1091,0,0,0,0
+bridge,alethe,1091,1091,0,0,0,0
+bridge,adaptive,1091,1091,0,0,0,0
+bridge,cpc,1091,1091,0,0,0,0

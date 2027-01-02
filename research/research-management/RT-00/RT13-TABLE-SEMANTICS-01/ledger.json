@@ -1,0 +1,2322 @@
+{
+  "I/all-success/c": [
+    4375410,
+    true
+  ],
+  "I/all-success/cpp": [
+    2640430,
+    true
+  ],
+  "I/all-success/go": [
+    388097150,
+    true
+  ],
+  "I/all-success/rust": [
+    3845820,
+    true
+  ],
+  "I/builds-paused.first/cranelift-none/llvm-O0/2-2": [
+    -20261061,
+    true
+  ],
+  "I/builds-paused.first/cranelift-none/llvm-O0/3-3": [
+    -21282955,
+    true
+  ],
+  "I/builds-paused.first/cranelift-none/llvm-O0/4-4": [
+    -23019804,
+    true
+  ],
+  "I/builds-paused.first/cranelift-none/llvm-O3/2-2": [
+    -48632756,
+    true
+  ],
+  "I/builds-paused.first/cranelift-none/llvm-O3/3-3": [
+    -50207135,
+    true
+  ],
+  "I/builds-paused.first/cranelift-none/llvm-O3/4-4": [
+    -51954861,
+    true
+  ],
+  "I/builds-paused.first/cranelift-speed/llvm-O0/2-2": [
+    -20039393,
+    true
+  ],
+  "I/builds-paused.first/cranelift-speed/llvm-O0/3-3": [
+    -20987775,
+    true
+  ],
+  "I/builds-paused.first/cranelift-speed/llvm-O0/4-4": [
+    -21668001,
+    true
+  ],
+  "I/builds-paused.first/cranelift-speed/llvm-O3/2-2": [
+    -48411088,
+    true
+  ],
+  "I/builds-paused.first/cranelift-speed/llvm-O3/3-3": [
+    -49911955,
+    true
+  ],
+  "I/builds-paused.first/cranelift-speed/llvm-O3/4-4": [
+    -50603058,
+    true
+  ],
+  "I/builds-paused.later/cranelift-none/llvm-O0/2-2": [
+    -6915820,
+    true
+  ],
+  "I/builds-paused.later/cranelift-none/llvm-O0/3-3": [
+    -7390760,
+    true
+  ],
+  "I/builds-paused.later/cranelift-none/llvm-O0/4-4": [
+    -8495023,
+    true
+  ],
+  "I/builds-paused.later/cranelift-none/llvm-O3/2-2": [
+    -21171602,
+    true
+  ],
+  "I/builds-paused.later/cranelift-none/llvm-O3/3-3": [
+    -22261085,
+    true
+  ],
+  "I/builds-paused.later/cranelift-none/llvm-O3/4-4": [
+    -24761446,
+    true
+  ],
+  "I/builds-paused.later/cranelift-speed/llvm-O0/2-2": [
+    -6806533,
+    true
+  ],
+  "I/builds-paused.later/cranelift-speed/llvm-O0/3-3": [
+    -7271305,
+    true
+  ],
+  "I/builds-paused.later/cranelift-speed/llvm-O0/4-4": [
+    -8298516,
+    true
+  ],
+  "I/builds-paused.later/cranelift-speed/llvm-O3/2-2": [
+    -21062315,
+    true
+  ],
+  "I/builds-paused.later/cranelift-speed/llvm-O3/3-3": [
+    -22141630,
+    true
+  ],
+  "I/builds-paused.later/cranelift-speed/llvm-O3/4-4": [
+    -24564939,
+    true
+  ],
+  "I/concurrent.first/cranelift-none/llvm-O0/3-3": [
+    -21058320,
+    true
+  ],
+  "I/concurrent.first/cranelift-none/llvm-O3/3-3": [
+    -51511725,
+    true
+  ],
+  "I/concurrent.first/cranelift-speed/llvm-O0/3-3": [
+    -20759550,
+    true
+  ],
+  "I/concurrent.first/cranelift-speed/llvm-O3/3-3": [
+    -51212955,
+    true
+  ],
+  "I/concurrent.later/cranelift-none/llvm-O0/3-3": [
+    -7522840,
+    true
+  ],
+  "I/concurrent.later/cranelift-none/llvm-O3/3-3": [
+    -22329150,
+    true
+  ],
+  "I/concurrent.later/cranelift-speed/llvm-O0/3-3": [
+    -7388770,
+    true
+  ],
+  "I/concurrent.later/cranelift-speed/llvm-O3/3-3": [
+    -22195080,
+    true
+  ],
+  "I/fresh.process/cranelift-none/llvm-O0/4-2": [
+    -148076986,
+    true
+  ],
+  "I/fresh.process/cranelift-none/llvm-O3/4-2": [
+    -182620622,
+    true
+  ],
+  "I/fresh.process/cranelift-speed/llvm-O0/4-2": [
+    -149076682,
+    true
+  ],
+  "I/fresh.process/cranelift-speed/llvm-O3/4-2": [
+    -183620318,
+    true
+  ],
+  "I/fresh.rss/cranelift-none/llvm-O0/4-2": [
+    -281800,
+    true
+  ],
+  "I/fresh.rss/cranelift-none/llvm-O3/4-2": [
+    -335280,
+    true
+  ],
+  "I/fresh.rss/cranelift-speed/llvm-O0/4-2": [
+    -281160,
+    true
+  ],
+  "I/fresh.rss/cranelift-speed/llvm-O3/4-2": [
+    -334640,
+    true
+  ],
+  "I/mixed-status/c": [
+    3224500,
+    true
+  ],
+  "I/mixed-status/cpp": [
+    2059970,
+    true
+  ],
+  "I/mixed-status/go": [
+    390080390,
+    true
+  ],
+  "I/mixed-status/rust": [
+    1898530,
+    true
+  ],
+  "K/all-success/c": [
+    7,
+    10513653330171650048
+  ],
+  "K/all-success/cpp": [
+    7,
+    10513653330171650048
+  ],
+  "K/all-success/go": [
+    7,
+    10513653330171650048
+  ],
+  "K/all-success/native-runtime": [
+    7,
+    10513653330171650048
+  ],
+  "K/all-success/rust": [
+    7,
+    10513653330171650048
+  ],
+  "K/mixed-status/c": [
+    7,
+    6126030189283358720
+  ],
+  "K/mixed-status/cpp": [
+    7,
+    6126030189283358720
+  ],
+  "K/mixed-status/go": [
+    7,
+    6126030189283358720
+  ],
+  "K/mixed-status/native-runtime": [
+    7,
+    6126030189283358720
+  ],
+  "K/mixed-status/rust": [
+    7,
+    6126030189283358720
+  ],
+  "M/all-success/c": [
+    7,
+    57743960,
+    58135202,
+    59758950,
+    64605340,
+    65738740
+  ],
+  "M/all-success/cpp": [
+    7,
+    57399350,
+    57406016,
+    58023970,
+    61848678,
+    62481000
+  ],
+  "M/all-success/go": [
+    7,
+    422788520,
+    430688048,
+    443480690,
+    477055252,
+    517806400
+  ],
+  "M/all-success/native-runtime": [
+    7,
+    54220320,
+    54242250,
+    55383540,
+    56641176,
+    56919630
+  ],
+  "M/all-success/rust": [
+    7,
+    58067740,
+    58498636,
+    59229360,
+    62580328,
+    62628520
+  ],
+  "M/builds-paused.first/cranelift-none": [
+    48,
+    2565740,
+    2642269,
+    2770485,
+    3475265,
+    5056190
+  ],
+  "M/builds-paused.first/cranelift-speed": [
+    48,
+    2808310,
+    2863937,
+    3065665,
+    4827068,
+    7740720
+  ],
+  "M/builds-paused.first/llvm-O0": [
+    48,
+    22146060,
+    22903330,
+    24053440,
+    26495069,
+    29392100
+  ],
+  "M/builds-paused.first/llvm-O3": [
+    48,
+    50857200,
+    51275025,
+    52977620,
+    55430126,
+    64851590
+  ],
+  "M/builds-paused.later/cranelift-none": [
+    1440,
+    730010,
+    947336,
+    1014620,
+    1433588,
+    3942800
+  ],
+  "M/builds-paused.later/cranelift-speed": [
+    1440,
+    1011220,
+    1056623,
+    1134075,
+    1630095,
+    3560380
+  ],
+  "M/builds-paused.later/llvm-O0": [
+    1440,
+    7360220,
+    7863156,
+    8405380,
+    9928611,
+    36721640
+  ],
+  "M/builds-paused.later/llvm-O3": [
+    1440,
+    21404700,
+    22118938,
+    23275705,
+    26195034,
+    93652090
+  ],
+  "M/concurrent.first/cranelift-none": [
+    48,
+    2607300,
+    2657165,
+    3054115,
+    3618905,
+    4032130
+  ],
+  "M/concurrent.first/cranelift-speed": [
+    48,
+    2809250,
+    2892718,
+    3352885,
+    4908243,
+    27411780
+  ],
+  "M/concurrent.first/llvm-O0": [
+    48,
+    22794540,
+    22995129,
+    24112435,
+    39519115,
+    233730820
+  ],
+  "M/concurrent.first/llvm-O3": [
+    48,
+    50025580,
+    51468098,
+    54565840,
+    64860958,
+    271319330
+  ],
+  "M/concurrent.later/cranelift-none": [
+    1440,
+    687840,
+    724263,
+    936375,
+    1341287,
+    3931760
+  ],
+  "M/concurrent.later/cranelift-speed": [
+    1440,
+    766690,
+    824820,
+    1070445,
+    1748411,
+    211686820
+  ],
+  "M/concurrent.later/llvm-O0": [
+    1440,
+    7279180,
+    7886483,
+    8459215,
+    10386915,
+    263565020
+  ],
+  "M/concurrent.later/llvm-O3": [
+    1440,
+    21325250,
+    22085389,
+    23265525,
+    27203213,
+    276497560
+  ],
+  "M/fresh.jit/cranelift-none": [
+    60,
+    2120010,
+    2287637,
+    3398790,
+    4175020,
+    7747280
+  ],
+  "M/fresh.jit/cranelift-speed": [
+    60,
+    2384500,
+    2528538,
+    3654810,
+    4631532,
+    5693170
+  ],
+  "M/fresh.jit/llvm-O0": [
+    60,
+    22708060,
+    24577789,
+    26939075,
+    31958589,
+    44119310
+  ],
+  "M/fresh.jit/llvm-O3": [
+    60,
+    51583480,
+    56301942,
+    60482905,
+    70691042,
+    84873080
+  ],
+  "M/fresh.outside/cranelift-none": [
+    60,
+    8559180,
+    9162046,
+    10665580,
+    13424069,
+    23815180
+  ],
+  "M/fresh.outside/cranelift-speed": [
+    60,
+    8762470,
+    9478252,
+    10739675,
+    13078436,
+    16264630
+  ],
+  "M/fresh.outside/llvm-O0": [
+    60,
+    133657030,
+    141153085,
+    153773160,
+    173946895,
+    366846100
+  ],
+  "M/fresh.outside/llvm-O3": [
+    60,
+    133726590,
+    143856625,
+    155732050,
+    178656437,
+    196085470
+  ],
+  "M/fresh.process/cranelift-none": [
+    60,
+    11115830,
+    11694511,
+    14204475,
+    18027253,
+    27262240
+  ],
+  "M/fresh.process/cranelift-speed": [
+    60,
+    11146970,
+    12289256,
+    14225505,
+    17027557,
+    20362270
+  ],
+  "M/fresh.process/llvm-O0": [
+    60,
+    156365090,
+    166104239,
+    182086735,
+    209628811,
+    392926220
+  ],
+  "M/fresh.process/llvm-O3": [
+    60,
+    187415560,
+    200647875,
+    219153550,
+    242440806,
+    280958550
+  ],
+  "M/fresh.rss/cranelift-none": [
+    60,
+    32000,
+    32400,
+    33080,
+    34200,
+    34840
+  ],
+  "M/fresh.rss/cranelift-speed": [
+    60,
+    32680,
+    33552,
+    34280,
+    34840,
+    35000
+  ],
+  "M/fresh.rss/llvm-O0": [
+    60,
+    316000,
+    316000,
+    316040,
+    316368,
+    317120
+  ],
+  "M/fresh.rss/llvm-O3": [
+    60,
+    369480,
+    369480,
+    369520,
+    369560,
+    370520
+  ],
+  "M/mixed-status/c": [
+    7,
+    17599060,
+    17739790,
+    18555190,
+    20159154,
+    21111990
+  ],
+  "M/mixed-status/cpp": [
+    7,
+    17248950,
+    17250390,
+    17390660,
+    18798212,
+    18854930
+  ],
+  "M/mixed-status/go": [
+    7,
+    393632480,
+    394011818,
+    405411080,
+    432740940,
+    452734050
+  ],
+  "M/mixed-status/native-runtime": [
+    7,
+    15260790,
+    15271248,
+    15330690,
+    17367304,
+    17609890
+  ],
+  "M/mixed-status/rust": [
+    7,
+    16636730,
+    16765262,
+    17229220,
+    17771266,
+    17909830
+  ],
+  "M/shared.jit/cranelift-none": [
+    30,
+    2819600,
+    3004480,
+    3977515,
+    5039204,
+    13059920
+  ],
+  "M/shared.jit/cranelift-speed": [
+    30,
+    2981790,
+    3234971,
+    4177995,
+    6358688,
+    70245260
+  ],
+  "M/shared.jit/llvm-O0": [
+    30,
+    28033750,
+    28935287,
+    31260380,
+    47455107,
+    169954700
+  ],
+  "M/shared.jit/llvm-O3": [
+    30,
+    63026690,
+    65436806,
+    69310130,
+    101632858,
+    118930380
+  ],
+  "M/shared.outside/cranelift-none": [
+    30,
+    13004030,
+    13189232,
+    14428590,
+    20008374,
+    35783750
+  ],
+  "M/shared.outside/cranelift-speed": [
+    30,
+    12772170,
+    13095297,
+    14458745,
+    17757830,
+    30878480
+  ],
+  "M/shared.outside/llvm-O0": [
+    30,
+    153813110,
+    163926959,
+    198922735,
+    244786329,
+    491434210
+  ],
+  "M/shared.outside/llvm-O3": [
+    30,
+    156542760,
+    163087672,
+    178940615,
+    225700712,
+    401308650
+  ],
+  "M/shared.process/cranelift-none": [
+    30,
+    15951070,
+    16617420,
+    18587480,
+    25340185,
+    40009820
+  ],
+  "M/shared.process/cranelift-speed": [
+    30,
+    15753960,
+    16474211,
+    18917470,
+    21919644,
+    101123740
+  ],
+  "M/shared.process/llvm-O0": [
+    30,
+    184654650,
+    193912215,
+    237260770,
+    298738899,
+    661388910
+  ],
+  "M/shared.process/llvm-O3": [
+    30,
+    219569450,
+    229412838,
+    253807800,
+    310989876,
+    484698500
+  ],
+  "M/shared.rss/cranelift-none": [
+    30,
+    32120,
+    32120,
+    32760,
+    33528,
+    34200
+  ],
+  "M/shared.rss/cranelift-speed": [
+    30,
+    32120,
+    32520,
+    33220,
+    34208,
+    34880
+  ],
+  "M/shared.rss/llvm-O0": [
+    30,
+    319760,
+    319956,
+    321080,
+    321732,
+    322000
+  ],
+  "M/shared.rss/llvm-O3": [
+    30,
+    373520,
+    373640,
+    374920,
+    375452,
+    376200
+  ],
+  "P/all-success/c/cpp": {
+    "counts": [
+      2,
+      0,
+      5
+    ],
+    "first_exception": "d/0001",
+    "marginal_gap10": 1734980,
+    "paired10": 436160,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/all-success/c/go": {
+    "counts": [
+      7,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -383721740,
+    "paired10": -383721740,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/all-success/c/native-runtime": {
+    "counts": [
+      0,
+      0,
+      7
+    ],
+    "first_exception": null,
+    "marginal_gap10": 4375410,
+    "paired10": 5407750,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/all-success/c/rust": {
+    "counts": [
+      3,
+      0,
+      4
+    ],
+    "first_exception": "d/0002",
+    "marginal_gap10": 529590,
+    "paired10": 973050,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/all-success/cpp/go": {
+    "counts": [
+      7,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -385456720,
+    "paired10": -380999690,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/all-success/cpp/native-runtime": {
+    "counts": [
+      0,
+      0,
+      7
+    ],
+    "first_exception": null,
+    "marginal_gap10": 2640430,
+    "paired10": 3803650,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/all-success/cpp/rust": {
+    "counts": [
+      5,
+      0,
+      2
+    ],
+    "first_exception": "d/0001",
+    "marginal_gap10": -1205390,
+    "paired10": -1457860,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/all-success/go/native-runtime": {
+    "counts": [
+      0,
+      0,
+      7
+    ],
+    "first_exception": null,
+    "marginal_gap10": 388097150,
+    "paired10": 389223820,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/all-success/go/rust": {
+    "counts": [
+      0,
+      0,
+      7
+    ],
+    "first_exception": null,
+    "marginal_gap10": 384251330,
+    "paired10": 382971520,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/all-success/native-runtime/rust": {
+    "counts": [
+      7,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -3845820,
+    "paired10": -4707290,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/builds-paused.first/cranelift-none/cranelift-speed": {
+    "counts": [
+      39,
+      0,
+      9
+    ],
+    "first_exception": "m20261125/0093",
+    "marginal_gap10": -295180,
+    "paired10": -318605,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/builds-paused.first/cranelift-none/llvm-O0": {
+    "counts": [
+      48,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -21282955,
+    "paired10": -21074405,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/builds-paused.first/cranelift-none/llvm-O3": {
+    "counts": [
+      48,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -50207135,
+    "paired10": -50159260,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/builds-paused.first/cranelift-speed/llvm-O0": {
+    "counts": [
+      48,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -20987775,
+    "paired10": -20626680,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/builds-paused.first/cranelift-speed/llvm-O3": {
+    "counts": [
+      48,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -49911955,
+    "paired10": -49547140,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/builds-paused.first/llvm-O0/llvm-O3": {
+    "counts": [
+      48,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -28924180,
+    "paired10": -28961820,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/builds-paused.later/cranelift-none/cranelift-speed": {
+    "counts": [
+      1134,
+      0,
+      306
+    ],
+    "first_exception": "m20261125/0001",
+    "marginal_gap10": -119455,
+    "paired10": -121065,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/builds-paused.later/cranelift-none/llvm-O0": {
+    "counts": [
+      1440,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -7390760,
+    "paired10": -7341085,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/builds-paused.later/cranelift-none/llvm-O3": {
+    "counts": [
+      1440,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -22261085,
+    "paired10": -22129840,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/builds-paused.later/cranelift-speed/llvm-O0": {
+    "counts": [
+      1440,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -7271305,
+    "paired10": -7219025,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/builds-paused.later/cranelift-speed/llvm-O3": {
+    "counts": [
+      1440,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -22141630,
+    "paired10": -22020650,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/builds-paused.later/llvm-O0/llvm-O3": {
+    "counts": [
+      1439,
+      0,
+      1
+    ],
+    "first_exception": "m20261125/0397",
+    "marginal_gap10": -14870325,
+    "paired10": -14709060,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/concurrent.first/cranelift-none/cranelift-speed": {
+    "counts": [
+      32,
+      0,
+      16
+    ],
+    "first_exception": "m20261124/0186",
+    "marginal_gap10": -298770,
+    "paired10": -215745,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/concurrent.first/cranelift-none/llvm-O0": {
+    "counts": [
+      48,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -21058320,
+    "paired10": -20993035,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/concurrent.first/cranelift-none/llvm-O3": {
+    "counts": [
+      48,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -51511725,
+    "paired10": -51572020,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/concurrent.first/cranelift-speed/llvm-O0": {
+    "counts": [
+      48,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -20759550,
+    "paired10": -20779770,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/concurrent.first/cranelift-speed/llvm-O3": {
+    "counts": [
+      48,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -51212955,
+    "paired10": -50732840,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/concurrent.first/llvm-O0/llvm-O3": {
+    "counts": [
+      43,
+      0,
+      5
+    ],
+    "first_exception": "m20261124/0496",
+    "marginal_gap10": -30453405,
+    "paired10": -30096355,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/concurrent.later/cranelift-none/cranelift-speed": {
+    "counts": [
+      1120,
+      0,
+      320
+    ],
+    "first_exception": "m20261124/0002",
+    "marginal_gap10": -134070,
+    "paired10": -132070,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/concurrent.later/cranelift-none/llvm-O0": {
+    "counts": [
+      1440,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -7522840,
+    "paired10": -7539780,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/concurrent.later/cranelift-none/llvm-O3": {
+    "counts": [
+      1440,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -22329150,
+    "paired10": -22280720,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/concurrent.later/cranelift-speed/llvm-O0": {
+    "counts": [
+      1431,
+      0,
+      9
+    ],
+    "first_exception": "m20261124/0081",
+    "marginal_gap10": -7388770,
+    "paired10": -7367620,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/concurrent.later/cranelift-speed/llvm-O3": {
+    "counts": [
+      1437,
+      0,
+      3
+    ],
+    "first_exception": "m20261124/0081",
+    "marginal_gap10": -22195080,
+    "paired10": -22146095,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/concurrent.later/llvm-O0/llvm-O3": {
+    "counts": [
+      1406,
+      0,
+      34
+    ],
+    "first_exception": "m20261124/0054",
+    "marginal_gap10": -14806310,
+    "paired10": -14715830,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/fresh.jit/cranelift-none/cranelift-speed": {
+    "counts": [
+      39,
+      0,
+      21
+    ],
+    "first_exception": "f37/0000",
+    "marginal_gap10": -256020,
+    "paired10": -256775,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/fresh.jit/cranelift-none/llvm-O0": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -23540285,
+    "paired10": -23641130,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.jit/cranelift-none/llvm-O3": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -57084115,
+    "paired10": -56952515,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.jit/cranelift-speed/llvm-O0": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -23284265,
+    "paired10": -23266235,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.jit/cranelift-speed/llvm-O3": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -56828095,
+    "paired10": -56981155,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.jit/llvm-O0/llvm-O3": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -33543830,
+    "paired10": -32866985,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.outside/cranelift-none/cranelift-speed": {
+    "counts": [
+      31,
+      0,
+      29
+    ],
+    "first_exception": "f37/0000",
+    "marginal_gap10": -74095,
+    "paired10": -39840,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/fresh.outside/cranelift-none/llvm-O0": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -143107580,
+    "paired10": -142823885,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.outside/cranelift-none/llvm-O3": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -145066470,
+    "paired10": -145977205,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.outside/cranelift-speed/llvm-O0": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -143033485,
+    "paired10": -143369010,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.outside/cranelift-speed/llvm-O3": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -144992375,
+    "paired10": -144420695,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.outside/llvm-O0/llvm-O3": {
+    "counts": [
+      31,
+      0,
+      29
+    ],
+    "first_exception": "f37/0001",
+    "marginal_gap10": -1958890,
+    "paired10": -214365,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/fresh.process/cranelift-none/cranelift-speed": {
+    "counts": [
+      33,
+      0,
+      27
+    ],
+    "first_exception": "f37/0000",
+    "marginal_gap10": -21030,
+    "paired10": -426590,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/fresh.process/cranelift-none/llvm-O0": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -167882260,
+    "paired10": -167540360,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.process/cranelift-none/llvm-O3": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -204949075,
+    "paired10": -204806365,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.process/cranelift-speed/llvm-O0": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -167861230,
+    "paired10": -167055435,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.process/cranelift-speed/llvm-O3": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -204928045,
+    "paired10": -203062325,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.process/llvm-O0/llvm-O3": {
+    "counts": [
+      56,
+      0,
+      4
+    ],
+    "first_exception": "f75/0009",
+    "marginal_gap10": -37066815,
+    "paired10": -33713725,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/fresh.rss/cranelift-none/cranelift-speed": {
+    "counts": [
+      49,
+      2,
+      9
+    ],
+    "first_exception": "f37/0000",
+    "marginal_gap10": -1200,
+    "paired10": -1040,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/fresh.rss/cranelift-none/llvm-O0": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -282960,
+    "paired10": -282940,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.rss/cranelift-none/llvm-O3": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -336440,
+    "paired10": -336440,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.rss/cranelift-speed/llvm-O0": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -281760,
+    "paired10": -281780,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.rss/cranelift-speed/llvm-O3": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -335240,
+    "paired10": -335260,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/fresh.rss/llvm-O0/llvm-O3": {
+    "counts": [
+      60,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -53480,
+    "paired10": -53480,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/mixed-status/c/cpp": {
+    "counts": [
+      1,
+      0,
+      6
+    ],
+    "first_exception": "d/0007",
+    "marginal_gap10": 1164530,
+    "paired10": 663780,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/mixed-status/c/go": {
+    "counts": [
+      7,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -386855890,
+    "paired10": -387498350,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/mixed-status/c/native-runtime": {
+    "counts": [
+      0,
+      0,
+      7
+    ],
+    "first_exception": null,
+    "marginal_gap10": 3224500,
+    "paired10": 3276970,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/mixed-status/c/rust": {
+    "counts": [
+      1,
+      0,
+      6
+    ],
+    "first_exception": "d/0006",
+    "marginal_gap10": 1325970,
+    "paired10": 887010,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/mixed-status/cpp/go": {
+    "counts": [
+      7,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -388020420,
+    "paired10": -388162130,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/mixed-status/cpp/native-runtime": {
+    "counts": [
+      0,
+      0,
+      7
+    ],
+    "first_exception": null,
+    "marginal_gap10": 2059970,
+    "paired10": 1956520,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/mixed-status/cpp/rust": {
+    "counts": [
+      2,
+      0,
+      5
+    ],
+    "first_exception": "d/0005",
+    "marginal_gap10": 161440,
+    "paired10": 525880,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/mixed-status/go/native-runtime": {
+    "counts": [
+      0,
+      0,
+      7
+    ],
+    "first_exception": null,
+    "marginal_gap10": 390080390,
+    "paired10": 390118650,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/mixed-status/go/rust": {
+    "counts": [
+      0,
+      0,
+      7
+    ],
+    "first_exception": null,
+    "marginal_gap10": 388181860,
+    "paired10": 387766150,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/mixed-status/native-runtime/rust": {
+    "counts": [
+      6,
+      0,
+      1
+    ],
+    "first_exception": "d/0001",
+    "marginal_gap10": -1898530,
+    "paired10": -1564730,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/shared.jit/cranelift-none/cranelift-speed": {
+    "counts": [
+      17,
+      0,
+      13
+    ],
+    "first_exception": "s/0001",
+    "marginal_gap10": -200480,
+    "paired10": -325855,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/shared.jit/cranelift-none/llvm-O0": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -27282865,
+    "paired10": -27232375,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.jit/cranelift-none/llvm-O3": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -65332615,
+    "paired10": -64536175,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.jit/cranelift-speed/llvm-O0": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -27082385,
+    "paired10": -26739170,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.jit/cranelift-speed/llvm-O3": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -65132135,
+    "paired10": -64464555,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.jit/llvm-O0/llvm-O3": {
+    "counts": [
+      28,
+      0,
+      2
+    ],
+    "first_exception": "s/0001",
+    "marginal_gap10": -38049750,
+    "paired10": -38718310,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/shared.outside/cranelift-none/cranelift-speed": {
+    "counts": [
+      15,
+      0,
+      15
+    ],
+    "first_exception": "s/0001",
+    "marginal_gap10": -30155,
+    "paired10": -81860,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/shared.outside/cranelift-none/llvm-O0": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -184494145,
+    "paired10": -178636030,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.outside/cranelift-none/llvm-O3": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -164512025,
+    "paired10": -165411630,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.outside/cranelift-speed/llvm-O0": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -184463990,
+    "paired10": -182987475,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.outside/cranelift-speed/llvm-O3": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -164481870,
+    "paired10": -164183570,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.outside/llvm-O0/llvm-O3": {
+    "counts": [
+      8,
+      0,
+      22
+    ],
+    "first_exception": "s/0000",
+    "marginal_gap10": 19982120,
+    "paired10": 14177040,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/shared.process/cranelift-none/cranelift-speed": {
+    "counts": [
+      15,
+      0,
+      15
+    ],
+    "first_exception": "s/0001",
+    "marginal_gap10": -329990,
+    "paired10": -197235,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/shared.process/cranelift-none/llvm-O0": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -218673290,
+    "paired10": -215798165,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.process/cranelift-none/llvm-O3": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -235220320,
+    "paired10": -232751170,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.process/cranelift-speed/llvm-O0": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -218343300,
+    "paired10": -219467860,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.process/cranelift-speed/llvm-O3": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -234890330,
+    "paired10": -235504100,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.process/llvm-O0/llvm-O3": {
+    "counts": [
+      26,
+      0,
+      4
+    ],
+    "first_exception": "s/0008",
+    "marginal_gap10": -16547030,
+    "paired10": -27955740,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/shared.rss/cranelift-none/cranelift-speed": {
+    "counts": [
+      21,
+      0,
+      9
+    ],
+    "first_exception": "s/0001",
+    "marginal_gap10": -460,
+    "paired10": -700,
+    "same_direction": true,
+    "strict": false
+  },
+  "P/shared.rss/cranelift-none/llvm-O0": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -288320,
+    "paired10": -288180,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.rss/cranelift-none/llvm-O3": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -342160,
+    "paired10": -341920,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.rss/cranelift-speed/llvm-O0": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -287860,
+    "paired10": -287420,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.rss/cranelift-speed/llvm-O3": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -341700,
+    "paired10": -341540,
+    "same_direction": true,
+    "strict": true
+  },
+  "P/shared.rss/llvm-O0/llvm-O3": {
+    "counts": [
+      30,
+      0,
+      0
+    ],
+    "first_exception": null,
+    "marginal_gap10": -53840,
+    "paired10": -53820,
+    "same_direction": true,
+    "strict": true
+  },
+  "R/d": [
+    70,
+    "cd2bb1a958a15e90eeac5819510f0ce1558f85645b91b2b62b263cea8c8e4aca"
+  ],
+  "R/f37": [
+    120,
+    "7952a3b8371680dafcd0ae5f1c8c42bf03814a5451f6095f5dc3f9c14c0c684f"
+  ],
+  "R/f75": [
+    120,
+    "96df6be0fca279a04cbff16b8a98024257a933f554951f1595de3faf0bf5ae38"
+  ],
+  "R/m20261124": [
+    2976,
+    "5fb7925b2428110e29eed721739fd7fa4f8672474f0ec8d0406ce2c65d76eccd"
+  ],
+  "R/m20261125": [
+    2976,
+    "acd6b5ec444d67288c1e2faf2a36d3b57847d4f50cea3320e4dbd3415c199d1c"
+  ],
+  "R/m31261124": [
+    2976,
+    "b9e641af64a73df0819878cd88a6b5d5279ba36e88c0d14c4258ad634de8127c"
+  ],
+  "R/m31261125": [
+    2976,
+    "f5ce10f91afeca8dd3f59bf120c82f43ff9aec866fa9186c05f0ca3619bc285a"
+  ],
+  "R/s": [
+    120,
+    "f1a281148ee749a08151c9ab1b090378e11c5f13d7349f2f01ab5c86930f478f"
+  ],
+  "T/all-success/c/maximum": [
+    "12.54",
+    "12.538669586181640625",
+    true
+  ],
+  "T/all-success/c/median": [
+    "11.40",
+    "11.3981151580810546875",
+    true
+  ],
+  "T/all-success/c/minimum": [
+    "11.01",
+    "11.01378631591796875",
+    true
+  ],
+  "T/all-success/cpp/maximum": [
+    "11.92",
+    "11.91730499267578125",
+    true
+  ],
+  "T/all-success/cpp/median": [
+    "11.07",
+    "11.0671939849853515625",
+    true
+  ],
+  "T/all-success/cpp/minimum": [
+    "10.95",
+    "10.9480571746826171875",
+    true
+  ],
+  "T/all-success/go/maximum": [
+    "98.76",
+    "98.76373291015625",
+    true
+  ],
+  "T/all-success/go/median": [
+    "84.59",
+    "84.5872287750244140625",
+    true
+  ],
+  "T/all-success/go/minimum": [
+    "80.64",
+    "80.64051055908203125",
+    true
+  ],
+  "T/all-success/native-runtime/maximum": [
+    "10.86",
+    "10.8565578460693359375",
+    true
+  ],
+  "T/all-success/native-runtime/median": [
+    "10.56",
+    "10.563571929931640625",
+    true
+  ],
+  "T/all-success/native-runtime/minimum": [
+    "10.34",
+    "10.341705322265625",
+    true
+  ],
+  "T/all-success/rust/maximum": [
+    "11.95",
+    "11.94544219970703125",
+    true
+  ],
+  "T/all-success/rust/median": [
+    "11.30",
+    "11.2971038818359375",
+    true
+  ],
+  "T/all-success/rust/minimum": [
+    "11.08",
+    "11.075542449951171875",
+    true
+  ],
+  "T/builds-paused.first/cranelift-none/median": [
+    "277.0",
+    "277.0485",
+    true
+  ],
+  "T/builds-paused.first/cranelift-none/p10": [
+    "264.2",
+    "264.2269",
+    true
+  ],
+  "T/builds-paused.first/cranelift-none/p90": [
+    "347.5",
+    "347.5265",
+    true
+  ],
+  "T/builds-paused.first/cranelift-speed/median": [
+    "306.6",
+    "306.5665",
+    true
+  ],
+  "T/builds-paused.first/cranelift-speed/p10": [
+    "286.4",
+    "286.3937",
+    true
+  ],
+  "T/builds-paused.first/cranelift-speed/p90": [
+    "482.7",
+    "482.7068",
+    true
+  ],
+  "T/builds-paused.first/llvm-O0/median": [
+    "2,405.3",
+    "2405.344",
+    true
+  ],
+  "T/builds-paused.first/llvm-O0/p10": [
+    "2,290.3",
+    "2290.333",
+    true
+  ],
+  "T/builds-paused.first/llvm-O0/p90": [
+    "2,649.5",
+    "2649.5069",
+    true
+  ],
+  "T/builds-paused.first/llvm-O3/median": [
+    "5,297.8",
+    "5297.762",
+    true
+  ],
+  "T/builds-paused.first/llvm-O3/p10": [
+    "5,127.5",
+    "5127.5025",
+    true
+  ],
+  "T/builds-paused.first/llvm-O3/p90": [
+    "5,543.0",
+    "5543.0126",
+    true
+  ],
+  "T/builds-paused.later/cranelift-none/median": [
+    "101.5",
+    "101.462",
+    true
+  ],
+  "T/builds-paused.later/cranelift-none/p10": [
+    "94.7",
+    "94.7336",
+    true
+  ],
+  "T/builds-paused.later/cranelift-none/p90": [
+    "143.4",
+    "143.3588",
+    true
+  ],
+  "T/builds-paused.later/cranelift-speed/median": [
+    "113.4",
+    "113.4075",
+    true
+  ],
+  "T/builds-paused.later/cranelift-speed/p10": [
+    "105.7",
+    "105.6623",
+    true
+  ],
+  "T/builds-paused.later/cranelift-speed/p90": [
+    "163.0",
+    "163.0095",
+    true
+  ],
+  "T/builds-paused.later/llvm-O0/median": [
+    "840.5",
+    "840.538",
+    true
+  ],
+  "T/builds-paused.later/llvm-O0/p10": [
+    "786.3",
+    "786.3156",
+    true
+  ],
+  "T/builds-paused.later/llvm-O0/p90": [
+    "992.9",
+    "992.8611",
+    true
+  ],
+  "T/builds-paused.later/llvm-O3/median": [
+    "2,327.6",
+    "2327.5705",
+    true
+  ],
+  "T/builds-paused.later/llvm-O3/p10": [
+    "2,211.9",
+    "2211.8938",
+    true
+  ],
+  "T/builds-paused.later/llvm-O3/p90": [
+    "2,619.5",
+    "2619.5034",
+    true
+  ],
+  "T/fresh.jit/cranelift-none/median": [
+    "0.34",
+    "0.339879",
+    true
+  ],
+  "T/fresh.jit/cranelift-none/p10": [
+    "0.23",
+    "0.2287637",
+    true
+  ],
+  "T/fresh.jit/cranelift-none/p90": [
+    "0.42",
+    "0.417502",
+    true
+  ],
+  "T/fresh.jit/cranelift-speed/median": [
+    "0.37",
+    "0.365481",
+    true
+  ],
+  "T/fresh.jit/cranelift-speed/p10": [
+    "0.25",
+    "0.2528538",
+    true
+  ],
+  "T/fresh.jit/cranelift-speed/p90": [
+    "0.46",
+    "0.4631532",
+    true
+  ],
+  "T/fresh.jit/llvm-O0/median": [
+    "2.69",
+    "2.6939075",
+    true
+  ],
+  "T/fresh.jit/llvm-O0/p10": [
+    "2.46",
+    "2.4577789",
+    true
+  ],
+  "T/fresh.jit/llvm-O0/p90": [
+    "3.20",
+    "3.1958589",
+    true
+  ],
+  "T/fresh.jit/llvm-O3/median": [
+    "6.05",
+    "6.0482905",
+    true
+  ],
+  "T/fresh.jit/llvm-O3/p10": [
+    "5.63",
+    "5.6301942",
+    true
+  ],
+  "T/fresh.jit/llvm-O3/p90": [
+    "7.07",
+    "7.0691042",
+    true
+  ],
+  "T/fresh.process/cranelift-none/median": [
+    "1.42",
+    "1.4204475",
+    true
+  ],
+  "T/fresh.process/cranelift-none/p10": [
+    "1.17",
+    "1.1694511",
+    true
+  ],
+  "T/fresh.process/cranelift-none/p90": [
+    "1.80",
+    "1.8027253",
+    true
+  ],
+  "T/fresh.process/cranelift-speed/median": [
+    "1.42",
+    "1.4225505",
+    true
+  ],
+  "T/fresh.process/cranelift-speed/p10": [
+    "1.23",
+    "1.2289256",
+    true
+  ],
+  "T/fresh.process/cranelift-speed/p90": [
+    "1.70",
+    "1.7027557",
+    true
+  ],
+  "T/fresh.process/llvm-O0/median": [
+    "18.21",
+    "18.2086735",
+    true
+  ],
+  "T/fresh.process/llvm-O0/p10": [
+    "16.61",
+    "16.6104239",
+    true
+  ],
+  "T/fresh.process/llvm-O0/p90": [
+    "20.96",
+    "20.9628811",
+    true
+  ],
+  "T/fresh.process/llvm-O3/median": [
+    "21.92",
+    "21.915355",
+    true
+  ],
+  "T/fresh.process/llvm-O3/p10": [
+    "20.06",
+    "20.0647875",
+    true
+  ],
+  "T/fresh.process/llvm-O3/p90": [
+    "24.24",
+    "24.2440806",
+    true
+  ],
+  "T/fresh.rss/cranelift-none/median": [
+    "3.23",
+    "3.23046875",
+    true
+  ],
+  "T/fresh.rss/cranelift-none/p10": [
+    "3.16",
+    "3.1640625",
+    true
+  ],
+  "T/fresh.rss/cranelift-none/p90": [
+    "3.34",
+    "3.33984375",
+    true
+  ],
+  "T/fresh.rss/cranelift-speed/median": [
+    "3.35",
+    "3.34765625",
+    true
+  ],
+  "T/fresh.rss/cranelift-speed/p10": [
+    "3.28",
+    "3.2765625",
+    true
+  ],
+  "T/fresh.rss/cranelift-speed/p90": [
+    "3.40",
+    "3.40234375",
+    true
+  ],
+  "T/fresh.rss/llvm-O0/median": [
+    "30.86",
+    "30.86328125",
+    true
+  ],
+  "T/fresh.rss/llvm-O0/p10": [
+    "30.86",
+    "30.859375",
+    true
+  ],
+  "T/fresh.rss/llvm-O0/p90": [
+    "30.90",
+    "30.8953125",
+    true
+  ],
+  "T/fresh.rss/llvm-O3/median": [
+    "36.09",
+    "36.0859375",
+    true
+  ],
+  "T/fresh.rss/llvm-O3/p10": [
+    "36.08",
+    "36.08203125",
+    true
+  ],
+  "T/fresh.rss/llvm-O3/p90": [
+    "36.09",
+    "36.08984375",
+    true
+  ],
+  "T/mixed-status/c/maximum": [
+    "4.03",
+    "4.0267925262451171875",
+    true
+  ],
+  "T/mixed-status/c/median": [
+    "3.54",
+    "3.5391216278076171875",
+    true
+  ],
+  "T/mixed-status/c/minimum": [
+    "3.36",
+    "3.356754302978515625",
+    true
+  ],
+  "T/mixed-status/cpp/maximum": [
+    "3.60",
+    "3.5962924957275390625",
+    true
+  ],
+  "T/mixed-status/cpp/median": [
+    "3.32",
+    "3.317005157470703125",
+    true
+  ],
+  "T/mixed-status/cpp/minimum": [
+    "3.29",
+    "3.2899761199951171875",
+    true
+  ],
+  "T/mixed-status/go/maximum": [
+    "86.35",
+    "86.3521671295166015625",
+    true
+  ],
+  "T/mixed-status/go/median": [
+    "77.33",
+    "77.32602691650390625",
+    true
+  ],
+  "T/mixed-status/go/minimum": [
+    "75.08",
+    "75.079437255859375",
+    true
+  ],
+  "T/mixed-status/native-runtime/maximum": [
+    "3.36",
+    "3.3588199615478515625",
+    true
+  ],
+  "T/mixed-status/native-runtime/median": [
+    "2.92",
+    "2.9240970611572265625",
+    true
+  ],
+  "T/mixed-status/native-runtime/minimum": [
+    "2.91",
+    "2.9107646942138671875",
+    true
+  ],
+  "T/mixed-status/rust/maximum": [
+    "3.42",
+    "3.4160289764404296875",
+    true
+  ],
+  "T/mixed-status/rust/median": [
+    "3.29",
+    "3.286212921142578125",
+    true
+  ],
+  "T/mixed-status/rust/minimum": [
+    "3.17",
+    "3.1732044219970703125",
+    true
+  ],
+  "T/shared.process/cranelift-none/median": [
+    "1.86",
+    "1.858748",
+    true
+  ],
+  "T/shared.process/cranelift-speed/median": [
+    "1.89",
+    "1.891747",
+    true
+  ],
+  "T/shared.process/llvm-O0/median": [
+    "23.73",
+    "23.726077",
+    true
+  ],
+  "T/shared.process/llvm-O3/median": [
+    "25.38",
+    "25.38078",
+    true
+  ],
+  "V/d/elapsed_ns": 70,
+  "V/f37/child_peak_kib": 120,
+  "V/f37/jit_ns": 120,
+  "V/f37/outside_ns": 120,
+  "V/f37/process_ns": 120,
+  "V/f75/child_peak_kib": 120,
+  "V/f75/jit_ns": 120,
+  "V/f75/outside_ns": 120,
+  "V/f75/process_ns": 120,
+  "V/m20261124/elapsed_ns": 2976,
+  "V/m20261125/elapsed_ns": 2976,
+  "V/m31261124/elapsed_ns": 2976,
+  "V/m31261125/elapsed_ns": 2976,
+  "V/s/child_peak_kib": 120,
+  "V/s/jit_ns": 120,
+  "V/s/outside_ns": 120,
+  "V/s/process_ns": 120,
+  "elapsed_ns": 5183468519
+}

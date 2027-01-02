@@ -1,0 +1,5 @@
+{
+  "question": "Do ordinary compiler prefix maps eliminate the ORC launcher byte mismatch between the two guest roots without changing any observations?",
+  "scope": "Retain the first two ordinary builds with matching AOT artifacts and differing ORC launchers. Recompile the original launchers after mapping only the guest and generated paths. Preserve dependencies and output fixtures.",
+  "falsifier": "Launcher identities still differ, or the exact input, dependencies or effect observations change."
+}

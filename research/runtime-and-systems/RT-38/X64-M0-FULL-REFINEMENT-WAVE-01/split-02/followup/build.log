@@ -1,0 +1,473 @@
+Started at Fri Dec 25 17:08:32 GMT 2026 (polyml-5.9.2_x86_64_32-linux on a5b0c3dacc4b)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/exp/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session HOL/HOL-Statespace
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Session Specifications/ExecSpec
+Session Specifications/ASpec
+Session Proofs/AInvs
+Session Lib/CorresK
+Session Proofs/BaseRefine
+Session Proofs/Refine
+Session C-Parser/Simpl-VCG
+Session C-Parser/CParser
+Session Unsorted/AutoCorres
+Session Lib/CLib (lib)
+Session Tools/AsmRefine
+Session Specifications/CKernel
+Session Specifications/CSpec
+Session Proofs/RT38_PC99_Cut
+Session Proofs/RT38_PC99_Schedule
+Session Proofs/RT38_PC99_Levity
+Session Proofs/RT38_PC99_State
+Session Proofs/RT38_PC99_Access
+Session Proofs/RT38_PC99_First
+Session Proofs/RT38_PC99_Space
+Session Proofs/RT38_PC99_Retype
+Session Proofs/RT38_PC99_Untyped
+Session Proofs/RT38_PC99_CNode
+Session Proofs/RT38_PC99_Objects
+Session Proofs/RT38_PC99_Design
+Session Proofs/CBaseRefine
+Session Proofs/CRefine
+Building RT38_PC99_State ...
+RT38_PC99_State: theory Lib.CorresK_Method
+RT38_PC99_State: theory Refine.Move_R
+RT38_PC99_State: theory Lib.CorresK_Method 100% (13.021s cumulated time)
+RT38_PC99_State: theory Refine.ArchMove_R
+RT38_PC99_State: theory Refine.Move_R 100% (2.949s cumulated time)
+RT38_PC99_State: theory CorresK.CorresK_Lemmas
+RT38_PC99_State: theory Refine.ArchMove_R 100% (10.354s cumulated time)
+RT38_PC99_State: theory Refine.InvariantsPre_H
+RT38_PC99_State: theory CorresK.CorresK_Lemmas 100% (7.419s cumulated time)
+RT38_PC99_State: theory Refine.ArchInvsDefs_H
+RT38_PC99_State: theory Refine.InvariantsPre_H 100% (118.000s cumulated time)
+RT38_PC99_State: theory Refine.Invariants_H
+RT38_PC99_State: theory Refine.ArchInvsDefs_H 100% (28.809s cumulated time)
+RT38_PC99_State: command ".." running for 21.031s (line 2522 of theory "Refine.Invariants_H")
+RT38_PC99_State: command ".." running for 23.086s (line 2522 of theory "Refine.Invariants_H")
+RT38_PC99_State: theory Refine.ArchInvsLemmas_H
+RT38_PC99_State: theory Refine.Invariants_H 100% (165.634s cumulated time)
+RT38_PC99_State: theory Refine.InvariantUpdates_H
+RT38_PC99_State: theory Refine.ArchInvsLemmas_H 100% (109.509s cumulated time)
+RT38_PC99_State: command ".." running for 21.985s (line 90 of theory "Refine.InvariantUpdates_H")
+RT38_PC99_State: theory Refine.ArchInvariantUpdates_H
+RT38_PC99_State: theory Refine.InvariantUpdates_H 100% (46.714s cumulated time)
+RT38_PC99_State: theory Refine.StateRelationPre
+RT38_PC99_State: theory Refine.ArchStateRelation
+RT38_PC99_State: theory Refine.ArchInvariantUpdates_H 100% (11.160s cumulated time)
+RT38_PC99_State: theory Refine.StateRelationPre 100% (0.163s cumulated time)
+RT38_PC99_State: theory Refine.StateRelation
+RT38_PC99_State: theory Refine.ArchStateRelation 100% (21.501s cumulated time)
+RT38_PC99_State: theory Refine.ArchStateRelationLemmas
+RT38_PC99_State: theory Refine.StateRelation 100% (7.312s cumulated time)
+RT38_PC99_State: theory Refine.Corres
+RT38_PC99_State: theory Refine.ArchStateRelationLemmas 100% (16.067s cumulated time)
+RT38_PC99_State: theory Refine.Corres 100% (1.512s cumulated time)
+Timing RT38_PC99_State (1 threads, 563.219s elapsed time, 564.673s cpu time, 72.930s GC time, factor 1.00)
+Finished RT38_PC99_State (0:10:31 elapsed time, 0:10:32 cpu time, factor 1.00)
+Building RT38_PC99_Access ...
+RT38_PC99_Access: theory Refine.Bits_R
+RT38_PC99_Access: theory Refine.ArchBits_R
+RT38_PC99_Access: theory Refine.Bits_R 100% (61.163s cumulated time)
+RT38_PC99_Access: theory Refine.EmptyFail
+RT38_PC99_Access: theory Refine.ArchBits_R 100% (10.209s cumulated time)
+RT38_PC99_Access: theory Refine.ArchEmptyFail
+RT38_PC99_Access: theory Refine.EmptyFail 100% (1.373s cumulated time)
+RT38_PC99_Access: theory Refine.Machine_R
+RT38_PC99_Access: theory Refine.ArchMachine_R
+RT38_PC99_Access: theory Refine.Machine_R 100% (0.141s cumulated time)
+RT38_PC99_Access: theory Refine.ArchEmptyFail 100% (9.444s cumulated time)
+RT38_PC99_Access: theory Refine.KHeap_R
+RT38_PC99_Access: theory Refine.ArchMachine_R 100% (8.561s cumulated time)
+RT38_PC99_Access: theory Refine.ArchKHeap_R
+RT38_PC99_Access: theory Refine.KHeap_R 100% (26.647s cumulated time)
+RT38_PC99_Access: theory Refine.SubMonad_R
+RT38_PC99_Access: theory Refine.ArchKHeap_R 100% (107.778s cumulated time)
+RT38_PC99_Access: theory Refine.ArchAcc_R
+RT38_PC99_Access: theory Refine.ArchArchAcc_R
+RT38_PC99_Access: theory Refine.SubMonad_R 100% (3.583s cumulated time)
+RT38_PC99_Access: theory Refine.ArchAcc_R 100% (0.597s cumulated time)
+RT38_PC99_Access: theory Refine.CSpace_I
+RT38_PC99_Access: theory Refine.ArchArchAcc_R 100% (72.239s cumulated time)
+RT38_PC99_Access: theory Refine.ArchCSpace_I
+RT38_PC99_Access: theory Refine.CSpace_I 100% (20.402s cumulated time)
+RT38_PC99_Access: theory Refine.ArchCSpace_I 100% (66.421s cumulated time)
+Timing RT38_PC99_Access (1 threads, 390.585s elapsed time, 391.408s cpu time, 32.656s GC time, factor 1.00)
+Finished RT38_PC99_Access (0:07:35 elapsed time, 0:07:35 cpu time, factor 1.00)
+Building RT38_PC99_First ...
+RT38_PC99_First: theory Refine.CSpace1_R
+RT38_PC99_First: command "apply" running for 20.764s (line 5488 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 21.197s (line 5491 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 23.201s (line 5491 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 25.203s (line 5491 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 27.212s (line 5491 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 29.218s (line 5491 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 31.223s (line 5491 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 33.230s (line 5491 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 35.238s (line 5491 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 37.243s (line 5491 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 39.245s (line 5491 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 41.249s (line 5491 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 20.061s (line 5543 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 22.066s (line 5543 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 24.072s (line 5543 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 26.074s (line 5543 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 28.077s (line 5543 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 20.441s (line 5559 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 22.442s (line 5559 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 24.444s (line 5559 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 26.447s (line 5559 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 28.449s (line 5559 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 30.453s (line 5559 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 21.544s (line 5576 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 23.551s (line 5576 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 25.556s (line 5576 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "by" running for 27.563s (line 5576 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 21.334s (line 5666 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 20.278s (line 5861 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 22.280s (line 5861 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 24.282s (line 5861 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 26.289s (line 5861 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 28.293s (line 5861 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 30.294s (line 5861 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 32.296s (line 5861 of theory "Refine.CSpace1_R")
+RT38_PC99_First: command "apply" running for 34.297s (line 5861 of theory "Refine.CSpace1_R")
+RT38_PC99_First: theory Refine.CSpace1_R 100% (1352.251s cumulated time)
+Timing RT38_PC99_First (1 threads, 1354.166s elapsed time, 1354.325s cpu time, 71.831s GC time, factor 1.00)
+Finished RT38_PC99_First (0:23:30 elapsed time, 0:23:30 cpu time, factor 1.00)
+Building RT38_PC99_Space ...
+RT38_PC99_Space: theory Refine.ArchCSpace1_R
+RT38_PC99_Space: command "by" running for 20.792s (line 966 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 22.801s (line 966 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 24.860s (line 966 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 26.871s (line 966 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 28.872s (line 966 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 30.873s (line 966 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 32.875s (line 966 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 20.600s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 22.601s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 24.602s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 26.603s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 28.604s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 30.607s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 32.608s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 34.610s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 36.611s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 38.611s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 40.612s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 42.613s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 44.615s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 46.619s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 48.624s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 50.626s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 52.630s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 54.633s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 56.637s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 58.639s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 60.644s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 62.647s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 64.653s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "apply" running for 66.657s (line 997 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 20.444s (line 1292 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 22.460s (line 1292 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 24.461s (line 1292 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 26.464s (line 1292 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 28.468s (line 1292 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 30.473s (line 1292 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 21.951s (line 1313 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 23.960s (line 1313 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 25.961s (line 1313 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 27.962s (line 1313 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 29.963s (line 1313 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 31.964s (line 1313 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 33.965s (line 1313 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 35.966s (line 1313 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 37.968s (line 1313 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 39.969s (line 1313 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 41.971s (line 1313 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 20.997s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 22.999s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 25.001s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 27.002s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 29.005s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 31.009s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 33.011s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 35.012s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 37.016s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 39.019s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 41.024s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 43.029s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 45.030s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 47.032s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 49.035s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 51.054s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 53.066s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 55.067s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 57.073s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 59.079s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 61.083s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 63.084s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 65.086s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 67.090s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 69.097s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 71.099s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 73.101s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 75.106s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 77.124s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 79.136s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 81.142s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 83.143s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 85.151s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 87.159s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 89.163s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 91.168s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 93.172s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 95.185s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 97.196s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 99.206s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 101.210s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 103.212s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 105.215s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 107.216s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 109.225s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 111.228s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 113.232s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 115.235s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 117.237s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 119.242s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 121.258s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: command "by" running for 123.266s (line 1344 of theory "Refine.ArchCSpace1_R")
+RT38_PC99_Space: theory Refine.CSpace_R
+RT38_PC99_Space: theory Refine.ArchCSpace1_R 100% (579.723s cumulated time)
+RT38_PC99_Space: command "by" running for 20.186s (line 69 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "by" running for 22.189s (line 69 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "by" running for 24.191s (line 69 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "by" running for 26.193s (line 69 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "by" running for 28.194s (line 69 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "by" running for 30.196s (line 69 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 20.388s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 22.397s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 24.398s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 26.399s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 28.400s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 30.400s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 32.401s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 34.402s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 36.403s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 38.404s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 40.405s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 42.406s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 44.407s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 46.408s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 48.409s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 50.410s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 52.411s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 54.412s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 56.415s (line 1099 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 20.212s (line 1111 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 22.218s (line 1111 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 24.222s (line 1111 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 26.229s (line 1111 of theory "Refine.CSpace_R")
+RT38_PC99_Space: command "apply" running for 28.236s (line 1111 of theory "Refine.CSpace_R")
+RT38_PC99_Space: theory Refine.ArchCSpace_R
+RT38_PC99_Space: theory Refine.CSpace_R 100% (575.354s cumulated time)
+RT38_PC99_Space: command "apply" running for 20.949s (line 50 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "apply" running for 22.954s (line 50 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "apply" running for 24.962s (line 50 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "apply" running for 26.975s (line 50 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 20.450s (line 172 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 22.458s (line 172 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 24.461s (line 172 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 26.463s (line 172 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 28.466s (line 172 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 30.469s (line 172 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 32.470s (line 172 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 34.471s (line 172 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 36.472s (line 172 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 20.717s (line 814 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 22.734s (line 814 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 24.740s (line 814 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 26.744s (line 814 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 28.747s (line 814 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 30.757s (line 814 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 32.764s (line 814 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 34.770s (line 814 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 36.774s (line 814 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 38.777s (line 814 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 40.781s (line 814 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: command "locale" running for 42.786s (line 814 of theory "Refine.ArchCSpace_R")
+RT38_PC99_Space: theory Refine.ArchCSpace_R 100% (279.106s cumulated time)
+Timing RT38_PC99_Space (1 threads, 1436.367s elapsed time, 1439.297s cpu time, 124.500s GC time, factor 1.00)
+Finished RT38_PC99_Space (0:24:54 elapsed time, 0:24:56 cpu time, factor 1.00)
+Building RT38_PC99_Retype ...
+RT38_PC99_Retype: theory Refine.TcbAcc_R
+RT38_PC99_Retype: command "crunch" running for 21.957s (line 1859 of theory "Refine.TcbAcc_R")
+RT38_PC99_Retype: command "crunch" running for 23.972s (line 1859 of theory "Refine.TcbAcc_R")
+RT38_PC99_Retype: command "crunch" running for 25.977s (line 1859 of theory "Refine.TcbAcc_R")
+RT38_PC99_Retype: command "crunch" running for 27.981s (line 1859 of theory "Refine.TcbAcc_R")
+RT38_PC99_Retype: command "by" running for 20.132s (line 2810 of theory "Refine.TcbAcc_R")
+RT38_PC99_Retype: theory Refine.ArchTcbAcc_R
+RT38_PC99_Retype: theory Refine.TcbAcc_R 100% (456.839s cumulated time)
+RT38_PC99_Retype: theory Refine.VSpace_R
+RT38_PC99_Retype: theory Refine.ArchTcbAcc_R 100% (70.859s cumulated time)
+RT38_PC99_Retype: theory Refine.ArchVSpace_R
+RT38_PC99_Retype: theory Refine.VSpace_R 100% (2.213s cumulated time)
+RT38_PC99_Retype: command "apply" running for 21.251s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 23.256s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 25.262s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 27.274s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 29.333s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 31.335s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 33.336s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 35.338s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 37.341s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 39.342s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 41.343s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 43.345s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 45.346s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 47.347s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 49.348s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 51.349s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 53.351s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 55.355s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 57.357s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 59.358s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 61.360s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 63.361s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 65.362s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 67.364s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: command "apply" running for 69.366s (line 2469 of theory "Refine.ArchVSpace_R")
+RT38_PC99_Retype: theory Refine.Retype_R
+RT38_PC99_Retype: theory Refine.ArchVSpace_R 100% (224.423s cumulated time)
+RT38_PC99_Retype: theory Refine.ArchRetype_R
+RT38_PC99_Retype: theory Refine.Retype_R 100% (78.990s cumulated time)
+RT38_PC99_Retype: theory Refine.Schedule_R
+RT38_PC99_Retype: theory Refine.ArchRetype_R 100% (151.974s cumulated time)
+RT38_PC99_Retype: theory Refine.ArchSchedule_R
+RT38_PC99_Retype: theory Refine.Schedule_R 100% (153.256s cumulated time)
+RT38_PC99_Retype: theory Refine.ArchSchedule_R 100% (93.203s cumulated time)
+Timing RT38_PC99_Retype (1 threads, 1234.918s elapsed time, 1237.733s cpu time, 92.942s GC time, factor 1.00)
+Finished RT38_PC99_Retype (0:21:27 elapsed time, 0:21:29 cpu time, factor 1.00)
+Building RT38_PC99_Untyped ...
+RT38_PC99_Untyped: theory Refine.Invocations_R
+RT38_PC99_Untyped: theory Refine.Detype_R
+RT38_PC99_Untyped: theory Refine.Invocations_R 100% (6.980s cumulated time)
+RT38_PC99_Untyped: theory Refine.ArchDetype_R
+RT38_PC99_Untyped: theory Refine.Detype_R 100% (166.486s cumulated time)
+RT38_PC99_Untyped: command "by" running for 21.904s (line 367 of theory "Refine.ArchDetype_R")
+RT38_PC99_Untyped: command "by" running for 23.916s (line 367 of theory "Refine.ArchDetype_R")
+RT38_PC99_Untyped: command "by" running for 25.917s (line 367 of theory "Refine.ArchDetype_R")
+RT38_PC99_Untyped: command "by" running for 27.921s (line 367 of theory "Refine.ArchDetype_R")
+RT38_PC99_Untyped: command "by" running for 29.925s (line 367 of theory "Refine.ArchDetype_R")
+RT38_PC99_Untyped: command "by" running for 31.929s (line 367 of theory "Refine.ArchDetype_R")
+RT38_PC99_Untyped: command "by" running for 20.474s (line 373 of theory "Refine.ArchDetype_R")
+RT38_PC99_Untyped: command "by" running for 22.480s (line 373 of theory "Refine.ArchDetype_R")
+RT38_PC99_Untyped: command "by" running for 24.482s (line 373 of theory "Refine.ArchDetype_R")
+RT38_PC99_Untyped: command "by" running for 21.673s (line 379 of theory "Refine.ArchDetype_R")
+RT38_PC99_Untyped: command "by" running for 23.677s (line 379 of theory "Refine.ArchDetype_R")
+RT38_PC99_Untyped: command "by" running for 25.678s (line 379 of theory "Refine.ArchDetype_R")
+RT38_PC99_Untyped: command "by" running for 27.679s (line 379 of theory "Refine.ArchDetype_R")
+RT38_PC99_Untyped: theory Refine.InterruptAcc_R
+RT38_PC99_Untyped: theory Refine.ArchDetype_R 100% (226.795s cumulated time)
+RT38_PC99_Untyped: theory Refine.Untyped_R
+RT38_PC99_Untyped: theory Refine.InterruptAcc_R 100% (15.225s cumulated time)
+RT38_PC99_Untyped: command "apply" running for 20.618s (line 5032 of theory "Refine.Untyped_R")
+RT38_PC99_Untyped: command "apply" running for 22.632s (line 5032 of theory "Refine.Untyped_R")
+RT38_PC99_Untyped: command "apply" running for 24.636s (line 5032 of theory "Refine.Untyped_R")
+RT38_PC99_Untyped: command "apply" running for 26.642s (line 5032 of theory "Refine.Untyped_R")
+RT38_PC99_Untyped: command "apply" running for 28.645s (line 5032 of theory "Refine.Untyped_R")
+RT38_PC99_Untyped: command "apply" running for 30.647s (line 5032 of theory "Refine.Untyped_R")
+RT38_PC99_Untyped: theory Refine.ArchUntyped_R
+RT38_PC99_Untyped: theory Refine.Untyped_R 100% (343.552s cumulated time)
+RT38_PC99_Untyped: command "context" running for 20.515s (line 457 of theory "Refine.ArchUntyped_R")
+RT38_PC99_Untyped: theory Refine.ArchUntyped_R 100% (68.669s cumulated time)
+Timing RT38_PC99_Untyped (1 threads, 833.860s elapsed time, 835.909s cpu time, 54.761s GC time, factor 1.00)
+Finished RT38_PC99_Untyped (0:14:55 elapsed time, 0:14:57 cpu time, factor 1.00)
+Building RT38_PC99_CNode ...
+RT38_PC99_CNode: theory Refine.IpcCancel_R
+RT38_PC99_CNode: theory Refine.ArchIpcCancel_R
+RT38_PC99_CNode: theory Refine.IpcCancel_R 100% (126.381s cumulated time)
+RT38_PC99_CNode: theory Refine.Finalise_R
+RT38_PC99_CNode: theory Refine.ArchIpcCancel_R 100% (16.746s cumulated time)
+RT38_PC99_CNode: command "locale" running for 21.155s (line 951 of theory "Refine.Finalise_R")
+RT38_PC99_CNode: command "locale" running for 23.159s (line 951 of theory "Refine.Finalise_R")
+RT38_PC99_CNode: command "apply" running for 20.934s (line 1610 of theory "Refine.Finalise_R")
+RT38_PC99_CNode: command "apply" running for 22.951s (line 1610 of theory "Refine.Finalise_R")
+RT38_PC99_CNode: command "apply" running for 24.954s (line 1610 of theory "Refine.Finalise_R")
+RT38_PC99_CNode: command "apply" running for 26.957s (line 1610 of theory "Refine.Finalise_R")
+RT38_PC99_CNode: command "apply" running for 28.961s (line 1610 of theory "Refine.Finalise_R")
+RT38_PC99_CNode: command "apply" running for 30.965s (line 1610 of theory "Refine.Finalise_R")
+RT38_PC99_CNode: command "apply" running for 32.969s (line 1610 of theory "Refine.Finalise_R")
+RT38_PC99_CNode: command "apply" running for 34.979s (line 1610 of theory "Refine.Finalise_R")
+RT38_PC99_CNode: command "apply" running for 36.984s (line 1610 of theory "Refine.Finalise_R")
+RT38_PC99_CNode: theory Refine.ArchFinalise_R
+RT38_PC99_CNode: theory Refine.Finalise_R 100% (497.304s cumulated time)
+RT38_PC99_CNode: command "by" running for 20.055s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 22.072s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 24.086s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 26.102s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 28.114s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 30.121s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 32.127s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 34.132s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 36.137s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 38.147s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 40.156s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 42.164s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 44.166s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 46.169s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 48.174s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 50.179s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 52.184s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 54.188s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 56.191s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 58.192s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 60.198s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 62.202s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 64.203s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 66.204s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 68.205s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 70.207s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 72.209s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 74.210s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 76.213s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 78.214s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 80.216s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 82.218s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 84.220s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 86.222s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 88.223s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 90.225s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: command "by" running for 92.226s (line 1184 of theory "Refine.ArchFinalise_R")
+RT38_PC99_CNode: theory Refine.Ipc_R
+RT38_PC99_CNode: theory Refine.ArchFinalise_R 100% (283.028s cumulated time)
+RT38_PC99_CNode: command "apply" running for 21.308s (line 3969 of theory "Refine.Ipc_R")
+RT38_PC99_CNode: command "apply" running for 23.317s (line 3969 of theory "Refine.Ipc_R")
+RT38_PC99_CNode: command "apply" running for 25.320s (line 3969 of theory "Refine.Ipc_R")
+RT38_PC99_CNode: theory Refine.ArchIpc_R
+RT38_PC99_CNode: theory Refine.Ipc_R 100% (332.313s cumulated time)

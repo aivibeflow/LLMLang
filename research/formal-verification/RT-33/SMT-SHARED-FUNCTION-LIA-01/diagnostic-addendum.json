@@ -1,0 +1,6 @@
+{
+  "question": "Does an independently obvious noninteger nominal sort make both solver diagnostics explicit?",
+  "motivation": "The preregistered Int-to-Bool change produced a cvc5 process error, yet pinned Z3 returned a clean UNSAT status. Both outputs are retained. The nominal control is measured as a separate follow-up.",
+  "test": "Declare a fresh zero-arity sort Wrong before the declarations and replace only the sort of q with Wrong. Keep the original numeric and lookup assertions. Reject the input in the audit independent of subprocess status.",
+  "falsifier": "The audit accepts the altered sorts or accepts a decision accompanying a reported type error."
+}

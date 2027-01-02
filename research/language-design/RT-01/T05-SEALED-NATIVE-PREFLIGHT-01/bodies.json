@@ -1,0 +1,9 @@
+{
+  "amount_provider": {"canonicalBody": "{ let ordinary = @ordinary@; if member { let raw = gross / @divisor@; if raw >= @cap@ { if @cap@ > ordinary { return @cap@; } return ordinary; } if raw > ordinary { return raw; } } return ordinary; }"},
+  "tag_provider": {"canonicalBody": "{ if member { return @packed_member@; } return @packed_ordinary@; }"},
+  "decision_provider": {"canonicalBody": "{ return member; }"},
+  "checkout": {"canonicalBody": "{ let gross = unit * quantity; let rebate = call(\"@provider@\", \"@contract@\", gross, member); @return@ }"},
+  "receipt": {"canonicalBody": "{ let rebate = call(\"@provider@\", \"@contract@\", gross, member); @return@ }"},
+  "shadow_checkout": {"canonicalBody": "{ let gross = unit * quantity; if member { return gross - @member@; } return gross - @ordinary@; }"},
+  "shadow_receipt": {"canonicalBody": "{ if member { return @member@; } return @ordinary@; }"}
+}

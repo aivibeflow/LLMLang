@@ -1,0 +1,156 @@
+{
+  "llmlang_report_baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "llmlang_server_baseline": "b81c05effde04c2c7acb1028fa1d583f053622a0",
+  "llmlang_sources_sha256": {
+    "report": "7bd21cd7d3e88e2e2c9f2cd56083025c29f0c5cd9629bae1ca66e054ff502b61",
+    "server": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead",
+    "mcp_e2e": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba"
+  },
+  "sglang_baseline": "40fa10022ceab0c782dd59ce956b70551fbb5c1c",
+  "upstream_sources": {
+    "python/sglang/lang/api.py": {
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/40fa10022ceab0c782dd59ce956b70551fbb5c1c/python/sglang/lang/api.py",
+      "sha256": "4edfca46371b3de699d15299119f35489399ce9b3620b06a02fe0f561c96d174",
+      "witness_lines": {
+        "def gen(": 75,
+        "SglSelect(": 103
+      }
+    },
+    "python/sglang/lang/backend/runtime_endpoint.py": {
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/40fa10022ceab0c782dd59ce956b70551fbb5c1c/python/sglang/lang/backend/runtime_endpoint.py",
+      "sha256": "2009b31cb172cbaf7e99d8010dc5a1f6a87f9ecba4652a031f56f949f6f2db16",
+      "witness_lines": {
+        "def select(": 249,
+        "logprob": 176
+      }
+    },
+    "python/sglang/lang/backend/openai.py": {
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/40fa10022ceab0c782dd59ce956b70551fbb5c1c/python/sglang/lang/backend/openai.py",
+      "sha256": "472c8cb2aff8b412f77907f41b7f2a5a0bc28bdf5c68ae7667489253522c63ec",
+      "witness_lines": {
+        "def select(": 312,
+        "select/choices is not supported for chat models": 322
+      }
+    },
+    "python/sglang/lang/interpreter.py": {
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/40fa10022ceab0c782dd59ce956b70551fbb5c1c/python/sglang/lang/interpreter.py",
+      "sha256": "c70b53112689e6df4ce65062f72fbbf570bf4ac4bd8d8b9ee9ca32a4a6989d66",
+      "witness_lines": {
+        "exes[i].variables = dict(self.variables)": 389,
+        "exes[i].messages_ = list(self.messages_)": 391
+      }
+    },
+    "python/sglang/srt/constrained/grammar_manager.py": {
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/40fa10022ceab0c782dd59ce956b70551fbb5c1c/python/sglang/srt/constrained/grammar_manager.py",
+      "sha256": "6a3ccf6e4e2e4641ab4860e35f2c6895f0c9fbbb53413c92e8a00fad71cc191a",
+      "witness_lines": {
+        "self.grammar_backend is None": 242,
+        "req.set_finish_with_abort(error_msg)": 244
+      }
+    },
+    "docs/docs/advanced_features/structured_outputs.mdx": {
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/40fa10022ceab0c782dd59ce956b70551fbb5c1c/docs/docs/advanced_features/structured_outputs.mdx",
+      "sha256": "41064a1dc00f62e3eaacdbb1db55cf85c6684983f2a1c5496631e665b3b71df8",
+      "witness_lines": {
+        "json_schema": 6
+      }
+    },
+    "python/sglang/srt/mem_cache/radix_cache.py": {
+      "url": "https://raw.githubusercontent.com/sgl-project/sglang/40fa10022ceab0c782dd59ce956b70551fbb5c1c/python/sglang/srt/mem_cache/radix_cache.py",
+      "sha256": "82cf08fa087bfe91a9302f5ab63f1c6d3b0925a35105491abcbaaa2bcf0b5d18",
+      "witness_lines": {
+        "def match_prefix(": 450,
+        "key.page_aligned(self.page_size)": 492,
+        "def evict(": 642
+      }
+    }
+  },
+  "environment": {
+    "python": "3.12.12",
+    "packages": {
+      "jsonschema": "4.26.0",
+      "attrs": "26.1.0",
+      "jsonschema-specifications": "2025.9.1",
+      "referencing": "0.37.0",
+      "rpds-py": "2026.9.1",
+      "typing-extensions": "4.16.0"
+    }
+  },
+  "radix": {
+    "cases": {
+      "token": 11907,
+      "bigram": 11907
+    },
+    "controls": {
+      "extra_key": "refused",
+      "cache_salt": "refused",
+      "is_bigram": "refused"
+    },
+    "max_raw_tokens": 5,
+    "page_sizes": [
+      1,
+      2,
+      4
+    ]
+  },
+  "shape_vs_contract": {
+    "schema": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "integer",
+          "enum": [
+            41,
+            42
+          ]
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "cases": [
+      {
+        "reply": "{}",
+        "schema": false,
+        "fixed_postcondition": null
+      },
+      {
+        "reply": "{\"value\":\"42\"}",
+        "schema": false,
+        "fixed_postcondition": null
+      },
+      {
+        "reply": "{\"value\":41}",
+        "schema": true,
+        "fixed_postcondition": false
+      },
+      {
+        "reply": "{\"value\":42}",
+        "schema": true,
+        "fixed_postcondition": true
+      },
+      {
+        "reply": "{\"value\":41.0}",
+        "schema": true,
+        "fixed_postcondition": false
+      },
+      {
+        "reply": "{\"value\":42.0}",
+        "schema": true,
+        "fixed_postcondition": true
+      },
+      {
+        "reply": "{\"value\":42,\"other\":0}",
+        "schema": false,
+        "fixed_postcondition": null
+      },
+      {
+        "reply": "{\"value\":true}",
+        "schema": false,
+        "fixed_postcondition": null
+      }
+    ]
+  }
+}

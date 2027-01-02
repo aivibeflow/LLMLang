@@ -1,0 +1,27 @@
+{
+  "study_id": "runtime-budget-settlement",
+  "criterion": "c2",
+  "experiment_id": "EXECUTOR-SHARED-READ-BUDGET-01",
+  "baseline": "913e03e8319d1ef79e4f023215262eeb292a365b",
+  "scope": "One deterministic Toolchain Linux x86-64 movable-task run with a fixture-owned quota provider, a private prefilled pipe, and a negative authoring control for a byte budget on the ordinary movable-scope entry.",
+  "inputs": {"limit_bytes": 5, "reservation_bytes": 3, "competing_bytes": 3, "pipe_bytes": "OK"},
+  "fields": ["event", "admitted", "committed", "available", "reads"],
+  "expectations": [
+    ["reserve_a", 3, 0, 2, 0],
+    ["refuse_b", 3, 0, 2, 0],
+    ["acknowledge_cancel", 3, 0, 2, 0],
+    ["refuse_b_after_ack", 3, 0, 2, 0],
+    ["read_result", 3, 0, 2, 1],
+    ["refuse_wrong_result", 3, 0, 2, 1],
+    ["settle_a", 0, 2, 3, 1],
+    ["refuse_duplicate", 0, 2, 3, 1],
+    ["reserve_b_after_settlement", 3, 2, 0, 1]
+  ],
+  "criteria": {
+    "A": "An exact supported ordinary Toolchain artifact carries A. A competing three-byte request must be rejected before and after the real scheduler cancellation acknowledgment, without triggering a system read.",
+    "B": "A must observe the cancellation request before the read. Acknowledgment must leave the outstanding reservation and unused credit unchanged.",
+    "C": "The native typed terminal take must return the same two-byte count as the OS read. An incorrect value and a duplicate settlement must leave the ledger untouched. A second native terminal take must be rejected.",
+    "D": "Full c2 requires executor-owned quota authority and accounting. An experimental provider demonstrates the interleaving only. Acceptance of the explicitly added scope byte argument, a validated maintained alternative integrating the quota, or rejection of the ordinary baseline falsifies the corresponding applicability claims."
+  },
+  "test": "An independent Python reference derives exact event and credit rows. Replay sequentially under Python hash seeds 37 and 91 when space allows. No performance measurements."
+}

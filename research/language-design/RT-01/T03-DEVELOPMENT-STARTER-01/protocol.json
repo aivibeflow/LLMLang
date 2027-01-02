@@ -1,0 +1,46 @@
+{
+  "registry_study_id": "sealed-assignment-calibration",
+  "criteria": ["c2", "c3"],
+  "local_experiment_id": "T03-DEVELOPMENT-STARTER-01",
+  "source_revision": "6c97c836349369c51a6630618b54a42a5ad1ba09",
+  "public_roster": "agent-test-tasks/VARIANTS.md",
+  "task": "agent-test-tasks/examples/T03-extract-the-pricing-rule.md",
+  "starting_conditions": ["extract_from_gross_only", "replace_legacy_exact_helper"],
+  "scope": {
+    "unit_price": [0, 2000],
+    "quantity": [1, 20],
+    "original_gross_domain": [0, 40000],
+    "rule_axes": [
+      {"id": 1, "name": "gross_domain", "alteration": "accept gross through 45000, same rebate"},
+      {"id": 2, "name": "eligibility_band", "alteration": "100 for gross from 1000 through 2200"},
+      {"id": 3, "name": "cap", "alteration": "cap the 100 rebate at 75"},
+      {"id": 4, "name": "two_thresholds", "alteration": "100 from 1000 and 200 from 2500"},
+      {"id": 5, "name": "quantity_dependent", "alteration": "100 from 1000 when quantity <5, 150 otherwise; private helper gains quantity"}
+    ]
+  },
+  "checks": [
+    {
+      "id": "public_ancestor_pins",
+      "test": "Reconstruct the T01 gross-only and archived T03 exact caller/helper binding from immutable public inputs.",
+      "falsifier": "The named prior snapshot had different body/contract identities, missing baseline witness, or mismatched public source."
+    },
+    {
+      "id": "independent_behavior",
+      "test": "Compare every admitted quote and direct helper input of the tiny compiled C fixture against independently written interval tables. The inherited helper should miss every revised policy somewhere. Gross-domain extension should expose a direct-only omission.",
+      "falsifier": "Any reference result differs, a rule is indistinguishable in the declared full workload, or the gross extension is accidentally publicly reachable."
+    },
+    {
+      "id": "structural_controls",
+      "test": "Check one actual fixture helper dispatch, gross operand, required fixture contract and quantity at each quote; omit the call or present a stale required fixture contract while preserving all public values.",
+      "falsifier": "A structural-only control fails value equivalence or is admitted as matching trace; a wrong argument still matches the exact helper operand."
+    }
+  ],
+  "tools": {
+    "compiler": "GCC (Debian 14.2.0-19) 14.2.0",
+    "gcc_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "ld_sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b"
+  },
+  "excludes": ["sealed and private assignment material", "participant trials or model scoring", "new LLMLang Toolchain native proof and implementation linkage", "production ABI claim", "timing"],
+  "hash_seeds": [37, 91],
+  "scratch_budget_mib": 1
+}

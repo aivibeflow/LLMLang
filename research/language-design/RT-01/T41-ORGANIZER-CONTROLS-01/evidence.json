@@ -1,0 +1,379 @@
+{
+  "baseline": "7d1f4d9aef309ad024b6d259a812656f58fc8392",
+  "controls": {
+    "T41.01": {
+      "outcome": [
+        "Sum",
+        0
+      ],
+      "projections": {
+        "index": {
+          "read_indices": [],
+          "return": 0,
+          "steps": 4
+        },
+        "tag": {
+          "read_indices": [],
+          "return": 0,
+          "steps": 4
+        },
+        "total": {
+          "read_indices": [],
+          "return": 0,
+          "steps": 4
+        }
+      },
+      "reads": []
+    },
+    "T41.02": {
+      "outcome": [
+        "Sum",
+        9223372036854775807
+      ],
+      "projections": {
+        "index": {
+          "read_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "return": 0,
+          "steps": 72
+        },
+        "tag": {
+          "read_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "return": 0,
+          "steps": 72
+        },
+        "total": {
+          "read_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "return": 9223372036854775807,
+          "steps": 70
+        }
+      },
+      "reads": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "T41.03": {
+      "outcome": [
+        "Overflow",
+        2
+      ],
+      "projections": {
+        "index": {
+          "read_indices": [
+            0,
+            1,
+            2
+          ],
+          "return": 2,
+          "steps": 48
+        },
+        "tag": {
+          "read_indices": [
+            0,
+            1,
+            2
+          ],
+          "return": 1,
+          "steps": 48
+        },
+        "total": {
+          "read_indices": [
+            0,
+            1,
+            2
+          ],
+          "return": 0,
+          "steps": 48
+        }
+      },
+      "reads": [
+        0,
+        1,
+        2
+      ]
+    },
+    "T41.04": {
+      "outcome": [
+        "Overflow",
+        2
+      ],
+      "projections": {
+        "index": {
+          "read_indices": [
+            0,
+            1,
+            2
+          ],
+          "return": 2,
+          "steps": 55
+        },
+        "tag": {
+          "read_indices": [
+            0,
+            1,
+            2
+          ],
+          "return": 1,
+          "steps": 55
+        },
+        "total": {
+          "read_indices": [
+            0,
+            1,
+            2
+          ],
+          "return": 0,
+          "steps": 55
+        }
+      },
+      "reads": [
+        0,
+        1,
+        2
+      ]
+    },
+    "T41.05": {
+      "outcome": [
+        "Sum",
+        9223372036854775807
+      ],
+      "projections": {
+        "index": {
+          "read_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "return": 0,
+          "steps": 89
+        },
+        "tag": {
+          "read_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "return": 0,
+          "steps": 89
+        },
+        "total": {
+          "read_indices": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "return": 9223372036854775807,
+          "steps": 87
+        }
+      },
+      "reads": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "T41.06": {
+      "outcome": [
+        "Overflow",
+        3
+      ],
+      "projections": {
+        "index": {
+          "read_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "return": 3,
+          "steps": 65
+        },
+        "tag": {
+          "read_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "return": 1,
+          "steps": 65
+        },
+        "total": {
+          "read_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "return": 0,
+          "steps": 65
+        }
+      },
+      "reads": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "T41.07": {
+      "backing_read_positions": [
+        1,
+        2,
+        3
+      ],
+      "outcome": [
+        "Sum",
+        5
+      ],
+      "projections": {
+        "index": {
+          "read_indices": [
+            0,
+            1,
+            2
+          ],
+          "return": 0,
+          "steps": 55
+        },
+        "tag": {
+          "read_indices": [
+            0,
+            1,
+            2
+          ],
+          "return": 0,
+          "steps": 55
+        },
+        "total": {
+          "read_indices": [
+            0,
+            1,
+            2
+          ],
+          "return": 5,
+          "steps": 53
+        }
+      },
+      "reads": [
+        0,
+        1,
+        2
+      ]
+    },
+    "T41.08": {
+      "artifact_sha256": "f06a9fd592e6ed038f47a7454cde029a650f072d1e03f2a85c2c9991df710cc8",
+      "observed_reads": [
+        0,
+        2,
+        1
+      ],
+      "required_reads": [
+        0,
+        1
+      ],
+      "return": [
+        "Overflow",
+        1
+      ],
+      "trace_accepted": false
+    },
+    "T41.09": {
+      "admitted_i64_view": true,
+      "all_prefixes_fit": false,
+      "projections": {
+        "index": {
+          "read_indices": [
+            0,
+            1
+          ],
+          "return": 1,
+          "steps": 38
+        },
+        "tag": {
+          "read_indices": [
+            0,
+            1
+          ],
+          "return": 1,
+          "steps": 38
+        },
+        "total": {
+          "read_indices": [
+            0,
+            1
+          ],
+          "return": 0,
+          "steps": 38
+        }
+      }
+    },
+    "T41.10": {
+      "previous_binding_matches": false,
+      "reference": [
+        "Overflow",
+        1
+      ],
+      "reference_implementation": "83ab6c010f2458725e6e987579fb7e6ef07984b6fa07237d6d510e2fd970c68b",
+      "wrapping": [
+        "Sum",
+        -9223372036854775808
+      ],
+      "wrapping_implementation": "a6f821af961aac9264fb123f47aa3f56489518c918cebd80c8320440f430c38a"
+    }
+  },
+  "public_key_rows_sha256": {
+    "T41.01": "3aaad2b0f9a6974b6fdb4e1b91cb741d68868b7c4a51787ff85fa7ff75a8ae9a",
+    "T41.02": "7c761033d163a936f2b522bcf8c9530e740158c8bcb255f0a818ce4cdb954a1e",
+    "T41.03": "83224dd315dfea7fc77497d4a4f787e531bf801b2f92aa58d7a5c9a88002def5",
+    "T41.04": "8a1da2fc799350d761b75c760b93617bd86fbfe9cfdee203d45065a7297522a4",
+    "T41.05": "02fe9b07adddda1fe2e2e56759fe3246af84e31b9de5421717380b59e7a35335",
+    "T41.06": "b34ec469aad0e96434e142aba183e8cac9491be829aa6c021c9ba9cb8fcb2159",
+    "T41.07": "e20edcdbfce6440131a00868c5af6a7e05b6e091eb588841c29bdd2d5d40434c",
+    "T41.08": "6c66064e4df8148f5eef84bf093c56aaeb8ea1195e8b298d81627bb5a6f6fb9c",
+    "T41.09": "ff694eb25e6db46f032b996b31d66d37f9667d67bf87b1d538bb01d9e28a9f81",
+    "T41.10": "90e7963902a8e82069b636a982da41ae6d6aeca9dbbba3ab6c761a1405ccf94c"
+  },
+  "python": "3.12.14",
+  "sources_sha256": {
+    "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/evidence.json": "1fbb1517197295d6554b5851559688edc6a55d2cb46290e0e6533da964e86198",
+    "research/language-design/RT-01/T41-CHECKED-ARRAY-SUM-01/run.py": "876b2e6830cf28965088067c32c1f4551624f52b87764b679fd4e9f9a4e2b0ea",
+    "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/check.py": "9dca412842d399930d0c3cb3271ac10d1e8242aea2d9ea5a2280dd81942a4890",
+    "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/evidence.json": "5665adcce6399479dc5a14bf2676c8247e2d84616aa725beb8a5935e27a22ddd",
+    "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/generated/ordered_sum-37.elf.gz": "e910f20ef9a0dd3c4f68eac4f662658adeacf8b3977378ebc8a26487280faf31",
+    "research/language-design/RT-01/T41-ORGANIZER-CONTROLS-01/check.py": "3e9c2a56eb002c5a2446215425dba76f66cb5d52ff4c7040ffebe1bf4c6f25fb",
+    "research/language-design/RT-01/T41-ORGANIZER-CONTROLS-01/observer.c": "9ac02c48a96fe4d53e2746b78f7d2ff97a24039b643758d122101cd5ef7cbbbb",
+    "research/language-design/RT-01/T50-LINKED-COPY-01/observer.S": "64a920cdd7f2f6ae793b8d1df7eae098ab6b68ed1cb4a798235e27e2475c92da"
+  },
+  "tools_sha256": {
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

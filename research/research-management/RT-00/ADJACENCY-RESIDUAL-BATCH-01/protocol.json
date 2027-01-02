@@ -1,0 +1,25 @@
+{
+  "study": "corpus-reconciliation",
+  "criterion": "c5",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "review_predecessor": "8e528602d153749f4dbbef903b4cd4093022d388",
+  "queue": "RT12-ADJACENCY-01/evidence.json remaining ordinals",
+  "expected_remaining": 322,
+  "frozen_pair_commit": "075f2166ff03b72d52c67579c9cfebe703611913",
+  "frozen_cue_commit": "c85c8a892d035670601ee456259013083dc5a555",
+  "selection": "All 322 residual ordinals, preserving order and exact original ordinal. No sample. Compare no earlier adjudicated pair.",
+  "automated_rules": [
+    "Require pair and cue record existence and pair adjacency cue classification; check source and target attribution using the source_target and/or co_cited signals.",
+    "Compare every endpoint and cue source's frozen/candidate blob identity; classify match, changed, absent or acquisition unresolved. Exact equality permits old coordinates to carry forward, never a semantic verdict.",
+    "Group by signal and mechanical applicability, separately by cross-document evidence route (report, roadmap/register or experiment fixture), independent of semantic disposition.",
+    "Retain all rows requiring independent semantic judgment. Do not close criterion or equate absence of a conflict cue with no contradiction."
+  ],
+  "controls": [
+    "Duplicate ordinal must refuse.",
+    "Injection of prior adjudicated ordinal must refuse.",
+    "Changed baseline blob or unavailable file must not qualify as exact applicability.",
+    "Cue whose attribution is inconsistent with the selected pair must refuse or record attribution failure.",
+    "No source-only matched row may emit a semantic verdict."
+  ],
+  "limits": "Only pinned tracked Git sources. No current external fetch if unnecessary; no experiments rerun or semantic admission inferred. Network acquisition failures are unknown, not absence."
+}

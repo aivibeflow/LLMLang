@@ -1,0 +1,252 @@
+{
+  "archived_fixture_sha256": "49fb7d6da62eebce463c75266760b38d0e25f1f733085b686f06ad6b812c67b5",
+  "baseline": "3970ac7ac8e7a0e2df70bf5278aca3b5629460a8",
+  "binary_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "different_query": true,
+  "fresh": {
+    "edited": {
+      "artifact": {
+        "artifact": {
+          "bytes": 3550272,
+          "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+        },
+        "header": {
+          "bytes": 162,
+          "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+        }
+      },
+      "build_verification_status": "unchecked",
+      "compiled": [
+        {
+          "arguments": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "cdylib",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "panic=abort",
+            "-C",
+            "relocation-model=pic",
+            "-C",
+            "opt-level=3",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source": "package.rs",
+          "source_bytes": 26282,
+          "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+        }
+      ],
+      "incumbent_comparison": {},
+      "result": 41,
+      "symbol": "llmlang_c_contract_observation",
+      "verification_journal": []
+    }
+  },
+  "git_source_identities": {
+    "draft/build/server/Cargo.lock": "afa57b127593dbc905698fa6986099fac0578f43",
+    "draft/src/library": "fb14e0d746727e0e17610d629ff08eba5930e1c7",
+    "draft/src/server": "13334cefbc0292e144faf2ac0044bab31259426c"
+  },
+  "host": "Linux x86_64",
+  "primed": {
+    "baseline": {
+      "artifact": {
+        "artifact": {
+          "bytes": 3550272,
+          "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+        },
+        "header": {
+          "bytes": 162,
+          "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+        }
+      },
+      "build_verification_status": "unchecked",
+      "compiled": [
+        {
+          "arguments": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "cdylib",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "panic=abort",
+            "-C",
+            "relocation-model=pic",
+            "-C",
+            "opt-level=3",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source": "package.rs",
+          "source_bytes": 26282,
+          "source_sha256": "d5eab289308c3c068a7d33ae9ed1d164ea3d77f100effd3b89d9a59a859db283"
+        }
+      ],
+      "incumbent_comparison": {},
+      "result": 41,
+      "symbol": "llmlang_c_contract_observation",
+      "verification_journal": []
+    },
+    "edited": {
+      "artifact": {
+        "artifact": {
+          "bytes": 3550272,
+          "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+        },
+        "header": {
+          "bytes": 162,
+          "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+        }
+      },
+      "build_verification_status": "unchecked",
+      "compiled": [
+        {
+          "arguments": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "cdylib",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "panic=abort",
+            "-C",
+            "relocation-model=pic",
+            "-C",
+            "opt-level=3",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source": "package.rs",
+          "source_bytes": 26282,
+          "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+        }
+      ],
+      "incumbent_comparison": {},
+      "result": 41,
+      "symbol": "llmlang_c_contract_observation",
+      "verification_journal": []
+    },
+    "repeated": {
+      "artifact": {
+        "artifact": {
+          "bytes": 3550272,
+          "sha256": "c4c61811de4d316dd2ad32c45e3a6358296177a438004a09232901b193a144f4"
+        },
+        "header": {
+          "bytes": 162,
+          "sha256": "af481990a696822d486f88c6818264898dd8711b643e02e8cdf8ba8d780b6efd"
+        }
+      },
+      "build_verification_status": "unchecked",
+      "compiled": [
+        {
+          "arguments": [
+            "--edition=2021",
+            "--target",
+            "x86_64-unknown-linux-gnu",
+            "--crate-name",
+            "llmlang_native",
+            "--crate-type",
+            "cdylib",
+            "-C",
+            "overflow-checks=yes",
+            "-C",
+            "target-cpu=x86-64",
+            "-C",
+            "panic=abort",
+            "-C",
+            "relocation-model=pic",
+            "-C",
+            "opt-level=3",
+            "-o",
+            "$OUTPUT/program",
+            "$SOURCE/package.rs"
+          ],
+          "source": "package.rs",
+          "source_bytes": 26282,
+          "source_sha256": "b0d04a7605c5b4d7b0c5889501fa17e2e1cb49676449bcf1649ace9322259233"
+        }
+      ],
+      "incumbent_comparison": {
+        "artifact": {
+          "bytes_match_incumbent": true,
+          "inode_replaced": true
+        },
+        "header": {
+          "bytes_match_incumbent": true,
+          "inode_replaced": true
+        }
+      },
+      "result": 41,
+      "symbol": "llmlang_c_contract_observation",
+      "verification_journal": []
+    }
+  },
+  "provider": {
+    "1": {
+      "api": "e49b9d900c9d964b14aa18a37047f7f5cb2b7cd640d72230369f934a001a4949",
+      "provided": "be73740db53a1408d44e3ca50ef811ce490082e414070116f573acac176b9308",
+      "required": "b763adb363ba17d791221da707b4e7d2b78e2a6bf3695ac77ed4877131eeb32d",
+      "supply": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd"
+    },
+    "2": {
+      "api": "e49b9d900c9d964b14aa18a37047f7f5cb2b7cd640d72230369f934a001a4949",
+      "provided": "be73740db53a1408d44e3ca50ef811ce490082e414070116f573acac176b9308",
+      "required": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428",
+      "supply": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd"
+    },
+    "3": {
+      "api": "e49b9d900c9d964b14aa18a37047f7f5cb2b7cd640d72230369f934a001a4949",
+      "provided": "be73740db53a1408d44e3ca50ef811ce490082e414070116f573acac176b9308",
+      "required": "b7272c36d35837e8f383dce7fb8aab1e91b4e88cef72d9c94d4994359125f752",
+      "supply": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd"
+    }
+  },
+  "python": "3.12.14",
+  "same_complete_edited_deliveries": {
+    "artifact": true,
+    "header": true
+  },
+  "source_after": {
+    "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+    "caller_impl_hash": "24471ccb37b302bcce6c22550e2a1ff6bb1ea3ae6e0616827cc78aa5ae4e635b",
+    "required_contract_hash": "e41711d98d0a6a1befe13e83b2a5275e3ac74692d5c1836e5c3e64e823a42428"
+  },
+  "source_before": {
+    "callee_impl_hash": "e4b48dc92dda223430c7a2c855af3a34b867dbc7f11844e8a533c15e49658ecd",
+    "caller_impl_hash": "5efbe76680ab9788813dd6f7e28cd3697ad6d89f4116cf5578741cd772cdead7",
+    "required_contract_hash": "b763adb363ba17d791221da707b4e7d2b78e2a6bf3695ac77ed4877131eeb32d"
+  },
+  "tools_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "weak_commit": "VerificationFailed",
+  "weak_premise_status": "UNKNOWN"
+}

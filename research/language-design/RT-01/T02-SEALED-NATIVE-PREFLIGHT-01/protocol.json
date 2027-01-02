@@ -1,0 +1,16 @@
+{
+  "study": "sealed-assignment-calibration",
+  "experiment": "T02-SEALED-NATIVE-PREFLIGHT-01",
+  "baseline": "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+  "parent": "T02",
+  "server_build": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "criteria": {"c2": "Calibrate each assignment on disjoint development cases and prepare 10–20 sealed variants per task outside participant workspaces.", "c3": "Review each starter and independently exercise reference solutions and negative controls before admitting the sealed variants."},
+  "question": "Can the ordinary native Toolchain verify an exact per-cell inline discount and distinguish an omission of each named policy change on an independently authored private grid, and can it otherwise verify a correct new body left unselected by the public starter export?",
+  "axes": ["threshold", "inclusivity", "reduction_amount", "minimum_payable", "quantity_exception"],
+  "starters": ["new_rule", "neighbor_revision"],
+  "sealed_preparation": "Ten organizer-only cells, one per crossed axis and starter. Every sealed unit-price coordinate is outside the complete published T02 base and calibration rectangle and revised rules use independently chosen neighbor policies. Keep raw instances, salts, native work and logs in one mode-0700 ephemeral organizer directory. Publish only aggregate validation and salted commitments.",
+  "public_extra_control": "Use an exposed subset of the prior neighboring threshold cell. Verify and compile the revised body under its exact contract but deliberately leave the public quote binding on the exact previous calculation. A supplementary probe must show the reference is available while quote still returns the old value. The independent binding check must reject that arm.",
+  "falsifier": "A reference or control disagrees with its independent interval table, an intended policy edit has no distinguishing admitted row, a sealed grid overlaps an exposed T02 coordinate, the normal route cannot bind the exact revised quote, or the public omission cannot be distinguished by exact export identity and ABI observation.",
+  "excluded": ["Participant or model runs", "A durable custodial archive or independent reviewer sign-off", "A claim of completion for all assignments"]
+}

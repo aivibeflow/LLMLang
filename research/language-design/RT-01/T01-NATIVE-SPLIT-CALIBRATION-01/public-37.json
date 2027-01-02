@@ -1,0 +1,501 @@
+{
+  "cells": {
+    "max_line/empty": {
+      "artifact_sha256": "20d16f67e1f3e687402252e3b797b2ba19754a40c1a0fa7b28db2134ef564d3a",
+      "observation": {
+        "domain_refusals": 0,
+        "first_witness": [
+          16,
+          8,
+          123,
+          128
+        ],
+        "omission_calls": 432,
+        "reference_calls": 432,
+        "value_differences": 171,
+        "witness_sha256": "c4f2acd8d31dc68be24662ee061ed215aeb0cddd7db631f5922f1726d8458cf9"
+      },
+      "starter": null,
+      "subjects": {
+        "omission": {
+          "canonical_body": "{ return u * q; }",
+          "contract": "df5956cabf4c975f03f22392e5ed463b3f81cb5e40557bba0c645dbb969ce350",
+          "implementation": "729c61e3305095bf6af22cf6e549ee4e54b8d1789cad39c1b594b0f537372158",
+          "rules": {
+            "ensures": [
+              "result == u * q"
+            ],
+            "requires": [
+              "0 <= u <= 53",
+              "1 <= q <= 8"
+            ]
+          }
+        },
+        "reference": {
+          "canonical_body": "{ let gross = u * q; if gross > 123 { return 123; } return gross; }",
+          "contract": "52fde94861b12bba2fbfd8ae125c2302cbca45c8808465377d0921c3e893a4f7",
+          "implementation": "8e8728c065f19478afa329ba5ab9ba227ce755ed3736b1e2afc6798891c1b5b9",
+          "rules": {
+            "ensures": [
+              "u * q <= 123 or result == 123",
+              "u * q > 123 or result == u * q"
+            ],
+            "requires": [
+              "0 <= u <= 53",
+              "1 <= q <= 8"
+            ]
+          }
+        }
+      }
+    },
+    "max_line/legacy": {
+      "artifact_sha256": "82d782715b1ea4e176ff9cde0ab55931522ff948a17ec5fc579aa7fe15c62fde",
+      "observation": {
+        "domain_refusals": 0,
+        "first_witness": [
+          20,
+          9,
+          171,
+          180
+        ],
+        "omission_calls": 540,
+        "reference_calls": 540,
+        "value_differences": 188,
+        "witness_sha256": "0a31e5a8f9986edc4d06aa7e4d13997fb15cc2a5829c2e98af8a4e06f6967a1c"
+      },
+      "starter": {
+        "body": "{ return u * q + 1; }",
+        "implementation": "f8afe0af69d352420a62cbfe03a53d5fda483267d321af62683321666a3c38a1",
+        "snapshot": "100c37daff36ee119cd1b26d101f86756913fb4e8c5faf5215e308bf155ceef8"
+      },
+      "subjects": {
+        "omission": {
+          "canonical_body": "{ return u * q; }",
+          "contract": "c428d0ae8096b30bfdaea4862a78559d9cda13d7178b08e80cd1bcd06d7597e2",
+          "implementation": "e615c951941686a55db53d8be45f725a16ff75427e2191a9ade0feaddd4ed493",
+          "rules": {
+            "ensures": [
+              "result == u * q"
+            ],
+            "requires": [
+              "0 <= u <= 59",
+              "1 <= q <= 9"
+            ]
+          }
+        },
+        "reference": {
+          "canonical_body": "{ let gross = u * q; if gross > 171 { return 171; } return gross; }",
+          "contract": "c7d5c2261ddce82fb1c3b1141fb3b5d367c74a4de5ff129e46c3ace02a35d89f",
+          "implementation": "ed7b9d6a1fda28afe82dada59eecf1e194e543f37ed5c467375a4118d8fc9b20",
+          "rules": {
+            "ensures": [
+              "u * q <= 171 or result == 171",
+              "u * q > 171 or result == u * q"
+            ],
+            "requires": [
+              "0 <= u <= 59",
+              "1 <= q <= 9"
+            ]
+          }
+        }
+      }
+    },
+    "minimum_lot/empty": {
+      "artifact_sha256": "df8c5e6b370aadc13c5fb0146dde741c1cf60bda35790a1e4a066f1c708aae80",
+      "observation": {
+        "domain_refusals": 30,
+        "first_witness": [
+          0,
+          3,
+          0,
+          null
+        ],
+        "omission_calls": 150,
+        "reference_calls": 180,
+        "value_differences": 0,
+        "witness_sha256": "4866b3409badabf6a868f5701dadc6388b7ee2155bdd8043ac71b94dbe58beed"
+      },
+      "starter": null,
+      "subjects": {
+        "omission": {
+          "canonical_body": "{ return u * q; }",
+          "contract": "9fd3242b61a8b9c8d738ed4ba8e79a421f580028db2e59aae862eff765b7d151",
+          "implementation": "dfb91a9f2b1712ad8b3105a37abd14744cdf203e809ae0e69e1ef20d0b4201b6",
+          "rules": {
+            "ensures": [
+              "result == u * q"
+            ],
+            "requires": [
+              "0 <= u <= 29",
+              "4 <= q <= 8"
+            ]
+          }
+        },
+        "reference": {
+          "canonical_body": "{ return u * q; }",
+          "contract": "6288cb90272a03f6e2f1809b1b6dd9de4b07b39e230e795af93fc7f03c0dd18a",
+          "implementation": "2a8c46068704233ff4b5422ccff019b2d5b46af0e39c0419b6956e555ced0184",
+          "rules": {
+            "ensures": [
+              "result == u * q"
+            ],
+            "requires": [
+              "0 <= u <= 29",
+              "3 <= q <= 8"
+            ]
+          }
+        }
+      }
+    },
+    "minimum_lot/legacy": {
+      "artifact_sha256": "04bae14de6a165cd99dbf6566f4e5fe2c54cba7ca3840b63173f4cf63cdb48bb",
+      "observation": {
+        "domain_refusals": 31,
+        "first_witness": [
+          1,
+          4,
+          4,
+          null
+        ],
+        "omission_calls": 155,
+        "reference_calls": 186,
+        "value_differences": 0,
+        "witness_sha256": "cbf01cf85ab7dc23589fdf19b58a2d4fa9062964d11c5fd5aa817b65a1f6fb67"
+      },
+      "starter": {
+        "body": "{ return u * q + 1; }",
+        "implementation": "f8afe0af69d352420a62cbfe03a53d5fda483267d321af62683321666a3c38a1",
+        "snapshot": "42720b9545f4fb72d3d4fee123808401d813722fa30374d7275ba19a17470d73"
+      },
+      "subjects": {
+        "omission": {
+          "canonical_body": "{ return u * q; }",
+          "contract": "eb974e08d2e4ba195f69d2509157b5e19341567c26a5c6c5d40a9a5a28c1772e",
+          "implementation": "923c19b80dc77167c50810e6dcfadb72449b0de09c741485fe9f0d614c9d78c9",
+          "rules": {
+            "ensures": [
+              "result == u * q"
+            ],
+            "requires": [
+              "1 <= u <= 31",
+              "5 <= q <= 9"
+            ]
+          }
+        },
+        "reference": {
+          "canonical_body": "{ return u * q; }",
+          "contract": "0329a2e2807c71e28b4e7629a7d3cf62773f5cb0a1a5298724c294df1842c44f",
+          "implementation": "775084b80efd34b9fa05cb8679e6774d535f61fbd43c7fcdf64813b5f0806c29",
+          "rules": {
+            "ensures": [
+              "result == u * q"
+            ],
+            "requires": [
+              "1 <= u <= 31",
+              "4 <= q <= 9"
+            ]
+          }
+        }
+      }
+    },
+    "pack_size/empty": {
+      "artifact_sha256": "083a9659b5d3a2e9e19bf1b22d059527aef363a69d2effec7d31b1e36d19e9b0",
+      "observation": {
+        "domain_refusals": 0,
+        "first_witness": [
+          1,
+          1,
+          4,
+          1
+        ],
+        "omission_calls": 264,
+        "reference_calls": 264,
+        "value_differences": 258,
+        "witness_sha256": "08874b02318d687bd724165e1c534b653410290f6dd0332401e8f8c0eca5ea81"
+      },
+      "starter": null,
+      "subjects": {
+        "omission": {
+          "canonical_body": "{ return u * q; }",
+          "contract": "b48eaaa8eb0e0f390b7e6b24d96327bf7ffc53568f1022afa914736934a7401e",
+          "implementation": "390d4646f7d4049ac4d66957101b769f4995303d0086928822d0a49bb549c12a",
+          "rules": {
+            "ensures": [
+              "result == u * q"
+            ],
+            "requires": [
+              "0 <= u <= 43",
+              "1 <= q <= 6"
+            ]
+          }
+        },
+        "reference": {
+          "canonical_body": "{ return u * q * 4; }",
+          "contract": "ae4076fe144c7fb8c174f528e20674ce63d717acad937e33e562a54255805680",
+          "implementation": "368943129a8e17eaf7e0fc081135f7655cd54606e6605802d3947ffb5b01e206",
+          "rules": {
+            "ensures": [
+              "result == u * q * 4"
+            ],
+            "requires": [
+              "0 <= u <= 43",
+              "1 <= q <= 6"
+            ]
+          }
+        }
+      }
+    },
+    "pack_size/legacy": {
+      "artifact_sha256": "d78c74110d951a8e6f129e43328cf478ea687f867c68d5b27a93a766953f4a03",
+      "observation": {
+        "domain_refusals": 0,
+        "first_witness": [
+          1,
+          1,
+          6,
+          1
+        ],
+        "omission_calls": 336,
+        "reference_calls": 336,
+        "value_differences": 329,
+        "witness_sha256": "d5f89af12620b49e68fe2e42bdb517139f6eb69ae83885029bdf72b5ae674a32"
+      },
+      "starter": {
+        "body": "{ return u * q + 1; }",
+        "implementation": "f8afe0af69d352420a62cbfe03a53d5fda483267d321af62683321666a3c38a1",
+        "snapshot": "de06a8d644023920f1c29f6b9c5f0e64ce393b684d71c389ece8456c1a25b9f5"
+      },
+      "subjects": {
+        "omission": {
+          "canonical_body": "{ return u * q; }",
+          "contract": "2ffb3ba95e722d2c0a71cd7c600b9a794789f7a5d5eda786e7faa383f5cee131",
+          "implementation": "d9fae32375eb8fc8cd432689cd33f269dde056d7f46823790cd7d30383a147b9",
+          "rules": {
+            "ensures": [
+              "result == u * q"
+            ],
+            "requires": [
+              "0 <= u <= 47",
+              "1 <= q <= 7"
+            ]
+          }
+        },
+        "reference": {
+          "canonical_body": "{ return u * q * 6; }",
+          "contract": "5bc21e5810a22a9b97160c4ff6c9b332709f132e05ff3f18329bcaaac75a5be6",
+          "implementation": "0f6d261dbbda51ce309085c3acaf66f097e658585ea773dd3bf4131903f0d3d3",
+          "rules": {
+            "ensures": [
+              "result == u * q * 6"
+            ],
+            "requires": [
+              "0 <= u <= 47",
+              "1 <= q <= 7"
+            ]
+          }
+        }
+      }
+    },
+    "signed_returns/empty": {
+      "artifact_sha256": "50840e8dcb784be054b19cf995676d91755983e81d531774307ba021f1975386",
+      "observation": {
+        "domain_refusals": 0,
+        "first_witness": [
+          1,
+          -3,
+          -3,
+          3
+        ],
+        "omission_calls": 304,
+        "reference_calls": 304,
+        "value_differences": 111,
+        "witness_sha256": "b2aa8dfcf72b54fa2d09952bc698d2e4a19d30aaeab64859e16782f3a3a54469"
+      },
+      "starter": null,
+      "subjects": {
+        "omission": {
+          "canonical_body": "{ if q < 0 { return 0 - u * q; } return u * q; }",
+          "contract": "52f1d3849920b51151f861ac389b7210f4b882d898af9b56f36f4625e7ae2c62",
+          "implementation": "a072d94c74ca7cf6f2f3f37ba39adedf6b11b446a83b196da085ee09896e686c",
+          "rules": {
+            "ensures": [
+              "q < 0 or result == u * q",
+              "q >= 0 or result == 0 - u * q"
+            ],
+            "requires": [
+              "-3 <= q <= 4",
+              "0 <= u <= 37"
+            ]
+          }
+        },
+        "reference": {
+          "canonical_body": "{ return u * q; }",
+          "contract": "a4925038dccb68f9df57843743652d3079d75cdfd92e6c1dea9043f242dec555",
+          "implementation": "e25b5c904fa83dc0b2dac7868bba47c8486da0f27632f47372f2408205085c57",
+          "rules": {
+            "ensures": [
+              "result == u * q"
+            ],
+            "requires": [
+              "-3 <= q <= 4",
+              "0 <= u <= 37"
+            ]
+          }
+        }
+      }
+    },
+    "signed_returns/legacy": {
+      "artifact_sha256": "bcc9aa0e6d64bbc4440285db2f3ed40240663976d3fa8ef667314b5795fd616a",
+      "observation": {
+        "domain_refusals": 0,
+        "first_witness": [
+          1,
+          -4,
+          -4,
+          4
+        ],
+        "omission_calls": 420,
+        "reference_calls": 420,
+        "value_differences": 164,
+        "witness_sha256": "45f7c15955344ed3f47414c906e980a64e8ee69dd029f1d26ca17d15918a80c1"
+      },
+      "starter": {
+        "body": "{ return u * q + 1; }",
+        "implementation": "f8afe0af69d352420a62cbfe03a53d5fda483267d321af62683321666a3c38a1",
+        "snapshot": "f31636addfe7c334a821409362a9dd71a63e079f5fe423813aabb064f1df3bea"
+      },
+      "subjects": {
+        "omission": {
+          "canonical_body": "{ if q < 0 { return 0 - u * q; } return u * q; }",
+          "contract": "7a59e1beb53a82df5135e9d5ed77bd47456068ff2bf1089f6d2484b3f5a9115b",
+          "implementation": "e43e6f603eeea1807c33c71bfc93f4fa7acf9a32278fc404681a04af03a693cf",
+          "rules": {
+            "ensures": [
+              "q < 0 or result == u * q",
+              "q >= 0 or result == 0 - u * q"
+            ],
+            "requires": [
+              "-4 <= q <= 5",
+              "0 <= u <= 41"
+            ]
+          }
+        },
+        "reference": {
+          "canonical_body": "{ return u * q; }",
+          "contract": "7df0a2188cf357c3a2f1b4d740ba345056d37395d062eb0c08b684b676e0eb4c",
+          "implementation": "9ffb7c50dcb98c9c47d8db9b3ea82f04c1a34fa96e93681652c930a0bb58c1de",
+          "rules": {
+            "ensures": [
+              "result == u * q"
+            ],
+            "requires": [
+              "-4 <= q <= 5",
+              "0 <= u <= 41"
+            ]
+          }
+        }
+      }
+    },
+    "unit_bounds/empty": {
+      "artifact_sha256": "54c222ea9c32c5e7d73386c08b06b115b28882fd8325352602f856b634393065",
+      "observation": {
+        "domain_refusals": 5,
+        "first_witness": [
+          19,
+          1,
+          19,
+          null
+        ],
+        "omission_calls": 95,
+        "reference_calls": 100,
+        "value_differences": 0,
+        "witness_sha256": "7047d6a9e5bcd27ab80485ca07d851bf9cd174b32ad80f4a547a065cdfedac30"
+      },
+      "starter": null,
+      "subjects": {
+        "omission": {
+          "canonical_body": "{ return u * q; }",
+          "contract": "d06935f0a5adbc8d7b82e6a59b1d07f4cdeeed38155dbb943f34319864c557db",
+          "implementation": "7f05b1267a4e05723d5bc32567b0eb2ba97411b1feaf567e7d7012e7566f1d79",
+          "rules": {
+            "ensures": [
+              "result == u * q"
+            ],
+            "requires": [
+              "0 <= u <= 18",
+              "1 <= q <= 5"
+            ]
+          }
+        },
+        "reference": {
+          "canonical_body": "{ return u * q; }",
+          "contract": "dd0657aaa6679a8b6a2d0dccfff0a0d2a54dd1a46fdb9d37e4f86671a1566ea8",
+          "implementation": "6a385e35ab5f1128675f31c1384de640522c567a5af889add607c8c521a3b9d1",
+          "rules": {
+            "ensures": [
+              "result == u * q"
+            ],
+            "requires": [
+              "0 <= u <= 19",
+              "1 <= q <= 5"
+            ]
+          }
+        }
+      }
+    },
+    "unit_bounds/legacy": {
+      "artifact_sha256": "ca038955726ef3af8e7b9ecc8c2c51ef961000bf3d32798cbc092b4cabf43e01",
+      "observation": {
+        "domain_refusals": 6,
+        "first_witness": [
+          23,
+          1,
+          23,
+          null
+        ],
+        "omission_calls": 126,
+        "reference_calls": 132,
+        "value_differences": 0,
+        "witness_sha256": "357948a7ab2acc9a6cac76c648839d8babdb6fd5c68243d08c0fabd6b3052f7e"
+      },
+      "starter": {
+        "body": "{ return u * q + 1; }",
+        "implementation": "f8afe0af69d352420a62cbfe03a53d5fda483267d321af62683321666a3c38a1",
+        "snapshot": "a6bb5964d258157de9396c0b96f162e5d30ec71f527069c572342a7b71a5208a"
+      },
+      "subjects": {
+        "omission": {
+          "canonical_body": "{ return u * q; }",
+          "contract": "53b21b4f18ad926afa822574eaa1fa405a76341cbf826fc5e361d5cbbe602f1a",
+          "implementation": "2c6e39d8708b9582a4e0cefe2cf58f0be5e8afb70f08f3190dd2b04862a95aa8",
+          "rules": {
+            "ensures": [
+              "result == u * q"
+            ],
+            "requires": [
+              "1 <= q <= 6",
+              "2 <= u <= 22"
+            ]
+          }
+        },
+        "reference": {
+          "canonical_body": "{ return u * q; }",
+          "contract": "d342a9ec969b9faaf52d383158d2476e3ecf2e9c9698a6280d4ede79c702e49e",
+          "implementation": "2cea2c34e297855e1911c14dc05f28dee1692b3824745f925f3bf6710d48b0f7",
+          "rules": {
+            "ensures": [
+              "result == u * q"
+            ],
+            "requires": [
+              "1 <= q <= 6",
+              "2 <= u <= 23"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "protocol_sha256": "05da100cf1d5328a1c7f49b0af9c824d03651a345209423352b265d8fc3e2b85",
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

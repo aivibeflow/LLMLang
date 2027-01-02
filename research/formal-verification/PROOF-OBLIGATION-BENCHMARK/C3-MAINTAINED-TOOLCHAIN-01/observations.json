@@ -1,0 +1,1783 @@
+{
+  "archive_sha256": "96a86b9bcfef003be272b6f5925174b3cbd256356d0c9dd46603a2741610e223",
+  "cases": {
+    "cleanup_deferred": {
+      "commit": {
+        "result": {
+          "code": "VerificationFailed",
+          "message": "process cases require explicit permission to execute the candidate",
+          "verification": {
+            "cache_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "report": {
+              "message": "process cases require explicit permission to execute the candidate",
+              "ok": false,
+              "report": {
+                "checks": [],
+                "formal_status": "ASSUMPTIONS_RECORDED",
+                "no_behavioral_obligations": [],
+                "primitive_boundaries": [
+                  {
+                    "calls": [
+                      {
+                        "callee_impl_hash": "dc47778f066445d801b946834ab9a24c03b6d3de7a90803c69d346fc54595aed",
+                        "caller_impl_hash": "6da085197c0d461731a20adbaba208b9fce5ff87ced49fee3a4de0ad3749feb4",
+                        "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                        "kind": "call_compatibility",
+                        "obligation_hash": "afd4baa93f2fa86bbb58effb58c737b38d83dad5ea08eae7b7e13761ded1da00",
+                        "verification_context_hash": "a946c130423f3aa24f9ef550a0ead5f5e336a2d321dc5616420ead7cf813187a"
+                      }
+                    ],
+                    "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "implementation_hash": "dc47778f066445d801b946834ab9a24c03b6d3de7a90803c69d346fc54595aed",
+                    "kind": "primitive_conformance",
+                    "primitive": "c_import",
+                    "primitive_contract": {
+                      "correspondence": "requires provider prototype and behavioral assumptions",
+                      "declaration": {
+                        "abi": "linux-x86_64-sysv",
+                        "library": "pob006_process_events",
+                        "linkage": "static_archive",
+                        "symbol": "observe_cleanup_event"
+                      }
+                    },
+                    "primitive_contract_hash": "sha256:3869321f9bf6d10bc312611023c730d4a8bff549b10b3e8e91fd9c9eb3256764",
+                    "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+                    "status": "ASSUMED",
+                    "target": {
+                      "arch": "x86_64",
+                      "os": "linux"
+                    }
+                  }
+                ],
+                "process_cases": [
+                  {
+                    "case": {
+                      "args": [
+                        "78",
+                        "78",
+                        "78"
+                      ],
+                      "exit": 17,
+                      "id": "cleanup-1-1",
+                      "requirements": [
+                        "cleanup-1-1"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3130300a653a3930310a6c6976653a310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                    "rule_hash": "10fbfe5a02c778f3c680951a525fb998df90b64d0e9c9c87137819f9231827da"
+                  },
+                  {
+                    "case": {
+                      "args": [
+                        "78",
+                        "78"
+                      ],
+                      "exit": 0,
+                      "id": "cleanup-1-0",
+                      "requirements": [
+                        "cleanup-1-0"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3130300a653a3930300a6c6976653a310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                    "rule_hash": "5479c5697a6233b579c3e05790905f25aca1c53ad9720c3eeb678f790ecd7e63"
+                  },
+                  {
+                    "case": {
+                      "args": [
+                        "78",
+                        "78",
+                        "78",
+                        "78",
+                        "78"
+                      ],
+                      "exit": 17,
+                      "id": "cleanup-2-1",
+                      "requirements": [
+                        "cleanup-2-1"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3130300a653a3130310a653a3930310a6c6976653a330a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                    "rule_hash": "5de49fe7cfaee960d0caf7d2bbbb70081da72f937ae0479a117254351ea9dc9e"
+                  },
+                  {
+                    "case": {
+                      "args": [
+                        "78",
+                        "78",
+                        "78",
+                        "78",
+                        "78",
+                        "78"
+                      ],
+                      "exit": 0,
+                      "id": "cleanup-3-0",
+                      "requirements": [
+                        "cleanup-3-0"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3130300a653a3130310a653a3130320a653a3930300a6c6976653a370a653a3230320a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                    "rule_hash": "8f347c6aa510f011729b4aa30c0e8227878deb24914de3b92c02661e52b4e361"
+                  },
+                  {
+                    "case": {
+                      "args": [],
+                      "exit": 0,
+                      "id": "cleanup-0-0",
+                      "requirements": [
+                        "cleanup-0-0"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3930300a6c6976653a300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                    "rule_hash": "924ff256cf9207ea4cf3cbf316adb4be1f2896623e95589076b57d72fb898a4f"
+                  },
+                  {
+                    "case": {
+                      "args": [
+                        "78"
+                      ],
+                      "exit": 17,
+                      "id": "cleanup-0-1",
+                      "requirements": [
+                        "cleanup-0-1"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3930310a6c6976653a300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                    "rule_hash": "9703a24d0dfca08894b40bf2af57628fb415dd77e390821a1860f362553045f2"
+                  },
+                  {
+                    "case": {
+                      "args": [
+                        "78",
+                        "78",
+                        "78",
+                        "78"
+                      ],
+                      "exit": 0,
+                      "id": "cleanup-2-0",
+                      "requirements": [
+                        "cleanup-2-0"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3130300a653a3130310a653a3930300a6c6976653a330a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                    "rule_hash": "b9dcb22774a1e3818acb869773798c08464651ac4a360e320fc2a02985998b08"
+                  },
+                  {
+                    "case": {
+                      "args": [
+                        "78",
+                        "78",
+                        "78",
+                        "78",
+                        "78",
+                        "78",
+                        "78"
+                      ],
+                      "exit": 17,
+                      "id": "cleanup-3-1",
+                      "requirements": [
+                        "cleanup-3-1"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3130300a653a3130310a653a3130320a653a3930310a6c6976653a370a653a3230320a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                    "rule_hash": "c97b75e58c24b13a8db43a1f8e7e05a1d1d32f954bd4b5926aff78069c569ad2"
+                  }
+                ],
+                "process_status": "NOT_RUN",
+                "process_target": "linux-x86_64",
+                "status": "PROCESS_CASES_PENDING"
+              }
+            },
+            "revision": 1,
+            "run_ids": [
+              "f9c43ec0fc4173c30867249933e013aca4ffc6cc28a53110a166f13f65a7ddaa",
+              "962c46012dfb93c479f983233b7599a2425b34e6b52a7ebf2cdf00ec15b2b533",
+              "b1c680e92581d05e91dd895167e00755f4302b63c9005328c69f41cd86234fea",
+              "9e62d8be6d8281b2a288b83c0db81b1f4a953643283fe2093150ffcffbef9059",
+              "c28c1babf9937fded682488898f25f44101cf7b95d953b836bcdd6008d1b5c8b",
+              "346850b22b58f10f3155aa2dc7390a8fd30ab0ff06808580819ff3d740cdc91f",
+              "a466e04fa5a63c897473fa33fbd9b176b4c0f3c765a604b793bd9f67c99af557",
+              "0e4514fb0317b9a42754d03c751926de216d25e828b0c0b79a334e8802bf2609",
+              "f7ba7c0ff1be69a9d3d3ddce84b42221128043874eec31b5961d17d8d458086f"
+            ],
+            "workspace_id": "workspace-fb27ba375fe5b1ac47aea9cae886c064-1"
+          }
+        },
+        "tool_error": true
+      },
+      "inputs": {
+        "identities": {
+          "acquire": "8551d69f5e2dccaa74abe27d6398aa28934487be2d63aa9c61e7df39605bcb6b",
+          "acquire_api": "f89759d1ffbe73b42503e8920fd83ba8f6350b5ddbc909294026dbc5661e944c",
+          "defer_final": "c3337eb193ce826da905b2047fe2f43dd4f4633a4c7f96d2102770a46f70106b",
+          "defer_final_api": "1373394d877d9c8387b4f72885b076a1c2e5ac753e398c010a0248fc49dad79d",
+          "deferred": "f4777362a28a6f4954949b33a054b032217d25dfd07d552f2e4d77be6d8f948e",
+          "deferred_api": "2cb337b83f573d451371bfa640f99f7d9e6e6842d4dfb961d163a13c30a347f0",
+          "dispose": "31f568dd2e7726ca375819a8b13e23b2465b3a3fd101f55bfda73a6b6c37a433",
+          "dispose_api": "b1f521a6dc4b50b4d0fd4e021fcab80d8498a50780baaaace511eab93ad504c7",
+          "event": "6da085197c0d461731a20adbaba208b9fce5ff87ced49fee3a4de0ad3749feb4",
+          "event_api": "e77f91d2331023f92ca26785523a9313b2a50dc685e95e08af9aaa3a9336f00e",
+          "event_c": "dc47778f066445d801b946834ab9a24c03b6d3de7a90803c69d346fc54595aed",
+          "event_c_api": "cb5e05a98713300a5ab55e7fda31975fa8ed29874a8eea00b740d712ca84812f",
+          "finish": "24f7d69686de79cd2667a8653fa803d1646639092abdf9c8165835672393afd4",
+          "finish_api": "abbc4ba98a2c08a72d044eacc5e0ad15a0ac0eebe3982568389f62ec6b09048f",
+          "main": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+          "main_api": "4d7c092ba010117bd406fca1b39c62aab8d60f602326cca4b11d0c837ac62f61",
+          "owner": "7a81529db8b5e1448c05fa36467194f694e7b008b4cf4780f19d501bf5bdaa70",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "process": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+          "reference": "8074cfb6be80b1b8249e2c31d98b2600f8432d464433e2cd1bff4dc7acc2448f",
+          "reference_api": "583a967463f763b92fa6592ec6df4b15c8894002ae86552151586f747338cd4a",
+          "reference_scope": "8434fa32be652fa5065934d8681a161525904364c1079d311a777a02a7b83b3b",
+          "reference_scope_api": "4bce6f7e1665cbf87eec5bc59d23a1f26c5366a9e91119e4d65e0b63d2e279b7"
+        },
+        "pins": {
+          "acquire": {
+            "canonical_sha256": "1aceb74f324ef52c89fc58a95c4475f2f1cc488429b52791385e1bf6e68261d0",
+            "implementation": "8551d69f5e2dccaa74abe27d6398aa28934487be2d63aa9c61e7df39605bcb6b"
+          },
+          "defer_final": {
+            "canonical_sha256": "2381416a24c45a05821e3dc1effa708d81a54965c7231405a991060d9e394ce0",
+            "implementation": "c3337eb193ce826da905b2047fe2f43dd4f4633a4c7f96d2102770a46f70106b"
+          },
+          "deferred": {
+            "canonical_sha256": "6eb41be1ea39d2023e0bbf33ffd2d84d383e2ca51f9a5fe8f2c2b66e14fe5145",
+            "implementation": "f4777362a28a6f4954949b33a054b032217d25dfd07d552f2e4d77be6d8f948e"
+          },
+          "dispose": {
+            "canonical_sha256": "537cd461cc5a72c99b3eecbe1b2cc25afe97ccbd5db0173bc0858776c4bfcfc4",
+            "implementation": "31f568dd2e7726ca375819a8b13e23b2465b3a3fd101f55bfda73a6b6c37a433"
+          },
+          "finish": {
+            "canonical_sha256": "0b74ceeb58b8f0e9cc84333ec8e74311f18c92ca3e8eb72e3f243fafb6e25cf6",
+            "implementation": "24f7d69686de79cd2667a8653fa803d1646639092abdf9c8165835672393afd4"
+          },
+          "main": {
+            "canonical_sha256": "115a9bec06641aa4589e58f534e32acfa6545b8b2c74825aa222a70c6b129a6d",
+            "implementation": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d"
+          },
+          "process_contract": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+          "reference": {
+            "canonical_sha256": "ba83b432153b7ba0e9b9947a958abbedf1ce1da2edde86a3650c80fd5380615d",
+            "implementation": "8074cfb6be80b1b8249e2c31d98b2600f8432d464433e2cd1bff4dc7acc2448f"
+          },
+          "reference_scope": {
+            "canonical_sha256": "97c6286a65ed6fac4c95f807450ad1eac717433a7493112de01b6a60592bedea",
+            "implementation": "8434fa32be652fa5065934d8681a161525904364c1079d311a777a02a7b83b3b"
+          }
+        }
+      },
+      "request": {
+        "expected_revision": 1,
+        "workspace_id": "workspace-fb27ba375fe5b1ac47aea9cae886c064-1"
+      },
+      "verify": {
+        "cache_stats": {
+          "certificates": {
+            "generated": 0,
+            "replayed": 0
+          },
+          "direct_z3_checks_started": 0,
+          "generation": {
+            "hits": 3,
+            "misses": 1
+          },
+          "verdicts": {
+            "hits": 0,
+            "misses": 0
+          },
+          "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 0,
+              "misses": 0
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 0
+          }
+        },
+        "failures": [],
+        "report": {
+          "message": "process cases require explicit permission to execute the candidate",
+          "ok": false,
+          "report": {
+            "checks": [],
+            "formal_status": "ASSUMPTIONS_RECORDED",
+            "no_behavioral_obligations": [],
+            "primitive_boundaries": [
+              {
+                "calls": [
+                  {
+                    "callee_impl_hash": "dc47778f066445d801b946834ab9a24c03b6d3de7a90803c69d346fc54595aed",
+                    "caller_impl_hash": "6da085197c0d461731a20adbaba208b9fce5ff87ced49fee3a4de0ad3749feb4",
+                    "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "kind": "call_compatibility",
+                    "obligation_hash": "afd4baa93f2fa86bbb58effb58c737b38d83dad5ea08eae7b7e13761ded1da00",
+                    "verification_context_hash": "a946c130423f3aa24f9ef550a0ead5f5e336a2d321dc5616420ead7cf813187a"
+                  }
+                ],
+                "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "implementation_hash": "dc47778f066445d801b946834ab9a24c03b6d3de7a90803c69d346fc54595aed",
+                "kind": "primitive_conformance",
+                "primitive": "c_import",
+                "primitive_contract": {
+                  "correspondence": "requires provider prototype and behavioral assumptions",
+                  "declaration": {
+                    "abi": "linux-x86_64-sysv",
+                    "library": "pob006_process_events",
+                    "linkage": "static_archive",
+                    "symbol": "observe_cleanup_event"
+                  }
+                },
+                "primitive_contract_hash": "sha256:3869321f9bf6d10bc312611023c730d4a8bff549b10b3e8e91fd9c9eb3256764",
+                "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+                "status": "ASSUMED",
+                "target": {
+                  "arch": "x86_64",
+                  "os": "linux"
+                }
+              }
+            ],
+            "process_cases": [
+              {
+                "case": {
+                  "args": [
+                    "78",
+                    "78",
+                    "78"
+                  ],
+                  "exit": 17,
+                  "id": "cleanup-1-1",
+                  "requirements": [
+                    "cleanup-1-1"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3130300a653a3930310a6c6976653a310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                "rule_hash": "10fbfe5a02c778f3c680951a525fb998df90b64d0e9c9c87137819f9231827da"
+              },
+              {
+                "case": {
+                  "args": [
+                    "78",
+                    "78"
+                  ],
+                  "exit": 0,
+                  "id": "cleanup-1-0",
+                  "requirements": [
+                    "cleanup-1-0"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3130300a653a3930300a6c6976653a310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                "rule_hash": "5479c5697a6233b579c3e05790905f25aca1c53ad9720c3eeb678f790ecd7e63"
+              },
+              {
+                "case": {
+                  "args": [
+                    "78",
+                    "78",
+                    "78",
+                    "78",
+                    "78"
+                  ],
+                  "exit": 17,
+                  "id": "cleanup-2-1",
+                  "requirements": [
+                    "cleanup-2-1"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3130300a653a3130310a653a3930310a6c6976653a330a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                "rule_hash": "5de49fe7cfaee960d0caf7d2bbbb70081da72f937ae0479a117254351ea9dc9e"
+              },
+              {
+                "case": {
+                  "args": [
+                    "78",
+                    "78",
+                    "78",
+                    "78",
+                    "78",
+                    "78"
+                  ],
+                  "exit": 0,
+                  "id": "cleanup-3-0",
+                  "requirements": [
+                    "cleanup-3-0"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3130300a653a3130310a653a3130320a653a3930300a6c6976653a370a653a3230320a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                "rule_hash": "8f347c6aa510f011729b4aa30c0e8227878deb24914de3b92c02661e52b4e361"
+              },
+              {
+                "case": {
+                  "args": [],
+                  "exit": 0,
+                  "id": "cleanup-0-0",
+                  "requirements": [
+                    "cleanup-0-0"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3930300a6c6976653a300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                "rule_hash": "924ff256cf9207ea4cf3cbf316adb4be1f2896623e95589076b57d72fb898a4f"
+              },
+              {
+                "case": {
+                  "args": [
+                    "78"
+                  ],
+                  "exit": 17,
+                  "id": "cleanup-0-1",
+                  "requirements": [
+                    "cleanup-0-1"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3930310a6c6976653a300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                "rule_hash": "9703a24d0dfca08894b40bf2af57628fb415dd77e390821a1860f362553045f2"
+              },
+              {
+                "case": {
+                  "args": [
+                    "78",
+                    "78",
+                    "78",
+                    "78"
+                  ],
+                  "exit": 0,
+                  "id": "cleanup-2-0",
+                  "requirements": [
+                    "cleanup-2-0"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3130300a653a3130310a653a3930300a6c6976653a330a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                "rule_hash": "b9dcb22774a1e3818acb869773798c08464651ac4a360e320fc2a02985998b08"
+              },
+              {
+                "case": {
+                  "args": [
+                    "78",
+                    "78",
+                    "78",
+                    "78",
+                    "78",
+                    "78",
+                    "78"
+                  ],
+                  "exit": 17,
+                  "id": "cleanup-3-1",
+                  "requirements": [
+                    "cleanup-3-1"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3130300a653a3130310a653a3130320a653a3930310a6c6976653a370a653a3230320a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "9a41a6fb67d41b80746375d1d27c9830365a488af386930c2e0ed9fb8623096d",
+                "rule_hash": "c97b75e58c24b13a8db43a1f8e7e05a1d1d32f954bd4b5926aff78069c569ad2"
+              }
+            ],
+            "process_status": "NOT_RUN",
+            "process_target": "linux-x86_64",
+            "status": "PROCESS_CASES_PENDING"
+          }
+        },
+        "revision": 1,
+        "run_ids": [
+          "79f30a77707b10038185280f5fcd566780bd5dcf6da67efa6b62e2c847c19049",
+          "73a66bf26854c723d64ef6e64b1707e2a25b46fae731febbcd74f55dcced80aa",
+          "1afaf2bc922c96034664c0acf4c4310800f5d850ecc0a8b71f19e26bfa44774c",
+          "1b24909abe0c760ffb7661716de36946758308eeac65db999400e21a424d2c9e",
+          "ad3a3cf256db1a372c85683c7f4418225e8421e4aae982f2319567a4f56068bf",
+          "1b7745a874b7901d312b83d959dc357a35304dc699753ac37787c77045040de4",
+          "c01b3d2f0c28f9ff63c44f2553512d627b1e396ed91feb8d35ba13461e2c0619",
+          "d15df9bdcd6cd36fc52dcaa3010cc729b580d5dafd50c82807d3cddae5f11244",
+          "cd27e1f7af028f679763983fc8a5dbc0a2daf97010c936d1d525906533632954"
+        ],
+        "workspace_id": "workspace-fb27ba375fe5b1ac47aea9cae886c064-1"
+      },
+      "verify_and_commit_backend_inputs": {
+        "boogie": [],
+        "z3": []
+      },
+      "verify_backend_inputs": {
+        "boogie": [],
+        "z3": []
+      }
+    },
+    "cleanup_reference": {
+      "commit": {
+        "result": {
+          "code": "VerificationFailed",
+          "message": "process cases require explicit permission to execute the candidate",
+          "verification": {
+            "cache_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "report": {
+              "message": "process cases require explicit permission to execute the candidate",
+              "ok": false,
+              "report": {
+                "checks": [],
+                "formal_status": "ASSUMPTIONS_RECORDED",
+                "no_behavioral_obligations": [],
+                "primitive_boundaries": [
+                  {
+                    "calls": [
+                      {
+                        "callee_impl_hash": "dc47778f066445d801b946834ab9a24c03b6d3de7a90803c69d346fc54595aed",
+                        "caller_impl_hash": "6da085197c0d461731a20adbaba208b9fce5ff87ced49fee3a4de0ad3749feb4",
+                        "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                        "kind": "call_compatibility",
+                        "obligation_hash": "6fa2bf5bfdc3319522d2c3d97cbbcac8cfcc868dcb5568af135dbbf16a65931c",
+                        "verification_context_hash": "70054ee9cfb204e8531672eb5c46e06375ff7b164159fe9cc56b724b7d75fefb"
+                      }
+                    ],
+                    "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "implementation_hash": "dc47778f066445d801b946834ab9a24c03b6d3de7a90803c69d346fc54595aed",
+                    "kind": "primitive_conformance",
+                    "primitive": "c_import",
+                    "primitive_contract": {
+                      "correspondence": "requires provider prototype and behavioral assumptions",
+                      "declaration": {
+                        "abi": "linux-x86_64-sysv",
+                        "library": "pob006_process_events",
+                        "linkage": "static_archive",
+                        "symbol": "observe_cleanup_event"
+                      }
+                    },
+                    "primitive_contract_hash": "sha256:3869321f9bf6d10bc312611023c730d4a8bff549b10b3e8e91fd9c9eb3256764",
+                    "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+                    "status": "ASSUMED",
+                    "target": {
+                      "arch": "x86_64",
+                      "os": "linux"
+                    }
+                  }
+                ],
+                "process_cases": [
+                  {
+                    "case": {
+                      "args": [
+                        "78",
+                        "78",
+                        "78"
+                      ],
+                      "exit": 17,
+                      "id": "cleanup-1-1",
+                      "requirements": [
+                        "cleanup-1-1"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3130300a653a3930310a6c6976653a310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                    "rule_hash": "10fbfe5a02c778f3c680951a525fb998df90b64d0e9c9c87137819f9231827da"
+                  },
+                  {
+                    "case": {
+                      "args": [
+                        "78",
+                        "78"
+                      ],
+                      "exit": 0,
+                      "id": "cleanup-1-0",
+                      "requirements": [
+                        "cleanup-1-0"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3130300a653a3930300a6c6976653a310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                    "rule_hash": "5479c5697a6233b579c3e05790905f25aca1c53ad9720c3eeb678f790ecd7e63"
+                  },
+                  {
+                    "case": {
+                      "args": [
+                        "78",
+                        "78",
+                        "78",
+                        "78",
+                        "78"
+                      ],
+                      "exit": 17,
+                      "id": "cleanup-2-1",
+                      "requirements": [
+                        "cleanup-2-1"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3130300a653a3130310a653a3930310a6c6976653a330a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                    "rule_hash": "5de49fe7cfaee960d0caf7d2bbbb70081da72f937ae0479a117254351ea9dc9e"
+                  },
+                  {
+                    "case": {
+                      "args": [
+                        "78",
+                        "78",
+                        "78",
+                        "78",
+                        "78",
+                        "78"
+                      ],
+                      "exit": 0,
+                      "id": "cleanup-3-0",
+                      "requirements": [
+                        "cleanup-3-0"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3130300a653a3130310a653a3130320a653a3930300a6c6976653a370a653a3230320a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                    "rule_hash": "8f347c6aa510f011729b4aa30c0e8227878deb24914de3b92c02661e52b4e361"
+                  },
+                  {
+                    "case": {
+                      "args": [],
+                      "exit": 0,
+                      "id": "cleanup-0-0",
+                      "requirements": [
+                        "cleanup-0-0"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3930300a6c6976653a300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                    "rule_hash": "924ff256cf9207ea4cf3cbf316adb4be1f2896623e95589076b57d72fb898a4f"
+                  },
+                  {
+                    "case": {
+                      "args": [
+                        "78"
+                      ],
+                      "exit": 17,
+                      "id": "cleanup-0-1",
+                      "requirements": [
+                        "cleanup-0-1"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3930310a6c6976653a300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                    "rule_hash": "9703a24d0dfca08894b40bf2af57628fb415dd77e390821a1860f362553045f2"
+                  },
+                  {
+                    "case": {
+                      "args": [
+                        "78",
+                        "78",
+                        "78",
+                        "78"
+                      ],
+                      "exit": 0,
+                      "id": "cleanup-2-0",
+                      "requirements": [
+                        "cleanup-2-0"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3130300a653a3130310a653a3930300a6c6976653a330a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                    "rule_hash": "b9dcb22774a1e3818acb869773798c08464651ac4a360e320fc2a02985998b08"
+                  },
+                  {
+                    "case": {
+                      "args": [
+                        "78",
+                        "78",
+                        "78",
+                        "78",
+                        "78",
+                        "78",
+                        "78"
+                      ],
+                      "exit": 17,
+                      "id": "cleanup-3-1",
+                      "requirements": [
+                        "cleanup-3-1"
+                      ],
+                      "stderr": "",
+                      "stdin": "",
+                      "stdout": "653a3130300a653a3130310a653a3130320a653a3930310a6c6976653a370a653a3230320a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                      "stdout_sink": "capture"
+                    },
+                    "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                    "contract_role": "provided",
+                    "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                    "rule_hash": "c97b75e58c24b13a8db43a1f8e7e05a1d1d32f954bd4b5926aff78069c569ad2"
+                  }
+                ],
+                "process_status": "NOT_RUN",
+                "process_target": "linux-x86_64",
+                "status": "PROCESS_CASES_PENDING"
+              }
+            },
+            "revision": 1,
+            "run_ids": [
+              "9f78c59ce830d9179fdaf3a1b9755c72f26dfd882af6fd504b633a067aa1574c",
+              "1a17ffc3c60b19c376e3ae4cb8945cc93dbc89cd21d7631479819bb1d7f6d81a",
+              "5f6412dfbb897f83d704bb5be34ba258be6eafab2a5193d9981ab07c81192872",
+              "10b7a22a8ba2d120efb9e44e1add8214a1d385695d878414683d3169ef8eec87",
+              "e17ec7d313b659ceceb133502aa061750cc5c10d84fa9f1b25744709f9fbc492",
+              "cb8577baf0dfd5eecf1b485a9e9ab3055fe656318121f1af8964254d1f4dad23",
+              "2d710bbfb94736274016dbb464af8cbae4b24da7f328ab300513c6e74e6eea40",
+              "4462c4109725359e77aea86ca7c93102ae8e8f65e78b9f0b69ce61d4f01fee3e",
+              "f0703650cfea992c6360fe042fa945c17b26297bdc9862e7968a753c1f8d8bee"
+            ],
+            "workspace_id": "workspace-97de6ae3175982c5cce7b176ed885a62-1"
+          }
+        },
+        "tool_error": true
+      },
+      "inputs": {
+        "identities": {
+          "acquire": "8551d69f5e2dccaa74abe27d6398aa28934487be2d63aa9c61e7df39605bcb6b",
+          "acquire_api": "f89759d1ffbe73b42503e8920fd83ba8f6350b5ddbc909294026dbc5661e944c",
+          "defer_final": "c3337eb193ce826da905b2047fe2f43dd4f4633a4c7f96d2102770a46f70106b",
+          "defer_final_api": "1373394d877d9c8387b4f72885b076a1c2e5ac753e398c010a0248fc49dad79d",
+          "deferred": "f4777362a28a6f4954949b33a054b032217d25dfd07d552f2e4d77be6d8f948e",
+          "deferred_api": "2cb337b83f573d451371bfa640f99f7d9e6e6842d4dfb961d163a13c30a347f0",
+          "dispose": "31f568dd2e7726ca375819a8b13e23b2465b3a3fd101f55bfda73a6b6c37a433",
+          "dispose_api": "b1f521a6dc4b50b4d0fd4e021fcab80d8498a50780baaaace511eab93ad504c7",
+          "event": "6da085197c0d461731a20adbaba208b9fce5ff87ced49fee3a4de0ad3749feb4",
+          "event_api": "e77f91d2331023f92ca26785523a9313b2a50dc685e95e08af9aaa3a9336f00e",
+          "event_c": "dc47778f066445d801b946834ab9a24c03b6d3de7a90803c69d346fc54595aed",
+          "event_c_api": "cb5e05a98713300a5ab55e7fda31975fa8ed29874a8eea00b740d712ca84812f",
+          "finish": "24f7d69686de79cd2667a8653fa803d1646639092abdf9c8165835672393afd4",
+          "finish_api": "abbc4ba98a2c08a72d044eacc5e0ad15a0ac0eebe3982568389f62ec6b09048f",
+          "main": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+          "main_api": "4d7c092ba010117bd406fca1b39c62aab8d60f602326cca4b11d0c837ac62f61",
+          "owner": "7a81529db8b5e1448c05fa36467194f694e7b008b4cf4780f19d501bf5bdaa70",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "process": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+          "reference": "8074cfb6be80b1b8249e2c31d98b2600f8432d464433e2cd1bff4dc7acc2448f",
+          "reference_api": "583a967463f763b92fa6592ec6df4b15c8894002ae86552151586f747338cd4a",
+          "reference_scope": "8434fa32be652fa5065934d8681a161525904364c1079d311a777a02a7b83b3b",
+          "reference_scope_api": "4bce6f7e1665cbf87eec5bc59d23a1f26c5366a9e91119e4d65e0b63d2e279b7"
+        },
+        "pins": {
+          "acquire": {
+            "canonical_sha256": "1aceb74f324ef52c89fc58a95c4475f2f1cc488429b52791385e1bf6e68261d0",
+            "implementation": "8551d69f5e2dccaa74abe27d6398aa28934487be2d63aa9c61e7df39605bcb6b"
+          },
+          "defer_final": {
+            "canonical_sha256": "2381416a24c45a05821e3dc1effa708d81a54965c7231405a991060d9e394ce0",
+            "implementation": "c3337eb193ce826da905b2047fe2f43dd4f4633a4c7f96d2102770a46f70106b"
+          },
+          "deferred": {
+            "canonical_sha256": "6eb41be1ea39d2023e0bbf33ffd2d84d383e2ca51f9a5fe8f2c2b66e14fe5145",
+            "implementation": "f4777362a28a6f4954949b33a054b032217d25dfd07d552f2e4d77be6d8f948e"
+          },
+          "dispose": {
+            "canonical_sha256": "537cd461cc5a72c99b3eecbe1b2cc25afe97ccbd5db0173bc0858776c4bfcfc4",
+            "implementation": "31f568dd2e7726ca375819a8b13e23b2465b3a3fd101f55bfda73a6b6c37a433"
+          },
+          "finish": {
+            "canonical_sha256": "0b74ceeb58b8f0e9cc84333ec8e74311f18c92ca3e8eb72e3f243fafb6e25cf6",
+            "implementation": "24f7d69686de79cd2667a8653fa803d1646639092abdf9c8165835672393afd4"
+          },
+          "main": {
+            "canonical_sha256": "d04237893fed016556381983c867af662c759c42828c2bb3303b41e2d692b87c",
+            "implementation": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7"
+          },
+          "process_contract": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+          "reference": {
+            "canonical_sha256": "ba83b432153b7ba0e9b9947a958abbedf1ce1da2edde86a3650c80fd5380615d",
+            "implementation": "8074cfb6be80b1b8249e2c31d98b2600f8432d464433e2cd1bff4dc7acc2448f"
+          },
+          "reference_scope": {
+            "canonical_sha256": "97c6286a65ed6fac4c95f807450ad1eac717433a7493112de01b6a60592bedea",
+            "implementation": "8434fa32be652fa5065934d8681a161525904364c1079d311a777a02a7b83b3b"
+          }
+        }
+      },
+      "request": {
+        "expected_revision": 1,
+        "workspace_id": "workspace-97de6ae3175982c5cce7b176ed885a62-1"
+      },
+      "verify": {
+        "cache_stats": {
+          "certificates": {
+            "generated": 0,
+            "replayed": 0
+          },
+          "direct_z3_checks_started": 0,
+          "generation": {
+            "hits": 3,
+            "misses": 1
+          },
+          "verdicts": {
+            "hits": 0,
+            "misses": 0
+          },
+          "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 0,
+              "misses": 0
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 0
+          }
+        },
+        "failures": [],
+        "report": {
+          "message": "process cases require explicit permission to execute the candidate",
+          "ok": false,
+          "report": {
+            "checks": [],
+            "formal_status": "ASSUMPTIONS_RECORDED",
+            "no_behavioral_obligations": [],
+            "primitive_boundaries": [
+              {
+                "calls": [
+                  {
+                    "callee_impl_hash": "dc47778f066445d801b946834ab9a24c03b6d3de7a90803c69d346fc54595aed",
+                    "caller_impl_hash": "6da085197c0d461731a20adbaba208b9fce5ff87ced49fee3a4de0ad3749feb4",
+                    "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "kind": "call_compatibility",
+                    "obligation_hash": "6fa2bf5bfdc3319522d2c3d97cbbcac8cfcc868dcb5568af135dbbf16a65931c",
+                    "verification_context_hash": "70054ee9cfb204e8531672eb5c46e06375ff7b164159fe9cc56b724b7d75fefb"
+                  }
+                ],
+                "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "implementation_hash": "dc47778f066445d801b946834ab9a24c03b6d3de7a90803c69d346fc54595aed",
+                "kind": "primitive_conformance",
+                "primitive": "c_import",
+                "primitive_contract": {
+                  "correspondence": "requires provider prototype and behavioral assumptions",
+                  "declaration": {
+                    "abi": "linux-x86_64-sysv",
+                    "library": "pob006_process_events",
+                    "linkage": "static_archive",
+                    "symbol": "observe_cleanup_event"
+                  }
+                },
+                "primitive_contract_hash": "sha256:3869321f9bf6d10bc312611023c730d4a8bff549b10b3e8e91fd9c9eb3256764",
+                "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+                "status": "ASSUMED",
+                "target": {
+                  "arch": "x86_64",
+                  "os": "linux"
+                }
+              }
+            ],
+            "process_cases": [
+              {
+                "case": {
+                  "args": [
+                    "78",
+                    "78",
+                    "78"
+                  ],
+                  "exit": 17,
+                  "id": "cleanup-1-1",
+                  "requirements": [
+                    "cleanup-1-1"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3130300a653a3930310a6c6976653a310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                "rule_hash": "10fbfe5a02c778f3c680951a525fb998df90b64d0e9c9c87137819f9231827da"
+              },
+              {
+                "case": {
+                  "args": [
+                    "78",
+                    "78"
+                  ],
+                  "exit": 0,
+                  "id": "cleanup-1-0",
+                  "requirements": [
+                    "cleanup-1-0"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3130300a653a3930300a6c6976653a310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                "rule_hash": "5479c5697a6233b579c3e05790905f25aca1c53ad9720c3eeb678f790ecd7e63"
+              },
+              {
+                "case": {
+                  "args": [
+                    "78",
+                    "78",
+                    "78",
+                    "78",
+                    "78"
+                  ],
+                  "exit": 17,
+                  "id": "cleanup-2-1",
+                  "requirements": [
+                    "cleanup-2-1"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3130300a653a3130310a653a3930310a6c6976653a330a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                "rule_hash": "5de49fe7cfaee960d0caf7d2bbbb70081da72f937ae0479a117254351ea9dc9e"
+              },
+              {
+                "case": {
+                  "args": [
+                    "78",
+                    "78",
+                    "78",
+                    "78",
+                    "78",
+                    "78"
+                  ],
+                  "exit": 0,
+                  "id": "cleanup-3-0",
+                  "requirements": [
+                    "cleanup-3-0"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3130300a653a3130310a653a3130320a653a3930300a6c6976653a370a653a3230320a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                "rule_hash": "8f347c6aa510f011729b4aa30c0e8227878deb24914de3b92c02661e52b4e361"
+              },
+              {
+                "case": {
+                  "args": [],
+                  "exit": 0,
+                  "id": "cleanup-0-0",
+                  "requirements": [
+                    "cleanup-0-0"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3930300a6c6976653a300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                "rule_hash": "924ff256cf9207ea4cf3cbf316adb4be1f2896623e95589076b57d72fb898a4f"
+              },
+              {
+                "case": {
+                  "args": [
+                    "78"
+                  ],
+                  "exit": 17,
+                  "id": "cleanup-0-1",
+                  "requirements": [
+                    "cleanup-0-1"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3930310a6c6976653a300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                "rule_hash": "9703a24d0dfca08894b40bf2af57628fb415dd77e390821a1860f362553045f2"
+              },
+              {
+                "case": {
+                  "args": [
+                    "78",
+                    "78",
+                    "78",
+                    "78"
+                  ],
+                  "exit": 0,
+                  "id": "cleanup-2-0",
+                  "requirements": [
+                    "cleanup-2-0"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3130300a653a3130310a653a3930300a6c6976653a330a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                "rule_hash": "b9dcb22774a1e3818acb869773798c08464651ac4a360e320fc2a02985998b08"
+              },
+              {
+                "case": {
+                  "args": [
+                    "78",
+                    "78",
+                    "78",
+                    "78",
+                    "78",
+                    "78",
+                    "78"
+                  ],
+                  "exit": 17,
+                  "id": "cleanup-3-1",
+                  "requirements": [
+                    "cleanup-3-1"
+                  ],
+                  "stderr": "",
+                  "stdin": "",
+                  "stdout": "653a3130300a653a3130310a653a3130320a653a3930310a6c6976653a370a653a3230320a653a3230310a653a3230300a653a3935300a6c6976653a300a653a3936300a6c6976653a300a",
+                  "stdout_sink": "capture"
+                },
+                "contract_hash": "059f9f095167ab44075fbf7ec2430fe31584c4652ffcfa743a8c8662ab39f795",
+                "contract_role": "provided",
+                "implementation_hash": "03d5d42f1f2b9ea92f6918ce089f5b0c8b48f9468647bc534e24b37af3ae50f7",
+                "rule_hash": "c97b75e58c24b13a8db43a1f8e7e05a1d1d32f954bd4b5926aff78069c569ad2"
+              }
+            ],
+            "process_status": "NOT_RUN",
+            "process_target": "linux-x86_64",
+            "status": "PROCESS_CASES_PENDING"
+          }
+        },
+        "revision": 1,
+        "run_ids": [
+          "235a659e6c2921dd3cca69bf6cecb55f3b3a125d2e5f6da4d41f2abbe8151506",
+          "357a480608c837d40f382b6ee424227596378df52030b879677b0d4255b0c477",
+          "7d89446560048f9a221760e31eb6838792c9d3d10f223ae0d5628a638f0ebbcd",
+          "5d7dc2c02a3b701579d5bb293e15ad484671df99b4a6779260e1bb2eab7020a8",
+          "c6da9cda7cc354045833eed1c365f7518d9637d8a1e726ceea3982f51a0d8463",
+          "351b684ea0c53c5aef0baca51639b307ee17748818f5c516976f278b3a997a1f",
+          "758283a65d1a38db41c63c672cd3135a6daf5338d50ad1e77a233ede29bfb2a4",
+          "c6155e69cd47cf4dd0762153aa7b2d8c9e73d8087f8703dc8be1627fa4e0f739",
+          "57f83d40447cb595b821ddb0021b60a13eef1fbacc080c2a79085d24e6749389"
+        ],
+        "workspace_id": "workspace-97de6ae3175982c5cce7b176ed885a62-1"
+      },
+      "verify_and_commit_backend_inputs": {
+        "boogie": [],
+        "z3": []
+      },
+      "verify_backend_inputs": {
+        "boogie": [],
+        "z3": []
+      }
+    },
+    "direct_alternative": {
+      "commit": {
+        "result": {
+          "code": "VerificationFailed",
+          "message": "required obligations are unsupported",
+          "verification": {
+            "cache_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "report": {
+              "message": "required obligations are unsupported",
+              "ok": false,
+              "report": {
+                "checks": [],
+                "no_behavioral_obligations": [],
+                "primitive_boundaries": [],
+                "status": "UNSUPPORTED",
+                "unsupported": [
+                  {
+                    "contract_hash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+                    "implementation_hash": "1bcadbd0664495cd2f8a875a15b0b8206657fe9986c876e18c94c39c333f5baf",
+                    "kind": "body_conformance",
+                    "reason": "the verifier has no model for this callable signature and body"
+                  },
+                  {
+                    "contract_hash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+                    "implementation_hash": "1bcadbd0664495cd2f8a875a15b0b8206657fe9986c876e18c94c39c333f5baf",
+                    "interface_hash": "9e854bd8dc92260d4b5a7d8fb691b89e4ebb0d205c3d967e79be79adacba8308",
+                    "kind": "public_refinement",
+                    "reason": "the verifier has no model for this callable signature and body"
+                  }
+                ]
+              }
+            },
+            "revision": 1,
+            "run_ids": [
+              "c567ffde0e1c52dbcb06e70e3f34a64eb26bd998d710cb401bfcdadfbcf1c1a5",
+              "ad404fb7eb1edb3bd9d4af3bdf2da85de1464b870944368e850ce404ce6c0046"
+            ],
+            "workspace_id": "workspace-09a01af53d96be69fe6087bd939d4da6-1"
+          }
+        },
+        "tool_error": true
+      },
+      "inputs": {
+        "canonical_body": "{\n    let length = slice::len(bytes);\n    if length > 3usize || i < 0 || i >= (length as I64) { return -1; }\n    let index = (length as I64) - ((length as I64) - i);\n    if index < 0 || index >= (length as I64) { return -2; }\n    let value = bytes[index as Usize];\n    return 256 * index + (value as I64);\n}",
+        "identities": {
+          "direct_alternative": "1bcadbd0664495cd2f8a875a15b0b8206657fe9986c876e18c94c39c333f5baf",
+          "direct_alternative_api": "9e854bd8dc92260d4b5a7d8fb691b89e4ebb0d205c3d967e79be79adacba8308",
+          "lookup": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8"
+        },
+        "rules": [
+          {
+            "contractHash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+            "kind": "requires",
+            "predicate": {
+              "expression": "slice::len(bytes) <= 3usize"
+            },
+            "ruleHash": "6569420fbf774b11cb69c88a3deaca081e5397ad984fa01f18f42200466e0214"
+          },
+          {
+            "contractHash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+            "kind": "requires",
+            "predicate": {
+              "expression": "0 <= i and i < (slice::len(bytes) as I64)"
+            },
+            "ruleHash": "7a89c207ffd1d6388797adaf9493d865d5fc264adc41162d1ec1d1cf8b2f899f"
+          },
+          {
+            "contractHash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == 256 * i + (bytes[i] as I64)"
+            },
+            "ruleHash": "e13b30deb70614078afaedbfed8d8fbe48e2a24d8498c46433b6a0a550bbcabb"
+          }
+        ]
+      },
+      "request": {
+        "expected_revision": 1,
+        "workspace_id": "workspace-09a01af53d96be69fe6087bd939d4da6-1"
+      },
+      "verify": {
+        "cache_stats": {
+          "certificates": {
+            "generated": 0,
+            "replayed": 0
+          },
+          "direct_z3_checks_started": 0,
+          "generation": {
+            "hits": 3,
+            "misses": 1
+          },
+          "verdicts": {
+            "hits": 0,
+            "misses": 0
+          },
+          "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 0,
+              "misses": 0
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 0
+          }
+        },
+        "failures": [],
+        "report": {
+          "message": "required obligations are unsupported",
+          "ok": false,
+          "report": {
+            "checks": [],
+            "no_behavioral_obligations": [],
+            "primitive_boundaries": [],
+            "status": "UNSUPPORTED",
+            "unsupported": [
+              {
+                "contract_hash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+                "implementation_hash": "1bcadbd0664495cd2f8a875a15b0b8206657fe9986c876e18c94c39c333f5baf",
+                "kind": "body_conformance",
+                "reason": "the verifier has no model for this callable signature and body"
+              },
+              {
+                "contract_hash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+                "implementation_hash": "1bcadbd0664495cd2f8a875a15b0b8206657fe9986c876e18c94c39c333f5baf",
+                "interface_hash": "9e854bd8dc92260d4b5a7d8fb691b89e4ebb0d205c3d967e79be79adacba8308",
+                "kind": "public_refinement",
+                "reason": "the verifier has no model for this callable signature and body"
+              }
+            ]
+          }
+        },
+        "revision": 1,
+        "run_ids": [
+          "ba8a07feabeb537c37a1039ffa5a5319cf32dacaa93c8eb8f9879d816a003a66",
+          "25f6bc72b8b85e4deacc1f06258f654a5047befbf30b267aee94ed1b8159a3a6"
+        ],
+        "workspace_id": "workspace-09a01af53d96be69fe6087bd939d4da6-1"
+      },
+      "verify_and_commit_backend_inputs": {
+        "boogie": [],
+        "z3": []
+      },
+      "verify_backend_inputs": {
+        "boogie": [],
+        "z3": []
+      }
+    },
+    "direct_reference": {
+      "commit": {
+        "result": {
+          "code": "VerificationFailed",
+          "message": "required obligations are unsupported",
+          "verification": {
+            "cache_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "report": {
+              "message": "required obligations are unsupported",
+              "ok": false,
+              "report": {
+                "checks": [],
+                "no_behavioral_obligations": [],
+                "primitive_boundaries": [],
+                "status": "UNSUPPORTED",
+                "unsupported": [
+                  {
+                    "contract_hash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+                    "implementation_hash": "41e5ae2ebd35707bf23da89798e03a163743fc316701a1fb0721a258848394f9",
+                    "kind": "body_conformance",
+                    "reason": "the verifier has no model for this callable signature and body"
+                  },
+                  {
+                    "contract_hash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+                    "implementation_hash": "41e5ae2ebd35707bf23da89798e03a163743fc316701a1fb0721a258848394f9",
+                    "interface_hash": "d7ba56025670caf3b4733165a1e15265ea8039c901f5516c83d9d71972b03497",
+                    "kind": "public_refinement",
+                    "reason": "the verifier has no model for this callable signature and body"
+                  }
+                ]
+              }
+            },
+            "revision": 1,
+            "run_ids": [
+              "3aa6459e94859a0b9c18ebe50063a4804084949eed4367142b82fa596a9767af",
+              "8ea53ccf7094c626cb893fca759e63e59dec6c54c2bb479f412e44893f6d8d71"
+            ],
+            "workspace_id": "workspace-8b9b11ce0cd512ed9b0bd95e19743d3b-1"
+          }
+        },
+        "tool_error": true
+      },
+      "inputs": {
+        "canonical_body": "{\n    let length = slice::len(bytes);\n    if length > 3usize || i < 0 || i >= (length as I64) { return -1; }\n    let index = i;\n    if index < 0 || index >= (length as I64) { return -2; }\n    let value = bytes[index as Usize];\n    return 256 * index + (value as I64);\n}",
+        "identities": {
+          "direct_reference": "41e5ae2ebd35707bf23da89798e03a163743fc316701a1fb0721a258848394f9",
+          "direct_reference_api": "d7ba56025670caf3b4733165a1e15265ea8039c901f5516c83d9d71972b03497",
+          "lookup": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8"
+        },
+        "rules": [
+          {
+            "contractHash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+            "kind": "requires",
+            "predicate": {
+              "expression": "slice::len(bytes) <= 3usize"
+            },
+            "ruleHash": "6569420fbf774b11cb69c88a3deaca081e5397ad984fa01f18f42200466e0214"
+          },
+          {
+            "contractHash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+            "kind": "requires",
+            "predicate": {
+              "expression": "0 <= i and i < (slice::len(bytes) as I64)"
+            },
+            "ruleHash": "7a89c207ffd1d6388797adaf9493d865d5fc264adc41162d1ec1d1cf8b2f899f"
+          },
+          {
+            "contractHash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == 256 * i + (bytes[i] as I64)"
+            },
+            "ruleHash": "e13b30deb70614078afaedbfed8d8fbe48e2a24d8498c46433b6a0a550bbcabb"
+          }
+        ]
+      },
+      "request": {
+        "expected_revision": 1,
+        "workspace_id": "workspace-8b9b11ce0cd512ed9b0bd95e19743d3b-1"
+      },
+      "verify": {
+        "cache_stats": {
+          "certificates": {
+            "generated": 0,
+            "replayed": 0
+          },
+          "direct_z3_checks_started": 0,
+          "generation": {
+            "hits": 3,
+            "misses": 1
+          },
+          "verdicts": {
+            "hits": 0,
+            "misses": 0
+          },
+          "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 0,
+              "misses": 0
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 0
+          }
+        },
+        "failures": [],
+        "report": {
+          "message": "required obligations are unsupported",
+          "ok": false,
+          "report": {
+            "checks": [],
+            "no_behavioral_obligations": [],
+            "primitive_boundaries": [],
+            "status": "UNSUPPORTED",
+            "unsupported": [
+              {
+                "contract_hash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+                "implementation_hash": "41e5ae2ebd35707bf23da89798e03a163743fc316701a1fb0721a258848394f9",
+                "kind": "body_conformance",
+                "reason": "the verifier has no model for this callable signature and body"
+              },
+              {
+                "contract_hash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+                "implementation_hash": "41e5ae2ebd35707bf23da89798e03a163743fc316701a1fb0721a258848394f9",
+                "interface_hash": "d7ba56025670caf3b4733165a1e15265ea8039c901f5516c83d9d71972b03497",
+                "kind": "public_refinement",
+                "reason": "the verifier has no model for this callable signature and body"
+              }
+            ]
+          }
+        },
+        "revision": 1,
+        "run_ids": [
+          "3b7c3f7c238be07b43f04043bc272bef2ea202381a4abb37f9bf791f3ebb40f0",
+          "56c9ee21b48adb3dc9348d68d1f4e3ffd615168aafd5f764cc3ad00fc54ed8ca"
+        ],
+        "workspace_id": "workspace-8b9b11ce0cd512ed9b0bd95e19743d3b-1"
+      },
+      "verify_and_commit_backend_inputs": {
+        "boogie": [],
+        "z3": []
+      },
+      "verify_backend_inputs": {
+        "boogie": [],
+        "z3": []
+      }
+    },
+    "direct_shifted": {
+      "commit": {
+        "result": {
+          "code": "VerificationFailed",
+          "message": "required obligations are unsupported",
+          "verification": {
+            "cache_stats": {
+              "certificates": {
+                "generated": 0,
+                "replayed": 0
+              },
+              "direct_z3_checks_started": 0,
+              "generation": {
+                "hits": 4,
+                "misses": 0
+              },
+              "verdicts": {
+                "hits": 0,
+                "misses": 0
+              },
+              "verification_runs": {
+                "certificates_rechecked": 0,
+                "local_rows": 0,
+                "lookups": {
+                  "hits": 0,
+                  "misses": 0
+                },
+                "package_rows": 0,
+                "package_solver_checks_avoided": 0,
+                "solver_checks_avoided": 0
+              }
+            },
+            "failures": [],
+            "report": {
+              "message": "required obligations are unsupported",
+              "ok": false,
+              "report": {
+                "checks": [],
+                "no_behavioral_obligations": [],
+                "primitive_boundaries": [],
+                "status": "UNSUPPORTED",
+                "unsupported": [
+                  {
+                    "contract_hash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+                    "implementation_hash": "b9b7ddf8a68657f7add84f37ff6984288f84336f894da50d3da25f6d16168278",
+                    "kind": "body_conformance",
+                    "reason": "the verifier has no model for this callable signature and body"
+                  },
+                  {
+                    "contract_hash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+                    "implementation_hash": "b9b7ddf8a68657f7add84f37ff6984288f84336f894da50d3da25f6d16168278",
+                    "interface_hash": "964cd9d80dfdea83fee24977f882dae58deff8b1a9928f1cacf4e818be10b994",
+                    "kind": "public_refinement",
+                    "reason": "the verifier has no model for this callable signature and body"
+                  }
+                ]
+              }
+            },
+            "revision": 1,
+            "run_ids": [
+              "6d860b6772de09da99818dc3f0bdb59d43c6a061c99a240083999e4997bae929",
+              "617937602d6f9749ab1529d569d61d5be234672251013d178e8f7b8a416e4594"
+            ],
+            "workspace_id": "workspace-4e7cea789682d35ec5e0872cc0800fae-1"
+          }
+        },
+        "tool_error": true
+      },
+      "inputs": {
+        "canonical_body": "{\n    let length = slice::len(bytes);\n    if length > 3usize || i < 0 || i >= (length as I64) { return -1; }\n    let index = i + 1;\n    if index < 0 || index >= (length as I64) { return -2; }\n    let value = bytes[index as Usize];\n    return 256 * index + (value as I64);\n}",
+        "identities": {
+          "direct_shifted": "b9b7ddf8a68657f7add84f37ff6984288f84336f894da50d3da25f6d16168278",
+          "direct_shifted_api": "964cd9d80dfdea83fee24977f882dae58deff8b1a9928f1cacf4e818be10b994",
+          "lookup": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8"
+        },
+        "rules": [
+          {
+            "contractHash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+            "kind": "requires",
+            "predicate": {
+              "expression": "slice::len(bytes) <= 3usize"
+            },
+            "ruleHash": "6569420fbf774b11cb69c88a3deaca081e5397ad984fa01f18f42200466e0214"
+          },
+          {
+            "contractHash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+            "kind": "requires",
+            "predicate": {
+              "expression": "0 <= i and i < (slice::len(bytes) as I64)"
+            },
+            "ruleHash": "7a89c207ffd1d6388797adaf9493d865d5fc264adc41162d1ec1d1cf8b2f899f"
+          },
+          {
+            "contractHash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+            "kind": "ensures",
+            "predicate": {
+              "expression": "result == 256 * i + (bytes[i] as I64)"
+            },
+            "ruleHash": "e13b30deb70614078afaedbfed8d8fbe48e2a24d8498c46433b6a0a550bbcabb"
+          }
+        ]
+      },
+      "request": {
+        "expected_revision": 1,
+        "workspace_id": "workspace-4e7cea789682d35ec5e0872cc0800fae-1"
+      },
+      "verify": {
+        "cache_stats": {
+          "certificates": {
+            "generated": 0,
+            "replayed": 0
+          },
+          "direct_z3_checks_started": 0,
+          "generation": {
+            "hits": 3,
+            "misses": 1
+          },
+          "verdicts": {
+            "hits": 0,
+            "misses": 0
+          },
+          "verification_runs": {
+            "certificates_rechecked": 0,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 0,
+              "misses": 0
+            },
+            "package_rows": 0,
+            "package_solver_checks_avoided": 0,
+            "solver_checks_avoided": 0
+          }
+        },
+        "failures": [],
+        "report": {
+          "message": "required obligations are unsupported",
+          "ok": false,
+          "report": {
+            "checks": [],
+            "no_behavioral_obligations": [],
+            "primitive_boundaries": [],
+            "status": "UNSUPPORTED",
+            "unsupported": [
+              {
+                "contract_hash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+                "implementation_hash": "b9b7ddf8a68657f7add84f37ff6984288f84336f894da50d3da25f6d16168278",
+                "kind": "body_conformance",
+                "reason": "the verifier has no model for this callable signature and body"
+              },
+              {
+                "contract_hash": "b21f23616d79acb9fb155cf022de56251280c853b6eb237bc1d473e70e5f19b8",
+                "implementation_hash": "b9b7ddf8a68657f7add84f37ff6984288f84336f894da50d3da25f6d16168278",
+                "interface_hash": "964cd9d80dfdea83fee24977f882dae58deff8b1a9928f1cacf4e818be10b994",
+                "kind": "public_refinement",
+                "reason": "the verifier has no model for this callable signature and body"
+              }
+            ]
+          }
+        },
+        "revision": 1,
+        "run_ids": [
+          "25639efb53a081a591ab98b6854ff51becd1546455dd3d5ab168c2a8619a724b",
+          "1a5a6b64eb15b6427af2dd62d0626a3cc94965f0b1623520f9b9a21b318ebe2a"
+        ],
+        "workspace_id": "workspace-4e7cea789682d35ec5e0872cc0800fae-1"
+      },
+      "verify_and_commit_backend_inputs": {
+        "boogie": [],
+        "z3": []
+      },
+      "verify_backend_inputs": {
+        "boogie": [],
+        "z3": []
+      }
+    }
+  },
+  "fixture_sha256": {
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-025-TYPED-INDEX-WITNESSES-01/bodies.json": "c72b44c1bd4bb7d7200e8b49af9013e2d969a5fb04beabf7e7d629e60949ba0c",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-025-TYPED-INDEX-WITNESSES-01/check.py": "4b0f53923838ca74df4b8555894a6a12809cd21fdc3957527efb1b19a21ab53b",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-NATIVE-OWNERS-01/bodies.json": "aaf4e4541dbbf1c85b7b76a358f7477e1dce252fe05f44ca2cbaee090128c371",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-ORDERED-PROCESS-01/bodies.json": "4a28ff7f5c8202b174241c50fb6d92163c1295800066c310ab191a4610b47d2d",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-ORDERED-PROCESS-01/check.py": "b7b5665c9eb55505e0771dc96ec1db653e5954a2790971f89d731b89a5f119bb",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-ORDERED-PROCESS-01/observer.c": "85d366bceada9fc40a8c82089a370a960cf9524828147a11e193e08e7a2512c9",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-006.json": "48bc65f872e28cc73e32549c65505cc9ad7d3632b20f888b4c127fde7cf8c886",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-025.json": "339895081fc4a44c8f47bb481c4b83b9287abbe18cc14daf25e4f2ed26c6d5ea"
+  },
+  "server_sha256": "10b781797224ff386a210d75db63a60959f41a437a856889a74b74f189908f87"
+}

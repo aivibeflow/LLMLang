@@ -1,0 +1,48 @@
+{
+  "artifact_ids": [
+    12951684430,
+    12952412105
+  ],
+  "l4v_revision": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+  "limits": [
+    "workflow dispatch uses frozen devel.xml inputs whose contents were not recovered",
+    "proof action has a floating master reference in the workflow",
+    "job log redirects were forbidden in the research executor"
+  ],
+  "llmlang_base_revision": "d5f1ed814c9d06e6f0f037c9c0eef24a93618a72",
+  "local_sessions_replayed": 0,
+  "official_x64_success_jobs": 6,
+  "python": "3.12.14",
+  "release_manifest_revision": "f412116c93f43eb4d0726e3ddc06a5b42f2bb952",
+  "run_ids": [
+    40997518952,
+    40998086597,
+    41129766894
+  ],
+  "workflow_anchor_lines": {
+    "L4V_ARCH: ${{ matrix.arch }}": [
+      78,
+      116
+    ],
+    "arch: [ARM, ARM_HYP, AARCH64, RISCV64, X64]": [
+      54
+    ],
+    "manifest: devel.xml": [
+      32
+    ],
+    "num_domains: ['1', '']": [
+      55,
+      106
+    ],
+    "uses: seL4/ci-actions/aws-proofs@master": [
+      76,
+      114
+    ],
+    "xml: ${{ needs.code.outputs.xml }}": [
+      80,
+      144
+    ]
+  },
+  "workflow_git_blob": "7395142e33e46f060578c6ac631a2706d7df2d94",
+  "workflow_sha256": "18355544978b3250ee009eebefabfa3b9928b176840d2993ad704df7eb8454c4"
+}

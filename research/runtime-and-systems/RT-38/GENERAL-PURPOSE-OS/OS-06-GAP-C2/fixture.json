@@ -1,0 +1,7 @@
+{
+  "cuts": ["before", "gap", "cached", "published", "blocked"],
+  "original": "ADD 1 K7",
+  "fresh": "ADD 2 B8",
+  "retry_limit": 1,
+  "window_ms": 100
+}

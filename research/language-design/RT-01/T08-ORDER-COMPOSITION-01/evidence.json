@@ -1,0 +1,476 @@
+{
+  "checkout_call": [
+    {
+      "callee_impl_hash": "8af83e52bca73f138cb081e346e9aef38981102b137336eabd3db605a9524a2b",
+      "caller_impl_hash": "2facd6b72bf28ee98a57e935fa4f3735c3e5f7023e5f5bd418416c0350becd45",
+      "required_contract_hash": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7"
+    }
+  ],
+  "checkout_ids": {
+    "contract": "d8119c06273cb338588f5bbd46e3b76ace7a4e07fe115178c47121550889d5f8",
+    "function": "2facd6b72bf28ee98a57e935fa4f3735c3e5f7023e5f5bd418416c0350becd45",
+    "interface": "f655ebd0bc7c8e860df0e505c7bbf79f3dd3dd74356c77060571b02624767b3c"
+  },
+  "command_count_per_state": 28,
+  "input_sha256": "92f57d3341b5df464c546c6d8f33184e884b853731e5aa9ba85617d9c451af84",
+  "optimizations": [
+    "O0",
+    "O3"
+  ],
+  "pricing_ids": {
+    "contract": "fb8e290a7a766bc94a98c43b51f98d7a8cdb6d3a161730a02801e73e707595b7",
+    "function": "8af83e52bca73f138cb081e346e9aef38981102b137336eabd3db605a9524a2b",
+    "interface": "7a4a618df54bff25d64d9bd701b07f24cf1b234f648de98282394d6495611d5c"
+  },
+  "public_example": [
+    {
+      "command": [
+        0,
+        1,
+        1,
+        2,
+        1
+      ],
+      "orders": [
+        [
+          1,
+          1,
+          2,
+          1,
+          1111
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reply": [
+        1,
+        1111
+      ],
+      "stocks": [
+        1,
+        2,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "command": [
+        0,
+        2,
+        1,
+        2,
+        0
+      ],
+      "orders": [
+        [
+          1,
+          1,
+          2,
+          1,
+          1111
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reply": [
+        3,
+        0
+      ],
+      "stocks": [
+        1,
+        2,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "command": [
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "orders": [
+        [
+          2,
+          1,
+          2,
+          1,
+          1111
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reply": [
+        4,
+        0
+      ],
+      "stocks": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "command": [
+        2,
+        1,
+        0,
+        0,
+        0
+      ],
+      "orders": [
+        [
+          2,
+          1,
+          2,
+          1,
+          1111
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reply": [
+        7,
+        0
+      ],
+      "stocks": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "command": [
+        0,
+        2,
+        1,
+        2,
+        0
+      ],
+      "orders": [
+        [
+          2,
+          1,
+          2,
+          1,
+          1111
+        ],
+        [
+          1,
+          1,
+          2,
+          0,
+          1112
+        ]
+      ],
+      "reply": [
+        1,
+        1112
+      ],
+      "stocks": [
+        1,
+        2,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "command": [
+        2,
+        2,
+        0,
+        0,
+        0
+      ],
+      "orders": [
+        [
+          2,
+          1,
+          2,
+          1,
+          1111
+        ],
+        [
+          3,
+          1,
+          2,
+          0,
+          1112
+        ]
+      ],
+      "reply": [
+        5,
+        0
+      ],
+      "stocks": [
+        1,
+        0,
+        2,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "python": "3.12.14",
+  "quantities": [
+    1,
+    2,
+    3
+  ],
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T08-order-lifecycle.md": "40e2808a9f72eea58e0e3f1a73346cb78208d80756de7d4a5382f06425a56d23",
+    "research/language-design/RT-01/T05-T06-PROVIDER-REPLAY-01/evidence.json": "a8db2e5b08c7aafd6c2945dd8f87f26a44a4cafa5c21847853d00420a468abfa",
+    "research/language-design/RT-01/T05-T06-PROVIDER-REPLAY-01/run.py": "e4f0daa081f8d17203d3adf159994674d5073230ed953678963f4be990e0de35",
+    "research/language-design/RT-01/T07-STOCK-LEDGER-01/evidence.json": "a54df706f43786e5500e5823f52273b711e8af6b54d4ebc6d35eb06c2c490462",
+    "research/language-design/RT-01/T07-STOCK-LEDGER-01/run.py": "3d66191d278e279cf5019dd31fd2ad97ea8873c3bc0efbfaa9882a9a84f4c168",
+    "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/drive.rs": "f4586ffd374acc2024b1dc4225e202f1cd4cff2060ff9e8aa9bddc8dc8e418d7",
+    "research/language-design/RT-01/T08-ORDER-COMPOSITION-01/run.py": "184d8e5522a99e5b4b32b7bb67a329bda290477f4176fcf4561e1e4fa90c19ee"
+  },
+  "state_count": 5936,
+  "stock_ids": {
+    "construct": "4d886f6aa678758ea43dab6dca6e608fbef2757c893d80cb18efbbd1cd0c56b6",
+    "construct_api": "088b0d7454128f8381964e2e56861fdd83accb3bb9730fb3eb457566afc280f3",
+    "hold": "929ac8d407861c0e98cade6d33f71f3f300c6fc722d6ca0967015391e0a80dee",
+    "hold_api": "985f8e21f390a009d31273559c978ddb6f8bc76a79cad5a68f66814a18a9e2b4",
+    "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "release": "c9781687a26c1ded34e437700799887916833bc58398fc45157eb4823e249b8b",
+    "release_api": "ef07417a65033c3ab3e2549a108c986157d9929d0cfc20368ef53c0525c1bad9",
+    "sell": "1f4f159c441caf77772c2e052c582e056d93f7d188fddfe3e9f70c22cd8b1fe0",
+    "sell_api": "bc194399f6e1ef856ca554abcfa33696ea6c10c0654958b4771836d25abf7aa1",
+    "stock": "d3037fb2d53fe2ed124ecc971fa57d059a27a6f05e1a58a1b2ca4c071789d781"
+  },
+  "stocks": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "variants": {
+    "claim_failed_id": {
+      "cases": 166208,
+      "expected_reply_tags": {
+        "1": 3328,
+        "2": 135168,
+        "3": 3968,
+        "4": 3328,
+        "5": 3328,
+        "6": 1216,
+        "7": 15872
+      },
+      "first_mismatch": {
+        "command": [
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        "expected": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "observed": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "orders": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "totals": [
+          0,
+          0
+        ]
+      },
+      "mismatch_count": 3968,
+      "mismatches_by_reply_tag": {
+        "3": 3968
+      },
+      "row_sha256": "5b213e1e283de3737f1624a8fe376d88d3d1505c0cee8e27db0e3c5ea048620b"
+    },
+    "double_ship": {
+      "cases": 166208,
+      "expected_reply_tags": {
+        "1": 3328,
+        "2": 135168,
+        "3": 3968,
+        "4": 3328,
+        "5": 3328,
+        "6": 1216,
+        "7": 15872
+      },
+      "first_mismatch": {
+        "command": [
+          2,
+          1,
+          0,
+          0,
+          0
+        ],
+        "expected": [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          3,
+          2,
+          1,
+          0,
+          250,
+          1,
+          2,
+          1,
+          0,
+          250
+        ],
+        "observed": [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          3,
+          2,
+          1,
+          0,
+          250,
+          1,
+          2,
+          1,
+          0,
+          250
+        ],
+        "orders": [
+          [
+            1,
+            2,
+            1,
+            0,
+            250
+          ],
+          [
+            1,
+            2,
+            1,
+            0,
+            250
+          ]
+        ],
+        "totals": [
+          0,
+          2
+        ]
+      },
+      "mismatch_count": 192,
+      "mismatches_by_reply_tag": {
+        "5": 192
+      },
+      "row_sha256": "33f6673a0c989cd90befb9e0efbd828024bbf051bdedfc836eb0904aee197d81"
+    },
+    "reference": {
+      "cases": 166208,
+      "expected_reply_tags": {
+        "1": 3328,
+        "2": 135168,
+        "3": 3968,
+        "4": 3328,
+        "5": 3328,
+        "6": 1216,
+        "7": 15872
+      },
+      "first_mismatch": null,
+      "mismatch_count": 0,
+      "mismatches_by_reply_tag": {},
+      "row_sha256": "3ade28497a9e5617328ee42fb31fab76e7ccd474795d5d9703fc5c4ca3f9d699"
+    }
+  }
+}

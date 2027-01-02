@@ -1,0 +1,47 @@
+{
+  "attribution": {
+    "held-ash": {
+      "automatic_reads": 2,
+      "boundary_witnesses": [
+        [
+          13,
+          20,
+          13
+        ]
+      ],
+      "on_request_reads": 1,
+      "repeated_raw_witness_count": 2,
+      "source_read_utf8": "{ if x > 13 { return x + 5; } return x; }"
+    },
+    "held-cedar": {
+      "automatic_reads": 2,
+      "boundary_witnesses": [
+        [
+          11,
+          11,
+          16
+        ]
+      ],
+      "on_request_reads": 1,
+      "repeated_raw_witness_count": 2,
+      "source_read_utf8": "{ if x >= 11 { return x + 3; } return x; }"
+    },
+    "held-larch": {
+      "automatic_reads": 2,
+      "boundary_witnesses": [
+        [
+          9,
+          9,
+          15
+        ]
+      ],
+      "on_request_reads": 1,
+      "repeated_raw_witness_count": 2,
+      "source_read_utf8": "{ if x <= 9 { return x + 4; } return x; }"
+    }
+  },
+  "projection_counts": {
+    "build_package": 12,
+    "commit_workspace": 12
+  }
+}

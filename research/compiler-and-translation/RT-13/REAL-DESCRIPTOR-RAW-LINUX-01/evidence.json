@@ -1,0 +1,1617 @@
+{
+  "study": "RT13-REAL-DESCRIPTOR-RAW-LINUX-01",
+  "baseline": "f25984aa44fd6294f31c4b1700fb23e963d99f24",
+  "inputs": {
+    "contract.c": {
+      "sha256": "67736027887b53e0aacae78553872d5e21e53d1c914795bc9bf24cbac5913336",
+      "bytes": 2660
+    },
+    "syscalls.S": {
+      "sha256": "199b47d8acb1fe4ada0fe422c53367f095f146a231cafd00e6bb3193d14740fd",
+      "bytes": 1092
+    },
+    "criteria.json": {
+      "sha256": "9952dc60b1576732f79c8dd26ce384a4bf24256bf2c31ea2164ecacc426832c1",
+      "bytes": 2376
+    },
+    "run.py": {
+      "sha256": "5bcce1db375f9ef884abf6635b1bb0ed3573d2d64d0172223e0b8bf4d18a6a2f",
+      "bytes": 12737
+    }
+  },
+  "comparison_inputs": {
+    "criteria.json": "8232f3751694371b5dd489a46ff639a0c03cbe64105b2ad5b090defd9cffd937",
+    "run.py": "b8b7775c2cc4cc5201e22e721f8fe365307ea84b6f0bc1951bacaefaf64ed4df",
+    "evidence.json": "08de00cfd19dbdb52e2c236f0a6c2bb8b43d48b2fb974c50ad5f40f23d04cef8"
+  },
+  "matrix_sha256": "5831becb2fbaca5283365fc257d746cc0e802b0dc94000cf4509ed425d4aa28e",
+  "replay_roots": 2,
+  "tools": {
+    "clang": {
+      "sha256": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a",
+      "bytes": 132352,
+      "version": "Debian clang version 19.1.7 (3+b1)"
+    },
+    "linker": {
+      "sha256": "7a2fd87d82662beac4371a1a21067b37cd4b7d43777aa61c089d85c45f772f6e",
+      "bytes": 5634096,
+      "version": "Debian LLD 19.1.7 (compatible with GNU linkers)"
+    },
+    "readelf": {
+      "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de",
+      "bytes": 777864,
+      "version": "GNU readelf (GNU Binutils for Debian) 2.44"
+    },
+    "objdump": {
+      "sha256": "c904a20cf0caeb812b542b69488e5c79738951a92ca99098fbb8941505eb789d",
+      "bytes": 960928,
+      "version": "Debian LLVM version 19.1.7"
+    },
+    "nm": {
+      "sha256": "ed2427f2e14ac235a12fc3ca878f3621dd347e1e0dba7a316824f4d2a5e78403",
+      "bytes": 151440,
+      "version": "llvm-nm, compatible with GNU nm"
+    },
+    "strace": {
+      "sha256": "69f88291a4e47f258b8e32b089c919a247509f063ef3d6afe5389939051102b3",
+      "bytes": 2189792,
+      "version": "strace -- version 6.13"
+    },
+    "qemu_aarch64": {
+      "sha256": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+      "bytes": 16661520,
+      "version": "qemu-aarch64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)"
+    },
+    "clang_cpp": {
+      "sha256": "0108c687d2f500d77687984c46c9fad663782603f5c623e3c14224c155b4fd21",
+      "bytes": 71043800
+    }
+  },
+  "host": {
+    "arch": "x86_64",
+    "kernel": "6.18.64",
+    "python": "3.12.14"
+  },
+  "profiles": [
+    {
+      "target": "x86_64-linux-gnu",
+      "level": 0,
+      "execution": "native Linux",
+      "inspection": {
+        "machine": 62,
+        "elf_type": "ET_EXEC",
+        "has_interpreter": false,
+        "dynamic_dependencies": [],
+        "undefined_symbols": [],
+        "syscalls": {
+          "openat": 257,
+          "write": 1,
+          "close": 3,
+          "fcntl": 72,
+          "exit": 60
+        },
+        "instruction": "syscall"
+      },
+      "artifact": {
+        "sha256": "6bd0d00e67615a6f88821605366e0abdf3bc287643f6b70d2950ff5be0c3ae70",
+        "bytes": 2240
+      },
+      "cases": [
+        {
+          "case": "complete-write",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 3
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "616263"
+          },
+          "normalized": {
+            "result": 0,
+            "events": [
+              {
+                "call": "write",
+                "error": 0,
+                "count": 3
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": "616263"
+          }
+        },
+        {
+          "case": "partial-payload",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 1
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "61"
+          },
+          "normalized": {
+            "result": 0,
+            "events": [
+              {
+                "call": "write",
+                "error": 0,
+                "count": 1
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": "61"
+          }
+        },
+        {
+          "case": "zero-length",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 0
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": ""
+          },
+          "normalized": {
+            "result": 0,
+            "events": [
+              {
+                "call": "write",
+                "error": 0,
+                "count": 0
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": ""
+          }
+        },
+        {
+          "case": "readonly",
+          "raw": {
+            "result": 1,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": -9
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "7365616c6564"
+          },
+          "normalized": {
+            "result": 1,
+            "events": [
+              {
+                "call": "write",
+                "error": 9,
+                "count": -1
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": "7365616c6564"
+          }
+        },
+        {
+          "case": "absent",
+          "raw": {
+            "result": 3,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": -9
+              },
+              {
+                "call": "close",
+                "raw_return": -9
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": ""
+          },
+          "normalized": {
+            "result": 3,
+            "events": [
+              {
+                "call": "write",
+                "error": 9,
+                "count": -1
+              },
+              {
+                "call": "close",
+                "error": 9
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": ""
+          }
+        },
+        {
+          "case": "reject-too-long",
+          "raw": {
+            "result": 4,
+            "syscall_returns": [
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": ""
+          },
+          "normalized": {
+            "result": 4,
+            "events": [
+              {
+                "call": "probe",
+                "error": 0
+              }
+            ],
+            "bytes": ""
+          }
+        },
+        {
+          "case": "reject-negative",
+          "raw": {
+            "result": 4,
+            "syscall_returns": [
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": "7365616c6564"
+          },
+          "normalized": {
+            "result": 4,
+            "events": [
+              {
+                "call": "probe",
+                "error": 0
+              }
+            ],
+            "bytes": "7365616c6564"
+          }
+        }
+      ],
+      "external_trace_cases": [
+        {
+          "kind": "complete",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 3
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "616263"
+          },
+          "trace": {
+            "status": "observed",
+            "observations": [
+              [
+                "openat",
+                "opened"
+              ],
+              [
+                "write",
+                3
+              ],
+              [
+                "close",
+                0
+              ],
+              [
+                "probe",
+                -9
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "skip-close",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 3
+              },
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": "616263"
+          },
+          "trace": {
+            "status": "observed",
+            "observations": [
+              [
+                "openat",
+                "opened"
+              ],
+              [
+                "write",
+                3
+              ],
+              [
+                "probe",
+                0
+              ],
+              [
+                "close",
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "invalid-length",
+          "raw": {
+            "result": 4,
+            "syscall_returns": [
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": ""
+          },
+          "trace": {
+            "status": "observed",
+            "observations": [
+              [
+                "openat",
+                "opened"
+              ],
+              [
+                "probe",
+                0
+              ],
+              [
+                "close",
+                0
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "target": "x86_64-linux-gnu",
+      "level": 2,
+      "execution": "native Linux",
+      "inspection": {
+        "machine": 62,
+        "elf_type": "ET_EXEC",
+        "has_interpreter": false,
+        "dynamic_dependencies": [],
+        "undefined_symbols": [],
+        "syscalls": {
+          "openat": 257,
+          "write": 1,
+          "close": 3,
+          "fcntl": 72,
+          "exit": 60
+        },
+        "instruction": "syscall"
+      },
+      "artifact": {
+        "sha256": "dcb720ad507ae8510abea879f9b63598070538082b28cdf0a89e1f0d909688ab",
+        "bytes": 1720
+      },
+      "cases": [
+        {
+          "case": "complete-write",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 3
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "616263"
+          },
+          "normalized": {
+            "result": 0,
+            "events": [
+              {
+                "call": "write",
+                "error": 0,
+                "count": 3
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": "616263"
+          }
+        },
+        {
+          "case": "partial-payload",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 1
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "61"
+          },
+          "normalized": {
+            "result": 0,
+            "events": [
+              {
+                "call": "write",
+                "error": 0,
+                "count": 1
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": "61"
+          }
+        },
+        {
+          "case": "zero-length",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 0
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": ""
+          },
+          "normalized": {
+            "result": 0,
+            "events": [
+              {
+                "call": "write",
+                "error": 0,
+                "count": 0
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": ""
+          }
+        },
+        {
+          "case": "readonly",
+          "raw": {
+            "result": 1,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": -9
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "7365616c6564"
+          },
+          "normalized": {
+            "result": 1,
+            "events": [
+              {
+                "call": "write",
+                "error": 9,
+                "count": -1
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": "7365616c6564"
+          }
+        },
+        {
+          "case": "absent",
+          "raw": {
+            "result": 3,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": -9
+              },
+              {
+                "call": "close",
+                "raw_return": -9
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": ""
+          },
+          "normalized": {
+            "result": 3,
+            "events": [
+              {
+                "call": "write",
+                "error": 9,
+                "count": -1
+              },
+              {
+                "call": "close",
+                "error": 9
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": ""
+          }
+        },
+        {
+          "case": "reject-too-long",
+          "raw": {
+            "result": 4,
+            "syscall_returns": [
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": ""
+          },
+          "normalized": {
+            "result": 4,
+            "events": [
+              {
+                "call": "probe",
+                "error": 0
+              }
+            ],
+            "bytes": ""
+          }
+        },
+        {
+          "case": "reject-negative",
+          "raw": {
+            "result": 4,
+            "syscall_returns": [
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": "7365616c6564"
+          },
+          "normalized": {
+            "result": 4,
+            "events": [
+              {
+                "call": "probe",
+                "error": 0
+              }
+            ],
+            "bytes": "7365616c6564"
+          }
+        }
+      ],
+      "external_trace_cases": [
+        {
+          "kind": "complete",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 3
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "616263"
+          },
+          "trace": {
+            "status": "observed",
+            "observations": [
+              [
+                "openat",
+                "opened"
+              ],
+              [
+                "write",
+                3
+              ],
+              [
+                "close",
+                0
+              ],
+              [
+                "probe",
+                -9
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "skip-close",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 3
+              },
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": "616263"
+          },
+          "trace": {
+            "status": "observed",
+            "observations": [
+              [
+                "openat",
+                "opened"
+              ],
+              [
+                "write",
+                3
+              ],
+              [
+                "probe",
+                0
+              ],
+              [
+                "close",
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "invalid-length",
+          "raw": {
+            "result": 4,
+            "syscall_returns": [
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": ""
+          },
+          "trace": {
+            "status": "observed",
+            "observations": [
+              [
+                "openat",
+                "opened"
+              ],
+              [
+                "probe",
+                0
+              ],
+              [
+                "close",
+                0
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "target": "aarch64-linux-gnu",
+      "level": 0,
+      "execution": "QEMU Linux user",
+      "inspection": {
+        "machine": 183,
+        "elf_type": "ET_EXEC",
+        "has_interpreter": false,
+        "dynamic_dependencies": [],
+        "undefined_symbols": [],
+        "syscalls": {
+          "openat": 56,
+          "write": 64,
+          "close": 57,
+          "fcntl": 25,
+          "exit": 93
+        },
+        "instruction": "svc"
+      },
+      "artifact": {
+        "sha256": "b5722c41adbbf50fadcefe78539c2593ffe717f6f29d5939d00892dbabc4e70e",
+        "bytes": 2424
+      },
+      "cases": [
+        {
+          "case": "complete-write",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 3
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "616263"
+          },
+          "normalized": {
+            "result": 0,
+            "events": [
+              {
+                "call": "write",
+                "error": 0,
+                "count": 3
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": "616263"
+          }
+        },
+        {
+          "case": "partial-payload",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 1
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "61"
+          },
+          "normalized": {
+            "result": 0,
+            "events": [
+              {
+                "call": "write",
+                "error": 0,
+                "count": 1
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": "61"
+          }
+        },
+        {
+          "case": "zero-length",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 0
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": ""
+          },
+          "normalized": {
+            "result": 0,
+            "events": [
+              {
+                "call": "write",
+                "error": 0,
+                "count": 0
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": ""
+          }
+        },
+        {
+          "case": "readonly",
+          "raw": {
+            "result": 1,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": -9
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "7365616c6564"
+          },
+          "normalized": {
+            "result": 1,
+            "events": [
+              {
+                "call": "write",
+                "error": 9,
+                "count": -1
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": "7365616c6564"
+          }
+        },
+        {
+          "case": "absent",
+          "raw": {
+            "result": 3,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": -9
+              },
+              {
+                "call": "close",
+                "raw_return": -9
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": ""
+          },
+          "normalized": {
+            "result": 3,
+            "events": [
+              {
+                "call": "write",
+                "error": 9,
+                "count": -1
+              },
+              {
+                "call": "close",
+                "error": 9
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": ""
+          }
+        },
+        {
+          "case": "reject-too-long",
+          "raw": {
+            "result": 4,
+            "syscall_returns": [
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": ""
+          },
+          "normalized": {
+            "result": 4,
+            "events": [
+              {
+                "call": "probe",
+                "error": 0
+              }
+            ],
+            "bytes": ""
+          }
+        },
+        {
+          "case": "reject-negative",
+          "raw": {
+            "result": 4,
+            "syscall_returns": [
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": "7365616c6564"
+          },
+          "normalized": {
+            "result": 4,
+            "events": [
+              {
+                "call": "probe",
+                "error": 0
+              }
+            ],
+            "bytes": "7365616c6564"
+          }
+        }
+      ],
+      "external_trace_cases": [
+        {
+          "kind": "complete",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 3
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "616263"
+          },
+          "trace": {
+            "status": "observed",
+            "observations": [
+              [
+                "openat",
+                "opened"
+              ],
+              [
+                "write",
+                3
+              ],
+              [
+                "close",
+                0
+              ],
+              [
+                "probe",
+                -9
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "skip-close",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 3
+              },
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": "616263"
+          },
+          "trace": {
+            "status": "observed",
+            "observations": [
+              [
+                "openat",
+                "opened"
+              ],
+              [
+                "write",
+                3
+              ],
+              [
+                "probe",
+                0
+              ],
+              [
+                "close",
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "invalid-length",
+          "raw": {
+            "result": 4,
+            "syscall_returns": [
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": ""
+          },
+          "trace": {
+            "status": "observed",
+            "observations": [
+              [
+                "openat",
+                "opened"
+              ],
+              [
+                "probe",
+                0
+              ],
+              [
+                "close",
+                0
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "target": "aarch64-linux-gnu",
+      "level": 2,
+      "execution": "QEMU Linux user",
+      "inspection": {
+        "machine": 183,
+        "elf_type": "ET_EXEC",
+        "has_interpreter": false,
+        "dynamic_dependencies": [],
+        "undefined_symbols": [],
+        "syscalls": {
+          "openat": 56,
+          "write": 64,
+          "close": 57,
+          "fcntl": 25,
+          "exit": 93
+        },
+        "instruction": "svc"
+      },
+      "artifact": {
+        "sha256": "1734b65438f66f34528efeeba74a54ef0c212edbc262e57e856d83bba09d8681",
+        "bytes": 1768
+      },
+      "cases": [
+        {
+          "case": "complete-write",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 3
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "616263"
+          },
+          "normalized": {
+            "result": 0,
+            "events": [
+              {
+                "call": "write",
+                "error": 0,
+                "count": 3
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": "616263"
+          }
+        },
+        {
+          "case": "partial-payload",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 1
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "61"
+          },
+          "normalized": {
+            "result": 0,
+            "events": [
+              {
+                "call": "write",
+                "error": 0,
+                "count": 1
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": "61"
+          }
+        },
+        {
+          "case": "zero-length",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 0
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": ""
+          },
+          "normalized": {
+            "result": 0,
+            "events": [
+              {
+                "call": "write",
+                "error": 0,
+                "count": 0
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": ""
+          }
+        },
+        {
+          "case": "readonly",
+          "raw": {
+            "result": 1,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": -9
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "7365616c6564"
+          },
+          "normalized": {
+            "result": 1,
+            "events": [
+              {
+                "call": "write",
+                "error": 9,
+                "count": -1
+              },
+              {
+                "call": "close",
+                "error": 0
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": "7365616c6564"
+          }
+        },
+        {
+          "case": "absent",
+          "raw": {
+            "result": 3,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": -9
+              },
+              {
+                "call": "close",
+                "raw_return": -9
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": ""
+          },
+          "normalized": {
+            "result": 3,
+            "events": [
+              {
+                "call": "write",
+                "error": 9,
+                "count": -1
+              },
+              {
+                "call": "close",
+                "error": 9
+              },
+              {
+                "call": "probe",
+                "error": 9
+              }
+            ],
+            "bytes": ""
+          }
+        },
+        {
+          "case": "reject-too-long",
+          "raw": {
+            "result": 4,
+            "syscall_returns": [
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": ""
+          },
+          "normalized": {
+            "result": 4,
+            "events": [
+              {
+                "call": "probe",
+                "error": 0
+              }
+            ],
+            "bytes": ""
+          }
+        },
+        {
+          "case": "reject-negative",
+          "raw": {
+            "result": 4,
+            "syscall_returns": [
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": "7365616c6564"
+          },
+          "normalized": {
+            "result": 4,
+            "events": [
+              {
+                "call": "probe",
+                "error": 0
+              }
+            ],
+            "bytes": "7365616c6564"
+          }
+        }
+      ],
+      "external_trace_cases": [
+        {
+          "kind": "complete",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 3
+              },
+              {
+                "call": "close",
+                "raw_return": 0
+              },
+              {
+                "call": "probe",
+                "raw_return": -9
+              }
+            ],
+            "bytes": "616263"
+          },
+          "trace": {
+            "status": "observed",
+            "observations": [
+              [
+                "openat",
+                "opened"
+              ],
+              [
+                "write",
+                3
+              ],
+              [
+                "close",
+                0
+              ],
+              [
+                "probe",
+                -9
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "skip-close",
+          "raw": {
+            "result": 0,
+            "syscall_returns": [
+              {
+                "call": "write",
+                "raw_return": 3
+              },
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": "616263"
+          },
+          "trace": {
+            "status": "observed",
+            "observations": [
+              [
+                "openat",
+                "opened"
+              ],
+              [
+                "write",
+                3
+              ],
+              [
+                "probe",
+                0
+              ],
+              [
+                "close",
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "invalid-length",
+          "raw": {
+            "result": 4,
+            "syscall_returns": [
+              {
+                "call": "probe",
+                "raw_return": 0
+              }
+            ],
+            "bytes": ""
+          },
+          "trace": {
+            "status": "observed",
+            "observations": [
+              [
+                "openat",
+                "opened"
+              ],
+              [
+                "probe",
+                0
+              ],
+              [
+                "close",
+                0
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "cross_machine_link": {
+    "disposition": "refused",
+    "reason": "is incompatible with"
+  }
+}

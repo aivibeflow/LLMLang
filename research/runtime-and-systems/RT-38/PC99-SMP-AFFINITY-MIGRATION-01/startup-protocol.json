@@ -1,0 +1,12 @@
+{
+  "active_linked_route": "At the new observer boot, root reaches the pre-affinity marker and CPU1 is in the ordinary child loop. The stock kernel inlines migrateTCB inside decodeTCBInvocation, so an out-of-line function-entry breakpoint misses the route. Bind the active affinity-field compare and its linked update there in both modes.",
+  "arm_observers": "Arm only the two linked AP startup stops before the SIPI-step boundary. After the step arm the setup-failure and normal pre-affinity markers. Do not inspect CPU register banks before the two startup resumes; the diagnostic observer with this placement reached ordinary root setup. This applies identically to both modes.",
+  "before_sipi": "Also stop at the verified linked destination-register write immediately before the SIPI command store. Step all emulated processors once over this ordinary destination-register write, then continue. Apply exactly the same observer to both cases.",
+  "falsifier": "If either still cannot reach the normal root fixture boundary or the post-startup affinity comparison changes inconsistently, keep those conditions explicit.",
+  "justification": "The same startup stop with Bochs' default quantum 16 still logged kernel INIT and SIPI in one tick, followed by reset/wait before user setup. Both comparison runs now use a fixed four-instruction Bochs SMP quantum so INIT and SIPI can be serviced across different emulator slices. The exact kernel, expected APIC ordering and user semantics stay the same. Four-instruction quantum plus the prior pre-AP stop still coalesced INIT and SIPI on the first keep attempt. The additional step permits Bochs to process the already queued INIT before the later SIPI command without a guest edit.",
+  "limit": "The result is conditional on the declared hosted interpreter scheduler quantum and observer. This does not substantiate the default temporal profile.",
+  "observation": "Initial control boot with only the experiment stop has same-tick kernel INIT/SIPI, then CPU1 reset and wait, before the user fixture runs.",
+  "precondition": "Add one documented debugger breakpoint at the exact linked start_boot_aps before the first routine kernel AP notification, then continue without stepping. Apply this same startup observer to both variants.",
+  "scope": "This experimentally enables a different stopped-observer boot boundary and cannot qualify observer-independent secondary startup. The post-startup affinity comparison retains the same unchanged kernel and ordinary target behavior.",
+  "shared_quantum": 4
+}

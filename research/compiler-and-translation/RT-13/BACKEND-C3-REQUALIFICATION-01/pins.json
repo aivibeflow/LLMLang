@@ -1,0 +1,51 @@
+{
+  "checkout": "b617cd30bd2c407cb17679585d8855d7b9f540eb",
+  "original_commits": [
+    "341e984f3976185cbcd00f98bedc462025aeb7d9",
+    "3db116db5686e213c15240465a4b10269ee97a28",
+    "bd87b16ad9690f912fdb02d22f63f78a082d2fdb"
+  ],
+  "native_launchers": {
+    "archived_sha256": {
+      "orc": "1ced92c5fcdbf29dfb88851a9b59903a5fe0b05addf06b312a14bc6192248f6b",
+      "cranelift": "0a7c60bbec7d3ca49ecd194b30b18dc48008fd1ce33edca7003a757be48a0abc"
+    },
+    "rebuilt_sha256": {
+      "orc": "7c5150601db4b2c30930903208624f01c1224131fdc919aeb20a0b97092d199c",
+      "cranelift": "315c7bdfd55690468d818c27e0d52d4109f4159763a3588812a77584b23978d8"
+    },
+    "build_intent": {
+      "orc": "G++ 14.2 with extracted llvm-config-19 --cxxflags, -O2, exact JIT-MATERIALIZATION-01/orc.cpp and pinned system LLVM 19.1.7 shared library",
+      "cranelift": "Rust 1.85.1 and Cargo locked offline profile release opt-level=1, warnings denied, original cranelift-checked-add source and Cargo.lock"
+    }
+  },
+  "tools_sha256": {
+    "host_llvm_library": "3523f50f635d2a1ea47518a392451f2854b92823ceaf1345fb806099dd1a3b8a",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "clang": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a",
+    "qemu": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943",
+    "arm_rust_std_archive": "760fa132058ed45a67d0cd7d04638fde86fd26adc563dff1a3e6d97d300446ff",
+    "guest_llvm": "deedb2db087ef76313adb278f2f720ee8ddd163ec0ba2e06ab4f69227534664f"
+  },
+  "research_file_sha256": {
+    "MATCHED-BACKEND-MODES-01/run.py": "311a450157b1ec49ec9e0a4418ad524b0b556e0da0386b8e52604c2b58646b70",
+    "MATCHED-BACKEND-MODES-01/driver.c": "bb511be436ac63c593e3ab3f8f7c9f33cb4ff748678e1252704f1737d6bb3300",
+    "MATCHED-BACKEND-MODES-01/criteria.json": "a37d7cc2c37ca97f433da1a65190617c66c9c47a6bfbed3d4f977fe67e267fc4",
+    "MODE-AARCH64-PORTABILITY-01/run.py": "9c35a6c837628197f16dbff8c91c2b1fc1a7bfb0ebbc415a9f0d20c96cc28aa6",
+    "MODE-AARCH64-PORTABILITY-01/packages.json": "3a92ce278f2798060324e949f6ba740f79436a77898571a0fbb7dbb2ca30b5d8",
+    "MODE-AARCH64-PORTABILITY-01/protocol.json": "4674ed0bb1eb44455db7c4c576b3a423bbae75e0f71ec0edb4079c7097057328",
+    "SEPARATE-AOT-AARCH64-01/run.py": "c697fab8af802462352d8f583ca3674965f542e4d21692e594264851502259d4",
+    "SEPARATE-AOT-AARCH64-01/gnu-packages.json": "34c92e442f729d8ba5d28721b9d6e2e47c4ce62c1746913b4b34955c3148279f",
+    "SEPARATE-AOT-AARCH64-01/protocol.json": "b77862c9315bb37f9163c5d47de0ace34a84f9a5fbf60ba462e7e8125f99961b",
+    "CRANELIFT-AARCH64-PORTABILITY-01/build.sh": "ea7cfa3e3b25085ab331777949fb48855404c12b27dae0712c20e312df7af226",
+    "CRANELIFT-AARCH64-PORTABILITY-01/measure.py": "244def3162b13f5f7e306f8fd85f1e471ebcfb1f5fabcf4023d661b1ced13efe",
+    "CRANELIFT-AARCH64-PORTABILITY-01/protocol.json": "e3ac0c22dc198705f88f1b610c6fcd6fc7a11763befb5cb8fac9f5db4b10aa2b",
+    "CRANELIFT-AARCH64-PORTABILITY-01/rust-target.json": "b2f13e7c543b6c989100b3b0e0eb5d681ffcf113b4451e3afbfdcd315491d29d",
+    "MODE-ORIGIN-REFRESH-01/check.py": "73121695bd944fa21a9f1eea872ea22ad8c21ea430043ab1290bce57df369aa2",
+    "MODE-ORIGIN-REFRESH-01/protocol.json": "ac87874816641c726fd8df0e801d7771f8f7f8d7d89f4f345c2ba40dbf94dd15",
+    "MODE-ORC-REGISTERED-ORIGINS-01/check.py": "569e49b73be65c2b5129fac99a97d40b04766fd0f6d2b960588cc0a03f42c485",
+    "JIT-MATERIALIZATION-01/orc.cpp": "daafdd2597d2a23e7f3816b59b0f2a7bc7ed6c4bbc365ce7f83d0fb0afee0c23",
+    "cranelift-checked-add/Cargo.lock": "a1e15c5bf9db982ca119a5837dd34e77c6377fa7725f1fee41300ecc6f7491b7",
+    "cranelift-checked-add/src/main.rs": "01aa9fa2b764fbb31d254ede34df3d6d978aa3e7b218940fbafb853c084609e2"
+  }
+}

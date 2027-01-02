@@ -1,0 +1,10 @@
+{
+  "baseline": "d2f666da4f4bb7cb84c3a8be6277c52367cf7df6",
+  "oracle": {
+    "input_values": [-53, -1, 0, 1, 61],
+    "baseline": {"header_bias": 12, "order_weight": 55, "compiler": "gcc"},
+    "header": {"header_bias": 21, "order_weight": 55, "compiler": "gcc"},
+    "registry": {"header_bias": 12, "order_weight": 54, "compiler": "gcc"},
+    "tool": {"header_bias": 12, "order_weight": 55, "compiler": "clang"}
+  }
+}

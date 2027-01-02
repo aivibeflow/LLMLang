@@ -1,0 +1,29 @@
+{
+  "evidence": "deterministic readiness controls",
+  "profiles": {
+    "infix/1": {
+      "deterministic_controls_accepted": 3,
+      "unsupported_control": "declared-unsupported",
+      "wrong_order_control": {
+        "ordered_events": 7,
+        "value": 0
+      }
+    },
+    "json-tree/1": {
+      "deterministic_controls_accepted": 3,
+      "unsupported_control": "declared-unsupported",
+      "wrong_order_control": {
+        "ordered_events": 7,
+        "value": 0
+      }
+    },
+    "s-expression/1": {
+      "deterministic_controls_accepted": 3,
+      "unsupported_control": "declared-unsupported",
+      "wrong_order_control": {
+        "ordered_events": 7,
+        "value": 0
+      }
+    }
+  }
+}

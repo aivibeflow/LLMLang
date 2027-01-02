@@ -1,0 +1,635 @@
+{
+  "bindings": {
+    "POB-001/O1": [
+      "1"
+    ],
+    "POB-002/O1": [
+      "2"
+    ],
+    "POB-003/O1": [
+      "3"
+    ],
+    "POB-004/O1": [
+      "4"
+    ],
+    "POB-005/O1": [
+      "5-0",
+      "5-1",
+      "5-2",
+      "5-3",
+      "5-4",
+      "5-5",
+      "5-6",
+      "5-7",
+      "5-8",
+      "5-9"
+    ],
+    "POB-006/O1": [
+      "strict"
+    ],
+    "POB-007/O1": [
+      "7"
+    ],
+    "POB-008/O1": [
+      "8"
+    ],
+    "POB-009/O1": [
+      "9"
+    ],
+    "POB-010/O1": [
+      "10"
+    ],
+    "POB-011/O1": [
+      "11"
+    ],
+    "POB-012/O1": [
+      "12"
+    ],
+    "POB-013/O1": [
+      "13"
+    ],
+    "POB-014/O1": [
+      "14"
+    ],
+    "POB-015/O1": [
+      "15"
+    ],
+    "POB-016/O1": [
+      "16"
+    ],
+    "POB-017/O1": [
+      "17"
+    ],
+    "POB-018/O1": [
+      "18"
+    ],
+    "POB-019/O1": [
+      "19"
+    ],
+    "POB-020/O1": [
+      "20"
+    ],
+    "POB-021/O1": [
+      "21"
+    ],
+    "POB-022/O1": [
+      "22"
+    ],
+    "POB-023/O1": [
+      "23"
+    ],
+    "POB-024/O1": [
+      "24"
+    ],
+    "POB-025/O1": [
+      "strict"
+    ],
+    "POB-025/O2": [
+      "strict"
+    ],
+    "POB-026/O1": [
+      "26"
+    ],
+    "POB-026/O2": [
+      "26"
+    ],
+    "POB-027/O1": [
+      "27"
+    ],
+    "POB-027/O2": [
+      "27"
+    ],
+    "POB-028/O1": [
+      "28"
+    ],
+    "POB-028/O2": [
+      "28"
+    ],
+    "POB-029/O1": [
+      "29"
+    ],
+    "POB-029/O2": [
+      "29-O2"
+    ],
+    "POB-030/O1": [
+      "30"
+    ],
+    "POB-030/O2": [
+      "30"
+    ],
+    "POB-031/O1": [
+      "31"
+    ],
+    "POB-031/O2": [
+      "31",
+      "31-locate"
+    ],
+    "POB-032/O1": [
+      "32"
+    ],
+    "POB-032/O2": [
+      "32-O2"
+    ],
+    "POB-033/O1": [
+      "33"
+    ],
+    "POB-033/O2": [
+      "33"
+    ],
+    "POB-034/O1": [
+      "34"
+    ],
+    "POB-034/O2": [
+      "34-O2"
+    ],
+    "POB-035/O1": [
+      "35"
+    ],
+    "POB-035/O2": [
+      "35"
+    ],
+    "POB-036/O1": [
+      "36"
+    ],
+    "POB-036/O2": [
+      "36"
+    ],
+    "POB-037/O1": [
+      "37"
+    ],
+    "POB-037/O2": [
+      "37"
+    ],
+    "POB-038/O1": [
+      "38"
+    ],
+    "POB-038/O2": [
+      "38"
+    ],
+    "POB-039/O1": [
+      "39"
+    ],
+    "POB-039/O2": [
+      "39"
+    ],
+    "POB-040/O1": [
+      "40"
+    ],
+    "POB-040/O2": [
+      "40"
+    ]
+  },
+  "finite": {
+    "bounded_pass": 68,
+    "disproven": 40
+  },
+  "obligations": 56,
+  "routes": {
+    "boogie.scalar": 38,
+    "z3.sequence": 2,
+    "bounded.concurrency": 1,
+    "z3.state": 11,
+    "z3.f64": 1
+  },
+  "profiles": [
+    [
+      "1",
+      "scalar_reference",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "2",
+      "reference",
+      "z3.sequence",
+      "VERIFIED",
+      2
+    ],
+    [
+      "3",
+      "scalar_reference",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "4",
+      "scalar_ref",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "7",
+      "caller",
+      "boogie.scalar",
+      "VERIFIED",
+      3
+    ],
+    [
+      "8",
+      "queue_step",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "9",
+      "stepper",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "10",
+      "left",
+      "boogie.scalar",
+      "VERIFIED",
+      2
+    ],
+    [
+      "11",
+      "pair",
+      "boogie.scalar",
+      "VERIFIED",
+      2
+    ],
+    [
+      "12",
+      "sum",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "13",
+      "admit",
+      "boogie.scalar",
+      "VERIFIED",
+      2
+    ],
+    [
+      "14",
+      "tagged",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "15",
+      "scalar",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "16",
+      "negative_first",
+      "boogie.scalar",
+      "VERIFIED",
+      4
+    ],
+    [
+      "17",
+      "guarded",
+      "boogie.scalar",
+      "VERIFIED",
+      2
+    ],
+    [
+      "18",
+      "sum",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "19",
+      "tally",
+      "boogie.scalar",
+      "VERIFIED",
+      2
+    ],
+    [
+      "20",
+      "probe",
+      "bounded.concurrency",
+      "PARTIALLY_VERIFIED",
+      2
+    ],
+    [
+      "21",
+      "materialize_impl",
+      "boogie.scalar",
+      "VERIFIED",
+      8
+    ],
+    [
+      "22",
+      "pair",
+      "boogie.scalar",
+      "VERIFIED",
+      2
+    ],
+    [
+      "23",
+      "trace",
+      "boogie.scalar",
+      "VERIFIED",
+      2
+    ],
+    [
+      "24",
+      "translate",
+      "boogie.scalar",
+      "VERIFIED",
+      2
+    ],
+    [
+      "26",
+      "reference",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "27",
+      "reference",
+      "boogie.scalar",
+      "VERIFIED",
+      3
+    ],
+    [
+      "28",
+      "probe",
+      "z3.state",
+      "VERIFIED",
+      11
+    ],
+    [
+      "29",
+      "ref",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "30",
+      "majority",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "31",
+      "step",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "32",
+      "reference",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "33",
+      "reference",
+      "boogie.scalar",
+      "VERIFIED",
+      3
+    ],
+    [
+      "34",
+      "ordered_checks",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "35",
+      "reference",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "36",
+      "operation",
+      "z3.f64",
+      "VERIFIED",
+      2
+    ],
+    [
+      "37",
+      "reference",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "38",
+      "reference",
+      "boogie.scalar",
+      "VERIFIED",
+      4
+    ],
+    [
+      "39",
+      "joint_or",
+      "boogie.scalar",
+      "VERIFIED",
+      10
+    ],
+    [
+      "40",
+      "reference",
+      "boogie.scalar",
+      "VERIFIED",
+      4
+    ],
+    [
+      "5-0",
+      "rotate",
+      "z3.state",
+      "VERIFIED",
+      4
+    ],
+    [
+      "5-1",
+      "rotate",
+      "z3.state",
+      "VERIFIED",
+      4
+    ],
+    [
+      "5-2",
+      "rotate",
+      "z3.state",
+      "VERIFIED",
+      4
+    ],
+    [
+      "5-3",
+      "rotate",
+      "z3.state",
+      "VERIFIED",
+      4
+    ],
+    [
+      "5-4",
+      "rotate",
+      "z3.state",
+      "VERIFIED",
+      4
+    ],
+    [
+      "5-5",
+      "rotate",
+      "z3.state",
+      "VERIFIED",
+      4
+    ],
+    [
+      "5-6",
+      "rotate",
+      "z3.state",
+      "VERIFIED",
+      4
+    ],
+    [
+      "5-7",
+      "rotate",
+      "z3.state",
+      "VERIFIED",
+      4
+    ],
+    [
+      "5-8",
+      "rotate",
+      "z3.state",
+      "VERIFIED",
+      4
+    ],
+    [
+      "5-9",
+      "rotate",
+      "z3.state",
+      "VERIFIED",
+      4
+    ],
+    [
+      "1-drop",
+      "scalar_drop_last",
+      "boogie.scalar",
+      "REJECTED",
+      1
+    ],
+    [
+      "2-skip",
+      "skip_first",
+      "z3.sequence",
+      "UNKNOWN",
+      2
+    ],
+    [
+      "31-locate",
+      "locate",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "29-O2",
+      "ref",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "32-O2",
+      "reference",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ],
+    [
+      "34-O2",
+      "ordered_checks",
+      "boogie.scalar",
+      "VERIFIED",
+      1
+    ]
+  ],
+  "residuals": {
+    "cases": {
+      "cleanup_deferred": {
+        "ordinary_status": "PROCESS_CASES_PENDING",
+        "oracle_counts": {
+          "O1": {
+            "pass": 5,
+            "total": 8
+          }
+        }
+      },
+      "cleanup_reference": {
+        "ordinary_status": "PROCESS_CASES_PENDING",
+        "oracle_counts": {
+          "O1": {
+            "pass": 8,
+            "total": 8
+          }
+        }
+      },
+      "direct_alternative": {
+        "ordinary_status": "UNSUPPORTED",
+        "oracle_counts": {
+          "O1": {
+            "pass": 6,
+            "total": 6
+          },
+          "O2": {
+            "pass": 6,
+            "total": 6
+          }
+        }
+      },
+      "direct_reference": {
+        "ordinary_status": "UNSUPPORTED",
+        "oracle_counts": {
+          "O1": {
+            "pass": 6,
+            "total": 6
+          },
+          "O2": {
+            "pass": 6,
+            "total": 6
+          }
+        }
+      },
+      "direct_shifted": {
+        "ordinary_status": "UNSUPPORTED",
+        "oracle_counts": {
+          "O1": {
+            "pass": 3,
+            "total": 6
+          },
+          "O2": {
+            "pass": 0,
+            "total": 6
+          }
+        }
+      }
+    },
+    "rejected_evidence_mutations": [
+      "omitted-profile",
+      "duplicate-process-row",
+      "stale-revision",
+      "wrong-subject",
+      "changed-verdict"
+    ]
+  }
+}

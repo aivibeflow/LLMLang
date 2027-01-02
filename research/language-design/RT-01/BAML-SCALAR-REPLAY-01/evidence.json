@@ -1,0 +1,390 @@
+{
+  "packages": {
+    "baml-py": "0.226.3",
+    "pydantic": "2.12.5",
+    "pydantic-core": "2.41.5"
+  },
+  "python": "3.12.14",
+  "source_sha256": {
+    "baml_source": "f986a7fee1f79c8db3c6f52a780b29d6ea572e8288ec1c5f147dcde258860050",
+    "runner": "85b3c4a1c4f97fc1095a7161cea5bf0947e60e15fd9f7c0373848bbe16a3a096",
+    "toolchain_control": "afb7c091d35837692ca808cbbc16e4c11a67ad79e8dcad06fec2ab5f182e0fb6",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  },
+  "generated_client_sha256": {
+    "__init__.py": "0bd52f9cfc6ec9a8abb8c3b1ea36c1e949d2ab4f34d27667a6b8decf578a595d",
+    "async_client.py": "1f386ee41901c30ee70495cc746ed9331f1fc3921a33771c12b709f7a658dd0c",
+    "config.py": "4a6c1884194a445020d6b5aa613dcaab7e24e5705bd701e2568d2305c3126ff7",
+    "globals.py": "b108d188f723c203d1973cd20c82cb6027fc7300e5aff20d34a2a1134d623fec",
+    "inlinedbaml.py": "3cdbaf07132a0ccf01e0511769f4132c1f914b586186edd2685cf3d80c4fae17",
+    "parser.py": "fbfefc28c445ab3a13cfbd4045b52ae879adc17a701521454de775488bc5f861",
+    "runtime.py": "f7f84ebd99fcc4cb835bc0f5eb7c62bc18d07171b20e5ff3f1ba028c51b1244d",
+    "stream_types.py": "6cc567ba96570225736535708dfc99749981a834790187721e4f6669c088e896",
+    "sync_client.py": "fb0ce64c1bf1421c0f516f0ce819c41bb10b413af07f8992f00ad3494d6ff475",
+    "tracing.py": "793be4c2fe868a94cda3922c34369b36b9dd6bc32f2beaf99ccaffe93fdfa2cc",
+    "type_builder.py": "c111f117b8ce38ba004fb23cdb778ca5ad4dbe755b798fdd8c58dca70021a23d",
+    "type_map.py": "1ef78d9fb6dee0711fa964e5098c3e352bfa427c204edd4fb79c3a91f123b657",
+    "types.py": "2acbc4b6367a5ccf00fcb2f3c931393c521421f94d8d12917373a82486231601",
+    "watchers.py": "3dd41d13adeadf9d215e5491a51445040870c0b3cf4617107ff2176c66c6c196"
+  },
+  "requests_by_case": {
+    "valid": 2,
+    "wrong": 2,
+    "stale": 2,
+    "property_order": 2,
+    "escaped_value": 2,
+    "trailing_space": 2,
+    "markdown": 2,
+    "surrounding_text": 2,
+    "single_quotes": 2,
+    "trailing_comma": 2,
+    "truncated": 2,
+    "empty": 2,
+    "extra": 2,
+    "duplicate": 2,
+    "conflicting_duplicate": 2,
+    "missing_revision": 2,
+    "missing_body": 2,
+    "unknown_operation": 2,
+    "unknown_revision": 2,
+    "number_body": 2,
+    "null_body": 2,
+    "second_object": 2,
+    "provider_error": 2
+  },
+  "rows": {
+    "valid": {
+      "raw_reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "direct": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      }
+    },
+    "wrong": {
+      "raw_reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 41; }\"}",
+      "direct": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 41; }"
+        }
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 41; }"
+        }
+      }
+    },
+    "stale": {
+      "raw_reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r0\",\"body\":\"{ return 42; }\"}",
+      "direct": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r0",
+          "body": "{ return 42; }"
+        }
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r0",
+          "body": "{ return 42; }"
+        }
+      }
+    },
+    "property_order": {
+      "raw_reply": "{\n  \"body\": \"{ return 42; }\",\n  \"expected_revision\": \"r1\",\n  \"op\": \"replace_body\"\n}",
+      "direct": {
+        "status": "parsed",
+        "edit": {
+          "body": "{ return 42; }",
+          "expected_revision": "r1",
+          "op": "replace_body"
+        }
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      }
+    },
+    "escaped_value": {
+      "raw_reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r\\u0031\",\"body\":\"{ return 42; }\"}",
+      "direct": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      }
+    },
+    "trailing_space": {
+      "raw_reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}\t",
+      "direct": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      }
+    },
+    "markdown": {
+      "raw_reply": "```json\n{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}\n```",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      }
+    },
+    "surrounding_text": {
+      "raw_reply": "Proposed edit: {\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"} done.",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      }
+    },
+    "single_quotes": {
+      "raw_reply": "{'op':'replace_body','expected_revision':'r1','body':'{ return 42; }'}",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      }
+    },
+    "trailing_comma": {
+      "raw_reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\",}",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      }
+    },
+    "truncated": {
+      "raw_reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42"
+        }
+      }
+    },
+    "empty": {
+      "raw_reply": "",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parse_refused"
+      }
+    },
+    "extra": {
+      "raw_reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\",\"extra\":true}",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      }
+    },
+    "duplicate": {
+      "raw_reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\",\"op\":\"replace_body\"}",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      }
+    },
+    "conflicting_duplicate": {
+      "raw_reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\",\"expected_revision\":\"r0\"}",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      }
+    },
+    "missing_revision": {
+      "raw_reply": "{\"op\": \"replace_body\", \"body\": \"{ return 42; }\"}",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parse_refused"
+      }
+    },
+    "missing_body": {
+      "raw_reply": "{\"op\": \"replace_body\", \"expected_revision\": \"r1\"}",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parse_refused"
+      }
+    },
+    "unknown_operation": {
+      "raw_reply": "{\"op\":\"update_contract\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parse_refused"
+      }
+    },
+    "unknown_revision": {
+      "raw_reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r2\",\"body\":\"{ return 42; }\"}",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parse_refused"
+      }
+    },
+    "number_body": {
+      "raw_reply": "{\"op\": \"replace_body\", \"expected_revision\": \"r1\", \"body\": 42}",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "42"
+        }
+      }
+    },
+    "null_body": {
+      "raw_reply": "{\"op\": \"replace_body\", \"expected_revision\": \"r1\", \"body\": null}",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parse_refused"
+      }
+    },
+    "second_object": {
+      "raw_reply": "{\"op\":\"replace_body\",\"expected_revision\":\"r1\",\"body\":\"{ return 42; }\"}{\"op\": \"replace_body\", \"expected_revision\": \"r1\", \"body\": \"{ return 41; }\"}",
+      "direct": {
+        "status": "parse_refused"
+      },
+      "typed": {
+        "status": "parsed",
+        "edit": {
+          "op": "replace_body",
+          "expected_revision": "r1",
+          "body": "{ return 42; }"
+        }
+      }
+    },
+    "provider_error": {
+      "raw_reply": null,
+      "direct": {
+        "status": "provider_error",
+        "http_status": 400
+      },
+      "typed": {
+        "status": "provider_error",
+        "http_status": 400
+      }
+    }
+  },
+  "toolchain_controls": {
+    "valid": {
+      "edit": "accepted",
+      "commit": "published"
+    },
+    "wrong": {
+      "edit": "accepted",
+      "commit": "VerificationFailed"
+    },
+    "stale": {
+      "edit": "StaleRevision",
+      "commit": null
+    }
+  }
+}

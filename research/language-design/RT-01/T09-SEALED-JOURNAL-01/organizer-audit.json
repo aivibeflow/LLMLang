@@ -1,0 +1,33 @@
+{
+  "baseline": "4139b8bb9990b3cca1e070e4db15549f38045236",
+  "coverage": {
+    "conflict_or_expired_journal_frames": 8,
+    "counted_exact_reads": 6,
+    "distinguished_policy_omissions": 10,
+    "domain_unchanged_without_native_call": 40,
+    "native_omitted_invocations": 19,
+    "native_reference_invocations": 25,
+    "replayed_failure_starters": 5,
+    "replayed_success_starters": 5,
+    "submissions_and_generation_advances": 65
+  },
+  "inputs_sha256": {
+    "case_storage.py": "1ed489dc2928fcd95b322757d3935197d3e7a97e83a6341f9480df0a7e755d14",
+    "check.py": "575666d0bf8cb67dcf38a85b41817251252fc197d33d1686935178dc96d29b18",
+    "journal.py": "59ca2eb906c2c93e61b11fd5ed319365318d6685b32ea5ebf6ea09da46ddedd1",
+    "oracle.py": "f82e27ce61fa6a304554be83c3a0c7f2ec8b1635eb63c69a06970bd729e4f8cd",
+    "protocol.json": "8733c06f57a6270698516d3371c64753c7070159bfd76b0e6718ab39545b959a"
+  },
+  "journal_proof": "FINITE_EXECUTION_ONLY",
+  "matched_native_provider_optimizations": [
+    "O0",
+    "O3"
+  ],
+  "matching_hash_seed_executions": 2,
+  "participant_trials": 0,
+  "python": "3.12.14",
+  "reference_divergences": 0,
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "verified_checkout_with_exact_public_pins": true
+}

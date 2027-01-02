@@ -1,0 +1,788 @@
+{
+  "inherited_system_heap_sha256": {
+    "HOL": "524af1126a748583b8fe5d7365103d62546b8150f8c317e5a129223715c7874e",
+    "Pure": "73dc4a27653c1ead6f4f9b42b073f32129a59131644b637f8a594d16f00f0ea1"
+  },
+  "isabelle_reported_plan": [
+    "AInvs",
+    "ASpec",
+    "AsmRefine",
+    "BaseRefine",
+    "Basics",
+    "CKernel",
+    "CLib",
+    "CParser",
+    "CorresK",
+    "Eisbach_Tools",
+    "ExecSpec",
+    "FOL",
+    "HOL",
+    "HOL-Algebra",
+    "HOL-Analysis",
+    "HOL-Cardinals",
+    "HOL-Combinatorics",
+    "HOL-Computational_Algebra",
+    "HOL-Decision_Procs",
+    "HOL-Eisbach",
+    "HOL-Library",
+    "HOL-Real_Asymp",
+    "HOL-Statespace",
+    "Lib",
+    "ML_Utils",
+    "Monads",
+    "Pure",
+    "Refine",
+    "Simpl-VCG",
+    "Tools",
+    "UmmTypes",
+    "Word_Lib"
+  ],
+  "launcher_exit": "124",
+  "raw_sha256": {
+    "replay.exit": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff",
+    "replay.log": "3c95d9f156075a349a593b02eab5b5e7f5db3455300a66247425f2f1a4340842",
+    "selector-missing-cparser.log": "f0073d60f1bd934b0126a448f277e1bc70f5200ea9123dc91fa1cce93da96db2",
+    "selector.log": "ddc5ca784de692bcac890743c3e0a3148d126dc099c1036cd29841d8c9e82690",
+    "source-roster.json": "9c62aaf005179a58a1c0c101874d3c6f44c94a9822d371c6f42d7ede03df2a4b",
+    "subjects.json": "9f2576949ea789a354453fdf5affb5cd6327ad33e0709678ba34c58e254f7822",
+    "system-heaps.sha256": "e1ff95562b95dfa06ab93b7e7b8c45c83d9992dba8b8a7557dc18a923cdec19c"
+  },
+  "regression": {
+    "AInvs": {
+      "junit": null,
+      "live": "passed",
+      "started": true
+    },
+    "ASpec": {
+      "junit": null,
+      "live": "passed",
+      "started": true
+    },
+    "ASpec-files": {
+      "junit": null,
+      "live": "passed",
+      "started": true
+    },
+    "BaseRefine": {
+      "junit": null,
+      "live": "passed",
+      "started": true
+    },
+    "CBaseRefine": {
+      "junit": null,
+      "live": null
+    },
+    "CKernel": {
+      "junit": null,
+      "live": null,
+      "started": true
+    },
+    "CParser": {
+      "junit": null,
+      "live": "passed",
+      "started": true
+    },
+    "CRefine": {
+      "junit": null,
+      "live": null
+    },
+    "CSpec": {
+      "junit": null,
+      "live": null
+    },
+    "ExecSpec": {
+      "junit": null,
+      "live": "passed",
+      "started": true
+    },
+    "Lib": {
+      "junit": null,
+      "live": "passed",
+      "started": true
+    },
+    "Refine": {
+      "junit": null,
+      "live": "passed",
+      "started": true
+    },
+    "c-kernel": {
+      "junit": null,
+      "live": "passed",
+      "started": true
+    },
+    "haskell-translator": {
+      "junit": null,
+      "live": "passed",
+      "started": true
+    },
+    "isabelle": {
+      "junit": null,
+      "live": "passed",
+      "started": true
+    },
+    "kernel-config": {
+      "junit": null,
+      "live": "passed",
+      "started": true
+    }
+  },
+  "regression_commands": {
+    "AInvs": {
+      "command": "make AInvs",
+      "dependencies": [
+        "isabelle",
+        "ASpec",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "ASpec": {
+      "command": "make ASpec",
+      "dependencies": [
+        "isabelle",
+        "ASpec-files",
+        "haskell-translator",
+        "kernel-config",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec"
+    },
+    "ASpec-files": {
+      "command": "make ASpec-files",
+      "dependencies": [
+        "isabelle",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec"
+    },
+    "BaseRefine": {
+      "command": "make BaseRefine",
+      "dependencies": [
+        "isabelle",
+        "AInvs",
+        "ASpec",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "CBaseRefine": {
+      "command": "make CBaseRefine",
+      "dependencies": [
+        "isabelle",
+        "CParser",
+        "haskell-translator",
+        "c-kernel",
+        "CKernel",
+        "CSpec",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "CKernel": {
+      "command": "make CKernel",
+      "dependencies": [
+        "isabelle",
+        "CParser",
+        "haskell-translator",
+        "c-kernel",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "CParser": {
+      "command": "make CParser",
+      "dependencies": [
+        "isabelle"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/tools/c-parser"
+    },
+    "CRefine": {
+      "command": "make CRefine",
+      "dependencies": [
+        "isabelle",
+        "CParser",
+        "haskell-translator",
+        "c-kernel",
+        "CKernel",
+        "CBaseRefine",
+        "CSpec",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "CSpec": {
+      "command": "make CSpec",
+      "dependencies": [
+        "isabelle",
+        "CParser",
+        "haskell-translator",
+        "c-kernel",
+        "CKernel",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "ExecSpec": {
+      "command": "make ExecSpec",
+      "dependencies": [
+        "isabelle",
+        "ASpec-files",
+        "haskell-translator",
+        "kernel-config",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec"
+    },
+    "Lib": {
+      "command": "../isabelle/bin/isabelle build -v -d .. Lib",
+      "dependencies": [
+        "isabelle"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/lib"
+    },
+    "Refine": {
+      "command": "make Refine",
+      "dependencies": [
+        "isabelle",
+        "AInvs",
+        "ASpec",
+        "BaseRefine",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "c-kernel": {
+      "command": "make c-kernel",
+      "dependencies": [
+        "isabelle",
+        "CParser",
+        "haskell-translator",
+        "Lib"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/proof"
+    },
+    "haskell-translator": {
+      "command": "make design-spec",
+      "dependencies": [
+        "kernel-config"
+      ],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec"
+    },
+    "isabelle": {
+      "command": "isabelle/bin/isabelle build -d . -vb Word_Lib",
+      "dependencies": [],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v"
+    },
+    "kernel-config": {
+      "command": "make c-config",
+      "dependencies": [],
+      "directory": "/workspace/scratch/x64-m0-full-refinement-wave/l4v/spec"
+    }
+  },
+  "regression_completion_order": [
+    "isabelle",
+    "Lib",
+    "kernel-config",
+    "haskell-translator",
+    "ASpec-files",
+    "ASpec",
+    "AInvs",
+    "BaseRefine",
+    "Refine",
+    "ExecSpec",
+    "CParser",
+    "c-kernel"
+  ],
+  "regression_execution_order": [
+    "isabelle",
+    "Lib",
+    "kernel-config",
+    "haskell-translator",
+    "ASpec-files",
+    "ASpec",
+    "AInvs",
+    "BaseRefine",
+    "Refine",
+    "ExecSpec",
+    "CParser",
+    "c-kernel",
+    "CKernel"
+  ],
+  "selector_order": [
+    "isabelle",
+    "Lib",
+    "kernel-config",
+    "haskell-translator",
+    "ASpec-files",
+    "ASpec",
+    "AInvs",
+    "BaseRefine",
+    "Refine",
+    "ExecSpec",
+    "CParser",
+    "c-kernel",
+    "CKernel",
+    "CSpec",
+    "CBaseRefine",
+    "CRefine"
+  ],
+  "sessions": {
+    "AInvs": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "ASpec": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "AsmRefine": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [
+        "AsmRefine.ArchSetup",
+        "AsmRefine.CommonOps",
+        "AsmRefine.GlobalsSwap"
+      ],
+      "disposition": "theories processed through another session",
+      "failure_markers": []
+    },
+    "AutoCorres": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "BaseRefine": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "Basics": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "CBaseRefine": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "CKernel": {
+      "build_finishes": [],
+      "build_starts": [
+        564
+      ],
+      "completed_theories": [],
+      "disposition": "started without observed finish",
+      "failure_markers": []
+    },
+    "CLib": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [
+        "CLib.CTranslationNICTA"
+      ],
+      "disposition": "theories processed through another session",
+      "failure_markers": []
+    },
+    "CParser": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "CRefine": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "CSpec": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "CorresK": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "Eisbach_Tools": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [
+        "Eisbach_Tools.Apply_Debug",
+        "Eisbach_Tools.Apply_Trace",
+        "Eisbach_Tools.Apply_Trace_Cmd",
+        "Eisbach_Tools.Eisbach_Methods",
+        "Eisbach_Tools.Local_Method",
+        "Eisbach_Tools.Rule_By_Method",
+        "Eisbach_Tools.Simp_No_Conditional",
+        "Eisbach_Tools.Subgoal_Methods",
+        "Eisbach_Tools.Trace_Schematic_Insts"
+      ],
+      "disposition": "theories processed through another session",
+      "failure_markers": []
+    },
+    "ExecSpec": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [
+        "ExecSpec.Kernel_Config",
+        "ExecSpec.MachineTypes",
+        "ExecSpec.Platform",
+        "ExecSpec.Setup_Locale"
+      ],
+      "disposition": "theories processed through another session",
+      "failure_markers": []
+    },
+    "HOL": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "HOL-Eisbach": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "HOL-Library": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [
+        "HOL-Library.Monad_Syntax"
+      ],
+      "disposition": "theories processed through another session",
+      "failure_markers": []
+    },
+    "HOL-Statespace": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "Lib": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [
+        "Lib.Clear_Named_Theorems",
+        "Lib.Defs",
+        "Lib.Eval_Bool",
+        "Lib.Extract_Conjunct",
+        "Lib.Find_Names",
+        "Lib.HaskellLib_H",
+        "Lib.Insulin",
+        "Lib.Lib",
+        "Lib.Locale_Abbrev",
+        "Lib.ML_Goal",
+        "Lib.Match_Abbreviation",
+        "Lib.More_Numeral_Type",
+        "Lib.NICTATools",
+        "Lib.Named_Eta",
+        "Lib.None_Top_Bot",
+        "Lib.Qualify",
+        "Lib.Repeat_Attribute",
+        "Lib.Requalify",
+        "Lib.ShowTypes",
+        "Lib.Sorted_Addrs",
+        "Lib.Time_Methods_Cmd",
+        "Lib.Try_Attribute",
+        "Lib.Value_Abbreviation",
+        "Lib.Value_Type"
+      ],
+      "disposition": "theories processed through another session",
+      "failure_markers": []
+    },
+    "ML_Utils": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [
+        "ML_Utils.TermPatternAntiquote"
+      ],
+      "disposition": "theories processed through another session",
+      "failure_markers": []
+    },
+    "Monads": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [
+        "Monads.Datatype_Schematic",
+        "Monads.Fun_Pred_Syntax",
+        "Monads.Less_Monad_Syntax",
+        "Monads.Monad_Lib",
+        "Monads.Nondet_Empty_Fail",
+        "Monads.Nondet_In_Monad",
+        "Monads.Nondet_Lemmas",
+        "Monads.Nondet_Monad",
+        "Monads.Nondet_No_Fail",
+        "Monads.Nondet_Reader_Option",
+        "Monads.Nondet_VCG",
+        "Monads.Reader_Option_Monad",
+        "Monads.Reader_Option_VCG",
+        "Monads.Strengthen",
+        "Monads.WP",
+        "Monads.WPC",
+        "Monads.WPFix",
+        "Monads.WPSimp",
+        "Monads.WP_Pre"
+      ],
+      "disposition": "theories processed through another session",
+      "failure_markers": []
+    },
+    "Refine": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "Simpl-VCG": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    },
+    "Word_Lib": {
+      "build_finishes": [],
+      "build_starts": [],
+      "completed_theories": [],
+      "disposition": "no execution observed",
+      "failure_markers": []
+    }
+  },
+  "source_declarations": {
+    "AInvs": {
+      "imports": [],
+      "line": 61,
+      "parent": "ASpec",
+      "root": "proof/ROOT"
+    },
+    "ASpec": {
+      "imports": [
+        "HOL-Library",
+        "Lib",
+        "ExecSpec"
+      ],
+      "line": 30,
+      "parent": "Word_Lib",
+      "root": "spec/ROOT"
+    },
+    "AsmRefine": {
+      "imports": [
+        "Word_Lib",
+        "Lib",
+        "CLib"
+      ],
+      "line": 9,
+      "parent": "CParser",
+      "root": "tools/asmrefine/ROOT"
+    },
+    "AutoCorres": {
+      "imports": [
+        "HOL-Eisbach",
+        "Monads"
+      ],
+      "line": 11,
+      "parent": "CParser",
+      "root": "tools/autocorres/ROOT"
+    },
+    "BaseRefine": {
+      "imports": [
+        "Lib",
+        "CorresK"
+      ],
+      "line": 53,
+      "parent": "AInvs",
+      "root": "proof/ROOT"
+    },
+    "Basics": {
+      "imports": [],
+      "line": 9,
+      "parent": "Word_Lib",
+      "root": "lib/Basics/ROOT"
+    },
+    "CBaseRefine": {
+      "imports": [
+        "CLib",
+        "Refine",
+        "AutoCorres"
+      ],
+      "line": 92,
+      "parent": "CSpec",
+      "root": "proof/ROOT"
+    },
+    "CKernel": {
+      "imports": [
+        "ExecSpec",
+        "CLib",
+        "AsmRefine"
+      ],
+      "line": 94,
+      "parent": "CParser",
+      "root": "spec/ROOT"
+    },
+    "CLib": {
+      "imports": [
+        "HOL-Library",
+        "HOL-Statespace",
+        "HOL-Eisbach",
+        "Simpl-VCG",
+        "Lib"
+      ],
+      "line": 79,
+      "parent": "CParser",
+      "root": "lib/ROOT"
+    },
+    "CParser": {
+      "imports": [
+        "HOL-Library",
+        "ML_Utils",
+        "Basics"
+      ],
+      "line": 15,
+      "parent": "Simpl-VCG",
+      "root": "tools/c-parser/ROOT"
+    },
+    "CRefine": {
+      "imports": [],
+      "line": 83,
+      "parent": "CBaseRefine",
+      "root": "proof/ROOT"
+    },
+    "CSpec": {
+      "imports": [],
+      "line": 82,
+      "parent": "CKernel",
+      "root": "spec/ROOT"
+    },
+    "CorresK": {
+      "imports": [
+        "ASpec",
+        "ExecSpec"
+      ],
+      "line": 98,
+      "parent": "Lib",
+      "root": "lib/ROOT"
+    },
+    "Eisbach_Tools": {
+      "imports": [
+        "HOL-Eisbach",
+        "ML_Utils"
+      ],
+      "line": 9,
+      "parent": "HOL",
+      "root": "lib/Eisbach_Tools/ROOT"
+    },
+    "ExecSpec": {
+      "imports": [
+        "Lib",
+        "HOL-Eisbach"
+      ],
+      "line": 64,
+      "parent": "Word_Lib",
+      "root": "spec/ROOT"
+    },
+    "Lib": {
+      "imports": [
+        "HOL-Library",
+        "Basics",
+        "Eisbach_Tools",
+        "ML_Utils",
+        "Monads"
+      ],
+      "line": 9,
+      "parent": "Word_Lib",
+      "root": "lib/ROOT"
+    },
+    "ML_Utils": {
+      "imports": [],
+      "line": 9,
+      "parent": "HOL",
+      "root": "lib/ML_Utils/ROOT"
+    },
+    "Monads": {
+      "imports": [
+        "HOL-Library",
+        "HOL-Eisbach",
+        "Eisbach_Tools",
+        "ML_Utils"
+      ],
+      "line": 9,
+      "parent": "HOL",
+      "root": "lib/Monads/ROOT"
+    },
+    "Refine": {
+      "imports": [
+        "Lib",
+        "CorresK",
+        "AInvs"
+      ],
+      "line": 29,
+      "parent": "BaseRefine",
+      "root": "proof/ROOT"
+    },
+    "Simpl-VCG": {
+      "imports": [
+        "HOL-Statespace"
+      ],
+      "line": 9,
+      "parent": "Word_Lib",
+      "root": "tools/c-parser/ROOT"
+    },
+    "Word_Lib": {
+      "imports": [
+        "HOL-Library",
+        "HOL-Eisbach"
+      ],
+      "line": 9,
+      "parent": "HOL",
+      "root": "lib/Word_Lib/ROOT"
+    }
+  },
+  "subject": {
+    "architecture": "X64/PC99",
+    "llmlang_base": "153976c60f209f761da543f3a8b7e3e3760287f9",
+    "pins": {
+      "Isabelle": {
+        "commit": "e64f55a6b7d0e803f73f13e346e7630f3f021dc8",
+        "image_manifest": "sha256:9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc",
+        "version": "Isabelle2025-2"
+      },
+      "l4v": {
+        "commit": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+        "tree": "c45e96ec979320e2f7d4cfed72d06ce54f23c2c8"
+      },
+      "seL4": {
+        "commit": "62e345c240a15671484530b4e6e069ce266c28d7",
+        "tree": "310d2be4b0a46ce5d6ba2fa4cc130ba8643f2241"
+      }
+    },
+    "protocol_commit": "1413dd321938d2116d93df7d56411e91563ae61e",
+    "study": "x64-m0-upstream-refinement/c3"
+  }
+}

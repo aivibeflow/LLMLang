@@ -1,0 +1,142 @@
+{
+  "guestJitMaterialization": {
+    "cranelift-speed": {
+      "max_ns": 170031775,
+      "median_ns": 165703240.5,
+      "min_ns": 161374706,
+      "n": 2
+    },
+    "llvm-orc-O3": {
+      "max_ns": 1329784095,
+      "median_ns": 1306113938,
+      "min_ns": 1282443781,
+      "n": 2
+    }
+  },
+  "guestWarm": {
+    "cranelift-speed": {
+      "max_ns": 845693577,
+      "median_ns": 763513667.5,
+      "min_ns": 681333758,
+      "n": 2
+    },
+    "gcc-cpp-debug-Og": {
+      "max_ns": 896532229,
+      "median_ns": 806752657,
+      "min_ns": 716973085,
+      "n": 2
+    },
+    "llvm-orc-O3": {
+      "max_ns": 787259960,
+      "median_ns": 695650770.5,
+      "min_ns": 604041581,
+      "n": 2
+    },
+    "rust-release-O3": {
+      "max_ns": 654816529,
+      "median_ns": 642430033.5,
+      "min_ns": 630043538,
+      "n": 2
+    },
+    "shared-llvm-debug-O0": {
+      "max_ns": 992296929,
+      "median_ns": 833038671,
+      "min_ns": 673780413,
+      "n": 2
+    },
+    "shared-llvm-release-O3": {
+      "max_ns": 704784845,
+      "median_ns": 644361744.5,
+      "min_ns": 583938644,
+      "n": 2
+    }
+  },
+  "nativeAotPreparation": {
+    "gcc-cpp-debug-Og": {
+      "max_ns": 84507675,
+      "median_ns": 72700594.5,
+      "min_ns": 60893514,
+      "n": 2
+    },
+    "rust-release-O3": {
+      "max_ns": 98387103,
+      "median_ns": 71639382,
+      "min_ns": 44891661,
+      "n": 2
+    },
+    "shared-llvm-debug-O0": {
+      "max_ns": 82620888,
+      "median_ns": 78658162,
+      "min_ns": 74695436,
+      "n": 2
+    },
+    "shared-llvm-release-O3": {
+      "max_ns": 129299100,
+      "median_ns": 109140184,
+      "min_ns": 88981268,
+      "n": 2
+    }
+  },
+  "nativeOrcInner": {
+    "max_ns": 73039194,
+    "median_ns": 11461674.5,
+    "min_ns": 8921089,
+    "n": 10
+  },
+  "nativeProcess": {
+    "cranelift-speed": {
+      "max_ns": 26411755,
+      "median_ns": 17612476,
+      "min_ns": 10766221,
+      "n": 10
+    },
+    "gcc-cpp-debug-Og": {
+      "max_ns": 18260370,
+      "median_ns": 7986034.5,
+      "min_ns": 5230093,
+      "n": 10
+    },
+    "llvm-orc-O3": {
+      "max_ns": 151653460,
+      "median_ns": 48858746,
+      "min_ns": 35144153,
+      "n": 10
+    },
+    "rust-release-O3": {
+      "max_ns": 8405643,
+      "median_ns": 7371215,
+      "min_ns": 5591200,
+      "n": 10
+    },
+    "shared-llvm-debug-O0": {
+      "max_ns": 13249762,
+      "median_ns": 7574052,
+      "min_ns": 4815066,
+      "n": 10
+    },
+    "shared-llvm-release-O3": {
+      "max_ns": 8392434,
+      "median_ns": 7440526,
+      "min_ns": 5047221,
+      "n": 10
+    }
+  },
+  "statuses": {
+    "37": {
+      "guest-cranelift": 0,
+      "guest-separate": 0,
+      "guest-shared": 0,
+      "native": 0,
+      "orc-origins": 0,
+      "origin-refresh": 0
+    },
+    "91": {
+      "guest-cranelift": 0,
+      "guest-separate": 0,
+      "guest-shared": 0,
+      "native": 0,
+      "orc-origins": 0,
+      "origin-refresh": 0
+    }
+  }
+}

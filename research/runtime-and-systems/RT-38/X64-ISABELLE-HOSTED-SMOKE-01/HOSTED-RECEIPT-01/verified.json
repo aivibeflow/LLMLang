@@ -1,0 +1,108 @@
+{
+  "archive": {
+    "id": 17352118361,
+    "members": {
+      "host.log": {
+        "bytes": 4080,
+        "sha256": "0a9d434c94b2e55a596adcb8dbbc404b1d0b848a5933186bffba425c0b4b8e53"
+      },
+      "image-inspect.json": {
+        "bytes": 3213,
+        "sha256": "6aae804fb48a9e40c426312b298cf3978277600522a39a8aade776fb6ae4b8fe"
+      },
+      "proof.log": {
+        "bytes": 2099,
+        "sha256": "b06fc54cb9b55bbc249e86eea661b8ee183e9409fb822331bc7af49df9a702c7"
+      }
+    },
+    "status": "digest_verified",
+    "zip_bytes": 3612,
+    "zip_sha256": "sha256:4c84f5b9ead0a7eaad74334aee2a0e9cbf818d7dbcfaa87df7caf7bf6346f301"
+  },
+  "classification": "qualified_smoke",
+  "full_x64_refinement_checked": false,
+  "job_conclusion": "success",
+  "job_elapsed_seconds": 59,
+  "job_id": 156109240359,
+  "observations": {
+    "checkout": "3d06989f8f86a5c6d9a2451547894b5357827a27",
+    "docker_root_available_delta_bytes": 3873284096,
+    "host_runner": "Linux/X64",
+    "image": {
+      "config": "sha256:56809f7a384ef4164595061efd2899665ec5a57ada526dd8b0813b25eda70d77",
+      "docker_manifest_observed": "sha256:9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc",
+      "platform": "linux/amd64",
+      "shortcut_environment_entries_in_image": 0,
+      "status": "checked",
+      "user": "isabelle"
+    },
+    "post_pull_guard": "checked",
+    "post_pull_samples": [
+      {
+        "available_bytes": 90650238976,
+        "path": "/var/lib/docker",
+        "required_bytes": 268435456
+      },
+      {
+        "available_bytes": 90650238976,
+        "path": "/var/lib/containerd",
+        "required_bytes": 268435456
+      },
+      {
+        "available_bytes": 90650238976,
+        "path": "/home/runner/work/_temp/rt38-isabelle-smoke",
+        "required_bytes": 268435456
+      }
+    ],
+    "pre_pull_guard": "checked",
+    "pre_pull_samples": [
+      {
+        "available_bytes": 94523523072,
+        "path": "/var/lib/docker",
+        "required_bytes": 8589934592
+      },
+      {
+        "available_bytes": 94523523072,
+        "path": "/var/lib/containerd",
+        "required_bytes": 8589934592
+      },
+      {
+        "available_bytes": 94523523072,
+        "path": "/home/runner/work/_temp/rt38-isabelle-smoke",
+        "required_bytes": 268435456
+      }
+    ],
+    "proof": {
+      "build_options_reported_empty_sessions": 2,
+      "effective_quick_and_dirty": "false",
+      "effective_skip_proofs": "false",
+      "heap_paths": {
+        "system_heaps": "/home/isabelle/Isabelle/heaps",
+        "user": "/tmp/llmlang-isabelle-home.IzRqooZO/.isabelle",
+        "user_heaps": "/tmp/llmlang-isabelle-home.IzRqooZO/.isabelle/heaps"
+      },
+      "invalid_false_goal_checked": true,
+      "invalid_session_exit": "1",
+      "status": "qualified",
+      "valid_session_checked": true,
+      "valid_session_exit": "0",
+      "version": "Isabelle2025-2"
+    }
+  },
+  "qualification_step_elapsed_seconds": 50,
+  "run_conclusion": "success",
+  "run_id": 50592483586,
+  "run_status": "completed",
+  "sources": {
+    "checked_sources": 10,
+    "head": "3d06989f8f86a5c6d9a2451547894b5357827a27",
+    "parent": "c16e99a3ee56942bc41c84a97d1584f3ba864fbd",
+    "request_change": "A"
+  },
+  "steps": {
+    "Check for a requested smoke run": "success",
+    "Check out the exact selected revision": "success",
+    "Qualify the pinned Isabelle workbench": "success",
+    "Upload qualification receipt": "success"
+  }
+}

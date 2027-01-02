@@ -1,0 +1,12 @@
+{
+  "experiment": "ARCHIVE-ACTION-IDENTITY-01",
+  "registry_study": "build-action-authority",
+  "criterion": "c2",
+  "baseline": "6b5302ce55425fd1a172938040e2d907486f6428",
+  "target": "linux-x86_64 hosted C shared library with ordinary O3 build requests",
+  "fixture": "A: nonnegative 11 and negative 17. B: nonnegative 29 and negative 17. Both intentionally provisioned fixture providers use one static archive basename and exact int-to-int declaration. C-input observations are -53, 0 and 61.",
+  "comparison": "One exact published/imported package with the same native source, function ABI, target, and logical import declaration; archive A, exact A repeat, A with unselected archive present, B, separate clean B, restored A, and absent selected archive. No product artifact is retained between successful requests. Keep one actual C shared library at a time.",
+  "predictions": "Every successful ordinary request recompiles. Selected archive change alters exact derived action identity, ELF and nonnegative outputs. Unselected provision does not change derived action or ELF. Warm B matches independent clean B in all delivered bytes. A repeats and restoration agree. The ordinary missing archive control refuses before rustc and yields no artifact.",
+  "falsifiers": "Mismatched package or import declaration, wrong independently predicted C results, changed unselected-archive result, missing-archive publication, inconsistent clean and warmed B outputs, or divergent generated source outside declared path stable controls.",
+  "limits": "Legitimate authored fixture and authorized local provision only. No cache integration, remote trust framework, generated code mutation, foreign proof, race, unauthenticated substitution, or real-world attack."
+}

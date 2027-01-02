@@ -1,0 +1,23 @@
+{
+  "id": "RT-38-X64-SECURITY-SCOPE-01",
+  "baseline": "caca483f3b6f4c827556fcd5c0e981ccb2e6c29e",
+  "upstream_l4v": "12c300e75bb0ca0c82f76496fafacd7e614c0aba",
+  "scope": "Official source, registered ROOT sessions and regression-selector behavior. No Isabelle execution or kernel policy proof.",
+  "criteria": {
+    "C1": {
+      "test": "Resolve architecture-dependent theory paths at the registered Access, InfoFlow and InfoFlowC entry points using the exact Git tree.",
+      "expected": "The required platform files resolve for ARM, AARCH64 and RISCV64. At least one required file is absent for X64.",
+      "falsifier": "An exact X64 source closure satisfies all sampled entry paths, or a positive comparator lacks a sampled path."
+    },
+    "C2": {
+      "test": "Compare the unmodified upstream selector's dry run for four named policy tests with an independent XML dependency closure.",
+      "expected": "ARM, AARCH64 and RISCV64 select the four policy targets plus their prerequisites. X64 knows the names, but refuses their explicit selection through the Access exclusion.",
+      "falsifier": "A selector and XML disagree on the included prerequisites or the transitive removal set, or default X64 selection accepts the required policy chain."
+    },
+    "C3": {
+      "test": "Pin the access-control and information-flow theorem premises and check scope against the verified-configurations documentation and archived CI.",
+      "expected": "Source declarations and X64 CI metadata supply no independently checked X64 policy theorem or M3 binary-policy relation.",
+      "falsifier": "A matched X64 theorem object is recovered with the exact scope and a checked policy relation carried through to the admitted binary."
+    }
+  }
+}

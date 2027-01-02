@@ -1,0 +1,35 @@
+{
+  "study_id": "RT13-REPOSITORY-LLVM-WORKLOADS-01",
+  "registry_anchor": "llvm-workload-coverage.c3",
+  "question": "Which stable shipped examples and generated arithmetic boundaries currently execute under pinned LLVM-backed native routes, with independently reproducer-checked outcomes and measured O0/O3 scope?",
+  "cohort": {
+    "shipped": ["draft/examples/0001-hello-world", "draft/examples/0003-calculator"],
+    "dependencies": ["draft/packages/builtin", "draft/packages/syscalls", "draft/packages/darwin_io", "draft/packages/stdlib"],
+    "generated_boundary_families": ["checked_sadd", "checked_sdiv"],
+    "comparison_levels": [0, 3],
+    "trials_per_cell": 3,
+    "schedule_seed": 6903
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "test": "Pin exact tracked file sets and bytes of the two shipped packages, their dependencies and task contracts; preserve the actual imported snapshot and original source.",
+      "falsifier": "A regenerated lookalike, mutable unchecked input or unmatched package snapshot replaces the repository source."
+    },
+    {
+      "id": "C2",
+      "test": "Check exact stdout, stderr and exit outcome for all fixed shipped cases at O0/O3, and complete all cases from the existing independently evaluated addition and division boundary corpora through direct LLVM AOT at both levels.",
+      "falsifier": "A recorded positive disagrees with its independent process or value/slot/trace oracle."
+    },
+    {
+      "id": "C3",
+      "test": "Repeat paired O0/O3 builds and process executions on one host with tool, target and flag receipts, artifact hashes and sizes, raw timing units, and observed spread; retain the distinct Toolchain API and direct AOT boundaries.",
+      "falsifier": "A timing report conflates phases, omits denominators, or interprets the two workload shapes as an equivalent-route speed comparison."
+    },
+    {
+      "id": "C4",
+      "test": "Try the normal Toolchain build on these exact repository subjects with an experimental LLVM or ORC selector, and classify the measured supported and refused lanes separately from archived ORC observations.",
+      "falsifier": "A failed selection, archived comparison or ordinary Rust-to-LLVM compile is described as production direct-LLVM or ORC source support."
+    }
+  ]
+}

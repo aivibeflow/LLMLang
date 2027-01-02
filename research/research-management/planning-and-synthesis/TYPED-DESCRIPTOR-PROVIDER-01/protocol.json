@@ -1,0 +1,23 @@
+{
+  "experiment": "TYPED-DESCRIPTOR-PROVIDER-01",
+  "study": "synthesis-vector-compatibility",
+  "criterion": "c2",
+  "baseline": "4139b8bb9990b3cca1e070e4db15549f38045236",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Do an ordinary LLMLang noncopyable consuming owner and its exact native adapter preserve the existing descriptor lifecycle workload, and does replacing the duplicate provider narrow which target observations can compose?",
+  "workload": "Reuse the exact C case program and original observable slots, lengths and input shapes from DESCRIPTOR-RENUMBER-INTERACTIONS-01. On Linux x86-64, replace only the workload transfer interface with an export of the ordinary LLMLang package. Retain two actual Linux provider alternatives, POSIX dup2 and Linux dup3 with zero flags, and two modes, duplicate and serial move.",
+  "typed_boundary": "The C workload hands a successful distinct move's source slot to a noncopyable LLMLang record. The sole consuming function clears that record before explicitly closing the slot. Duplicate, refused transfer and same-slot success keep the old slot in the caller's custody. Record construction is behind successful duplication and explicit distinct slot checks. Foreign file descriptor validity and kernel effects are observed.",
+  "controls": [
+    "Independently derive exact event and position effects, including same-slot success for dup2 versus EINVAL from dup3 without creating or consuming an owner, and unchanged contents.",
+    "The same ordinary authoring attempt to use a moved owner twice must be refused. No unsafe memory, concurrency, unrelated file or unauthorized descriptor is used.",
+    "Compare both optimized builds, both modes and each provider using exact source, provider, publication and native import identities. Reuse archived WASI observation only for overlap where the normalized lifetime requirements agree. Report unsupported typed WASI binding as a gap."
+  ],
+  "falsifiers": [
+    "An accepted typed transfer does not preserve the source description offset, closes the wrong slot, closes a source on refused duplication, or emits any unaccounted cleanup invocation.",
+    "The ordinary type checker accepts moving the same owner twice.",
+    "Exact provider metadata does not match the ordinary artifact's selected imports or an unsupported target is passed off as a native portable route."
+  ],
+  "limits": "Finite local Linux x86-64 serial regular-file workloads and archived WASI profiles. No multi-thread atomicity, typed WASI implementation, external authorities, general kernel proof, production changes or policy adoption.",
+  "seeds": [37, 91]
+}

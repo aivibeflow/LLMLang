@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/workspace/os02-pair-frozen/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-PAIR-01/audit.py", line 80, in <module>
+    audit(Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]).resolve(), Path(sys.argv[4]).resolve())
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/os02-pair-frozen/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-PAIR-01/audit.py", line 75, in audit
+    controls(lines)
+    ~~~~~~~~^^^^^^^
+  File "/workspace/os02-pair-frozen/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-PAIR-01/audit.py", line 53, in controls
+    require(row[6] == "10", row)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/os02-pair-frozen/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-PAIR-01/prepare.py", line 18, in require
+    raise ValueError(detail)
+ValueError: ['\x1b[0m\x1b[1m<<\x1b[0m\x1b[32mseL4(CPU', '0)\x1b[0m\x1b[1m', '[decodeUntypedInvocation/204', 'T0xffffff80bc24e400', '"39"', '@436a23]:', 'Untyped', 'Retype:', 'Insufficient', 'memory', '(1', '*', '4096', 'bytes', 'needed,', '0', 'bytes', 'available).>>\x1b[0m']

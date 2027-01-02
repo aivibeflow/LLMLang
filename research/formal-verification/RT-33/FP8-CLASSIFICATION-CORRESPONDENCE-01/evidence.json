@@ -1,0 +1,470 @@
+{
+  "edition": "2.5.8.1.1",
+  "fixtures": {
+    "fp8_e4m3fn_e4m3fn": {
+      "capture": {
+        "file": "fp8_e4m3fn_e4m3fn.smt2",
+        "sha256": "72a7089da5fe7fbd5587923d5dab4be406aea71f5268090ec33029a66500801c"
+      },
+      "checks": {
+        "body_conformance": {
+          "contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "implementation_hash": "d4b462fd1b919ac2304b1d6623446bdc4d748b6d7108a6cbd7886240533a33de",
+          "kind": "body_conformance",
+          "provided_contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "status": "VERIFIED"
+        },
+        "public_refinement": {
+          "contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "implementation_hash": "d4b462fd1b919ac2304b1d6623446bdc4d748b6d7108a6cbd7886240533a33de",
+          "interface_hash": "15a710bac20864a1868295a74868317ae2280d431a5c99e50bb763f9f1e8faaa",
+          "kind": "public_refinement",
+          "provided_contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "status": "VERIFIED"
+        }
+      },
+      "provider_identities": {
+        "api": "15a710bac20864a1868295a74868317ae2280d431a5c99e50bb763f9f1e8faaa",
+        "provided": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+        "provider": "d4b462fd1b919ac2304b1d6623446bdc4d748b6d7108a6cbd7886240533a33de"
+      },
+      "publication": {
+        "bindings": [
+          {
+            "arch": "x86_64",
+            "implHash": "d4b462fd1b919ac2304b1d6623446bdc4d748b6d7108a6cbd7886240533a33de",
+            "interfaceHash": "15a710bac20864a1868295a74868317ae2280d431a5c99e50bb763f9f1e8faaa",
+            "os": "",
+            "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+          },
+          {
+            "arch": "",
+            "implHash": "c44bd809955738a4802764c1264237f13c2c0d02b0e38315d74cd14116d6353b",
+            "interfaceHash": "ce28ba1fd28e479872f467e71bb47af3afa964074cd846ca84590f1386c7bf20",
+            "os": "",
+            "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+          }
+        ],
+        "bridge": {
+          "body": "{ fp8_e4m3fn_e4m3fn::api(bitcast::<U8, F8E4M3FN>(value)) }",
+          "impl_hash": "c44bd809955738a4802764c1264237f13c2c0d02b0e38315d74cd14116d6353b",
+          "resource_content_hash": "dd2cbb98d0c3e168e966481dcab72bede5b94a1ce436222b5db09b3f831528d4"
+        },
+        "bridge_checks": [
+          {
+            "bound_premises": [
+              [
+                "d4b462fd1b919ac2304b1d6623446bdc4d748b6d7108a6cbd7886240533a33de",
+                "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+                "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991"
+              ]
+            ],
+            "contract_hash": "301eefe9adea291ba01bff91600a3a680b2dbd2c015f1403d25b97ef87321e34",
+            "implementation_hash": "c44bd809955738a4802764c1264237f13c2c0d02b0e38315d74cd14116d6353b",
+            "kind": "body_conformance",
+            "provided_contract_hash": "301eefe9adea291ba01bff91600a3a680b2dbd2c015f1403d25b97ef87321e34",
+            "status": "VERIFIED",
+            "summarized_bodies": {
+              "d4b462fd1b919ac2304b1d6623446bdc4d748b6d7108a6cbd7886240533a33de": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991"
+            }
+          },
+          {
+            "contract_hash": "301eefe9adea291ba01bff91600a3a680b2dbd2c015f1403d25b97ef87321e34",
+            "implementation_hash": "c44bd809955738a4802764c1264237f13c2c0d02b0e38315d74cd14116d6353b",
+            "interface_hash": "ce28ba1fd28e479872f467e71bb47af3afa964074cd846ca84590f1386c7bf20",
+            "kind": "public_refinement",
+            "provided_contract_hash": "301eefe9adea291ba01bff91600a3a680b2dbd2c015f1403d25b97ef87321e34",
+            "status": "VERIFIED"
+          }
+        ],
+        "optimized": {
+          "0": {
+            "artifact_bytes": 3550760,
+            "artifact_sha256": "3e093217b469507581584df8c9f2c9fc6c4298ea6bb5642eb7240472e305f288",
+            "calls": 256,
+            "native_table_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002"
+          },
+          "3": {
+            "artifact_bytes": 3550264,
+            "artifact_sha256": "b7d9594c62540df84722812bbe995630ccf61efc816751eaaca148ac94c33300",
+            "calls": 256,
+            "native_table_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002"
+          }
+        }
+      },
+      "reference_counts": {
+        "0": 254,
+        "2": 2
+      },
+      "reference_table_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002",
+      "source": {
+        "body": "{ let raw = bitcast::<F8E4M3FN, U8>(value); if (raw & 0x7fu8) == 0x7fu8 { 2u8 } else { 0u8 } }",
+        "classifier": "e4m3fn",
+        "format": "F8E4M3FN",
+        "impl_hash": "d4b462fd1b919ac2304b1d6623446bdc4d748b6d7108a6cbd7886240533a33de",
+        "resource_content_hash": "e5563289a8aa099a16f454ea2582795a1a9623f3717cad8310974b9e0eb1e482"
+      },
+      "source_counterexamples": {},
+      "wire": {
+        "body_ground_checks_per_solver": 256,
+        "cvc5_default_refusal": null,
+        "cvc5_mode": "default",
+        "ground_output_sha256": {
+          "cvc5": "7fd881b10b6f5ea167bf6a0d1ff672dcbbc4914e59b8ecb2d11bf2573a63ffe6",
+          "z3": "7fd881b10b6f5ea167bf6a0d1ff672dcbbc4914e59b8ecb2d11bf2573a63ffe6"
+        },
+        "live_checks": {
+          "body_domain": "sat",
+          "body_violation": "unsat",
+          "precondition_violation": "unsat",
+          "provider_domain": "sat",
+          "refinement_projection": "unsat"
+        }
+      }
+    },
+    "fp8_e4m3fn_e5m2": {
+      "capture": {
+        "file": "fp8_e4m3fn_e5m2.smt2",
+        "sha256": "a653690f9e8c996e7cd3bdd9f6e2f634a84e24dbb81ae9c5f65c7fb68fbb6a98"
+      },
+      "checks": {
+        "body_conformance": {
+          "contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "counterexample": {
+            "result": {
+              "bits": "0x01",
+              "type": "U8"
+            },
+            "value": {
+              "bits": "0x7c",
+              "type": "F8E4M3FN"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "dcf498f9466cbed2d8d7def59fe379dbc9bd817ebc18ba8be535649d5b24455c",
+          "kind": "body_conformance",
+          "predicate": "(is_finite(value) and result == 0) or (not is_finite(value) and not is_nan(value) and result == 1) or (is_nan(value) and result == 2)",
+          "provided_contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "rule_hash": "15c69d02f68a6ed5e689626220da0fca5fd75cf01cb4c02af80a857ba2db0abf",
+          "status": "REJECTED"
+        },
+        "public_refinement": {
+          "contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "implementation_hash": "dcf498f9466cbed2d8d7def59fe379dbc9bd817ebc18ba8be535649d5b24455c",
+          "interface_hash": "2b2ebef5052878ce058afa7b65e5e92d3a876925679fbc2a1c9f418b96aacb0b",
+          "kind": "public_refinement",
+          "provided_contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "status": "VERIFIED"
+        }
+      },
+      "provider_identities": {
+        "api": "2b2ebef5052878ce058afa7b65e5e92d3a876925679fbc2a1c9f418b96aacb0b",
+        "provided": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+        "provider": "dcf498f9466cbed2d8d7def59fe379dbc9bd817ebc18ba8be535649d5b24455c"
+      },
+      "publication": {
+        "disposition": "VerificationFailed"
+      },
+      "reference_counts": {
+        "0": 254,
+        "2": 2
+      },
+      "reference_table_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002",
+      "source": {
+        "body": "{ let raw = bitcast::<F8E4M3FN, U8>(value); if (raw & 0x7cu8) != 0x7cu8 { 0u8 } else if (raw & 0x03u8) == 0u8 { 1u8 } else { 2u8 } }",
+        "classifier": "e5m2",
+        "format": "F8E4M3FN",
+        "impl_hash": "dcf498f9466cbed2d8d7def59fe379dbc9bd817ebc18ba8be535649d5b24455c",
+        "resource_content_hash": "92eb234b6cafcb56cb9fa84cb031898b7b8ff939c6f6c59f9f138b72b95ec24c"
+      },
+      "source_counterexamples": {
+        "7c": {
+          "body": 1,
+          "expected": 0
+        },
+        "7d": {
+          "body": 2,
+          "expected": 0
+        },
+        "7e": {
+          "body": 2,
+          "expected": 0
+        },
+        "fc": {
+          "body": 1,
+          "expected": 0
+        },
+        "fd": {
+          "body": 2,
+          "expected": 0
+        },
+        "fe": {
+          "body": 2,
+          "expected": 0
+        }
+      },
+      "wire": {
+        "body_ground_checks_per_solver": 256,
+        "cvc5_default_refusal": null,
+        "cvc5_mode": "default",
+        "ground_output_sha256": {
+          "cvc5": "902c21fda57c42381546007a8fab2dc212e7811668cb8a7ca8a274cbe1584d68",
+          "z3": "902c21fda57c42381546007a8fab2dc212e7811668cb8a7ca8a274cbe1584d68"
+        },
+        "live_checks": {
+          "body_domain": "sat",
+          "body_violation": "sat",
+          "precondition_violation": "unsat",
+          "provider_domain": "sat",
+          "refinement_projection": "unsat"
+        }
+      }
+    },
+    "fp8_e5m2_e4m3fn": {
+      "capture": {
+        "file": "fp8_e5m2_e4m3fn.smt2",
+        "sha256": "eef1cc612303e00fc71612da86f0253fdcea8ef1f0840aa9c63473053a872eb5"
+      },
+      "checks": {
+        "body_conformance": {
+          "contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "counterexample": {
+            "result": {
+              "bits": "0x00",
+              "type": "U8"
+            },
+            "value": {
+              "bits": "0x7d",
+              "type": "F8E5M2"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "abc088b1d07a113c4faa7867b04fc5b9cc2916174778cb8f58c8ac2fd389cbb4",
+          "kind": "body_conformance",
+          "predicate": "(is_finite(value) and result == 0) or (not is_finite(value) and not is_nan(value) and result == 1) or (is_nan(value) and result == 2)",
+          "provided_contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "rule_hash": "15c69d02f68a6ed5e689626220da0fca5fd75cf01cb4c02af80a857ba2db0abf",
+          "status": "REJECTED"
+        },
+        "public_refinement": {
+          "contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "implementation_hash": "abc088b1d07a113c4faa7867b04fc5b9cc2916174778cb8f58c8ac2fd389cbb4",
+          "interface_hash": "f99f8631d1da70a9e8fd919c13f1ceda6eed4869408772b95a5e56f589768797",
+          "kind": "public_refinement",
+          "provided_contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "status": "VERIFIED"
+        }
+      },
+      "provider_identities": {
+        "api": "f99f8631d1da70a9e8fd919c13f1ceda6eed4869408772b95a5e56f589768797",
+        "provided": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+        "provider": "abc088b1d07a113c4faa7867b04fc5b9cc2916174778cb8f58c8ac2fd389cbb4"
+      },
+      "publication": {
+        "disposition": "VerificationFailed"
+      },
+      "reference_counts": {
+        "0": 248,
+        "1": 2,
+        "2": 6
+      },
+      "reference_table_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010202020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001020202",
+      "source": {
+        "body": "{ let raw = bitcast::<F8E5M2, U8>(value); if (raw & 0x7fu8) == 0x7fu8 { 2u8 } else { 0u8 } }",
+        "classifier": "e4m3fn",
+        "format": "F8E5M2",
+        "impl_hash": "abc088b1d07a113c4faa7867b04fc5b9cc2916174778cb8f58c8ac2fd389cbb4",
+        "resource_content_hash": "b8bc93cccc9730cf666c7b22ed3b2f1afb7ac9c72c7b4dfbf7332746775d04b3"
+      },
+      "source_counterexamples": {
+        "7c": {
+          "body": 0,
+          "expected": 1
+        },
+        "7d": {
+          "body": 0,
+          "expected": 2
+        },
+        "7e": {
+          "body": 0,
+          "expected": 2
+        },
+        "fc": {
+          "body": 0,
+          "expected": 1
+        },
+        "fd": {
+          "body": 0,
+          "expected": 2
+        },
+        "fe": {
+          "body": 0,
+          "expected": 2
+        }
+      },
+      "wire": {
+        "body_ground_checks_per_solver": 256,
+        "cvc5_default_refusal": "(error \"FP term ((_ to_fp 5 3) v0) with type whose size is 5/3 is not supported, only Float32 (8/24) or Float64 (11/53) types are supported in default mode. Try the experimental solver via --fp-exp. Note: There are known issues with the experimental solver, use at your own risk.\")",
+        "cvc5_mode": "experimental_fp",
+        "ground_output_sha256": {
+          "cvc5": "902c21fda57c42381546007a8fab2dc212e7811668cb8a7ca8a274cbe1584d68",
+          "z3": "902c21fda57c42381546007a8fab2dc212e7811668cb8a7ca8a274cbe1584d68"
+        },
+        "live_checks": {
+          "body_domain": "sat",
+          "body_violation": "sat",
+          "precondition_violation": "unsat",
+          "provider_domain": "sat",
+          "refinement_projection": "unsat"
+        }
+      }
+    },
+    "fp8_e5m2_e5m2": {
+      "capture": {
+        "file": "fp8_e5m2_e5m2.smt2",
+        "sha256": "acda6384cd0b772f13f99f7cc1c871571d8200255e595ac2c20edf4d6ed31ace"
+      },
+      "checks": {
+        "body_conformance": {
+          "contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "implementation_hash": "047ab6895c20fa4d0e39b7a11bb08df6727f83f4db0e179b0f8b95c01188f9fe",
+          "kind": "body_conformance",
+          "provided_contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "status": "VERIFIED"
+        },
+        "public_refinement": {
+          "contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "implementation_hash": "047ab6895c20fa4d0e39b7a11bb08df6727f83f4db0e179b0f8b95c01188f9fe",
+          "interface_hash": "a823cee85d1a82dd08e5ed9192b9e64658f7d4937165950480ee585c6081955c",
+          "kind": "public_refinement",
+          "provided_contract_hash": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+          "status": "VERIFIED"
+        }
+      },
+      "provider_identities": {
+        "api": "a823cee85d1a82dd08e5ed9192b9e64658f7d4937165950480ee585c6081955c",
+        "provided": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+        "provider": "047ab6895c20fa4d0e39b7a11bb08df6727f83f4db0e179b0f8b95c01188f9fe"
+      },
+      "publication": {
+        "bindings": [
+          {
+            "arch": "x86_64",
+            "implHash": "047ab6895c20fa4d0e39b7a11bb08df6727f83f4db0e179b0f8b95c01188f9fe",
+            "interfaceHash": "a823cee85d1a82dd08e5ed9192b9e64658f7d4937165950480ee585c6081955c",
+            "os": "",
+            "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+          },
+          {
+            "arch": "",
+            "implHash": "06cc56d20331d2c1aa8c422ab9fa2a85413bdde333899cde2fc575822cff175f",
+            "interfaceHash": "aad824c7fe1d3bea00019ffbf99220d80abfac5c602057d09d478306d1c258f3",
+            "os": "",
+            "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+          }
+        ],
+        "bridge": {
+          "body": "{ fp8_e5m2_e5m2::api(bitcast::<U8, F8E5M2>(value)) }",
+          "impl_hash": "06cc56d20331d2c1aa8c422ab9fa2a85413bdde333899cde2fc575822cff175f",
+          "resource_content_hash": "081511943a541f0ccb873df5b470871ee1abc8f6c039a1070e1b85d84cce291a"
+        },
+        "bridge_checks": [
+          {
+            "bound_premises": [
+              [
+                "047ab6895c20fa4d0e39b7a11bb08df6727f83f4db0e179b0f8b95c01188f9fe",
+                "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991",
+                "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991"
+              ]
+            ],
+            "contract_hash": "301eefe9adea291ba01bff91600a3a680b2dbd2c015f1403d25b97ef87321e34",
+            "implementation_hash": "06cc56d20331d2c1aa8c422ab9fa2a85413bdde333899cde2fc575822cff175f",
+            "kind": "body_conformance",
+            "provided_contract_hash": "301eefe9adea291ba01bff91600a3a680b2dbd2c015f1403d25b97ef87321e34",
+            "status": "VERIFIED",
+            "summarized_bodies": {
+              "047ab6895c20fa4d0e39b7a11bb08df6727f83f4db0e179b0f8b95c01188f9fe": "0cae02644d6c7edbb112cea9e9e6fe09980641124f393e45f7fb4f1c89bed991"
+            }
+          },
+          {
+            "contract_hash": "301eefe9adea291ba01bff91600a3a680b2dbd2c015f1403d25b97ef87321e34",
+            "implementation_hash": "06cc56d20331d2c1aa8c422ab9fa2a85413bdde333899cde2fc575822cff175f",
+            "interface_hash": "aad824c7fe1d3bea00019ffbf99220d80abfac5c602057d09d478306d1c258f3",
+            "kind": "public_refinement",
+            "provided_contract_hash": "301eefe9adea291ba01bff91600a3a680b2dbd2c015f1403d25b97ef87321e34",
+            "status": "VERIFIED"
+          }
+        ],
+        "optimized": {
+          "0": {
+            "artifact_bytes": 3550760,
+            "artifact_sha256": "c73d06cfd75719f71678e2caa8a15e00ac946c206ecb962000b8a9000232070d",
+            "calls": 256,
+            "native_table_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010202020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001020202"
+          },
+          "3": {
+            "artifact_bytes": 3550264,
+            "artifact_sha256": "59a25ecfa38caf0badc674e657cafb8997086897efc22da2b9601aa1cf84d71b",
+            "calls": 256,
+            "native_table_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010202020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001020202"
+          }
+        }
+      },
+      "reference_counts": {
+        "0": 248,
+        "1": 2,
+        "2": 6
+      },
+      "reference_table_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010202020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001020202",
+      "source": {
+        "body": "{ let raw = bitcast::<F8E5M2, U8>(value); if (raw & 0x7cu8) != 0x7cu8 { 0u8 } else if (raw & 0x03u8) == 0u8 { 1u8 } else { 2u8 } }",
+        "classifier": "e5m2",
+        "format": "F8E5M2",
+        "impl_hash": "047ab6895c20fa4d0e39b7a11bb08df6727f83f4db0e179b0f8b95c01188f9fe",
+        "resource_content_hash": "8487658ead29b2566311bd0b17dd3c4b0a0744c50e432b0c299aa504cfbefefa"
+      },
+      "source_counterexamples": {},
+      "wire": {
+        "body_ground_checks_per_solver": 256,
+        "cvc5_default_refusal": "(error \"FP term ((_ to_fp 5 3) v0) with type whose size is 5/3 is not supported, only Float32 (8/24) or Float64 (11/53) types are supported in default mode. Try the experimental solver via --fp-exp. Note: There are known issues with the experimental solver, use at your own risk.\")",
+        "cvc5_mode": "experimental_fp",
+        "ground_output_sha256": {
+          "cvc5": "7fd881b10b6f5ea167bf6a0d1ff672dcbbc4914e59b8ecb2d11bf2573a63ffe6",
+          "z3": "7fd881b10b6f5ea167bf6a0d1ff672dcbbc4914e59b8ecb2d11bf2573a63ffe6"
+        },
+        "live_checks": {
+          "body_domain": "sat",
+          "body_violation": "unsat",
+          "precondition_violation": "unsat",
+          "provider_domain": "sat",
+          "refinement_projection": "unsat"
+        }
+      }
+    }
+  },
+  "machine": "x86_64",
+  "provider_and_public_predicate": "(is_finite(value) and result == 0) or (not is_finite(value) and not is_nan(value) and result == 1) or (is_nan(value) and result == 2)",
+  "python": "3.12.14",
+  "server_source_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "source_sha256": {
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/src/server/float_verification.rs": "73d48e31c969b75fefb05647626681d668eb8b9dca709d850536d55e568ed01e",
+    "draft/src/server/floating_body.rs": "02b6c02e438d11aa7b2da3acbd30276b6cd5938f4fce744398d42c645f825e9b",
+    "draft/src/server/floating_native.rs": "18056e98132c7f7dcd422bb86c216d0a0f1a783349aaa0e3f94c792badc13796",
+    "draft/src/server/floating_terms.rs": "6b789591ee9f3b4d7a50686458ac1690776d47f6833776ad0dac438c768cbed0",
+    "draft/src/server/native_small_float.rs": "8a3fc3cf8d5e995287391df4d44913201e3f33bdff7592d77afb65f1c2b62dc3",
+    "draft/src/server/z3_solver.rs": "8a6a9249b7e414ccd6873255044fbd551456ce5a373c787826febed5e9c69ddf",
+    "research/formal-verification/RT-33/FP8-CLASSIFICATION-CORRESPONDENCE-01/run.py": "cb64bb9a2c41d5967f325b5cd71649652961ff3c4285e4320a2522a74104a470"
+  },
+  "tools": {
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "versions": {
+    "cvc5": "cvc5 1.4.2 [git 282d5e0 on branch HEAD]",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "z3": "Z3 version 4.13.3 - 64 bit"
+  }
+}

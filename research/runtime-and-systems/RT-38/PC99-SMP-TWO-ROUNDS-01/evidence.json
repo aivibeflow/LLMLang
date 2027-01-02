@@ -1,0 +1,129 @@
+{
+  "conditional_model": {
+    "current-snapshot": {
+      "early_second_returns": 0,
+      "first_early_witness": null,
+      "trace_count": 4
+    },
+    "stale-second-snapshot": {
+      "early_second_returns": 2,
+      "first_early_witness": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          "return"
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          "return"
+        ]
+      ],
+      "trace_count": 6
+    }
+  },
+  "experiment": {
+    "one-round": {
+      "first": {
+        "arrival_counts": [
+          0,
+          1
+        ],
+        "arrivals": [
+          0,
+          1
+        ],
+        "count_after": 0,
+        "sense_after": 1,
+        "sense_before": 0,
+        "source_order": [
+          "before_suspend",
+          "dispatch",
+          "receiver",
+          "arrival",
+          "callback",
+          "arrival",
+          "after_suspend"
+        ]
+      },
+      "heartbeats": {
+        "after_first": 140,
+        "before_second": 144
+      },
+      "second": {
+        "secondary_keeps_running": true,
+        "state_unchanged": [
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    "two-rounds": {
+      "first": {
+        "arrival_counts": [
+          0,
+          1
+        ],
+        "arrivals": [
+          0,
+          1
+        ],
+        "count_after": 0,
+        "sense_after": 1,
+        "sense_before": 0,
+        "source_order": [
+          "before_suspend",
+          "dispatch",
+          "receiver",
+          "arrival",
+          "callback",
+          "arrival",
+          "after_suspend"
+        ]
+      },
+      "heartbeats": {
+        "after_first": 140,
+        "before_second": 144
+      },
+      "refusals": {
+        "duplicate-second-cpu": "refused",
+        "no-renewed-child-progress": "refused",
+        "stale-second-sense": "refused"
+      },
+      "second": {
+        "arrival_counts": [
+          0,
+          1
+        ],
+        "arrivals": [
+          0,
+          1
+        ],
+        "count_after": 0,
+        "sense_after": 2,
+        "sense_before": 1,
+        "source_order": [
+          "before_suspend",
+          "dispatch",
+          "receiver",
+          "arrival",
+          "callback",
+          "arrival",
+          "after_suspend"
+        ]
+      }
+    }
+  },
+  "observed_projection_is_admitted": true
+}

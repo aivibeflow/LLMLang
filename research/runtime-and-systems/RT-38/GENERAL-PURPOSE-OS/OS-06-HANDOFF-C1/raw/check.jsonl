@@ -1,0 +1,16 @@
+{"clean": "accepted", "cases": 9}
+{"control": "omit", "result": "length", "required": "length"}
+{"control": "duplicate", "result": "length", "required": "length"}
+{"control": "order", "result": "case 1", "required": "case 1"}
+{"control": "revision", "result": "case 1", "required": "case 1"}
+{"control": "policy", "result": "case 2", "required": "case 2"}
+{"control": "lost-effect", "result": "case 2", "required": "case 2"}
+{"control": "false-commit", "result": "case 1", "required": "case 1"}
+{"control": "lost-ack", "result": "case 3", "required": "case 3"}
+{"control": "stale-replica", "result": "case 4", "required": "case 4"}
+{"control": "false-success", "result": "case 6", "required": "case 6"}
+{"control": "wrong-payload", "result": "case 7", "required": "case 7"}
+{"control": "duplicate-append", "result": "case 7", "required": "case 7"}
+{"control": "lost-transfer", "result": "case 8", "required": "case 8"}
+{"control": "wrong-restoration", "result": "case 9", "required": "case 9"}
+{"control": "wrong-exit", "result": "case 9", "required": "case 9"}

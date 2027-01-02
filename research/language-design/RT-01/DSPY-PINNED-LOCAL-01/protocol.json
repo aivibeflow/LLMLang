@@ -1,0 +1,20 @@
+{
+  "id": "DSPY-PINNED-LOCAL-01",
+  "study": "dspy-instruction-optimization",
+  "criterion": "c2",
+  "baseline": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+  "question": "Do instructions picked solely on development responses improve first or repaired acceptance on the same synthetic held-out families when an exact local model, tokenizer, settings and total workflow accounting are available?",
+  "inputs": "Use the original and the previous development-only candidate from DSPY-INHERITED-LIVE-01. Use the same declared development and two held-out families. One public pre-edit task per local prompt. Keep expected responses with the independent oracle; optionally disclose one categorical diagnostic only after an observed refusal.",
+  "selection": "Run two exact candidates on all three development tasks. Maximize independent first-pass accepts. Among ties minimize total sampled token positions including stop tokens, then prefer the original if still tied. Freeze the ranking and selected instruction on disk before reading or assembling held-out prompts from the pinned fixture. Evaluate released DSPy COPRO with the exact retained development model calls to check its scoring decision.",
+  "generation": "Use exact TinyStories 15M, native llama2.c 350e04fe, native tokenizer, single CPU process per call, greedy temperature 0, fixed seed 37, at most 64 generated token positions, and identical short formatting instructions. Compare original and selected prompts on each held-out item in per-task counterbalanced order. Even if identical, perform both live calls. For each failure run one full prompt with its exact pre-edit input plus one generic diagnostic. No additional candidates or repairs.",
+  "checks": [
+    "Record distinct actual calls, exact prompt/body bytes and token IDs, terminal parse or semantic outcomes, and count CPU/wall time and token positions across held-out and all development calls including failed attempts.",
+    "Verify source, revision and semantic controls with the prior independent expression interpreter. Report any individual regressions and descriptive paired family uncertainty including zero discordances. A per-success ratio is undefined when no response is accepted.",
+    "Repeat stable generation and decision evidence with a second Python hash seed and archive actual timings separately. The included COPRO replay does not count as an extra model call."
+  ],
+  "falsifiers": [
+    "A held-out input or hidden expected value reaches development selection, an independently wrong edit passes the grader or any failed generation is missing from cost accounting.",
+    "Prompts or resource limits drift between tested arms apart from the frozen instruction or predeclared repair diagnostic, or original and selected cases with identical instructions are claimed as a different semantic policy."
+  ],
+  "scope": "A two-candidate, fixed greedy local-model diagnostic of development separation and held-out comparison. No representative instruction-tuned model or ordinary native publication claim."
+}
